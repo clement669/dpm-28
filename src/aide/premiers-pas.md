@@ -18,6 +18,7 @@ Une visite guidée vous montre l'essentiel, bouton par bouton. Elle se lance d'e
 
 - Le petit **?** à côté d'un titre affiche une explication au survol ; un clic ouvre l'article complet sur le côté.
 - Toute la documentation est dans **Paramètres** → **Aide et documentation**, avec une recherche.
+- Une idée, un souci, une question ? **Paramètres** → **Un avis, un souci ?** : votre message va directement à l'administrateur de l'outil.
 
 > 💡 Rien ne se casse : la plupart des changements s'annulent dans les 3 secondes, et tout est conservé dans Grist. Explorez sans crainte.
 

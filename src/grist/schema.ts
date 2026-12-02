@@ -4,7 +4,7 @@
  * Règle de non-régression : on AJOUTE des tables ou des colonnes, on n'en supprime ni n'en
  * renomme jamais. L'installation ne crée que ce qui manque et ne touche pas aux données.
  */
-import { AVANCEMENTS, BUREAUX, BUREAUX_PILOTES, COULEURS_ETIQUETTES, GENRES, ROLES, SITUATIONS, THEMES_BLAGUES, TYPES_DOSSIER, TYPES_ETIQUETTE, TYPES_NOTIFICATION } from "../lib/referentiels";
+import { AVANCEMENTS, BUREAUX, BUREAUX_PILOTES, COULEURS_ETIQUETTES, GENRES, ROLES, SITUATIONS, STATUTS_RETOUR, THEMES_BLAGUES, TYPES_RETOUR, TYPES_DOSSIER, TYPES_ETIQUETTE, TYPES_NOTIFICATION } from "../lib/referentiels";
 
 export interface DefColonne {
   id: string;
@@ -246,6 +246,81 @@ export const TABLE_BLAGUES: DefTable = {
   ],
 };
 
+/**
+ * Lot 9 : retours des agents (« Un avis, un souci ? »). Le contexte technique est joint
+ * automatiquement ; l'administrateur répond depuis l'espace technicien.
+ */
+export const TABLE_RETOURS: DefTable = {
+  id: "Retours",
+  colonnes: [
+    choix("Type", TYPES_RETOUR),
+    { id: "Texte", type: "Text" },
+    { id: "Page", type: "Text" },
+    { id: "Contexte", type: "Text" },
+    { id: "Auteur", type: "Text", formuleCreation: "user.Email" },
+    { id: "CreeLe", type: "DateTime:Europe/Paris" },
+    choix("Statut", STATUTS_RETOUR),
+    { id: "Reponse", type: "Text" },
+  ],
+};
+
+/**
+ * Lot 9 : journal des erreurs, anonyme (aucune personne n'y figure). Une même erreur sur la même
+ * page et la même version est regroupée sur une ligne (Nombre).
+ */
+export const TABLE_ERREURS: DefTable = {
+  id: "Erreurs",
+  colonnes: [
+    { id: "Cle", type: "Text" },
+    { id: "Message", type: "Text" },
+    { id: "Pile", type: "Text" },
+    { id: "Page", type: "Text" },
+    { id: "Version", type: "Text" },
+    { id: "Navigateur", type: "Text" },
+    { id: "Premiere", type: "DateTime:Europe/Paris" },
+    { id: "Derniere", type: "DateTime:Europe/Paris" },
+    { id: "Nombre", type: "Int" },
+  ],
+};
+
+/**
+ * Lot 9 : statistiques d'usage anonymes. Chaque ouverture de l'outil compte ses opérations sous un
+ * identifiant tiré au hasard (jamais relié à une personne) ; l'espace technicien regroupe ensuite
+ * les lignes par jour.
+ */
+export const TABLE_USAGE: DefTable = {
+  id: "Usage",
+  colonnes: [
+    { id: "Jour", type: "Text" },
+    { id: "Session", type: "Text" },
+    { id: "Operation", type: "Text" },
+    { id: "Nombre", type: "Int" },
+    { id: "DureeTotale", type: "Numeric" },
+    { id: "DureeMax", type: "Numeric" },
+    /** Répartition par heure de la journée (24 nombres, JSON). */
+    { id: "Heures", type: "Text" },
+  ],
+};
+
+/**
+ * Lot 9 : dossiers archivés, compressés en JSON (le dossier, ses tâches, jalons, situations,
+ * messages et son journal). Consultables dans l'outil et restaurables.
+ */
+export const TABLE_ARCHIVES: DefTable = {
+  id: "Archives",
+  colonnes: [
+    { id: "DossierOrigine", type: "Int" },
+    { id: "Titre", type: "Text" },
+    { id: "AnneeScolaire", type: "Text" },
+    { id: "BureauPilote", type: "Text" },
+    { id: "Responsable", type: "Text" },
+    { id: "Avancement", type: "Text" },
+    { id: "Donnees", type: "Text" },
+    { id: "ArchiveLe", type: "DateTime:Europe/Paris" },
+    { id: "ArchivePar", type: "Text", formuleCreation: "user.Email" },
+  ],
+};
+
 /** Ordre de création : une table est créée avant les colonnes qui y font référence. */
 export const TABLES: DefTable[] = [
   TABLE_CONNEXIONS,
@@ -262,6 +337,10 @@ export const TABLES: DefTable[] = [
   TABLE_SITUATIONS,
   TABLE_NOTIFICATIONS,
   TABLE_BLAGUES,
+  TABLE_RETOURS,
+  TABLE_ERREURS,
+  TABLE_USAGE,
+  TABLE_ARCHIVES,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

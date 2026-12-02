@@ -25,6 +25,7 @@ export const DEFS_NOTIFICATIONS: { type: TypeNotification; titre: string; texte:
   { type: "demandeTraitee", titre: "Réponses à mes demandes", texte: "Une demande que j'ai faite a été traitée.", icone: "fr-icon-checkbox-circle-line" },
   { type: "aide", titre: "Propositions d'aide", texte: "Un collègue propose son aide sur un dossier que je pilote ou que j'encadre.", icone: "fr-icon-shake-hands-line" },
   { type: "merci", titre: "Remerciements", texte: "Un collègue me remercie pour un coup de main.", icone: "fr-icon-heart-line" },
+  { type: "retour", titre: "Réponses à mes retours", texte: "L'administrateur de l'outil répond à une idée ou à un souci que j'ai signalé.", icone: "fr-icon-feedback-line" },
   { type: "echeance", titre: "Échéances", texte: "Une échéance arrive dans 3 jours ou moins, ou est dépassée.", icone: "fr-icon-calendar-event-line" },
   { type: "modification", titre: "Modifications de mes dossiers", texte: "Quelqu'un modifie un dossier ou une tâche où je suis affecté.", icone: "fr-icon-edit-box-line" },
   { type: "message", titre: "Nouveaux messages", texte: "Messages non lus dans les discussions que je suis.", icone: "fr-icon-chat-3-line" },

@@ -3,7 +3,7 @@ import { EnTeteAccueil } from "../components/EnTeteAccueil";
 import { BoutonAide } from "../components/Aide";
 import { BadgeEcheance } from "../components/Badges";
 import { useMagasin } from "../donnees/magasin";
-import { estChefDivision } from "../lib/agents";
+import { estAdministrateur, estChefDivision } from "../lib/agents";
 import { aujourdhui, statutEcheance } from "../lib/dates";
 import { dossierClos, maSemaine, mesDossiers } from "../lib/dossiers";
 import { personnesEncadrees } from "../lib/droits";
@@ -72,6 +72,9 @@ export function Accueil() {
     { titre: "État de la division", description: "Vue d'ensemble des dossiers ouverts", icone: "fr-icon-bar-chart-box-line", teinte: "orange-terre-battue", action: () => aller({ page: "division" }) },
     { titre: "Indicateurs", description: "Échéances tenues, temps d'attente, charge", icone: "fr-icon-line-chart-line", teinte: "blue-cumulus", action: () => aller({ page: "indicateurs" }) },
     { titre: "Outils", description: "Publipostage, extraction de texte…", icone: "fr-icon-tools-line", teinte: "yellow-tournesol", bientot: true },
+    ...(estAdministrateur(m.moiReel) && !m.enTantQue
+      ? [{ titre: "Espace technicien", description: "Retours, erreurs, usage, archives", icone: "fr-icon-terminal-box-line", teinte: "beige-gris-galet", action: () => aller({ page: "technicien" }) } as Tuile]
+      : []),
   ];
 
   return (

@@ -1,0 +1,114 @@
+/**
+ * Export Excel des données de la division (lot 9) : un onglet par table, en clair (noms des
+ * personnes, dates au format français). Les étiquettes personnelles et les réglages ne sont
+ * jamais exportés.
+ */
+import { Dossier, EntreeHistorique, Etiquette, Jalon, Message, Situation, Tache } from "../donnees/modele";
+import { Agent, nomAgent, trouverAgent } from "../lib/agents";
+import { debutAnneeScolaire, libelleAnneeScolaire } from "../lib/indicateurs";
+import { jourIso } from "../lib/moments";
+import { Cellule, Feuille } from "./xlsx";
+
+export interface DonneesExport {
+  agents: Agent[];
+  dossiers: Dossier[];
+  taches: Tache[];
+  jalons: Jalon[];
+  situations: Situation[];
+  messages: Message[];
+  etiquettes: Etiquette[];
+  historique: EntreeHistorique[];
+}
+
+const d = (s: number | null): Cellule => (s === null ? "" : { date: s });
+const dh = (s: number | null): Cellule => (s ? { dateHeure: s } : "");
+
+/**
+ * Dossiers concernés par une année scolaire : créés pendant l'année, ou encore ouverts à son
+ * début, ou dont l'échéance tombe dans l'année. Sans année : tous.
+ */
+export function dossiersDeLAnnee(dossiers: Dossier[], annee?: string): Dossier[] {
+  if (!annee) return dossiers;
+  const debut = Date.UTC(Number(annee.slice(0, 4)), 8, 1) / 1000;
+  const fin = Date.UTC(Number(annee.slice(0, 4)) + 1, 8, 1) / 1000;
+  return dossiers.filter((x) => {
+    const cree = x.creeLe ?? 0;
+    const dansAnnee = (t: number | null) => t !== null && t >= debut && t < fin;
+    return dansAnnee(x.creeLe) || dansAnnee(x.echeance) || (cree < fin && (x.echeance === null || x.echeance >= debut) && x.avancement !== "Terminé");
+  });
+}
+
+/** Années scolaires présentes dans les données, la plus récente d'abord. */
+export function anneesConnues(dossiers: Dossier[], jour: number): string[] {
+  const a = new Set<string>([libelleAnneeScolaire(jour)]);
+  for (const x of dossiers) for (const t of [x.creeLe, x.echeance]) if (t) a.add(libelleAnneeScolaire(t));
+  return [...a].sort().reverse();
+}
+
+export function feuillesExport(x: DonneesExport, annee?: string): Feuille[] {
+  const nom = (id: number) => nomAgent(x.agents.find((a) => a.id === id));
+  const noms = (ids: number[]) => ids.map(nom).filter(Boolean).join(", ");
+  const dossiers = dossiersDeLAnnee(x.dossiers, annee);
+  const ids = new Set(dossiers.map((y) => y.id));
+  const titre = (id: number) => x.dossiers.find((y) => y.id === id)?.titre ?? "";
+  const publiques = new Map(x.etiquettes.filter((e) => e.type !== "Personnelle").map((e) => [e.id, e]));
+  const taches = x.taches.filter((t) => ids.has(t.dossier));
+  const idsTaches = new Set(taches.map((t) => t.id));
+  const parEmail = (e: string) => nomAgent(trouverAgent(x.agents, e)) || e;
+  const historique = x.historique.filter((h) => ids.has(h.dossier) || (h.table === "Dossiers" && ids.has(h.ligne)) || (h.table === "Taches" && idsTaches.has(h.ligne)));
+  return [
+    {
+      nom: "Dossiers",
+      colonnes: ["N°", "Titre", "Type", "Bureau pilote", "Responsable", "En appui", "Échéance", "Avancement", "Étiquettes", "Créé le", "Créé par", "Description", "Archivé"],
+      lignes: dossiers.map((y) => [
+        y.id, y.titre, y.type, y.bureauPilote, nom(y.responsable), noms(y.contributeurs), d(y.echeance), y.avancement,
+        y.etiquettes.map((e) => publiques.get(e)?.nom).filter(Boolean).join(", "), dh(y.creeLe), parEmail(y.creePar), y.description, y.archive,
+      ]),
+    },
+    {
+      nom: "Tâches",
+      colonnes: ["N°", "Dossier", "Titre", "Responsable", "En appui", "Échéance", "Avancement", "Créée le"],
+      lignes: taches.map((t) => [t.id, titre(t.dossier), t.titre, nom(t.responsable), noms(t.contributeurs), d(t.echeance), t.avancement, dh(t.creeLe)]),
+    },
+    {
+      nom: "Jalons",
+      colonnes: ["N°", "Dossier", "Titre", "Date", "Note"],
+      lignes: x.jalons.filter((j) => ids.has(j.dossier)).map((j) => [j.id, titre(j.dossier), j.titre, d(j.date), j.note]),
+    },
+    {
+      nom: "Situations",
+      colonnes: ["N°", "Dossier", "Tâche", "Situation", "Auprès de", "Demande", "Début", "Fin", "Durée (jours)", "Ajoutée par", "Terminée par"],
+      lignes: x.situations.filter((s) => ids.has(s.dossier)).map((s) => [
+        s.id, titre(s.dossier), x.taches.find((t) => t.id === s.tache)?.titre ?? "", s.type, s.aupresAgent ? nom(s.aupresAgent) : s.aupresExterne, s.demande,
+        dh(s.debut), dh(s.fin), s.fin ? Math.round(((s.fin - s.debut) / 86400) * 10) / 10 : "", parEmail(s.creePar), s.cloturePar ? parEmail(s.cloturePar) : "",
+      ]),
+    },
+    {
+      nom: "Discussions",
+      colonnes: ["Dossier", "Fil", "Auteur", "Quand", "Message"],
+      lignes: x.messages.filter((m) => ids.has(m.dossier)).sort((a, b) => a.quand - b.quand).map((m) => [titre(m.dossier), m.fil, parEmail(m.auteur), dh(m.quand), m.texte]),
+    },
+    {
+      nom: "Journal",
+      colonnes: ["Quand", "Par", "Dossier", "Élément", "Champ", "Avant", "Après"],
+      lignes: historique.sort((a, b) => (a.quand ?? 0) - (b.quand ?? 0)).map((h) => [dh(h.quand), parEmail(h.par), titre(h.dossier || (h.table === "Dossiers" ? h.ligne : 0)), `${h.table} ${h.ligne}`, h.champ, h.avant, h.apres]),
+    },
+    {
+      nom: "Étiquettes",
+      colonnes: ["Nom", "Type", "Portée", "Couleur"],
+      lignes: [...publiques.values()].map((e) => [e.nom, e.type, e.portee, e.couleur]),
+    },
+    {
+      nom: "Équipe",
+      colonnes: ["Prénom", "Nom", "Rôle", "Bureaux", "Active"],
+      lignes: x.agents.map((a) => [a.prenom, a.nom, a.role, a.bureaux.join(", "), a.actif]),
+    },
+  ];
+}
+
+export function nomFichierExport(annee?: string): string {
+  const jour = jourIso(new Date());
+  return `Pilotage DPM - ${annee ? `année ${annee}` : "toutes les données"} - ${jour}.xlsx`;
+}
+
+export { debutAnneeScolaire };

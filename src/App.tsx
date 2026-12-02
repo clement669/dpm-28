@@ -15,6 +15,11 @@ import { Equipe } from "./ecrans/Equipe";
 import { EtatDivision } from "./ecrans/EtatDivision";
 import { Indicateurs } from "./ecrans/Indicateurs";
 import { Aide } from "./ecrans/Aide";
+import { Impression, Technicien } from "./ecrans/Technicien";
+import { Console } from "./components/Console";
+import { HoteRetour } from "./components/Retour";
+import { installerJournal } from "./technique/journal";
+import { compter, demarrerUsage } from "./technique/usage";
 import { Visite } from "./components/Visite";
 import { Etiquettes } from "./ecrans/Etiquettes";
 import { Pilotage, PilotageAgent } from "./ecrans/Pilotage";
@@ -164,6 +169,19 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
   const route = useRoute();
   const { nonLues } = useNotifications();
   useRappels();
+  // Lot 9 : journal des erreurs et statistiques d'usage, anonymes.
+  useEffect(() => {
+    installerJournal();
+    demarrerUsage();
+  }, []);
+  // Pages consultées et temps passé sur chacune (anonyme).
+  const entree = useRef({ page: route.page, depuis: Date.now() });
+  useEffect(() => {
+    const precedente = entree.current;
+    if (precedente.page !== route.page) compter(`Temps ${precedente.page}`, Date.now() - precedente.depuis);
+    compter(`Page ${route.page}`);
+    entree.current = { page: route.page, depuis: Date.now() };
+  }, [route.page]);
   // Nouveaux contenus (blagues…) livrés avec une version : ajoutés une fois, en silence.
   useEffect(() => {
     void mettreAJourContenus(m.configuration).then((fait) => {
@@ -185,6 +203,15 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         avant={<BoutonPause />}
       />
       <BandeauMiseAJour />
+      {m.enTantQue && (
+        <div className="bandeau-en-tant-que" role="status">
+          <span className="fr-icon-eye-line" aria-hidden="true" />
+          <span>
+            Vous voyez l'outil <strong>en tant que {nomAgent(m.enTantQue)}</strong> ({libelleRole(m.enTantQue)} · {m.enTantQue.bureaux.join(", ")}). Lecture seule ; ses données personnelles sont masquées.
+          </span>
+          <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={() => m.voirEnTantQue(null)}>Revenir à mon compte</button>
+        </div>
+      )}
       <main className="contenu" key={window.location.hash}>
         <LimiteErreur cle={window.location.hash}>
         {route.page === "accueil" && <Accueil />}
@@ -194,6 +221,8 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         {route.page === "division" && <EtatDivision />}
         {route.page === "indicateurs" && <Indicateurs />}
         {route.page === "aide" && <Aide id={route.article} ancre={route.ancre} />}
+        {route.page === "technicien" && <Technicien onglet={route.onglet} />}
+        {route.page === "impression" && <Impression annee={route.annee} />}
         {route.page === "pilotage" && <Pilotage />}
         {route.page === "pilotage-agent" && <PilotageAgent id={route.id} />}
         {route.page === "equipe" && <Equipe />}
@@ -206,6 +235,8 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
       </main>
       <Celebration />
       <Visite />
+      <HoteRetour />
+      <Console />
       <footer className="pied">
         Version {__VERSION__} · {__COMMIT__} · <a href="#/diagnostic">Diagnostic</a>
       </footer>

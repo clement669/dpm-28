@@ -4,7 +4,7 @@ Un souci peut arriver : le réseau qui coupe, Grist qui ne répond pas. L'outil 
 
 ## Un message d'erreur {#erreur}
 
-L'outil explique ce qui s'est passé et rassure : vos données sont dans Grist. Réessayez dans un instant. Si le souci persiste, ouvrez **Infos techniques pour l'administrateur**, copiez le texte et envoyez-le à l'administrateur de l'outil.
+L'outil explique ce qui s'est passé et rassure : vos données sont dans Grist. Réessayez dans un instant. Si le souci persiste, cliquez sur **Signaler ce souci à l'administrateur** : les informations techniques sont jointes pour vous.
 
 ## L'outil ne se met pas à jour {#mise-a-jour}
 

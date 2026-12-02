@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { Avatar } from "./Avatar";
 import { lancerVisite } from "./Visite";
+import { ouvrirRetour } from "./Retour";
 
 type Panneau = "notifications" | "parametres" | "profil" | null;
 
@@ -126,6 +127,25 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
                 <a className="fr-link fr-icon-download-line fr-link--icon-left" href="#/installer" onClick={() => setOuvert(null)}>
                   Installer l'application
                 </a>
+              </li>
+              {administrateur && (
+                <li>
+                  <a className="fr-link fr-icon-terminal-box-line fr-link--icon-left" href="#/technicien" onClick={() => setOuvert(null)}>
+                    Espace technicien
+                  </a>
+                </li>
+              )}
+              <li>
+                <button
+                  type="button"
+                  className="fr-link fr-icon-feedback-line fr-link--icon-left"
+                  onClick={() => {
+                    setOuvert(null);
+                    ouvrirRetour();
+                  }}
+                >
+                  Un avis, un souci ?
+                </button>
               </li>
               <li>
                 <a className="fr-link fr-icon-book-2-line fr-link--icon-left" href="#/aide" onClick={() => setOuvert(null)}>

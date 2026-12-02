@@ -1,5 +1,30 @@
 # Journal des versions
 
+## 0.10.0 — lot 9 : espace technicien (3 décembre 2026)
+
+- Espace technicien (administrateur : tuile d'accueil, Paramètres → Espace technicien) : aperçu
+  (retours à lire, erreurs de la semaine, archives, poids du document table par table).
+- « Un avis, un souci ? » (Paramètres, et depuis tout message d'erreur) : idée, souci, question ou
+  merci, contexte technique joint au choix et montré avant l'envoi ; l'administrateur répond, la
+  personne est notifiée et retrouve ses retours et les réponses. Table Retours.
+- Journal des erreurs anonyme (erreurs regroupées par message, page et version ; effacées après
+  60 jours sans nouvelle occurrence). Table Erreurs.
+- Statistiques d'usage anonymes : carte de chaleur jour × heure, temps de réponse des écritures,
+  pages consultées et temps moyen ; identifiant de session tiré au hasard puis effacé par le
+  regroupement quotidien. Le bouton « Une pause ? » n'est jamais compté. Table Usage.
+- Archivage d'une année scolaire passée : dossiers clos compressés en JSON (tâches, jalons,
+  situations, discussions, lectures, journal) dans la table Archives, en une opération ; sauvegarde
+  Excel et mot « ARCHIVER » exigés ; consultation en lecture seule et restauration d'un clic.
+- Export Excel (un onglet par sujet, noms en clair, dates françaises, sans étiquettes personnelles)
+  et synthèse imprimable (PDF).
+- « En tant que » : voir l'outil avec les droits d'une autre personne, en lecture seule, ses
+  notifications, lectures, étiquettes personnelles et réglages masqués ; bandeau de retour.
+- Console de l'administrateur (Ctrl + K) : navigation, « en tant que », entretien (notifications
+  lues anciennes, références orphelines, contenus livrés, comptage des lignes), confirmation des
+  commandes sensibles et trace dans le journal.
+- Nouveau type de notification « Réponses à mes retours ». Documentation : article « Espace
+  technicien » et compléments à « Qui voit quoi ».
+
 ## 0.9.0 — lot 8 : aide, documentation, visite guidée (2 décembre 2026)
 
 - Documentation intégrée (Paramètres → Aide et documentation) : 17 articles par rubrique, recherche

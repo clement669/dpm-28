@@ -11,10 +11,12 @@ import { actionsRappels, elementsCentre, elementsMessages, ElementNotification, 
 export function useNotifications(): { elements: ElementNotification[]; nonLues: number } {
   const m = useMagasin();
   return useMemo(() => {
+    // Mode « en tant que » : les notifications de la personne restent privées.
+    if (m.enTantQue) return { elements: [], nonLues: 0 };
     const messages = elementsMessages(m.moi, m.dossiers, m.taches, m.jalons, m.agents, m.messages, m.lectures);
     const elements = elementsCentre(m.moi, m.notifications, messages);
     return { elements, nonLues: elements.filter((e) => !e.lue).length };
-  }, [m.moi, m.dossiers, m.taches, m.jalons, m.agents, m.messages, m.lectures, m.notifications]);
+  }, [m.moi, m.enTantQue, m.dossiers, m.taches, m.jalons, m.agents, m.messages, m.lectures, m.notifications]);
 }
 
 /**

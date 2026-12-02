@@ -16,6 +16,12 @@ Voir le détail d'un dossier permet de le modifier. Changer le responsable ou le
 - Le **message du jour**, les **félicitations** et les **blagues** ne sont ni tracés ni visibles de la hiérarchie.
 - Les **indicateurs par personne** ne sont visibles que de la personne et de sa hiérarchie.
 
+## Ce que voit l'administrateur de l'outil {#administrateur}
+
+- Les **statistiques d'usage** et le **journal des erreurs** sont anonymes : aucune personne n'y figure.
+- Les **retours** que vous envoyez (« Un avis, un souci ? ») lui sont adressés avec votre nom ; le contexte technique n'est joint que si vous le laissez coché.
+- La vue **« en tant que »**, qui sert à vérifier l'affichage de chaque rôle, est en lecture seule et masque vos données personnelles (notifications, lectures, étiquettes personnelles, réglages).
+
 ## Ce qui est tracé {#trace}
 
 Le journal de chaque dossier garde les modifications (qui, quoi, quand) : c'est la mémoire du dossier et la base des indicateurs. Les changements annulés dans les 3 secondes n'y apparaissent jamais.

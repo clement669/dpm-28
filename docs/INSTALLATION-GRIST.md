@@ -46,6 +46,10 @@ réglez les **horaires de la division** (17 h par défaut).
 Pour ajouter une blague : une ligne dans la table Blagues (Debut, Milieu facultatif, Chute ; *texte*
 entre astérisques pour l'italique). Cochez « Masquee » pour retirer une blague sans la supprimer, et
 renseignez « PlusSouventPour » pour qu'un rôle la voie plus souvent.
+Passage au lot 9 (version 0.10.0) : la mise à jour crée les tables Retours, Erreurs, Usage et
+Archives. L'export Excel et la sauvegarde avant archivage se téléchargent depuis le widget : si rien
+ne se télécharge, autorisez les téléchargements pour grist.numerique.gouv.fr dans le navigateur.
+
 Les vacances scolaires (zone B) sont connues jusqu'à l'été 2027 : elles seront à compléter pour
 2027-2028 (fichier `src/lib/moments.ts`).
 

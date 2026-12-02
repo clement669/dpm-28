@@ -21,6 +21,7 @@ import installer from "./installer.md?raw";
 import equipe from "./equipe.md?raw";
 import confidentialite from "./confidentialite.md?raw";
 import problemes from "./problemes.md?raw";
+import technicien from "./technicien.md?raw";
 
 export interface Article {
   id: string;
@@ -48,6 +49,7 @@ const SOURCES: [string, string, string, string][] = [
   ["confidentialite", "fr-icon-lock-line", "Repères", confidentialite],
   ["problemes", "fr-icon-alert-line", "Repères", problemes],
   ["equipe", "fr-icon-user-setting-line", "Administration", equipe],
+  ["technicien", "fr-icon-terminal-box-line", "Administration", technicien],
 ];
 
 export const ARTICLES: Article[] = SOURCES.map(([id, icone, rubrique, source]) => {

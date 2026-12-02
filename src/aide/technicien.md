@@ -1,0 +1,31 @@
+# Espace technicien (administration)
+
+L'espace de l'administrateur de l'outil : les retours de l'équipe, le journal des erreurs, les statistiques d'usage, l'archivage et l'export des années passées, et la vue « en tant que ». Menu **Paramètres** → **Espace technicien**, ou la tuile de l'accueil.
+
+## La console {#console}
+
+`Ctrl K` ouvre la console : toutes les commandes au clavier, avec recherche (aller à une page, voir l'outil en tant que quelqu'un, effacer les vieilles notifications, vérifier les références orphelines…). Les commandes sensibles demandent un second `Entrée` et sont notées dans le journal.
+
+## Les retours de l'équipe {#retours}
+
+Chacun peut envoyer une idée, un souci, une question ou un merci depuis **Paramètres** → **Un avis, un souci ?** (ou depuis un message d'erreur). Le contexte technique est joint si la personne le souhaite. Vous répondez dans l'espace technicien : la personne est notifiée et retrouve votre réponse dans la fenêtre des retours.
+
+## Le journal des erreurs {#erreurs}
+
+Les erreurs rencontrées par l'outil, **sans aucun nom** : une même erreur sur la même page et la même version est regroupée, avec son nombre d'occurrences. Une erreur sans nouvelle occurrence depuis 60 jours disparaît d'elle-même.
+
+## Les statistiques d'usage {#usage}
+
+Quand l'outil est utilisé (carte de chaleur par jour et par heure), les temps de réponse des écritures et les pages consultées. **Tout est anonyme** : chaque ouverture compte sous un identifiant tiré au hasard, regroupé par jour dès le lendemain. Le bouton « Une pause ? » n'est jamais compté.
+
+## Archiver une année scolaire {#archives}
+
+Les dossiers **clos** d'une année passée sont compressés dans la table Archives (avec leurs tâches, jalons, situations, discussions et leur journal), puis retirés des tables de travail : le document s'allège. Trois étapes protègent l'opération : télécharger la sauvegarde Excel de l'année, taper **ARCHIVER**, puis confirmer. Les dossiers archivés restent consultables et peuvent être **restaurés** d'un clic.
+
+## Exporter {#export}
+
+Un classeur Excel (lisible dans LibreOffice) avec un onglet par sujet, les noms en clair et les dates au format français ; ou une synthèse imprimable, à enregistrer en PDF. Les étiquettes personnelles et les réglages ne sont jamais exportés.
+
+## Voir l'outil en tant que… {#en-tant-que}
+
+Pour vérifier ce que voit chaque rôle, l'outil s'affiche avec les droits d'une autre personne. Il est alors **en lecture seule**, et les **données personnelles** de cette personne restent masquées (notifications, lectures des discussions, étiquettes personnelles, réglages). Un bandeau jaune rappelle le mode et permet de revenir à son compte.

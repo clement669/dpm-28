@@ -1,4 +1,7 @@
-import { Component, ErrorInfo, ReactNode, useState } from "react";
+import { Component, ErrorInfo, ReactNode, useEffect, useState } from "react";
+import { ErreurLectureSeule } from "../donnees/magasin";
+import { journaliser } from "../technique/journal";
+import { ouvrirRetour } from "./Retour";
 
 /** Détails techniques d'une erreur, pour l'administrateur (copiables). */
 export function detailsTechniques(erreur: unknown): string {
@@ -36,12 +39,27 @@ function InfosTechniques({ erreur }: { erreur: unknown }) {
  * les détails techniques restent repliés.
  */
 export function MessageErreur({ erreur, onFermer, action = "L'enregistrement n'a pas abouti." }: { erreur: unknown; onFermer?: () => void; action?: string }) {
+  const lectureSeule = erreur instanceof ErreurLectureSeule;
+  useEffect(() => {
+    if (!lectureSeule) void journaliser(erreur);
+  }, [erreur, lectureSeule]);
+  if (lectureSeule) {
+    return (
+      <div className="fr-alert fr-alert--info fr-alert--sm fr-mb-2w" role="status">
+        <p>Vous voyez l'outil « en tant que » une autre personne : rien n'est modifié. Revenez à votre compte (bandeau en haut) pour agir.</p>
+        {onFermer && <button className="fr-link--close fr-link" onClick={onFermer}>Masquer</button>}
+      </div>
+    );
+  }
   return (
     <div className="fr-alert fr-alert--warning fr-alert--sm fr-mb-2w message-erreur" role="alert">
       <p>
         <strong>{action}</strong> Pas d'inquiétude : rien n'est perdu. Réessayez dans un instant ; si le souci persiste, l'administrateur de l'outil saura vous aider.
       </p>
       <InfosTechniques erreur={erreur} />
+      <button type="button" className="fr-link fr-text--sm fr-mt-1w" onClick={() => ouvrirRetour({ type: "Souci", details: detailsTechniques(erreur) })}>
+        Signaler ce souci à l'administrateur
+      </button>
       {onFermer && <button className="fr-link--close fr-link" onClick={onFermer}>Masquer</button>}
     </div>
   );
@@ -55,6 +73,7 @@ export class LimiteErreur extends Component<{ children: ReactNode; cle?: string 
   }
   componentDidCatch(erreur: unknown, info: ErrorInfo) {
     console.error("Erreur d'affichage :", erreur, info.componentStack);
+    void journaliser(erreur);
   }
   componentDidUpdate(precedent: { cle?: string }) {
     if (precedent.cle !== this.props.cle && this.state.erreur) this.setState({ erreur: null });
@@ -69,6 +88,7 @@ export class LimiteErreur extends Component<{ children: ReactNode; cle?: string 
         <div className="boutons-recharge fr-mb-2w">
           <a className="fr-btn" href="#/">Retour à l'accueil</a>
           <button type="button" className="fr-btn fr-btn--secondary" onClick={() => window.location.reload()}>Recharger</button>
+          <button type="button" className="fr-btn fr-btn--tertiary" onClick={() => ouvrirRetour({ type: "Souci", details: detailsTechniques(this.state.erreur) })}>Signaler ce souci</button>
         </div>
         <InfosTechniques erreur={this.state.erreur} />
       </div>

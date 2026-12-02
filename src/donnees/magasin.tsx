@@ -6,6 +6,8 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { Session } from "../grist/session";
 import { Agent, nomAgent, trouverAgent, versAgent } from "../lib/agents";
 import { ecrireParametres, lireParametres, Parametres } from "../lib/parametres";
+import { estAdministrateur } from "../lib/agents";
+import { compter, operationDe, suspendreUsage } from "../technique/usage";
 import { actionsNotifications, NouvelleNotification, notificationsCreation, notificationsModification } from "../lib/notifications";
 import { defSituation, libelleSituation, objetDeLaSituation } from "../lib/situations";
 import { actionCreation, actionHistorique, actionSignal, actionsModification, actionsSuppression, actionTraceCreation, Contexte } from "./actions";
@@ -72,7 +74,26 @@ export interface Magasin extends Donnees {
   marquerLues(ids: number[]): Promise<void>;
   /** Enregistre un réglage commun (table Configuration). */
   configurer(cle: string, valeur: string): Promise<void>;
+  /**
+   * Lot 9 : « en tant que ». L'administrateur voit l'outil avec les droits d'une autre personne,
+   * en lecture seule ; les données personnelles de cette personne sont masquées.
+   */
+  enTantQue: Agent | undefined;
+  /** La personne réellement connectée (identique à « moi » hors mode « en tant que »). */
+  moiReel: Agent | undefined;
+  voirEnTantQue(id: number | null): void;
 }
+
+/** Écriture refusée en mode « en tant que ». */
+export class ErreurLectureSeule extends Error {
+  constructor() {
+    super("Mode « en tant que » : l'outil est en lecture seule. Revenez à votre compte pour modifier quoi que ce soit.");
+    this.name = "ErreurLectureSeule";
+  }
+}
+
+/** Écritures sans conséquence ignorées en silence en lecture seule (lectures, réglages, rappels). */
+const SILENCIEUSES = new Set(["Lectures", "Agents", "Notifications"]);
 
 export async function chargerDonnees(): Promise<Donnees> {
   const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications, blagues, configuration] = await Promise.all([
@@ -126,7 +147,9 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
 
   const recharger = useCallback(async () => {
     try {
+      const debut = performance.now();
       setDonnees(await chargerDonnees());
+      compter("Lecture des données", performance.now() - debut);
       setDerniereLecture(Date.now());
     } catch (e) {
       console.warn("Relecture impossible :", e);
@@ -160,14 +183,31 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
     [donnees.signal],
   );
 
+  // Mode « en tant que » (lot 9) : identité affichée, écritures bloquées.
+  const [enTantQueId, setEnTantQueId] = useState<number | null>(null);
+  const enTantQueRef = useRef<number | null>(null);
+  enTantQueRef.current = enTantQueId;
+
+  /** Toutes les écritures passent ici : garde de lecture seule et mesure anonyme de la durée. */
+  const appliquer = useCallback(async (actions: Action[]) => {
+    if (enTantQueRef.current) {
+      if (actions.every((a) => SILENCIEUSES.has(String(a[1])))) return { retValues: [] as unknown[] };
+      throw new ErreurLectureSeule();
+    }
+    const debut = performance.now();
+    const r = await transport.appliquer(actions);
+    compter(operationDe(actions), performance.now() - debut);
+    return r;
+  }, []);
+
   const ecrire = useCallback(
     async (actions: Action[]) => {
       if (actions.length === 0) return [];
-      const r = await transport.appliquer(actions);
+      const r = await appliquer(actions);
       await recharger();
       return r.retValues;
     },
-    [recharger],
+    [recharger, appliquer],
   );
 
   const ecrireAvecSignal = useCallback(
@@ -175,7 +215,19 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
     [contexte, ecrire],
   );
 
-  const moi = trouverAgent(donnees.agents, session.email);
+  const moiReel = trouverAgent(donnees.agents, session.email);
+  const enTantQue = enTantQueId && estAdministrateur(moiReel) ? donnees.agents.find((a) => a.id === enTantQueId) : undefined;
+  const sessionEffective = useMemo(() => (enTantQue ? { ...session, email: enTantQue.email, nom: `${enTantQue.prenom} ${enTantQue.nom}` } : session), [session, enTantQue]);
+  const moi = enTantQue ?? moiReel;
+  const voirEnTantQue = useCallback(
+    (id: number | null) => {
+      const autorise = id !== null && estAdministrateur(moiReel) && id !== moiReel?.id;
+      setEnTantQueId(autorise ? id : null);
+      suspendreUsage(autorise);
+      window.location.hash = "#/";
+    },
+    [moiReel],
+  );
   /** Notifications à écrire avec une modification (même lot d'actions : tout passe ou rien). */
   const notifs = useCallback(
     (n: NouvelleNotification[], quand: number) => actionsNotifications(n, moi?.id ?? 0, donnees.agents, donnees.notifications, quand),
@@ -198,14 +250,14 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
   const creer = useCallback(
     async (table: string, valeurs: Record<string, unknown>, titre: string, dossier?: number) => {
       const ctx = contexte(Date.now(), dossier);
-      const r = await transport.appliquer(actionCreation(table, valeurs, ctx));
+      const r = await appliquer(actionCreation(table, valeurs, ctx));
       const ligne = Number(r.retValues[0]);
       const n = notificationsCreation(table, valeurs, titre, moi, donnees, ligne);
-      await transport.appliquer([actionTraceCreation(table, ligne, titre, ctx), ...notifs(n, ctx.quand)]);
+      await appliquer([actionTraceCreation(table, ligne, titre, ctx), ...notifs(n, ctx.quand)]);
       await recharger();
       return ligne;
     },
-    [contexte, recharger, moi, donnees, notifs],
+    [contexte, recharger, moi, donnees, notifs, appliquer],
   );
 
   const modifier = useCallback(
@@ -225,9 +277,9 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
       const valeurs: Record<string, unknown> = { Dossier: n.dossier, Type: n.type, Debut: ctx.quand, AupresExterne: n.aupresExterne, Demande: n.demande };
       if (n.tache) valeurs.Tache = n.tache;
       if (n.aupresAgent) valeurs.AupresAgent = n.aupresAgent;
-      const r = await transport.appliquer([["AddRecord", "Situations", null, valeurs]]);
+      const r = await appliquer([["AddRecord", "Situations", null, valeurs]]);
       const ligne = Number(r.retValues[0]);
-      const situation: Situation = { id: ligne, dossier: n.dossier, tache: n.tache, type: n.type, debut: ctx.quand, fin: null, aupresAgent: n.aupresAgent, aupresExterne: n.aupresExterne, demande: n.demande, creePar: session.email, cloturePar: "" };
+      const situation: Situation = { id: ligne, dossier: n.dossier, tache: n.tache, type: n.type, debut: ctx.quand, fin: null, aupresAgent: n.aupresAgent, aupresExterne: n.aupresExterne, demande: n.demande, creePar: sessionEffective.email, cloturePar: "" };
       const libelle = libelleSituation(situation, donnees.agents);
       const objet = objetDeLaSituation(situation, donnees.dossiers, donnees.taches);
       const d = donnees.dossiers.find((x) => x.id === n.dossier);
@@ -247,7 +299,7 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
         actionSignal(ctx),
       ]);
     },
-    [contexte, ecrire, donnees, moi, notifs, session.email],
+    [contexte, ecrire, donnees, moi, notifs, sessionEffective.email, appliquer],
   );
 
   const leverSituation = useCallback(
@@ -268,13 +320,13 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
             }]
           : [];
       await ecrire([
-        ["UpdateRecord", "Situations", s.id, { Fin: ctx.quand, CloturePar: session.email }],
+        ["UpdateRecord", "Situations", s.id, { Fin: ctx.quand, CloturePar: sessionEffective.email }],
         actionHistorique("Situations", s.id, "situation", s.tache ? `${libelle} (tâche « ${objet} »)` : libelle, "", ctx.quand, s.dossier),
         ...notifs(notif, ctx.quand),
         actionSignal(ctx),
       ]);
     },
-    [contexte, ecrire, donnees, moi, notifs, session.email],
+    [contexte, ecrire, donnees, moi, notifs, sessionEffective.email, appliquer],
   );
 
   const notifier = useCallback(
@@ -296,11 +348,12 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
 
   const lireHistorique = useCallback(async () => (await transport.lireTable("Historique")).map(versEntreeHistorique), []);
 
-  const parametres = useMemo(() => lireParametres(moi?.parametres ?? ""), [moi?.parametres]);
+  // En mode « en tant que », les réglages de la personne restent privés : réglages par défaut.
+  const parametres = useMemo(() => (enTantQue ? { ...lireParametres(""), visite: true } : lireParametres(moi?.parametres ?? "")), [moi?.parametres, enTantQue]);
   // Réglages personnels : ni historique ni signal (personne d'autre n'en a besoin).
   const enregistrerParametres = useCallback(
     async (p: Parametres) => {
-      if (!moi) return;
+      if (!moi || enTantQueRef.current) return;
       await ecrire([["UpdateRecord", "Agents", moi.id, { Parametres: ecrireParametres(p) }]]);
     },
     [moi, ecrire],
@@ -318,8 +371,13 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
   const valeur = useMemo<Magasin>(
     () => ({
       ...donnees,
-      session,
+      // Données personnelles de la personne « vue en tant que » : masquées.
+      ...(enTantQue ? { notifications: [], lectures: [], etiquettes: donnees.etiquettes.filter((e) => e.type !== "Personnelle") } : {}),
+      session: sessionEffective,
       moi,
+      moiReel,
+      enTantQue,
+      voirEnTantQue,
       enDirect,
       derniereLecture,
       recharger,
@@ -337,7 +395,7 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
       marquerLues,
       configurer,
     }),
-    [donnees, session, moi, enDirect, derniereLecture, recharger, ecrire, ecrireAvecSignal, creer, modifier, supprimer, lireHistorique, parametres, enregistrerParametres, ajouterSituation, leverSituation, notifier, marquerLues, configurer],
+    [donnees, sessionEffective, moi, moiReel, enTantQue, voirEnTantQue, enDirect, derniereLecture, recharger, ecrire, ecrireAvecSignal, creer, modifier, supprimer, lireHistorique, parametres, enregistrerParametres, ajouterSituation, leverSituation, notifier, marquerLues, configurer],
   );
 
   return <ContexteMagasin.Provider value={valeur}>{children}</ContexteMagasin.Provider>;
