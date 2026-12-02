@@ -10,6 +10,7 @@ import { Bienvenue } from "./ecrans/Bienvenue";
 import { Diagnostic } from "./ecrans/Diagnostic";
 import { Equipe } from "./ecrans/Equipe";
 import { EtatDivision } from "./ecrans/EtatDivision";
+import { Indicateurs } from "./ecrans/Indicateurs";
 import { Etiquettes } from "./ecrans/Etiquettes";
 import { Pilotage, PilotageAgent } from "./ecrans/Pilotage";
 import { Profil } from "./ecrans/Profil";
@@ -178,6 +179,7 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         {route.page === "dossier" && <FicheDossier id={route.id} />}
         {route.page === "bureau" && <VueBureau bureau={route.bureau} />}
         {route.page === "division" && <EtatDivision />}
+        {route.page === "indicateurs" && <Indicateurs />}
         {route.page === "pilotage" && <Pilotage />}
         {route.page === "pilotage-agent" && <PilotageAgent id={route.id} />}
         {route.page === "equipe" && <Equipe />}

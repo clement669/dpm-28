@@ -24,7 +24,9 @@ export function EtatDivision() {
   return (
     <>
       <h1 className="titre-page fr-mb-1w">État de la division</h1>
-      <p className="texte-intro texte-discret">Vue d'ensemble des dossiers ouverts. Les indicateurs détaillés arriveront dans un prochain lot.</p>
+      <p className="texte-intro texte-discret">
+        Vue d'ensemble des dossiers ouverts. <a className="fr-link fr-icon-line-chart-line fr-link--icon-left" href="#/indicateurs">Voir les indicateurs détaillés</a>
+      </p>
 
       <div className="grille-bureaux">
         {chiffres.map((c) => (

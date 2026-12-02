@@ -274,6 +274,15 @@ if (etat === "complet" || etat === "lot1" || etat === "lot2" || etat === "lot3" 
     ajouterLigne(s, { Dossier: d3, Type: "Demande à un collègue", Debut: maintenant - 86400 * 2, AupresAgent: moi, Demande: "Relire le tableau des effectifs avant l'envoi", CreePar: f });
     // Tâche de Clément en attente de la mairie.
     ajouterLigne(s, { Dossier: d2, Tache: 4, Type: "En attente de réponse", Debut: maintenant - 86400 * 6, AupresExterne: "Mairie de Châteaudun", CreePar: utilisateur.Email });
+    // Historique et situations passées, pour les indicateurs (lot 6).
+    ajouterLigne(s, { Dossier: d1, Tache: 1, Type: "En attente de réponse", Debut: maintenant - 86400 * 30, Fin: maintenant - 86400 * 18, AupresExterne: "Rectorat", CreePar: utilisateur.Email });
+    ajouterLigne(s, { Dossier: d2, Type: "En attente de signature", Debut: maintenant - 86400 * 12, Fin: maintenant - 86400 * 9, AupresAgent: 3, CreePar: utilisateur.Email });
+    ajouterLigne(s, { Dossier: d1, Tache: 2, Type: "À envoyer", Debut: maintenant - 86400 * 5, Fin: maintenant - 86400 * 4, CreePar: utilisateur.Email });
+    const h = table("Historique");
+    ajouterLigne(h, { TableCible: "Taches", Ligne: 1, Champ: "Avancement", Avant: "En cours", Apres: "Terminé", Quand: maintenant - 86400 * 2, Dossier: d1, Par: utilisateur.Email });
+    ajouterLigne(h, { TableCible: "Dossiers", Ligne: 4, Champ: "Avancement", Avant: "En cours", Apres: "Terminé", Quand: maintenant - 86400 * 20, Dossier: 4, Par: utilisateur.Email });
+    table("Dossiers").lignes.get(4)!.Etiquettes = ["L", 1];
+    table("Dossiers").lignes.get(4)!.Echeance = jour(-18);
     ajouterLigne(table("Notifications"), { Destinataire: moi, Type: "affectation", Titre: "Nouveau dossier pour vous", Texte: "Julie Bernard vous a confié le dossier « Carte scolaire 2027 ».", Lien: `#/dossiers/${d1}`, Dossier: d1, Nombre: 1, Lue: false, CreeLe: maintenant - 7200, Auteur: "julie.bernard@ac-orleans-tours.fr" });
   }
 }

@@ -17,7 +17,8 @@ export type Route =
   | { page: "etiquettes" }
   | { page: "reglages" }
   | { page: "installer" }
-  | { page: "diagnostic" };
+  | { page: "diagnostic" }
+  | { page: "indicateurs" };
 
 export function lireRoute(hash: string): Route {
   const morceaux = hash.replace(/^#\/?/, "").split("/").filter(Boolean);
@@ -33,6 +34,7 @@ export function lireRoute(hash: string): Route {
   if (morceaux[0] === "reglages") return { page: "reglages" };
   if (morceaux[0] === "installer") return { page: "installer" };
   if (morceaux[0] === "diagnostic") return { page: "diagnostic" };
+  if (morceaux[0] === "indicateurs") return { page: "indicateurs" };
   return { page: "accueil" };
 }
 
@@ -62,6 +64,8 @@ export function lienVers(r: Route): string {
       return "#/installer";
     case "diagnostic":
       return "#/diagnostic";
+    case "indicateurs":
+      return "#/indicateurs";
     default:
       return "#/";
   }

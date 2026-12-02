@@ -1,5 +1,20 @@
 # Journal des versions
 
+## 0.7.0 — lot 6 : indicateurs (2 décembre 2026)
+
+- Page « Indicateurs » (tuile d'accueil, lien depuis « État de la division »), filtres périmètre
+  (division, 1D, 2D, pilotés par la division) et période (année scolaire, 12 mois, depuis le début).
+- Chiffres clés : dossiers ouverts, en retard, à échéance dans 7 jours, part des échéances tenues
+  (dates de clôture lues dans le journal).
+- « Où passe le temps ? » : jours cumulés de travail, d'attente interne et d'attente externe ;
+  interlocuteurs qui font le plus attendre ; durée moyenne par type de situation.
+- Délai moyen par étiquette (équipe et officielles) ; saisonnalité des échéances et jalons sur
+  l'année scolaire.
+- Indicateurs nominatifs réservés à la personne et à sa hiérarchie : dossiers sans mouvement depuis
+  3 semaines, charge par personne (responsable, appui, tâches, retards, attentes).
+- Pastilles « attente externe » en violet, cohérentes avec les graphiques (palette vérifiée pour
+  les daltonismes).
+
 ## 0.6.0 — lot 5 : situations, demandes internes, notifications (2 décembre 2026)
 
 - Situations cumulables sur un dossier ou une tâche : à envoyer, en attente de réponse (auprès d'un

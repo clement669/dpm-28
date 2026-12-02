@@ -2510,7 +2510,7 @@ body {
 
 .situation--travail { background: var(--background-contrast-blue-ecume); color: var(--text-label-blue-ecume); }
 .situation--interne { background: var(--background-contrast-yellow-tournesol); color: var(--text-label-yellow-tournesol); }
-.situation--externe { background: var(--background-contrast-orange-terre-battue); color: var(--text-label-orange-terre-battue); }
+.situation--externe { background: var(--background-contrast-purple-glycine); color: var(--text-label-purple-glycine); }
 
 .situation__texte {
   overflow: hidden;
@@ -2820,4 +2820,180 @@ body {
   margin-bottom: 0.25rem;
   font-size: 0.75rem;
   color: var(--text-mention-grey);
+}
+
+/* ---------- Lot 6 : indicateurs ---------- */
+
+.filtres-indicateurs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.filtres-indicateurs .fr-select-group { min-width: 14rem; margin-bottom: 0; }
+
+.tuiles-chiffres {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.chiffre {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border-default-grey);
+  border-radius: 1rem;
+  background: var(--background-default-grey);
+  animation: monte 0.4s var(--ressort);
+}
+
+.chiffre__valeur {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 2.5rem;
+  color: var(--text-title-grey);
+  font-variant-numeric: tabular-nums;
+}
+
+.chiffre--alerte .chiffre__valeur { color: var(--text-default-error); }
+.chiffre__libelle { font-weight: 500; }
+.chiffre__detail { font-size: 0.75rem; color: var(--text-mention-grey); }
+
+.barre-empilee {
+  display: flex;
+  gap: 2px;
+  height: 1.5rem;
+  margin: 0.75rem 0;
+}
+
+.barre-empilee__segment {
+  min-width: 4px;
+  border-radius: 4px;
+  transform-origin: left;
+  animation: deploie 0.6s var(--ressort);
+}
+
+@keyframes deploie {
+  from { transform: scaleX(0); }
+}
+
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+.legende__pastille {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.375rem;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+
+.deux-colonnes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: 0 1.5rem;
+}
+
+.sous-titre-indicateur { margin-bottom: 0.75rem; font-size: 1rem; }
+
+.barres {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barres__ligne {
+  display: grid;
+  grid-template-columns: minmax(6rem, 10rem) 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.barres__libelle { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.barres__piste {
+  height: 0.75rem;
+  border-bottom: 1px solid var(--border-default-grey);
+}
+
+.barres__barre {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  transform-origin: left;
+  animation: deploie 0.6s var(--ressort);
+}
+
+.barres__valeur { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.colonnes {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 2px;
+  height: 11rem;
+}
+
+.colonnes__mois {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.colonnes__valeur { height: 1.25rem; font-size: 0.75rem; font-weight: 700; }
+
+.colonnes__piste {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  width: 70%;
+  border-bottom: 1px solid var(--border-default-grey);
+}
+
+.colonnes__barre {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  border-radius: 4px 4px 0 0;
+  background: #465f9d;
+  opacity: 0.55;
+  transform-origin: bottom;
+  animation: monte-colonne 0.6s var(--ressort);
+}
+
+.colonnes__mois--courant .colonnes__barre { opacity: 1; }
+
+@keyframes monte-colonne {
+  from { transform: scaleY(0); }
+}
+
+.colonnes__libelle {
+  margin-top: 0.25rem;
+  font-size: 0.6875rem;
+  color: var(--text-mention-grey);
+  white-space: nowrap;
+}
+
+.colonnes__mois--courant .colonnes__libelle { font-weight: 700; color: var(--text-title-grey); }
+
+.texte-alerte { color: var(--text-default-error); font-weight: 700; }
+
+@media (max-width: 36em) {
+  .barres__ligne { grid-template-columns: 1fr auto; }
+  .barres__piste { grid-column: 1 / -1; grid-row: 2; }
+  .colonnes__libelle { font-size: 0.5625rem; }
 }
