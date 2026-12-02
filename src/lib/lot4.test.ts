@@ -112,3 +112,14 @@ describe("installation comme application", () => {
     expect(adresseApplication("http://exemple.fr")).toBeNull();
   });
 });
+
+import { estPlusRecente } from "./miseAJour";
+
+describe("mises à jour", () => {
+  it("détecte une nouvelle version publiée, jamais en local", () => {
+    expect(estPlusRecente({ version: "0.5.1", commit: "abc1234", date: "" }, "ac6a8b7")).toBe(true);
+    expect(estPlusRecente({ version: "0.5.0", commit: "ac6a8b7", date: "" }, "ac6a8b7")).toBe(false);
+    expect(estPlusRecente(null, "ac6a8b7")).toBe(false);
+    expect(estPlusRecente({ version: "0.5.1", commit: "abc1234", date: "" }, "local")).toBe(false);
+  });
+});

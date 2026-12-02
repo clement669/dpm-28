@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.5.1 — rechargement et mises à jour (2 décembre 2026)
+
+- Diagnostic : boutons « Recharger l'outil (dernière version) », qui contourne le cache, et
+  « Recharger toute la page Grist » ; carte « Version » comparant la version chargée à celle en ligne.
+- Bandeau « Une nouvelle version est disponible — Mettre à jour » : vérification à l'ouverture, tous
+  les quarts d'heure et au retour de l'application au premier plan (application installée sur iOS).
+- Publication : fichier version.json produit à chaque construction.
+
 ## 0.5.0 — lot 4 : calendrier, frise, réglages, installation (2 décembre 2026)
 
 - **Trois affichages** dans « Mes dossiers » et les vues Bureau : Liste, **Calendrier** (mois ou

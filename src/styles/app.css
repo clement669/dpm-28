@@ -2464,3 +2464,24 @@ body {
   font-size: 0.8125rem;
   color: var(--text-mention-grey);
 }
+
+/* ---------- Mises à jour ---------- */
+
+.bandeau-maj {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  background: var(--background-contrast-info);
+  color: var(--text-default-info);
+  animation: monte 0.4s var(--ressort);
+}
+
+.boutons-recharge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}

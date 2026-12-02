@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BandeauMiseAJour } from "./components/BandeauMiseAJour";
 import { BarreHaute } from "./components/BarreHaute";
 import { chargerDonnees, Donnees, FournisseurMagasin, useMagasin } from "./donnees/magasin";
 import { etatDocument, installer } from "./donnees/installation";
@@ -165,6 +166,7 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         administrateur={peutGererEquipe(m.moi)}
         onDeconnexion={onDeconnexion}
       />
+      <BandeauMiseAJour />
       <main className="contenu" key={window.location.hash}>
         {route.page === "accueil" && <Accueil />}
         {route.page === "mes-dossiers" && <MesDossiers />}
