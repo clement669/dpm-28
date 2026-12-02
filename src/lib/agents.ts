@@ -16,6 +16,8 @@ export interface Agent {
   genre: string;
   /** « JJ/MM », ou vide. */
   anniversaire: string;
+  /** Réglages personnels, en JSON (voir lib/parametres.ts). */
+  parametres: string;
 }
 
 /** Normalise une adresse électronique pour la comparer (casse, espaces). */
@@ -35,6 +37,7 @@ export function versAgent(l: Ligne): Agent {
     administrateur: l.Administrateur === true,
     genre: texte(l.Genre),
     anniversaire: texte(l.Anniversaire),
+    parametres: texte(l.Parametres),
   };
 }
 

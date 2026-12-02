@@ -1,6 +1,6 @@
 /**
  * Banc d'essai : simule un document Grist dans le navigateur pour tester le widget sans Grist.
- * Uniquement en développement : npm run dev, puis /banc-essai/?etat=vide|lot0|lot1|lot2|installe|complet
+ * Uniquement en développement : npm run dev, puis /banc-essai/?etat=vide|lot0|lot1|lot2|lot3|installe|complet
  * (paramètres facultatifs : email=…, nom=…, role=…, bureau=1D,2D, admin=oui, rattache=non,
  * deux=oui pour afficher côte à côte un second widget connecté en tant que Florence Avignon). Seules les actions utilisées par le widget sont simulées.
  */
@@ -175,7 +175,8 @@ if (etat !== "vide") {
   ajouterLigne(table("Agents"), { Email: "sophie.martin@ac-orleans-tours.fr", Prenom: "Sophie", Nom: "Martin", Role: "Cheffe de bureau", Bureau: ["L", "1D"], Actif: true });
   ajouterLigne(table("Agents"), { Email: "florence.avignon@ac-orleans-tours.fr", Prenom: "Florence", Nom: "Avignon", Role: "Agent", Bureau: ["L", "1D", "2D"], Actif: true });
 }
-if (etat === "lot1" || etat === "lot2" || etat === "installe" || etat === "complet") {
+const avant = (lot: number) => ["lot1", "lot2", "lot3"].slice(0, lot).includes(etat);
+if (etat === "lot1" || etat === "lot2" || etat === "lot3" || etat === "installe" || etat === "complet") {
   const ag = table("Agents");
   ajouterColonne(ag, "NomComplet", { type: "Text", isFormula: true, formula: '" ".join(...)  $Prenom $Nom' });
   if (etat !== "lot1") {
@@ -183,6 +184,10 @@ if (etat === "lot1" || etat === "lot2" || etat === "installe" || etat === "compl
     ajouterColonne(ag, "Administrateur", { type: "Bool", isFormula: false });
     ajouterColonne(ag, "Genre", { type: "Choice", isFormula: false });
     ajouterColonne(ag, "Anniversaire", { type: "Text", isFormula: false });
+  }
+  if (!avant(3)) {
+    // lot 4 et suivants
+    ajouterColonne(ag, "Parametres", { type: "Text", isFormula: false });
   }
   creerTableSimple("Dossiers", [
     ["Titre", "Text"], ["Description", "Text"], ["Type", "Choice"], ["BureauPilote", "Choice"],
@@ -199,7 +204,7 @@ if (etat === "lot1" || etat === "lot2" || etat === "installe" || etat === "compl
   ]);
   creerTableSimple("Signal", [["Quand", "DateTime:Europe/Paris"]]);
   ajouterLigne(table("Signal"), { Quand: maintenant });
-  if (etat !== "lot1" && etat !== "lot2") {
+  if (!avant(3) || etat === "lot3") {
     // lot 3 et suivants
     ajouterColonne(table("Dossiers"), "Etiquettes", { type: "RefList:Etiquettes", isFormula: false });
     ajouterColonne(table("Historique"), "Dossier", { type: "Int", isFormula: false });
@@ -208,8 +213,9 @@ if (etat === "lot1" || etat === "lot2" || etat === "installe" || etat === "compl
     creerTableSimple("Messages", [["Fil", "Text"], ["Dossier", "Ref:Dossiers"], ["Auteur", "Text", "user.Email"], ["Texte", "Text"], ["Quand", "DateTime:Europe/Paris"]]);
     creerTableSimple("Lectures", [["Lecteur", "Text", "user.Email"], ["Fil", "Text"], ["DernierLu", "DateTime:Europe/Paris"]]);
   }
+  if (!avant(3)) creerTableSimple("Configuration", [["Cle", "Text"], ["Valeur", "Text"]]);
 }
-if (etat === "complet" || etat === "lot1" || etat === "lot2") {
+if (etat === "complet" || etat === "lot1" || etat === "lot2" || etat === "lot3") {
   const ag = table("Agents");
   ag.lignes.get(1)!.Genre = "Féminin";
   ajouterLigne(ag, { Email: "marc.durand@ac-orleans-tours.fr", Prenom: "Marc", Nom: "Durand", Role: "Chef de division", Bureau: ["L", "Division"], Actif: true, Genre: "Masculin" });
@@ -235,7 +241,7 @@ if (etat === "complet" || etat === "lot1" || etat === "lot2") {
   ajouterLigne(d, { Titre: "Ouvertures de classes 2D", Type: "Annuel", BureauPilote: "2D", Responsable: 2, Echeance: jour(20), Avancement: "En cours", CreeLe: maintenant - 86400 * 10 });
   const d7 = ajouterLigne(d, { Titre: "Dotations horaires", Type: "Annuel", BureauPilote: "2D", Responsable: paul, Echeance: jour(4), Avancement: "En cours", CreeLe: maintenant - 86400 * 15 });
   ajouterLigne(t, { Dossier: d7, Titre: "Tableau de répartition", Responsable: paul, Echeance: jour(4), Avancement: "À faire", Ordre: 1 });
-  if (etat === "complet") {
+  if (etat === "complet" || etat === "lot3") {
     const e = table("Etiquettes");
     const off = ajouterLigne(e, { Nom: "Carte scolaire", NomNormalise: "carte scolaire", Type: "Officielle", Portee: "2D", Couleur: "purple-glycine", Auteur: "julie.bernard@ac-orleans-tours.fr" });
     const eq = ajouterLigne(e, { Nom: "Relance mairie", NomNormalise: "relance mairie", Type: "Équipe", Couleur: "orange-terre-battue", Auteur: "florence.avignon@ac-orleans-tours.fr" });
@@ -247,6 +253,8 @@ if (etat === "complet" || etat === "lot1" || etat === "lot2") {
     ajouterLigne(table("Messages"), { Fil: `Dossiers:${d1}`, Dossier: d1, Auteur: "julie.bernard@ac-orleans-tours.fr", Texte: "Bonjour Clément, peux-tu intégrer les chiffres du collège Anatole France ? Le fichier est ici : https://docs.numerique.gouv.fr/docs/exemple/", Quand: maintenant - 3600 });
     // Florence peut voir et répondre : on l'ajoute en appui du dossier.
     table("Dossiers").lignes.get(d1)!.Contributeurs = ["L", 2];
+    ajouterLigne(t, { Dossier: d1, Titre: "Relecture par la cheffe", Responsable: moi, Echeance: jour(9), Avancement: "À faire", Ordre: 4 });
+    ajouterLigne(table("Jalons"), { Dossier: d2, Titre: "Réunion avec la mairie", Date: jour(12), Note: "" });
   }
 }
 

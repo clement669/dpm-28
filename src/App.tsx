@@ -14,6 +14,8 @@ import { Profil } from "./ecrans/Profil";
 import { VueBureau } from "./ecrans/VueBureau";
 import { FicheDossier } from "./ecrans/FicheDossier";
 import { Installation } from "./ecrans/Installation";
+import { Installer } from "./ecrans/Installer";
+import { Reglages } from "./ecrans/Reglages";
 import { MesDossiers } from "./ecrans/MesDossiers";
 import { elementsManquants, EtatDocument } from "./grist/schema";
 import { entretenirSession, fermerSession, ouvrirSession, Session } from "./grist/session";
@@ -174,6 +176,8 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         {route.page === "equipe" && <Equipe />}
         {route.page === "profil" && <Profil />}
         {route.page === "etiquettes" && <Etiquettes />}
+        {route.page === "reglages" && <Reglages />}
+        {route.page === "installer" && <Installer />}
         {route.page === "diagnostic" && <Diagnostic />}
       </main>
       <footer className="pied">

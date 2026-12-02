@@ -15,6 +15,8 @@ export type Route =
   | { page: "equipe" }
   | { page: "profil" }
   | { page: "etiquettes" }
+  | { page: "reglages" }
+  | { page: "installer" }
   | { page: "diagnostic" };
 
 export function lireRoute(hash: string): Route {
@@ -28,6 +30,8 @@ export function lireRoute(hash: string): Route {
   if (morceaux[0] === "equipe") return { page: "equipe" };
   if (morceaux[0] === "profil") return { page: "profil" };
   if (morceaux[0] === "etiquettes") return { page: "etiquettes" };
+  if (morceaux[0] === "reglages") return { page: "reglages" };
+  if (morceaux[0] === "installer") return { page: "installer" };
   if (morceaux[0] === "diagnostic") return { page: "diagnostic" };
   return { page: "accueil" };
 }
@@ -52,6 +56,10 @@ export function lienVers(r: Route): string {
       return "#/profil";
     case "etiquettes":
       return "#/etiquettes";
+    case "reglages":
+      return "#/reglages";
+    case "installer":
+      return "#/installer";
     case "diagnostic":
       return "#/diagnostic";
     default:

@@ -26,10 +26,10 @@ describe("installation des tables", () => {
 
   it("met à niveau un document du lot 0 sans toucher à l'existant", () => {
     const etat = toutPresent();
-    for (const t of ["Etiquettes", "Dossiers", "Taches", "Jalons", "Historique", "Signal", "Messages", "Lectures"]) etat[t] = undefined;
+    for (const t of ["Etiquettes", "Dossiers", "Taches", "Jalons", "Historique", "Signal", "Messages", "Lectures", "Configuration"]) etat[t] = undefined;
     for (const c of ["NomComplet", "Administrateur", "Genre", "Anniversaire"]) delete etat.Agents![c];
     const actions = actionsInstallation(etat);
-    expect(actions.filter((a) => a[0] === "AddTable").map((a) => a[1])).toEqual(["Etiquettes", "Dossiers", "Taches", "Jalons", "Historique", "Signal", "Messages", "Lectures"]);
+    expect(actions.filter((a) => a[0] === "AddTable").map((a) => a[1])).toEqual(["Etiquettes", "Dossiers", "Taches", "Jalons", "Historique", "Signal", "Messages", "Lectures", "Configuration"]);
     expect(actions.filter((a) => a[1] === "Agents").map((a) => a[2])).toEqual(["NomComplet", "Administrateur", "Genre", "Anniversaire"]);
     expect(actions).toContainEqual([
       "AddColumn", "Agents", "NomComplet", { type: "Text", isFormula: true, formula: TABLE_AGENTS.colonnes.find((c) => c.id === "NomComplet")!.formule },
@@ -87,5 +87,22 @@ describe("installation des tables", () => {
     expect(actions).toContainEqual(["SetDisplayFormula", "Taches", null, etat.Taches!.Dossier.ref, "$Dossier.Titre"]);
     etat.Dossiers!.Responsable.visibleCol = refNomComplet;
     expect(actionsFinitions(etat).some((a) => a[1] === "Dossiers" && a[2] === "Responsable")).toBe(false);
+  });
+});
+
+describe("mise à niveau vers le lot 4", () => {
+  it("ajoute la colonne Parametres et la table Configuration, rien d'autre", () => {
+    let n = 1;
+    const etat: EtatDocument = Object.fromEntries(
+      TABLES.map((t) => [t.id, Object.fromEntries(t.colonnes.map((c) => [c.id, { ref: n++, visibleCol: 1 }]))]),
+    );
+    delete etat.Agents!.Parametres;
+    etat.Configuration = undefined;
+    expect(actionsInstallation(etat)).toEqual([
+      ["AddColumn", "Agents", "Parametres", { type: "Text", isFormula: false }],
+      ["AddTable", "Configuration", []],
+      ["AddColumn", "Configuration", "Cle", { type: "Text", isFormula: false }],
+      ["AddColumn", "Configuration", "Valeur", { type: "Text", isFormula: false }],
+    ]);
   });
 });

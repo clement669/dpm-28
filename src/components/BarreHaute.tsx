@@ -83,8 +83,12 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
         {ouvert === "parametres" && (
           <div className="panneau" role="dialog" aria-label="Paramètres">
             <p className="panneau__titre">Paramètres</p>
-            <p className="panneau__vide fr-mb-2w">Vos réglages personnels (thème, notifications, accueil) arriveront dans un prochain lot.</p>
             <ul className="panneau__liens">
+              <li>
+                <a className="fr-link fr-icon-equalizer-line fr-link--icon-left" href="#/reglages" onClick={() => setOuvert(null)}>
+                  Mes réglages
+                </a>
+              </li>
               {administrateur && (
                 <li>
                   <a className="fr-link fr-icon-team-line fr-link--icon-left" href="#/equipe" onClick={() => setOuvert(null)}>
@@ -95,6 +99,11 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
               <li>
                 <a className="fr-link fr-icon-flag-line fr-link--icon-left" href="#/etiquettes" onClick={() => setOuvert(null)}>
                   Étiquettes
+                </a>
+              </li>
+              <li>
+                <a className="fr-link fr-icon-download-line fr-link--icon-left" href="#/installer" onClick={() => setOuvert(null)}>
+                  Installer l'application
                 </a>
               </li>
               <li>

@@ -5,6 +5,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Session } from "../grist/session";
 import { Agent, nomAgent, trouverAgent, versAgent } from "../lib/agents";
+import { ecrireParametres, lireParametres, Parametres } from "../lib/parametres";
 import { actionCreation, actionSignal, actionsModification, actionsSuppression, actionTraceCreation, Contexte } from "./actions";
 import {
   Dossier, EntreeHistorique, Etiquette, Jalon, Lecture, Message, Tache,
@@ -42,6 +43,9 @@ export interface Magasin extends Donnees {
   modifier(table: string, ligne: number, avant: Record<string, unknown>, apres: Record<string, unknown>, quandMs?: number, dossier?: number): Promise<void>;
   supprimer(table: string, ligne: number, titre: string, dossier?: number): Promise<void>;
   lireHistorique(): Promise<EntreeHistorique[]>;
+  /** Réglages personnels de la personne connectée (valeurs par défaut si rien n'est enregistré). */
+  parametres: Parametres;
+  enregistrerParametres(p: Parametres): Promise<void>;
 }
 
 export async function chargerDonnees(): Promise<Donnees> {
@@ -166,11 +170,22 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
 
   const lireHistorique = useCallback(async () => (await transport.lireTable("Historique")).map(versEntreeHistorique), []);
 
+  const moi = trouverAgent(donnees.agents, session.email);
+  const parametres = useMemo(() => lireParametres(moi?.parametres ?? ""), [moi?.parametres]);
+  // Réglages personnels : ni historique ni signal (personne d'autre n'en a besoin).
+  const enregistrerParametres = useCallback(
+    async (p: Parametres) => {
+      if (!moi) return;
+      await ecrire([["UpdateRecord", "Agents", moi.id, { Parametres: ecrireParametres(p) }]]);
+    },
+    [moi, ecrire],
+  );
+
   const valeur = useMemo<Magasin>(
     () => ({
       ...donnees,
       session,
-      moi: trouverAgent(donnees.agents, session.email),
+      moi,
       enDirect,
       derniereLecture,
       recharger,
@@ -180,8 +195,10 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
       modifier,
       supprimer,
       lireHistorique,
+      parametres,
+      enregistrerParametres,
     }),
-    [donnees, session, enDirect, derniereLecture, recharger, ecrire, ecrireAvecSignal, creer, modifier, supprimer, lireHistorique],
+    [donnees, session, moi, enDirect, derniereLecture, recharger, ecrire, ecrireAvecSignal, creer, modifier, supprimer, lireHistorique, parametres, enregistrerParametres],
   );
 
   return <ContexteMagasin.Provider value={valeur}>{children}</ContexteMagasin.Provider>;

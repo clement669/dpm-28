@@ -33,7 +33,14 @@ pour les cheffes, « Chef de division » pour le chef ; l'accord (Chef/Cheffe) s
 Passage au lot 3 (version 0.4.0) : la mise à jour du document crée les tables Etiquettes, Jalons,
 Messages et Lectures. Rien d'autre à faire.
 
+Passage au lot 4 (version 0.5.0) : la mise à jour ajoute la colonne Parametres (table Agents) et la
+table Configuration. Ensuite, dans Paramètres → **Installer l'application**, collez une fois l'adresse
+de la page de l'outil (administrateur) : chacun aura alors le lien, le QR code et le pas-à-pas.
+
 ## 3. En faire une application (recommandé)
+
+Le pas-à-pas est aussi dans l'outil : menu Paramètres → **Installer l'application** (avec le lien
+et un QR code pour les téléphones). Captures d'écran : voir `public/aide/LISEZMOI.md`.
 
 Pour ouvrir l'outil dans sa propre fenêtre, sans les menus de Grist :
 

@@ -58,6 +58,8 @@ export const TABLE_AGENTS: DefTable = {
     choix("Genre", GENRES),
     // Jour et mois seulement (« 25/12 »), facultatif.
     { id: "Anniversaire", type: "Text" },
+    // Ajoutée au lot 4 : réglages personnels en JSON (voir lib/parametres.ts).
+    { id: "Parametres", type: "Text" },
   ],
 };
 
@@ -169,6 +171,15 @@ export const TABLE_SIGNAL: DefTable = {
   colonnes: [{ id: "Quand", type: "DateTime:Europe/Paris" }],
 };
 
+/** Réglages communs à toute la division (adresse de l'application…), gérés par l'administrateur. */
+export const TABLE_CONFIGURATION: DefTable = {
+  id: "Configuration",
+  colonnes: [
+    { id: "Cle", type: "Text" },
+    { id: "Valeur", type: "Text" },
+  ],
+};
+
 /** Ordre de création : une table est créée avant les colonnes qui y font référence. */
 export const TABLES: DefTable[] = [
   TABLE_CONNEXIONS,
@@ -181,6 +192,7 @@ export const TABLES: DefTable[] = [
   TABLE_SIGNAL,
   TABLE_MESSAGES,
   TABLE_LECTURES,
+  TABLE_CONFIGURATION,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

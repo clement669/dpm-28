@@ -1873,3 +1873,594 @@ body {
 .discussion__aide {
   margin: -0.25rem 0 0;
 }
+
+/* =====================================================================
+ * Lot 4 : calendrier, frise, transitions, réglages, installation
+ * ===================================================================== */
+
+.barre-outils {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.barre-outils .filtres {
+  margin-bottom: 0;
+}
+
+/* Sélecteur d'affichage : la pastille glisse avec un rebond. */
+.selecteur-affichage {
+  position: relative;
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 2rem;
+  background: var(--background-contrast-grey);
+}
+
+.selecteur-affichage__pastille {
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  left: 0;
+  width: var(--l);
+  transform: translateX(var(--x));
+  border-radius: 2rem;
+  background: var(--background-default-grey);
+  box-shadow: 0 1px 3px rgba(0, 0, 18, 0.16);
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.selecteur-affichage__option {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: 2rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-mention-grey);
+  transition: color 0.2s ease;
+}
+
+.selecteur-affichage__option[aria-checked="true"] {
+  color: var(--text-action-high-blue-france);
+}
+
+@media (max-width: 36em) {
+  .selecteur-affichage__libelle {
+    display: none;
+  }
+}
+
+/* Filtre par étiquette */
+.filtre-etiquettes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  margin-bottom: 1.25rem;
+}
+
+.etiquette--filtre {
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.2s ease, transform 0.3s var(--ressort);
+}
+
+.etiquette--filtre:hover {
+  opacity: 0.85;
+}
+
+.etiquette--filtre[aria-pressed="true"] {
+  opacity: 1;
+  transform: scale(1.06);
+  box-shadow: 0 0 0 2px var(--background-default-grey), 0 0 0 3.5px var(--etiquette-bord);
+}
+
+/* Changement d'affichage : entrée avec un léger rebond, cartes en cascade. */
+.vue {
+  animation: vue-entree 0.55s cubic-bezier(0.34, 1.45, 0.64, 1) both;
+}
+
+.vue .cartes-dossiers > li,
+.vue .frise__element,
+.vue .calendrier__puces > * {
+  animation: monte 0.5s var(--ressort) both;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+
+@keyframes vue-entree {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.filtres--petits .filtres__option {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+/* ---------- Éléments datés ---------- */
+
+.puce-agenda {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 0.375rem;
+  border-left: 3px solid var(--couleur-bureau, var(--border-default-grey));
+  font-size: 0.75rem;
+  line-height: 1.375rem;
+  background: var(--background-default-grey);
+  background-image: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 18, 0.1);
+  color: var(--text-default-grey);
+  transition: transform 0.25s var(--ressort), box-shadow 0.2s ease;
+}
+
+.puce-agenda:hover {
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 4px 10px rgba(0, 0, 18, 0.16);
+}
+
+.puce-agenda--1d { --couleur-bureau: var(--border-plain-green-menthe); }
+.puce-agenda--2d { --couleur-bureau: var(--border-plain-purple-glycine); }
+.puce-agenda--division { --couleur-bureau: var(--border-plain-orange-terre-battue); }
+
+.puce-agenda__texte {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.puce-agenda--dossier {
+  font-weight: 700;
+}
+
+.puce-agenda--jalon [class*="fr-icon-"] {
+  color: var(--text-label-orange-terre-battue);
+}
+
+.puce-agenda--fait {
+  opacity: 0.55;
+}
+
+.puce-agenda--fait .puce-agenda__texte {
+  text-decoration: line-through;
+}
+
+.puce-agenda--retard {
+  background: var(--background-contrast-error);
+  color: var(--text-default-error);
+}
+
+.legende-agenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0.75rem 0 0;
+}
+
+/* ---------- Calendrier ---------- */
+
+.calendrier,
+.frise {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--background-default-grey);
+  border: 1px solid var(--border-default-grey);
+}
+
+.calendrier__barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.calendrier__barre .filtres {
+  margin: 0;
+}
+
+.calendrier__navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.calendrier__jour-mobile {
+  display: none;
+}
+
+.calendrier__titre {
+  min-width: 11rem;
+  margin: 0;
+  font-size: 1.125rem;
+  text-align: center;
+}
+
+.calendrier__titre::first-letter {
+  text-transform: uppercase;
+}
+
+.calendrier__grille {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  animation: glisse-calendrier 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+@keyframes glisse-calendrier {
+  from { opacity: 0; transform: translateX(calc(var(--sens, 0) * 24px)); }
+}
+
+.calendrier__grille th {
+  padding: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: left;
+  color: var(--text-mention-grey);
+  background: transparent;
+}
+
+.calendrier__grille td {
+  height: 6.5rem;
+  padding: 0.25rem;
+  vertical-align: top;
+  border: 1px solid var(--border-default-grey);
+  background: var(--background-default-grey);
+}
+
+.calendrier__grille--semaine td {
+  height: 16rem;
+}
+
+.calendrier__jour--hors {
+  background: var(--background-alt-grey) !important;
+}
+
+.calendrier__jour--hors .calendrier__numero {
+  color: var(--text-disabled-grey);
+}
+
+.calendrier__jour--aujourdhui {
+  box-shadow: inset 0 0 0 2px var(--border-action-high-blue-france);
+}
+
+.calendrier__jour--aujourdhui .calendrier__numero {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--background-action-high-blue-france);
+  color: var(--text-inverted-blue-france);
+}
+
+.calendrier__numero {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.calendrier__date-entete {
+  font-weight: 700;
+  color: var(--text-title-grey);
+}
+
+.calendrier__puces {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.calendrier__plus {
+  font-size: 0.75rem;
+  text-align: left;
+  color: var(--text-action-high-blue-france);
+}
+
+.calendrier__vide {
+  color: var(--text-disabled-grey);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 48em) {
+  .calendrier__grille--mois td {
+    height: 4.5rem;
+  }
+  .calendrier__grille--mois .puce-agenda__texte {
+    display: none;
+  }
+  .calendrier__grille--mois .puce-agenda {
+    justify-content: center;
+    padding: 0.125rem;
+  }
+  .calendrier__grille--semaine,
+  .calendrier__grille--semaine thead,
+  .calendrier__grille--semaine tbody,
+  .calendrier__grille--semaine tr,
+  .calendrier__grille--semaine td {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .calendrier__grille--semaine thead {
+    display: none;
+  }
+  .calendrier__jour-mobile {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .calendrier__titre {
+    min-width: 0;
+    flex: 1;
+    font-size: 1rem;
+  }
+}
+
+/* ---------- Frise ---------- */
+
+.frise__sens {
+  margin-left: 0.75rem;
+}
+
+.frise__defilement {
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: 0.75rem;
+  background: var(--background-alt-grey);
+  cursor: grab;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.frise__defilement:active {
+  cursor: grabbing;
+}
+
+.frise__piste {
+  position: relative;
+  min-height: 10rem;
+  user-select: none;
+}
+
+.frise__passe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: repeating-linear-gradient(-45deg, transparent 0 8px, rgba(0, 0, 18, 0.025) 8px 16px);
+}
+
+.frise__graduation {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding: 0.25rem 0 0 0.25rem;
+  border-left: 1px solid var(--border-default-grey);
+  font-size: 0.6875rem;
+  color: var(--text-mention-grey);
+  white-space: nowrap;
+}
+
+.frise__graduation--mois {
+  border-left: 1.5px solid var(--border-plain-grey);
+  font-weight: 700;
+  color: var(--text-title-grey);
+  text-transform: capitalize;
+}
+
+.frise__aujourdhui {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 2px solid var(--border-action-high-blue-france);
+  z-index: 2;
+}
+
+.frise__aujourdhui span {
+  position: absolute;
+  top: 1.5rem;
+  left: 0;
+  transform: translateX(-50%);
+  padding: 0 0.5rem;
+  border-radius: 1rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--background-action-high-blue-france);
+  color: var(--text-inverted-blue-france);
+}
+
+.frise__element {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  transform: translateX(-0.3125rem);
+  z-index: 3;
+}
+
+.frise__element .puce-agenda {
+  max-width: 16rem;
+}
+
+.frise__point {
+  width: 0.625rem;
+  height: 0.625rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--background-default-grey);
+  background: var(--couleur-bureau);
+  box-shadow: 0 0 0 1px var(--couleur-bureau);
+}
+
+.frise__point--1d { --couleur-bureau: var(--border-plain-green-menthe); }
+.frise__point--2d { --couleur-bureau: var(--border-plain-purple-glycine); }
+.frise__point--division { --couleur-bureau: var(--border-plain-orange-terre-battue); }
+
+/* ---------- Mes réglages ---------- */
+
+.cartes-choix {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+}
+
+.carte-choix {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-default-grey);
+  text-align: left;
+  transition: transform 0.35s var(--ressort), border-color 0.2s ease;
+}
+
+.carte-choix:hover {
+  transform: translateY(-2px);
+}
+
+.carte-choix[aria-checked="true"] {
+  border: 2px solid var(--border-action-high-blue-france);
+  background: var(--background-alt-blue-france);
+}
+
+.carte-choix__icone {
+  color: var(--text-action-high-blue-france);
+}
+
+.carte-choix__titre {
+  font-weight: 700;
+}
+
+.carte-choix__texte {
+  font-size: 0.8125rem;
+  color: var(--text-mention-grey);
+}
+
+/* ---------- Installer l'application ---------- */
+
+.adresse-app {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.adresse-app__texte {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  flex: 1;
+  min-width: 16rem;
+}
+
+.adresse-app__url {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+  background: var(--background-alt-grey);
+}
+
+.adresse-app__boutons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.adresse-app__saisie {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.adresse-app__saisie .fr-input {
+  margin: 0;
+}
+
+.code-qr {
+  flex-shrink: 0;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 18, 0.16);
+}
+
+.etapes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.etape {
+  display: flex;
+  gap: 1rem;
+  padding: 0 0 1.25rem;
+  animation: monte 0.45s var(--ressort) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+.etape__numero {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  font-weight: 700;
+  background: var(--background-action-high-blue-france);
+  color: var(--text-inverted-blue-france);
+}
+
+.etape__corps {
+  flex: 1;
+  min-width: 0;
+}
+
+.etape__titre {
+  margin: 0.25rem 0 0.125rem;
+  font-weight: 700;
+}
+
+.etape__detail {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+}
+
+.capture {
+  display: block;
+  max-width: min(100%, 32rem);
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-default-grey);
+}
+
+.capture--vide {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px dashed var(--border-default-grey);
+  font-size: 0.8125rem;
+  color: var(--text-mention-grey);
+}

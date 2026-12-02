@@ -1,5 +1,21 @@
 # Journal des versions
 
+## 0.5.0 — lot 4 : calendrier, frise, réglages, installation (2 décembre 2026)
+
+- **Trois affichages** dans « Mes dossiers » et les vues Bureau : Liste, **Calendrier** (mois ou
+  semaine, navigation, « Aujourd'hui ») et **Frise** (ligne du temps centrée sur aujourd'hui, passé à
+  gauche, à venir à droite, glisser pour faire défiler, échelles semaines/mois/trimestres).
+  Échéances de dossiers, tâches et jalons, couleur du bureau pilote, retards en rouge.
+- Passage d'un affichage à l'autre animé : pastille qui glisse avec un rebond, entrée en cascade.
+  Animations réduites si le poste le demande.
+- **Filtre par étiquette** (au moins une des étiquettes choisies), dans les trois affichages.
+- **Mes réglages** (menu Paramètres) : affichage par défaut, et choix de rouvrir le dernier affichage
+  utilisé. Enregistrés en JSON dans la nouvelle colonne Agents.Parametres.
+- **Installer l'application** (menu Paramètres) : pas-à-pas Windows (Edge), iPhone/iPad (Safari),
+  Android (Chrome) ; adresse de l'application (avec style=singlePage) enregistrée par l'administrateur,
+  bouton Ouvrir, copie, QR code ; emplacements pour des captures d'écran (dossier public/aide).
+- Nouvelle table Configuration (réglages communs à la division).
+
 ## 0.4.0 — lot 3 : mini-tchat, étiquettes, jalons (2 décembre 2026)
 
 - **Mini-tchat** sur chaque dossier (dans la fiche), chaque tâche et chaque jalon (panneau latéral) :
