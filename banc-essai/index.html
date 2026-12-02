@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Banc d'essai — Grist simulé</title>
+    <style>
+      html, body { margin: 0; height: 100%; font-family: sans-serif; }
+      body { display: flex; flex-direction: column; }
+      #bandeau { padding: 6px 12px; background: #fff3cd; font-size: 13px; }
+      iframe { flex: 1; border: 0; width: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="bandeau">Banc d'essai : Grist simulé en mémoire (rien n'est enregistré).</div>
+    <iframe id="widget" src="../"></iframe>
+    <script type="module" src="./banc.ts"></script>
+  </body>
+</html>

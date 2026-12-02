@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    // Deux assouplissements nécessaires au code de l'API Grist copié dans vendor/ (écrit avec ces réglages).
+    "strictPropertyInitialization": false,
+    "useUnknownInCatchVariables": false,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "types": ["vite/client", "node"],
+    "paths": {
+      "app/plugin/*": ["./vendor/grist-plugin-api/app/plugin/*"]
+    }
+  },
+  "include": ["src", "banc-essai", "vite.config.ts"]
+}

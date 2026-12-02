@@ -1,0 +1,304 @@
+/*
+ * Mise en page propre au widget. Les couleurs, la police et les composants viennent du DSFR
+ * (variables --background-…, --text-…) : on ne redéfinit aucun « fondamental ».
+ */
+
+html,
+body,
+#racine {
+  height: 100%;
+}
+
+body {
+  background: var(--background-alt-grey);
+}
+
+.page {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.page--centree {
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+/* ---------- Barre du haut ---------- */
+
+.barre {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--background-default-grey);
+  border-bottom: 1px solid var(--border-default-grey);
+}
+
+.barre__marque {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.barre__logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border-radius: 0.75rem;
+  background: var(--background-action-high-blue-france);
+  color: var(--text-inverted-blue-france);
+}
+
+.barre__titre {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+  color: var(--text-title-grey);
+}
+
+.barre__sous-titre {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  color: var(--text-mention-grey);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.barre__actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Boutons ronds (notifications, paramètres, profil) */
+.rond {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--background-alt-blue-france);
+  color: var(--text-action-high-blue-france);
+  cursor: pointer;
+}
+
+.rond:hover {
+  background: var(--background-alt-blue-france-hover);
+}
+
+.rond[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 2px var(--border-action-high-blue-france);
+}
+
+.rond--avatar {
+  background: transparent;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 700;
+  user-select: none;
+}
+
+.avatar--md {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 0.875rem;
+}
+
+.avatar--lg {
+  width: 3.5rem;
+  height: 3.5rem;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+/* Panneaux déroulants */
+.panneau {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  width: 20rem;
+  max-width: calc(100vw - 2rem);
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: var(--background-overlap-grey);
+  box-shadow: 0 6px 18px 0 rgba(0, 0, 18, 0.16);
+  z-index: 20;
+}
+
+.panneau__titre {
+  margin: 0 0 0.75rem;
+  font-weight: 700;
+}
+
+.panneau__vide {
+  margin: 0;
+  color: var(--text-mention-grey);
+  font-size: 0.875rem;
+}
+
+.profil {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.profil__nom {
+  margin: 0;
+  font-weight: 700;
+}
+
+.profil__detail {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-mention-grey);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Contenu ---------- */
+
+.contenu {
+  flex: 1;
+  width: 100%;
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.accueil {
+  margin-bottom: 2rem;
+  padding: 1.5rem 2rem;
+  border-radius: 1rem;
+  background: var(--background-contrast-blue-ecume);
+}
+
+.accueil__titre {
+  margin-bottom: 0.5rem;
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+}
+
+.accueil__texte {
+  margin: 0;
+  max-width: 52rem;
+}
+
+.grille-verifs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: 1rem;
+}
+
+.verif {
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  background: var(--background-default-grey);
+  border: 1px solid var(--border-default-grey);
+  border-left-width: 4px;
+}
+
+.verif--ok { border-left-color: var(--border-plain-success); }
+.verif--attention { border-left-color: var(--border-plain-warning); }
+.verif--erreur { border-left-color: var(--border-plain-error); }
+.verif--attente,
+.verif--bloque { border-left-color: var(--border-default-grey); }
+
+.verif__tete {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.verif--ok .verif__icone { color: var(--text-default-success); }
+.verif--attention .verif__icone { color: var(--text-default-warning); }
+.verif--erreur .verif__icone { color: var(--text-default-error); }
+.verif--attente .verif__icone,
+.verif--bloque .verif__icone { color: var(--text-mention-grey); }
+
+.verif__titre {
+  flex: 1;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.verif__statut {
+  font-size: 0.75rem;
+  color: var(--text-mention-grey);
+}
+
+.verif__message {
+  margin: 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.apercu-icones {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+  color: var(--text-action-high-blue-france);
+}
+
+.formulaire {
+  margin-top: 1rem;
+}
+
+.formulaire__ligne {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.formulaire .fr-input-group,
+.formulaire .fr-select-group {
+  margin-bottom: 0.75rem;
+}
+
+.carte-centrale {
+  max-width: 28rem;
+  padding: 2rem;
+  border-radius: 1rem;
+  text-align: center;
+  background: var(--background-default-grey);
+  box-shadow: 0 6px 18px 0 rgba(0, 0, 18, 0.08);
+}
+
+.carte-centrale__icone {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: var(--text-action-high-blue-france);
+}
+
+.carte-centrale__icone::before {
+  --icon-size: 2.5rem;
+}
+
+.pied {
+  padding: 1rem 1.5rem;
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--text-mention-grey);
+}
