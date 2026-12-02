@@ -14,7 +14,13 @@ export interface BlagueInitiale {
   theme: string;
   masquee?: boolean;
   plusSouventPour?: string[];
+  /** Lot de contenus qui l'a apportée (1 par défaut). */
+  lot?: number;
 }
+
+/** Dernier lot de blagues livré. Les documents plus anciens reçoivent les lots manquants. */
+export const LOT_BLAGUES = 2;
+export const CLE_LOT_BLAGUES = "LotBlagues";
 
 export const BLAGUES_INITIALES: BlagueInitiale[] = [
   { theme: "Budget", debut: "Combien faut-il d'agents de la DSDEN pour changer une ampoule ?", milieu: "Un pour rédiger la demande, un pour la viser, un pour la signer…", chute: "… et un pour constater que la ligne budgétaire « ampoules » a disparu en 2019." },
@@ -55,6 +61,9 @@ export const BLAGUES_INITIALES: BlagueInitiale[] = [
   { theme: "Carte scolaire", debut: "Combien de chiffres après la virgule dans un effectif prévisionnel ?", milieu: "Aucun : un élève ne se coupe pas en deux.", chute: "Sauf en garde alternée, où il compte dans deux secteurs." },
   { theme: "Locaux", debut: "Le bureau compte un nouveau collègue depuis cet automne.", milieu: "Discret, toujours présent, jamais malade…", chute: "… c'est le champignon au-dessus de l'armoire." },
   { theme: "Budget", debut: "« On a des moyens pour la rentrée ? »", milieu: "« Oui : les mêmes que l'an dernier… »", chute: "« … moins ceux qu'on n'avait pas. »" },
+  // Lot 8 (validées le 2 décembre 2026) : ajoutées aux documents existants par le lot de contenus n° 2.
+  { lot: 2, theme: "Informatique", debut: "À quoi reconnaît-on un fichier Excel partagé de la division ?", milieu: "La première cellule dit « NE RIEN MODIFIER ».", chute: "Elle a déjà été modifiée par trois personnes, dont celle qui l'a écrite." },
+  { lot: 2, theme: "Carte scolaire", debut: "L'imprimante du service n'imprime qu'en noir et blanc.", milieu: "Le chef voulait la carte scolaire avec les fermetures en rouge.", chute: "On lui a répondu qu'en gris, ça faisait moins peur aux maires." },
   // Remplaçantes : livrées masquées.
   { masquee: true, theme: "Jargon", debut: "À la DSDEN, on ne dit pas « je suis débordé ».", chute: "On dit « je suis en flux tendu sur un périmètre élargi »." },
   { masquee: true, theme: "Administration", debut: "La note au DASEN devait tenir sur une page.", milieu: "Elle a été retravaillée.", chute: "Elle tient désormais sur une page… plus cinq annexes." },
@@ -66,8 +75,9 @@ export const BLAGUES_INITIALES: BlagueInitiale[] = [
   { masquee: true, theme: "Carte scolaire", debut: "Pourquoi chaque tableau d'effectifs a-t-il une colonne « Observations » ?", chute: "Pour pouvoir y écrire « voir avec la mairie »." },
 ];
 
-export function actionsBlaguesInitiales(): unknown[][] {
-  return BLAGUES_INITIALES.map((b) => [
+/** Blagues à ajouter : toutes à la création de la table, sinon celles des lots plus récents. */
+export function actionsBlaguesInitiales(depuisLot = 0): unknown[][] {
+  return BLAGUES_INITIALES.filter((b) => (b.lot ?? 1) > depuisLot).map((b) => [
     "AddRecord",
     "Blagues",
     null,

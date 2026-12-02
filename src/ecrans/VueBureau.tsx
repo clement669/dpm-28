@@ -1,4 +1,5 @@
 import { VueDossiers } from "../components/VueDossiers";
+import { BoutonAide } from "../components/Aide";
 import { useMagasin } from "../donnees/magasin";
 import { implication } from "../lib/dossiers";
 import { dossiersDuBureau } from "../lib/pilotage";
@@ -14,7 +15,7 @@ export function VueBureau({ bureau }: { bureau: string }) {
     <>
       <div className="entete-page">
         <div>
-          <h1 className="titre-page">Bureau {bureau}</h1>
+          <h1 className="titre-page">Bureau {bureau} <BoutonAide cible="dossiers#resume" /></h1>
           <p className="texte-discret fr-mb-0">
             Les dossiers pilotés par le bureau du {bureau === "1D" ? "premier" : "second"} degré. Ceux dont vous n'êtes pas chargé s'affichent en résumé.
           </p>

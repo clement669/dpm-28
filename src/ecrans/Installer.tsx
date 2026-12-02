@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
+import { BoutonAide } from "../components/Aide";
 import { CodeQR } from "../components/CodeQR";
 import { useMagasin } from "../donnees/magasin";
 import { transport } from "../donnees/transport";
@@ -115,7 +116,7 @@ export function Installer() {
 
   return (
     <>
-      <h1 className="titre-page fr-mb-1w">Installer l'application</h1>
+      <h1 className="titre-page fr-mb-1w">Installer l'application <BoutonAide cible="installer" /></h1>
       <p className="texte-intro texte-discret">
         Ajoutez Pilotage DPM à votre ordinateur ou à votre téléphone : il s'ouvrira comme une application, sans les menus de Grist. Rien n'est
         installé sur le poste : c'est la page de l'outil, présentée autrement.

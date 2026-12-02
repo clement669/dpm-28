@@ -33,6 +33,8 @@ export interface Parametres {
   tirages: { accueil: EtatTirage; blagues: EtatTirage };
   /** Blagues que l'agent ne veut plus revoir (👎) et celles qu'il aime (👍). */
   blagues: { bof: string[]; aime: string[] };
+  /** Lot 8 : visite guidée déjà vue (elle ne se lance plus d'elle-même). */
+  visite: boolean;
 }
 
 export const PARAMETRES_PAR_DEFAUT: Parametres = {
@@ -44,6 +46,7 @@ export const PARAMETRES_PAR_DEFAUT: Parametres = {
   derniereVisite: "",
   tirages: { accueil: { poids: {}, historique: [] }, blagues: { poids: {}, historique: [] } },
   blagues: { bof: [], aime: [] },
+  visite: false,
 };
 
 const chaines = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
@@ -91,6 +94,7 @@ export function lireParametres(json: string): Parametres {
       bof: chaines((brut.blagues as Record<string, unknown> | undefined)?.bof),
       aime: chaines((brut.blagues as Record<string, unknown> | undefined)?.aime),
     },
+    visite: brut.visite === true,
   } as Parametres;
 }
 

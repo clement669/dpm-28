@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BoutonAide } from "../components/Aide";
 import { ChampTexte } from "../components/ChampTexte";
 import { Avatar } from "../components/Avatar";
 import { useMagasin } from "../donnees/magasin";
@@ -31,7 +32,7 @@ export function Profil() {
         <div className="carte-personne__tete">
           <Avatar nom={nomAgent(moi)} email={moi.email} taille="lg" />
           <div>
-            <h1 className="titre-page">Mon profil</h1>
+            <h1 className="titre-page">Mon profil <BoutonAide cible="reglages#profil" /></h1>
             <span className="texte-discret">{moi.email}</span>
           </div>
         </div>

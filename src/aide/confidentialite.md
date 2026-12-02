@@ -1,0 +1,21 @@
+# Qui voit quoi
+
+L'outil sépare les responsabilités, pas les personnes : toute l'équipe voit l'état général, chacun voit le détail de ce qui le concerne.
+
+## Les dossiers {#dossiers}
+
+- **Agent** : le détail de ses dossiers (responsable, en appui, ou tâche confiée) ; ailleurs, le titre, l'avancement et l'échéance.
+- **Cheffe de bureau** : tout le détail des dossiers de son bureau.
+- **Chef de division** : tout.
+
+Voir le détail d'un dossier permet de le modifier. Changer le responsable ou les personnes en appui est réservé à l'encadrement.
+
+## Ce qui reste personnel {#personnel}
+
+- Vos **réglages**, vos **étiquettes personnelles** et votre **anniversaire** ne sont visibles que de vous.
+- Le **message du jour**, les **félicitations** et les **blagues** ne sont ni tracés ni visibles de la hiérarchie.
+- Les **indicateurs par personne** ne sont visibles que de la personne et de sa hiérarchie.
+
+## Ce qui est tracé {#trace}
+
+Le journal de chaque dossier garde les modifications (qui, quoi, quand) : c'est la mémoire du dossier et la base des indicateurs. Les changements annulés dans les 3 secondes n'y apparaissent jamais.

@@ -49,6 +49,8 @@ npm run dev     # serveur local ; banc d'essai sur /banc-essai/?etat=vide|lot0|l
 - **Vérifier la publication** : GitHub lance parfois la publication avec retard, voire pas du tout.
   Après chaque envoi, vérifier l'onglet Actions ; au besoin, relancer « Tests et publication »
   avec « Run workflow ».
+- **Documentation** : un article Markdown par fonction dans `src/aide/` (livré avec chaque version).
+  Les captures se régénèrent depuis le banc d'essai : `npm run dev`, puis `python3 outils/captures.py`.
 - **Lanceur contre le cache** : `index.html` lit `version.json` (jamais en cache) puis charge le
   code de la version en ligne. Les navigateurs qui gardent une ancienne page (Safari, application
   installée sur iOS) obtiennent donc quand même la dernière version.

@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { Avatar } from "./Avatar";
+import { lancerVisite } from "./Visite";
 
 type Panneau = "notifications" | "parametres" | "profil" | null;
 
@@ -57,6 +58,7 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
         {avant}
         <button
           className={`rond ${nonLues ? "fr-icon-notification-3-fill rond--alerte" : "fr-icon-notification-3-line"}`}
+          data-visite="cloche"
           title={nonLues ? `${nonLues} notification${nonLues > 1 ? "s" : ""} non lue${nonLues > 1 ? "s" : ""}` : "Notifications"}
           aria-label={nonLues ? `Notifications : ${nonLues} non lue${nonLues > 1 ? "s" : ""}` : "Notifications"}
           aria-expanded={ouvert === "notifications"}
@@ -69,6 +71,7 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
           )}
         </button>
         <button
+          data-visite="parametres"
           className="rond fr-icon-settings-5-line"
           title="Paramètres"
           aria-label="Paramètres"
@@ -76,6 +79,7 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
           onClick={() => basculer("parametres")}
         />
         <button
+          data-visite="profil"
           className="rond rond--avatar"
           title="Mon profil"
           aria-label="Mon profil"
@@ -122,6 +126,23 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
                 <a className="fr-link fr-icon-download-line fr-link--icon-left" href="#/installer" onClick={() => setOuvert(null)}>
                   Installer l'application
                 </a>
+              </li>
+              <li>
+                <a className="fr-link fr-icon-book-2-line fr-link--icon-left" href="#/aide" onClick={() => setOuvert(null)}>
+                  Aide et documentation
+                </a>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  className="fr-link fr-icon-compass-3-line fr-link--icon-left"
+                  onClick={() => {
+                    setOuvert(null);
+                    lancerVisite();
+                  }}
+                >
+                  Visite guidée
+                </button>
               </li>
               <li>
                 <a className="fr-link fr-icon-settings-5-line fr-link--icon-left" href="#/diagnostic" onClick={() => setOuvert(null)}>

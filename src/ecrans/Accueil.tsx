@@ -1,5 +1,6 @@
 import { AFairePourMoi } from "../components/AFairePourMoi";
 import { EnTeteAccueil } from "../components/EnTeteAccueil";
+import { BoutonAide } from "../components/Aide";
 import { BadgeEcheance } from "../components/Badges";
 import { useMagasin } from "../donnees/magasin";
 import { estChefDivision } from "../lib/agents";
@@ -77,7 +78,7 @@ export function Accueil() {
     <>
       <EnTeteAccueil resume={ouverts.length ? `${resume.join(" · ")}.` : "Aucun dossier en cours pour l'instant : tout commence par « Mes dossiers »."} />
 
-      <div className="tuiles">
+      <div className="tuiles" data-visite="tuiles">
         {tuiles.map((t) => (
           <button
             key={t.titre}
@@ -98,9 +99,9 @@ export function Accueil() {
 
       <AFairePourMoi />
 
-      <section className="bloc">
+      <section className="bloc" data-visite="semaine">
         <h2 className="bloc__titre">
-          <span className="fr-icon-calendar-2-line" aria-hidden="true" /> Ma semaine
+          <span className="fr-icon-calendar-2-line" aria-hidden="true" /> Ma semaine <BoutonAide cible="accueil#semaine" />
         </h2>
         {semaine.length === 0 ? (
           <p className="etat-vide">Aucune échéance dans les 7 prochains jours. Profitez-en pour avancer sereinement.</p>

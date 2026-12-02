@@ -79,7 +79,7 @@ export function EnTeteAccueil({ resume }: { resume: string }) {
 
   return (
     <>
-      <section className="accueil">
+      <section className="accueil" data-visite="accueil">
         <h1 className="accueil__titre">{salut}</h1>
         {message && <p key={def?.id} className="accueil__message">{message}</p>}
         {ligne && (

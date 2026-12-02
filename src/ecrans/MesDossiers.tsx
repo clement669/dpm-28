@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BoutonAide } from "../components/Aide";
 import { NouveauDossier } from "../components/NouveauDossier";
 import { VueDossiers } from "../components/VueDossiers";
 import { useMagasin } from "../donnees/magasin";
@@ -14,7 +15,7 @@ export function MesDossiers() {
   return (
     <>
       <div className="entete-page">
-        <h1 className="titre-page">Mes dossiers</h1>
+        <h1 className="titre-page">Mes dossiers <BoutonAide cible="dossiers" /></h1>
         <button className="fr-btn fr-btn--icon-left fr-icon-add-line" onClick={() => setCreation(true)}>
           Nouveau dossier
         </button>

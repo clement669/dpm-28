@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
+import { BoutonAide } from "./Aide";
 import { useMagasin } from "../donnees/magasin";
 import { aujourdhui } from "../lib/dates";
 import { genreDe, rendre } from "../lib/accueil";
@@ -66,7 +67,7 @@ export function CentreNotifications({ onFermer }: { onFermer: () => void }) {
   return (
     <>
       <div className="panneau__entete">
-        <p className="panneau__titre">Notifications</p>
+        <p className="panneau__titre">Notifications <BoutonAide cible="notifications" /></p>
         {aLire.length > 0 && (
           <button type="button" className="fr-link fr-text--sm" onClick={() => void m.marquerLues(aLire)}>
             Tout marquer comme lu

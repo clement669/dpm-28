@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { MessageErreur } from "./Erreur";
+import { BoutonAide } from "./Aide";
 import { useDifferes } from "../hooks/useDifferes";
 import { nomAgent, normaliserEmail, trouverAgent } from "../lib/agents";
 import { defSituation, demandesPour, depuis, estActive, objetDeLaSituation } from "../lib/situations";
@@ -29,9 +30,9 @@ export function AFairePourMoi() {
   const titreDossier = (id: number) => m.dossiers.find((d) => d.id === id)?.titre ?? "";
 
   return (
-    <section className="bloc">
+    <section className="bloc" data-visite="a-faire">
       <h2 className="bloc__titre">
-        <span className="fr-icon-todo-line" aria-hidden="true" /> À faire pour moi
+        <span className="fr-icon-todo-line" aria-hidden="true" /> À faire pour moi <BoutonAide cible="situations#demandes" />
         {pourMoi.length > 0 && <span className="compteur-titre">{pourMoi.length}</span>}
       </h2>
       {erreur !== null && <MessageErreur erreur={erreur} onFermer={() => setErreur(null)} />}

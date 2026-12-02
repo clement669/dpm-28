@@ -1,4 +1,5 @@
 import { CSSProperties, useEffect, useMemo, useState } from "react";
+import { BoutonAide } from "../components/Aide";
 import { useMagasin } from "../donnees/magasin";
 import { EntreeHistorique } from "../donnees/modele";
 import { nomAgent } from "../lib/agents";
@@ -79,7 +80,7 @@ export function Indicateurs() {
           <li><a className="fr-breadcrumb__link" aria-current="page">Indicateurs</a></li>
         </ol>
       </nav>
-      <h1 className="titre-page fr-mb-1w">Indicateurs</h1>
+      <h1 className="titre-page fr-mb-1w">Indicateurs <BoutonAide cible="indicateurs" /></h1>
       <p className="texte-intro texte-discret">
         Calculés en direct à partir des dossiers, des tâches, des situations et du journal. Les indicateurs par personne ne sont visibles que de la personne concernée et de sa hiérarchie.
       </p>

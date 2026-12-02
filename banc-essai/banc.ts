@@ -1,11 +1,11 @@
 /**
  * Banc d'essai : simule un document Grist dans le navigateur pour tester le widget sans Grist.
  * Uniquement en développement : npm run dev, puis /banc-essai/?etat=vide|lot0|lot1|lot2|lot3|lot4|lot5|installe|complet
- * (paramètres facultatifs : email=…, nom=…, role=…, bureau=1D,2D, admin=oui, rattache=non, absence=oui, ton=0..3, vous=oui,
+ * (paramètres facultatifs : email=…, nom=…, role=…, bureau=1D,2D, admin=oui, rattache=non, absence=oui, ton=0..3, vous=oui, visite=oui,
  * deux=oui pour afficher côte à côte un second widget connecté en tant que Florence Avignon). Seules les actions utilisées par le widget sont simulées.
  */
 import { Rpc } from "grain-rpc";
-import { BLAGUES_INITIALES } from "../src/lib/blagues";
+import { BLAGUES_INITIALES, LOT_BLAGUES } from "../src/lib/blagues";
 
 type Valeur = unknown;
 interface Colonne { id: string; ref: number; type: string; formule?: string; estFormule: boolean; visibleCol: number }
@@ -230,7 +230,9 @@ if (etat === "lot1" || etat === "lot2" || etat === "lot3" || etat === "lot4" || 
     // lot 7 et suivants
     ajouterColonne(table("Notifications"), "Remercie", { type: "Bool", isFormula: false });
     creerTableSimple("Blagues", [["Debut", "Text"], ["Milieu", "Text"], ["Chute", "Text"], ["Theme", "Choice"], ["Masquee", "Bool"], ["PlusSouventPour", "ChoiceList"], ["Auteur", "Text", "user.Email"]]);
-    for (const b of BLAGUES_INITIALES) {
+    // Simule un document du lot 7 (lot de blagues n° 1) si « lot7=oui » : le lot 2 doit alors être ajouté.
+    if (params.get("lot7") !== "oui") ajouterLigne(table("Configuration"), { Cle: "LotBlagues", Valeur: String(LOT_BLAGUES) });
+    for (const b of BLAGUES_INITIALES.filter((x) => params.get("lot7") !== "oui" || (x.lot ?? 1) === 1)) {
       ajouterLigne(table("Blagues"), { Debut: b.debut, Milieu: b.milieu ?? "", Chute: b.chute, Theme: b.theme, Masquee: Boolean(b.masquee), PlusSouventPour: b.plusSouventPour ? ["L", ...b.plusSouventPour] : null });
     }
   }
@@ -311,6 +313,17 @@ if (etat === "complet" || etat === "lot1" || etat === "lot2" || etat === "lot3" 
 const liaisons: Rpc[] = [];
 
 function brancher(iframe: HTMLIFrameElement, personne: Utilisateur) {
+  // Visite guidée automatique : seulement si on la demande (« visite=oui »), pour ne pas gêner les essais.
+  const sansVisite = () => {
+    if (params.get("visite") === "oui") return;
+    try {
+      iframe.contentWindow!.name = "banc-sans-visite";
+    } catch {
+      /* cadre d'une autre origine */
+    }
+  };
+  sansVisite();
+  iframe.addEventListener("load", sansVisite);
   const rpc = new Rpc({ logger: {} });
   liaisons.push(rpc);
   rpc.setSendMessage((m) => iframe.contentWindow?.postMessage(m, "*"));

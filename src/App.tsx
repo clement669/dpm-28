@@ -6,7 +6,7 @@ import { Celebration } from "./components/Celebration";
 import { LimiteErreur } from "./components/Erreur";
 import { CentreNotifications, useNotifications, useRappels } from "./components/CentreNotifications";
 import { chargerDonnees, Donnees, FournisseurMagasin, useMagasin } from "./donnees/magasin";
-import { etatDocument, installer } from "./donnees/installation";
+import { etatDocument, installer, mettreAJourContenus } from "./donnees/installation";
 import { transport } from "./donnees/transport";
 import { Accueil } from "./ecrans/Accueil";
 import { Bienvenue } from "./ecrans/Bienvenue";
@@ -14,6 +14,8 @@ import { Diagnostic } from "./ecrans/Diagnostic";
 import { Equipe } from "./ecrans/Equipe";
 import { EtatDivision } from "./ecrans/EtatDivision";
 import { Indicateurs } from "./ecrans/Indicateurs";
+import { Aide } from "./ecrans/Aide";
+import { Visite } from "./components/Visite";
 import { Etiquettes } from "./ecrans/Etiquettes";
 import { Pilotage, PilotageAgent } from "./ecrans/Pilotage";
 import { Profil } from "./ecrans/Profil";
@@ -162,6 +164,12 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
   const route = useRoute();
   const { nonLues } = useNotifications();
   useRappels();
+  // Nouveaux contenus (blagues…) livrés avec une version : ajoutés une fois, en silence.
+  useEffect(() => {
+    void mettreAJourContenus(m.configuration).then((fait) => {
+        if (fait) return m.recharger();
+      }).catch(() => undefined);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="page">
       <BarreHaute
@@ -185,6 +193,7 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         {route.page === "bureau" && <VueBureau bureau={route.bureau} />}
         {route.page === "division" && <EtatDivision />}
         {route.page === "indicateurs" && <Indicateurs />}
+        {route.page === "aide" && <Aide id={route.article} ancre={route.ancre} />}
         {route.page === "pilotage" && <Pilotage />}
         {route.page === "pilotage-agent" && <PilotageAgent id={route.id} />}
         {route.page === "equipe" && <Equipe />}
@@ -196,6 +205,7 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         </LimiteErreur>
       </main>
       <Celebration />
+      <Visite />
       <footer className="pied">
         Version {__VERSION__} · {__COMMIT__} · <a href="#/diagnostic">Diagnostic</a>
       </footer>

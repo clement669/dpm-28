@@ -7,6 +7,7 @@ import { BoutonDiscussion, FilDiscussion } from "../components/FilDiscussion";
 import { celebrer } from "../components/Celebration";
 import { MessageErreur } from "../components/Erreur";
 import { Fenetre } from "../components/Fenetre";
+import { BoutonAide } from "../components/Aide";
 import { PanneauLateral } from "../components/PanneauLateral";
 import { ListeSituations } from "../components/Situations";
 import { SelecteurAvancement } from "../components/SelecteurAvancement";
@@ -158,6 +159,7 @@ export function FicheDossier({ id }: { id: number }) {
             />
             <div className="fiche__situations">
               <ListeSituations dossier={d} titreObjet={d.titre} modifiable={modifiable} sansAjout={clos} />
+              {modifiable && <BoutonAide cible="situations" libelle="Situations et demandes" />}
             </div>
 
             <dl className="fiche__infos">
@@ -251,7 +253,7 @@ export function FicheDossier({ id }: { id: number }) {
         <section className="bloc">
           <div className="bloc__entete">
             <h2 className="bloc__titre">
-              <span className="fr-icon-list-ordered" aria-hidden="true" /> Tâches
+              <span className="fr-icon-list-ordered" aria-hidden="true" /> Tâches <BoutonAide cible="fiche#taches" />
             </h2>
             <BarreProgression {...progression(d.id, m.taches)} />
           </div>
@@ -312,7 +314,7 @@ export function FicheDossier({ id }: { id: number }) {
       {voitDiscussion && (
         <section className="bloc">
           <h2 className="bloc__titre">
-            <span className="fr-icon-chat-3-line" aria-hidden="true" /> Discussion du dossier
+            <span className="fr-icon-chat-3-line" aria-hidden="true" /> Discussion du dossier <BoutonAide cible="discussions" />
           </h2>
           <FilDiscussion fil={filDossier} dossier={d} compact />
         </section>
@@ -466,7 +468,7 @@ function Jalons({
   return (
     <section className="bloc">
       <h2 className="bloc__titre">
-        <span className="fr-icon-flag-line" aria-hidden="true" /> Jalons
+        <span className="fr-icon-flag-line" aria-hidden="true" /> Jalons <BoutonAide cible="fiche#jalons" />
       </h2>
       {jalons.length === 0 && <p className="etat-vide">Aucun jalon. Ajoutez les dates clés du dossier : commission, comité, date de remontée…</p>}
       <ul className="jalons">

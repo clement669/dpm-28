@@ -1,4 +1,5 @@
 import { Avatar } from "../components/Avatar";
+import { BoutonAide } from "../components/Aide";
 import { BadgeBureau, BadgeEcheance } from "../components/Badges";
 import { classeBureau } from "../components/CarteDossier";
 import { useMagasin } from "../donnees/magasin";
@@ -23,7 +24,7 @@ export function EtatDivision() {
 
   return (
     <>
-      <h1 className="titre-page fr-mb-1w">État de la division</h1>
+      <h1 className="titre-page fr-mb-1w">État de la division <BoutonAide cible="indicateurs#etat" /></h1>
       <p className="texte-intro texte-discret">
         Vue d'ensemble des dossiers ouverts. <a className="fr-link fr-icon-line-chart-line fr-link--icon-left" href="#/indicateurs">Voir les indicateurs détaillés</a>
       </p>

@@ -1,0 +1,75 @@
+"""
+Captures d'écran de la documentation intégrée (public/aide/captures), prises sur le banc d'essai
+avec des données fictives : aucune donnée réelle n'y figure.
+
+Utilisation (à rejouer à chaque version qui change l'interface) :
+    npm run dev                      # dans un premier terminal
+    python3 outils/captures.py       # nécessite : pip install playwright ; playwright install chromium
+Option : CHROME=/chemin/vers/chrome pour utiliser un Chrome déjà installé.
+"""
+import asyncio
+import os
+from pathlib import Path
+
+from playwright.async_api import async_playwright
+
+BANC = os.environ.get("BANC", "http://localhost:5173/banc-essai/")
+SORTIE = Path(__file__).resolve().parent.parent / "public" / "aide" / "captures"
+
+
+async def main():
+    SORTIE.mkdir(parents=True, exist_ok=True)
+    async with async_playwright() as p:
+        options = {"args": ["--lang=fr-FR"], **({"executable_path": os.environ["CHROME"]} if os.environ.get("CHROME") else {})}
+        navigateur = await p.chromium.launch(**options)
+        page = await navigateur.new_page(viewport={"width": 1100, "height": 760}, locale="fr-FR", device_scale_factor=1)
+        cadre = page.locator("#widget")
+        w = page.frame_locator("#widget")
+
+        async def ouvrir(requete="", attente=2800):
+            await page.goto(BANC + "?etat=complet" + requete)
+            await page.wait_for_timeout(attente)
+
+        async def aller(adresse, attente=1200):
+            await w.locator("body").evaluate(f"() => {{ location.hash = '{adresse}' }}")
+            await page.wait_for_timeout(attente)
+
+        async def capturer(nom):
+            await cadre.screenshot(path=str(SORTIE / f"{nom}.png"), animations="disabled")
+            print("capture :", nom)
+
+        await ouvrir()
+        await capturer("accueil")
+        await aller("#/mes-dossiers")
+        await capturer("dossiers-liste")
+        await w.get_by_role("radio", name="Calendrier").click()
+        await page.wait_for_timeout(900)
+        await capturer("dossiers-calendrier")
+        await aller("#/dossiers/1", 1500)
+        await capturer("fiche")
+        await w.get_by_role("button", name="Ajouter une situation à « Préparer la note au DASEN »").click()
+        await page.wait_for_timeout(400)
+        await w.get_by_role("radio", name="En attente de signature").click()
+        await page.wait_for_timeout(500)
+        await capturer("situation")
+        await w.get_by_role("button", name="Fermer").click()
+        await aller("#/")
+        await w.get_by_role("button", name="Notifications").first.click()
+        await page.wait_for_timeout(600)
+        await capturer("notifications")
+        await w.get_by_role("button", name="Notifications").first.click()
+        await w.get_by_role("button", name="Une pause ? Une blague pour décompresser").click()
+        await page.wait_for_timeout(4300)
+        await capturer("pause")
+        await w.get_by_role("button", name="Fermer").click()
+        await aller("#/reglages")
+        await capturer("reglages")
+        await ouvrir("&role=Chef%20de%20division&bureau=Division")
+        await aller("#/pilotage", 1500)
+        await capturer("pilotage")
+        await aller("#/indicateurs", 1800)
+        await capturer("indicateurs")
+        await navigateur.close()
+
+
+asyncio.run(main())

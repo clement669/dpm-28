@@ -5,7 +5,7 @@ import { texte } from "../lib/colonnes";
 import { nombre } from "./valeurs";
 import { actionsFinitions, actionsInstallation, EtatDocument, InfoColonne, TABLE_SIGNAL, TABLES } from "../grist/schema";
 import { transport } from "./transport";
-import { actionsBlaguesInitiales } from "../lib/blagues";
+import { actionsBlaguesInitiales, CLE_LOT_BLAGUES, LOT_BLAGUES } from "../lib/blagues";
 
 /**
  * Décrit les tables utiles au widget. Utilise les tables techniques de Grist (types et numéros
@@ -52,7 +52,9 @@ export async function installer(etat: EtatDocument): Promise<void> {
   if (actions.length) await transport.appliquer(actions);
 
   // Lot 7 : les blagues de départ, à la création de la table seulement.
-  if (!etat.Blagues) await transport.appliquer(actionsBlaguesInitiales());
+  if (!etat.Blagues) {
+    await transport.appliquer([...actionsBlaguesInitiales(), ["AddRecord", "Configuration", null, { Cle: CLE_LOT_BLAGUES, Valeur: String(LOT_BLAGUES) }]]);
+  }
 
   const signal = await transport.lireTable(TABLE_SIGNAL.id);
   if (signal.length === 0) {
@@ -66,4 +68,34 @@ export async function installer(etat: EtatDocument): Promise<void> {
   } catch (e) {
     console.warn("Finitions d'affichage non appliquées :", e);
   }
+}
+
+/**
+ * Contenus livrés après coup (nouvelles blagues…) : ajoutés une seule fois, sans toucher à ce que
+ * l'équipe a modifié. Un document créé au lot 7 n'a pas de numéro de lot : il a reçu le lot 1.
+ */
+let contenusEnCours = false;
+
+export async function mettreAJourContenus(configuration: Record<string, string>): Promise<boolean> {
+  const lot = Number(configuration[CLE_LOT_BLAGUES] || 1);
+  if (lot >= LOT_BLAGUES || contenusEnCours) return false;
+  contenusEnCours = true;
+  try {
+    return await ajouterContenus(lot);
+  } finally {
+    contenusEnCours = false;
+  }
+}
+
+async function ajouterContenus(lot: number): Promise<boolean> {
+  const lignes = await transport.lireTable("Configuration");
+  const existante = lignes.find((l) => String(l.Cle) === CLE_LOT_BLAGUES);
+  if (existante && Number(existante.Valeur) >= LOT_BLAGUES) return false;
+  // Jamais de doublon, même si deux personnes ouvrent l'outil au même instant.
+  const deja = new Set((await transport.lireTable("Blagues")).map((l) => String(l.Debut ?? "").trim()));
+  await transport.appliquer([
+    ...actionsBlaguesInitiales(lot).filter((a) => !deja.has(String((a[3] as { Debut: string }).Debut).trim())),
+    existante ? ["UpdateRecord", "Configuration", existante.id, { Valeur: String(LOT_BLAGUES) }] : ["AddRecord", "Configuration", null, { Cle: CLE_LOT_BLAGUES, Valeur: String(LOT_BLAGUES) }],
+  ]);
+  return true;
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BoutonAide } from "../components/Aide";
 import { EtatVerification, Verification } from "../components/Verification";
 import { useMagasin } from "../donnees/magasin";
 import { libelleRole, nomAgent } from "../lib/agents";
@@ -40,7 +41,7 @@ export function Diagnostic() {
 
   return (
     <>
-      <h1 className="titre-page">Diagnostic technique</h1>
+      <h1 className="titre-page">Diagnostic technique <BoutonAide cible="problemes" /></h1>
       <p className="texte-intro">Ces vérifications aident à repérer un problème d'installation. En cas de carte orange ou rouge, faites une capture d'écran de cette page.</p>
       <section className="bloc fr-mt-0 fr-mb-3w">
         <h2 className="bloc__titre"><span className="fr-icon-refresh-line" aria-hidden="true" /> Recharger</h2>

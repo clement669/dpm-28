@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BoutonAide } from "../components/Aide";
 import { Avatar } from "../components/Avatar";
 import { useMagasin } from "../donnees/magasin";
 import { versListeGrist } from "../donnees/valeurs";
@@ -21,7 +22,7 @@ export function Equipe() {
 
   return (
     <>
-      <h1 className="titre-page fr-mb-1w">Gérer l'équipe</h1>
+      <h1 className="titre-page fr-mb-1w">Gérer l'équipe <BoutonAide cible="equipe" /></h1>
       <p className="texte-intro texte-discret">
         Rôles, bureaux de rattachement et accès. Une personne qui quitte la division est désactivée, jamais supprimée : ses dossiers et
         l'historique restent justes.

@@ -1,5 +1,19 @@
 # Journal des versions
 
+## 0.9.0 — lot 8 : aide, documentation, visite guidée (2 décembre 2026)
+
+- Documentation intégrée (Paramètres → Aide et documentation) : 17 articles par rubrique, recherche
+  sans accents ni majuscules, liens entre articles, captures d'écran ; sur téléphone, l'article
+  passe d'abord et le sommaire se déplie à la demande.
+- Aide contextuelle : un « ? » à côté des titres (extrait au survol, article complet dans un
+  panneau au clic, « Ouvrir dans la documentation »).
+- Visite guidée : écran assombri sauf l'élément présenté, bulles courtes, clavier (flèches, Échap) ;
+  lancée d'elle-même à la première visite, rejouable (Paramètres → Visite guidée, ou depuis l'aide).
+- Captures d'écran générées automatiquement depuis le banc d'essai (outils/captures.py), sans
+  aucune donnée réelle.
+- Blagues 45 et 48 ajoutées ; les nouvelles blagues d'une version sont ajoutées une seule fois aux
+  documents existants (lot de contenus, sans doublon).
+
 ## 0.8.0 — lot 7 : l'humain d'abord (2 décembre 2026)
 
 - Accueil : message du jour (un par jour, stable, qui change aux moments marquants : vendredi à

@@ -102,7 +102,7 @@ export function BoutonPause() {
 
   return (
     <>
-      <button className="rond fr-icon-cup-line" title="Une pause ?" aria-label="Une pause ? Une blague pour décompresser" onClick={() => suivante()} />
+      <button data-visite="pause" className="rond fr-icon-cup-line" title="Une pause ?" aria-label="Une pause ? Une blague pour décompresser" onClick={() => suivante()} />
       {ouvert && (
         <Fenetre titre="Une petite pause ☕" onFermer={fermer}>
           {blague && (

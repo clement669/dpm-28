@@ -1,4 +1,5 @@
 import { FormEvent, useState } from "react";
+import { BoutonAide } from "../components/Aide";
 import { ChampTexte } from "../components/ChampTexte";
 import { ChoixCouleur, PuceEtiquette } from "../components/Etiquette";
 import { useMagasin } from "../donnees/magasin";
@@ -51,7 +52,7 @@ export function Etiquettes() {
 
   return (
     <>
-      <h1 className="titre-page fr-mb-1w">Étiquettes</h1>
+      <h1 className="titre-page fr-mb-1w">Étiquettes <BoutonAide cible="etiquettes" /></h1>
       <p className="texte-intro texte-discret">
         Trois types d'étiquettes : les <strong>officielles</strong> (couleur commune, visibles de tous), celles <strong>d'équipe</strong> (visibles
         de ceux qui voient le dossier) et les <strong>personnelles</strong> (visibles de vous seul). Les étiquettes d'équipe et personnelles se

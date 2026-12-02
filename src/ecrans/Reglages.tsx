@@ -1,4 +1,5 @@
 import { useMagasin } from "../donnees/magasin";
+import { BoutonAide } from "../components/Aide";
 import { genreDe, rendre } from "../lib/accueil";
 import { DEFS_NOTIFICATIONS } from "../lib/notifications";
 import { Affichage, Parametres } from "../lib/parametres";
@@ -26,7 +27,7 @@ export function Reglages() {
 
   return (
     <>
-      <h1 className="titre-page fr-mb-1w">Mes réglages</h1>
+      <h1 className="titre-page fr-mb-1w">Mes réglages <BoutonAide cible="reglages" /></h1>
       <p className="texte-intro texte-discret">Ces réglages ne concernent que vous. D'autres arriveront au fil des versions (thème, couleur, avatar…).</p>
 
       <section className="bloc">
@@ -59,7 +60,7 @@ export function Reglages() {
       </section>
 
       <section className="bloc">
-        <h2 className="bloc__titre"><span className="fr-icon-chat-quote-line" aria-hidden="true" /> Messages personnels</h2>
+        <h2 className="bloc__titre"><span className="fr-icon-chat-quote-line" aria-hidden="true" /> Messages personnels <BoutonAide cible="reglages#messages" /></h2>
         <p className="fr-text--sm texte-discret">Le petit mot de l'accueil, les félicitations et les encouragements. Rien de tout cela n'est visible des autres.</p>
         <fieldset className="fr-fieldset">
           <legend className="fr-fieldset__legend fr-text--regular">L'outil s'adresse à vous en…</legend>
@@ -86,7 +87,7 @@ export function Reglages() {
       </section>
 
       <section className="bloc">
-        <h2 className="bloc__titre"><span className="fr-icon-notification-3-line" aria-hidden="true" /> Notifications</h2>
+        <h2 className="bloc__titre"><span className="fr-icon-notification-3-line" aria-hidden="true" /> Notifications <BoutonAide cible="notifications" /></h2>
         <p className="fr-text--sm texte-discret">Choisissez ce qui apparaît dans la cloche, en haut à droite. Les notifications restent dans l'outil : aucun e-mail n'est envoyé.</p>
         <ul className="reglages-notifications">
           {DEFS_NOTIFICATIONS.map((n) => (

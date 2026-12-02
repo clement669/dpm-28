@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BoutonAide } from "../components/Aide";
 import { Avatar } from "../components/Avatar";
 import { CarteDossier } from "../components/CarteDossier";
 import { NouveauDossier } from "../components/NouveauDossier";
@@ -46,7 +47,7 @@ export function Pilotage() {
 
   return (
     <>
-      <h1 className="titre-page fr-mb-1w">Pilotage · {perimetre}</h1>
+      <h1 className="titre-page fr-mb-1w">Pilotage · {perimetre} <BoutonAide cible="pilotage" /></h1>
       <p className="texte-intro texte-discret">La charge et les alertes de chaque personne que vous encadrez. Vos propres dossiers restent dans « Mes dossiers ».</p>
       <ul className="cartes-personnes">
         {personnes.map((p) => {
