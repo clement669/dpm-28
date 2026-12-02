@@ -3,14 +3,18 @@ import { ReactNode, useEffect, useRef } from "react";
 /** Fenêtre de dialogue : se ferme avec Échap ou un clic sur le fond. */
 export function Fenetre({ titre, onFermer, children }: { titre: string; onFermer: () => void; children: ReactNode }) {
   const boite = useRef<HTMLDivElement>(null);
+  const fermer = useRef(onFermer);
+  fermer.current = onFermer;
+  // Une seule fois à l'ouverture : le focus ne saute pas à chaque saisie.
   useEffect(() => {
-    const touche = (e: KeyboardEvent) => e.key === "Escape" && onFermer();
+    const touche = (e: KeyboardEvent) => e.key === "Escape" && fermer.current();
     document.addEventListener("keydown", touche);
-    boite.current?.querySelector<HTMLElement>("input, select, textarea")?.focus();
+    const b = boite.current;
+    (b?.querySelector<HTMLElement>("input, select, textarea") ?? b?.querySelector<HTMLElement>("button:not(.fr-icon-close-line)"))?.focus();
     return () => document.removeEventListener("keydown", touche);
-  }, [onFermer]);
+  }, []);
   return (
-    <div className="fenetre-fond" onMouseDown={(e) => e.target === e.currentTarget && onFermer()}>
+    <div className="fenetre-fond" onMouseDown={(e) => e.target === e.currentTarget && fermer.current()}>
       <div className="fenetre" role="dialog" aria-modal="true" aria-labelledby="fenetre-titre" ref={boite}>
         <div className="fenetre__tete">
           <h2 id="fenetre-titre" className="fr-h5 fr-mb-0">{titre}</h2>

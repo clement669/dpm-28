@@ -1,5 +1,23 @@
 # Journal des versions
 
+## 0.6.0 — lot 5 : situations, demandes internes, notifications (2 décembre 2026)
+
+- Situations cumulables sur un dossier ou une tâche : à envoyer, en attente de réponse (auprès d'un
+  interlocuteur extérieur), de validation, de signature, demande à un collègue. Pastilles colorées par
+  famille (travail, attente interne, attente externe), durée affichée, règle des 3 secondes à l'ajout
+  et à la fin. Tracées dans le journal ; table Situations (base des futurs indicateurs d'attente).
+- Validation adressée automatiquement à la cheffe du bureau pilote (ou au chef de division) ;
+  signature au chef de division par défaut ; modifiables.
+- Accueil : bloc « À faire pour moi » (demandes reçues, bouton « C'est signé », « Valider »…) et
+  « Vous attendez N réponses ».
+- Centre de notifications (cloche) : affectations, demandes et réponses, propositions d'aide,
+  échéances à 3 jours ou dépassées (et retards de l'équipe pour l'encadrement), modifications de mes
+  dossiers (regroupées par dossier), messages non lus. Pastille du nombre de non-lues, « Tout marquer
+  comme lu ». Notifications lues effacées après 30 jours. Table Notifications.
+- Mes réglages : chaque type de notification s'active ou se désactive.
+- « Proposer mon aide » sur un dossier vu en résumé : prévient le responsable et l'encadrement.
+- Téléphone : les choix d'avancement passent sur deux lignes au lieu de déborder.
+
 ## 0.5.2 — lanceur contre le cache (2 décembre 2026)
 
 - index.html devient un lanceur : il lit version.json (jamais en cache) puis charge le code de la

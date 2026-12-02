@@ -2485,3 +2485,339 @@ body {
   flex-wrap: wrap;
   gap: 0.75rem;
 }
+
+/* ---------- Lot 5 : situations ---------- */
+
+.situations {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.375rem;
+}
+
+.situation {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 100%;
+  padding: 0.125rem 0.25rem 0.125rem 0.5rem;
+  border-radius: 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.5rem;
+  animation: monte 0.35s var(--ressort);
+}
+
+.situation--travail { background: var(--background-contrast-blue-ecume); color: var(--text-label-blue-ecume); }
+.situation--interne { background: var(--background-contrast-yellow-tournesol); color: var(--text-label-yellow-tournesol); }
+.situation--externe { background: var(--background-contrast-orange-terre-battue); color: var(--text-label-orange-terre-battue); }
+
+.situation__texte {
+  overflow: hidden;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.situation__aupres { font-weight: 400; }
+
+.situation__depuis {
+  padding: 0 0.375rem;
+  border-radius: 0.75rem;
+  font-size: 0.75rem;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.situation--provisoire { opacity: 0.75; outline: 1px dashed currentColor; }
+.situation--levee .situation__texte { text-decoration: line-through; }
+
+.situation__lever {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  color: inherit;
+  transition: background 0.15s ease, transform 0.25s var(--ressort);
+}
+
+.situation__lever:hover {
+  background: rgba(255, 255, 255, 0.7);
+  transform: scale(1.12);
+}
+
+.situation .cercle-annulation { margin-left: 0.125rem; }
+
+.situations__ajout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.625rem;
+  border: 1px dashed var(--border-default-grey);
+  border-radius: 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.5rem;
+  color: var(--text-mention-grey);
+}
+
+.situations__ajout:hover {
+  border-color: var(--border-action-high-blue-france);
+  color: var(--text-action-high-blue-france);
+}
+
+.situations__ajout--compact { padding: 0.125rem 0.375rem; }
+
+.fiche__situations {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.fiche__situations > .situations { margin-top: 0; }
+
+.choix-situations {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.choix-situation {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 2px solid transparent;
+  border-radius: 0.75rem;
+  text-align: left;
+  transition: border-color 0.15s ease, transform 0.25s var(--ressort);
+}
+
+.choix-situation:hover { transform: translateY(-1px); }
+.choix-situation[aria-checked="true"] { border-color: currentColor; }
+
+.choix-situation__titre {
+  display: block;
+  font-weight: 700;
+}
+
+.choix-situation__aide {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--text-default-grey);
+}
+
+/* ---------- Lot 5 : À faire pour moi ---------- */
+
+.compteur-titre {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  margin-left: 0.25rem;
+  padding: 0 0.375rem;
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--text-inverted-blue-france);
+  background: var(--background-action-high-blue-france);
+}
+
+.demandes {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.demande {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.75rem;
+  transition: opacity 0.3s ease;
+  animation: monte 0.35s var(--ressort);
+}
+
+.demande--faite { opacity: 0.6; }
+
+.demande__corps {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--text-default-grey);
+}
+
+.demande__titre {
+  font-weight: 700;
+  color: inherit;
+  background-image: none;
+}
+
+.demande__titre:hover { text-decoration: underline; }
+.demande__infos { font-size: 0.8125rem; color: var(--text-mention-grey); }
+.demande__texte { font-size: 0.875rem; font-style: italic; }
+.demande__action { flex-shrink: 0; }
+
+.j-attends {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.j-attends summary {
+  cursor: pointer;
+  color: var(--text-mention-grey);
+}
+
+.j-attends ul { margin: 0.5rem 0 0; }
+
+.texte-succes { color: var(--text-default-success); }
+
+@media (max-width: 36em) {
+  .demande { flex-wrap: wrap; }
+  .demande__action { width: 100%; }
+}
+
+/* ---------- Lot 5 : notifications ---------- */
+
+.rond { position: relative; }
+
+.rond--alerte { color: var(--text-action-high-blue-france); }
+
+.rond__pastille {
+  position: absolute;
+  top: -0.25rem;
+  right: -0.25rem;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.3rem;
+  border: 2px solid var(--background-default-grey);
+  border-radius: 0.75rem;
+  font-family: Marianne, arial, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1rem;
+  color: #fff;
+  background: var(--background-action-high-red-marianne);
+  animation: pastille-arrive 0.5s var(--ressort);
+}
+
+@keyframes pastille-arrive {
+  from { transform: scale(0.4); }
+}
+
+.panneau--notifications {
+  width: min(26rem, calc(100vw - 1.5rem));
+  max-height: min(34rem, calc(100vh - 6rem));
+  overflow-y: auto;
+}
+
+.panneau__entete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.notifications {
+  margin: 0 -0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.notification {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.625rem 0.5rem;
+  border-radius: 0.5rem;
+  text-align: left;
+  transition: background 0.15s ease;
+}
+
+.notification:hover { background: var(--background-default-grey-hover); }
+
+.notification__icone {
+  flex-shrink: 0;
+  padding: 0.375rem;
+  border-radius: 50%;
+  color: var(--text-mention-grey);
+  background: var(--background-contrast-grey);
+}
+
+.notification--nouvelle .notification__icone {
+  color: var(--text-action-high-blue-france);
+  background: var(--background-contrast-blue-france);
+}
+
+.notification__corps {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.notification__titre { font-size: 0.875rem; font-weight: 700; }
+.notification--nouvelle .notification__titre { color: var(--text-title-grey); }
+.notification__texte { font-size: 0.8125rem; color: var(--text-default-grey); }
+.notification__quand { font-size: 0.75rem; color: var(--text-mention-grey); }
+
+.notification__point {
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.5rem;
+  border-radius: 50%;
+  background: var(--background-action-high-blue-france);
+}
+
+.panneau__pied {
+  margin: 0.75rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-default-grey);
+}
+
+.reglages-notifications {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reglages-notifications .fr-toggle { padding: 0.5rem 0; border-bottom: 1px solid var(--border-default-grey); }
+.reglages-notifications__icone { margin-right: 0.5rem; color: var(--text-action-high-blue-france); }
+
+.panneau--notifications {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panneau--notifications .notifications {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Avancement sur téléphone : les quatre choix passent sur deux lignes plutôt que de déborder. */
+@media (max-width: 36em) {
+  .avancement:not(.avancement--compact) .avancement__choix {
+    flex-wrap: wrap;
+    border-radius: 1.25rem;
+  }
+
+  .avancement__option { white-space: nowrap; }
+}
+
+.panneau__note {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--text-mention-grey);
+}

@@ -6,10 +6,12 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { Session } from "../grist/session";
 import { Agent, nomAgent, trouverAgent, versAgent } from "../lib/agents";
 import { ecrireParametres, lireParametres, Parametres } from "../lib/parametres";
-import { actionCreation, actionSignal, actionsModification, actionsSuppression, actionTraceCreation, Contexte } from "./actions";
+import { actionsNotifications, NouvelleNotification, notificationsCreation, notificationsModification } from "../lib/notifications";
+import { defSituation, libelleSituation, objetDeLaSituation } from "../lib/situations";
+import { actionCreation, actionHistorique, actionSignal, actionsModification, actionsSuppression, actionTraceCreation, Contexte } from "./actions";
 import {
-  Dossier, EntreeHistorique, Etiquette, Jalon, Lecture, Message, Tache,
-  versDossier, versEntreeHistorique, versEtiquette, versJalon, versLecture, versMessage, versTache,
+  Dossier, EntreeHistorique, Etiquette, Jalon, Lecture, Message, Notification, Situation, Tache,
+  versDossier, versEntreeHistorique, versEtiquette, versJalon, versLecture, versMessage, versNotification, versSituation, versTache,
 } from "./modele";
 import { Action, transport } from "./transport";
 
@@ -26,7 +28,19 @@ export interface Donnees {
   etiquettes: Etiquette[];
   messages: Message[];
   lectures: Lecture[];
+  situations: Situation[];
+  notifications: Notification[];
   signal: number;
+}
+
+/** Nouvelle situation : sur une tâche (tache > 0) ou sur le dossier lui-même. */
+export interface NouvelleSituation {
+  dossier: number;
+  tache: number;
+  type: string;
+  aupresAgent: number;
+  aupresExterne: string;
+  demande: string;
 }
 
 export interface Magasin extends Donnees {
@@ -46,10 +60,17 @@ export interface Magasin extends Donnees {
   /** Réglages personnels de la personne connectée (valeurs par défaut si rien n'est enregistré). */
   parametres: Parametres;
   enregistrerParametres(p: Parametres): Promise<void>;
+  /** Ajoute une situation (tracée, et notifiée à la personne visée). quandMs : heure réelle du clic. */
+  ajouterSituation(n: NouvelleSituation, quandMs: number): Promise<void>;
+  /** Termine une situation (demande faite, réponse reçue…). */
+  leverSituation(s: Situation, quandMs: number): Promise<void>;
+  /** Envoie des notifications (proposition d'aide…). */
+  notifier(n: NouvelleNotification[]): Promise<void>;
+  marquerLues(ids: number[]): Promise<void>;
 }
 
 export async function chargerDonnees(): Promise<Donnees> {
-  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures] = await Promise.all([
+  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications] = await Promise.all([
     transport.lireTable("Agents"),
     transport.lireTable("Dossiers"),
     transport.lireTable("Taches"),
@@ -58,6 +79,8 @@ export async function chargerDonnees(): Promise<Donnees> {
     transport.lireTable("Etiquettes"),
     transport.lireTable("Messages"),
     transport.lireTable("Lectures"),
+    transport.lireTable("Situations"),
+    transport.lireTable("Notifications"),
   ]);
   let signalId = signal[0]?.id ?? 0;
   if (!signalId) {
@@ -72,6 +95,8 @@ export async function chargerDonnees(): Promise<Donnees> {
     etiquettes: etiquettes.map(versEtiquette),
     messages: messages.map(versMessage),
     lectures: lectures.map(versLecture),
+    situations: situations.map(versSituation),
+    notifications: notifications.map(versNotification),
     signal: signalId,
   };
 }
@@ -141,11 +166,24 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
     [contexte, ecrire],
   );
 
+  const moi = trouverAgent(donnees.agents, session.email);
+  /** Notifications à écrire avec une modification (même lot d'actions : tout passe ou rien). */
+  const notifs = useCallback(
+    (n: NouvelleNotification[], quand: number) => actionsNotifications(n, moi?.id ?? 0, donnees.agents, donnees.notifications, quand),
+    [moi?.id, donnees.agents, donnees.notifications],
+  );
+
   const supprimer = useCallback(
     async (table: string, ligne: number, titre: string, dossier?: number) => {
-      await ecrire(actionsSuppression(table, ligne, titre, contexte(Date.now(), dossier)));
+      const ctx = contexte(Date.now(), dossier);
+      const d = donnees.dossiers.find((x) => x.id === dossier);
+      const quoi = table === "Jalons" ? "le jalon" : table === "Taches" ? "la tâche" : "l'élément";
+      const n: NouvelleNotification[] = d
+        ? [{ destinataires: [d.responsable, ...d.contributeurs], type: "modification", titre: d.titre, texte: `${nomAgent(moi) || "Quelqu'un"} a supprimé ${quoi} « ${titre} ».`, dossier: d.id }]
+        : [];
+      await ecrire([...actionsSuppression(table, ligne, titre, ctx), ...notifs(n, ctx.quand)]);
     },
-    [contexte, ecrire],
+    [contexte, ecrire, donnees.dossiers, moi, notifs],
   );
 
   const creer = useCallback(
@@ -153,24 +191,102 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
       const ctx = contexte(Date.now(), dossier);
       const r = await transport.appliquer(actionCreation(table, valeurs, ctx));
       const ligne = Number(r.retValues[0]);
-      await transport.appliquer([actionTraceCreation(table, ligne, titre, ctx)]);
+      const n = notificationsCreation(table, valeurs, titre, moi, donnees, ligne);
+      await transport.appliquer([actionTraceCreation(table, ligne, titre, ctx), ...notifs(n, ctx.quand)]);
       await recharger();
       return ligne;
     },
-    [contexte, recharger],
+    [contexte, recharger, moi, donnees, notifs],
   );
 
   const modifier = useCallback(
     async (table: string, ligne: number, avant: Record<string, unknown>, apres: Record<string, unknown>, quandMs?: number, dossier?: number) => {
       const noms = (id: number) => nomAgent(donnees.agents.find((a) => a.id === id)) || `n° ${id}`;
-      await ecrire(actionsModification(table, ligne, avant, apres, contexte(quandMs, dossier ?? (table === "Dossiers" ? ligne : undefined)), noms));
+      const ctx = contexte(quandMs, dossier ?? (table === "Dossiers" ? ligne : undefined));
+      const actions = actionsModification(table, ligne, avant, apres, ctx, noms);
+      if (!actions.length) return;
+      await ecrire([...actions, ...notifs(notificationsModification(table, ligne, avant, apres, moi, donnees), ctx.quand)]);
     },
-    [contexte, ecrire, donnees.agents],
+    [contexte, ecrire, donnees, moi, notifs],
+  );
+
+  const ajouterSituation = useCallback(
+    async (n: NouvelleSituation, quandMs: number) => {
+      const ctx = contexte(quandMs, n.dossier);
+      const valeurs: Record<string, unknown> = { Dossier: n.dossier, Type: n.type, Debut: ctx.quand, AupresExterne: n.aupresExterne, Demande: n.demande };
+      if (n.tache) valeurs.Tache = n.tache;
+      if (n.aupresAgent) valeurs.AupresAgent = n.aupresAgent;
+      const r = await transport.appliquer([["AddRecord", "Situations", null, valeurs]]);
+      const ligne = Number(r.retValues[0]);
+      const situation: Situation = { id: ligne, dossier: n.dossier, tache: n.tache, type: n.type, debut: ctx.quand, fin: null, aupresAgent: n.aupresAgent, aupresExterne: n.aupresExterne, demande: n.demande, creePar: session.email, cloturePar: "" };
+      const libelle = libelleSituation(situation, donnees.agents);
+      const objet = objetDeLaSituation(situation, donnees.dossiers, donnees.taches);
+      const d = donnees.dossiers.find((x) => x.id === n.dossier);
+      const notif: NouvelleNotification[] =
+        n.aupresAgent && defSituation(n.type).cible === "agent"
+          ? [{
+              destinataires: [n.aupresAgent],
+              type: "demande",
+              titre: n.type === "En attente de signature" ? "Signature demandée" : n.type === "En attente de validation" ? "Validation demandée" : "Un collègue a besoin de vous",
+              texte: `${nomAgent(moi) || "Quelqu'un"} : « ${objet} »${n.tache && d ? ` (${d.titre})` : ""}${n.demande ? `. ${n.demande}` : "."}`,
+              dossier: n.dossier,
+            }]
+          : [];
+      await ecrire([
+        actionHistorique("Situations", ligne, "situation", "", n.tache ? `${libelle} (tâche « ${objet} »)` : libelle, ctx.quand, n.dossier),
+        ...notifs(notif, ctx.quand),
+        actionSignal(ctx),
+      ]);
+    },
+    [contexte, ecrire, donnees, moi, notifs, session.email],
+  );
+
+  const leverSituation = useCallback(
+    async (s: Situation, quandMs: number) => {
+      const ctx = contexte(quandMs, s.dossier);
+      const libelle = libelleSituation(s, donnees.agents);
+      const objet = objetDeLaSituation(s, donnees.dossiers, donnees.taches);
+      const demandeur = trouverAgent(donnees.agents, s.creePar);
+      const def = defSituation(s.type);
+      const notif: NouvelleNotification[] =
+        def.cible === "agent" && demandeur
+          ? [{
+              destinataires: [demandeur.id],
+              type: "demandeTraitee",
+              titre: s.type === "En attente de signature" ? "C'est signé" : s.type === "En attente de validation" ? "C'est validé" : "Demande traitée",
+              texte: `${nomAgent(moi) || "Quelqu'un"} a traité votre demande sur « ${objet} ».`,
+              dossier: s.dossier,
+            }]
+          : [];
+      await ecrire([
+        ["UpdateRecord", "Situations", s.id, { Fin: ctx.quand, CloturePar: session.email }],
+        actionHistorique("Situations", s.id, "situation", s.tache ? `${libelle} (tâche « ${objet} »)` : libelle, "", ctx.quand, s.dossier),
+        ...notifs(notif, ctx.quand),
+        actionSignal(ctx),
+      ]);
+    },
+    [contexte, ecrire, donnees, moi, notifs, session.email],
+  );
+
+  const notifier = useCallback(
+    async (n: NouvelleNotification[]) => {
+      const ctx = contexte();
+      const actions = notifs(n, ctx.quand);
+      if (actions.length) await ecrire([...actions, actionSignal(ctx)]);
+    },
+    [contexte, ecrire, notifs],
+  );
+
+  // Lecture des notifications : seule la personne concernée en a besoin (pas de signal).
+  const marquerLues = useCallback(
+    async (ids: number[]) => {
+      if (ids.length) await ecrire(ids.map((id) => ["UpdateRecord", "Notifications", id, { Lue: true }]));
+    },
+    [ecrire],
   );
 
   const lireHistorique = useCallback(async () => (await transport.lireTable("Historique")).map(versEntreeHistorique), []);
 
-  const moi = trouverAgent(donnees.agents, session.email);
   const parametres = useMemo(() => lireParametres(moi?.parametres ?? ""), [moi?.parametres]);
   // Réglages personnels : ni historique ni signal (personne d'autre n'en a besoin).
   const enregistrerParametres = useCallback(
@@ -197,8 +313,12 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
       lireHistorique,
       parametres,
       enregistrerParametres,
+      ajouterSituation,
+      leverSituation,
+      notifier,
+      marquerLues,
     }),
-    [donnees, session, moi, enDirect, derniereLecture, recharger, ecrire, ecrireAvecSignal, creer, modifier, supprimer, lireHistorique, parametres, enregistrerParametres],
+    [donnees, session, moi, enDirect, derniereLecture, recharger, ecrire, ecrireAvecSignal, creer, modifier, supprimer, lireHistorique, parametres, enregistrerParametres, ajouterSituation, leverSituation, notifier, marquerLues],
   );
 
   return <ContexteMagasin.Provider value={valeur}>{children}</ContexteMagasin.Provider>;

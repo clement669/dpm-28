@@ -4,7 +4,9 @@ import { ChampDate } from "../components/ChampDate";
 import { ChampEtiquettes } from "../components/ChampEtiquettes";
 import { ChampTexte } from "../components/ChampTexte";
 import { BoutonDiscussion, FilDiscussion } from "../components/FilDiscussion";
+import { Fenetre } from "../components/Fenetre";
 import { PanneauLateral } from "../components/PanneauLateral";
+import { ListeSituations } from "../components/Situations";
 import { SelecteurAvancement } from "../components/SelecteurAvancement";
 import { useMagasin } from "../donnees/magasin";
 import { Dossier, EntreeHistorique, Jalon, Tache } from "../donnees/modele";
@@ -16,6 +18,7 @@ import { cleFil, messagesDuFil, nonLus, peutVoirFil } from "../lib/discussions";
 import { dossierClos, encadrement, progression, tachesDuDossier } from "../lib/dossiers";
 import { agentsAffectables, bureauxPilotesPossibles, peutAffecter, peutModifier, peutVoirDetail } from "../lib/droits";
 import { versListeGrist } from "../donnees/valeurs";
+import { destinatairesAide } from "../lib/notifications";
 import { estClos, TYPES_DOSSIER } from "../lib/referentiels";
 
 const CHAMPS_LISIBLES: Record<string, string> = {
@@ -135,9 +138,12 @@ export function FicheDossier({ id }: { id: number }) {
         </div>
 
         {!voit ? (
-          <p className="fr-mt-2w">
-            Vous voyez ce dossier en résumé : <BadgeAvancement avancement={d.avancement} />. Son responsable est {nomAgent(responsable) || "non renseigné"}.
-          </p>
+          <>
+            <p className="fr-mt-2w">
+              Vous voyez ce dossier en résumé : <BadgeAvancement avancement={d.avancement} />. Son responsable est {nomAgent(responsable) || "non renseigné"}.
+            </p>
+            {!clos && <ProposerAide dossier={d} />}
+          </>
         ) : (
           <>
             <SelecteurAvancement
@@ -148,6 +154,9 @@ export function FicheDossier({ id }: { id: number }) {
               onChoisir={(v) => demanderChangement(cleDossier, d.avancement, v)}
               onAnnuler={() => annuler(cleDossier)}
             />
+            <div className="fiche__situations">
+              <ListeSituations dossier={d} titreObjet={d.titre} modifiable={modifiable} sansAjout={clos} />
+            </div>
 
             <dl className="fiche__infos">
               <div>
@@ -270,6 +279,7 @@ export function FicheDossier({ id }: { id: number }) {
                         nomAgent(m.agents.find((a) => a.id === t.responsable)) || "sans responsable"
                       )}
                     </span>
+                    <ListeSituations compact dossier={d} tache={t.id} titreObjet={t.titre} modifiable={modifiable} sansAjout={estClos(affichee)} />
                   </div>
                   <div className="tache__echeance">
                     {peutVoirFil(m.moi, d, m.agents, t) && (
@@ -391,6 +401,8 @@ function Journal({ dossier, taches }: { dossier: Dossier; taches: Tache[] }) {
                 <strong>{nomAgent(trouverAgent(m.agents, e.par)) || e.par || "?"}</strong>{" "}
                 {e.champ === "création" ? (
                   e.table === "Taches" ? <>a ajouté la tâche « {e.apres} »</> : e.table === "Jalons" ? <>a ajouté le jalon « {e.apres} »</> : <>a créé le dossier</>
+                ) : e.champ === "situation" ? (
+                  e.apres ? <>a ajouté la situation : {e.apres}</> : <>a terminé la situation : {e.avant}</>
                 ) : e.champ === "suppression" ? (
                   <>a supprimé le {e.table === "Jalons" ? "jalon" : "élément"} « {e.avant} »</>
                 ) : (
@@ -503,5 +515,66 @@ function Jalons({
         </form>
       )}
     </section>
+  );
+}
+
+/** « Proposer mon aide » : pour un dossier vu en résumé ; prévient le responsable et l'encadrement. */
+function ProposerAide({ dossier: d }: { dossier: Dossier }) {
+  const m = useMagasin();
+  const [ouverte, setOuverte] = useState(false);
+  const [message, setMessage] = useState("");
+  const [envoye, setEnvoye] = useState("");
+  const [occupe, setOccupe] = useState(false);
+  const destinataires = destinatairesAide(d, m.agents).filter((a) => a.id !== m.moi?.id);
+  if (!destinataires.length) return null;
+  const noms = destinataires.map(nomAgent).join(", ");
+
+  async function envoyer(e: FormEvent) {
+    e.preventDefault();
+    setOccupe(true);
+    try {
+      const propre = message.trim();
+      await m.notifier([
+        {
+          destinataires: destinataires.map((a) => a.id),
+          type: "aide",
+          titre: "Proposition d'aide",
+          texte: `${nomAgent(m.moi)} propose son aide sur « ${d.titre} »${propre ? ` : ${propre}` : "."}`,
+          dossier: d.id,
+        },
+      ]);
+      setOuverte(false);
+      setMessage("");
+      setEnvoye(`Merci ! Votre proposition a été envoyée à ${noms}.`);
+    } finally {
+      setOccupe(false);
+    }
+  }
+
+  return (
+    <div className="fr-mt-2w">
+      {envoye ? (
+        <p className="fr-text--sm texte-succes"><span className="fr-icon-check-line fr-icon--sm" aria-hidden="true" /> {envoye}</p>
+      ) : (
+        <button type="button" className="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-shake-hands-line" onClick={() => setOuverte(true)}>
+          Proposer mon aide
+        </button>
+      )}
+      {ouverte && (
+        <Fenetre titre="Proposer mon aide" onFermer={() => setOuverte(false)}>
+          <form onSubmit={(e) => void envoyer(e)}>
+            <p className="fr-text--sm">Votre proposition sera envoyée à {noms}. Ils pourront vous ajouter en appui sur le dossier.</p>
+            <div className="fr-input-group">
+              <label className="fr-label" htmlFor="aide-message">Message (facultatif)<span className="fr-hint-text">Ce que vous pourriez faire, vos disponibilités…</span></label>
+              <textarea id="aide-message" className="fr-input" rows={3} value={message} onChange={(e) => setMessage(e.target.value)} />
+            </div>
+            <div className="fenetre__actions">
+              <button type="button" className="fr-btn fr-btn--secondary" onClick={() => setOuverte(false)}>Annuler</button>
+              <button type="submit" className="fr-btn" disabled={occupe}>Envoyer</button>
+            </div>
+          </form>
+        </Fenetre>
+      )}
+    </div>
   );
 }

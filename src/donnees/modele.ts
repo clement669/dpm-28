@@ -147,3 +147,66 @@ export function versMessage(l: Ligne): Message {
 export function versLecture(l: Ligne): Lecture {
   return { id: l.id, lecteur: texte(l.Lecteur), fil: texte(l.Fil), dernierLu: nombre(l.DernierLu) ?? 0 };
 }
+
+export interface Situation {
+  id: number;
+  dossier: number;
+  /** 0 si la situation porte sur le dossier lui-même. */
+  tache: number;
+  type: string;
+  debut: number;
+  fin: number | null;
+  aupresAgent: number;
+  aupresExterne: string;
+  demande: string;
+  creePar: string;
+  cloturePar: string;
+}
+
+export interface Notification {
+  id: number;
+  destinataire: number;
+  type: string;
+  titre: string;
+  texte: string;
+  lien: string;
+  dossier: number;
+  cle: string;
+  nombre: number;
+  lue: boolean;
+  auteur: string;
+  creeLe: number;
+}
+
+export function versSituation(l: Ligne): Situation {
+  return {
+    id: l.id,
+    dossier: ref(l.Dossier),
+    tache: ref(l.Tache),
+    type: texte(l.Type),
+    debut: nombre(l.Debut) ?? 0,
+    fin: nombre(l.Fin),
+    aupresAgent: ref(l.AupresAgent),
+    aupresExterne: texte(l.AupresExterne),
+    demande: texte(l.Demande),
+    creePar: texte(l.CreePar),
+    cloturePar: texte(l.CloturePar),
+  };
+}
+
+export function versNotification(l: Ligne): Notification {
+  return {
+    id: l.id,
+    destinataire: ref(l.Destinataire),
+    type: texte(l.Type),
+    titre: texte(l.Titre),
+    texte: texte(l.Texte),
+    lien: texte(l.Lien),
+    dossier: Number(l.Dossier) || 0,
+    cle: texte(l.Cle),
+    nombre: Number(l.Nombre) || 1,
+    lue: booleen(l.Lue),
+    auteur: texte(l.Auteur),
+    creeLe: nombre(l.CreeLe) ?? 0,
+  };
+}

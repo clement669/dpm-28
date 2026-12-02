@@ -13,7 +13,7 @@ const ICONES: Record<string, string> = {
  * Cercle qui se vide pendant le délai d'annulation ; un clic annule le changement.
  * L'animation part du temps déjà écoulé (si l'écran est redessiné en cours de route).
  */
-export function CercleAnnulation({ attente, onAnnuler }: { attente: Attente<string>; onAnnuler: () => void }) {
+export function CercleAnnulation({ attente, onAnnuler, libelle }: { attente: Attente<string>; onAnnuler: () => void; libelle?: string }) {
   const ecoule = Math.min(DELAI_ANNULATION_MS, Date.now() - attente.depuis);
   const style = { "--duree": `${DELAI_ANNULATION_MS}ms`, "--retard": `-${ecoule}ms` } as CSSProperties;
   return (
@@ -24,7 +24,7 @@ export function CercleAnnulation({ attente, onAnnuler }: { attente: Attente<stri
       style={style}
       onClick={onAnnuler}
       title="Annuler ce changement"
-      aria-label={`Annuler le passage à « ${attente.cible} »`}
+      aria-label={libelle ?? `Annuler le passage à « ${attente.cible} »`}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <circle className="cercle-annulation__fond" cx="12" cy="12" r="10" />

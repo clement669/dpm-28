@@ -4,7 +4,7 @@
  * Règle de non-régression : on AJOUTE des tables ou des colonnes, on n'en supprime ni n'en
  * renomme jamais. L'installation ne crée que ce qui manque et ne touche pas aux données.
  */
-import { AVANCEMENTS, BUREAUX, BUREAUX_PILOTES, COULEURS_ETIQUETTES, GENRES, ROLES, TYPES_DOSSIER, TYPES_ETIQUETTE } from "../lib/referentiels";
+import { AVANCEMENTS, BUREAUX, BUREAUX_PILOTES, COULEURS_ETIQUETTES, GENRES, ROLES, SITUATIONS, TYPES_DOSSIER, TYPES_ETIQUETTE, TYPES_NOTIFICATION } from "../lib/referentiels";
 
 export interface DefColonne {
   id: string;
@@ -180,6 +180,51 @@ export const TABLE_CONFIGURATION: DefTable = {
   ],
 };
 
+/**
+ * Situations (lot 5) : « à envoyer », « en attente de signature »… Plusieurs peuvent être actives
+ * en même temps ; une situation est active tant que sa fin n'est pas renseignée. Base des
+ * indicateurs de temps d'attente.
+ */
+export const TABLE_SITUATIONS: DefTable = {
+  id: "Situations",
+  colonnes: [
+    { id: "Dossier", type: "Ref:Dossiers", affichage: "Titre" },
+    /** Vide si la situation porte sur le dossier lui-même. */
+    { id: "Tache", type: "Ref:Taches", affichage: "Titre" },
+    choix("Type", SITUATIONS),
+    { id: "Debut", type: "DateTime:Europe/Paris" },
+    { id: "Fin", type: "DateTime:Europe/Paris" },
+    /** Personne de la division visée (signature, validation, demande à un collègue). */
+    { id: "AupresAgent", type: "Ref:Agents", affichage: "NomComplet" },
+    /** Interlocuteur extérieur (mairie, rectorat…). */
+    { id: "AupresExterne", type: "Text" },
+    { id: "Demande", type: "Text" },
+    { id: "CreePar", type: "Text", formuleCreation: "user.Email" },
+    { id: "CloturePar", type: "Text" },
+  ],
+};
+
+/** Notifications (lot 5) : une ligne par destinataire. Seul le destinataire les marque comme lues. */
+export const TABLE_NOTIFICATIONS: DefTable = {
+  id: "Notifications",
+  colonnes: [
+    { id: "Destinataire", type: "Ref:Agents", affichage: "NomComplet" },
+    choix("Type", TYPES_NOTIFICATION),
+    { id: "Titre", type: "Text" },
+    { id: "Texte", type: "Text" },
+    /** Page à ouvrir (« #/dossiers/12 »). */
+    { id: "Lien", type: "Text" },
+    { id: "Dossier", type: "Int" },
+    /** Clé unique des notifications automatiques (échéances), contre les doublons. */
+    { id: "Cle", type: "Text" },
+    /** Modifications regroupées : nombre de changements depuis la dernière lecture. */
+    { id: "Nombre", type: "Int" },
+    { id: "Lue", type: "Bool" },
+    { id: "Auteur", type: "Text", formuleCreation: "user.Email" },
+    { id: "CreeLe", type: "DateTime:Europe/Paris" },
+  ],
+};
+
 /** Ordre de création : une table est créée avant les colonnes qui y font référence. */
 export const TABLES: DefTable[] = [
   TABLE_CONNEXIONS,
@@ -193,6 +238,8 @@ export const TABLES: DefTable[] = [
   TABLE_MESSAGES,
   TABLE_LECTURES,
   TABLE_CONFIGURATION,
+  TABLE_SITUATIONS,
+  TABLE_NOTIFICATIONS,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

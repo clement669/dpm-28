@@ -4,6 +4,8 @@
  * Toute valeur absente ou illisible prend sa valeur par défaut (un réglage ajouté plus tard ne
  * casse jamais les anciens).
  */
+import { TYPES_NOTIFICATION, TypeNotification } from "./referentiels";
+
 export type Affichage = "liste" | "calendrier" | "frise";
 export const AFFICHAGES: Affichage[] = ["liste", "calendrier", "frise"];
 
@@ -16,10 +18,13 @@ export interface Parametres {
     /** Dernier affichage utilisé, par page (« mes-dossiers », « bureau-1D »…). */
     derniers: Record<string, Affichage>;
   };
+  /** Types de notification activés (tous par défaut). */
+  notifications: Record<TypeNotification, boolean>;
 }
 
 export const PARAMETRES_PAR_DEFAUT: Parametres = {
   affichage: { parDefaut: "liste", memoriser: false, derniers: {} },
+  notifications: Object.fromEntries(TYPES_NOTIFICATION.map((t) => [t, true])) as Record<TypeNotification, boolean>,
 };
 
 const estAffichage = (v: unknown): v is Affichage => AFFICHAGES.includes(v as Affichage);
@@ -44,6 +49,12 @@ export function lireParametres(json: string): Parametres {
       memoriser: typeof a.memoriser === "boolean" ? a.memoriser : PARAMETRES_PAR_DEFAUT.affichage.memoriser,
       derniers,
     },
+    notifications: Object.fromEntries(
+      TYPES_NOTIFICATION.map((t) => {
+        const v = ((brut.notifications ?? {}) as Record<string, unknown>)[t];
+        return [t, typeof v === "boolean" ? v : true];
+      }),
+    ) as Record<TypeNotification, boolean>,
   } as Parametres;
 }
 

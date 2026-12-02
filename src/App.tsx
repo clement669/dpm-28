@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BandeauMiseAJour } from "./components/BandeauMiseAJour";
 import { BarreHaute } from "./components/BarreHaute";
+import { CentreNotifications, useNotifications, useRappels } from "./components/CentreNotifications";
 import { chargerDonnees, Donnees, FournisseurMagasin, useMagasin } from "./donnees/magasin";
 import { etatDocument, installer } from "./donnees/installation";
 import { transport } from "./donnees/transport";
@@ -155,6 +156,8 @@ export function App() {
 function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
   const m = useMagasin();
   const route = useRoute();
+  const { nonLues } = useNotifications();
+  useRappels();
   return (
     <div className="page">
       <BarreHaute
@@ -165,6 +168,8 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         enDirect={m.enDirect}
         administrateur={peutGererEquipe(m.moi)}
         onDeconnexion={onDeconnexion}
+        nonLues={nonLues}
+        notifications={(fermer) => <CentreNotifications onFermer={fermer} />}
       />
       <BandeauMiseAJour />
       <main className="contenu" key={window.location.hash}>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { Avatar } from "./Avatar";
 
 type Panneau = "notifications" | "parametres" | "profil" | null;
@@ -11,13 +11,17 @@ interface Props {
   enDirect?: boolean;
   administrateur?: boolean;
   onDeconnexion?: () => void;
+  /** Nombre de notifications non lues (pastille sur la cloche). */
+  nonLues?: number;
+  /** Contenu du panneau de notifications (reçoit de quoi le fermer). */
+  notifications?: (fermer: () => void) => ReactNode;
 }
 
 /**
  * Barre du haut : nom de l'outil (retour à l'accueil) ; à droite, centre de notifications,
  * paramètres et profil. Chaque bouton ouvre un petit panneau ; un clic ailleurs ou Échap le ferme.
  */
-export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administrateur, onDeconnexion }: Props) {
+export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administrateur, onDeconnexion, nonLues = 0, notifications }: Props) {
   const [ouvert, setOuvert] = useState<Panneau>(null);
   const zone = useRef<HTMLDivElement>(null);
 
@@ -49,12 +53,18 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
 
       <div className="barre__actions" ref={zone}>
         <button
-          className="rond fr-icon-notification-3-line"
-          title="Notifications"
-          aria-label="Notifications"
+          className={`rond ${nonLues ? "fr-icon-notification-3-fill rond--alerte" : "fr-icon-notification-3-line"}`}
+          title={nonLues ? `${nonLues} notification${nonLues > 1 ? "s" : ""} non lue${nonLues > 1 ? "s" : ""}` : "Notifications"}
+          aria-label={nonLues ? `Notifications : ${nonLues} non lue${nonLues > 1 ? "s" : ""}` : "Notifications"}
           aria-expanded={ouvert === "notifications"}
           onClick={() => basculer("notifications")}
-        />
+        >
+          {nonLues > 0 && (
+            <span key={nonLues} className="rond__pastille" aria-hidden="true">
+              {nonLues > 99 ? "99+" : nonLues}
+            </span>
+          )}
+        </button>
         <button
           className="rond fr-icon-settings-5-line"
           title="Paramètres"
@@ -73,11 +83,15 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
         </button>
 
         {ouvert === "notifications" && (
-          <div className="panneau" role="dialog" aria-label="Notifications">
-            <p className="panneau__titre">Notifications</p>
-            <p className="panneau__vide">
-              <span className="fr-icon-notification-3-line" aria-hidden="true" /> Aucune notification pour l'instant. Elles arriveront dans un prochain lot.
-            </p>
+          <div className="panneau panneau--notifications" role="dialog" aria-label="Notifications">
+            {notifications ? (
+              notifications(() => setOuvert(null))
+            ) : (
+              <>
+                <p className="panneau__titre">Notifications</p>
+                <p className="panneau__vide">Aucune notification.</p>
+              </>
+            )}
           </div>
         )}
         {ouvert === "parametres" && (

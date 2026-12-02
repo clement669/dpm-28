@@ -36,3 +36,20 @@ export const COULEURS_ETIQUETTES = [
   "yellow-tournesol", "yellow-moutarde", "orange-terre-battue", "brown-cafe-creme",
   "brown-caramel", "brown-opera", "beige-gris-galet",
 ] as const;
+
+/**
+ * Situations d'une tâche ou d'un dossier : cumulables, chacune avec son début et sa fin.
+ * Ces libellés sont enregistrés dans Grist (on ne les change pas).
+ */
+export const SITUATIONS = [
+  "À envoyer",
+  "En attente de réponse",
+  "En attente de validation",
+  "En attente de signature",
+  "Demande à un collègue",
+] as const;
+export type TypeSituation = (typeof SITUATIONS)[number];
+
+/** Types de notification ; chacun s'active ou se désactive dans « Mes réglages ». */
+export const TYPES_NOTIFICATION = ["affectation", "demande", "demandeTraitee", "aide", "echeance", "modification", "message"] as const;
+export type TypeNotification = (typeof TYPES_NOTIFICATION)[number];

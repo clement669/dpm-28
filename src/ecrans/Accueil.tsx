@@ -1,3 +1,4 @@
+import { AFairePourMoi } from "../components/AFairePourMoi";
 import { BadgeEcheance } from "../components/Badges";
 import { useMagasin } from "../donnees/magasin";
 import { estAnniversaire, estChefDivision } from "../lib/agents";
@@ -95,6 +96,8 @@ export function Accueil() {
           </button>
         ))}
       </div>
+
+      <AFairePourMoi />
 
       <section className="bloc">
         <h2 className="bloc__titre">
