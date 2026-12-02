@@ -46,6 +46,12 @@ npm run dev     # serveur local ; banc d'essai sur /banc-essai/?etat=vide|lot0|l
 
 - **Non-régression** : chaque envoi sur `main` passe les tests avant publication ; un échec
   bloque la publication et la version en ligne reste la précédente.
+- **Vérifier la publication** : GitHub lance parfois la publication avec retard, voire pas du tout.
+  Après chaque envoi, vérifier l'onglet Actions ; au besoin, relancer « Tests et publication »
+  avec « Run workflow ».
+- **Lanceur contre le cache** : `index.html` lit `version.json` (jamais en cache) puis charge le
+  code de la version en ligne. Les navigateurs qui gardent une ancienne page (Safari, application
+  installée sur iOS) obtiennent donc quand même la dernière version.
 - **Structure Grist additive** : on ajoute des tables et des colonnes, on n'en renomme ni n'en
   supprime jamais ; le widget crée lui-même ce qui manque.
 - **DSFR** : les modalités d'utilisation ont été acceptées (fichier `.dsfr.yml`) ; les
