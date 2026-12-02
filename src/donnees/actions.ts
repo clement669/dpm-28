@@ -16,10 +16,18 @@ export interface Contexte {
 }
 
 const CHAMPS_DATE = new Set(["Echeance"]);
+/** Champs qui désignent des personnes (références vers Agents) : tracés par leur nom. */
+const CHAMPS_PERSONNES = new Set(["Responsable", "Contributeurs"]);
 
-/** Valeur lisible pour l'historique (« 2026-12-15 », « 1D, 2D », « En cours »…). */
-export function valeurHistorique(champ: string, valeur: unknown): string {
+export type NomsAgents = (id: number) => string;
+
+/** Valeur lisible pour l'historique (« 2026-12-15 », « 1D, 2D », « Clément Gagnot »…). */
+export function valeurHistorique(champ: string, valeur: unknown, noms?: NomsAgents): string {
   if (valeur === null || valeur === undefined) return "";
+  if (CHAMPS_PERSONNES.has(champ) && noms) {
+    const ids = Array.isArray(valeur) ? (valeur[0] === "L" ? valeur.slice(1) : valeur) : [valeur];
+    return ids.map(Number).filter((n) => n > 0).map(noms).join(", ");
+  }
   if (Array.isArray(valeur)) return (valeur[0] === "L" ? valeur.slice(1) : valeur).join(", ");
   if (CHAMPS_DATE.has(champ) && typeof valeur === "number") return dateGristVersSaisie(valeur);
   return String(valeur);
@@ -47,13 +55,14 @@ export function actionsModification(
   avant: Record<string, unknown>,
   apres: Record<string, unknown>,
   ctx: Contexte,
+  noms?: NomsAgents,
 ): Action[] {
   const changes: Record<string, unknown> = {};
   const actions: Action[] = [];
   for (const [champ, valeur] of Object.entries(apres)) {
     if (egal(avant[champ], valeur)) continue;
     changes[champ] = valeur;
-    actions.push(actionHistorique(table, ligne, champ, valeurHistorique(champ, avant[champ]), valeurHistorique(champ, valeur), ctx.quand));
+    actions.push(actionHistorique(table, ligne, champ, valeurHistorique(champ, avant[champ], noms), valeurHistorique(champ, valeur, noms), ctx.quand));
   }
   if (actions.length === 0) return [];
   return [["UpdateRecord", table, ligne, changes], ...actions, actionSignal(ctx)];

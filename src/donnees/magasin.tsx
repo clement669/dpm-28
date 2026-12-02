@@ -4,7 +4,7 @@
  */
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Session } from "../grist/session";
-import { Agent, trouverAgent, versAgent } from "../lib/agents";
+import { Agent, nomAgent, trouverAgent, versAgent } from "../lib/agents";
 import { actionCreation, actionsModification, actionTraceCreation, Contexte } from "./actions";
 import { Dossier, EntreeHistorique, Tache, versDossier, versEntreeHistorique, versTache } from "./modele";
 import { Action, transport } from "./transport";
@@ -128,9 +128,10 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
 
   const modifier = useCallback(
     async (table: string, ligne: number, avant: Record<string, unknown>, apres: Record<string, unknown>, quandMs?: number) => {
-      await ecrire(actionsModification(table, ligne, avant, apres, contexte(quandMs)));
+      const noms = (id: number) => nomAgent(donnees.agents.find((a) => a.id === id)) || `n° ${id}`;
+      await ecrire(actionsModification(table, ligne, avant, apres, contexte(quandMs), noms));
     },
-    [contexte, ecrire],
+    [contexte, ecrire, donnees.agents],
   );
 
   const lireHistorique = useCallback(async () => (await transport.lireTable("Historique")).map(versEntreeHistorique), []);

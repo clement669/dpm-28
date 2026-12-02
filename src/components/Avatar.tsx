@@ -9,7 +9,7 @@ function teinte(cle: string): string {
   return TEINTES[somme % TEINTES.length];
 }
 
-export function Avatar({ nom, email, taille = "md" }: { nom: string; email: string; taille?: "md" | "lg" }) {
+export function Avatar({ nom, email, taille = "md" }: { nom: string; email: string; taille?: "sm" | "md" | "lg" }) {
   const t = teinte(email || nom);
   return (
     <span

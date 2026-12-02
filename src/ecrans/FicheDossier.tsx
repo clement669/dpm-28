@@ -7,10 +7,11 @@ import { useMagasin } from "../donnees/magasin";
 import { Dossier, EntreeHistorique, Tache } from "../donnees/modele";
 import { dateSaisieVersGrist } from "../donnees/valeurs";
 import { useDifferes } from "../hooks/useDifferes";
-import { nomAgent, trouverAgent } from "../lib/agents";
+import { Agent, nomAgent, trouverAgent } from "../lib/agents";
 import { aujourdhui, dateCourte, horodatage } from "../lib/dates";
 import { dossierClos, encadrement, progression, tachesDuDossier } from "../lib/dossiers";
-import { bureauxPilotesPossibles, peutModifier, peutVoirDetail } from "../lib/droits";
+import { agentsAffectables, bureauxPilotesPossibles, peutAffecter, peutModifier, peutVoirDetail } from "../lib/droits";
+import { versListeGrist } from "../donnees/valeurs";
 import { estClos, TYPES_DOSSIER } from "../lib/referentiels";
 
 const CHAMPS_LISIBLES: Record<string, string> = {
@@ -21,14 +22,31 @@ const CHAMPS_LISIBLES: Record<string, string> = {
   BureauPilote: "a changé le bureau pilote",
   Type: "a changé le type",
   Responsable: "a changé le responsable",
+  Contributeurs: "a changé les personnes en appui",
 };
 
 /** Valeurs Grist d'un dossier ou d'une tâche, pour comparer avant/après. */
 function valeursDossier(d: Dossier): Record<string, unknown> {
-  return { Titre: d.titre, Description: d.description, Type: d.type, BureauPilote: d.bureauPilote, Echeance: d.echeance, Avancement: d.avancement };
+  return {
+    Titre: d.titre, Description: d.description, Type: d.type, BureauPilote: d.bureauPilote, Echeance: d.echeance,
+    Avancement: d.avancement, Responsable: d.responsable, Contributeurs: versListeGrist(d.contributeurs),
+  };
 }
 function valeursTache(t: Tache): Record<string, unknown> {
-  return { Titre: t.titre, Echeance: t.echeance, Avancement: t.avancement };
+  return { Titre: t.titre, Echeance: t.echeance, Avancement: t.avancement, Responsable: t.responsable };
+}
+
+/** Liste de choix d'une personne ; la personne actuelle reste proposée même hors périmètre. */
+function ChoixPersonne({ id, valeur, agents, actuel, libelle, onChoisir }: { id?: string; valeur: number; agents: Agent[]; actuel?: Agent; libelle: string; onChoisir: (id: number) => void }) {
+  const options = actuel && !agents.some((a) => a.id === actuel.id) ? [actuel, ...agents] : agents;
+  return (
+    <select id={id} className="fr-select fr-select--sm" aria-label={id ? undefined : libelle} value={valeur || ""} onChange={(e) => onChoisir(Number(e.target.value))}>
+      {!valeur && <option value="">Choisir…</option>}
+      {options.map((a) => (
+        <option key={a.id} value={a.id}>{nomAgent(a)}</option>
+      ))}
+    </select>
+  );
 }
 
 export function FicheDossier({ id }: { id: number }) {
@@ -66,6 +84,10 @@ export function FicheDossier({ id }: { id: number }) {
   const encadrants = encadrement(d, m.agents).filter((a) => a.id !== d.responsable);
   const clos = dossierClos(d);
   const cleDossier = `Dossiers:${d.id}:Avancement`;
+  const affecte = peutAffecter(m.moi, d);
+  const affectables = agentsAffectables(m.moi, d.bureauPilote, m.agents);
+  // Appui : toute personne active de la division peut aider, quel que soit son bureau.
+  const candidatsAppui = m.agents.filter((a) => a.actif && a.id !== d.responsable && !d.contributeurs.includes(a.id));
 
   const modifierDossier = (apres: Record<string, unknown>) => m.modifier("Dossiers", d.id, valeursDossier(d), apres).catch(signaler);
   const modifierTache = (t: Tache, apres: Record<string, unknown>) => m.modifier("Taches", t.id, valeursTache(t), apres).catch(signaler);
@@ -116,8 +138,43 @@ export function FicheDossier({ id }: { id: number }) {
 
             <dl className="fiche__infos">
               <div>
-                <dt>Responsable</dt>
-                <dd>{nomAgent(responsable) || "—"}</dd>
+                <dt>{affecte ? <label htmlFor="d-responsable">Responsable</label> : "Responsable"}</dt>
+                <dd>
+                  {affecte ? (
+                    <ChoixPersonne id="d-responsable" libelle="Responsable" valeur={d.responsable} agents={affectables} actuel={responsable} onChoisir={(id) => void modifierDossier({ Responsable: id })} />
+                  ) : (
+                    nomAgent(responsable) || "—"
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>En appui</dt>
+                <dd>
+                  <span className="puces">
+                    {d.contributeurs.map((cid) => {
+                      const c = m.agents.find((a) => a.id === cid);
+                      return (
+                        <span key={cid} className="puce">
+                          {nomAgent(c) || `n° ${cid}`}
+                          {affecte && (
+                            <button type="button" className="puce__retirer" title={`Retirer ${nomAgent(c)}`} aria-label={`Retirer ${nomAgent(c)}`} onClick={() => void modifierDossier({ Contributeurs: versListeGrist(d.contributeurs.filter((x) => x !== cid)) })}>
+                              ×
+                            </button>
+                          )}
+                        </span>
+                      );
+                    })}
+                    {d.contributeurs.length === 0 && !affecte && "—"}
+                    {affecte && candidatsAppui.length > 0 && (
+                      <select className="fr-select fr-select--sm puces__ajout" aria-label="Ajouter une personne en appui" value="" onChange={(e) => e.target.value && void modifierDossier({ Contributeurs: versListeGrist([...d.contributeurs, Number(e.target.value)]) })}>
+                        <option value="">+ Ajouter…</option>
+                        {candidatsAppui.map((a) => (
+                          <option key={a.id} value={a.id}>{nomAgent(a)}</option>
+                        ))}
+                      </select>
+                    )}
+                  </span>
+                </dd>
               </div>
               <div>
                 <dt>Encadrement</dt>
@@ -193,7 +250,12 @@ export function FicheDossier({ id }: { id: number }) {
                   <div className="tache__corps">
                     <ChampTexte className="tache__titre" valeur={t.titre} libelle="Titre de la tâche" obligatoire desactive={!modifiable} onEnregistrer={(v) => modifierTache(t, { Titre: v })} />
                     <span className="tache__infos">
-                      {affichee} · {nomAgent(m.agents.find((a) => a.id === t.responsable)) || "sans responsable"}
+                      {affichee} ·{" "}
+                      {affecte ? (
+                        <ChoixPersonne libelle={`Responsable de « ${t.titre} »`} valeur={t.responsable} agents={affectables} actuel={m.agents.find((a) => a.id === t.responsable)} onChoisir={(id) => void modifierTache(t, { Responsable: id })} />
+                      ) : (
+                        nomAgent(m.agents.find((a) => a.id === t.responsable)) || "sans responsable"
+                      )}
                     </span>
                   </div>
                   <div className="tache__echeance">

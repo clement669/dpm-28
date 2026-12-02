@@ -1,8 +1,10 @@
 import { BadgeEcheance } from "../components/Badges";
 import { useMagasin } from "../donnees/magasin";
-import { aujourdhui } from "../lib/dates";
+import { estAnniversaire, estChefDivision } from "../lib/agents";
+import { aujourdhui, statutEcheance } from "../lib/dates";
 import { dossierClos, maSemaine, mesDossiers } from "../lib/dossiers";
-import { statutEcheance } from "../lib/dates";
+import { personnesEncadrees } from "../lib/droits";
+import { fichePersonne, dossiersDuBureau } from "../lib/pilotage";
 import { aller } from "../navigation";
 
 interface Tuile {
@@ -30,7 +32,10 @@ export function Accueil() {
     semaine.length ? `${semaine.length} échéance${semaine.length > 1 ? "s" : ""} cette semaine` : "",
   ].filter(Boolean);
 
-  const bureaux = moi.bureaux.filter((b) => b === "1D" || b === "2D");
+  // Le chef de division voit les deux bureaux ; les autres, leurs bureaux de rattachement.
+  const bureaux = estChefDivision(moi) ? ["1D", "2D"] : moi.bureaux.filter((b) => b === "1D" || b === "2D");
+  const encadres = personnesEncadrees(moi, m.agents);
+  const alertes = encadres.filter((p) => fichePersonne(p, moi, m.dossiers, m.taches, jour).enRetard > 0).length;
   const tuiles: Tuile[] = [
     {
       titre: "Mes dossiers",
@@ -40,21 +45,34 @@ export function Accueil() {
       action: () => aller({ page: "mes-dossiers" }),
       compteur: String(ouverts.length),
     },
+    ...(encadres.length
+      ? [
+          {
+            titre: "Pilotage",
+            description: alertes ? `${alertes} personne${alertes > 1 ? "s ont" : " a"} des dossiers en retard` : "La charge et les alertes de votre équipe",
+            icone: "fr-icon-team-line",
+            teinte: "pink-tuile",
+            action: () => aller({ page: "pilotage" }),
+            compteur: String(encadres.length),
+          } as Tuile,
+        ]
+      : []),
     ...bureaux.map<Tuile>((b) => ({
       titre: `Bureau ${b}`,
       description: `Les dossiers du ${b === "1D" ? "premier" : "second"} degré`,
       icone: b === "1D" ? "fr-icon-school-line" : "fr-icon-building-line",
       teinte: b === "1D" ? "green-menthe" : "purple-glycine",
-      bientot: true,
+      action: () => aller({ page: "bureau", bureau: b }),
+      compteur: String(dossiersDuBureau(b, m.dossiers, m.taches).filter((x) => !dossierClos(x.dossier)).length),
     })),
-    { titre: "État de la division", description: "Vue d'ensemble et indicateurs", icone: "fr-icon-bar-chart-box-line", teinte: "orange-terre-battue", bientot: true },
+    { titre: "État de la division", description: "Vue d'ensemble des dossiers ouverts", icone: "fr-icon-bar-chart-box-line", teinte: "orange-terre-battue", action: () => aller({ page: "division" }) },
     { titre: "Outils", description: "Publipostage, extraction de texte…", icone: "fr-icon-tools-line", teinte: "yellow-tournesol", bientot: true },
   ];
 
   return (
     <>
       <section className="accueil">
-        <h1 className="accueil__titre">Bonjour {moi.prenom || ""} !</h1>
+        <h1 className="accueil__titre">{estAnniversaire(moi) ? `Joyeux anniversaire ${moi.prenom} ! 🎂` : `Bonjour ${moi.prenom || ""} !`}</h1>
         <p className="accueil__texte">{ouverts.length ? `${resume.join(" · ")}.` : "Aucun dossier en cours pour l'instant : tout commence par « Mes dossiers »."}</p>
       </section>
 

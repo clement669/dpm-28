@@ -6,12 +6,18 @@ import { transport } from "./donnees/transport";
 import { Accueil } from "./ecrans/Accueil";
 import { Bienvenue } from "./ecrans/Bienvenue";
 import { Diagnostic } from "./ecrans/Diagnostic";
+import { Equipe } from "./ecrans/Equipe";
+import { EtatDivision } from "./ecrans/EtatDivision";
+import { Pilotage, PilotageAgent } from "./ecrans/Pilotage";
+import { Profil } from "./ecrans/Profil";
+import { VueBureau } from "./ecrans/VueBureau";
 import { FicheDossier } from "./ecrans/FicheDossier";
 import { Installation } from "./ecrans/Installation";
 import { MesDossiers } from "./ecrans/MesDossiers";
 import { elementsManquants, EtatDocument } from "./grist/schema";
 import { entretenirSession, fermerSession, ouvrirSession, Session } from "./grist/session";
-import { nomAgent, trouverAgent } from "./lib/agents";
+import { libelleRole, nomAgent, trouverAgent } from "./lib/agents";
+import { peutGererEquipe } from "./lib/droits";
 import { useRoute } from "./navigation";
 
 type Phase =
@@ -147,11 +153,25 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
   const route = useRoute();
   return (
     <div className="page">
-      <BarreHaute nom={nomAgent(m.moi)} email={m.session.email} role={m.moi?.role} bureaux={m.moi?.bureaux} enDirect={m.enDirect} onDeconnexion={onDeconnexion} />
-      <main className="contenu" key={route.page === "dossier" ? `dossier-${route.id}` : route.page}>
+      <BarreHaute
+        nom={nomAgent(m.moi)}
+        email={m.session.email}
+        role={libelleRole(m.moi)}
+        bureaux={m.moi?.bureaux}
+        enDirect={m.enDirect}
+        administrateur={peutGererEquipe(m.moi)}
+        onDeconnexion={onDeconnexion}
+      />
+      <main className="contenu" key={window.location.hash}>
         {route.page === "accueil" && <Accueil />}
         {route.page === "mes-dossiers" && <MesDossiers />}
         {route.page === "dossier" && <FicheDossier id={route.id} />}
+        {route.page === "bureau" && <VueBureau bureau={route.bureau} />}
+        {route.page === "division" && <EtatDivision />}
+        {route.page === "pilotage" && <Pilotage />}
+        {route.page === "pilotage-agent" && <PilotageAgent id={route.id} />}
+        {route.page === "equipe" && <Equipe />}
+        {route.page === "profil" && <Profil />}
         {route.page === "diagnostic" && <Diagnostic />}
       </main>
       <footer className="pied">

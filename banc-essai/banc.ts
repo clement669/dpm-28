@@ -1,7 +1,7 @@
 /**
  * Banc d'essai : simule un document Grist dans le navigateur pour tester le widget sans Grist.
- * Uniquement en développement : npm run dev, puis /banc-essai/?etat=vide|lot0|installe|complet
- * (paramètres facultatifs : email=…, nom=…). Seules les actions utilisées par le widget sont simulées.
+ * Uniquement en développement : npm run dev, puis /banc-essai/?etat=vide|lot0|lot1|installe|complet
+ * (paramètres facultatifs : email=…, nom=…, role=…, bureau=1D,2D, rattache=non). Seules les actions utilisées par le widget sont simulées.
  */
 import { Rpc } from "grain-rpc";
 
@@ -168,9 +168,14 @@ if (etat !== "vide") {
   ajouterLigne(table("Agents"), { Email: "sophie.martin@ac-orleans-tours.fr", Prenom: "Sophie", Nom: "Martin", Role: "Cheffe de bureau", Bureau: ["L", "1D"], Actif: true });
   ajouterLigne(table("Agents"), { Email: "florence.avignon@ac-orleans-tours.fr", Prenom: "Florence", Nom: "Avignon", Role: "Agent", Bureau: ["L", "1D", "2D"], Actif: true });
 }
-if (etat === "installe" || etat === "complet") {
+if (etat === "lot1" || etat === "installe" || etat === "complet") {
   const ag = table("Agents");
   ajouterColonne(ag, "NomComplet", { type: "Text", isFormula: true, formula: '" ".join(...)  $Prenom $Nom' });
+  if (etat !== "lot1") {
+    ajouterColonne(ag, "Administrateur", { type: "Bool", isFormula: false });
+    ajouterColonne(ag, "Genre", { type: "Choice", isFormula: false });
+    ajouterColonne(ag, "Anniversaire", { type: "Text", isFormula: false });
+  }
   creerTableSimple("Dossiers", [
     ["Titre", "Text"], ["Description", "Text"], ["Type", "Choice"], ["BureauPilote", "Choice"],
     ["Responsable", "Ref:Agents"], ["Contributeurs", "RefList:Agents"], ["Echeance", "Date"], ["Avancement", "Choice"],
@@ -187,9 +192,15 @@ if (etat === "installe" || etat === "complet") {
   creerTableSimple("Signal", [["Quand", "DateTime:Europe/Paris"]]);
   ajouterLigne(table("Signal"), { Quand: maintenant });
 }
-if (etat === "complet") {
-  const moi = ajouterLigne(table("Agents"), {
-    Email: utilisateur.Email, Prenom: "Clément", Nom: "Gagnot", Role: params.get("role") ?? "Agent", Bureau: ["L", "2D"], Actif: true,
+if (etat === "complet" || etat === "lot1") {
+  const ag = table("Agents");
+  ag.lignes.get(1)!.Genre = "Féminin";
+  ajouterLigne(ag, { Email: "marc.durand@ac-orleans-tours.fr", Prenom: "Marc", Nom: "Durand", Role: "Chef de division", Bureau: ["L", "Division"], Actif: true, Genre: "Masculin" });
+  ajouterLigne(ag, { Email: "julie.bernard@ac-orleans-tours.fr", Prenom: "Julie", Nom: "Bernard", Role: "Cheffe de bureau", Bureau: ["L", "2D"], Actif: true, Genre: "Féminin" });
+  const paul = ajouterLigne(ag, { Email: "paul.petit@ac-orleans-tours.fr", Prenom: "Paul", Nom: "Petit", Role: "Agent", Bureau: ["L", "2D"], Actif: true });
+  const moi = ajouterLigne(ag, {
+    Email: utilisateur.Email, Prenom: "Clément", Nom: "Gagnot", Role: params.get("role") ?? "Agent",
+    Bureau: ["L", ...(params.get("bureau") ?? "2D").split(",")], Actif: true, Administrateur: params.get("admin") === "oui",
   });
   const d = table("Dossiers");
   const t = table("Taches");
@@ -202,6 +213,11 @@ if (etat === "complet") {
   ajouterLigne(t, { Dossier: d1, Titre: "Présenter en CTSD", Responsable: moi, Echeance: jour(40), Avancement: "À faire", Ordre: 3 });
   ajouterLigne(t, { Dossier: d2, Titre: "Scénario fermeture Tomas Divi", Responsable: moi, Echeance: jour(-2), Avancement: "En cours", Ordre: 1 });
   ajouterLigne(t, { Dossier: d3, Titre: "Relancer les écoles", Responsable: moi, Echeance: jour(1), Avancement: "À faire", Ordre: 1 });
+  const d5 = ajouterLigne(d, { Titre: "Effectifs maternelle", Type: "Ponctuel", BureauPilote: "1D", Responsable: 2, Echeance: jour(-5), Avancement: "En cours", CreeLe: maintenant - 86400 * 30 });
+  ajouterLigne(t, { Dossier: d5, Titre: "Consolider les remontées", Responsable: 2, Echeance: jour(-5), Avancement: "En cours", Ordre: 1 });
+  ajouterLigne(d, { Titre: "Ouvertures de classes 2D", Type: "Annuel", BureauPilote: "2D", Responsable: 2, Echeance: jour(20), Avancement: "En cours", CreeLe: maintenant - 86400 * 10 });
+  const d7 = ajouterLigne(d, { Titre: "Dotations horaires", Type: "Annuel", BureauPilote: "2D", Responsable: paul, Echeance: jour(4), Avancement: "En cours", CreeLe: maintenant - 86400 * 15 });
+  ajouterLigne(t, { Dossier: d7, Titre: "Tableau de répartition", Responsable: paul, Echeance: jour(4), Avancement: "À faire", Ordre: 1 });
 }
 
 // ---------- Liaison avec le widget ----------

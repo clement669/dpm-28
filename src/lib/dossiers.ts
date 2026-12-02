@@ -1,6 +1,6 @@
 /** Règles de gestion autour des dossiers : implication, progression, encadrement, échéances. */
 import { Dossier, Tache } from "../donnees/modele";
-import { Agent } from "./agents";
+import { Agent, estCheffeBureau, estChefDivision } from "./agents";
 import { aujourdhui as aujourdhuiParDefaut, joursEntre, SEUIL_PROCHE_JOURS } from "./dates";
 import { estClos } from "./referentiels";
 
@@ -63,9 +63,9 @@ export function mesDossiers(dossiers: Dossier[], taches: Tache[], moi: number) {
  */
 export function encadrement(d: Dossier, agents: Agent[]): Agent[] {
   const actifs = agents.filter((a) => a.actif);
-  const chefs = actifs.filter((a) => a.role === "Chef de division");
+  const chefs = actifs.filter(estChefDivision);
   if (d.bureauPilote === "Division" || !d.bureauPilote) return chefs;
-  const cheffes = actifs.filter((a) => a.role === "Cheffe de bureau" && a.bureaux.includes(d.bureauPilote));
+  const cheffes = actifs.filter((a) => estCheffeBureau(a) && a.bureaux.includes(d.bureauPilote));
   return [...cheffes, ...chefs];
 }
 

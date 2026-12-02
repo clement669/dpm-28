@@ -1,7 +1,13 @@
 /** Listes de valeurs partagées par le schéma Grist et l'interface. */
 
+/**
+ * Rôles : ces valeurs sont des codes enregistrés dans Grist (on ne les change pas). L'affichage est
+ * accordé selon le genre de la personne (voir libelleRole dans lib/agents).
+ */
 export const ROLES = ["Agent", "Cheffe de bureau", "Chef de division"] as const;
 export type Role = (typeof ROLES)[number];
+
+export const GENRES = ["Féminin", "Masculin", "Non précisé"] as const;
 
 /** Bureaux de rattachement d'un agent (choix multiple). */
 export const BUREAUX = ["1D", "2D", "Division"] as const;

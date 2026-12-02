@@ -10,10 +10,11 @@ Outil de pilotage des dossiers de la Division de la prospective et des moyens (D
 Le widget n'appelle **aucune ressource extérieure** : police Marianne, icônes DSFR et API Grist
 sont incluses dans la publication.
 
-## État actuel : lot 1 (mes dossiers)
+## État actuel : lot 2 (bureaux, division, pilotage)
 
 Accueil, « Mes dossiers », fiche dossier avec tâches, avancement avec annulation de 3 secondes,
-historique de chaque modification, mise à jour en direct entre collègues.
+historique, mise à jour en direct ; vues Bureau 1D/2D et État de la division ; tour de contrôle
+« Pilotage » pour l'encadrement, affectation ; gestion de l'équipe ; profil.
 Mode d'emploi : [docs/INSTALLATION-GRIST.md](docs/INSTALLATION-GRIST.md). Historique : [CHANGELOG.md](CHANGELOG.md).
 Cadrage complet : document « Pilotage DPM - document de cadrage » du projet Claude.
 
@@ -35,7 +36,7 @@ Cadrage complet : document « Pilotage DPM - document de cadrage » du projet Cl
 npm ci          # installer les dépendances
 npm test        # tests automatiques
 npm run build   # vérifier les types et construire dans dist/
-npm run dev     # serveur local ; banc d'essai sur /banc-essai/?etat=vide|lot0|installe|complet
+npm run dev     # serveur local ; banc d'essai sur /banc-essai/?etat=vide|lot0|lot1|installe|complet&role=…&bureau=…&admin=oui
 ```
 
 ## Règles du projet

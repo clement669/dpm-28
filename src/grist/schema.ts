@@ -4,7 +4,7 @@
  * Règle de non-régression : on AJOUTE des tables ou des colonnes, on n'en supprime ni n'en
  * renomme jamais. L'installation ne crée que ce qui manque et ne touche pas aux données.
  */
-import { AVANCEMENTS, BUREAUX, BUREAUX_PILOTES, ROLES, TYPES_DOSSIER } from "../lib/referentiels";
+import { AVANCEMENTS, BUREAUX, BUREAUX_PILOTES, GENRES, ROLES, TYPES_DOSSIER } from "../lib/referentiels";
 
 export interface DefColonne {
   id: string;
@@ -53,6 +53,11 @@ export const TABLE_AGENTS: DefTable = {
     { id: "Actif", type: "Bool" },
     // Ajoutée au lot 1 : sert à afficher les personnes dans les colonnes de référence de Grist.
     { id: "NomComplet", type: "Text", formule: '" ".join(x for x in [$Prenom, $Nom] if x)' },
+    // Ajoutées au lot 2.
+    { id: "Administrateur", type: "Bool" },
+    choix("Genre", GENRES),
+    // Jour et mois seulement (« 25/12 »), facultatif.
+    { id: "Anniversaire", type: "Text" },
   ],
 };
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { EtatVerification, Verification } from "../components/Verification";
 import { useMagasin } from "../donnees/magasin";
-import { nomAgent } from "../lib/agents";
+import { libelleRole, nomAgent } from "../lib/agents";
 import { verifierIcones, verifierPolice, verifierRessources } from "../lib/navigateur";
 
 const ATTENTE: EtatVerification = { statut: "attente", message: "Vérification en cours…" };
@@ -28,7 +28,7 @@ export function Diagnostic() {
         <Verification titre="Identification" etat={{ statut: "ok", message: `${m.session.nom || "?"} <${m.session.email}>, session n° ${m.session.ligne}.` }} />
         <Verification
           titre="Fiche agent"
-          etat={m.moi ? { statut: "ok", message: `${nomAgent(m.moi)} · ${m.moi.role || "rôle non renseigné"} · ${m.moi.bureaux.join(", ") || "aucun bureau"}.` } : { statut: "attention", message: "Aucune fiche à votre adresse dans la table « Agents »." }}
+          etat={m.moi ? { statut: "ok", message: `${nomAgent(m.moi)} · ${libelleRole(m.moi)} · ${m.moi.bureaux.join(", ") || "aucun bureau"}.` } : { statut: "attention", message: "Aucune fiche à votre adresse dans la table « Agents »." }}
         />
         <Verification
           titre="Mise à jour en direct"

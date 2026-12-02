@@ -1094,3 +1094,288 @@ body {
 .pied a {
   color: inherit;
 }
+
+/* =====================================================================
+ * Lot 2 : bureaux, division, pilotage, équipe, profil
+ * ===================================================================== */
+
+.avatar--sm {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.6875rem;
+  flex-shrink: 0;
+}
+
+.carte-dossier__responsable {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text-mention-grey);
+}
+
+.carte-dossier__haut + .carte-dossier__badges + .carte-dossier__responsable,
+.progression + .carte-dossier__responsable {
+  margin-top: auto;
+}
+
+/* ---------- État de la division ---------- */
+
+.grille-bureaux {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.chiffres {
+  padding: 1.25rem 1.5rem;
+  border-radius: 1rem;
+  background: var(--background-default-grey);
+  border: 1px solid var(--border-default-grey);
+  border-top: 4px solid var(--couleur-bureau);
+}
+
+.chiffres--1d { --couleur-bureau: var(--border-plain-green-menthe); }
+.chiffres--2d { --couleur-bureau: var(--border-plain-purple-glycine); }
+.chiffres--division { --couleur-bureau: var(--border-plain-orange-terre-battue); }
+
+.chiffres__titre {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+}
+
+.chiffres__liste {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+}
+
+.chiffres__liste dt {
+  font-size: 0.8125rem;
+  color: var(--text-mention-grey);
+}
+
+.chiffres__liste dd {
+  margin: 0;
+  padding: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 2.25rem;
+}
+
+.chiffres__liste .chiffres--alerte dd {
+  color: var(--text-default-error);
+}
+
+/* ---------- Pilotage ---------- */
+
+.cartes-personnes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+  gap: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cartes-personnes li {
+  padding: 0;
+}
+
+.carte-personne {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 1.25rem;
+  border-radius: 1rem;
+  background: var(--background-default-grey);
+  background-image: none;
+  border: 1px solid var(--border-default-grey);
+  color: inherit;
+  transition: transform 0.35s var(--ressort), box-shadow 0.2s ease;
+}
+
+.carte-personne:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px 0 rgba(0, 0, 18, 0.1);
+}
+
+.carte-personne--alerte {
+  border-left: 4px solid var(--border-plain-error);
+}
+
+.carte-personne__tete {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.carte-personne__tete > div,
+.carte-personne__tete > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.carte-personne__nom {
+  font-weight: 700;
+  color: var(--text-title-grey);
+}
+
+.compteurs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-bottom: 0.5rem;
+}
+
+.compteur {
+  padding: 0.125rem 0.625rem;
+  border-radius: 1rem;
+  font-size: 0.8125rem;
+  background: var(--background-contrast-grey);
+}
+
+.compteur--retard { background: var(--background-contrast-error); color: var(--text-default-error); }
+.compteur--proche { background: var(--background-contrast-warning); color: var(--text-default-warning); }
+
+/* ---------- Affectation dans la fiche ---------- */
+
+.puces {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.puce {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.375rem 0.125rem 0.625rem;
+  border-radius: 1rem;
+  font-size: 0.875rem;
+  background: var(--background-contrast-blue-ecume);
+  color: var(--text-label-blue-ecume);
+}
+
+.puce__retirer {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  line-height: 1;
+  color: inherit;
+}
+
+.puce__retirer:hover {
+  background: var(--background-default-grey);
+}
+
+.puces__ajout {
+  width: auto;
+  min-width: 9rem;
+}
+
+.tache__infos .fr-select {
+  display: inline-block;
+  width: auto;
+  margin: 0;
+  padding: 0 2rem 0 0.5rem;
+  font-size: 0.8125rem;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* ---------- Équipe ---------- */
+
+.bloc--tableau {
+  overflow-x: auto;
+  padding: 0;
+}
+
+.tableau-equipe {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tableau-equipe th,
+.tableau-equipe td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border-default-grey);
+}
+
+.tableau-equipe th {
+  font-size: 0.8125rem;
+  color: var(--text-mention-grey);
+  font-weight: 500;
+}
+
+.tableau-equipe tr:last-child td {
+  border-bottom: none;
+}
+
+.tableau-equipe .fr-select {
+  margin: 0;
+}
+
+.ligne--inactive td {
+  opacity: 0.55;
+}
+
+.cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.case {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.case input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--background-action-high-blue-france);
+}
+
+/* ---------- Profil et panneaux ---------- */
+
+.anniversaire {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.anniversaire .fr-select {
+  width: auto;
+  min-width: 5.5rem;
+  margin: 0;
+}
+
+.anniversaire .fr-select:last-child {
+  min-width: 9.5rem;
+}
+
+.panneau__liens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.panneau__liens li {
+  padding: 0.25rem 0;
+}
+
+.panneau__boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

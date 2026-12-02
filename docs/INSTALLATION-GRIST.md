@@ -25,6 +25,11 @@ Rien à faire en général : la nouvelle version est publiée automatiquement. S
 Passage au lot 1 (version 0.2.0) : après la mise à jour du document, faites l'étape 5 ci-dessus
 (rattacher le widget à « Signal »).
 
+Passage au lot 2 (version 0.3.0) : après la mise à jour du document, cochez **Administrateur** sur votre
+ligne de la table « Agents » directement dans Grist (une seule fois : ensuite, la page « Gérer l'équipe »
+du menu Paramètres permet de tout régler depuis l'outil). Vérifiez aussi les rôles : « Cheffe de bureau »
+pour les cheffes, « Chef de division » pour le chef ; l'accord (Chef/Cheffe) se règle dans « Mon profil ».
+
 ## 3. En faire une application (recommandé)
 
 Pour ouvrir l'outil dans sa propre fenêtre, sans les menus de Grist :

@@ -12,6 +12,10 @@ export interface Agent {
   role: string;
   bureaux: string[];
   actif: boolean;
+  administrateur: boolean;
+  genre: string;
+  /** « JJ/MM », ou vide. */
+  anniversaire: string;
 }
 
 /** Normalise une adresse électronique pour la comparer (casse, espaces). */
@@ -28,7 +32,55 @@ export function versAgent(l: Ligne): Agent {
     role: texte(l.Role),
     bureaux: liste(l.Bureau),
     actif: l.Actif !== false,
+    administrateur: l.Administrateur === true,
+    genre: texte(l.Genre),
+    anniversaire: texte(l.Anniversaire),
   };
+}
+
+// ---------- Rôles ----------
+// Les deux graphies sont acceptées : la colonne Rôle peut contenir « Chef » ou « Cheffe ».
+
+export function estChefDivision(a: Agent | undefined): boolean {
+  return a?.role === "Chef de division" || a?.role === "Cheffe de division";
+}
+
+export function estCheffeBureau(a: Agent | undefined): boolean {
+  return a?.role === "Cheffe de bureau" || a?.role === "Chef de bureau";
+}
+
+export function estEncadrant(a: Agent | undefined): boolean {
+  return estChefDivision(a) || estCheffeBureau(a);
+}
+
+/** Administrateur de l'outil : la case dans la table Agents, ou le chef de division. */
+export function estAdministrateur(a: Agent | undefined): boolean {
+  return Boolean(a?.administrateur) || estChefDivision(a);
+}
+
+/** Titre accordé selon le genre : « Cheffe de bureau », « Chef de bureau », « Responsable de bureau ». */
+export function libelleRole(a: Agent | undefined): string {
+  if (!a) return "";
+  const f = a.genre === "Féminin";
+  const m = a.genre === "Masculin";
+  if (estChefDivision(a)) return f ? "Cheffe de division" : m ? "Chef de division" : "Responsable de la division";
+  if (estCheffeBureau(a)) return f ? "Cheffe de bureau" : m ? "Chef de bureau" : "Responsable de bureau";
+  return a.role || "Agent";
+}
+
+/** Lit « 25/12 » (ou « 25/12/1980 ») en { jour, mois } ; null si invalide. */
+export function lireAnniversaire(saisie: string): { jour: number; mois: number } | null {
+  const m = /^\s*(\d{1,2})\s*[/.-]\s*(\d{1,2})/.exec(saisie);
+  if (!m) return null;
+  const jour = Number(m[1]);
+  const mois = Number(m[2]);
+  if (mois < 1 || mois > 12 || jour < 1 || jour > 31) return null;
+  return { jour, mois };
+}
+
+export function estAnniversaire(a: Agent | undefined, date = new Date()): boolean {
+  const an = lireAnniversaire(a?.anniversaire ?? "");
+  return Boolean(an && an.jour === date.getDate() && an.mois === date.getMonth() + 1);
 }
 
 export function nomAgent(a: Agent | undefined): string {

@@ -1,5 +1,22 @@
 # Journal des versions
 
+## 0.3.0 — lot 2 : bureaux, division, pilotage (2 décembre 2026)
+
+- Vues **Bureau 1D** et **Bureau 2D** : tous les dossiers pilotés par le bureau, avec leur responsable ;
+  ceux dont on n'est pas chargé s'affichent en résumé.
+- **État de la division** : chiffres par bureau pilote (en cours, en retard, cette semaine, terminés)
+  et liste des dossiers en retard.
+- **Pilotage** (cheffes de bureau, chef de division) : une carte par personne encadrée et soi-même
+  (dossiers, tâches, retards, échéances de la semaine), fiche détaillée, « Confier un dossier ».
+  Agent rattaché à deux bureaux : chaque cheffe voit le détail de son bureau et le nombre pour l'autre.
+- **Affectation** par l'encadrement : responsable du dossier et des tâches, personnes en appui ;
+  choix limité aux agents du bureau pilote pour une cheffe, à tous pour le chef de division.
+  L'historique trace les personnes par leur nom.
+- **Gérer l'équipe** (administrateur de l'outil, chef de division) : rôle, bureaux, administration, activation.
+- **Mon profil** : prénom, nom, accord des titres (Cheffe/Chef), anniversaire (jour et mois, visible de soi seul).
+- Table Agents : colonnes Administrateur, Genre, Anniversaire (ajoutées par la mise à niveau).
+- Accueil : tuiles Pilotage, Bureau 1D/2D et État de la division actives, avec compteurs ; message d'anniversaire.
+
 ## 0.2.0 — lot 1 : mes dossiers (2 décembre 2026)
 
 - Nouvelles tables : Dossiers, Taches, Historique, Signal ; colonne calculée NomComplet dans Agents.

@@ -8,12 +8,24 @@ export type Route =
   | { page: "accueil" }
   | { page: "mes-dossiers" }
   | { page: "dossier"; id: number }
+  | { page: "bureau"; bureau: string }
+  | { page: "division" }
+  | { page: "pilotage" }
+  | { page: "pilotage-agent"; id: number }
+  | { page: "equipe" }
+  | { page: "profil" }
   | { page: "diagnostic" };
 
 export function lireRoute(hash: string): Route {
   const morceaux = hash.replace(/^#\/?/, "").split("/").filter(Boolean);
   if (morceaux[0] === "mes-dossiers") return { page: "mes-dossiers" };
   if (morceaux[0] === "dossiers" && Number(morceaux[1]) > 0) return { page: "dossier", id: Number(morceaux[1]) };
+  if (morceaux[0] === "bureaux" && (morceaux[1] === "1D" || morceaux[1] === "2D")) return { page: "bureau", bureau: morceaux[1] };
+  if (morceaux[0] === "division") return { page: "division" };
+  if (morceaux[0] === "pilotage" && Number(morceaux[1]) > 0) return { page: "pilotage-agent", id: Number(morceaux[1]) };
+  if (morceaux[0] === "pilotage") return { page: "pilotage" };
+  if (morceaux[0] === "equipe") return { page: "equipe" };
+  if (morceaux[0] === "profil") return { page: "profil" };
   if (morceaux[0] === "diagnostic") return { page: "diagnostic" };
   return { page: "accueil" };
 }
@@ -24,6 +36,18 @@ export function lienVers(r: Route): string {
       return "#/mes-dossiers";
     case "dossier":
       return `#/dossiers/${r.id}`;
+    case "bureau":
+      return `#/bureaux/${r.bureau}`;
+    case "division":
+      return "#/division";
+    case "pilotage":
+      return "#/pilotage";
+    case "pilotage-agent":
+      return `#/pilotage/${r.id}`;
+    case "equipe":
+      return "#/equipe";
+    case "profil":
+      return "#/profil";
     case "diagnostic":
       return "#/diagnostic";
     default:

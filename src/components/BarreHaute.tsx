@@ -9,6 +9,7 @@ interface Props {
   role?: string;
   bureaux?: string[];
   enDirect?: boolean;
+  administrateur?: boolean;
   onDeconnexion?: () => void;
 }
 
@@ -16,7 +17,7 @@ interface Props {
  * Barre du haut : nom de l'outil (retour à l'accueil) ; à droite, centre de notifications,
  * paramètres et profil. Chaque bouton ouvre un petit panneau ; un clic ailleurs ou Échap le ferme.
  */
-export function BarreHaute({ nom, email, role, bureaux = [], enDirect, onDeconnexion }: Props) {
+export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administrateur, onDeconnexion }: Props) {
   const [ouvert, setOuvert] = useState<Panneau>(null);
   const zone = useRef<HTMLDivElement>(null);
 
@@ -83,9 +84,20 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, onDeconne
           <div className="panneau" role="dialog" aria-label="Paramètres">
             <p className="panneau__titre">Paramètres</p>
             <p className="panneau__vide fr-mb-2w">Vos réglages personnels (thème, notifications, accueil) arriveront dans un prochain lot.</p>
-            <a className="fr-link fr-icon-settings-5-line fr-link--icon-left" href="#/diagnostic" onClick={() => setOuvert(null)}>
-              Diagnostic technique
-            </a>
+            <ul className="panneau__liens">
+              {administrateur && (
+                <li>
+                  <a className="fr-link fr-icon-team-line fr-link--icon-left" href="#/equipe" onClick={() => setOuvert(null)}>
+                    Gérer l'équipe
+                  </a>
+                </li>
+              )}
+              <li>
+                <a className="fr-link fr-icon-settings-5-line fr-link--icon-left" href="#/diagnostic" onClick={() => setOuvert(null)}>
+                  Diagnostic technique
+                </a>
+              </li>
+            </ul>
             <p className="panneau__etat">
               <span className={`pastille ${enDirect ? "pastille--ok" : "pastille--attente"}`} aria-hidden="true" />
               {enDirect ? "Mise à jour en direct" : "Mise à jour toutes les 30 s"}
@@ -107,11 +119,16 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, onDeconne
                 )}
               </div>
             </div>
-            {onDeconnexion && (
-              <button className="fr-btn fr-btn--tertiary fr-btn--sm fr-btn--icon-left fr-icon-logout-box-r-line" onClick={onDeconnexion}>
-                Se déconnecter
-              </button>
-            )}
+            <div className="panneau__boutons">
+              <a className="fr-btn fr-btn--secondary fr-btn--sm fr-btn--icon-left fr-icon-user-line" href="#/profil" onClick={() => setOuvert(null)}>
+                Mon profil
+              </a>
+              {onDeconnexion && (
+                <button className="fr-btn fr-btn--tertiary fr-btn--sm fr-btn--icon-left fr-icon-logout-box-r-line" onClick={onDeconnexion}>
+                  Se déconnecter
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>

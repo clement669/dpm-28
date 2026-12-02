@@ -53,7 +53,7 @@ export function Bienvenue({ session, onTermine }: { session: Session; onTermine:
           <label className="fr-label" htmlFor="role">Rôle</label>
           <select className="fr-select" id="role" name="role" defaultValue="Agent">
             {ROLES.map((r) => (
-              <option key={r} value={r}>{r}</option>
+              <option key={r} value={r}>{r === "Agent" ? "Agent" : r === "Cheffe de bureau" ? "Chef ou cheffe de bureau" : "Chef ou cheffe de division"}</option>
             ))}
           </select>
         </div>

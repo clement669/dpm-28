@@ -27,13 +27,22 @@ describe("installation des tables", () => {
   it("met à niveau un document du lot 0 sans toucher à l'existant", () => {
     const etat = toutPresent();
     for (const t of ["Dossiers", "Taches", "Historique", "Signal"]) etat[t] = undefined;
-    delete etat.Agents!.NomComplet;
+    for (const c of ["NomComplet", "Administrateur", "Genre", "Anniversaire"]) delete etat.Agents![c];
     const actions = actionsInstallation(etat);
     expect(actions.filter((a) => a[0] === "AddTable").map((a) => a[1])).toEqual(["Dossiers", "Taches", "Historique", "Signal"]);
-    expect(actions.filter((a) => a[1] === "Agents")).toEqual([
-      ["AddColumn", "Agents", "NomComplet", { type: "Text", isFormula: true, formula: TABLE_AGENTS.colonnes.at(-1)!.formule }],
+    expect(actions.filter((a) => a[1] === "Agents").map((a) => a[2])).toEqual(["NomComplet", "Administrateur", "Genre", "Anniversaire"]);
+    expect(actions).toContainEqual([
+      "AddColumn", "Agents", "NomComplet", { type: "Text", isFormula: true, formula: TABLE_AGENTS.colonnes.find((c) => c.id === "NomComplet")!.formule },
     ]);
     expect(actions.some((a) => a[0] !== "AddTable" && a[0] !== "AddColumn")).toBe(false);
+  });
+
+  it("met à niveau un document du lot 1 en n'ajoutant que les colonnes du lot 2", () => {
+    const etat = toutPresent();
+    for (const c of ["Administrateur", "Genre", "Anniversaire"]) delete etat.Agents![c];
+    expect(actionsInstallation(etat).map((a) => `${a[0]} ${a[1]}.${a[2]}`)).toEqual([
+      "AddColumn Agents.Administrateur", "AddColumn Agents.Genre", "AddColumn Agents.Anniversaire",
+    ]);
   });
 
   it("n'ajoute que la colonne manquante d'une table existante", () => {
