@@ -1,0 +1,102 @@
+import { BadgeEcheance } from "../components/Badges";
+import { useMagasin } from "../donnees/magasin";
+import { aujourdhui } from "../lib/dates";
+import { dossierClos, maSemaine, mesDossiers } from "../lib/dossiers";
+import { statutEcheance } from "../lib/dates";
+import { aller } from "../navigation";
+
+interface Tuile {
+  titre: string;
+  description: string;
+  icone: string;
+  teinte: string;
+  bientot?: boolean;
+  action?: () => void;
+  compteur?: string;
+}
+
+export function Accueil() {
+  const m = useMagasin();
+  const jour = aujourdhui();
+  const moi = m.moi!;
+  const miens = mesDossiers(m.dossiers, m.taches, moi.id);
+  const ouverts = miens.filter((x) => !dossierClos(x.dossier));
+  const enRetard = ouverts.filter((x) => statutEcheance(x.echeance, false, jour) === "retard").length;
+  const semaine = maSemaine(m.dossiers, m.taches, moi.id, jour);
+
+  const resume = [
+    `${ouverts.length} dossier${ouverts.length > 1 ? "s" : ""} en cours`,
+    enRetard ? `${enRetard} en retard` : "",
+    semaine.length ? `${semaine.length} échéance${semaine.length > 1 ? "s" : ""} cette semaine` : "",
+  ].filter(Boolean);
+
+  const bureaux = moi.bureaux.filter((b) => b === "1D" || b === "2D");
+  const tuiles: Tuile[] = [
+    {
+      titre: "Mes dossiers",
+      description: "Ce que vous pilotez ou sur quoi vous aidez",
+      icone: "fr-icon-folder-2-line",
+      teinte: "blue-ecume",
+      action: () => aller({ page: "mes-dossiers" }),
+      compteur: String(ouverts.length),
+    },
+    ...bureaux.map<Tuile>((b) => ({
+      titre: `Bureau ${b}`,
+      description: `Les dossiers du ${b === "1D" ? "premier" : "second"} degré`,
+      icone: b === "1D" ? "fr-icon-school-line" : "fr-icon-building-line",
+      teinte: b === "1D" ? "green-menthe" : "purple-glycine",
+      bientot: true,
+    })),
+    { titre: "État de la division", description: "Vue d'ensemble et indicateurs", icone: "fr-icon-bar-chart-box-line", teinte: "orange-terre-battue", bientot: true },
+    { titre: "Outils", description: "Publipostage, extraction de texte…", icone: "fr-icon-tools-line", teinte: "yellow-tournesol", bientot: true },
+  ];
+
+  return (
+    <>
+      <section className="accueil">
+        <h1 className="accueil__titre">Bonjour {moi.prenom || ""} !</h1>
+        <p className="accueil__texte">{ouverts.length ? `${resume.join(" · ")}.` : "Aucun dossier en cours pour l'instant : tout commence par « Mes dossiers »."}</p>
+      </section>
+
+      <div className="tuiles">
+        {tuiles.map((t) => (
+          <button
+            key={t.titre}
+            type="button"
+            className={`tuile ${t.bientot ? "tuile--bientot" : ""}`}
+            style={{ ["--teinte-fond" as string]: `var(--background-contrast-${t.teinte})`, ["--teinte-texte" as string]: `var(--text-label-${t.teinte})` }}
+            onClick={t.action}
+            disabled={t.bientot}
+          >
+            <span className={`tuile__icone ${t.icone}`} aria-hidden="true" />
+            <span className="tuile__titre">{t.titre}</span>
+            <span className="tuile__description">{t.description}</span>
+            {t.compteur && <span className="tuile__compteur">{t.compteur}</span>}
+            {t.bientot && <span className="tuile__bientot">Bientôt</span>}
+          </button>
+        ))}
+      </div>
+
+      <section className="bloc">
+        <h2 className="bloc__titre">
+          <span className="fr-icon-calendar-2-line" aria-hidden="true" /> Ma semaine
+        </h2>
+        {semaine.length === 0 ? (
+          <p className="etat-vide">Aucune échéance dans les 7 prochains jours. Profitez-en pour avancer sereinement.</p>
+        ) : (
+          <ul className="liste-semaine">
+            {semaine.map((e) => (
+              <li key={`${e.type}${e.id}`}>
+                <a className="liste-semaine__lien" href={`#/dossiers/${e.dossier}`}>
+                  <BadgeEcheance echeance={e.echeance} clos={false} jour={jour} />
+                  <span className="liste-semaine__titre">{e.titre}</span>
+                  {e.type === "tache" && <span className="texte-discret">· {e.titreDossier}</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
+  );
+}

@@ -1,0 +1,65 @@
+/**
+ * Lecture de la structure du document et création de ce qui manque.
+ */
+import { texte } from "../lib/colonnes";
+import { nombre } from "./valeurs";
+import { actionsFinitions, actionsInstallation, EtatDocument, InfoColonne, TABLE_SIGNAL, TABLES } from "../grist/schema";
+import { transport } from "./transport";
+
+/**
+ * Décrit les tables utiles au widget. Utilise les tables techniques de Grist (types et numéros
+ * des colonnes) ; à défaut, se contente de la liste des colonnes de chaque table.
+ */
+export async function etatDocument(): Promise<EtatDocument> {
+  const utiles = new Set(TABLES.map((t) => t.id));
+  const etat: EtatDocument = {};
+  for (const t of TABLES) etat[t.id] = undefined;
+  try {
+    const tables = await transport.lireTable("_grist_Tables");
+    const colonnes = await transport.lireTable("_grist_Tables_column");
+    const idParRef = new Map<number, string>();
+    for (const t of tables) {
+      const id = texte(t.tableId);
+      if (utiles.has(id)) {
+        idParRef.set(t.id, id);
+        etat[id] = {};
+      }
+    }
+    for (const c of colonnes) {
+      const tableId = idParRef.get(Number(c.parentId));
+      if (!tableId) continue;
+      const info: InfoColonne = { ref: c.id, type: texte(c.type), visibleCol: nombre(c.visibleCol) ?? 0 };
+      etat[tableId]![texte(c.colId)] = info;
+    }
+    return etat;
+  } catch {
+    // Repli : sans les tables techniques, on lit chaque table pour en connaître les colonnes.
+    const existantes = new Set(await transport.listerTables());
+    for (const t of TABLES) {
+      if (!existantes.has(t.id)) continue;
+      const lignes = await transport.lireTable(t.id);
+      const noms = lignes.length ? Object.keys(lignes[0]) : t.colonnes.map((c) => c.id);
+      etat[t.id] = Object.fromEntries(noms.map((n) => [n, {}]));
+    }
+    return etat;
+  }
+}
+
+/** Crée tables et colonnes manquantes, la ligne unique de « Signal », puis les finitions. */
+export async function installer(etat: EtatDocument): Promise<void> {
+  const actions = actionsInstallation(etat);
+  if (actions.length) await transport.appliquer(actions);
+
+  const signal = await transport.lireTable(TABLE_SIGNAL.id);
+  if (signal.length === 0) {
+    await transport.appliquer([["AddRecord", TABLE_SIGNAL.id, null, { Quand: Math.floor(Date.now() / 1000) }]]);
+  }
+
+  // Finitions d'affichage : facultatives, un échec ne doit rien bloquer.
+  try {
+    const finitions = actionsFinitions(await etatDocument());
+    if (finitions.length) await transport.appliquer(finitions);
+  } catch (e) {
+    console.warn("Finitions d'affichage non appliquées :", e);
+  }
+}

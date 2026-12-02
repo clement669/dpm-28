@@ -1,8 +1,8 @@
+import { liste } from "../donnees/valeurs";
 import { Ligne, texte } from "./colonnes";
 
-export type Role = "Agent" | "Cheffe de bureau" | "Chef de division";
-export const ROLES: Role[] = ["Agent", "Cheffe de bureau", "Chef de division"];
-export const BUREAUX = ["1D", "2D", "Division"] as const;
+export { BUREAUX, ROLES } from "./referentiels";
+export type { Role } from "./referentiels";
 
 export interface Agent {
   id: number;
@@ -10,7 +10,7 @@ export interface Agent {
   prenom: string;
   nom: string;
   role: string;
-  bureau: string;
+  bureaux: string[];
   actif: boolean;
 }
 
@@ -26,9 +26,14 @@ export function versAgent(l: Ligne): Agent {
     prenom: texte(l.Prenom),
     nom: texte(l.Nom),
     role: texte(l.Role),
-    bureau: texte(l.Bureau),
+    bureaux: liste(l.Bureau),
     actif: l.Actif !== false,
   };
+}
+
+export function nomAgent(a: Agent | undefined): string {
+  if (!a) return "";
+  return `${a.prenom} ${a.nom}`.trim() || a.email;
 }
 
 /** Cherche l'agent correspondant à une adresse, sans tenir compte de la casse. */
@@ -47,9 +52,19 @@ export function initiales(nomComplet: string, email = ""): string {
   return lettres.toUpperCase();
 }
 
-/** Découpe un nom Grist (« Clément Gagnot ») en prénom et nom, pour préremplir une fiche. */
+function majuscule(mot: string): string {
+  return mot ? mot[0].toUpperCase() + mot.slice(1) : mot;
+}
+
+/**
+ * Découpe un nom Grist en prénom et nom, pour préremplir une fiche.
+ * Gère « Clément Gagnot » comme « Clement.Gagnot » (format transmis par ProConnect).
+ */
 export function decouperNom(nomComplet: string): { prenom: string; nom: string } {
-  const mots = nomComplet.trim().split(/\s+/).filter(Boolean);
+  // Les majuscules ne sont ajoutées que pour le format technique (« jean.dupont ») : un nom saisi
+  // normalement (« Jean de La Fontaine ») est gardé tel quel.
+  const technique = /[._]/.test(nomComplet);
+  const mots = nomComplet.trim().replace(/[._]+/g, " ").split(/\s+/).filter(Boolean).map((m) => (technique ? majuscule(m) : m));
   if (mots.length <= 1) return { prenom: mots[0] ?? "", nom: "" };
   return { prenom: mots[0], nom: mots.slice(1).join(" ") };
 }

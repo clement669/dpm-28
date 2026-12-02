@@ -1,0 +1,98 @@
+/** Règles de gestion autour des dossiers : implication, progression, encadrement, échéances. */
+import { Dossier, Tache } from "../donnees/modele";
+import { Agent } from "./agents";
+import { aujourdhui as aujourdhuiParDefaut, joursEntre, SEUIL_PROCHE_JOURS } from "./dates";
+import { estClos } from "./referentiels";
+
+export type Implication = "responsable" | "contributeur" | "taches" | null;
+
+/** Comment une personne est impliquée dans un dossier. */
+export function implication(dossier: Dossier, taches: Tache[], moi: number): Implication {
+  if (!moi) return null;
+  if (dossier.responsable === moi) return "responsable";
+  if (dossier.contributeurs.includes(moi)) return "contributeur";
+  const surUneTache = taches.some(
+    (t) => t.dossier === dossier.id && (t.responsable === moi || t.contributeurs.includes(moi)),
+  );
+  return surUneTache ? "taches" : null;
+}
+
+export function tachesDuDossier(dossier: number, taches: Tache[]): Tache[] {
+  return taches.filter((t) => t.dossier === dossier).sort((a, b) => a.ordre - b.ordre || a.id - b.id);
+}
+
+/** Progression : tâches terminées sur tâches non abandonnées. */
+export function progression(dossier: number, taches: Tache[]): { faites: number; total: number } {
+  const utiles = taches.filter((t) => t.dossier === dossier && t.avancement !== "Abandonné");
+  return { faites: utiles.filter((t) => t.avancement === "Terminé").length, total: utiles.length };
+}
+
+/** Un dossier est clos s'il est terminé, abandonné ou archivé. */
+export function dossierClos(d: Dossier): boolean {
+  return d.archive || estClos(d.avancement);
+}
+
+/**
+ * Prochaine échéance utile d'un dossier : la plus proche parmi la sienne et celles de ses
+ * tâches ouvertes. Sert au tri et aux alertes.
+ */
+export function prochaineEcheance(d: Dossier, taches: Tache[]): number | null {
+  const dates = taches
+    .filter((t) => t.dossier === d.id && !estClos(t.avancement) && t.echeance !== null)
+    .map((t) => t.echeance as number);
+  if (d.echeance !== null) dates.push(d.echeance);
+  return dates.length ? Math.min(...dates) : null;
+}
+
+/** Mes dossiers, triés : ouverts d'abord, puis par prochaine échéance (sans date en dernier). */
+export function mesDossiers(dossiers: Dossier[], taches: Tache[], moi: number) {
+  return dossiers
+    .map((d) => ({ dossier: d, implication: implication(d, taches, moi), echeance: prochaineEcheance(d, taches) }))
+    .filter((x) => x.implication !== null)
+    .sort((a, b) => {
+      const closA = dossierClos(a.dossier) ? 1 : 0;
+      const closB = dossierClos(b.dossier) ? 1 : 0;
+      if (closA !== closB) return closA - closB;
+      return (a.echeance ?? Infinity) - (b.echeance ?? Infinity) || a.dossier.titre.localeCompare(b.dossier.titre, "fr");
+    });
+}
+
+/**
+ * Qui encadre un dossier : la ou les cheffes du bureau pilote, et toujours le chef de division.
+ * Pour un dossier piloté par « Division », le chef de division seul.
+ */
+export function encadrement(d: Dossier, agents: Agent[]): Agent[] {
+  const actifs = agents.filter((a) => a.actif);
+  const chefs = actifs.filter((a) => a.role === "Chef de division");
+  if (d.bureauPilote === "Division" || !d.bureauPilote) return chefs;
+  const cheffes = actifs.filter((a) => a.role === "Cheffe de bureau" && a.bureaux.includes(d.bureauPilote));
+  return [...cheffes, ...chefs];
+}
+
+export interface ElementSemaine {
+  type: "dossier" | "tache";
+  id: number;
+  dossier: number;
+  titre: string;
+  titreDossier: string;
+  echeance: number;
+}
+
+/** « Ma semaine » : mes dossiers et tâches ouverts, en retard ou à échéance dans les 7 jours. */
+export function maSemaine(dossiers: Dossier[], taches: Tache[], moi: number, jour = aujourdhuiParDefaut()): ElementSemaine[] {
+  const parId = new Map(dossiers.map((d) => [d.id, d]));
+  const dans = (e: number | null) => e !== null && joursEntre(jour, e) < SEUIL_PROCHE_JOURS;
+  const elements: ElementSemaine[] = [];
+  for (const d of dossiers) {
+    if (d.responsable === moi && !dossierClos(d) && dans(d.echeance)) {
+      elements.push({ type: "dossier", id: d.id, dossier: d.id, titre: d.titre, titreDossier: d.titre, echeance: d.echeance! });
+    }
+  }
+  for (const t of taches) {
+    const d = parId.get(t.dossier);
+    if (!d || dossierClos(d) || estClos(t.avancement) || !dans(t.echeance)) continue;
+    if (t.responsable !== moi && !t.contributeurs.includes(moi)) continue;
+    elements.push({ type: "tache", id: t.id, dossier: d.id, titre: t.titre, titreDossier: d.titre, echeance: t.echeance! });
+  }
+  return elements.sort((a, b) => a.echeance - b.echeance);
+}

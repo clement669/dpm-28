@@ -32,7 +32,7 @@ describe("connexionsPerimees", () => {
 
 describe("agents", () => {
   const agents = [
-    versAgent({ id: 1, Email: "Clement.Gagnot@ac-orleans-tours.fr", Prenom: "Clément", Nom: "Gagnot", Role: "Agent", Bureau: "2D", Actif: true }),
+    versAgent({ id: 1, Email: "Clement.Gagnot@ac-orleans-tours.fr", Prenom: "Clément", Nom: "Gagnot", Role: "Agent", Bureau: ["L", "2D"], Actif: true }),
   ];
   it("trouve un agent sans tenir compte de la casse ni des espaces", () => {
     expect(trouverAgent(agents, " clement.gagnot@ac-orleans-tours.fr ")?.id).toBe(1);
@@ -44,6 +44,9 @@ describe("agents", () => {
     expect(initiales("Marie-Anne de La Tour")).toBe("MT");
     expect(initiales("", "jean.dupont@x.fr")).toBe("JD");
     expect(initiales("", "")).toBe("?");
+  });
+  it("lit les bureaux en choix multiple", () => {
+    expect(agents[0].bureaux).toEqual(["2D"]);
   });
   it("découpe un nom complet", () => {
     expect(decouperNom("Clément Gagnot")).toEqual({ prenom: "Clément", nom: "Gagnot" });

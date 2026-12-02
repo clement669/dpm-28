@@ -10,18 +10,21 @@ Outil de pilotage des dossiers de la Division de la prospective et des moyens (D
 Le widget n'appelle **aucune ressource extérieure** : police Marianne, icônes DSFR et API Grist
 sont incluses dans la publication.
 
-## État actuel : lot 0 (faisabilité)
+## État actuel : lot 1 (mes dossiers)
 
-Le lot 0 vérifie dans Grist que les briques de base fonctionnent : liaison avec le document,
-identification de la personne connectée, police et icônes, absence de ressources extérieures.
+Accueil, « Mes dossiers », fiche dossier avec tâches, avancement avec annulation de 3 secondes,
+historique de chaque modification, mise à jour en direct entre collègues.
 Mode d'emploi : [docs/INSTALLATION-GRIST.md](docs/INSTALLATION-GRIST.md). Historique : [CHANGELOG.md](CHANGELOG.md).
+Cadrage complet : document « Pilotage DPM - document de cadrage » du projet Claude.
 
 ## Organisation du code
 
 | Dossier | Contenu |
 | --- | --- |
-| `src/grist/` | Tout ce qui parle à Grist : connexion, structure des tables, sessions |
-| `src/lib/` | Fonctions sans interface (calculs, recherches), couvertes par des tests |
+| `src/donnees/` | Accès aux données : transport vers Grist, conversions, modèle, magasin, actions avec historique |
+| `src/grist/` | Structure des tables (schéma) et sessions |
+| `src/lib/` | Règles de gestion sans interface (échéances, droits, implication…), couvertes par des tests |
+| `src/ecrans/` | Pages : accueil, mes dossiers, fiche dossier, bienvenue, installation, diagnostic |
 | `src/components/` | Éléments d'interface réutilisables |
 | `banc-essai/` | Grist simulé dans le navigateur, pour tester sans document réel |
 | `vendor/grist-plugin-api/` | Copie de l'API des widgets Grist (Apache 2.0), voir son README |
@@ -32,7 +35,7 @@ Mode d'emploi : [docs/INSTALLATION-GRIST.md](docs/INSTALLATION-GRIST.md). Histor
 npm ci          # installer les dépendances
 npm test        # tests automatiques
 npm run build   # vérifier les types et construire dans dist/
-npm run dev     # serveur local ; banc d'essai sur /banc-essai/?etat=vide|installe|complet
+npm run dev     # serveur local ; banc d'essai sur /banc-essai/?etat=vide|lot0|installe|complet
 ```
 
 ## Règles du projet

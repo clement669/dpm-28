@@ -5,7 +5,9 @@
  */
 import { texte } from "../lib/colonnes";
 import { connexionsPerimees, INTERVALLE_SIGNAL_MS, maintenantS, nouvelleCle } from "../lib/session";
-import { appliquer, lireTable } from "./client";
+import { transport } from "../donnees/transport";
+const appliquer = (a: unknown[][]) => transport.appliquer(a);
+const lireTable = (t: string) => transport.lireTable(t);
 import { TABLE_CONNEXIONS } from "./schema";
 
 const T = TABLE_CONNEXIONS.id;

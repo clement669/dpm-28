@@ -7,15 +7,16 @@ interface Props {
   nom: string;
   email: string;
   role?: string;
-  bureau?: string;
+  bureaux?: string[];
+  enDirect?: boolean;
   onDeconnexion?: () => void;
 }
 
 /**
- * Barre du haut : nom de l'outil à gauche ; à droite, centre de notifications, paramètres et profil.
- * Chaque bouton ouvre un petit panneau ; un clic ailleurs ou la touche Échap le referme.
+ * Barre du haut : nom de l'outil (retour à l'accueil) ; à droite, centre de notifications,
+ * paramètres et profil. Chaque bouton ouvre un petit panneau ; un clic ailleurs ou Échap le ferme.
  */
-export function BarreHaute({ nom, email, role, bureau, onDeconnexion }: Props) {
+export function BarreHaute({ nom, email, role, bureaux = [], enDirect, onDeconnexion }: Props) {
   const [ouvert, setOuvert] = useState<Panneau>(null);
   const zone = useRef<HTMLDivElement>(null);
 
@@ -37,13 +38,13 @@ export function BarreHaute({ nom, email, role, bureau, onDeconnexion }: Props) {
 
   return (
     <header className="barre">
-      <div className="barre__marque">
+      <a className="barre__marque" href="#/" title="Retour à l'accueil">
         <span className="barre__logo fr-icon-dashboard-3-line" aria-hidden="true" />
-        <div>
-          <p className="barre__titre">Pilotage DPM</p>
-          <p className="barre__sous-titre">DSDEN d'Eure-et-Loir · Division de la prospective et des moyens</p>
-        </div>
-      </div>
+        <span>
+          <span className="barre__titre">Pilotage DPM</span>
+          <span className="barre__sous-titre">DSDEN d'Eure-et-Loir · Division de la prospective et des moyens</span>
+        </span>
+      </a>
 
       <div className="barre__actions" ref={zone}>
         <button
@@ -74,14 +75,21 @@ export function BarreHaute({ nom, email, role, bureau, onDeconnexion }: Props) {
           <div className="panneau" role="dialog" aria-label="Notifications">
             <p className="panneau__titre">Notifications</p>
             <p className="panneau__vide">
-              <span className="fr-icon-notification-3-line" aria-hidden="true" /> Aucune notification pour l'instant.
+              <span className="fr-icon-notification-3-line" aria-hidden="true" /> Aucune notification pour l'instant. Elles arriveront dans un prochain lot.
             </p>
           </div>
         )}
         {ouvert === "parametres" && (
           <div className="panneau" role="dialog" aria-label="Paramètres">
             <p className="panneau__titre">Paramètres</p>
-            <p className="panneau__vide">Vos réglages personnels arriveront dans un prochain lot.</p>
+            <p className="panneau__vide fr-mb-2w">Vos réglages personnels (thème, notifications, accueil) arriveront dans un prochain lot.</p>
+            <a className="fr-link fr-icon-settings-5-line fr-link--icon-left" href="#/diagnostic" onClick={() => setOuvert(null)}>
+              Diagnostic technique
+            </a>
+            <p className="panneau__etat">
+              <span className={`pastille ${enDirect ? "pastille--ok" : "pastille--attente"}`} aria-hidden="true" />
+              {enDirect ? "Mise à jour en direct" : "Mise à jour toutes les 30 s"}
+            </p>
           </div>
         )}
         {ouvert === "profil" && (
@@ -94,7 +102,7 @@ export function BarreHaute({ nom, email, role, bureau, onDeconnexion }: Props) {
                 {role && (
                   <p className="profil__detail">
                     {role}
-                    {bureau ? ` · ${bureau}` : ""}
+                    {bureaux.length ? ` · ${bureaux.join(", ")}` : ""}
                   </p>
                 )}
               </div>

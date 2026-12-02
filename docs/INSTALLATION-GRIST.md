@@ -1,39 +1,45 @@
-# Installer le widget dans Grist (lot 0)
+# Installer et mettre à jour le widget dans Grist
 
 Adresse du widget : **https://clement669.github.io/dpm-28/**
 
-## 1. Créer le document
+## 1. Première installation
 
-1. Dans votre espace sur grist.numerique.gouv.fr, créez un document vide, par exemple
-   « Pilotage DPM ».
-2. Le document contient une table « Table1 » : gardez-la pour l'instant, le widget a besoin d'être
-   rattaché à une table, même s'il ne s'en sert pas.
+1. Dans votre espace sur grist.numerique.gouv.fr, créez un document vide, par exemple « Pilotage DPM ».
+2. Cliquez sur **Ajouter nouveau**, puis **Ajouter une page**. Choisissez le widget **Personnalisé**,
+   avec les données de n'importe quelle table pour l'instant, puis validez.
+3. Dans le panneau de droite, onglet du widget, choisissez l'option d'**URL personnalisée** et collez
+   l'adresse du widget. Donnez-lui l'**Accès complet au document**.
+4. Le widget propose de créer ses tables : cliquez sur le bouton. Des pages techniques apparaissent dans
+   Grist (Agents, Dossiers, Taches, Historique, Signal, Connexions) ; c'est normal.
+5. **Rattachez le widget à la table « Signal »** : dans le panneau de droite, onglet « Données » (ou
+   « Sélectionner les données »), choisissez **Signal**. C'est ce qui permet la mise à jour en direct
+   entre collègues. Vérification : menu Paramètres (roue dentée) → « Mise à jour en direct ».
+6. Lors de votre première visite, complétez votre fiche (prénom, nom, rôle, bureaux).
 
-## 2. Ajouter la page du widget
+## 2. Mise à jour vers une nouvelle version
 
-1. Cliquez sur **Ajouter nouveau**, puis **Ajouter une page**.
-2. Choisissez le widget **Personnalisé**, avec les données de **Table1**, puis validez.
-3. Dans le panneau de droite, onglet du widget, choisissez l'option d'**URL personnalisée** et
-   collez l'adresse du widget.
-4. Grist demande quel accès donner au widget : choisissez **Accès complet au document** et acceptez.
-5. Renommez la page (par exemple « Pilotage »). Pour l'afficher en grand, repliez le panneau de
-   gauche et agrandissez le widget.
+Rien à faire en général : la nouvelle version est publiée automatiquement. Si elle a besoin de nouveaux
+éléments dans le document, elle affiche « Une nouvelle version est arrivée » : cliquez sur
+**Mettre à jour le document**. Rien de ce qui existe n'est modifié ni supprimé.
 
-## 3. Premier lancement
+Passage au lot 1 (version 0.2.0) : après la mise à jour du document, faites l'étape 5 ci-dessus
+(rattacher le widget à « Signal »).
 
-1. Le widget indique que les tables « Connexions » et « Agents » manquent : cliquez sur
-   **Créer les tables**. Deux nouvelles pages apparaissent dans Grist ; c'est normal.
-2. La carte « Identification » doit afficher votre nom et votre adresse.
-3. La carte « Fiche agent » propose de vous ajouter : choisissez votre rôle et votre bureau.
-4. Toutes les cartes doivent être vertes. Faites une capture d'écran de ce qui ne l'est pas.
+## 3. En faire une application (recommandé)
 
-## 4. Test à plusieurs
+Pour ouvrir l'outil dans sa propre fenêtre, sans les menus de Grist :
 
-1. Partagez le document avec un ou deux collègues, avec le rôle **Éditeur** (le widget doit
-   pouvoir écrire dans « Connexions »).
-2. Chacun ouvre la page : chacun doit voir **son propre** nom dans la carte « Identification ».
-3. Dans la table « Connexions », vous devez voir une ligne par personne connectée, avec la bonne
-   adresse. Après « Se déconnecter » (menu du profil, en haut à droite), la ligne disparaît.
+1. Ouvrez la page du widget en ajoutant `?style=singlePage` à son adresse, par exemple
+   `https://grist.numerique.gouv.fr/o/…/Pilotage-DPM/p/2?style=singlePage`.
+2. Dans Edge : menu **…** → **Applications** → **Installer ce site en tant qu'application**.
+3. L'outil apparaît dans le menu Démarrer et peut être épinglé à la barre des tâches.
+
+Le service informatique peut aussi déployer cette application sur tous les postes par une stratégie d'Edge.
+
+## 4. Collègues
+
+Partagez le document avec le rôle **Éditeur** (le widget doit pouvoir écrire). Chacun complète sa
+fiche à sa première visite. Le rôle et les bureaux peuvent être corrigés dans la table « Agents ».
 
 ## Si quelque chose ne va pas
 
@@ -41,5 +47,5 @@ Adresse du widget : **https://clement669.github.io/dpm-28/**
 | --- | --- |
 | « Grist ne répond pas » | L'accès du widget n'est pas « Accès complet au document » |
 | Page blanche | Mauvaise adresse, ou publication GitHub Pages pas encore terminée |
-| Email vide dans « Identification » | La colonne « Email » de « Connexions » a perdu sa formule de déclenchement `user.Email` |
-| Carte « ressource extérieure » orange | Notez l'adresse affichée et transmettez-la |
+| Les modifications des collègues mettent 30 s à apparaître | Le widget n'est pas rattaché à « Signal » (étape 5) |
+| Autre souci | Menu Paramètres → « Diagnostic technique », puis capture d'écran |

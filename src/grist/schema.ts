@@ -4,20 +4,30 @@
  * Règle de non-régression : on AJOUTE des tables ou des colonnes, on n'en supprime ni n'en
  * renomme jamais. L'installation ne crée que ce qui manque et ne touche pas aux données.
  */
-import { BUREAUX, ROLES } from "../lib/agents";
+import { AVANCEMENTS, BUREAUX, BUREAUX_PILOTES, ROLES, TYPES_DOSSIER } from "../lib/referentiels";
 
 export interface DefColonne {
   id: string;
   type: string;
   /** Formule de déclenchement : calculée une seule fois, à la création de la ligne. */
   formuleCreation?: string;
+  /** Formule permanente (colonne calculée). */
+  formule?: string;
   choix?: readonly string[];
+  /** Pour une référence : colonne de la table cible à afficher dans Grist. */
+  affichage?: string;
 }
 
 export interface DefTable {
   id: string;
   colonnes: DefColonne[];
 }
+
+const choix = (id: string, valeurs: readonly string[], multiple = false): DefColonne => ({
+  id,
+  type: multiple ? "ChoiceList" : "Choice",
+  choix: valeurs,
+});
 
 export const TABLE_CONNEXIONS: DefTable = {
   id: "Connexions",
@@ -38,21 +48,92 @@ export const TABLE_AGENTS: DefTable = {
     { id: "Email", type: "Text" },
     { id: "Prenom", type: "Text" },
     { id: "Nom", type: "Text" },
-    { id: "Role", type: "Choice", choix: ROLES },
-    { id: "Bureau", type: "Choice", choix: BUREAUX },
+    choix("Role", ROLES),
+    choix("Bureau", BUREAUX, true),
     { id: "Actif", type: "Bool" },
+    // Ajoutée au lot 1 : sert à afficher les personnes dans les colonnes de référence de Grist.
+    { id: "NomComplet", type: "Text", formule: '" ".join(x for x in [$Prenom, $Nom] if x)' },
   ],
 };
 
-export const TABLES: DefTable[] = [TABLE_CONNEXIONS, TABLE_AGENTS];
+export const TABLE_DOSSIERS: DefTable = {
+  id: "Dossiers",
+  colonnes: [
+    { id: "Titre", type: "Text" },
+    { id: "Description", type: "Text" },
+    choix("Type", TYPES_DOSSIER),
+    choix("BureauPilote", BUREAUX_PILOTES),
+    { id: "Responsable", type: "Ref:Agents", affichage: "NomComplet" },
+    { id: "Contributeurs", type: "RefList:Agents", affichage: "NomComplet" },
+    { id: "Echeance", type: "Date" },
+    choix("Avancement", AVANCEMENTS),
+    { id: "Archive", type: "Bool" },
+    { id: "CreePar", type: "Text", formuleCreation: "user.Email" },
+    { id: "CreeLe", type: "DateTime:Europe/Paris" },
+  ],
+};
 
-/** Colonnes présentes dans chaque table du document ; `undefined` si la table n'existe pas. */
-export type EtatDocument = Record<string, string[] | undefined>;
+export const TABLE_TACHES: DefTable = {
+  id: "Taches",
+  colonnes: [
+    { id: "Dossier", type: "Ref:Dossiers", affichage: "Titre" },
+    { id: "Titre", type: "Text" },
+    { id: "Responsable", type: "Ref:Agents", affichage: "NomComplet" },
+    { id: "Contributeurs", type: "RefList:Agents", affichage: "NomComplet" },
+    { id: "Echeance", type: "Date" },
+    choix("Avancement", AVANCEMENTS),
+    { id: "Ordre", type: "Numeric" },
+    { id: "CreePar", type: "Text", formuleCreation: "user.Email" },
+    { id: "CreeLe", type: "DateTime:Europe/Paris" },
+  ],
+};
 
-type Action = (string | number | null | Record<string, unknown> | Record<string, unknown>[])[];
+export const TABLE_HISTORIQUE: DefTable = {
+  id: "Historique",
+  colonnes: [
+    { id: "TableCible", type: "Text" },
+    { id: "Ligne", type: "Int" },
+    { id: "Champ", type: "Text" },
+    { id: "Avant", type: "Text" },
+    { id: "Apres", type: "Text" },
+    { id: "Quand", type: "DateTime:Europe/Paris" },
+    { id: "Par", type: "Text", formuleCreation: "user.Email" },
+  ],
+};
+
+/**
+ * Une seule ligne, modifiée à chaque écriture du widget. Le widget est rattaché à cette table
+ * dans Grist : chaque modification d'un collègue le prévient, et il se met à jour.
+ */
+export const TABLE_SIGNAL: DefTable = {
+  id: "Signal",
+  colonnes: [{ id: "Quand", type: "DateTime:Europe/Paris" }],
+};
+
+export const TABLES: DefTable[] = [
+  TABLE_CONNEXIONS,
+  TABLE_AGENTS,
+  TABLE_DOSSIERS,
+  TABLE_TACHES,
+  TABLE_HISTORIQUE,
+  TABLE_SIGNAL,
+];
+
+/** Ce que le widget sait d'une colonne existante. */
+export interface InfoColonne {
+  ref?: number;
+  type?: string;
+  visibleCol?: number;
+}
+
+/** Description du document : pour chaque table utile, ses colonnes (ou undefined si absente). */
+export type EtatDocument = Record<string, Record<string, InfoColonne> | undefined>;
+
+type Action = unknown[];
 
 function infoColonne(c: DefColonne): Record<string, unknown> {
-  const info: Record<string, unknown> = { type: c.type, isFormula: false };
+  const info: Record<string, unknown> = { type: c.type, isFormula: Boolean(c.formule) };
+  if (c.formule) info.formula = c.formule;
   if (c.formuleCreation) info.formula = c.formuleCreation;
   if (c.choix) info.widgetOptions = JSON.stringify({ choices: c.choix, choiceOptions: {} });
   return info;
@@ -68,7 +149,7 @@ export function elementsManquants(etat: EtatDocument, tables: DefTable[] = TABLE
       continue;
     }
     for (const c of t.colonnes) {
-      if (!existantes.includes(c.id)) manquants.push(`Colonne « ${c.id} » de la table « ${t.id} »`);
+      if (!(c.id in existantes)) manquants.push(`Colonne « ${c.id} » de la table « ${t.id} »`);
     }
   }
   return manquants;
@@ -85,8 +166,29 @@ export function actionsInstallation(etat: EtatDocument, tables: DefTable[] = TAB
     const existantes = etat[t.id];
     if (!existantes) actions.push(["AddTable", t.id, []]);
     for (const c of t.colonnes) {
-      if (existantes?.includes(c.id)) continue;
+      if (existantes && c.id in existantes) continue;
       actions.push(["AddColumn", t.id, c.id, infoColonne(c)]);
+    }
+  }
+  return actions;
+}
+
+/**
+ * Finitions d'affichage dans Grist : une colonne de référence affiche un nom (« Clément Gagnot »)
+ * plutôt qu'un numéro (« Agents[3] »). Purement esthétique : le widget n'en dépend pas.
+ * Nécessite les numéros internes des colonnes (lus dans les tables techniques de Grist).
+ */
+export function actionsFinitions(etat: EtatDocument, tables: DefTable[] = TABLES): Action[] {
+  const actions: Action[] = [];
+  for (const t of tables) {
+    for (const c of t.colonnes) {
+      if (!c.affichage) continue;
+      const cible = c.type.split(":")[1];
+      const colonne = etat[t.id]?.[c.id];
+      const colonneAffichee = etat[cible]?.[c.affichage];
+      if (!colonne?.ref || !colonneAffichee?.ref || colonne.visibleCol) continue;
+      actions.push(["ModifyColumn", t.id, c.id, { visibleCol: colonneAffichee.ref }]);
+      actions.push(["SetDisplayFormula", t.id, null, colonne.ref, `$${c.id}.${c.affichage}`]);
     }
   }
   return actions;
