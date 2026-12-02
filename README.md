@@ -19,7 +19,7 @@ mention « Lu » ; étiquettes personnelles, d'équipe et officielles ; jalons ;
 calendrier et frise avec filtre par étiquette ; réglages personnels ; pas-à-pas d'installation.
 Captures d'écran du pas-à-pas : [public/aide/LISEZMOI.md](public/aide/LISEZMOI.md).
 Mode d'emploi : [docs/INSTALLATION-GRIST.md](docs/INSTALLATION-GRIST.md). Historique : [CHANGELOG.md](CHANGELOG.md).
-Cadrage complet : document « Pilotage DPM - document de cadrage » du projet Claude.
+Cadrage complet : document « Pilotage DPM - document de cadrage » (division DPM).
 
 ## Organisation du code
 
