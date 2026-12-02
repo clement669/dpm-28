@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.5.2 — lanceur contre le cache (2 décembre 2026)
+
+- index.html devient un lanceur : il lit version.json (jamais en cache) puis charge le code de la
+  version en ligne. Un navigateur qui garde une ancienne page en cache (Safari, application installée
+  sur iOS) obtient quand même la dernière version. Secours : si version.json est inaccessible ou pointe
+  vers un fichier absent, la version de la page est chargée.
+
 ## 0.5.1 — rechargement et mises à jour (2 décembre 2026)
 
 - Diagnostic : boutons « Recharger l'outil (dernière version) », qui contourne le cache, et

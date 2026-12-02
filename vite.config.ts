@@ -14,10 +14,63 @@ export default defineConfig({
   plugins: [
     react(),
     {
-      // version.json : permet au widget déjà ouvert de savoir qu'une nouvelle version est en ligne.
-      name: "fichier-version",
-      generateBundle() {
-        this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ version: pkg.version, commit, date: dateConstruction }) });
+      // Lanceur : index.html ne charge plus directement le code. Il lit d'abord version.json (jamais en
+      // cache) puis charge les fichiers de la version en ligne. Ainsi, même si un navigateur (Safari,
+      // app installée sur iOS) garde une ancienne page index.html en cache, il obtient la dernière version.
+      // Les fichiers de code ont un nom qui change à chaque version : ils ne posent pas de problème de cache.
+      name: "lanceur-et-version",
+      enforce: "post",
+      generateBundle(_options, bundle) {
+        const page = bundle["index.html"];
+        if (!page || page.type !== "asset") throw new Error("index.html introuvable : lanceur impossible");
+        let html = String(page.source);
+        const js = /<script type="module"[^>]*src="([^"]+)"[^>]*><\/script>\s*/.exec(html);
+        if (!js) throw new Error("Script d'entrée introuvable dans index.html");
+        const css: string[] = [];
+        html = html.replace(js[0], "").replace(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>\s*/g, (_t, href: string) => {
+          css.push(href);
+          return "";
+        });
+        const entree = { js: js[1], css };
+        const lanceur = `<script>
+(function () {
+  var secours = ${JSON.stringify(entree)};
+  var parti = false;
+  function charger(e) {
+    if (parti) return;
+    parti = true;
+    var script = function (src) {
+      var s = document.createElement("script");
+      s.type = "module";
+      s.src = src || e.js;
+      // Fichier introuvable (publication en cours…) : on charge la version de cette page.
+      s.onerror = function () { if (s.src.indexOf(secours.js.slice(1)) < 0) script(secours.js); };
+      document.head.appendChild(s);
+    };
+    var reste = e.css.length;
+    if (!reste) return script();
+    e.css.forEach(function (href) {
+      var l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = href;
+      l.onload = l.onerror = function () { if (--reste === 0) script(); };
+      document.head.appendChild(l);
+    });
+  }
+  setTimeout(function () { charger(secours); }, 4000);
+  fetch("./version.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (v) { charger(v && v.entree && v.entree.js ? v.entree : secours); })
+    .catch(function () { charger(secours); });
+})();
+</script>
+`;
+        page.source = html.replace("</head>", lanceur + "  </head>");
+        this.emitFile({
+          type: "asset",
+          fileName: "version.json",
+          source: JSON.stringify({ version: pkg.version, commit, date: dateConstruction, entree }),
+        });
       },
     },
   ],
