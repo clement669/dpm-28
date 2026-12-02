@@ -1,4 +1,5 @@
 import { useMagasin } from "../donnees/magasin";
+import { genreDe, rendre } from "../lib/accueil";
 import { DEFS_NOTIFICATIONS } from "../lib/notifications";
 import { Affichage, Parametres } from "../lib/parametres";
 import { TypeNotification } from "../lib/referentiels";
@@ -7,6 +8,13 @@ const AFFICHAGES: { valeur: Affichage; titre: string; texte: string; icone: stri
   { valeur: "liste", titre: "Liste", texte: "Les dossiers en cartes, triés par échéance.", icone: "fr-icon-list-unordered" },
   { valeur: "calendrier", titre: "Calendrier", texte: "Les échéances, tâches et jalons par mois ou par semaine.", icone: "fr-icon-calendar-2-line" },
   { valeur: "frise", titre: "Frise", texte: "Une ligne du temps centrée sur aujourd'hui.", icone: "fr-icon-time-line" },
+];
+
+const TONS = [
+  { titre: "Désactivés", exemple: "" },
+  { titre: "Sobres", exemple: "On ne le dit pas assez : [tu fais|vous faites] du bon travail." },
+  { titre: "Chaleureux", exemple: "L'équipe a de la chance de [t'avoir|vous avoir]." },
+  { titre: "Pétillants", exemple: "[Ta|Votre] bonne humeur est contagieuse : l'équipe en redemande." },
 ];
 
 /** Mes réglages : préférences personnelles, enregistrées avec ma fiche (visibles de moi seul). */
@@ -48,6 +56,33 @@ export function Reglages() {
             </div>
           ))}
         </fieldset>
+      </section>
+
+      <section className="bloc">
+        <h2 className="bloc__titre"><span className="fr-icon-chat-quote-line" aria-hidden="true" /> Messages personnels</h2>
+        <p className="fr-text--sm texte-discret">Le petit mot de l'accueil, les félicitations et les encouragements. Rien de tout cela n'est visible des autres.</p>
+        <fieldset className="fr-fieldset">
+          <legend className="fr-fieldset__legend fr-text--regular">L'outil s'adresse à vous en…</legend>
+          {[
+            { valeur: true, libelle: "Tutoyant (« Tu as bien avancé »)" },
+            { valeur: false, libelle: "Vouvoyant (« Vous avez bien avancé »)" },
+          ].map((o) => (
+            <div className="fr-fieldset__element fr-fieldset__element--inline" key={String(o.valeur)}>
+              <div className="fr-radio-group">
+                <input type="radio" id={`tu-${o.valeur}`} name="tutoiement" checked={p.tutoiement === o.valeur} onChange={() => void m.enregistrerParametres({ ...p, tutoiement: o.valeur })} />
+                <label className="fr-label" htmlFor={`tu-${o.valeur}`}>{o.libelle}</label>
+              </div>
+            </div>
+          ))}
+        </fieldset>
+        <div className="curseur-ton">
+          <label className="fr-label" htmlFor="ton">Ton des messages : <strong>{TONS[p.ton].titre}</strong></label>
+          <input id="ton" type="range" min={0} max={3} step={1} value={p.ton} aria-valuetext={TONS[p.ton].titre} onChange={(e) => void m.enregistrerParametres({ ...p, ton: Number(e.target.value) })} style={{ ["--part" as string]: `${(p.ton / 3) * 100}%` }} />
+          <div className="curseur-ton__reperes" aria-hidden="true">
+            {TONS.map((t) => <span key={t.titre}>{t.titre}</span>)}
+          </div>
+          <p className="curseur-ton__apercu">{p.ton === 0 ? "Seulement « Bonjour » et les informations utiles." : `Par exemple : « ${rendre(TONS[p.ton].exemple, genreDe(m.moi), p.tutoiement)} »`}</p>
+        </div>
       </section>
 
       <section className="bloc">

@@ -8,6 +8,7 @@ import { aujourdhui } from "../lib/dates";
 import { prochaineEcheance } from "../lib/dossiers";
 import { bureauxEncadres, personnesEncadrees } from "../lib/droits";
 import { FichePersonne, fichePersonne } from "../lib/pilotage";
+import { coupsDeMain, texteCoupsDeMain } from "../lib/indicateurs";
 
 function Compteurs({ f }: { f: FichePersonne }) {
   return (
@@ -27,6 +28,11 @@ function Ailleurs({ f }: { f: FichePersonne }) {
       Également {f.ailleurs.map((a) => `${a.bureau === "Division" ? "sur des dossiers de la division" : `sur le ${a.bureau}`} : ${a.nombre} dossier${a.nombre > 1 ? "s" : ""}`).join(" ; ")}
     </p>
   );
+}
+
+function Entraide({ texte }: { texte: string }) {
+  if (!texte) return null;
+  return <p className="entraide fr-text--sm fr-mb-0"><span aria-hidden="true">🤝</span> Coups de main : {texte}</p>;
 }
 
 /** Tour de contrôle : les personnes encadrées (et soi-même), leur charge et leurs alertes. */
@@ -57,6 +63,7 @@ export function Pilotage() {
                 </div>
                 <Compteurs f={f} />
                 <Ailleurs f={f} />
+                <Entraide texte={texteCoupsDeMain(coupsDeMain(p, m.dossiers, m.taches, m.situations, m.notifications, Date.now() / 1000))} />
               </a>
             </li>
           );

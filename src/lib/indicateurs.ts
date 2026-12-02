@@ -6,8 +6,8 @@
  * personne (charge, dossiers sans mouvement) ne sont visibles que de la personne concernée et de
  * sa hiérarchie (choix du cadrage).
  */
-import { Dossier, EntreeHistorique, Etiquette, Jalon, Message, Situation, Tache } from "../donnees/modele";
-import { Agent } from "./agents";
+import { Dossier, EntreeHistorique, Etiquette, Jalon, Message, Notification, Situation, Tache } from "../donnees/modele";
+import { Agent, normaliserEmail } from "./agents";
 import { joursEntre, statutEcheance } from "./dates";
 import { dossierClos } from "./dossiers";
 import { encadre } from "./droits";
@@ -245,4 +245,41 @@ export function dossiersNominatifs(moi: Agent | undefined, dossiers: Dossier[]):
 export function enJours(j: number): string {
   if (j > 0 && j < 1) return "< 1 j";
   return `${j >= 10 ? Math.round(j) : (Math.round(j * 10) / 10).toLocaleString("fr-FR")} j`;
+}
+
+export interface CoupsDeMain {
+  /** Dossiers d'autres personnes sur lesquels on aide (en appui, ou une tâche confiée). */
+  dossiers: number;
+  /** Demandes de collègues traitées ces 90 derniers jours. */
+  demandes: number;
+  /** Propositions d'aide faites ces 90 derniers jours. */
+  aides: number;
+  total: number;
+}
+
+/**
+ * L'entraide d'une personne : elle doit se voir, même quand la personne pilote peu de dossiers
+ * elle-même (charte d'expérience). Présentée comme une contribution, jamais comme un classement.
+ */
+export function coupsDeMain(a: Agent, dossiers: Dossier[], taches: Tache[], situations: Situation[], notifications: Notification[], maintenant: number): CoupsDeMain {
+  const ids = new Set<number>();
+  for (const d of dossiers) if (!d.archive && d.responsable !== a.id && d.contributeurs.includes(a.id)) ids.add(d.id);
+  const parId = new Map(dossiers.map((d) => [d.id, d]));
+  for (const t of taches) {
+    const d = parId.get(t.dossier);
+    if (d && !d.archive && d.responsable !== a.id && t.responsable === a.id) ids.add(d.id);
+  }
+  const depuis = maintenant - 90 * JOUR;
+  const demandes = situations.filter((s) => s.aupresAgent === a.id && s.fin !== null && s.fin >= depuis && defSituation(s.type).cible === "agent").length;
+  const e = normaliserEmail(a.email);
+  const aides = new Set(notifications.filter((n) => n.type === "aide" && n.creeLe >= depuis && normaliserEmail(n.auteur) === e).map((n) => n.dossier)).size;
+  return { dossiers: ids.size, demandes, aides, total: ids.size + demandes + aides };
+}
+
+export function texteCoupsDeMain(c: CoupsDeMain): string {
+  return [
+    c.dossiers ? `en appui sur ${c.dossiers} dossier${c.dossiers > 1 ? "s" : ""}` : "",
+    c.demandes ? `${c.demandes} demande${c.demandes > 1 ? "s" : ""} de collègues traitée${c.demandes > 1 ? "s" : ""}` : "",
+    c.aides ? `${c.aides} proposition${c.aides > 1 ? "s" : ""} d'aide` : "",
+  ].filter(Boolean).join(", ");
 }

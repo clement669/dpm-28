@@ -51,5 +51,8 @@ export const SITUATIONS = [
 export type TypeSituation = (typeof SITUATIONS)[number];
 
 /** Types de notification ; chacun s'active ou se désactive dans « Mes réglages ». */
-export const TYPES_NOTIFICATION = ["affectation", "demande", "demandeTraitee", "aide", "echeance", "modification", "message"] as const;
+export const TYPES_NOTIFICATION = ["affectation", "demande", "demandeTraitee", "aide", "merci", "echeance", "modification", "message"] as const;
+
+/** Thèmes des blagues. */
+export const THEMES_BLAGUES = ["Administration", "Budget", "Locaux", "Démographie", "Carte scolaire", "Jargon", "Informatique"] as const;
 export type TypeNotification = (typeof TYPES_NOTIFICATION)[number];

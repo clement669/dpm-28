@@ -5,7 +5,7 @@ import { nomAgent } from "../lib/agents";
 import { aujourdhui } from "../lib/dates";
 import { personnesEncadrees } from "../lib/droits";
 import {
-  bornes, charge, chiffresCles, dansPerimetre, datesDeCloture, delaiParEtiquette, dormants, dossiersNominatifs, dureesMoyennes, echeancesTenues, enJours,
+  bornes, charge, chiffresCles, coupsDeMain, texteCoupsDeMain, dansPerimetre, datesDeCloture, delaiParEtiquette, dormants, dossiersNominatifs, dureesMoyennes, echeancesTenues, enJours,
   interlocuteurs, libelleAnneeScolaire, Ligne, Perimetre, Periode, saisonnalite, SEUIL_DORMANT_JOURS, tempsParFamille,
 } from "../lib/indicateurs";
 
@@ -67,7 +67,7 @@ export function Indicateurs() {
 
   const encadres = personnesEncadrees(m.moi, m.agents);
   const personnes = encadres.length ? encadres : m.moi ? [m.moi] : [];
-  const charges = personnes.map((p) => charge(p, m.dossiers, m.taches, m.situations, jour));
+  const charges = personnes.map((p) => ({ ...charge(p, m.dossiers, m.taches, m.situations, jour), aide: coupsDeMain(p, m.dossiers, m.taches, m.situations, m.notifications, maintenant) }));
   const totalTemps = calc.temps.travail + calc.temps.interne + calc.temps.externe;
   const pct = calc.tenues.total ? Math.round((100 * calc.tenues.tenues) / calc.tenues.total) : null;
 
@@ -190,14 +190,14 @@ export function Indicateurs() {
       <section className="bloc">
         <h2 className="bloc__titre"><span className="fr-icon-team-line" aria-hidden="true" /> {encadres.length ? "Charge de l'équipe" : "Ma charge"}</h2>
         <p className="fr-text--sm texte-discret">
-          {encadres.length ? "Visible de vous et de chaque personne pour sa propre ligne." : "Visible de vous et de votre hiérarchie seulement."} Dossiers ouverts, toutes périodes.
+          {encadres.length ? "Visible de vous et de chaque personne pour sa propre ligne." : "Visible de vous et de votre hiérarchie seulement."} Dossiers ouverts, toutes périodes. « Coups de main » : l'aide apportée aux dossiers des autres (appui, tâches, demandes traitées et aides proposées ces 90 derniers jours).
         </p>
         <div className="fr-table fr-table--no-caption fr-mb-0">
           <div className="fr-table__wrapper"><div className="fr-table__container"><div className="fr-table__content">
             <table>
               <caption>Charge par personne</caption>
               <thead>
-                <tr><th scope="col">Personne</th><th scope="col">Responsable</th><th scope="col">En appui</th><th scope="col">Tâches ouvertes</th><th scope="col">En retard</th><th scope="col">En attente</th></tr>
+                <tr><th scope="col">Personne</th><th scope="col">Responsable</th><th scope="col">En appui</th><th scope="col">Tâches ouvertes</th><th scope="col">En retard</th><th scope="col">En attente</th><th scope="col">Coups de main</th></tr>
               </thead>
               <tbody>
                 {charges.map((c) => (
@@ -208,6 +208,7 @@ export function Indicateurs() {
                     <td>{c.taches}</td>
                     <td className={c.retards ? "texte-alerte" : ""}>{c.retards}</td>
                     <td>{c.attentes}</td>
+                    <td title={texteCoupsDeMain(c.aide) || "Aucun pour l'instant"}>{c.aide.total ? <span className="coups-de-main">🤝 {c.aide.total}</span> : "—"}</td>
                   </tr>
                 ))}
               </tbody>

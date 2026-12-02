@@ -5,6 +5,7 @@ import { texte } from "../lib/colonnes";
 import { nombre } from "./valeurs";
 import { actionsFinitions, actionsInstallation, EtatDocument, InfoColonne, TABLE_SIGNAL, TABLES } from "../grist/schema";
 import { transport } from "./transport";
+import { actionsBlaguesInitiales } from "../lib/blagues";
 
 /**
  * Décrit les tables utiles au widget. Utilise les tables techniques de Grist (types et numéros
@@ -49,6 +50,9 @@ export async function etatDocument(): Promise<EtatDocument> {
 export async function installer(etat: EtatDocument): Promise<void> {
   const actions = actionsInstallation(etat);
   if (actions.length) await transport.appliquer(actions);
+
+  // Lot 7 : les blagues de départ, à la création de la table seulement.
+  if (!etat.Blagues) await transport.appliquer(actionsBlaguesInitiales());
 
   const signal = await transport.lireTable(TABLE_SIGNAL.id);
   if (signal.length === 0) {

@@ -1,7 +1,8 @@
 import { AFairePourMoi } from "../components/AFairePourMoi";
+import { EnTeteAccueil } from "../components/EnTeteAccueil";
 import { BadgeEcheance } from "../components/Badges";
 import { useMagasin } from "../donnees/magasin";
-import { estAnniversaire, estChefDivision } from "../lib/agents";
+import { estChefDivision } from "../lib/agents";
 import { aujourdhui, statutEcheance } from "../lib/dates";
 import { dossierClos, maSemaine, mesDossiers } from "../lib/dossiers";
 import { personnesEncadrees } from "../lib/droits";
@@ -74,10 +75,7 @@ export function Accueil() {
 
   return (
     <>
-      <section className="accueil">
-        <h1 className="accueil__titre">{estAnniversaire(moi) ? `Joyeux anniversaire ${moi.prenom} ! 🎂` : `Bonjour ${moi.prenom || ""} !`}</h1>
-        <p className="accueil__texte">{ouverts.length ? `${resume.join(" · ")}.` : "Aucun dossier en cours pour l'instant : tout commence par « Mes dossiers »."}</p>
-      </section>
+      <EnTeteAccueil resume={ouverts.length ? `${resume.join(" · ")}.` : "Aucun dossier en cours pour l'instant : tout commence par « Mes dossiers »."} />
 
       <div className="tuiles">
         {tuiles.map((t) => (

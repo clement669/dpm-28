@@ -10,8 +10,8 @@ import { actionsNotifications, NouvelleNotification, notificationsCreation, noti
 import { defSituation, libelleSituation, objetDeLaSituation } from "../lib/situations";
 import { actionCreation, actionHistorique, actionSignal, actionsModification, actionsSuppression, actionTraceCreation, Contexte } from "./actions";
 import {
-  Dossier, EntreeHistorique, Etiquette, Jalon, Lecture, Message, Notification, Situation, Tache,
-  versDossier, versEntreeHistorique, versEtiquette, versJalon, versLecture, versMessage, versNotification, versSituation, versTache,
+  Blague, Dossier, EntreeHistorique, Etiquette, Jalon, Lecture, Message, Notification, Situation, Tache,
+  versBlague, versDossier, versEntreeHistorique, versEtiquette, versJalon, versLecture, versMessage, versNotification, versSituation, versTache,
 } from "./modele";
 import { Action, transport } from "./transport";
 
@@ -30,6 +30,9 @@ export interface Donnees {
   lectures: Lecture[];
   situations: Situation[];
   notifications: Notification[];
+  blagues: Blague[];
+  /** Réglages communs (table Configuration) : clé → valeur. */
+  configuration: Record<string, string>;
   signal: number;
 }
 
@@ -67,10 +70,12 @@ export interface Magasin extends Donnees {
   /** Envoie des notifications (proposition d'aide…). */
   notifier(n: NouvelleNotification[]): Promise<void>;
   marquerLues(ids: number[]): Promise<void>;
+  /** Enregistre un réglage commun (table Configuration). */
+  configurer(cle: string, valeur: string): Promise<void>;
 }
 
 export async function chargerDonnees(): Promise<Donnees> {
-  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications] = await Promise.all([
+  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications, blagues, configuration] = await Promise.all([
     transport.lireTable("Agents"),
     transport.lireTable("Dossiers"),
     transport.lireTable("Taches"),
@@ -81,6 +86,8 @@ export async function chargerDonnees(): Promise<Donnees> {
     transport.lireTable("Lectures"),
     transport.lireTable("Situations"),
     transport.lireTable("Notifications"),
+    transport.lireTable("Blagues"),
+    transport.lireTable("Configuration"),
   ]);
   let signalId = signal[0]?.id ?? 0;
   if (!signalId) {
@@ -97,6 +104,8 @@ export async function chargerDonnees(): Promise<Donnees> {
     lectures: lectures.map(versLecture),
     situations: situations.map(versSituation),
     notifications: notifications.map(versNotification),
+    blagues: blagues.map(versBlague),
+    configuration: Object.fromEntries(configuration.map((l) => [String(l.Cle ?? ""), String(l.Valeur ?? "")])),
     signal: signalId,
   };
 }
@@ -297,6 +306,15 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
     [moi, ecrire],
   );
 
+  const configurer = useCallback(
+    async (cle: string, valeur: string) => {
+      const lignes = await transport.lireTable("Configuration");
+      const existante = lignes.find((l) => String(l.Cle) === cle);
+      await ecrireAvecSignal([existante ? ["UpdateRecord", "Configuration", existante.id, { Valeur: valeur }] : ["AddRecord", "Configuration", null, { Cle: cle, Valeur: valeur }]]);
+    },
+    [ecrireAvecSignal],
+  );
+
   const valeur = useMemo<Magasin>(
     () => ({
       ...donnees,
@@ -317,8 +335,9 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
       leverSituation,
       notifier,
       marquerLues,
+      configurer,
     }),
-    [donnees, session, moi, enDirect, derniereLecture, recharger, ecrire, ecrireAvecSignal, creer, modifier, supprimer, lireHistorique, parametres, enregistrerParametres, ajouterSituation, leverSituation, notifier, marquerLues],
+    [donnees, session, moi, enDirect, derniereLecture, recharger, ecrire, ecrireAvecSignal, creer, modifier, supprimer, lireHistorique, parametres, enregistrerParametres, ajouterSituation, leverSituation, notifier, marquerLues, configurer],
   );
 
   return <ContexteMagasin.Provider value={valeur}>{children}</ContexteMagasin.Provider>;

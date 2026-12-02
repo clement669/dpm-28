@@ -4,7 +4,7 @@
  * Règle de non-régression : on AJOUTE des tables ou des colonnes, on n'en supprime ni n'en
  * renomme jamais. L'installation ne crée que ce qui manque et ne touche pas aux données.
  */
-import { AVANCEMENTS, BUREAUX, BUREAUX_PILOTES, COULEURS_ETIQUETTES, GENRES, ROLES, SITUATIONS, TYPES_DOSSIER, TYPES_ETIQUETTE, TYPES_NOTIFICATION } from "../lib/referentiels";
+import { AVANCEMENTS, BUREAUX, BUREAUX_PILOTES, COULEURS_ETIQUETTES, GENRES, ROLES, SITUATIONS, THEMES_BLAGUES, TYPES_DOSSIER, TYPES_ETIQUETTE, TYPES_NOTIFICATION } from "../lib/referentiels";
 
 export interface DefColonne {
   id: string;
@@ -222,6 +222,27 @@ export const TABLE_NOTIFICATIONS: DefTable = {
     { id: "Lue", type: "Bool" },
     { id: "Auteur", type: "Text", formuleCreation: "user.Email" },
     { id: "CreeLe", type: "DateTime:Europe/Paris" },
+    /** Lot 7 : le destinataire a dit merci (affiché sur la notification). */
+    { id: "Remercie", type: "Bool" },
+  ],
+};
+
+/**
+ * Blagues du bouton « Une pause ? » (lot 7). Toute l'équipe peut en ajouter directement dans
+ * Grist ; cocher « Masquee » la retire du tirage sans la supprimer (une nouvelle ligne est donc
+ * active d'office).
+ */
+export const TABLE_BLAGUES: DefTable = {
+  id: "Blagues",
+  colonnes: [
+    { id: "Debut", type: "Text" },
+    { id: "Milieu", type: "Text" },
+    { id: "Chute", type: "Text" },
+    choix("Theme", THEMES_BLAGUES),
+    { id: "Masquee", type: "Bool" },
+    /** Rôles qui la verront plus souvent (ex. « Chef de division »). */
+    choix("PlusSouventPour", ROLES, true),
+    { id: "Auteur", type: "Text", formuleCreation: "user.Email" },
   ],
 };
 
@@ -240,6 +261,7 @@ export const TABLES: DefTable[] = [
   TABLE_CONFIGURATION,
   TABLE_SITUATIONS,
   TABLE_NOTIFICATIONS,
+  TABLE_BLAGUES,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

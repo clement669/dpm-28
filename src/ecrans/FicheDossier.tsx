@@ -4,6 +4,8 @@ import { ChampDate } from "../components/ChampDate";
 import { ChampEtiquettes } from "../components/ChampEtiquettes";
 import { ChampTexte } from "../components/ChampTexte";
 import { BoutonDiscussion, FilDiscussion } from "../components/FilDiscussion";
+import { celebrer } from "../components/Celebration";
+import { MessageErreur } from "../components/Erreur";
 import { Fenetre } from "../components/Fenetre";
 import { PanneauLateral } from "../components/PanneauLateral";
 import { ListeSituations } from "../components/Situations";
@@ -63,17 +65,22 @@ export function FicheDossier({ id }: { id: number }) {
   const m = useMagasin();
   const jour = aujourdhui();
   const d = m.dossiers.find((x) => x.id === id);
-  const [erreur, setErreur] = useState("");
+  const [erreur, setErreur] = useState<unknown>(null);
   /** Discussion ouverte dans le panneau latéral (tâche ou jalon). */
   const [fil, setFil] = useState<{ cle: string; titre: string; tache?: Tache } | null>(null);
 
-  const signaler = (e: unknown) => setErreur(`L'enregistrement a échoué : ${e instanceof Error ? e.message : String(e)}`);
+  const signaler = (e: unknown) => setErreur(e ?? "Erreur inconnue");
 
   // Règle des 3 secondes pour les changements d'avancement (dossier et tâches).
   const valider = useCallback(
     (cle: string, a: { initiale: string; cible: string; depuis: number }) => {
       const [table, ligne] = cle.split(":");
-      m.modifier(table, Number(ligne), { Avancement: a.initiale }, { Avancement: a.cible }, a.depuis, id).catch(signaler);
+      m.modifier(table, Number(ligne), { Avancement: a.initiale }, { Avancement: a.cible }, a.depuis, id)
+        .then(() => {
+          // Clôture d'un dossier : on célèbre !
+          if (table === "Dossiers" && a.cible === "Terminé") celebrer(m.parametres.tutoiement ? "Dossier terminé : bravo à toi et à toute l'équipe !" : "Dossier terminé : bravo à vous et à toute l'équipe !");
+        })
+        .catch(signaler);
     },
     [m, id],
   );
@@ -117,12 +124,7 @@ export function FicheDossier({ id }: { id: number }) {
         </ol>
       </nav>
 
-      {erreur && (
-        <div className="fr-alert fr-alert--error fr-alert--sm fr-mb-2w">
-          <p>{erreur}</p>
-          <button className="fr-link--close fr-link" onClick={() => setErreur("")}>Masquer</button>
-        </div>
-      )}
+      {erreur !== null && <MessageErreur erreur={erreur} onFermer={() => setErreur(null)} />}
 
       <section className={`fiche fiche--${d.bureauPilote === "1D" ? "1d" : d.bureauPilote === "2D" ? "2d" : "division"}`}>
         <div className="fiche__tete">

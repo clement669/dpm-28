@@ -15,13 +15,15 @@ interface Props {
   nonLues?: number;
   /** Contenu du panneau de notifications (reçoit de quoi le fermer). */
   notifications?: (fermer: () => void) => ReactNode;
+  /** Bouton placé avant la cloche (« Une pause ? »). */
+  avant?: ReactNode;
 }
 
 /**
  * Barre du haut : nom de l'outil (retour à l'accueil) ; à droite, centre de notifications,
  * paramètres et profil. Chaque bouton ouvre un petit panneau ; un clic ailleurs ou Échap le ferme.
  */
-export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administrateur, onDeconnexion, nonLues = 0, notifications }: Props) {
+export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administrateur, onDeconnexion, nonLues = 0, notifications, avant }: Props) {
   const [ouvert, setOuvert] = useState<Panneau>(null);
   const zone = useRef<HTMLDivElement>(null);
 
@@ -52,6 +54,7 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
       </a>
 
       <div className="barre__actions" ref={zone}>
+        {avant}
         <button
           className={`rond ${nonLues ? "fr-icon-notification-3-fill rond--alerte" : "fr-icon-notification-3-line"}`}
           title={nonLues ? `${nonLues} notification${nonLues > 1 ? "s" : ""} non lue${nonLues > 1 ? "s" : ""}` : "Notifications"}

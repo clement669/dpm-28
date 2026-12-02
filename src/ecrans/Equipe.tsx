@@ -4,6 +4,7 @@ import { useMagasin } from "../donnees/magasin";
 import { versListeGrist } from "../donnees/valeurs";
 import { Agent, BUREAUX, libelleRole, nomAgent, ROLES } from "../lib/agents";
 import { peutGererEquipe } from "../lib/droits";
+import { ecrireHeure, HORAIRES_PAR_DEFAUT, lireHeure } from "../lib/moments";
 
 const LIBELLES_ROLES: Record<string, string> = { Agent: "Agent", "Cheffe de bureau": "Chef ou cheffe de bureau", "Chef de division": "Chef ou cheffe de division" };
 
@@ -92,6 +93,49 @@ export function Equipe() {
           </tbody>
         </table>
       </div>
+      <HorairesDivision />
     </>
+  );
+}
+
+/**
+ * Horaires de la division : l'outil en tient compte pour ses messages (« Bientôt le week-end ! »
+ * le vendredi à partir de 16 h, jamais « Bon week-end » avant l'heure de sortie).
+ */
+function HorairesDivision() {
+  const m = useMagasin();
+  const [ok, setOk] = useState("");
+  const champs = [
+    { cle: "HeureSortie", libelle: "Heure de sortie, du lundi au jeudi", defaut: HORAIRES_PAR_DEFAUT.sortie },
+    { cle: "HeureSortieVendredi", libelle: "Heure de sortie, le vendredi", defaut: HORAIRES_PAR_DEFAUT.sortieVendredi },
+  ];
+  const enregistrer = async (cle: string, v: string) => {
+    if (!/^\d{2}:\d{2}$/.test(v)) return;
+    await m.configurer(cle, v);
+    setOk("Enregistré.");
+    window.setTimeout(() => setOk(""), 2000);
+  };
+  return (
+    <section className="bloc fr-mt-3w">
+      <h2 className="bloc__titre"><span className="fr-icon-time-line" aria-hidden="true" /> Horaires de la division</h2>
+      <p className="fr-text--sm texte-discret">
+        Les messages de l'outil s'y adaptent : le vendredi, « Bientôt le week-end ! » à partir de 16 h ; après l'heure de sortie, une invitation à se déconnecter.
+      </p>
+      <div className="horaires">
+        {champs.map((c) => (
+          <div className="fr-input-group" key={c.cle}>
+            <label className="fr-label" htmlFor={`h-${c.cle}`}>{c.libelle}</label>
+            <input
+              id={`h-${c.cle}`}
+              className="fr-input"
+              type="time"
+              defaultValue={ecrireHeure(lireHeure(m.configuration[c.cle], c.defaut))}
+              onBlur={(e) => void enregistrer(c.cle, e.target.value)}
+            />
+          </div>
+        ))}
+      </div>
+      {ok && <p className="fr-text--sm texte-succes" role="status">{ok}</p>}
+    </section>
   );
 }

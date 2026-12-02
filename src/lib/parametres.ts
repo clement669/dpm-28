@@ -5,6 +5,7 @@
  * casse jamais les anciens).
  */
 import { TYPES_NOTIFICATION, TypeNotification } from "./referentiels";
+import { EtatTirage, lireEtat } from "./tirage";
 
 export type Affichage = "liste" | "calendrier" | "frise";
 export const AFFICHAGES: Affichage[] = ["liste", "calendrier", "frise"];
@@ -20,12 +21,32 @@ export interface Parametres {
   };
   /** Types de notification activés (tous par défaut). */
   notifications: Record<TypeNotification, boolean>;
+  /** Lot 7 : tutoiement dans les messages personnels (oui par défaut). */
+  tutoiement: boolean;
+  /** Ton des messages : 0 désactivé, 1 sobre, 2 chaleureux (défaut), 3 pétillant. */
+  ton: number;
+  /** Message du jour retenu (stable toute la journée, change avec le moment). */
+  accueil: { jour: string; moment: string; id: string } | null;
+  /** Dernier jour d'ouverture de l'outil (AAAA-MM-JJ), pour le résumé au retour d'absence. */
+  derniereVisite: string;
+  /** États du tirage sans répétition. */
+  tirages: { accueil: EtatTirage; blagues: EtatTirage };
+  /** Blagues que l'agent ne veut plus revoir (👎) et celles qu'il aime (👍). */
+  blagues: { bof: string[]; aime: string[] };
 }
 
 export const PARAMETRES_PAR_DEFAUT: Parametres = {
   affichage: { parDefaut: "liste", memoriser: false, derniers: {} },
   notifications: Object.fromEntries(TYPES_NOTIFICATION.map((t) => [t, true])) as Record<TypeNotification, boolean>,
+  tutoiement: true,
+  ton: 2,
+  accueil: null,
+  derniereVisite: "",
+  tirages: { accueil: { poids: {}, historique: [] }, blagues: { poids: {}, historique: [] } },
+  blagues: { bof: [], aime: [] },
 };
+
+const chaines = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
 
 const estAffichage = (v: unknown): v is Affichage => AFFICHAGES.includes(v as Affichage);
 
@@ -55,6 +76,21 @@ export function lireParametres(json: string): Parametres {
         return [t, typeof v === "boolean" ? v : true];
       }),
     ) as Record<TypeNotification, boolean>,
+    tutoiement: typeof brut.tutoiement === "boolean" ? brut.tutoiement : true,
+    ton: typeof brut.ton === "number" && brut.ton >= 0 && brut.ton <= 3 ? Math.round(brut.ton) : 2,
+    accueil: (() => {
+      const a = brut.accueil as Record<string, unknown> | null | undefined;
+      return a && typeof a.jour === "string" && typeof a.id === "string" ? { jour: a.jour, moment: String(a.moment ?? ""), id: a.id } : null;
+    })(),
+    derniereVisite: typeof brut.derniereVisite === "string" ? brut.derniereVisite : "",
+    tirages: {
+      accueil: lireEtat((brut.tirages as Record<string, unknown> | undefined)?.accueil),
+      blagues: lireEtat((brut.tirages as Record<string, unknown> | undefined)?.blagues),
+    },
+    blagues: {
+      bof: chaines((brut.blagues as Record<string, unknown> | undefined)?.bof),
+      aime: chaines((brut.blagues as Record<string, unknown> | undefined)?.aime),
+    },
   } as Parametres;
 }
 

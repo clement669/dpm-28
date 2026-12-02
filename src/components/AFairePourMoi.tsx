@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
+import { MessageErreur } from "./Erreur";
 import { useDifferes } from "../hooks/useDifferes";
 import { nomAgent, normaliserEmail, trouverAgent } from "../lib/agents";
 import { defSituation, demandesPour, depuis, estActive, objetDeLaSituation } from "../lib/situations";
@@ -12,7 +13,7 @@ import { CercleAnnulation } from "./SelecteurAvancement";
 export function AFairePourMoi() {
   const m = useMagasin();
   const moi = m.moi!;
-  const [erreur, setErreur] = useState("");
+  const [erreur, setErreur] = useState<unknown>(null);
   const pourMoi = demandesPour(moi.id, m.situations);
   const moiEmail = normaliserEmail(m.session.email);
   const jAttends = m.situations.filter((s) => estActive(s) && defSituation(s.type).cible === "agent" && s.aupresAgent && normaliserEmail(s.creePar) === moiEmail && s.aupresAgent !== moi.id);
@@ -20,7 +21,7 @@ export function AFairePourMoi() {
   const valider = useCallback(
     (cle: string, a: { depuis: number }) => {
       const s = m.situations.find((x) => x.id === Number(cle.split(":")[1]));
-      if (s) void m.leverSituation(s, a.depuis).catch((e: unknown) => setErreur(`L'enregistrement a échoué : ${e instanceof Error ? e.message : String(e)}`));
+      if (s) void m.leverSituation(s, a.depuis).catch((e: unknown) => setErreur(e ?? "Erreur inconnue"));
     },
     [m],
   );
@@ -33,7 +34,7 @@ export function AFairePourMoi() {
         <span className="fr-icon-todo-line" aria-hidden="true" /> À faire pour moi
         {pourMoi.length > 0 && <span className="compteur-titre">{pourMoi.length}</span>}
       </h2>
-      {erreur && <p className="fr-error-text">{erreur}</p>}
+      {erreur !== null && <MessageErreur erreur={erreur} onFermer={() => setErreur(null)} />}
       {pourMoi.length === 0 ? (
         <p className="etat-vide">Rien ne vous attend. Les demandes de signature, de validation ou d'un collègue apparaîtront ici.</p>
       ) : (

@@ -5,6 +5,7 @@ import { useDifferes } from "../hooks/useDifferes";
 import { nomAgent, trouverAgent } from "../lib/agents";
 import { horodatage } from "../lib/dates";
 import { ciblePropose, DEFS_SITUATIONS, defSituation, depuis, interlocuteursConnus, libelleSituation, peutLever, situationsActives } from "../lib/situations";
+import { MessageErreur } from "./Erreur";
 import { Fenetre } from "./Fenetre";
 import { CercleAnnulation } from "./SelecteurAvancement";
 
@@ -29,13 +30,13 @@ interface Props {
 export function ListeSituations({ dossier: d, tache = 0, titreObjet, modifiable, sansAjout, compact }: Props) {
   const m = useMagasin();
   const [ouverte, setOuverte] = useState(false);
-  const [erreur, setErreur] = useState("");
+  const [erreur, setErreur] = useState<unknown>(null);
   const actives = situationsActives(m.situations, d.id, tache);
 
   const valider = useCallback(
     (cle: string, a: { cible: string; depuis: number }) => {
       const [genre, id] = cle.split(":");
-      const echec = (e: unknown) => setErreur(`L'enregistrement a échoué : ${e instanceof Error ? e.message : String(e)}`);
+      const echec = (e: unknown) => setErreur(e ?? "Erreur inconnue");
       if (genre === "ajout") void m.ajouterSituation(JSON.parse(a.cible) as NouvelleSituation, a.depuis).catch(echec);
       if (genre === "fin") {
         const s = m.situations.find((x) => x.id === Number(id));
@@ -91,7 +92,7 @@ export function ListeSituations({ dossier: d, tache = 0, titreObjet, modifiable,
           {!compact && (actives.length || ajouts.length ? "Situation" : "Ajouter une situation")}
         </button>
       )}
-      {erreur && <span className="fr-error-text fr-mt-0">{erreur}</span>}
+      {erreur !== null && <MessageErreur erreur={erreur} onFermer={() => setErreur(null)} />}
       {ouverte && <FenetreSituation dossier={d} tache={tache} titreObjet={titreObjet} onAjouter={ajouter} onFermer={() => setOuverte(false)} />}
     </div>
   );

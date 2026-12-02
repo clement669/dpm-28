@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { aujourdhui } from "../lib/dates";
-import { actionsRappels, elementsCentre, elementsMessages, ElementNotification, iconeNotification, ilYA, notificationsAPurger, rappelsAttendus } from "../lib/notifications";
+import { genreDe, rendre } from "../lib/accueil";
+import { nomAgent, trouverAgent } from "../lib/agents";
+import { lireParametres } from "../lib/parametres";
+import { actionsRappels, elementsCentre, elementsMessages, ElementNotification, iconeNotification, ilYA, notificationsAPurger, peutRemercier, rappelsAttendus } from "../lib/notifications";
 
 /** Éléments du centre de notifications et nombre de non-lus. */
 export function useNotifications(): { elements: ElementNotification[]; nonLues: number } {
@@ -43,6 +46,17 @@ export function CentreNotifications({ onFermer }: { onFermer: () => void }) {
   const { elements, nonLues } = useNotifications();
   const aLire = elements.filter((e) => !e.lue && e.id).map((e) => e.id!);
 
+  /** « Merci ! » : prévient la personne, avec ses propres réglages (tutoiement, genre). */
+  const remercier = async (e: ElementNotification) => {
+    const dest = trouverAgent(m.agents, e.auteur ?? "");
+    if (!dest || !e.id) return;
+    const d = m.dossiers.find((x) => x.id === e.dossier);
+    const pd = lireParametres(dest.parametres ?? "");
+    const quoi = e.type === "aide" ? `[ta|votre] proposition d'aide${d ? ` sur « ${d.titre} »` : ""}` : `[ton|votre] coup de main${d ? ` sur « ${d.titre} »` : ""}`;
+    await m.notifier([{ destinataires: [dest.id], type: "merci", titre: "Merci !", texte: rendre(`${nomAgent(m.moi)} [te|vous] remercie pour ${quoi}.`, genreDe(dest), pd.tutoiement), dossier: e.dossier ?? 0 }]);
+    await m.ecrire([["UpdateRecord", "Notifications", e.id, { Remercie: true, Lue: true }]]);
+  };
+
   const ouvrir = (e: ElementNotification) => {
     if (e.id && !e.lue) void m.marquerLues([e.id]);
     onFermer();
@@ -66,7 +80,7 @@ export function CentreNotifications({ onFermer }: { onFermer: () => void }) {
       ) : (
         <ul className="notifications">
           {elements.slice(0, 40).map((e) => (
-            <li key={e.cle}>
+            <li key={e.cle} className="notifications__element">
               <button type="button" className={`notification ${e.lue ? "" : "notification--nouvelle"}`} onClick={() => ouvrir(e)}>
                 <span className={`notification__icone ${iconeNotification(e.type)}`} aria-hidden="true" />
                 <span className="notification__corps">
@@ -79,6 +93,14 @@ export function CentreNotifications({ onFermer }: { onFermer: () => void }) {
                 </span>
                 {!e.lue && <span className="notification__point" aria-label="Non lue" />}
               </button>
+              {peutRemercier(e) &&
+                (e.remercie ? (
+                  <span className="notification__merci notification__merci--fait"><span className="fr-icon-heart-fill fr-icon--sm" aria-hidden="true" /> Merci envoyé</span>
+                ) : (
+                  <button type="button" className="notification__merci" onClick={() => void remercier(e)}>
+                    <span className="fr-icon-heart-line fr-icon--sm" aria-hidden="true" /> Dire merci à {nomAgent(trouverAgent(m.agents, e.auteur ?? "")).split(" ")[0] || "la personne"}
+                  </button>
+                ))}
             </li>
           ))}
         </ul>

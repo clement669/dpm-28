@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BandeauMiseAJour } from "./components/BandeauMiseAJour";
 import { BarreHaute } from "./components/BarreHaute";
+import { BoutonPause } from "./components/Pause";
+import { Celebration } from "./components/Celebration";
+import { LimiteErreur } from "./components/Erreur";
 import { CentreNotifications, useNotifications, useRappels } from "./components/CentreNotifications";
 import { chargerDonnees, Donnees, FournisseurMagasin, useMagasin } from "./donnees/magasin";
 import { etatDocument, installer } from "./donnees/installation";
@@ -171,9 +174,11 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         onDeconnexion={onDeconnexion}
         nonLues={nonLues}
         notifications={(fermer) => <CentreNotifications onFermer={fermer} />}
+        avant={<BoutonPause />}
       />
       <BandeauMiseAJour />
       <main className="contenu" key={window.location.hash}>
+        <LimiteErreur cle={window.location.hash}>
         {route.page === "accueil" && <Accueil />}
         {route.page === "mes-dossiers" && <MesDossiers />}
         {route.page === "dossier" && <FicheDossier id={route.id} />}
@@ -188,7 +193,9 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         {route.page === "reglages" && <Reglages />}
         {route.page === "installer" && <Installer />}
         {route.page === "diagnostic" && <Diagnostic />}
+        </LimiteErreur>
       </main>
+      <Celebration />
       <footer className="pied">
         Version {__VERSION__} · {__COMMIT__} · <a href="#/diagnostic">Diagnostic</a>
       </footer>

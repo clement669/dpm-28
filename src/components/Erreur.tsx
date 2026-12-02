@@ -1,0 +1,77 @@
+import { Component, ErrorInfo, ReactNode, useState } from "react";
+
+/** Détails techniques d'une erreur, pour l'administrateur (copiables). */
+export function detailsTechniques(erreur: unknown): string {
+  const e = erreur instanceof Error ? erreur : new Error(String(erreur));
+  return [
+    `Erreur : ${e.message}`,
+    `Version : ${__VERSION__} (${__COMMIT__})`,
+    `Page : ${window.location.hash || "#/"}`,
+    `Date : ${new Date().toLocaleString("fr-FR")}`,
+    `Navigateur : ${navigator.userAgent}`,
+    e.stack ? `\n${e.stack.split("\n").slice(0, 8).join("\n")}` : "",
+  ].join("\n");
+}
+
+function InfosTechniques({ erreur }: { erreur: unknown }) {
+  const [copie, setCopie] = useState(false);
+  const texte = detailsTechniques(erreur);
+  return (
+    <details className="infos-techniques">
+      <summary>Infos techniques pour l'administrateur</summary>
+      <pre>{texte}</pre>
+      <button
+        type="button"
+        className="fr-btn fr-btn--tertiary fr-btn--sm fr-btn--icon-left fr-icon-clipboard-line"
+        onClick={() => void navigator.clipboard?.writeText(texte).then(() => setCopie(true)).catch(() => undefined)}
+      >
+        {copie ? "Copié !" : "Copier pour l'envoyer"}
+      </button>
+    </details>
+  );
+}
+
+/**
+ * Message d'erreur humain : ce qui s'est passé, que les données sont en sécurité, quoi faire ;
+ * les détails techniques restent repliés.
+ */
+export function MessageErreur({ erreur, onFermer, action = "L'enregistrement n'a pas abouti." }: { erreur: unknown; onFermer?: () => void; action?: string }) {
+  return (
+    <div className="fr-alert fr-alert--warning fr-alert--sm fr-mb-2w message-erreur" role="alert">
+      <p>
+        <strong>{action}</strong> Pas d'inquiétude : rien n'est perdu. Réessayez dans un instant ; si le souci persiste, l'administrateur de l'outil saura vous aider.
+      </p>
+      <InfosTechniques erreur={erreur} />
+      {onFermer && <button className="fr-link--close fr-link" onClick={onFermer}>Masquer</button>}
+    </div>
+  );
+}
+
+/** Filet de sécurité : si une page plante, un écran rassurant remplace la page blanche. */
+export class LimiteErreur extends Component<{ children: ReactNode; cle?: string }, { erreur: unknown }> {
+  state = { erreur: null as unknown };
+  static getDerivedStateFromError(erreur: unknown) {
+    return { erreur };
+  }
+  componentDidCatch(erreur: unknown, info: ErrorInfo) {
+    console.error("Erreur d'affichage :", erreur, info.componentStack);
+  }
+  componentDidUpdate(precedent: { cle?: string }) {
+    if (precedent.cle !== this.props.cle && this.state.erreur) this.setState({ erreur: null });
+  }
+  render() {
+    if (!this.state.erreur) return this.props.children;
+    return (
+      <div className="carte-centrale">
+        <span className="carte-centrale__icone fr-icon-error-warning-line" aria-hidden="true" />
+        <h1 className="fr-h4">Cette page a rencontré un souci</h1>
+        <p>Vos données sont en sécurité dans Grist. Vous pouvez revenir à l'accueil ou recharger l'outil.</p>
+        <div className="boutons-recharge fr-mb-2w">
+          <a className="fr-btn" href="#/">Retour à l'accueil</a>
+          <button type="button" className="fr-btn fr-btn--secondary" onClick={() => window.location.reload()}>Recharger</button>
+        </div>
+        <InfosTechniques erreur={this.state.erreur} />
+      </div>
+    );
+  }
+}

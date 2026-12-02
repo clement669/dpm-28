@@ -1,6 +1,6 @@
 /** Les objets manipulés par l'interface, lus depuis les lignes Grist. */
 import { Ligne, texte } from "../lib/colonnes";
-import { booleen, nombre, ref, refs } from "./valeurs";
+import { booleen, liste, nombre, ref, refs } from "./valeurs";
 
 export interface Dossier {
   id: number;
@@ -176,6 +176,29 @@ export interface Notification {
   lue: boolean;
   auteur: string;
   creeLe: number;
+  remercie: boolean;
+}
+
+export interface Blague {
+  id: number;
+  debut: string;
+  milieu: string;
+  chute: string;
+  theme: string;
+  active: boolean;
+  plusSouventPour: string[];
+}
+
+export function versBlague(l: Ligne): Blague {
+  return {
+    id: l.id,
+    debut: texte(l.Debut),
+    milieu: texte(l.Milieu),
+    chute: texte(l.Chute),
+    theme: texte(l.Theme),
+    active: !booleen(l.Masquee),
+    plusSouventPour: liste(l.PlusSouventPour),
+  };
 }
 
 export function versSituation(l: Ligne): Situation {
@@ -208,5 +231,6 @@ export function versNotification(l: Ligne): Notification {
     lue: booleen(l.Lue),
     auteur: texte(l.Auteur),
     creeLe: nombre(l.CreeLe) ?? 0,
+    remercie: booleen(l.Remercie),
   };
 }

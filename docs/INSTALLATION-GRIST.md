@@ -40,6 +40,15 @@ de la page de l'outil (administrateur) : chacun aura alors le lien, le QR code e
 Passage au lot 5 (version 0.6.0) : la mise à jour crée les tables Situations et Notifications.
 Rien d'autre à faire.
 
+Passage au lot 7 (version 0.8.0) : la mise à jour crée la table Blagues (avec les blagues choisies
+par l'équipe) et la colonne Remercie (table Notifications). Ensuite, dans Paramètres → Gérer l'équipe,
+réglez les **horaires de la division** (17 h par défaut).
+Pour ajouter une blague : une ligne dans la table Blagues (Debut, Milieu facultatif, Chute ; *texte*
+entre astérisques pour l'italique). Cochez « Masquee » pour retirer une blague sans la supprimer, et
+renseignez « PlusSouventPour » pour qu'un rôle la voie plus souvent.
+Les vacances scolaires (zone B) sont connues jusqu'à l'été 2027 : elles seront à compléter pour
+2027-2028 (fichier `src/lib/moments.ts`).
+
 ## 3. En faire une application (recommandé)
 
 Le pas-à-pas est aussi dans l'outil : menu Paramètres → **Installer l'application** (avec le lien

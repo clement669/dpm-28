@@ -31,7 +31,7 @@ const situation = (id: number, p: Partial<Situation> = {}): Situation => ({
   id, dossier: 1, tache: 0, type: "À envoyer", debut: AUJ, fin: null, aupresAgent: 0, aupresExterne: "", demande: "", creePar: "a3@x.fr", cloturePar: "", ...p,
 });
 const notif = (id: number, p: Partial<Notification> = {}): Notification => ({
-  id, destinataire: 3, type: "modification", titre: "", texte: "", lien: "", dossier: 1, cle: "", nombre: 1, lue: false, auteur: "", creeLe: AUJ, ...p,
+  id, destinataire: 3, type: "modification", titre: "", texte: "", lien: "", dossier: 1, cle: "", nombre: 1, lue: false, auteur: "", creeLe: AUJ, remercie: false, ...p,
 });
 
 describe("situations", () => {

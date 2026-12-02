@@ -1,5 +1,28 @@
 # Journal des versions
 
+## 0.8.0 — lot 7 : l'humain d'abord (2 décembre 2026)
+
+- Accueil : message du jour (un par jour, stable, qui change aux moments marquants : vendredi à
+  partir de 16 h, après l'heure de sortie, week-end), accordé au genre et au tutoiement, tiré sans
+  répétition et favorisant le contexte (charge, vacances scolaires de la zone B, rentrée, rôle).
+- Ligne sur le dossier en cours : félicitations nuancées après une clôture (avance, pile à l'heure,
+  malgré l'attente extérieure, gros dossier, en retard sans reproche), sinon ce qui est prévu.
+- « Ta journée » : petites victoires du jour. « Quel plaisir de te revoir ! » : résumé au retour
+  d'une absence (au moins deux jours ouvrés).
+- Bouton « Une pause ? » : blagues racontées en trois temps (table Blagues, 38 actives et 8
+  remplaçantes masquées), tirage sans répétition, « Une autre », « Copier », 👍 / 👎 (une blague
+  rejetée ne revient plus). Aucune trace de l'usage.
+- « Dire merci » sur une demande traitée ou une proposition d'aide (notification « Merci ! »).
+- Célébration à la clôture d'un dossier (confettis, sauf si les animations sont réduites).
+- Coups de main (appui, tâches sur les dossiers des autres, demandes traitées, aides proposées) dans
+  la charge des indicateurs et dans les cartes Pilotage.
+- Mes réglages : tutoiement ou vouvoiement, curseur de ton (désactivés, sobres, chaleureux,
+  pétillants), type de notification « Remerciements ».
+- Gérer l'équipe : horaires de la division (heure de sortie, et le vendredi).
+- Erreurs : messages rassurants, détails techniques repliés et copiables ; filet de sécurité si une
+  page plante.
+- Téléphone : barre du haut compacte (quatre boutons ronds).
+
 ## 0.7.0 — lot 6 : indicateurs (2 décembre 2026)
 
 - Page « Indicateurs » (tuile d'accueil, lien depuis « État de la division »), filtres périmètre
