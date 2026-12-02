@@ -4,7 +4,7 @@
  * Règle de non-régression : on AJOUTE des tables ou des colonnes, on n'en supprime ni n'en
  * renomme jamais. L'installation ne crée que ce qui manque et ne touche pas aux données.
  */
-import { AVANCEMENTS, BUREAUX, BUREAUX_PILOTES, GENRES, ROLES, TYPES_DOSSIER } from "../lib/referentiels";
+import { AVANCEMENTS, BUREAUX, BUREAUX_PILOTES, COULEURS_ETIQUETTES, GENRES, ROLES, TYPES_DOSSIER, TYPES_ETIQUETTE } from "../lib/referentiels";
 
 export interface DefColonne {
   id: string;
@@ -75,6 +75,8 @@ export const TABLE_DOSSIERS: DefTable = {
     { id: "Archive", type: "Bool" },
     { id: "CreePar", type: "Text", formuleCreation: "user.Email" },
     { id: "CreeLe", type: "DateTime:Europe/Paris" },
+    // Ajoutée au lot 3.
+    { id: "Etiquettes", type: "RefList:Etiquettes", affichage: "Nom" },
   ],
 };
 
@@ -103,6 +105,58 @@ export const TABLE_HISTORIQUE: DefTable = {
     { id: "Apres", type: "Text" },
     { id: "Quand", type: "DateTime:Europe/Paris" },
     { id: "Par", type: "Text", formuleCreation: "user.Email" },
+    // Ajoutée au lot 3 : dossier concerné, pour retrouver aussi les traces d'éléments supprimés.
+    { id: "Dossier", type: "Int" },
+  ],
+};
+
+export const TABLE_ETIQUETTES: DefTable = {
+  id: "Etiquettes",
+  colonnes: [
+    { id: "Nom", type: "Text" },
+    /** Nom sans majuscules ni accents : sert à éviter les doublons. */
+    { id: "NomNormalise", type: "Text" },
+    choix("Type", TYPES_ETIQUETTE),
+    /** Étiquette officielle : bureau auquel elle appartient (1D, 2D ou Division). */
+    choix("Portee", BUREAUX_PILOTES),
+    choix("Couleur", COULEURS_ETIQUETTES),
+    { id: "Auteur", type: "Text", formuleCreation: "user.Email" },
+    { id: "CreeLe", type: "DateTime:Europe/Paris" },
+  ],
+};
+
+export const TABLE_JALONS: DefTable = {
+  id: "Jalons",
+  colonnes: [
+    { id: "Dossier", type: "Ref:Dossiers", affichage: "Titre" },
+    { id: "Titre", type: "Text" },
+    { id: "Date", type: "Date" },
+    { id: "Note", type: "Text" },
+    { id: "CreePar", type: "Text", formuleCreation: "user.Email" },
+    { id: "CreeLe", type: "DateTime:Europe/Paris" },
+  ],
+};
+
+/** Mini-tchat : une ligne par message (deux messages simultanés ne s'écrasent jamais). */
+export const TABLE_MESSAGES: DefTable = {
+  id: "Messages",
+  colonnes: [
+    /** Fil de discussion : « Dossiers:12 », « Taches:5 » ou « Jalons:3 ». */
+    { id: "Fil", type: "Text" },
+    { id: "Dossier", type: "Ref:Dossiers", affichage: "Titre" },
+    { id: "Auteur", type: "Text", formuleCreation: "user.Email" },
+    { id: "Texte", type: "Text" },
+    { id: "Quand", type: "DateTime:Europe/Paris" },
+  ],
+};
+
+/** Dernière lecture de chaque fil par chaque personne : sert à la mention « Lu » et aux non-lus. */
+export const TABLE_LECTURES: DefTable = {
+  id: "Lectures",
+  colonnes: [
+    { id: "Lecteur", type: "Text", formuleCreation: "user.Email" },
+    { id: "Fil", type: "Text" },
+    { id: "DernierLu", type: "DateTime:Europe/Paris" },
   ],
 };
 
@@ -115,13 +169,18 @@ export const TABLE_SIGNAL: DefTable = {
   colonnes: [{ id: "Quand", type: "DateTime:Europe/Paris" }],
 };
 
+/** Ordre de création : une table est créée avant les colonnes qui y font référence. */
 export const TABLES: DefTable[] = [
   TABLE_CONNEXIONS,
   TABLE_AGENTS,
+  TABLE_ETIQUETTES,
   TABLE_DOSSIERS,
   TABLE_TACHES,
+  TABLE_JALONS,
   TABLE_HISTORIQUE,
   TABLE_SIGNAL,
+  TABLE_MESSAGES,
+  TABLE_LECTURES,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

@@ -1,5 +1,5 @@
 /** Règles de gestion autour des dossiers : implication, progression, encadrement, échéances. */
-import { Dossier, Tache } from "../donnees/modele";
+import { Dossier, Jalon, Tache } from "../donnees/modele";
 import { Agent, estCheffeBureau, estChefDivision } from "./agents";
 import { aujourdhui as aujourdhuiParDefaut, joursEntre, SEUIL_PROCHE_JOURS } from "./dates";
 import { estClos } from "./referentiels";
@@ -70,7 +70,7 @@ export function encadrement(d: Dossier, agents: Agent[]): Agent[] {
 }
 
 export interface ElementSemaine {
-  type: "dossier" | "tache";
+  type: "dossier" | "tache" | "jalon";
   id: number;
   dossier: number;
   titre: string;
@@ -78,8 +78,11 @@ export interface ElementSemaine {
   echeance: number;
 }
 
-/** « Ma semaine » : mes dossiers et tâches ouverts, en retard ou à échéance dans les 7 jours. */
-export function maSemaine(dossiers: Dossier[], taches: Tache[], moi: number, jour = aujourdhuiParDefaut()): ElementSemaine[] {
+/**
+ * « Ma semaine » : mes dossiers et tâches ouverts, en retard ou à échéance dans les 7 jours, et les
+ * jalons des 7 prochains jours (un jalon passé n'est pas « en retard » : c'est une date, pas un travail).
+ */
+export function maSemaine(dossiers: Dossier[], taches: Tache[], moi: number, jour = aujourdhuiParDefaut(), jalons: Jalon[] = []): ElementSemaine[] {
   const parId = new Map(dossiers.map((d) => [d.id, d]));
   const dans = (e: number | null) => e !== null && joursEntre(jour, e) < SEUIL_PROCHE_JOURS;
   const elements: ElementSemaine[] = [];
@@ -93,6 +96,12 @@ export function maSemaine(dossiers: Dossier[], taches: Tache[], moi: number, jou
     if (!d || dossierClos(d) || estClos(t.avancement) || !dans(t.echeance)) continue;
     if (t.responsable !== moi && !t.contributeurs.includes(moi)) continue;
     elements.push({ type: "tache", id: t.id, dossier: d.id, titre: t.titre, titreDossier: d.titre, echeance: t.echeance! });
+  }
+  for (const j of jalons) {
+    const d = parId.get(j.dossier);
+    if (!d || dossierClos(d) || j.date === null || joursEntre(jour, j.date) < 0 || !dans(j.date)) continue;
+    if (implication(d, taches, moi) === null) continue;
+    elements.push({ type: "jalon", id: j.id, dossier: d.id, titre: j.titre, titreDossier: d.titre, echeance: j.date });
   }
   return elements.sort((a, b) => a.echeance - b.echeance);
 }

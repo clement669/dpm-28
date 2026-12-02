@@ -30,6 +30,9 @@ ligne de la table « Agents » directement dans Grist (une seule fois : ensuite,
 du menu Paramètres permet de tout régler depuis l'outil). Vérifiez aussi les rôles : « Cheffe de bureau »
 pour les cheffes, « Chef de division » pour le chef ; l'accord (Chef/Cheffe) se règle dans « Mon profil ».
 
+Passage au lot 3 (version 0.4.0) : la mise à jour du document crée les tables Etiquettes, Jalons,
+Messages et Lectures. Rien d'autre à faire.
+
 ## 3. En faire une application (recommandé)
 
 Pour ouvrir l'outil dans sa propre fenêtre, sans les menus de Grist :

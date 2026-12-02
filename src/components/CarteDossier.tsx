@@ -1,5 +1,9 @@
+import { useMagasin } from "../donnees/magasin";
 import { Dossier, Tache } from "../donnees/modele";
-import { Agent, nomAgent } from "../lib/agents";
+import { Agent, nomAgent, trouverAgent } from "../lib/agents";
+import { nonLusDuDossier } from "../lib/discussions";
+import { etiquettesAffichees } from "../lib/etiquettes";
+import { PuceEtiquette } from "./Etiquette";
 import { dossierClos, Implication, progression } from "../lib/dossiers";
 import { Avatar } from "./Avatar";
 import { BadgeAvancement, BadgeBureau, BadgeEcheance, BarreProgression } from "./Badges";
@@ -24,13 +28,23 @@ interface Props {
 
 /** Carte d'un dossier, commune à « Mes dossiers », aux vues Bureau et à Pilotage. */
 export function CarteDossier({ dossier: d, taches, echeance, jour, implication, responsable, resume = false }: Props) {
+  const m = useMagasin();
   const clos = dossierClos(d);
+  const etiquettes = etiquettesAffichees(d, m.etiquettes, m.moi, !resume);
+  const nouveaux = nonLusDuDossier(d, m.moi, m.agents, m.taches, m.jalons, m.messages, m.lectures);
   const appui = implication ? LIBELLES_IMPLICATION[implication] : "";
   return (
     <a className={`carte-dossier carte-dossier--${classeBureau(d.bureauPilote)} ${clos ? "carte-dossier--clos" : ""}`} href={`#/dossiers/${d.id}`}>
       <div className="carte-dossier__haut">
         <span className="carte-dossier__titre">{d.titre}</span>
-        <BadgeAvancement avancement={d.avancement} />
+        <span className="carte-dossier__etat">
+          {nouveaux > 0 && (
+            <span className="badge badge--message" title={`${nouveaux} message(s) non lu(s)`}>
+              <span className="fr-icon-chat-3-line fr-icon--xs" aria-hidden="true" /> {nouveaux}
+            </span>
+          )}
+          <BadgeAvancement avancement={d.avancement} />
+        </span>
       </div>
       <div className="carte-dossier__badges">
         <BadgeBureau bureau={d.bureauPilote} />
@@ -38,6 +52,13 @@ export function CarteDossier({ dossier: d, taches, echeance, jour, implication, 
         {appui && <span className="badge badge--appui">{appui}</span>}
         <BadgeEcheance echeance={echeance} clos={clos} jour={jour} court />
       </div>
+      {etiquettes.length > 0 && (
+        <div className="carte-dossier__badges">
+          {etiquettes.map((e) => (
+            <PuceEtiquette key={e.id} etiquette={e} auteur={nomAgent(trouverAgent(m.agents, e.auteur))} />
+          ))}
+        </div>
+      )}
       {!resume && <BarreProgression {...progression(d.id, taches)} />}
       {responsable && (
         <span className="carte-dossier__responsable">

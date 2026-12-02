@@ -1,5 +1,22 @@
 # Journal des versions
 
+## 0.4.0 — lot 3 : mini-tchat, étiquettes, jalons (2 décembre 2026)
+
+- **Mini-tchat** sur chaque dossier (dans la fiche), chaque tâche et chaque jalon (panneau latéral) :
+  messages en direct, horodatés, auteur inscrit par Grist ; mention « Lu » / « Lu par … » sous mon
+  dernier message ; liens cliquables ; réservé aux personnes affectées et à leur encadrement.
+  Nombre de messages non lus sur les cartes de dossiers et les boutons de discussion.
+- **Étiquettes** : personnelles (visibles de leur auteur), d'équipe (visibles de ceux qui voient le
+  dossier), officielles (visibles de tous, aspect « solide » avec bordure et drapeau). Saisie avec
+  autocomplétion sans tenir compte des accents ; création en tapant Entrée, avec choix Équipe/Perso.
+  Page « Étiquettes » (menu Paramètres) : création des officielles (cheffes pour leur bureau, chef,
+  administrateur), renommage, couleur (palette DSFR étendue), fusion des doublons, suppression.
+- **Jalons** : dates clés d'un dossier (titre, date, note), affichés dans la fiche et dans « Ma semaine ».
+- Historique : colonne Dossier (retrouve aussi les éléments supprimés) ; les étiquettes personnelles
+  n'apparaissent jamais dans le journal.
+- Nouvelles tables : Etiquettes, Jalons, Messages (une ligne par message), Lectures ; colonnes
+  Dossiers.Etiquettes et Historique.Dossier (ajoutées par la mise à niveau).
+
 ## 0.3.0 — lot 2 : bureaux, division, pilotage (2 décembre 2026)
 
 - Vues **Bureau 1D** et **Bureau 2D** : tous les dossiers pilotés par le bureau, avec leur responsable ;

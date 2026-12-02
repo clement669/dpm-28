@@ -8,6 +8,7 @@ import { Bienvenue } from "./ecrans/Bienvenue";
 import { Diagnostic } from "./ecrans/Diagnostic";
 import { Equipe } from "./ecrans/Equipe";
 import { EtatDivision } from "./ecrans/EtatDivision";
+import { Etiquettes } from "./ecrans/Etiquettes";
 import { Pilotage, PilotageAgent } from "./ecrans/Pilotage";
 import { Profil } from "./ecrans/Profil";
 import { VueBureau } from "./ecrans/VueBureau";
@@ -172,6 +173,7 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         {route.page === "pilotage-agent" && <PilotageAgent id={route.id} />}
         {route.page === "equipe" && <Equipe />}
         {route.page === "profil" && <Profil />}
+        {route.page === "etiquettes" && <Etiquettes />}
         {route.page === "diagnostic" && <Diagnostic />}
       </main>
       <footer className="pied">

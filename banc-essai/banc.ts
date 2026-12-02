@@ -1,7 +1,8 @@
 /**
  * Banc d'essai : simule un document Grist dans le navigateur pour tester le widget sans Grist.
- * Uniquement en développement : npm run dev, puis /banc-essai/?etat=vide|lot0|lot1|installe|complet
- * (paramètres facultatifs : email=…, nom=…, role=…, bureau=1D,2D, rattache=non). Seules les actions utilisées par le widget sont simulées.
+ * Uniquement en développement : npm run dev, puis /banc-essai/?etat=vide|lot0|lot1|lot2|installe|complet
+ * (paramètres facultatifs : email=…, nom=…, role=…, bureau=1D,2D, admin=oui, rattache=non,
+ * deux=oui pour afficher côte à côte un second widget connecté en tant que Florence Avignon). Seules les actions utilisées par le widget sont simulées.
  */
 import { Rpc } from "grain-rpc";
 
@@ -10,10 +11,14 @@ interface Colonne { id: string; ref: number; type: string; formule?: string; est
 interface Table { ref: number; colonnes: Colonne[]; lignes: Map<number, Record<string, Valeur>>; prochainId: number }
 
 const params = new URLSearchParams(location.search);
-const utilisateur = {
+type Utilisateur = { Email: string; Name: string };
+const utilisateur: Utilisateur = {
   Email: params.get("email") ?? "clement.gagnot@ac-orleans-tours.fr",
   Name: params.get("nom") ?? "Clement.Gagnot",
 };
+const florence: Utilisateur = { Email: "florence.avignon@ac-orleans-tours.fr", Name: "Florence.Avignon" };
+/** Personne qui agit pendant l'action en cours (formules de déclenchement user.Email…). */
+let courant: Utilisateur = utilisateur;
 const tables = new Map<string, Table>();
 let prochaineRefTable = 1;
 let prochaineRefColonne = 1;
@@ -38,7 +43,7 @@ function table(id: string): Table {
 }
 function evaluer(formule: string, ligne: Record<string, Valeur>): Valeur {
   const m = /^user\.(\w+)$/.exec(formule.trim());
-  if (m) return (utilisateur as Record<string, Valeur>)[m[1]] ?? null;
+  if (m) return (courant as Record<string, Valeur>)[m[1]] ?? null;
   if (formule.includes("$Prenom")) return [ligne.Prenom, ligne.Nom].filter(Boolean).join(" ");
   return null;
 }
@@ -61,7 +66,9 @@ function appliquer(actions: Valeur[][]): { retValues: Valeur[] } {
     const retValues = actions.map(appliquerUne);
     journal.push(...actions);
     if (actions.some((a) => a[1] === "Signal")) {
-      setTimeout(() => rpc.postMessage({ tableId: "Signal", rowId: 1, dataChange: true }), 50);
+      setTimeout(() => {
+        for (const r of liaisons) r.postMessage({ tableId: "Signal", rowId: 1, dataChange: true });
+      }, 50);
     }
     return { retValues };
   } catch (e) {
@@ -168,10 +175,11 @@ if (etat !== "vide") {
   ajouterLigne(table("Agents"), { Email: "sophie.martin@ac-orleans-tours.fr", Prenom: "Sophie", Nom: "Martin", Role: "Cheffe de bureau", Bureau: ["L", "1D"], Actif: true });
   ajouterLigne(table("Agents"), { Email: "florence.avignon@ac-orleans-tours.fr", Prenom: "Florence", Nom: "Avignon", Role: "Agent", Bureau: ["L", "1D", "2D"], Actif: true });
 }
-if (etat === "lot1" || etat === "installe" || etat === "complet") {
+if (etat === "lot1" || etat === "lot2" || etat === "installe" || etat === "complet") {
   const ag = table("Agents");
   ajouterColonne(ag, "NomComplet", { type: "Text", isFormula: true, formula: '" ".join(...)  $Prenom $Nom' });
   if (etat !== "lot1") {
+    // lot 2 et suivants
     ajouterColonne(ag, "Administrateur", { type: "Bool", isFormula: false });
     ajouterColonne(ag, "Genre", { type: "Choice", isFormula: false });
     ajouterColonne(ag, "Anniversaire", { type: "Text", isFormula: false });
@@ -191,8 +199,17 @@ if (etat === "lot1" || etat === "installe" || etat === "complet") {
   ]);
   creerTableSimple("Signal", [["Quand", "DateTime:Europe/Paris"]]);
   ajouterLigne(table("Signal"), { Quand: maintenant });
+  if (etat !== "lot1" && etat !== "lot2") {
+    // lot 3 et suivants
+    ajouterColonne(table("Dossiers"), "Etiquettes", { type: "RefList:Etiquettes", isFormula: false });
+    ajouterColonne(table("Historique"), "Dossier", { type: "Int", isFormula: false });
+    creerTableSimple("Etiquettes", [["Nom", "Text"], ["NomNormalise", "Text"], ["Type", "Choice"], ["Portee", "Choice"], ["Couleur", "Choice"], ["Auteur", "Text", "user.Email"], ["CreeLe", "DateTime:Europe/Paris"]]);
+    creerTableSimple("Jalons", [["Dossier", "Ref:Dossiers"], ["Titre", "Text"], ["Date", "Date"], ["Note", "Text"], ["CreePar", "Text", "user.Email"], ["CreeLe", "DateTime:Europe/Paris"]]);
+    creerTableSimple("Messages", [["Fil", "Text"], ["Dossier", "Ref:Dossiers"], ["Auteur", "Text", "user.Email"], ["Texte", "Text"], ["Quand", "DateTime:Europe/Paris"]]);
+    creerTableSimple("Lectures", [["Lecteur", "Text", "user.Email"], ["Fil", "Text"], ["DernierLu", "DateTime:Europe/Paris"]]);
+  }
 }
-if (etat === "complet" || etat === "lot1") {
+if (etat === "complet" || etat === "lot1" || etat === "lot2") {
   const ag = table("Agents");
   ag.lignes.get(1)!.Genre = "Féminin";
   ajouterLigne(ag, { Email: "marc.durand@ac-orleans-tours.fr", Prenom: "Marc", Nom: "Durand", Role: "Chef de division", Bureau: ["L", "Division"], Actif: true, Genre: "Masculin" });
@@ -218,28 +235,59 @@ if (etat === "complet" || etat === "lot1") {
   ajouterLigne(d, { Titre: "Ouvertures de classes 2D", Type: "Annuel", BureauPilote: "2D", Responsable: 2, Echeance: jour(20), Avancement: "En cours", CreeLe: maintenant - 86400 * 10 });
   const d7 = ajouterLigne(d, { Titre: "Dotations horaires", Type: "Annuel", BureauPilote: "2D", Responsable: paul, Echeance: jour(4), Avancement: "En cours", CreeLe: maintenant - 86400 * 15 });
   ajouterLigne(t, { Dossier: d7, Titre: "Tableau de répartition", Responsable: paul, Echeance: jour(4), Avancement: "À faire", Ordre: 1 });
+  if (etat === "complet") {
+    const e = table("Etiquettes");
+    const off = ajouterLigne(e, { Nom: "Carte scolaire", NomNormalise: "carte scolaire", Type: "Officielle", Portee: "2D", Couleur: "purple-glycine", Auteur: "julie.bernard@ac-orleans-tours.fr" });
+    const eq = ajouterLigne(e, { Nom: "Relance mairie", NomNormalise: "relance mairie", Type: "Équipe", Couleur: "orange-terre-battue", Auteur: "florence.avignon@ac-orleans-tours.fr" });
+    const persoF = ajouterLigne(e, { Nom: "Secret de Florence", NomNormalise: "secret de florence", Type: "Personnelle", Couleur: "pink-macaron", Auteur: "florence.avignon@ac-orleans-tours.fr" });
+    ajouterLigne(e, { Nom: "À relire", NomNormalise: "a relire", Type: "Personnelle", Couleur: "green-bourgeon", Auteur: utilisateur.Email });
+    table("Dossiers").lignes.get(d1)!.Etiquettes = ["L", off, eq, persoF];
+    ajouterLigne(table("Jalons"), { Dossier: d1, Titre: "CTSD", Date: jour(3), Note: "Salle du conseil, 14 h" });
+    ajouterLigne(table("Jalons"), { Dossier: d1, Titre: "Remontée des prévisions", Date: jour(-10), Note: "" });
+    ajouterLigne(table("Messages"), { Fil: `Dossiers:${d1}`, Dossier: d1, Auteur: "julie.bernard@ac-orleans-tours.fr", Texte: "Bonjour Clément, peux-tu intégrer les chiffres du collège Anatole France ? Le fichier est ici : https://docs.numerique.gouv.fr/docs/exemple/", Quand: maintenant - 3600 });
+    // Florence peut voir et répondre : on l'ajoute en appui du dossier.
+    table("Dossiers").lignes.get(d1)!.Contributeurs = ["L", 2];
+  }
 }
 
-// ---------- Liaison avec le widget ----------
-const iframe = document.getElementById("widget") as HTMLIFrameElement;
-const rpc = new Rpc({ logger: {} });
-rpc.setSendMessage((m) => iframe.contentWindow?.postMessage(m, "*"));
-window.addEventListener("message", (e) => {
-  if (e.source === iframe.contentWindow) rpc.receiveMessage(e.data);
-});
-rpc.registerForwarder("grist", {
-  forwardCall: async (c) => {
-    if (c.iface !== "GristDocAPI") throw new Error(`Interface non simulée : ${c.iface}.${c.meth}`);
-    const f = docApi[c.meth];
-    if (!f) throw new Error(`Méthode non simulée : ${c.meth}`);
-    return f(...c.args);
-  },
-  forwardMessage: async () => undefined,
-});
-rpc.registerImpl("CustomSectionAPI", { configure: async () => undefined, mappings: async () => null });
-// Comme Grist : annonce la table rattachée au widget (ici « Signal » si elle existe).
-iframe.addEventListener("load", () => {
-  setTimeout(() => {
-    if (params.get("rattache") !== "non" && tables.has("Signal")) rpc.postMessage({ tableId: "Signal", rowId: 1 });
-  }, 300);
-});
+// ---------- Liaison avec le ou les widgets ----------
+const liaisons: Rpc[] = [];
+
+function brancher(iframe: HTMLIFrameElement, personne: Utilisateur) {
+  const rpc = new Rpc({ logger: {} });
+  liaisons.push(rpc);
+  rpc.setSendMessage((m) => iframe.contentWindow?.postMessage(m, "*"));
+  window.addEventListener("message", (e) => {
+    if (e.source === iframe.contentWindow) rpc.receiveMessage(e.data);
+  });
+  rpc.registerForwarder("grist", {
+    forwardCall: async (c) => {
+      if (c.iface !== "GristDocAPI") throw new Error(`Interface non simulée : ${c.iface}.${c.meth}`);
+      const f = docApi[c.meth];
+      if (!f) throw new Error(`Méthode non simulée : ${c.meth}`);
+      courant = personne;
+      try {
+        return f(...c.args);
+      } finally {
+        courant = utilisateur;
+      }
+    },
+    forwardMessage: async () => undefined,
+  });
+  rpc.registerImpl("CustomSectionAPI", { configure: async () => undefined, mappings: async () => null });
+  // Comme Grist : annonce la table rattachée au widget (ici « Signal » si elle existe).
+  iframe.addEventListener("load", () => {
+    setTimeout(() => {
+      if (params.get("rattache") !== "non" && tables.has("Signal")) rpc.postMessage({ tableId: "Signal", rowId: 1 });
+    }, 300);
+  });
+}
+
+brancher(document.getElementById("widget") as HTMLIFrameElement, utilisateur);
+if (params.get("deux") === "oui") {
+  const second = document.createElement("iframe");
+  second.id = "widget2";
+  second.src = "../";
+  document.getElementById("cadres")!.appendChild(second);
+  brancher(second, florence);
+}

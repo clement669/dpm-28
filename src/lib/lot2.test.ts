@@ -14,7 +14,7 @@ const agent = (id: number, role: string, bureaux: string[], p: Partial<Agent> = 
 });
 const dossier = (id: number, p: Partial<Dossier> = {}): Dossier => ({
   id, titre: `D${id}`, description: "", type: "Ponctuel", bureauPilote: "2D", responsable: 0, contributeurs: [],
-  echeance: null, avancement: "En cours", archive: false, creePar: "", creeLe: null, ...p,
+  echeance: null, avancement: "En cours", archive: false, creePar: "", creeLe: null, etiquettes: [], ...p,
 });
 const tache = (id: number, d: number, p: Partial<Tache> = {}): Tache => ({
   id, dossier: d, titre: `T${id}`, responsable: 0, contributeurs: [], echeance: null,

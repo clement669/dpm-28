@@ -93,6 +93,11 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
                 </li>
               )}
               <li>
+                <a className="fr-link fr-icon-flag-line fr-link--icon-left" href="#/etiquettes" onClick={() => setOuvert(null)}>
+                  Étiquettes
+                </a>
+              </li>
+              <li>
                 <a className="fr-link fr-icon-settings-5-line fr-link--icon-left" href="#/diagnostic" onClick={() => setOuvert(null)}>
                   Diagnostic technique
                 </a>

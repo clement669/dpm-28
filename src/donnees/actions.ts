@@ -4,7 +4,8 @@
  * - d'une mise à jour de la table « Signal », qui prévient les collègues connectés.
  * Grist applique un lot d'actions d'un bloc : tout passe ou rien ne passe.
  */
-import { dateGristVersSaisie } from "./valeurs";
+import { Etiquette } from "./modele";
+import { dateGristVersSaisie, versListeGrist } from "./valeurs";
 
 export type Action = unknown[];
 
@@ -13,6 +14,8 @@ export interface Contexte {
   signal: number;
   /** Heure de la modification, en secondes. */
   quand: number;
+  /** Dossier concerné, noté dans l'historique (retrouve aussi les éléments supprimés). */
+  dossier?: number;
 }
 
 const CHAMPS_DATE = new Set(["Echeance"]);
@@ -37,8 +40,10 @@ function egal(a: unknown, b: unknown): boolean {
   return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 }
 
-export function actionHistorique(table: string, ligne: number, champ: string, avant: string, apres: string, quand: number): Action {
-  return ["AddRecord", "Historique", null, { TableCible: table, Ligne: ligne, Champ: champ, Avant: avant, Apres: apres, Quand: quand }];
+export function actionHistorique(table: string, ligne: number, champ: string, avant: string, apres: string, quand: number, dossier?: number): Action {
+  const valeurs: Record<string, unknown> = { TableCible: table, Ligne: ligne, Champ: champ, Avant: avant, Apres: apres, Quand: quand };
+  if (dossier) valeurs.Dossier = dossier;
+  return ["AddRecord", "Historique", null, valeurs];
 }
 
 export function actionSignal(ctx: Contexte): Action {
@@ -62,7 +67,7 @@ export function actionsModification(
   for (const [champ, valeur] of Object.entries(apres)) {
     if (egal(avant[champ], valeur)) continue;
     changes[champ] = valeur;
-    actions.push(actionHistorique(table, ligne, champ, valeurHistorique(champ, avant[champ], noms), valeurHistorique(champ, valeur, noms), ctx.quand));
+    actions.push(actionHistorique(table, ligne, champ, valeurHistorique(champ, avant[champ], noms), valeurHistorique(champ, valeur, noms), ctx.quand, ctx.dossier));
   }
   if (actions.length === 0) return [];
   return [["UpdateRecord", table, ligne, changes], ...actions, actionSignal(ctx)];
@@ -74,5 +79,26 @@ export function actionCreation(table: string, valeurs: Record<string, unknown>, 
 }
 
 export function actionTraceCreation(table: string, ligne: number, titre: string, ctx: Contexte): Action {
-  return actionHistorique(table, ligne, "création", "", titre, ctx.quand);
+  return actionHistorique(table, ligne, "création", "", titre, ctx.quand, ctx.dossier ?? (table === "Dossiers" ? ligne : undefined));
+}
+
+/** Suppression d'une ligne (jalon…), tracée avec son titre. */
+export function actionsSuppression(table: string, ligne: number, titre: string, ctx: Contexte): Action[] {
+  return [["RemoveRecord", table, ligne], actionHistorique(table, ligne, "suppression", titre, "", ctx.quand, ctx.dossier), actionSignal(ctx)];
+}
+
+/**
+ * Pose ou retrait d'étiquettes sur un dossier. L'historique ne mentionne que les étiquettes
+ * d'équipe et officielles : une étiquette personnelle reste invisible des autres, journal compris.
+ */
+export function actionsEtiquettesDossier(dossier: number, avant: number[], apres: number[], toutes: Etiquette[], ctx: Contexte): Action[] {
+  if (JSON.stringify(avant) === JSON.stringify(apres)) return [];
+  const parId = new Map(toutes.map((e) => [e.id, e]));
+  const publiques = (ids: number[]) =>
+    ids.map((id) => parId.get(id)).filter((e) => e && e.type !== "Personnelle").map((e) => e!.nom).sort().join(", ");
+  const actions: Action[] = [["UpdateRecord", "Dossiers", dossier, { Etiquettes: versListeGrist(apres) }]];
+  const [a, b] = [publiques(avant), publiques(apres)];
+  if (a !== b) actions.push(actionHistorique("Dossiers", dossier, "Etiquettes", a, b, ctx.quand, dossier));
+  actions.push(actionSignal(ctx));
+  return actions;
 }

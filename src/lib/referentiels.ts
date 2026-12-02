@@ -24,3 +24,15 @@ export type Avancement = (typeof AVANCEMENTS)[number];
 export function estClos(avancement: string): boolean {
   return avancement === "Terminé" || avancement === "Abandonné";
 }
+
+/** Types d'étiquettes : personnelle (visible de son auteur), d'équipe, officielle (couleur commune). */
+export const TYPES_ETIQUETTE = ["Personnelle", "Équipe", "Officielle"] as const;
+export type TypeEtiquette = (typeof TYPES_ETIQUETTE)[number];
+
+/** Palette « illustrative » étendue du DSFR, utilisée pour les étiquettes. */
+export const COULEURS_ETIQUETTES = [
+  "green-tilleul-verveine", "green-bourgeon", "green-emeraude", "green-menthe", "green-archipel",
+  "blue-ecume", "blue-cumulus", "purple-glycine", "pink-macaron", "pink-tuile",
+  "yellow-tournesol", "yellow-moutarde", "orange-terre-battue", "brown-cafe-creme",
+  "brown-caramel", "brown-opera", "beige-gris-galet",
+] as const;

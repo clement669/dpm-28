@@ -7,12 +7,13 @@
       html, body { margin: 0; height: 100%; font-family: sans-serif; }
       body { display: flex; flex-direction: column; }
       #bandeau { padding: 6px 12px; background: #fff3cd; font-size: 13px; }
-      iframe { flex: 1; border: 0; width: 100%; }
+      #cadres { flex: 1; display: flex; gap: 4px; background: #ddd; }
+      iframe { flex: 1; border: 0; width: 100%; background: #fff; }
     </style>
   </head>
   <body>
     <div id="bandeau">Banc d'essai : Grist simulé en mémoire (rien n'est enregistré).</div>
-    <iframe id="widget" src="../"></iframe>
+    <div id="cadres"><iframe id="widget" src="../"></iframe></div>
     <script type="module" src="./banc.ts"></script>
   </body>
 </html>

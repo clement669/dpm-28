@@ -26,10 +26,10 @@ describe("installation des tables", () => {
 
   it("met à niveau un document du lot 0 sans toucher à l'existant", () => {
     const etat = toutPresent();
-    for (const t of ["Dossiers", "Taches", "Historique", "Signal"]) etat[t] = undefined;
+    for (const t of ["Etiquettes", "Dossiers", "Taches", "Jalons", "Historique", "Signal", "Messages", "Lectures"]) etat[t] = undefined;
     for (const c of ["NomComplet", "Administrateur", "Genre", "Anniversaire"]) delete etat.Agents![c];
     const actions = actionsInstallation(etat);
-    expect(actions.filter((a) => a[0] === "AddTable").map((a) => a[1])).toEqual(["Dossiers", "Taches", "Historique", "Signal"]);
+    expect(actions.filter((a) => a[0] === "AddTable").map((a) => a[1])).toEqual(["Etiquettes", "Dossiers", "Taches", "Jalons", "Historique", "Signal", "Messages", "Lectures"]);
     expect(actions.filter((a) => a[1] === "Agents").map((a) => a[2])).toEqual(["NomComplet", "Administrateur", "Genre", "Anniversaire"]);
     expect(actions).toContainEqual([
       "AddColumn", "Agents", "NomComplet", { type: "Text", isFormula: true, formula: TABLE_AGENTS.colonnes.find((c) => c.id === "NomComplet")!.formule },
@@ -42,6 +42,22 @@ describe("installation des tables", () => {
     for (const c of ["Administrateur", "Genre", "Anniversaire"]) delete etat.Agents![c];
     expect(actionsInstallation(etat).map((a) => `${a[0]} ${a[1]}.${a[2]}`)).toEqual([
       "AddColumn Agents.Administrateur", "AddColumn Agents.Genre", "AddColumn Agents.Anniversaire",
+    ]);
+  });
+
+  it("met à niveau un document du lot 2 : nouvelles tables et deux colonnes, rien d'autre", () => {
+    const etat = toutPresent();
+    for (const t of ["Etiquettes", "Jalons", "Messages", "Lectures"]) etat[t] = undefined;
+    delete etat.Dossiers!.Etiquettes;
+    delete etat.Historique!.Dossier;
+    const actions = actionsInstallation(etat);
+    expect(actions.filter((a) => a[0] === "AddTable").map((a) => a[1])).toEqual(["Etiquettes", "Jalons", "Messages", "Lectures"]);
+    // La table Etiquettes est créée avant la colonne qui y fait référence.
+    const iTable = actions.findIndex((a) => a[0] === "AddTable" && a[1] === "Etiquettes");
+    const iColonne = actions.findIndex((a) => a[1] === "Dossiers" && a[2] === "Etiquettes");
+    expect(iTable).toBeLessThan(iColonne);
+    expect(actions.filter((a) => a[0] === "AddColumn" && ["Dossiers", "Historique"].includes(a[1] as string)).map((a) => `${a[1]}.${a[2]}`)).toEqual([
+      "Dossiers.Etiquettes", "Historique.Dossier",
     ]);
   });
 

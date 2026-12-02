@@ -24,12 +24,13 @@ export function Accueil() {
   const miens = mesDossiers(m.dossiers, m.taches, moi.id);
   const ouverts = miens.filter((x) => !dossierClos(x.dossier));
   const enRetard = ouverts.filter((x) => statutEcheance(x.echeance, false, jour) === "retard").length;
-  const semaine = maSemaine(m.dossiers, m.taches, moi.id, jour);
+  const semaine = maSemaine(m.dossiers, m.taches, moi.id, jour, m.jalons);
+  const echeancesSemaine = semaine.filter((e) => e.type !== "jalon").length;
 
   const resume = [
     `${ouverts.length} dossier${ouverts.length > 1 ? "s" : ""} en cours`,
     enRetard ? `${enRetard} en retard` : "",
-    semaine.length ? `${semaine.length} échéance${semaine.length > 1 ? "s" : ""} cette semaine` : "",
+    echeancesSemaine ? `${echeancesSemaine} échéance${echeancesSemaine > 1 ? "s" : ""} cette semaine` : "",
   ].filter(Boolean);
 
   // Le chef de division voit les deux bureaux ; les autres, leurs bureaux de rattachement.
@@ -107,8 +108,9 @@ export function Accueil() {
               <li key={`${e.type}${e.id}`}>
                 <a className="liste-semaine__lien" href={`#/dossiers/${e.dossier}`}>
                   <BadgeEcheance echeance={e.echeance} clos={false} jour={jour} />
+                  {e.type === "jalon" && <span className="fr-icon-flag-fill fr-icon--sm liste-semaine__jalon" aria-label="Jalon" />}
                   <span className="liste-semaine__titre">{e.titre}</span>
-                  {e.type === "tache" && <span className="texte-discret">· {e.titreDossier}</span>}
+                  {e.type !== "dossier" && <span className="texte-discret">· {e.titreDossier}</span>}
                 </a>
               </li>
             ))}

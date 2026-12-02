@@ -14,6 +14,7 @@ export type Route =
   | { page: "pilotage-agent"; id: number }
   | { page: "equipe" }
   | { page: "profil" }
+  | { page: "etiquettes" }
   | { page: "diagnostic" };
 
 export function lireRoute(hash: string): Route {
@@ -26,6 +27,7 @@ export function lireRoute(hash: string): Route {
   if (morceaux[0] === "pilotage") return { page: "pilotage" };
   if (morceaux[0] === "equipe") return { page: "equipe" };
   if (morceaux[0] === "profil") return { page: "profil" };
+  if (morceaux[0] === "etiquettes") return { page: "etiquettes" };
   if (morceaux[0] === "diagnostic") return { page: "diagnostic" };
   return { page: "accueil" };
 }
@@ -48,6 +50,8 @@ export function lienVers(r: Route): string {
       return "#/equipe";
     case "profil":
       return "#/profil";
+    case "etiquettes":
+      return "#/etiquettes";
     case "diagnostic":
       return "#/diagnostic";
     default:

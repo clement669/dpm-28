@@ -57,3 +57,8 @@ export function dateGristVersSaisie(secondes: number | null): string {
   if (secondes === null) return "";
   return new Date(secondes * 1000).toISOString().slice(0, 10);
 }
+
+/** Texte comparable : sans majuscules, sans accents, espaces réduits (« Carte  scolaire » = « carte scolaire »). */
+export function normaliser(texte: string): string {
+  return texte.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+}

@@ -1,14 +1,18 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { BadgeAvancement, BadgeBureau, BadgeEcheance, BarreProgression } from "../components/Badges";
 import { ChampDate } from "../components/ChampDate";
+import { ChampEtiquettes } from "../components/ChampEtiquettes";
 import { ChampTexte } from "../components/ChampTexte";
+import { BoutonDiscussion, FilDiscussion } from "../components/FilDiscussion";
+import { PanneauLateral } from "../components/PanneauLateral";
 import { SelecteurAvancement } from "../components/SelecteurAvancement";
 import { useMagasin } from "../donnees/magasin";
-import { Dossier, EntreeHistorique, Tache } from "../donnees/modele";
+import { Dossier, EntreeHistorique, Jalon, Tache } from "../donnees/modele";
 import { dateSaisieVersGrist } from "../donnees/valeurs";
 import { useDifferes } from "../hooks/useDifferes";
 import { Agent, nomAgent, trouverAgent } from "../lib/agents";
-import { aujourdhui, dateCourte, horodatage } from "../lib/dates";
+import { aujourdhui, dateCourte, echeanceRelative, horodatage, joursEntre } from "../lib/dates";
+import { cleFil, messagesDuFil, nonLus, peutVoirFil } from "../lib/discussions";
 import { dossierClos, encadrement, progression, tachesDuDossier } from "../lib/dossiers";
 import { agentsAffectables, bureauxPilotesPossibles, peutAffecter, peutModifier, peutVoirDetail } from "../lib/droits";
 import { versListeGrist } from "../donnees/valeurs";
@@ -23,6 +27,9 @@ const CHAMPS_LISIBLES: Record<string, string> = {
   Type: "a changé le type",
   Responsable: "a changé le responsable",
   Contributeurs: "a changé les personnes en appui",
+  Etiquettes: "a changé les étiquettes",
+  Date: "a changé la date",
+  Note: "a modifié la note",
 };
 
 /** Valeurs Grist d'un dossier ou d'une tâche, pour comparer avant/après. */
@@ -54,6 +61,8 @@ export function FicheDossier({ id }: { id: number }) {
   const jour = aujourdhui();
   const d = m.dossiers.find((x) => x.id === id);
   const [erreur, setErreur] = useState("");
+  /** Discussion ouverte dans le panneau latéral (tâche ou jalon). */
+  const [fil, setFil] = useState<{ cle: string; titre: string; tache?: Tache } | null>(null);
 
   const signaler = (e: unknown) => setErreur(`L'enregistrement a échoué : ${e instanceof Error ? e.message : String(e)}`);
 
@@ -61,9 +70,9 @@ export function FicheDossier({ id }: { id: number }) {
   const valider = useCallback(
     (cle: string, a: { initiale: string; cible: string; depuis: number }) => {
       const [table, ligne] = cle.split(":");
-      m.modifier(table, Number(ligne), { Avancement: a.initiale }, { Avancement: a.cible }, a.depuis).catch(signaler);
+      m.modifier(table, Number(ligne), { Avancement: a.initiale }, { Avancement: a.cible }, a.depuis, id).catch(signaler);
     },
-    [m],
+    [m, id],
   );
   const { attentes, demanderChangement, annuler } = useDifferes(valider);
 
@@ -90,7 +99,10 @@ export function FicheDossier({ id }: { id: number }) {
   const candidatsAppui = m.agents.filter((a) => a.actif && a.id !== d.responsable && !d.contributeurs.includes(a.id));
 
   const modifierDossier = (apres: Record<string, unknown>) => m.modifier("Dossiers", d.id, valeursDossier(d), apres).catch(signaler);
-  const modifierTache = (t: Tache, apres: Record<string, unknown>) => m.modifier("Taches", t.id, valeursTache(t), apres).catch(signaler);
+  const modifierTache = (t: Tache, apres: Record<string, unknown>) => m.modifier("Taches", t.id, valeursTache(t), apres, undefined, d.id).catch(signaler);
+  const filDossier = cleFil("Dossiers", d.id);
+  const voitDiscussion = peutVoirFil(m.moi, d, m.agents);
+  const compter = (cle: string) => ({ nonLus: nonLus(cle, m.session.email, m.messages, m.lectures), total: messagesDuFil(cle, m.messages).length });
 
   return (
     <>
@@ -119,6 +131,7 @@ export function FicheDossier({ id }: { id: number }) {
             {d.type !== "Ponctuel" && <span className="badge badge--neutre">{d.type}</span>}
             <BadgeEcheance echeance={d.echeance} clos={clos} jour={jour} />
           </div>
+          <ChampEtiquettes dossier={d} detail={voit} modifiable={modifiable} />
         </div>
 
         {!voit ? (
@@ -259,6 +272,9 @@ export function FicheDossier({ id }: { id: number }) {
                     </span>
                   </div>
                   <div className="tache__echeance">
+                    {peutVoirFil(m.moi, d, m.agents, t) && (
+                      <BoutonDiscussion libelle={`Discussion de la tâche « ${t.titre} »`} {...compter(cleFil("Taches", t.id))} onClick={() => setFil({ cle: cleFil("Taches", t.id), titre: t.titre, tache: t })} />
+                    )}
                     <BadgeEcheance echeance={t.echeance} clos={estClos(affichee)} jour={jour} court />
                     <ChampDate libelle={`Échéance de « ${t.titre} »`} valeur={t.echeance} desactive={!modifiable} onEnregistrer={(v) => void modifierTache(t, { Echeance: v })} />
                   </div>
@@ -270,7 +286,33 @@ export function FicheDossier({ id }: { id: number }) {
         </section>
       )}
 
+      {voit && (
+        <Jalons
+          dossier={d}
+          modifiable={modifiable}
+          onErreur={signaler}
+          voitDiscussion={voitDiscussion}
+          compter={compter}
+          onDiscussion={(j) => setFil({ cle: cleFil("Jalons", j.id), titre: j.titre })}
+        />
+      )}
+
+      {voitDiscussion && (
+        <section className="bloc">
+          <h2 className="bloc__titre">
+            <span className="fr-icon-chat-3-line" aria-hidden="true" /> Discussion du dossier
+          </h2>
+          <FilDiscussion fil={filDossier} dossier={d} compact />
+        </section>
+      )}
+
       {voit && <Journal dossier={d} taches={taches} />}
+
+      {fil && (
+        <PanneauLateral titre={fil.titre} sousTitre={`Discussion · ${d.titre}`} onFermer={() => setFil(null)}>
+          <FilDiscussion fil={fil.cle} dossier={d} tache={fil.tache} />
+        </PanneauLateral>
+      )}
     </>
   );
 }
@@ -287,7 +329,7 @@ function NouvelleTache({ dossier, ordre, onErreur }: { dossier: Dossier; ordre: 
     if (!propre) return;
     setOccupe(true);
     try {
-      await m.creer("Taches", { Dossier: dossier.id, Titre: propre, Responsable: m.moi!.id, Echeance: dateSaisieVersGrist(echeance), Avancement: "À faire", Ordre: ordre }, propre);
+      await m.creer("Taches", { Dossier: dossier.id, Titre: propre, Responsable: m.moi!.id, Echeance: dateSaisieVersGrist(echeance), Avancement: "À faire", Ordre: ordre }, propre, dossier.id);
       setTitre("");
       setEcheance("");
     } catch (err) {
@@ -320,7 +362,7 @@ function Journal({ dossier, taches }: { dossier: Dossier; taches: Tache[] }) {
       .then((h) =>
         setEntrees(
           h
-            .filter((e) => (e.table === "Dossiers" && e.ligne === dossier.id) || (e.table === "Taches" && ids.has(e.ligne)))
+            .filter((e) => e.dossier === dossier.id || (e.table === "Dossiers" && e.ligne === dossier.id) || (e.table === "Taches" && ids.has(e.ligne)))
             .sort((a, b) => (b.quand ?? 0) - (a.quand ?? 0) || b.id - a.id),
         ),
       )
@@ -329,7 +371,8 @@ function Journal({ dossier, taches }: { dossier: Dossier; taches: Tache[] }) {
   }, [ouvert, m.derniereLecture, dossier.id, taches.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const titreTache = (ligne: number) => taches.find((t) => t.id === ligne)?.titre ?? "tâche supprimée";
-  const valeur = (champ: string, v: string) => (champ === "Echeance" && v ? dateCourte(dateSaisieVersGrist(v)!, jour) : v || "—");
+  const titreJalon = (ligne: number) => m.jalons.find((j) => j.id === ligne)?.titre ?? "jalon supprimé";
+  const valeur = (champ: string, v: string) => ((champ === "Echeance" || champ === "Date") && v ? dateCourte(dateSaisieVersGrist(v)!, jour) : v || "—");
 
   return (
     <section className="bloc">
@@ -347,11 +390,14 @@ function Journal({ dossier, taches }: { dossier: Dossier; taches: Tache[] }) {
               <span>
                 <strong>{nomAgent(trouverAgent(m.agents, e.par)) || e.par || "?"}</strong>{" "}
                 {e.champ === "création" ? (
-                  e.table === "Taches" ? <>a ajouté la tâche « {e.apres} »</> : <>a créé le dossier</>
+                  e.table === "Taches" ? <>a ajouté la tâche « {e.apres} »</> : e.table === "Jalons" ? <>a ajouté le jalon « {e.apres} »</> : <>a créé le dossier</>
+                ) : e.champ === "suppression" ? (
+                  <>a supprimé le {e.table === "Jalons" ? "jalon" : "élément"} « {e.avant} »</>
                 ) : (
                   <>
                     {CHAMPS_LISIBLES[e.champ] ?? `a modifié « ${e.champ} »`}
                     {e.table === "Taches" && <> de la tâche « {titreTache(e.ligne)} »</>}
+                    {e.table === "Jalons" && <> du jalon « {titreJalon(e.ligne)} »</>}
                     {e.champ !== "Description" && <> : {valeur(e.champ, e.avant)} → {valeur(e.champ, e.apres)}</>}
                   </>
                 )}
@@ -359,6 +405,102 @@ function Journal({ dossier, taches }: { dossier: Dossier; taches: Tache[] }) {
             </li>
           ))}
         </ol>
+      )}
+    </section>
+  );
+}
+
+/** Jalons : dates clés du dossier, sans travail associé (commission, comité, date de remontée…). */
+function Jalons({
+  dossier: d, modifiable, onErreur, voitDiscussion, compter, onDiscussion,
+}: {
+  dossier: Dossier;
+  modifiable: boolean;
+  onErreur: (e: unknown) => void;
+  voitDiscussion: boolean;
+  compter: (cle: string) => { nonLus: number; total: number };
+  onDiscussion: (j: Jalon) => void;
+}) {
+  const m = useMagasin();
+  const jour = aujourdhui();
+  const [titre, setTitre] = useState("");
+  const [date, setDate] = useState("");
+  const [occupe, setOccupe] = useState(false);
+  const [aSupprimer, setASupprimer] = useState<number | null>(null);
+  const jalons = m.jalons.filter((j) => j.dossier === d.id).sort((a, b) => (a.date ?? Infinity) - (b.date ?? Infinity) || a.id - b.id);
+  const valeursJalon = (j: Jalon) => ({ Titre: j.titre, Date: j.date, Note: j.note });
+  const modifier = (j: Jalon, apres: Record<string, unknown>) => m.modifier("Jalons", j.id, valeursJalon(j), apres, undefined, d.id).catch(onErreur);
+
+  async function ajouter(e: FormEvent) {
+    e.preventDefault();
+    const propre = titre.trim();
+    if (!propre) return;
+    setOccupe(true);
+    try {
+      await m.creer("Jalons", { Dossier: d.id, Titre: propre, Date: dateSaisieVersGrist(date), Note: "" }, propre, d.id);
+      setTitre("");
+      setDate("");
+    } catch (err) {
+      onErreur(err);
+    } finally {
+      setOccupe(false);
+    }
+  }
+
+  if (jalons.length === 0 && !modifiable) return null;
+
+  return (
+    <section className="bloc">
+      <h2 className="bloc__titre">
+        <span className="fr-icon-flag-line" aria-hidden="true" /> Jalons
+      </h2>
+      {jalons.length === 0 && <p className="etat-vide">Aucun jalon. Ajoutez les dates clés du dossier : commission, comité, date de remontée…</p>}
+      <ul className="jalons">
+        {jalons.map((j) => {
+          const passe = j.date !== null && joursEntre(jour, j.date) < 0;
+          return (
+            <li key={j.id} className={`jalon ${passe ? "jalon--passe" : ""}`}>
+              <span className="jalon__date">
+                <span className="fr-icon-flag-fill fr-icon--sm" aria-hidden="true" />
+                {j.date !== null ? (
+                  <span>
+                    <strong>{dateCourte(j.date, jour)}</strong>
+                    <span className="texte-discret fr-text--xs"> · {echeanceRelative(j.date, jour)}</span>
+                  </span>
+                ) : (
+                  <span className="texte-discret">Date à fixer</span>
+                )}
+              </span>
+              <div className="tache__corps">
+                <ChampTexte className="tache__titre" valeur={j.titre} libelle="Titre du jalon" obligatoire desactive={!modifiable} onEnregistrer={(v) => void modifier(j, { Titre: v })} />
+                <ChampTexte className="tache__infos" valeur={j.note} libelle="Note du jalon" placeholder={modifiable ? "Ajouter une note" : ""} desactive={!modifiable} onEnregistrer={(v) => void modifier(j, { Note: v })} />
+              </div>
+              <div className="tache__echeance">
+                {voitDiscussion && <BoutonDiscussion libelle={`Discussion du jalon « ${j.titre} »`} {...compter(cleFil("Jalons", j.id))} onClick={() => onDiscussion(j)} />}
+                <ChampDate libelle={`Date du jalon « ${j.titre} »`} valeur={j.date} desactive={!modifiable} onEnregistrer={(v) => void modifier(j, { Date: v })} />
+                {modifiable &&
+                  (aSupprimer === j.id ? (
+                    <span className="confirmation">
+                      <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={() => setASupprimer(null)}>Garder</button>
+                      <button type="button" className="fr-btn fr-btn--sm bouton-danger" onClick={() => { setASupprimer(null); void m.supprimer("Jalons", j.id, j.titre, d.id).catch(onErreur); }}>
+                        Supprimer
+                      </button>
+                    </span>
+                  ) : (
+                    <button type="button" className="fr-btn fr-btn--tertiary-no-outline fr-btn--sm fr-icon-delete-bin-line" title="Supprimer ce jalon" aria-label={`Supprimer le jalon « ${j.titre} »`} onClick={() => setASupprimer(j.id)} />
+                  ))}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {modifiable && (
+        <form className="nouvelle-tache" onSubmit={(e) => void ajouter(e)}>
+          <span className="fr-icon-flag-line" aria-hidden="true" />
+          <input className="fr-input" aria-label="Nouveau jalon" placeholder="Nouveau jalon… (ex. : CTSD)" value={titre} onChange={(e) => setTitre(e.target.value)} disabled={occupe} />
+          <input className="fr-input" type="date" aria-label="Date du nouveau jalon" value={date} onChange={(e) => setDate(e.target.value)} disabled={occupe} />
+          <button className="fr-btn fr-btn--secondary" type="submit" disabled={occupe || !titre.trim()}>Ajouter</button>
+        </form>
       )}
     </section>
   );

@@ -5,8 +5,11 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Session } from "../grist/session";
 import { Agent, nomAgent, trouverAgent, versAgent } from "../lib/agents";
-import { actionCreation, actionsModification, actionTraceCreation, Contexte } from "./actions";
-import { Dossier, EntreeHistorique, Tache, versDossier, versEntreeHistorique, versTache } from "./modele";
+import { actionCreation, actionSignal, actionsModification, actionsSuppression, actionTraceCreation, Contexte } from "./actions";
+import {
+  Dossier, EntreeHistorique, Etiquette, Jalon, Lecture, Message, Tache,
+  versDossier, versEntreeHistorique, versEtiquette, versJalon, versLecture, versMessage, versTache,
+} from "./modele";
 import { Action, transport } from "./transport";
 
 /** Actualisation de secours si le widget n'est pas rattaché à « Signal ». */
@@ -18,6 +21,10 @@ export interface Donnees {
   agents: Agent[];
   dossiers: Dossier[];
   taches: Tache[];
+  jalons: Jalon[];
+  etiquettes: Etiquette[];
+  messages: Message[];
+  lectures: Lecture[];
   signal: number;
 }
 
@@ -29,17 +36,24 @@ export interface Magasin extends Donnees {
   derniereLecture: number;
   recharger(): Promise<void>;
   ecrire(actions: Action[]): Promise<unknown[]>;
-  creer(table: string, valeurs: Record<string, unknown>, titre: string): Promise<number>;
-  modifier(table: string, ligne: number, avant: Record<string, unknown>, apres: Record<string, unknown>, quandMs?: number): Promise<void>;
+  /** Écrit des actions sans trace dans l'historique (messages, lectures, étiquettes), en prévenant les collègues. */
+  ecrireAvecSignal(actions: Action[]): Promise<unknown[]>;
+  creer(table: string, valeurs: Record<string, unknown>, titre: string, dossier?: number): Promise<number>;
+  modifier(table: string, ligne: number, avant: Record<string, unknown>, apres: Record<string, unknown>, quandMs?: number, dossier?: number): Promise<void>;
+  supprimer(table: string, ligne: number, titre: string, dossier?: number): Promise<void>;
   lireHistorique(): Promise<EntreeHistorique[]>;
 }
 
 export async function chargerDonnees(): Promise<Donnees> {
-  const [agents, dossiers, taches, signal] = await Promise.all([
+  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures] = await Promise.all([
     transport.lireTable("Agents"),
     transport.lireTable("Dossiers"),
     transport.lireTable("Taches"),
     transport.lireTable("Signal"),
+    transport.lireTable("Jalons"),
+    transport.lireTable("Etiquettes"),
+    transport.lireTable("Messages"),
+    transport.lireTable("Lectures"),
   ]);
   let signalId = signal[0]?.id ?? 0;
   if (!signalId) {
@@ -50,6 +64,10 @@ export async function chargerDonnees(): Promise<Donnees> {
     agents: agents.map(versAgent),
     dossiers: dossiers.map(versDossier),
     taches: taches.map(versTache),
+    jalons: jalons.map(versJalon),
+    etiquettes: etiquettes.map(versEtiquette),
+    messages: messages.map(versMessage),
+    lectures: lectures.map(versLecture),
     signal: signalId,
   };
 }
@@ -100,7 +118,7 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
   }, [recharger]);
 
   const contexte = useCallback(
-    (quandMs = Date.now()): Contexte => ({ signal: donnees.signal, quand: Math.floor(quandMs / 1000) }),
+    (quandMs = Date.now(), dossier?: number): Contexte => ({ signal: donnees.signal, quand: Math.floor(quandMs / 1000), dossier }),
     [donnees.signal],
   );
 
@@ -114,9 +132,21 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
     [recharger],
   );
 
+  const ecrireAvecSignal = useCallback(
+    async (actions: Action[]) => (actions.length ? ecrire([...actions, actionSignal(contexte())]) : []),
+    [contexte, ecrire],
+  );
+
+  const supprimer = useCallback(
+    async (table: string, ligne: number, titre: string, dossier?: number) => {
+      await ecrire(actionsSuppression(table, ligne, titre, contexte(Date.now(), dossier)));
+    },
+    [contexte, ecrire],
+  );
+
   const creer = useCallback(
-    async (table: string, valeurs: Record<string, unknown>, titre: string) => {
-      const ctx = contexte();
+    async (table: string, valeurs: Record<string, unknown>, titre: string, dossier?: number) => {
+      const ctx = contexte(Date.now(), dossier);
       const r = await transport.appliquer(actionCreation(table, valeurs, ctx));
       const ligne = Number(r.retValues[0]);
       await transport.appliquer([actionTraceCreation(table, ligne, titre, ctx)]);
@@ -127,9 +157,9 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
   );
 
   const modifier = useCallback(
-    async (table: string, ligne: number, avant: Record<string, unknown>, apres: Record<string, unknown>, quandMs?: number) => {
+    async (table: string, ligne: number, avant: Record<string, unknown>, apres: Record<string, unknown>, quandMs?: number, dossier?: number) => {
       const noms = (id: number) => nomAgent(donnees.agents.find((a) => a.id === id)) || `n° ${id}`;
-      await ecrire(actionsModification(table, ligne, avant, apres, contexte(quandMs), noms));
+      await ecrire(actionsModification(table, ligne, avant, apres, contexte(quandMs, dossier ?? (table === "Dossiers" ? ligne : undefined)), noms));
     },
     [contexte, ecrire, donnees.agents],
   );
@@ -145,11 +175,13 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
       derniereLecture,
       recharger,
       ecrire,
+      ecrireAvecSignal,
       creer,
       modifier,
+      supprimer,
       lireHistorique,
     }),
-    [donnees, session, enDirect, derniereLecture, recharger, ecrire, creer, modifier, lireHistorique],
+    [donnees, session, enDirect, derniereLecture, recharger, ecrire, ecrireAvecSignal, creer, modifier, supprimer, lireHistorique],
   );
 
   return <ContexteMagasin.Provider value={valeur}>{children}</ContexteMagasin.Provider>;

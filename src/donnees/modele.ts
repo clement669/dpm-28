@@ -15,6 +15,7 @@ export interface Dossier {
   archive: boolean;
   creePar: string;
   creeLe: number | null;
+  etiquettes: number[];
 }
 
 export interface Tache {
@@ -39,6 +40,41 @@ export interface EntreeHistorique {
   apres: string;
   quand: number | null;
   par: string;
+  dossier: number;
+}
+
+export interface Jalon {
+  id: number;
+  dossier: number;
+  titre: string;
+  date: number | null;
+  note: string;
+}
+
+export interface Etiquette {
+  id: number;
+  nom: string;
+  nomNormalise: string;
+  type: string;
+  portee: string;
+  couleur: string;
+  auteur: string;
+}
+
+export interface Message {
+  id: number;
+  fil: string;
+  dossier: number;
+  auteur: string;
+  texte: string;
+  quand: number;
+}
+
+export interface Lecture {
+  id: number;
+  lecteur: string;
+  fil: string;
+  dernierLu: number;
 }
 
 export function versDossier(l: Ligne): Dossier {
@@ -55,6 +91,7 @@ export function versDossier(l: Ligne): Dossier {
     archive: booleen(l.Archive),
     creePar: texte(l.CreePar),
     creeLe: nombre(l.CreeLe),
+    etiquettes: refs(l.Etiquettes),
   };
 }
 
@@ -83,5 +120,30 @@ export function versEntreeHistorique(l: Ligne): EntreeHistorique {
     apres: texte(l.Apres),
     quand: nombre(l.Quand),
     par: texte(l.Par),
+    dossier: Number(l.Dossier) || 0,
   };
+}
+
+export function versJalon(l: Ligne): Jalon {
+  return { id: l.id, dossier: ref(l.Dossier), titre: texte(l.Titre), date: nombre(l.Date), note: texte(l.Note) };
+}
+
+export function versEtiquette(l: Ligne): Etiquette {
+  return {
+    id: l.id,
+    nom: texte(l.Nom),
+    nomNormalise: texte(l.NomNormalise),
+    type: texte(l.Type) || "Équipe",
+    portee: texte(l.Portee),
+    couleur: texte(l.Couleur) || "beige-gris-galet",
+    auteur: texte(l.Auteur),
+  };
+}
+
+export function versMessage(l: Ligne): Message {
+  return { id: l.id, fil: texte(l.Fil), dossier: ref(l.Dossier), auteur: texte(l.Auteur), texte: texte(l.Texte), quand: nombre(l.Quand) ?? 0 };
+}
+
+export function versLecture(l: Ligne): Lecture {
+  return { id: l.id, lecteur: texte(l.Lecteur), fil: texte(l.Fil), dernierLu: nombre(l.DernierLu) ?? 0 };
 }
