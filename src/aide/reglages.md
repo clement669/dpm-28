@@ -24,6 +24,10 @@ L'affichage proposé à l'ouverture de « Mes dossiers » et des vues Bureau (li
 
 Un interrupteur par type de notification. Un type désactivé n'apparaît plus dans la cloche.
 
+## Appels téléphoniques {#telephone}
+
+Les numéros de l'annuaire et de la carte se composent d'un clic. Pour la téléphonie du bureau (MiCollab), **Composer le 0 de sortie avant les numéros extérieurs** ajoute le 0 qui permet d'appeler l'extérieur. Il est activé d'office sur les ordinateurs et désactivé sur les téléphones (l'appel partirait à l'étranger) ; ce réglage vaut pour l'appareil sur lequel vous le changez. Voir [Appeler depuis le poste](aide:annuaire#appeler).
+
 ## Mon profil {#profil}
 
 Menu du **profil** (votre avatar, en haut à droite) → **Mon profil** : prénom, nom, accord des titres (« Cheffe de bureau », « Chef de bureau »…) et anniversaire, tous facultatifs. L'anniversaire ne comporte pas l'année et n'est visible que de vous.

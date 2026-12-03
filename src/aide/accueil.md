@@ -25,7 +25,11 @@ Les petites victoires du jour s'affichent dès la première : tâches terminées
 - **Bureau 1D** et **Bureau 2D** : les dossiers de chaque bureau.
 - **Calendrier** : réunions, absences et dates clés de la division ([en savoir plus](aide:calendrier)).
 - **Congés** : les tableaux de congés de l'équipe ([en savoir plus](aide:conges)).
+- **Annuaire** : écoles, collèges, lycées et mairies, pour appeler ou écrire ([en savoir plus](aide:annuaire)).
+- **Carte** : établissements, secteurs de collège, circonscriptions et adresses ([en savoir plus](aide:carte)).
 - **État de la division** et **Indicateurs** : la vue d'ensemble.
+- **Outils** : publipostage et extraction de texte, bientôt.
+- **Espace technicien** (administrateur) : retours, erreurs, usage, archives, export et sauvegarde ([en savoir plus](aide:technicien)).
 
 ### Ranger ses tuiles
 

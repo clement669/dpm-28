@@ -18,7 +18,7 @@ interface Etape {
 export const ETAPES: Etape[] = [
   { titre: "Bienvenue dans Pilotage DPM 👋", texte: "En une minute, voici l'essentiel. Vous pourrez rejouer cette visite quand vous voulez, depuis le menu Paramètres." },
   { cible: "accueil", titre: "Votre accueil", texte: "Chaque jour, un petit mot pour bien commencer, ce qui vous attend au plus court terme et vos victoires du jour." },
-  { cible: "tuiles", titre: "Tout en un clic", texte: "Vos dossiers, ceux de votre bureau, l'état de la division et les indicateurs. « Personnaliser l'accueil », juste dessous, les range à votre goût." },
+  { cible: "tuiles", titre: "Tout en un clic", texte: "Vos dossiers et ceux de votre bureau, le calendrier, les congés, l'annuaire, la carte, l'état de la division et les indicateurs. « Personnaliser l'accueil », juste dessous, les range à votre goût." },
   { cible: "a-faire", titre: "À faire pour moi", texte: "Les demandes de vos collègues : une signature, une validation, une relecture. Un bouton suffit pour répondre." },
   { cible: "semaine", titre: "Ma semaine", texte: "Ce qui est en retard, les échéances et les jalons des 7 prochains jours." },
   { cible: "pause", titre: "Une pause ?", texte: "Une blague sur la vie administrative pour souffler une minute. Personne ne sait qui fait une pause." },

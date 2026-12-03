@@ -20,4 +20,4 @@ Menu **Paramètres** → **Diagnostic technique** → **Recharger l'outil (derni
 
 ## Le diagnostic technique {#diagnostic}
 
-La page **Diagnostic technique** vérifie la liaison avec Grist, l'accès aux pièces jointes, la sauvegarde du document, la lecture du calendrier scolaire officiel, l'état du réseau, la police, les icônes et la version. En cas de carte orange ou rouge, faites-en une capture d'écran pour l'administrateur.
+La page **Diagnostic technique** vérifie la liaison avec Grist, l'accès aux pièces jointes, la sauvegarde du document, la lecture du calendrier scolaire officiel, les sources de l'annuaire, les contours des communes de la carte, l'état du réseau, la police, les icônes et la version. En cas de carte orange ou rouge, faites-en une capture d'écran pour l'administrateur.

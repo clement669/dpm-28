@@ -24,7 +24,7 @@ La fiche indique aussi la circonscription, le bassin de formation et, quand les 
 
 ## Appeler depuis le poste {#appeler}
 
-Pour appeler l'extérieur, MiCollab demande un **0 de sortie** devant le numéro. L'outil l'ajoute tout seul sur les ordinateurs ; sur un téléphone portable, il ne l'ajoute pas (l'appel partirait à l'étranger). Le réglage se change poste par poste dans **Réglages** → **Téléphone** : « Composer le 0 de sortie avant les numéros extérieurs ».
+Pour appeler l'extérieur, MiCollab demande un **0 de sortie** devant le numéro. L'outil l'ajoute tout seul sur les ordinateurs ; sur un téléphone portable, il ne l'ajoute pas (l'appel partirait à l'étranger). Le réglage se change poste par poste dans **Mes réglages** → **Appels téléphoniques** : « Composer le 0 de sortie avant les numéros extérieurs ».
 
 ## Sur la carte {#carte}
 

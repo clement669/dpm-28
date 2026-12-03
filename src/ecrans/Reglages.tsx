@@ -149,7 +149,7 @@ function Telephone() {
   const prefixe = usePrefixeSortie();
   return (
     <section className="bloc">
-      <h2 className="bloc__titre"><span className="fr-icon-phone-line" aria-hidden="true" /> Appels téléphoniques <BoutonAide cible="annuaire#appeler" /></h2>
+      <h2 className="bloc__titre"><span className="fr-icon-phone-line" aria-hidden="true" /> Appels téléphoniques <BoutonAide cible="reglages#telephone" /></h2>
       <div className="fr-toggle fr-toggle--label-left">
         <input type="checkbox" className="fr-toggle__input" id="prefixe-sortie" aria-describedby="prefixe-sortie-aide" checked={prefixe === "0"} onChange={(e) => choisirPrefixeSortie(e.target.checked ? "0" : "")} />
         <label className="fr-toggle__label" htmlFor="prefixe-sortie" data-fr-checked-label="Activé" data-fr-unchecked-label="Désactivé">

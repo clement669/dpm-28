@@ -35,7 +35,7 @@
   mairie, zone de l'adresse, écoles et collèges les plus proches à vol d'oiseau.
 - Fiche : bassin de formation, collège de secteur de la commune, « Voir sur la carte ».
 - Téléphone : 0 de sortie ajouté pour MiCollab sur les ordinateurs (pas sur les téléphones),
-  réglable poste par poste dans Réglages › Téléphone.
+  réglable poste par poste dans Mes réglages › Appels téléphoniques.
 - Diagnostic : contours des communes.
 
 ## 0.15.1 — annuaire : écoles sans nom propre (3 décembre 2026)
