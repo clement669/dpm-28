@@ -1,6 +1,18 @@
 /*
- * Mise en page propre au widget. Les couleurs, la police et les composants viennent du DSFR
- * (variables --background-…, --text-…) : on ne redéfinit aucun « fondamental ».
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §STYLE-GENERAL — La feuille de style du widget, une seule, rangée par lot dans l'ordre où les
+ * choses sont venues au monde.
+ *
+ * Les couleurs, la police et les composants viennent du DSFR (variables --background-…,
+ * --text-…, --border-…) : on n'y redéfinit aucun « fondamental », et c'est voulu. Si vous avez
+ * besoin d'une couleur, cherchez d'abord la variable du DSFR qui convient ; il y en a presque
+ * toujours une, et elle suivra d'elle-même le thème sombre.
+ *
+ * Chaque section porte un repère §STYLE-…, retrouvable par Ctrl + F et listé dans
+ * docs/REPERES.md. Les classes suivent une convention simple : bloc, bloc__element,
+ * bloc--variante.
  */
 
 html,
@@ -26,6 +38,7 @@ body {
 }
 
 /* ---------- Barre du haut ---------- */
+/* §STYLE-BARRE-HAUT — Barre du haut */
 
 .barre {
   position: sticky;
@@ -185,6 +198,7 @@ body {
 }
 
 /* ---------- Contenu ---------- */
+/* §STYLE-CONTENU — Contenu */
 
 .contenu {
   flex: 1;
@@ -317,6 +331,7 @@ body {
 /* =====================================================================
  * Lot 1 : pages de l'application
  * ===================================================================== */
+/* §STYLE-PAGES-APPLICATION — Lot 1 : pages de l'application */
 
 :root {
   /* Ressort léger pour les micro-interactions (dépassement puis retour). */
@@ -400,6 +415,7 @@ body {
 }
 
 /* ---------- Tuiles de l'accueil ---------- */
+/* §STYLE-TUILES-ACCUEIL — Tuiles de l'accueil */
 
 .tuiles {
   display: grid;
@@ -484,6 +500,7 @@ body {
 }
 
 /* ---------- Blocs ---------- */
+/* §STYLE-BLOCS — Blocs */
 
 .bloc {
   margin-top: 1.5rem;
@@ -563,6 +580,7 @@ body {
 }
 
 /* ---------- Badges ---------- */
+/* §STYLE-BADGES — Badges */
 
 .badge {
   display: inline-flex;
@@ -589,6 +607,7 @@ body {
 .badge--appui { background: var(--background-contrast-blue-ecume); color: var(--text-label-blue-ecume); }
 
 /* ---------- Progression ---------- */
+/* §STYLE-PROGRESSION — Progression */
 
 .progression {
   display: flex;
@@ -618,6 +637,7 @@ body {
 }
 
 /* ---------- Filtres ---------- */
+/* §STYLE-FILTRES — Filtres */
 
 .filtres {
   display: inline-flex;
@@ -644,6 +664,7 @@ body {
 }
 
 /* ---------- Cartes de dossiers ---------- */
+/* §STYLE-CARTES-DOSSIERS — Cartes de dossiers */
 
 .cartes-dossiers {
   display: grid;
@@ -707,6 +728,7 @@ body {
 }
 
 /* ---------- Fiche dossier ---------- */
+/* §STYLE-FICHE-DOSSIER — Fiche dossier */
 
 .fiche {
   padding: 1.5rem;
@@ -796,6 +818,7 @@ body {
 }
 
 /* ---------- Avancement + cercle d'annulation ---------- */
+/* §STYLE-AVANCEMENT-CERCLE-ANNULATION — Avancement + cercle d'annulation */
 
 .avancement {
   display: inline-flex;
@@ -916,6 +939,7 @@ body {
 }
 
 /* ---------- Tâches ---------- */
+/* §STYLE-TACHES — Tâches */
 
 .taches {
   list-style: none;
@@ -998,6 +1022,7 @@ body {
 }
 
 /* ---------- Journal ---------- */
+/* §STYLE-JOURNAL — Journal */
 
 .journal__bouton {
   display: flex;
@@ -1032,6 +1057,7 @@ body {
 }
 
 /* ---------- Fenêtre de dialogue ---------- */
+/* §STYLE-FENETRE-DIALOGUE — Fenêtre de dialogue */
 
 .fenetre-fond {
   position: fixed;
@@ -1079,6 +1105,7 @@ body {
 }
 
 /* ---------- Paramètres ---------- */
+/* §STYLE-PARAMETRES — Paramètres */
 
 .panneau__etat {
   display: flex;
@@ -1105,6 +1132,7 @@ body {
 /* =====================================================================
  * Lot 2 : bureaux, division, pilotage, équipe, profil
  * ===================================================================== */
+/* §STYLE-BUREAUX-DIVISION-PILOTAGE — Lot 2 : bureaux, division, pilotage, équipe, profil */
 
 .avatar--sm {
   width: 1.75rem;
@@ -1127,6 +1155,7 @@ body {
 }
 
 /* ---------- État de la division ---------- */
+/* §STYLE-ETAT-DIVISION — État de la division */
 
 .grille-bureaux {
   display: grid;
@@ -1177,6 +1206,7 @@ body {
 }
 
 /* ---------- Pilotage ---------- */
+/* §STYLE-PILOTAGE — Pilotage */
 
 .cartes-personnes {
   display: grid;
@@ -1249,6 +1279,7 @@ body {
 .compteur--proche { background: var(--background-contrast-warning); color: var(--text-default-warning); }
 
 /* ---------- Affectation dans la fiche ---------- */
+/* §STYLE-AFFECTATION-DANS-FICHE — Affectation dans la fiche */
 
 .puces {
   display: flex;
@@ -1296,6 +1327,7 @@ body {
 }
 
 /* ---------- Équipe ---------- */
+/* §STYLE-EQUIPE — Équipe */
 
 .bloc--tableau {
   overflow-x: auto;
@@ -1355,6 +1387,7 @@ body {
 }
 
 /* ---------- Profil et panneaux ---------- */
+/* §STYLE-PROFIL-PANNEAUX — Profil et panneaux */
 
 .anniversaire {
   display: flex;
@@ -1390,8 +1423,10 @@ body {
 /* =====================================================================
  * Lot 3 : étiquettes, jalons, mini-tchat
  * ===================================================================== */
+/* §STYLE-ETIQUETTES-JALONS-MINI — Lot 3 : étiquettes, jalons, mini-tchat */
 
 /* ---------- Étiquettes ---------- */
+/* §STYLE-ETIQUETTES — Étiquettes */
 
 .etiquette {
   display: inline-flex;
@@ -1648,6 +1683,7 @@ body {
 }
 
 /* ---------- Jalons ---------- */
+/* §STYLE-JALONS — Jalons */
 
 .jalons {
   list-style: none;
@@ -1688,6 +1724,7 @@ body {
 }
 
 /* ---------- Mini-tchat ---------- */
+/* §STYLE-MINI-TCHAT — Mini-tchat */
 
 .bouton-discussion {
   position: relative;
@@ -1838,6 +1875,7 @@ body {
 }
 
 /* ---------- Panneau latéral ---------- */
+/* §STYLE-PANNEAU-LATERAL — Panneau latéral */
 
 .lateral-fond {
   position: fixed;
@@ -1884,6 +1922,7 @@ body {
 /* =====================================================================
  * Lot 4 : calendrier, frise, transitions, réglages, installation
  * ===================================================================== */
+/* §STYLE-CALENDRIER-FRISE-TRANSITIONS — Lot 4 : calendrier, frise, transitions, réglages, installation */
 
 .barre-outils {
   display: flex;
@@ -1993,6 +2032,7 @@ body {
 }
 
 /* ---------- Éléments datés ---------- */
+/* §STYLE-ELEMENTS-DATES — Éléments datés */
 
 .puce-agenda {
   display: flex;
@@ -2055,6 +2095,7 @@ body {
 }
 
 /* ---------- Calendrier ---------- */
+/* §STYLE-CALENDRIER — Calendrier */
 
 .calendrier,
 .frise {
@@ -2221,6 +2262,7 @@ body {
 }
 
 /* ---------- Frise ---------- */
+/* §STYLE-FRISE — Frise */
 
 .frise__sens {
   margin-left: 0.75rem;
@@ -2323,6 +2365,7 @@ body {
 .frise__point--division { --couleur-bureau: var(--border-plain-orange-terre-battue); }
 
 /* ---------- Mes réglages ---------- */
+/* §STYLE-MES-REGLAGES — Mes réglages */
 
 .cartes-choix {
   display: grid;
@@ -2365,6 +2408,7 @@ body {
 }
 
 /* ---------- Installer l'application ---------- */
+/* §STYLE-INSTALLER-APPLICATION — Installer l'application */
 
 .adresse-app {
   display: flex;
@@ -2473,6 +2517,7 @@ body {
 }
 
 /* ---------- Mises à jour ---------- */
+/* §STYLE-MISES-JOUR — Mises à jour */
 
 .bandeau-maj {
   display: flex;
@@ -2494,6 +2539,7 @@ body {
 }
 
 /* ---------- Lot 5 : situations ---------- */
+/* §STYLE-SITUATIONS — Lot 5 : situations */
 
 .situations {
   display: flex;
@@ -2617,6 +2663,7 @@ body {
 }
 
 /* ---------- Lot 5 : À faire pour moi ---------- */
+/* §STYLE-FAIRE-POUR-MOI — Lot 5 : À faire pour moi */
 
 .compteur-titre {
   display: inline-flex;
@@ -2690,6 +2737,7 @@ body {
 }
 
 /* ---------- Lot 5 : notifications ---------- */
+/* §STYLE-NOTIFICATIONS — Lot 5 : notifications */
 
 .rond { position: relative; }
 
@@ -2830,6 +2878,7 @@ body {
 }
 
 /* ---------- Lot 6 : indicateurs ---------- */
+/* §STYLE-INDICATEURS — Lot 6 : indicateurs */
 
 .filtres-indicateurs {
   display: flex;
@@ -3006,6 +3055,7 @@ body {
 }
 
 /* ---------- Lot 7 : accueil personnalisé ---------- */
+/* §STYLE-ACCUEIL-PERSONNALISE — Lot 7 : accueil personnalisé */
 
 .accueil__message {
   margin: 0 0 0.75rem;
@@ -3057,6 +3107,7 @@ body {
 }
 
 /* ---------- Lot 7 : une petite pause ---------- */
+/* §STYLE-PETITE-PAUSE — Lot 7 : une petite pause */
 
 .blague {
   min-height: 8rem;
@@ -3102,6 +3153,7 @@ body {
 }
 
 /* ---------- Lot 7 : célébration et erreurs ---------- */
+/* §STYLE-CELEBRATION-ERREURS — Lot 7 : célébration et erreurs */
 
 .celebration {
   position: fixed;
@@ -3183,6 +3235,7 @@ button.notification__merci:hover { transform: scale(1.04); }
 .notification__merci--fait { opacity: 0.8; }
 
 /* ---------- Lot 7 : curseur de ton ---------- */
+/* §STYLE-CURSEUR-TON — Lot 7 : curseur de ton */
 
 .curseur-ton { max-width: 32rem; margin-top: 1rem; }
 
@@ -3250,6 +3303,7 @@ button.notification__merci:hover { transform: scale(1.04); }
 }
 
 /* ---------- Lot 8 : aide contextuelle ---------- */
+/* §STYLE-AIDE-CONTEXTUELLE — Lot 8 : aide contextuelle */
 
 .aide-contexte {
   position: relative;
@@ -3325,6 +3379,7 @@ button.notification__merci:hover { transform: scale(1.04); }
 .aide-panneau__pied { margin: 0.75rem 0 0; padding-top: 0.75rem; border-top: 1px solid var(--border-default-grey); }
 
 /* ---------- Lot 8 : documentation ---------- */
+/* §STYLE-DOCUMENTATION — Lot 8 : documentation */
 
 .aide {
   display: grid;
@@ -3432,6 +3487,7 @@ button.notification__merci:hover { transform: scale(1.04); }
 }
 
 /* ---------- Lot 8 : visite guidée ---------- */
+/* §STYLE-VISITE-GUIDEE — Lot 8 : visite guidée */
 
 .visite {
   position: fixed;
@@ -3489,6 +3545,7 @@ button.notification__merci:hover { transform: scale(1.04); }
 .aide__bascule { margin-bottom: 0.5rem; }
 
 /* ---------- Lot 9 : espace technicien ---------- */
+/* §STYLE-ESPACE-TECHNICIEN — Lot 9 : espace technicien */
 
 .onglets-technicien {
   display: flex;
@@ -3744,6 +3801,7 @@ button.notification__merci:hover { transform: scale(1.04); }
 /* ------------------------------------------------------------------------------------------
    Lot 10 : personnalisation visuelle
    ------------------------------------------------------------------------------------------ */
+/* §STYLE-PERSONNALISATION-VISUELLE — Lot 10 : personnalisation visuelle */
 
 /* L'accent colore les icônes des titres de blocs (décor seulement). */
 .bloc__titre > [class*="fr-icon-"]:first-child { color: var(--accent-texte); }
@@ -4000,6 +4058,7 @@ button.notification__merci:hover { transform: scale(1.04); }
 /* ------------------------------------------------------------------------------------------
    Lot 11 : congés et calendrier de la division
    ------------------------------------------------------------------------------------------ */
+/* §STYLE-CONGES-CALENDRIER-DIVISION — Lot 11 : congés et calendrier de la division */
 
 .badge--succes { background: var(--background-contrast-success); color: var(--text-default-success); }
 .badge--info { background: var(--background-contrast-info); color: var(--text-default-info); }
@@ -4320,6 +4379,7 @@ details[open] > .bloc__titre--repli::after { transform: rotate(180deg); }
 /* ------------------------------------------------------------------------------------------
    Lot 12 : hors ligne, documents et liens, modèles
    ------------------------------------------------------------------------------------------ */
+/* §STYLE-HORS-LIGNE-DOCUMENTS — Lot 12 : hors ligne, documents et liens, modèles */
 
 .indicateur-reseau {
   position: fixed;
@@ -4454,6 +4514,7 @@ button.document__titre { color: var(--text-action-high-blue-france); text-decora
 a.document__titre { color: var(--text-action-high-blue-france); }
 
 /* ---------- Lot 13 : visio, courriel, calendrier officiel, sauvegarde ---------- */
+/* §STYLE-VISIO-COURRIEL-CALENDRIER — Lot 13 : visio, courriel, calendrier officiel, sauvegarde */
 .liste-semaine li:has(.liste-semaine__visio) { display: flex; align-items: center; gap: 0.5rem; }
 .liste-semaine li:has(.liste-semaine__visio) .liste-semaine__lien { flex: 1; min-width: 0; }
 .liste-semaine__visio { flex-shrink: 0; }
@@ -4538,6 +4599,7 @@ a.document__titre { color: var(--text-action-high-blue-france); }
 }
 
 /* ---------- Lot 14 : annuaire ---------- */
+/* §STYLE-ANNUAIRE — Lot 14 : annuaire */
 .recherche-annuaire { position: relative; max-width: 48rem; margin-bottom: 1rem; }
 .recherche-annuaire__icone { position: absolute; left: 0.875rem; top: 50%; transform: translateY(-50%); color: var(--text-mention-grey); pointer-events: none; z-index: 1; }
 .recherche-annuaire__champ.fr-input { padding-left: 2.75rem; padding-right: 2.75rem; min-height: 3rem; font-size: 1.0625rem; border-radius: 0.5rem 0.5rem 0 0; }
@@ -4694,6 +4756,7 @@ a.document__titre { color: var(--text-action-high-blue-france); }
 
 /* ---------------------------------------------------------------------------
    Lot 15 : la carte (outil dédié depuis la version 0.17.0) */
+/* §STYLE-CARTE — Lot 15 : l'outil Carte, ses zones colorées et leurs étiquettes */
 .annuaire-barre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 1rem; }
 .annuaire-barre .etat-sources-annuaire { margin: 0; }
 .fiche-annuaire__boutons-adresse { display: flex; flex-wrap: wrap; gap: 0 0.25rem; }

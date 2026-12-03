@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §TESTS-LOT11 — Tests du lot 11 : tableaux de congés, calendrier, reprise du fichier Excel.
+ */
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { Conge, Fermeture, Indisponibilite } from "../donnees/modele";

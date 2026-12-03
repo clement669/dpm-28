@@ -1,6 +1,12 @@
-# Publication du widget sur GitHub Pages à chaque envoi sur « main ».
-# Les tests et la vérification des types passent AVANT la publication : si l'un échoue,
-# la version en ligne reste la précédente (non-régression).
+# Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+# Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+#
+# §PUBLICATION — La publication du widget sur GitHub Pages, à chaque envoi sur « main ».
+#
+# Les tests et la vérification des types passent AVANT la publication : si l'un échoue, la version
+# en ligne reste la précédente, et l'équipe n'en voit rien. C'est notre garde-fou de non-régression ;
+# ne le contournez pas, même pour une correction pressée. Pour suivre une publication :
+# gh run watch, ou l'onglet Actions du dépôt.
 name: Tests et publication
 
 on:

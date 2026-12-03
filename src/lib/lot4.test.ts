@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §TESTS-LOT4 — Tests du lot 4 : agenda, calendrier, frise, réglages, filtres, installation, mises à jour.
+ */
 import { describe, expect, it } from "vitest";
 import { Dossier, Etiquette, Tache } from "../donnees/modele";
 import { debutSemaine, elementsAgenda, grilleMois, parJour, placerSurPistes } from "./agenda";

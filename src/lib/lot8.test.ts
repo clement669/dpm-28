@@ -1,3 +1,12 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §TESTS-LOT8 — Tests du lot 8 : la documentation intégrée (articles, ancres, captures, liens).
+ *
+ * C'est ici qu'on vérifie qu'aucun bouton d'aide ne pointe vers une ancre disparue : si l'un de ces
+ * tests échoue après une retouche d'article, c'est presque toujours une ancre renommée.
+ */
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

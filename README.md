@@ -101,7 +101,7 @@ propre à la division.
 ## Les repères « § »
 
 Pour aller droit au but dans le code, j'ai semé des repères de la forme `§DOMAINE-SUJET`, par
-exemple `§CONGES-DECOMPTE` ou `§CARTE-ZONES`. Le signe « § » s'obtient sur un clavier français
+exemple `§CONGES-DECOMPTE` ou `§SECTEURS-COULEURS`. Le signe « § » s'obtient sur un clavier français
 avec Maj + ! ; il n'apparaît nulle part ailleurs dans le code. Un Ctrl+F sur `§CARTE` vous mène
 donc à tous les points importants de la carte, et rien qu'à eux. La liste complète, avec une
 ligne d'explication pour chacun, est dans [docs/REPERES.md](docs/REPERES.md) ; un test vérifie

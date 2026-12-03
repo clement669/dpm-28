@@ -1,3 +1,16 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §CONSTRUCTION — La configuration de Vite (construction du widget) et de Vitest (tests).
+ *
+ * Trois choses y vivent, qu'il faut connaître avant d'y toucher :
+ *   - deux petits greffons réservés au développement, qui imitent l'API de Grist pour le banc
+ *     d'essai (pièces jointes, téléchargement du document) : §BANC-PIECES-JOINTES ;
+ *   - le lanceur, qui réécrit index.html pour toujours charger la dernière version publiée, même
+ *     depuis une page gardée en cache par Safari ou l'application installée : §CONSTRUCTION-LANCEUR ;
+ *   - la version, le commit et la date de construction, injectés dans le code (page Diagnostic).
+ */
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
@@ -14,7 +27,8 @@ export default defineConfig({
   plugins: [
     react(),
     {
-      // Banc d'essai (développement seulement) : imite l'API des pièces jointes de Grist
+      // §BANC-PIECES-JOINTES — Les pièces jointes et le téléchargement simulés du banc d'essai.
+      // Développement seulement : imite l'API des pièces jointes de Grist
       // (POST /attachments avec un champ « upload », GET /attachments/:id/download), en mémoire.
       name: "banc-pieces-jointes",
       apply: "serve",
@@ -77,7 +91,8 @@ export default defineConfig({
       },
     },
     {
-      // Lanceur : index.html ne charge plus directement le code. Il lit d'abord version.json (jamais en
+      // §CONSTRUCTION-LANCEUR — Le lanceur, qui charge toujours la dernière version publiée.
+      // index.html ne charge plus directement le code. Il lit d'abord version.json (jamais en
       // cache) puis charge les fichiers de la version en ligne. Ainsi, même si un navigateur (Safari,
       // app installée sur iOS) garde une ancienne page index.html en cache, il obtient la dernière version.
       // Les fichiers de code ont un nom qui change à chaque version : ils ne posent pas de problème de cache.

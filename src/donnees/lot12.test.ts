@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §TESTS-LOT12 — Tests du lot 12 : la résilience hors ligne (file d'attente comprise), les modèles annuels et les documents.
+ */
 import { afterEach, describe, expect, it } from "vitest";
 import { Ligne } from "../lib/colonnes";
 import { appliquerSurTable, BASE_TEMPORAIRE, Envoi, erreurReseau, idsTemporaires, remplacerIds } from "./resilience";

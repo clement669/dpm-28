@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §TESTS-LOT10 — Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo.
+ */
 import { describe, expect, it } from "vitest";
 import { Dossier } from "../donnees/modele";
 import { Agent } from "./agents";

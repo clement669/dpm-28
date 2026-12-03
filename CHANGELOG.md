@@ -18,6 +18,10 @@ L'outil dit désormais qui l'a fait, et à quelles conditions on peut le reprend
   contact et un lien « À propos » ; nouvel article d'aide « À propos ».
 - Documentation réécrite de ma plume : README, guide d'installation, journal, LISEZMOI et
   articles de l'aide.
+- Code source commenté de bout en bout : chaque fichier dit ce qu'il fait et pourquoi, à
+  l'intention de qui reprendra l'outil. Des repères « § » (par exemple §CONGES-DECOMPTE) se
+  retrouvent par Ctrl + F ; leur liste, tenue à jour par un script et vérifiée par un test, est
+  dans docs/REPERES.md. Aucune ligne de code n'a changé : le paquet publié est identique.
 - Données d'essai : un prénom réel remplacé par un prénom inventé.
 
 ## 0.17.0 — la carte devient un outil (3 décembre 2026)

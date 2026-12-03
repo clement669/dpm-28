@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §TESTS-LOT3 — Tests du lot 3 : étiquettes, mini-tchat, jalons, traces.
+ */
 import { describe, expect, it } from "vitest";
 import { actionsSuppression, actionTraceCreation } from "../donnees/actions";
 import { Dossier, Etiquette, Lecture, Message, Tache } from "../donnees/modele";

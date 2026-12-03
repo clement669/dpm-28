@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §TESTS-LOT13 — Tests du lot 13 : calendrier officiel, année entière, visio, courriel, sauvegarde, fermetures.
+ */
 import { describe, expect, it } from "vitest";
 import { Dossier, Evenement, Periode } from "../donnees/modele";
 import { TABLE_EVENEMENTS } from "../grist/schema";

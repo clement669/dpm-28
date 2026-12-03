@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §TESTS-SOCLE — Tests du socle : sessions, connexions périmées, agents, absence de ressources extérieures.
+ */
 import { describe, expect, it } from "vitest";
 import { decouperNom, initiales, trouverAgent, versAgent } from "./agents";
 import { enLignes } from "./colonnes";

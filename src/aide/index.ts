@@ -1,6 +1,14 @@
-/**
- * Documentation intégrée : un article Markdown par fonction, livré avec chaque version (elle ne
- * peut donc jamais décrire autre chose que l'outil qu'on a sous les yeux).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §AIDE-SOMMAIRE — Le sommaire de la documentation intégrée : un article Markdown par fonction,
+ * livré avec chaque version, si bien que l'aide ne peut jamais décrire autre chose que l'outil qu'on a
+ * sous les yeux.
+ *
+ * Pour ajouter un article : le fichier .md dans ce dossier, son import, et une ligne dans la liste
+ * (identifiant, icône, rubrique, contenu). L'identifiant devient l'adresse (#/aide/identifiant) et la
+ * cible des « ? » ; ne le changez plus ensuite. Les tests du lot 8 (§TESTS-LOT8) vérifient le reste.
  */
 import { analyser, Bloc, texteBrut } from "../lib/markdown";
 import { normaliser } from "../donnees/valeurs";

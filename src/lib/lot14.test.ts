@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §TESTS-LOT14 — Tests du lot 14 : l'annuaire (sources, formules d'appel, corrections, recherche, import).
+ */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { TABLE_ANNUAIRE, TABLES } from "../grist/schema";

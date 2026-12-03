@@ -1,3 +1,12 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §TESTS-SCHEMA — Tests du schéma : installation des tables sur un document vide, et mises à niveau d'une version à l'autre.
+ *
+ * Ce sont les plus précieux de tous : une mise à niveau ratée, c'est un document de l'équipe abîmé.
+ * Toute modification du schéma doit en ajouter un.
+ */
 import { describe, expect, it } from "vitest";
 import {
   actionsFinitions, actionsInstallation, EtatDocument, elementsManquants, TABLE_AGENTS, TABLE_CONNEXIONS, TABLES,

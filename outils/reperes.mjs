@@ -4,7 +4,7 @@
  *
  * §OUTILS-REPERES — Fabrique docs/REPERES.md, la table des repères « § » semés dans le code.
  *
- * Un repère se pose dans un commentaire : le signe paragraphe collé à son nom (« §CARTE-ZONES »),
+ * Un repère se pose dans un commentaire : le signe paragraphe collé à son nom (« §SECTEURS-COULEURS »),
  * puis un tiret cadratin et une courte description. Le nom : des capitales sans accents, des chiffres et des
  * tirets. Ce script parcourt le code, relève chaque repère avec
  * son fichier, et range le tout par domaine (le premier mot du nom).
@@ -20,6 +20,8 @@ import { fileURLToPath } from "node:url";
 
 export const RACINE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DOSSIERS = ["src", "banc-essai", "outils", ".github"];
+// Et, à la racine, les deux fichiers qui en portent aussi.
+const FICHIERS_RACINE = ["vite.config.ts", "index.html"];
 const EXTENSIONS = /\.(ts|tsx|mjs|js|css|py|yml|html)$/;
 // Le nom, puis un tiret cadratin, puis la description jusqu'à la fin de la ligne.
 const MOTIF = /§([A-Z0-9]+(?:-[A-Z0-9]+)*)\s+—\s+(.+?)\s*(?:\*\/\}?)?\s*$/;
@@ -49,6 +51,18 @@ export function releverReperes(racine = RACINE) {
         const m = MOTIF.exec(ligne);
         if (m) reperes.push({ nom: m[1], description: m[2], fichier: relative(racine, f).replaceAll("\\", "/") });
       }
+    }
+  }
+  for (const f of FICHIERS_RACINE) {
+    let texte = "";
+    try {
+      texte = readFileSync(join(racine, f), "utf8");
+    } catch {
+      continue;
+    }
+    for (const ligne of texte.split("\n")) {
+      const m = MOTIF.exec(ligne);
+      if (m) reperes.push({ nom: m[1], description: m[2], fichier: f });
     }
   }
   return reperes;

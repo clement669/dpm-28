@@ -1,3 +1,12 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §TESTS-LOT15 — Tests du lot 15 : téléphone, géographie, fichier des secteurs, zones, outil Carte.
+ *
+ * Les fixtures sont celles du banc d'essai (banc-essai/annuaire) : des données publiques réduites,
+ * et aucun fichier de travail réel.
+ */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { TABLE_SECTEURS, TABLES } from "../grist/schema";

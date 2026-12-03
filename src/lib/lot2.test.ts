@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §TESTS-LOT2 — Tests du lot 2 : rôles, affectation, tour de contrôle, vues d'ensemble.
+ */
 import { describe, expect, it } from "vitest";
 import { valeurHistorique } from "../donnees/actions";
 import { Dossier, Tache } from "../donnees/modele";

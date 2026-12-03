@@ -1,8 +1,15 @@
 """
-Captures d'écran de la documentation intégrée (public/aide/captures), prises sur le banc d'essai
-avec des données fictives : aucune donnée réelle n'y figure.
+Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
 
-Utilisation (à rejouer à chaque version qui change l'interface) :
+§CAPTURES — Les captures d'écran de la documentation intégrée (public/aide/captures).
+
+Elles sont prises sur le banc d'essai, avec des données fictives : aucune donnée réelle n'y figure,
+et il n'en doit jamais figurer. Chaque capture correspond à une image citée dans un article de
+src/aide ; les tests du lot 8 vérifient qu'aucune ne manque.
+
+À rejouer à chaque version qui change l'interface, y compris pour une retouche d'une fonction
+ancienne : une capture périmée égare plus sûrement qu'une capture absente.
     npm run dev                      # dans un premier terminal
     python3 outils/captures.py       # nécessite : pip install playwright ; playwright install chromium
 Option : CHROME=/chemin/vers/chrome pour utiliser un Chrome déjà installé.

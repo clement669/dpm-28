@@ -1,8 +1,21 @@
-/**
- * Banc d'essai : simule un document Grist dans le navigateur pour tester le widget sans Grist.
- * Uniquement en développement : npm run dev, puis /banc-essai/?etat=vide|lot0|lot1|lot2|lot3|lot4|lot5|lot8|lot9|lot10|lot11|lot12|lot13|lot14|installe|complet
- * (paramètres facultatifs : email=…, nom=…, role=…, bureau=1D,2D, admin=oui, rattache=non, absence=oui, ton=0..3, vous=oui, visite=oui,
- * deux=oui pour afficher côte à côte un second widget connecté en tant que Hélène Morin). Seules les actions utilisées par le widget sont simulées.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §BANC-ESSAI — Le banc d'essai : un faux document Grist, dans le navigateur, pour essayer le
+ * widget sans Grist et sans données réelles.
+ *
+ * Il ne sert qu'en développement : npm run dev, puis /banc-essai/?etat=… où l'état de départ vaut
+ * vide, lot0 à lot14, installe ou complet (un document de démonstration bien garni). Paramètres
+ * facultatifs, à combiner librement :
+ *   email=…, nom=…, role=…, bureau=1D,2D, admin=oui, rattache=non, absence=oui, ton=0..3,
+ *   vous=oui, theme=…, visite=oui, fermeture=oui, secteurs=oui (secteurs fictifs déjà importés),
+ *   lot7=oui, et deux=oui pour afficher côte à côte un second widget, connecté au nom d'une
+ *   collègue fictive (Hélène Morin) : c'est ainsi qu'on éprouve les notifications et le tchat.
+ *
+ * Seules les actions dont le widget se sert sont simulées (§BANC-ACTIONS). Si vous en utilisez une
+ * nouvelle dans le code, ajoutez-la ici, faute de quoi le banc vous le dira par une erreur franche.
+ * Toutes les personnes et tous les dossiers de ce fichier sont inventés ; gardez-les tels.
  */
 import { Rpc } from "grain-rpc";
 import { BLAGUES_INITIALES, LOT_BLAGUES } from "../src/lib/blagues";
@@ -81,6 +94,7 @@ function appliquer(actions: Valeur[][]): { retValues: Valeur[] } {
   }
 }
 
+/** §BANC-ACTIONS — Les actions Grist simulées : AddRecord, BulkAddRecord, UpdateRecord, RemoveRecord, AddTable… */
 function appliquerUne(a: Valeur[]): Valeur {
   const [type, tableId] = a as [string, string];
   switch (type) {
@@ -157,6 +171,7 @@ const docApi: Record<string, (...args: Valeur[]) => Valeur> = {
 };
 
 // ---------- États de départ ----------
+/** §BANC-ETATS — Les états de départ, du document vide au document « complet » de démonstration. */
 const etat = params.get("etat") ?? "vide";
 const maintenant = Math.floor(Date.now() / 1000);
 const jour = (decalage: number) => {
@@ -434,6 +449,7 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
 // ---------- Liaison avec le ou les widgets ----------
 const liaisons: Rpc[] = [];
 
+/** §BANC-BRANCHER — Relie un widget (une iframe) au faux document, au nom d'une personne. */
 function brancher(iframe: HTMLIFrameElement, personne: Utilisateur) {
   // Visite guidée automatique : seulement si on la demande (« visite=oui »), pour ne pas gêner les essais.
   const sansVisite = () => {

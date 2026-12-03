@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-231 repères, en 51 domaines.
+311 repères, en 57 domaines.
 
 ## ACCUEIL
 
@@ -49,6 +49,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§AIDE-MARKDOWN` | Un Markdown minimal et sûr, pour la documentation intégrée. | `src/lib/markdown.ts` |
 | `§AIDE-PAGE` | La documentation intégrée : le sommaire par rubrique, la recherche sans accents, l'article. | `src/ecrans/Aide.tsx` |
 | `§AIDE-PANNEAU` | Le « ? » d'aide contextuelle : un extrait au survol, l'article complet dans un panneau au clic. | `src/components/Aide.tsx` |
+| `§AIDE-SOMMAIRE` | Le sommaire de la documentation intégrée : un article Markdown par fonction, | `src/aide/index.ts` |
 | `§AIDE-VISITE` | La visite guidée : l'écran s'assombrit, sauf l'élément présenté, et une bulle l'explique. | `src/components/Visite.tsx` |
 
 ## ANNUAIRE
@@ -96,6 +97,16 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§AVANCEMENT-MINUTEURS` | Les minuteurs de la règle des 3 secondes, côté interface. | `src/hooks/useDifferes.ts` |
 | `§AVANCEMENT-SELECTEUR` | Le choix de l'avancement, et le cercle qui se vide pendant les 3 secondes d'annulation. | `src/components/SelecteurAvancement.tsx` |
 
+## BANC
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§BANC-ACTIONS` | Les actions Grist simulées : AddRecord, BulkAddRecord, UpdateRecord, RemoveRecord, AddTable… | `banc-essai/banc.ts` |
+| `§BANC-BRANCHER` | Relie un widget (une iframe) au faux document, au nom d'une personne. | `banc-essai/banc.ts` |
+| `§BANC-ESSAI` | Le banc d'essai : un faux document Grist, dans le navigateur, pour essayer le | `banc-essai/banc.ts` |
+| `§BANC-ETATS` | Les états de départ, du document vide au document « complet » de démonstration. | `banc-essai/banc.ts` |
+| `§BANC-PIECES-JOINTES` | Les pièces jointes et le téléchargement simulés du banc d'essai. | `vite.config.ts` |
+
 ## BARRE
 
 | Repère | De quoi il s'agit | Fichier |
@@ -111,6 +122,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CALENDRIER-JEU-DE-DONNEES` | Lot 13 : la conversion du calendrier scolaire officiel en vacances de l'outil. | `src/lib/calendrierScolaire.ts` |
 | `§CALENDRIER-OFFICIEL` | Lot 13 : le calendrier scolaire officiel, lu sur data.education.gouv.fr. | `src/technique/calendrierScolaire.ts` |
 | `§CALENDRIER-PAGE` | Le calendrier de la division : événements, absences, échéances, fériés et vacances. | `src/ecrans/Calendrier.tsx` |
+
+## CAPTURES
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§CAPTURES` | Les captures d'écran de la documentation intégrée (public/aide/captures). | `outils/captures.py` |
 
 ## CARTE
 
@@ -147,6 +164,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CONGES-REPRISE-EXCEL` | La reprise des tableaux du fichier Excel « Congés DPM » (.xlsm ou .xlsx). | `src/technique/importConges.ts` |
 | `§CONGES-REPRISE-FENETRE` | La fenêtre de reprise des tableaux du fichier « Congés DPM » : lecture, aperçu, rapprochement. | `src/components/RepriseExcel.tsx` |
 | `§CONGES-TABLEAU` | Un tableau de congés : la grille des demi-journées, la ligne des présents, la validation. | `src/ecrans/TableauConges.tsx` |
+
+## CONSTRUCTION
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§CONSTRUCTION` | La configuration de Vite (construction du widget) et de Vitest (tests). | `vite.config.ts` |
+| `§CONSTRUCTION-LANCEUR` | Le lanceur, qui charge toujours la dernière version publiée. | `vite.config.ts` |
 
 ## COURRIEL
 
@@ -362,6 +386,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§OUTILS-REPERES` | Fabrique docs/REPERES.md, la table des repères « § » semés dans le code. | `outils/reperes.mjs` |
 
+## PAGE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§PAGE-HOTE` | La page qui accueille le widget dans Grist. | `index.html` |
+
 ## PAUSE
 
 | Repère | De quoi il s'agit | Fichier |
@@ -388,6 +418,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PILOTAGE-CALCULS` | Les calculs de la tour de contrôle (une carte par personne encadrée) et des vues | `src/lib/pilotage.ts` |
 | `§PILOTAGE-ETAT-DIVISION` | L'état de la division, ouvert à tous : chiffres par bureau et dossiers en retard, en résumé. | `src/ecrans/EtatDivision.tsx` |
 | `§PILOTAGE-PAGE` | La tour de contrôle de l'encadrement : une carte par personne, sa charge, ses alertes, ses coups de main. | `src/ecrans/Pilotage.tsx` |
+
+## PUBLICATION
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§PUBLICATION` | La publication du widget sur GitHub Pages, à chaque envoi sur « main ». | `.github/workflows/publication.yml` |
 
 ## REFERENTIELS
 
@@ -465,6 +501,63 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§SITUATIONS-PROPOSER` | La personne proposée d'office : la cheffe du bureau pour une validation, le chef pour une signature. | `src/lib/situations.ts` |
 | `§SITUATIONS-REGLES` | Les situations (« à envoyer », « en attente de signature »…) et les demandes internes. | `src/lib/situations.ts` |
 
+## STYLE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§STYLE-ACCUEIL-PERSONNALISE` | Lot 7 : accueil personnalisé | `src/styles/app.css` |
+| `§STYLE-AFFECTATION-DANS-FICHE` | Affectation dans la fiche | `src/styles/app.css` |
+| `§STYLE-AIDE-CONTEXTUELLE` | Lot 8 : aide contextuelle | `src/styles/app.css` |
+| `§STYLE-ANNUAIRE` | Lot 14 : annuaire | `src/styles/app.css` |
+| `§STYLE-AVANCEMENT-CERCLE-ANNULATION` | Avancement + cercle d'annulation | `src/styles/app.css` |
+| `§STYLE-BADGES` | Badges | `src/styles/app.css` |
+| `§STYLE-BARRE-HAUT` | Barre du haut | `src/styles/app.css` |
+| `§STYLE-BLOCS` | Blocs | `src/styles/app.css` |
+| `§STYLE-BUREAUX-DIVISION-PILOTAGE` | Lot 2 : bureaux, division, pilotage, équipe, profil | `src/styles/app.css` |
+| `§STYLE-CALENDRIER` | Calendrier | `src/styles/app.css` |
+| `§STYLE-CALENDRIER-FRISE-TRANSITIONS` | Lot 4 : calendrier, frise, transitions, réglages, installation | `src/styles/app.css` |
+| `§STYLE-CARTE` | Lot 15 : l'outil Carte, ses zones colorées et leurs étiquettes | `src/styles/app.css` |
+| `§STYLE-CARTES-DOSSIERS` | Cartes de dossiers | `src/styles/app.css` |
+| `§STYLE-CELEBRATION-ERREURS` | Lot 7 : célébration et erreurs | `src/styles/app.css` |
+| `§STYLE-CONGES-CALENDRIER-DIVISION` | Lot 11 : congés et calendrier de la division | `src/styles/app.css` |
+| `§STYLE-CONTENU` | Contenu | `src/styles/app.css` |
+| `§STYLE-CURSEUR-TON` | Lot 7 : curseur de ton | `src/styles/app.css` |
+| `§STYLE-DOCUMENTATION` | Lot 8 : documentation | `src/styles/app.css` |
+| `§STYLE-ELEMENTS-DATES` | Éléments datés | `src/styles/app.css` |
+| `§STYLE-EQUIPE` | Équipe | `src/styles/app.css` |
+| `§STYLE-ESPACE-TECHNICIEN` | Lot 9 : espace technicien | `src/styles/app.css` |
+| `§STYLE-ETAT-DIVISION` | État de la division | `src/styles/app.css` |
+| `§STYLE-ETIQUETTES` | Étiquettes | `src/styles/app.css` |
+| `§STYLE-ETIQUETTES-JALONS-MINI` | Lot 3 : étiquettes, jalons, mini-tchat | `src/styles/app.css` |
+| `§STYLE-FAIRE-POUR-MOI` | Lot 5 : À faire pour moi | `src/styles/app.css` |
+| `§STYLE-FENETRE-DIALOGUE` | Fenêtre de dialogue | `src/styles/app.css` |
+| `§STYLE-FICHE-DOSSIER` | Fiche dossier | `src/styles/app.css` |
+| `§STYLE-FILTRES` | Filtres | `src/styles/app.css` |
+| `§STYLE-FRISE` | Frise | `src/styles/app.css` |
+| `§STYLE-GENERAL` | La feuille de style du widget, une seule, rangée par lot dans l'ordre où les | `src/styles/app.css` |
+| `§STYLE-HORS-LIGNE-DOCUMENTS` | Lot 12 : hors ligne, documents et liens, modèles | `src/styles/app.css` |
+| `§STYLE-INDICATEURS` | Lot 6 : indicateurs | `src/styles/app.css` |
+| `§STYLE-INSTALLER-APPLICATION` | Installer l'application | `src/styles/app.css` |
+| `§STYLE-JALONS` | Jalons | `src/styles/app.css` |
+| `§STYLE-JOURNAL` | Journal | `src/styles/app.css` |
+| `§STYLE-MES-REGLAGES` | Mes réglages | `src/styles/app.css` |
+| `§STYLE-MINI-TCHAT` | Mini-tchat | `src/styles/app.css` |
+| `§STYLE-MISES-JOUR` | Mises à jour | `src/styles/app.css` |
+| `§STYLE-NOTIFICATIONS` | Lot 5 : notifications | `src/styles/app.css` |
+| `§STYLE-PAGES-APPLICATION` | Lot 1 : pages de l'application | `src/styles/app.css` |
+| `§STYLE-PANNEAU-LATERAL` | Panneau latéral | `src/styles/app.css` |
+| `§STYLE-PARAMETRES` | Paramètres | `src/styles/app.css` |
+| `§STYLE-PERSONNALISATION-VISUELLE` | Lot 10 : personnalisation visuelle | `src/styles/app.css` |
+| `§STYLE-PETITE-PAUSE` | Lot 7 : une petite pause | `src/styles/app.css` |
+| `§STYLE-PILOTAGE` | Pilotage | `src/styles/app.css` |
+| `§STYLE-PROFIL-PANNEAUX` | Profil et panneaux | `src/styles/app.css` |
+| `§STYLE-PROGRESSION` | Progression | `src/styles/app.css` |
+| `§STYLE-SITUATIONS` | Lot 5 : situations | `src/styles/app.css` |
+| `§STYLE-TACHES` | Tâches | `src/styles/app.css` |
+| `§STYLE-TUILES-ACCUEIL` | Tuiles de l'accueil | `src/styles/app.css` |
+| `§STYLE-VISIO-COURRIEL-CALENDRIER` | Lot 13 : visio, courriel, calendrier officiel, sauvegarde | `src/styles/app.css` |
+| `§STYLE-VISITE-GUIDEE` | Lot 8 : visite guidée | `src/styles/app.css` |
+
 ## TECHNICIEN
 
 | Repère | De quoi il s'agit | Fichier |
@@ -481,7 +574,24 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
+| `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |
+| `§TESTS-LOT11` | Tests du lot 11 : tableaux de congés, calendrier, reprise du fichier Excel. | `src/lib/lot11.test.ts` |
+| `§TESTS-LOT12` | Tests du lot 12 : la résilience hors ligne (file d'attente comprise), les modèles annuels et les documents. | `src/donnees/lot12.test.ts` |
+| `§TESTS-LOT13` | Tests du lot 13 : calendrier officiel, année entière, visio, courriel, sauvegarde, fermetures. | `src/lib/lot13.test.ts` |
+| `§TESTS-LOT14` | Tests du lot 14 : l'annuaire (sources, formules d'appel, corrections, recherche, import). | `src/lib/lot14.test.ts` |
+| `§TESTS-LOT15` | Tests du lot 15 : téléphone, géographie, fichier des secteurs, zones, outil Carte. | `src/lib/lot15.test.ts` |
+| `§TESTS-LOT2` | Tests du lot 2 : rôles, affectation, tour de contrôle, vues d'ensemble. | `src/lib/lot2.test.ts` |
+| `§TESTS-LOT3` | Tests du lot 3 : étiquettes, mini-tchat, jalons, traces. | `src/lib/lot3.test.ts` |
+| `§TESTS-LOT4` | Tests du lot 4 : agenda, calendrier, frise, réglages, filtres, installation, mises à jour. | `src/lib/lot4.test.ts` |
+| `§TESTS-LOT5` | Tests du lot 5 : situations et notifications. | `src/lib/lot5.test.ts` |
+| `§TESTS-LOT6` | Tests du lot 6 : indicateurs. | `src/lib/lot6.test.ts` |
+| `§TESTS-LOT7` | Tests du lot 7 : tirage sans répétition, temps qui passe, messages, victoires, blagues. | `src/lib/lot7.test.ts` |
+| `§TESTS-LOT8` | Tests du lot 8 : la documentation intégrée (articles, ancres, captures, liens). | `src/lib/lot8.test.ts` |
+| `§TESTS-LOT9` | Tests du lot 9 : classeur Excel, export, archives, usage anonyme et erreurs. | `src/lib/lot9.test.ts` |
 | `§TESTS-REPERES` | Garde-fou des repères « § » : chacun est unique, et la table docs/REPERES.md | `src/lib/reperes.test.ts` |
+| `§TESTS-SCHEMA` | Tests du schéma : installation des tables sur un document vide, et mises à niveau d'une version à l'autre. | `src/grist/schema.test.ts` |
+| `§TESTS-SOCLE` | Tests du socle : sessions, connexions périmées, agents, absence de ressources extérieures. | `src/lib/lib.test.ts` |
 
 ## TEXTE
 
