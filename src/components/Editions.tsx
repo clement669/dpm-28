@@ -12,7 +12,7 @@ import {
 } from "../lib/modeles";
 import { aller } from "../navigation";
 import { Fenetre } from "./Fenetre";
-import { MessageErreur } from "./Erreur";
+import { ErreurSaisie, MessageErreur } from "./Erreur";
 
 export type Source = { type: "dossier"; dossier: Dossier } | { type: "modele"; modele: Modele };
 
@@ -68,7 +68,7 @@ export function AssistantEdition({ source, onFermer }: { source: Source; onFerme
 
   const creer = async (e: FormEvent) => {
     e.preventDefault();
-    if (!titre.trim()) return setErreur(new Error("Donnez un titre au dossier."));
+    if (!titre.trim()) return setErreur(new ErreurSaisie("Donnez un titre au dossier."));
     setEnvoi(true);
     try {
       const quand = Math.floor(Date.now() / 1000);

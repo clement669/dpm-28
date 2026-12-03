@@ -4,6 +4,7 @@ import { BoutonAide } from "../components/Aide";
 import { BadgeEcheance } from "../components/Badges";
 import { useMagasin } from "../donnees/magasin";
 import { estAdministrateur, estChefDivision } from "../lib/agents";
+import { rappelSauvegarde } from "../lib/sauvegarde";
 import { aujourdhui, dateCourte, statutEcheance } from "../lib/dates";
 import { quandEvenement } from "../components/FenetreEvenement";
 import { dossierClos, maSemaine, mesDossiers } from "../lib/dossiers";
@@ -113,7 +114,20 @@ export function Accueil() {
     { id: "indicateurs", titre: "Indicateurs", description: "Échéances tenues, temps d'attente, charge", icone: "fr-icon-line-chart-line", teinte: "blue-cumulus", action: () => aller({ page: "indicateurs" }) },
     { id: "outils", titre: "Outils", description: "Publipostage, extraction de texte…", icone: "fr-icon-tools-line", teinte: "yellow-tournesol", bientot: true },
     ...(estAdministrateur(m.moiReel) && !m.enTantQue
-      ? [{ id: "technicien", titre: "Espace technicien", description: "Retours, erreurs, usage, archives", icone: "fr-icon-terminal-box-line", teinte: "beige-gris-galet", action: () => aller({ page: "technicien" }) } as Tuile]
+      ? [
+          (() => {
+            // Lot 13 : la tuile rappelle, sans alerte, une sauvegarde locale qui date.
+            const rappel = rappelSauvegarde(m.configuration);
+            return {
+              id: "technicien",
+              titre: "Espace technicien",
+              description: rappel ?? "Retours, erreurs, usage, archives",
+              icone: "fr-icon-terminal-box-line",
+              teinte: "beige-gris-galet",
+              action: () => aller(rappel ? { page: "technicien", onglet: "export" } : { page: "technicien" }),
+            } as Tuile;
+          })(),
+        ]
       : []),
   ];
 
@@ -159,6 +173,11 @@ export function Accueil() {
                       <span className="liste-semaine__titre">{e.titre}</span>
                       <span className="texte-discret">· {quandEvenement(e).replace(/^[^,]*,?\s*/, "") || "journée entière"}</span>
                     </a>
+                    {e.lienVisio && e.jour === jour && (
+                      <a className="fr-btn fr-btn--sm fr-btn--tertiary fr-icon-video-chat-line fr-btn--icon-left liste-semaine__visio" href={e.lienVisio} target="_blank" rel="noopener noreferrer" title="Rejoindre la visio (nouvelle fenêtre)">
+                        Rejoindre
+                      </a>
+                    )}
                   </li>
                 ),
               })),

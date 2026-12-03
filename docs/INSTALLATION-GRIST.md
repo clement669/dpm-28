@@ -68,8 +68,20 @@ fonctionnent toujours) : signalez-le, et ajoutez les fichiers directement dans l
 La table Envois ne sert qu'à éviter les doublons après une coupure de réseau ; l'outil efface lui-même
 les clés de plus de 30 jours.
 
-Les vacances scolaires (zone B) sont connues jusqu'à l'été 2027 : elles seront à compléter pour
-2027-2028 (fichier `src/lib/moments.ts`).
+Passage au lot 13 (version 0.14.0) : la mise à jour crée la colonne LienVisio de la table
+Evenements. Ensuite, ouvrez **Diagnostic technique** :
+
+- « Calendrier scolaire officiel » doit être vert : les vacances (zone B, académie d'Orléans-Tours)
+  sont lues sur data.education.gouv.fr, il n'y a plus de dates à saisir chaque année. Orange : le
+  site du ministère ne répond pas depuis le poste (pare-feu, proxy) ; l'outil utilise alors sa copie
+  ou ses dates intégrées (connues jusqu'à l'été 2028).
+- « Sauvegarde du document » doit être vert : l'administrateur peut alors télécharger le document
+  complet depuis **Espace technicien › Export**. Orange : utilisez le menu du document Grist,
+  « Télécharger ».
+
+Nouvelles clés de la table Configuration, écrites par l'outil : « DerniereSauvegarde » et
+« DerniereSauvegardePar » (dernière sauvegarde complète), « PeriodesEcartees » (vacances décochées
+lors de l'ouverture des tableaux d'une année, pour ne plus les reproposer).
 
 ## 3. En faire une application (recommandé)
 

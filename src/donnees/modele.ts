@@ -303,6 +303,8 @@ export interface Evenement {
   participants: number[];
   dossier: number;
   creePar: string;
+  /** Lot 13 : lien de visioconférence (vide sinon). */
+  lienVisio: string;
 }
 
 export function versPeriode(l: Ligne): Periode {
@@ -345,6 +347,7 @@ export function versEvenement(l: Ligne): Evenement {
     participants: refs(l.Participants),
     dossier: ref(l.Dossier),
     creePar: texte(l.CreePar),
+    lienVisio: texte(l.LienVisio),
   };
 }
 

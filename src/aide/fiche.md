@@ -53,6 +53,12 @@ Les dates clés sans travail associé : une commission, un CTSD, une date de rem
 
 Tout ce qui a changé, par qui et quand. Les étiquettes personnelles et vos réglages n'y figurent jamais.
 
+## Envoyer par courriel {#courriel}
+
+![Envoyer un point sur un dossier](captures/courriel.png)
+
+L'enveloppe, à côté du titre, prépare un point d'étape sur le dossier : avancement, météo, responsable, échéance et prochaines étapes (tâches à venir et jalons). Le responsable et les personnes en appui sont proposés comme destinataires ; vous pouvez en ajouter et modifier le texte. **Ouvrir ma messagerie** ouvre un nouveau courriel déjà rédigé : relisez-le et envoyez-le. L'outil n'envoie rien lui-même.
+
 ## Garder le dossier sous la main {#raccourci}
 
 L'**étoile** à droite du titre ajoute le dossier à [Mes raccourcis](aide:accueil#raccourcis), sur l'accueil. Un second clic l'en retire.

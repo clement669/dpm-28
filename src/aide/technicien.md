@@ -22,6 +22,15 @@ Quand l'outil est utilisé (carte de chaleur par jour et par heure), les temps d
 
 Les dossiers **clos** d'une année passée sont compressés dans la table Archives (avec leurs tâches, jalons, situations, discussions et leur journal), puis retirés des tables de travail : le document s'allège. Trois étapes protègent l'opération : télécharger la sauvegarde Excel de l'année, taper **ARCHIVER**, puis confirmer. Les dossiers archivés restent consultables et peuvent être **restaurés** d'un clic.
 
+## Sauvegarder sur un poste {#sauvegarde}
+
+Grist garde déjà l'historique du document : on peut revenir à une version antérieure (menu « Historique du document », onglet « Instantanés »). La sauvegarde de l'onglet **Export** en fait une copie de plus, chez nous :
+
+- **Télécharger le document complet** : un fichier .grist avec toutes les tables et tous les réglages. En cas de besoin, il se réimporte tel quel dans Grist (« Importer un document »).
+- **Copie Excel de toutes les tables** : lisible sans Grist.
+
+Rangez les fichiers dans le dossier de la division sur le partage réseau, en gardant les plus récents. Une fois par semaine suffit : au-delà, la tuile « Espace technicien » de l'accueil le rappelle discrètement. Si l'outil ne peut pas télécharger le document (voir la page Diagnostic), le menu du document Grist propose aussi « Télécharger ».
+
 ## Exporter {#export}
 
 Un classeur Excel (lisible dans LibreOffice) avec un onglet par sujet, les noms en clair et les dates au format français ; ou une synthèse imprimable, à enregistrer en PDF. Les étiquettes personnelles et les réglages ne sont jamais exportés.

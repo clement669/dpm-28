@@ -21,6 +21,8 @@ class FauxGrist implements Transport {
   envoyerFichier = async () => 1;
   lireFichier = async () => new Blob();
   testerFichiers = async () => 0;
+  telechargerDocument = async () => new Blob();
+  testerSauvegarde = async () => undefined;
   async appliquer(actions: Action[]) {
     this.appels++;
     if (this.panne) throw this.panne;

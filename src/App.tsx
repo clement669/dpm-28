@@ -6,6 +6,7 @@ import { Celebration } from "./components/Celebration";
 import { LimiteErreur } from "./components/Erreur";
 import { CentreNotifications, useNotifications, useRappels } from "./components/CentreNotifications";
 import { chargerDonnees, Donnees, FournisseurMagasin, useMagasin } from "./donnees/magasin";
+import { actualiserCalendrierScolaire } from "./technique/calendrierScolaire";
 import { etatDocument, installer, mettreAJourContenus } from "./donnees/installation";
 import { transport } from "./donnees/transport";
 import { Accueil } from "./ecrans/Accueil";
@@ -86,6 +87,8 @@ export function App() {
         return;
       }
       setPhase({ nom: "pret", session: session.current, donnees });
+      // Lot 13 : dates officielles des vacances (sans attendre : les dates connues servent en attendant).
+      void actualiserCalendrierScolaire();
     } catch (e) {
       setPhase({ nom: "erreur", message: messageErreur(e) });
     }

@@ -41,9 +41,13 @@ export async function verifierIcones(): Promise<EtatVerification> {
 }
 
 export function verifierRessources(): EtatVerification {
-  const adresses = performance.getEntriesByType("resource").map((r) => r.name);
+  // Les échanges de données (pièces jointes, calendrier scolaire officiel…) ne comptent pas :
+  // seuls le code, les polices et les icônes doivent venir de l'adresse du widget.
+  const adresses = (performance.getEntriesByType("resource") as PerformanceResourceTiming[])
+    .filter((r) => !["fetch", "xmlhttprequest", "beacon"].includes(r.initiatorType))
+    .map((r) => r.name);
   const externes = ressourcesExternes(adresses, location.origin);
   return externes.length === 0
-    ? { statut: "ok", message: `${adresses.length} ressource(s) chargée(s), toutes depuis l'adresse du widget.` }
+    ? { statut: "ok", message: `${adresses.length} ressource(s) chargée(s) (code, polices, icônes), toutes depuis l'adresse du widget.` }
     : { statut: "attention", message: `Ressource(s) extérieure(s) : ${externes.join(", ")}` };
 }

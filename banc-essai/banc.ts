@@ -1,6 +1,6 @@
 /**
  * Banc d'essai : simule un document Grist dans le navigateur pour tester le widget sans Grist.
- * Uniquement en développement : npm run dev, puis /banc-essai/?etat=vide|lot0|lot1|lot2|lot3|lot4|lot5|lot8|lot9|lot10|lot11|installe|complet
+ * Uniquement en développement : npm run dev, puis /banc-essai/?etat=vide|lot0|lot1|lot2|lot3|lot4|lot5|lot8|lot9|lot10|lot11|lot12|installe|complet
  * (paramètres facultatifs : email=…, nom=…, role=…, bureau=1D,2D, admin=oui, rattache=non, absence=oui, ton=0..3, vous=oui, visite=oui,
  * deux=oui pour afficher côte à côte un second widget connecté en tant que Florence Avignon). Seules les actions utilisées par le widget sont simulées.
  */
@@ -178,8 +178,8 @@ if (etat !== "vide") {
   ajouterLigne(table("Agents"), { Email: "sophie.martin@ac-orleans-tours.fr", Prenom: "Sophie", Nom: "Martin", Role: "Cheffe de bureau", Bureau: ["L", "1D"], Actif: true });
   ajouterLigne(table("Agents"), { Email: "florence.avignon@ac-orleans-tours.fr", Prenom: "Florence", Nom: "Avignon", Role: "Agent", Bureau: ["L", "1D", "2D"], Actif: true });
 }
-const avant = (lot: number) => ["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11"].slice(0, lot).includes(etat);
-if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "installe", "complet"].includes(etat)) {
+const avant = (lot: number) => ["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12"].slice(0, lot).includes(etat);
+if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12", "installe", "complet"].includes(etat)) {
   const ag = table("Agents");
   ajouterColonne(ag, "NomComplet", { type: "Text", isFormula: true, formula: '" ".join(...)  $Prenom $Nom' });
   if (etat !== "lot1") {
@@ -268,8 +268,12 @@ if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "
     creerTableSimple("PiecesJointes", [["Dossier", "Ref:Dossiers"], ["Tache", "Ref:Taches"], ["Fichier", "Attachments"], ["Nom", "Text"], ["Taille", "Int"], ["TypeMime", "Text"], ["AjoutePar", "Text", "user.Email"], ["AjouteLe", "DateTime:Europe/Paris"]]);
     creerTableSimple("Envois", [["Cle", "Text"], ["Quand", "DateTime:Europe/Paris"]]);
   }
+  if (!avant(10)) {
+    // lot 13 et suivants
+    ajouterColonne(table("Evenements"), "LienVisio", { type: "Text", isFormula: false });
+  }
 }
-if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11"].includes(etat)) {
+if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12"].includes(etat)) {
   const ag = table("Agents");
   ag.lignes.get(1)!.Genre = "Féminin";
   ajouterLigne(ag, { Email: "marc.durand@ac-orleans-tours.fr", Prenom: "Marc", Nom: "Durand", Role: "Chef de division", Bureau: ["L", "Division"], Actif: true, Genre: "Masculin" });
@@ -299,7 +303,7 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
   ajouterLigne(d, { Titre: "Ouvertures de classes 2D", Type: "Annuel", BureauPilote: "2D", Responsable: 2, Echeance: jour(20), Avancement: "En cours", CreeLe: maintenant - 86400 * 10 });
   const d7 = ajouterLigne(d, { Titre: "Dotations horaires", Type: "Annuel", BureauPilote: "2D", Responsable: paul, Echeance: jour(4), Avancement: "En cours", CreeLe: maintenant - 86400 * 15 });
   ajouterLigne(t, { Dossier: d7, Titre: "Tableau de répartition", Responsable: paul, Echeance: jour(4), Avancement: "À faire", Ordre: 1 });
-  if (["complet", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11"].includes(etat)) {
+  if (["complet", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12"].includes(etat)) {
     const e = table("Etiquettes");
     const off = ajouterLigne(e, { Nom: "Carte scolaire", NomNormalise: "carte scolaire", Type: "Officielle", Portee: "2D", Couleur: "purple-glycine", Auteur: "julie.bernard@ac-orleans-tours.fr" });
     const eq = ajouterLigne(e, { Nom: "Relance mairie", NomNormalise: "relance mairie", Type: "Équipe", Couleur: "orange-terre-battue", Auteur: "florence.avignon@ac-orleans-tours.fr" });
@@ -361,7 +365,7 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
     ajouterLigne(table("Fermetures"), { Jour: date(2027, 5, 7), Libelle: "Pont de l'Ascension" });
     const ev = table("Evenements");
     ajouterLigne(ev, { Titre: "Réunion de division", Jour: jour(1), HeureDebut: "09:30", HeureFin: "11:00", Lieu: "Salle 204", Bureau: "Division", Description: "Ordre du jour : carte scolaire, congés de Noël, questions diverses.", CreePar: "marc.durand@ac-orleans-tours.fr" });
-    ajouterLigne(ev, { Titre: "Point carte scolaire", Jour: jour(0), HeureDebut: "14:00", HeureFin: "15:00", Lieu: "Bureau de Julie", Bureau: "2D", Participants: ["L", moi, 4], Dossier: d1, CreePar: utilisateur.Email });
+    ajouterLigne(ev, { Titre: "Point carte scolaire", Jour: jour(0), HeureDebut: "14:00", HeureFin: "15:00", Lieu: "", Bureau: "2D", Participants: ["L", moi, 4], Dossier: d1, CreePar: utilisateur.Email, ...(etat === "complet" ? { LienVisio: "https://visio.numerique.gouv.fr/abc-defg-hij" } : {}) });
     ajouterLigne(ev, { Titre: "CTSD", Jour: jour(6), HeureDebut: "14:00", HeureFin: "17:00", Lieu: "Salle du conseil", Bureau: "Division", Participants: ["L", moi, 3], CreePar: "marc.durand@ac-orleans-tours.fr" });
     ajouterLigne(ev, { Titre: "Formation Grist", Jour: jour(8), JourFin: jour(9), Lieu: "Visio", Bureau: "Division", CreePar: utilisateur.Email });
     // Lot 9 : retours, erreurs, statistiques d'usage, un dossier d'une année passée à archiver.

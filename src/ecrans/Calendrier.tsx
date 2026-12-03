@@ -11,7 +11,8 @@ import { Absence, absencesDuJour, depuisIso, enumeration, ensembleConges, jourFe
 import { dossierClos, mesDossiers } from "../lib/dossiers";
 import { peutVoirDetail } from "../lib/droits";
 import { calendrierIcs, congesVersIcs, EvenementIcs, evenementVersIcs } from "../lib/ics";
-import { VACANCES_ZONE_B } from "../lib/moments";
+import { Vacances } from "../lib/moments";
+import { useCalendrierScolaire } from "../technique/calendrierScolaire";
 import { aller } from "../navigation";
 import { telecharger } from "../technique/xlsx";
 
@@ -29,8 +30,8 @@ const FILTRES: { id: Filtre; libelle: string; icone: string }[] = [
 ];
 
 /** Vacances scolaires (zone B) qui couvrent ce jour, du samedi à la veille de la reprise. */
-function vacancesDe(j: number): string | null {
-  const v = VACANCES_ZONE_B.find((x) => depuisIso(x.debut) <= j && j < depuisIso(x.reprise));
+function vacancesDe(j: number, liste: Vacances[]): string | null {
+  const v = liste.find((x) => depuisIso(x.debut) <= j && j < depuisIso(x.reprise));
   return v ? `Vacances ${v.nom}` : null;
 }
 
@@ -41,6 +42,7 @@ export function Calendrier({ evenement }: { evenement?: number }) {
   const m = useMagasin();
   const jour = aujourdhui();
   const moi = m.moi!;
+  const calendrierScolaire = useCalendrierScolaire();
   const ouvertDepart = evenement ? m.evenements.find((e) => e.id === evenement) : undefined;
   const [mode, setMode] = useState<"mois" | "semaine">(() => (window.innerWidth < 640 ? "semaine" : "mois"));
   const [reference, setReference] = useState(ouvertDepart?.jour ?? jour);
@@ -155,8 +157,8 @@ export function Calendrier({ evenement }: { evenement?: number }) {
                 {semaine.map((j, iJour) => {
                   const horsMois = mode === "mois" && utc(j).getUTCMonth() !== d.getUTCMonth();
                   const ferme = jourFerme(j, m.fermetures);
-                  const vacances = filtres.has("vacances") ? vacancesDe(j) : null;
-                  const debutVacances = vacances && (iJour === 0 || vacancesDe(j - JOUR) !== vacances);
+                  const vacances = filtres.has("vacances") ? vacancesDe(j, calendrierScolaire.vacances) : null;
+                  const debutVacances = vacances && (iJour === 0 || vacancesDe(j - JOUR, calendrierScolaire.vacances) !== vacances);
                   const evts = filtres.has("evenements") ? evenementsDu(j) : [];
                   const dossiers = filtres.has("dossiers") ? parJourDossiers.get(j) ?? [] : [];
                   const absences = filtres.has("absences") && !ferme ? absencesDuJour(j, m.agents, poses, m.indisponibilites) : [];
@@ -204,7 +206,9 @@ export function Calendrier({ evenement }: { evenement?: number }) {
           <span><span className="pastille-legende pastille-legende--absence" aria-hidden="true" /> Absence (sans motif)</span>
           <span><span className="fr-icon-flag-fill fr-icon--xs" aria-hidden="true" /> Jalon · <span className="fr-icon-folder-2-line fr-icon--xs" aria-hidden="true" /> Échéance de dossier</span>
           <span><span className="pastille-legende pastille-legende--ferme" aria-hidden="true" /> Férié ou fermeture</span>
-          <span><span className="pastille-legende pastille-legende--vacances" aria-hidden="true" /> Vacances scolaires</span>
+          <span title={calendrierScolaire.source === "officiel" ? "Dates du calendrier scolaire officiel (data.education.gouv.fr), académie d'Orléans-Tours" : "Dates intégrées à l'outil : le calendrier officiel n'a pas pu être lu"}>
+            <span className="pastille-legende pastille-legende--vacances" aria-hidden="true" /> Vacances scolaires (zone B{calendrierScolaire.source === "officiel" ? ", calendrier officiel" : ""})
+          </span>
         </p>
       </div>
 
@@ -230,8 +234,9 @@ export function Calendrier({ evenement }: { evenement?: number }) {
 function PuceEvenement({ e, jour, onOuvrir }: { e: Evenement; jour: number; onOuvrir: () => void }) {
   const suite = e.jour < jour;
   return (
-    <button type="button" className={`puce-evenement puce-evenement--${e.bureau === "1D" ? "1d" : e.bureau === "2D" ? "2d" : "division"}`} title={`${e.titre} · ${quandEvenement(e)}${e.lieu ? ` · ${e.lieu}` : ""}`} onClick={onOuvrir}>
+    <button type="button" className={`puce-evenement puce-evenement--${e.bureau === "1D" ? "1d" : e.bureau === "2D" ? "2d" : "division"}`} title={`${e.titre} · ${quandEvenement(e)}${e.lieu ? ` · ${e.lieu}` : ""}${e.lienVisio ? " · en visio" : ""}`} onClick={onOuvrir}>
       {e.heureDebut && !suite && <span className="puce-evenement__heure">{heureCourte(e.heureDebut)}</span>}
+      {e.lienVisio && <span className="fr-icon-video-chat-line fr-icon--xs puce-evenement__visio" aria-label="en visio" />}
       <span className="puce-evenement__texte">{suite ? `(suite) ${e.titre}` : e.titre}</span>
     </button>
   );

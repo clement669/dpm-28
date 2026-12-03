@@ -2,8 +2,9 @@
  * Le temps qui passe : vacances scolaires (zone B, académie d'Orléans-Tours), jours fériés,
  * horaires de la division et « moments » de la journée qui colorent les messages d'accueil.
  *
- * Les vacances sont saisies ici pour chaque année scolaire (calendrier officiel, arrêté du
- * 22 octobre 2025 pour 2026-2027). À compléter chaque année.
+ * Lot 13 : les vacances viennent du calendrier officiel du ministère (voir
+ * technique/calendrierScolaire.ts). La liste ci-dessous n'est qu'une solution de secours, utilisée
+ * si le site du ministère ne répond pas et qu'aucune copie récente n'est gardée sur le poste.
  */
 
 export interface Vacances {
@@ -12,15 +13,25 @@ export interface Vacances {
   debut: string;
   /** Jour de reprise des cours, AAAA-MM-JJ. */
   reprise: string;
+  /** Année scolaire (« 2026-2027 »), connue avec le calendrier officiel. */
+  annee?: string;
+  /** Seul le début est publié : la reprise est une estimation (fin août). */
+  finAConfirmer?: boolean;
 }
 
 export const VACANCES_ZONE_B: Vacances[] = [
-  { nom: "de la Toussaint", debut: "2026-10-17", reprise: "2026-11-02" },
-  { nom: "de Noël", debut: "2026-12-19", reprise: "2027-01-04" },
-  { nom: "d'hiver", debut: "2027-02-20", reprise: "2027-03-08" },
-  { nom: "de printemps", debut: "2027-04-17", reprise: "2027-05-03" },
-  { nom: "de l'Ascension", debut: "2027-05-06", reprise: "2027-05-10" },
-  { nom: "d'été", debut: "2027-07-03", reprise: "2027-09-01" },
+  { nom: "de la Toussaint", debut: "2026-10-17", reprise: "2026-11-02", annee: "2026-2027" },
+  { nom: "de Noël", debut: "2026-12-19", reprise: "2027-01-04", annee: "2026-2027" },
+  { nom: "d'hiver", debut: "2027-02-20", reprise: "2027-03-08", annee: "2026-2027" },
+  { nom: "de printemps", debut: "2027-04-17", reprise: "2027-05-03", annee: "2026-2027" },
+  { nom: "de l'Ascension", debut: "2027-05-07", reprise: "2027-05-10", annee: "2026-2027" },
+  { nom: "d'été", debut: "2027-07-03", reprise: "2027-09-02", annee: "2026-2027" },
+  { nom: "de la Toussaint", debut: "2027-10-23", reprise: "2027-11-08", annee: "2027-2028" },
+  { nom: "de Noël", debut: "2027-12-18", reprise: "2028-01-03", annee: "2027-2028" },
+  { nom: "d'hiver", debut: "2028-02-05", reprise: "2028-02-21", annee: "2027-2028" },
+  { nom: "de printemps", debut: "2028-04-08", reprise: "2028-04-24", annee: "2027-2028" },
+  { nom: "de l'Ascension", debut: "2028-05-25", reprise: "2028-05-29", annee: "2027-2028" },
+  { nom: "d'été", debut: "2028-07-04", reprise: "2028-09-01", annee: "2027-2028", finAConfirmer: true },
 ];
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

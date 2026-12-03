@@ -7,6 +7,7 @@ import { estAnniversaire, normaliserEmail } from "../lib/agents";
 import { aujourdhui } from "../lib/dates";
 import { implication } from "../lib/dossiers";
 import { elementsMessages } from "../lib/notifications";
+import { useVacances } from "../technique/calendrierScolaire";
 import { HORAIRES_PAR_DEFAUT, jourIso, joursOuvresEntre, lireHeure, moment, prochainesVacances, salutation } from "../lib/moments";
 import { demandesPour } from "../lib/situations";
 import { tirer } from "../lib/tirage";
@@ -31,7 +32,7 @@ export function EnTeteAccueil({ resume }: { resume: string }) {
     sortieVendredi: lireHeure(m.configuration.HeureSortieVendredi, HORAIRES_PAR_DEFAUT.sortieVendredi),
   };
   const momentActuel = moment(maintenant, horaires);
-  const vac = prochainesVacances(maintenant);
+  const vac = prochainesVacances(maintenant, useVacances());
   const vacances = vac ? { nom: vac.vacances.nom, jours: vac.jours, enCours: vac.enCours } : null;
 
   // Dernière visite lue une seule fois, avant d'être remplacée par aujourd'hui.

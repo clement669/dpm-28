@@ -126,11 +126,11 @@ export function feuillesExport(x: DonneesExport, annee?: string): Feuille[] {
     },
     {
       nom: "Événements",
-      colonnes: ["Titre", "Jour", "Dernier jour", "Début", "Fin", "Lieu", "Pour", "Dossier", "Précisions"],
+      colonnes: ["Titre", "Jour", "Dernier jour", "Début", "Fin", "Lieu", "Visio", "Pour", "Dossier", "Précisions"],
       lignes: (x.evenements ?? [])
         .filter((e) => !annee || dansLAnnee(e.jour, annee))
         .sort((a, b) => a.jour - b.jour)
-        .map((e) => [e.titre, d(e.jour), d(e.jourFin), e.heureDebut, e.heureFin, e.lieu, e.participants.length ? noms(e.participants) : e.bureau || "Division", titre(e.dossier), e.description]),
+        .map((e) => [e.titre, d(e.jour), d(e.jourFin), e.heureDebut, e.heureFin, e.lieu, e.lienVisio ?? "", e.participants.length ? noms(e.participants) : e.bureau || "Division", titre(e.dossier), e.description]),
     },
     {
       nom: "Équipe",

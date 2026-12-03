@@ -3,6 +3,9 @@ import { ErreurLectureSeule } from "../donnees/magasin";
 import { journaliser } from "../technique/journal";
 import { ouvrirRetour } from "./Retour";
 
+/** Saisie à corriger : affichée telle quelle, sans alerte technique ni journal d'erreurs. */
+export class ErreurSaisie extends Error {}
+
 /** Détails techniques d'une erreur, pour l'administrateur (copiables). */
 export function detailsTechniques(erreur: unknown): string {
   const e = erreur instanceof Error ? erreur : new Error(String(erreur));
@@ -40,9 +43,11 @@ function InfosTechniques({ erreur }: { erreur: unknown }) {
  */
 export function MessageErreur({ erreur, onFermer, action = "L'enregistrement n'a pas abouti." }: { erreur: unknown; onFermer?: () => void; action?: string }) {
   const lectureSeule = erreur instanceof ErreurLectureSeule;
+  const saisie = erreur instanceof ErreurSaisie;
   useEffect(() => {
-    if (!lectureSeule) void journaliser(erreur);
-  }, [erreur, lectureSeule]);
+    if (!lectureSeule && !saisie) void journaliser(erreur);
+  }, [erreur, lectureSeule, saisie]);
+  if (saisie) return <p className="fr-error-text fr-mb-2w" role="alert">{(erreur as Error).message}</p>;
   if (lectureSeule) {
     return (
       <div className="fr-alert fr-alert--info fr-alert--sm fr-mb-2w" role="status">

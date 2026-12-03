@@ -9,7 +9,7 @@
 import { Conge, Fermeture, Indisponibilite, Periode } from "../donnees/modele";
 import { Agent, estAdministrateur, estChefDivision, nomAgent } from "./agents";
 import { personnesEncadrees } from "./droits";
-import { paques, VACANCES_ZONE_B } from "./moments";
+import { paques, Vacances, VACANCES_ZONE_B } from "./moments";
 
 export const JOUR = 86400;
 export const MOMENTS = ["Matin", "Après-midi"] as const;
@@ -111,6 +111,7 @@ export function texteDates(debut: number, fin: number): string {
     const n = d.getUTCDate();
     return `${n === 1 ? "1er" : n} ${MOIS[d.getUTCMonth()]}${annee ? ` ${d.getUTCFullYear()}` : ""}`;
   };
+  if (debut === fin) return `le ${court(debut, true)}`;
   const memeAnnee = utc(debut).getUTCFullYear() === utc(fin).getUTCFullYear();
   if (memeAnnee && utc(debut).getUTCMonth() === utc(fin).getUTCMonth()) {
     const n = utc(debut).getUTCDate();
@@ -314,19 +315,54 @@ export interface Suggestion {
   titre: string;
   debut: number;
   fin: number;
+  /** Année scolaire (« 2026-2027 ») quand elle est connue. */
+  annee?: string;
+  /** Fin estimée (seul le début de l'été est publié). */
+  finAConfirmer?: boolean;
 }
 
-/** Premières vacances à venir : du premier au dernier jour ouvré (comme les tableaux Excel). */
-export function periodesSuggerees(jour: number, existantes: Periode[]): Suggestion[] {
-  return VACANCES_ZONE_B.map((v) => {
-    let debut = depuisIso(v.debut);
-    while (estWeekEnd(debut)) debut += JOUR;
-    let fin = depuisIso(v.reprise) - JOUR;
-    while (estWeekEnd(fin)) fin -= JOUR;
-    return { titre: `Congés ${v.nom} ${utc(debut).getUTCFullYear()}`, debut, fin };
-  })
-    .filter((s) => s.fin >= jour && s.fin >= s.debut && !existantes.some((p) => p.debut === s.debut && p.fin === s.fin))
+/** Une période de vacances → tableau proposé, du premier au dernier jour ouvré (comme les tableaux Excel). */
+export function suggestionDe(v: Vacances): Suggestion | null {
+  let debut = depuisIso(v.debut);
+  while (estWeekEnd(debut)) debut += JOUR;
+  let fin = depuisIso(v.reprise) - JOUR;
+  while (estWeekEnd(fin)) fin -= JOUR;
+  if (fin < debut) return null;
+  return { titre: `Congés ${v.nom} ${utc(debut).getUTCFullYear()}`, debut, fin, ...(v.annee ? { annee: v.annee } : {}), ...(v.finAConfirmer ? { finAConfirmer: true } : {}) };
+}
+
+/** Un tableau existant couvre déjà ces vacances (mêmes dates, ou dates retouchées qui les chevauchent). */
+const dejaOuverte = (s: Suggestion, existantes: Periode[]) => existantes.some((p) => p.debut <= s.fin && s.debut <= p.fin);
+
+/** Vacances à venir qui n'ont pas encore de tableau (les trois premières). */
+export function periodesSuggerees(jour: number, existantes: Periode[], vacances: Vacances[] = VACANCES_ZONE_B): Suggestion[] {
+  return vacances
+    .map(suggestionDe)
+    .filter((s): s is Suggestion => s !== null && s.fin >= jour && !dejaOuverte(s, existantes))
     .slice(0, 3);
+}
+
+/**
+ * Lot 13 : années scolaires dont des tableaux restent à ouvrir (vacances pas encore commencées
+ * et sans tableau), dans l'ordre. L'administrateur les ouvre toutes en un clic.
+ */
+export function anneesAOuvrir(jour: number, existantes: Periode[], vacances: Vacances[], ecartees: number[] = []): { annee: string; suggestions: Suggestion[] }[] {
+  const parAnnee = new Map<string, Suggestion[]>();
+  for (const s of vacances.map(suggestionDe)) {
+    if (!s || !s.annee || s.debut <= jour || dejaOuverte(s, existantes) || ecartees.includes(s.debut)) continue;
+    parAnnee.set(s.annee, [...(parAnnee.get(s.annee) ?? []), s]);
+  }
+  return [...parAnnee].sort(([a], [b]) => a.localeCompare(b)).map(([annee, suggestions]) => ({ annee, suggestions }));
+}
+
+/** Lot 13 : vacances décochées lors d'une ouverture groupée (premiers jours, Configuration). */
+export const CLE_ECARTEES = "PeriodesEcartees";
+export function lireEcartees(configuration: Record<string, string>): number[] {
+  return (configuration[CLE_ECARTEES] ?? "").split(",").map((x) => x.trim()).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x)).map(depuisIso);
+}
+export function ecrireEcartees(actuelles: number[], ajout: number[], jour: number): string {
+  // On ne garde que l'avenir : la liste ne grossit pas d'année en année.
+  return [...new Set([...actuelles, ...ajout])].filter((j) => j >= jour).sort((a, b) => a - b).map(versIso).join(",");
 }
 
 /** Périodes en cours ou à venir d'abord (par date), puis les passées (les plus récentes d'abord). */

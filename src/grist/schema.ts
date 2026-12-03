@@ -394,6 +394,8 @@ export const TABLE_EVENEMENTS: DefTable = {
     { id: "Dossier", type: "Ref:Dossiers", affichage: "Titre" },
     { id: "CreePar", type: "Text", formuleCreation: "user.Email" },
     { id: "CreeLe", type: "DateTime:Europe/Paris" },
+    /** Lot 13 : lien de la visioconférence (Visio de l'État, Teams…). */
+    { id: "LienVisio", type: "Text" },
   ],
 };
 

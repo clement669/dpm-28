@@ -6,6 +6,7 @@ import { aujourdhui } from "../lib/dates";
 import { nomAgent } from "../lib/agents";
 import { periodesSuggerees, seuilDe, texteDates, versIso } from "../lib/conges";
 import { aller } from "../navigation";
+import { useVacances } from "../technique/calendrierScolaire";
 import { Fenetre } from "./Fenetre";
 
 /**
@@ -15,7 +16,8 @@ import { Fenetre } from "./Fenetre";
 export function FenetrePeriode({ periode, onFermer }: { periode?: Periode; onFermer: () => void }) {
   const m = useMagasin();
   const jour = aujourdhui();
-  const suggestions = periode ? [] : periodesSuggerees(jour, m.periodes);
+  const vacances = useVacances();
+  const suggestions = periode ? [] : periodesSuggerees(jour, m.periodes, vacances);
   const [titre, setTitre] = useState(periode?.titre ?? "");
   const [debut, setDebut] = useState(periode ? versIso(periode.debut) : "");
   const [fin, setFin] = useState(periode ? versIso(periode.fin) : "");
@@ -88,6 +90,7 @@ export function FenetrePeriode({ periode, onFermer }: { periode?: Periode; onFer
                     type="button"
                     className="fr-tag"
                     aria-pressed={titre === s.titre}
+                    title={s.finAConfirmer ? "Seul le début de ces vacances est publié : vérifiez le dernier jour." : undefined}
                     onClick={() => {
                       setTitre(s.titre);
                       setDebut(versIso(s.debut));

@@ -16,6 +16,8 @@ export interface EvenementIcs {
   heureFin?: string;
   lieu?: string;
   description?: string;
+  /** Lot 13 : lien de visioconférence (propriété URL, rappelé dans la description). */
+  visio?: string;
 }
 
 const FUSEAU = [
@@ -80,8 +82,11 @@ export function calendrierIcs(evenements: EvenementIcs[], nom: string, maintenan
       lignes.push(`DTSTART;VALUE=DATE:${date(e.jour)}`, `DTEND;VALUE=DATE:${date(dernier + JOUR)}`, "TRANSP:TRANSPARENT");
     }
     lignes.push(`SUMMARY:${echapper(e.titre)}`);
-    if (e.lieu) lignes.push(`LOCATION:${echapper(e.lieu)}`);
-    if (e.description) lignes.push(`DESCRIPTION:${echapper(e.description)}`);
+    const lieu = e.lieu || (e.visio ? "Visioconférence" : "");
+    if (lieu) lignes.push(`LOCATION:${echapper(lieu)}`);
+    const description = [e.visio ? `Rejoindre la visio : ${e.visio}` : "", e.description ?? ""].filter(Boolean).join("\n\n");
+    if (description) lignes.push(`DESCRIPTION:${echapper(description)}`);
+    if (e.visio) lignes.push(`URL:${e.visio}`);
     lignes.push("END:VEVENT");
   }
   lignes.push("END:VCALENDAR");
@@ -89,7 +94,7 @@ export function calendrierIcs(evenements: EvenementIcs[], nom: string, maintenan
 }
 
 export function evenementVersIcs(e: Evenement): EvenementIcs {
-  return { uid: `evenement-${e.id}@pilotage-dpm`, titre: e.titre, jour: e.jour, jourFin: e.jourFin, heureDebut: e.heureDebut, heureFin: e.heureFin, lieu: e.lieu, description: e.description };
+  return { uid: `evenement-${e.id}@pilotage-dpm`, titre: e.titre, jour: e.jour, jourFin: e.jourFin, heureDebut: e.heureDebut, heureFin: e.heureFin, lieu: e.lieu, description: e.description, visio: e.lienVisio || undefined };
 }
 
 /**

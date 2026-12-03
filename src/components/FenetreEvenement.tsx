@@ -9,7 +9,10 @@ import { peutVoirDetail } from "../lib/droits";
 import { calendrierIcs, evenementVersIcs, nomFichier } from "../lib/ics";
 import { BUREAUX_PILOTES } from "../lib/referentiels";
 import { telecharger } from "../technique/xlsx";
+import { courrielEvenement } from "../lib/courriel";
+import { ADRESSE_VISIO, fournisseurVisio, normaliserLienVisio } from "../lib/visio";
 import { Avatar } from "./Avatar";
+import { FenetreCourriel } from "./Courriel";
 import { Fenetre } from "./Fenetre";
 import { MessageErreur } from "./Erreur";
 
@@ -36,6 +39,7 @@ export function DetailEvenement({ evenement: e, onFermer, onModifier }: { evenem
   const m = useMagasin();
   const [erreur, setErreur] = useState<unknown>(null);
   const [suppression, setSuppression] = useState(false);
+  const [courriel, setCourriel] = useState(false);
   const participants = e.participants.map((id) => m.agents.find((a) => a.id === id)).filter((a) => a !== undefined);
   const dossier = m.dossiers.find((d) => d.id === e.dossier);
   const auteur = m.agents.find((a) => normaliserEmail(a.email) === normaliserEmail(e.creePar));
@@ -50,6 +54,13 @@ export function DetailEvenement({ evenement: e, onFermer, onModifier }: { evenem
     }
   };
 
+  // Le courriel remplace le détail le temps de sa rédaction (une seule fenêtre à la fois), puis on y revient.
+  if (courriel) {
+    const invites = participants.length ? participants : m.agents.filter((a) => a.actif && (e.bureau === "Division" || !e.bureau || a.bureaux.includes(e.bureau)));
+    const proposes = invites.filter((a) => a.id !== m.moi?.id);
+    return <FenetreCourriel courriel={courrielEvenement(e, quandEvenement(e), { moi: m.moi })} proposes={proposes} preselection={proposes.map((a) => a.id)} onFermer={() => setCourriel(false)} />;
+  }
+
   return (
     <Fenetre titre={e.titre} onFermer={onFermer}>
       {erreur !== null && <MessageErreur erreur={erreur} onFermer={() => setErreur(null)} />}
@@ -62,6 +73,17 @@ export function DetailEvenement({ evenement: e, onFermer, onModifier }: { evenem
           <div>
             <dt><span className="fr-icon-map-pin-2-line fr-icon--sm" aria-hidden="true" /> Où</dt>
             <dd>{e.lieu}</dd>
+          </div>
+        )}
+        {e.lienVisio && (
+          <div>
+            <dt><span className="fr-icon-video-chat-line fr-icon--sm" aria-hidden="true" /> Visio</dt>
+            <dd className="detail-evenement__visio">
+              <a className="fr-btn fr-btn--sm fr-icon-video-chat-line fr-btn--icon-left" href={e.lienVisio} target="_blank" rel="noopener noreferrer" title={`${e.lienVisio} (nouvelle fenêtre)`}>
+                Rejoindre la visio
+              </a>
+              <span className="fr-text--xs texte-discret">{fournisseurVisio(e.lienVisio)}</span>
+            </dd>
           </div>
         )}
         <div>
@@ -104,9 +126,11 @@ export function DetailEvenement({ evenement: e, onFermer, onModifier }: { evenem
               <li><button type="button" className="fr-btn fr-btn--secondary fr-icon-edit-line fr-btn--icon-left" onClick={onModifier}>Modifier</button></li>
             </>
           )}
+          <li><button type="button" className="fr-btn fr-btn--secondary fr-icon-mail-line fr-btn--icon-left" onClick={() => setCourriel(true)}>Envoyer par courriel</button></li>
           <li><button type="button" className="fr-btn fr-icon-calendar-2-line fr-btn--icon-left" onClick={() => telechargerEvenement(e)}>Ajouter à mon agenda</button></li>
         </ul>
       )}
+
     </Fenetre>
   );
 }
@@ -123,23 +147,29 @@ export function FenetreEvenement({ evenement: e, jourPropose, dossierPropose, on
   const [debut, setDebut] = useState(e?.heureDebut ?? "09:30");
   const [fin, setFin] = useState(e?.heureFin ?? "10:30");
   const [lieu, setLieu] = useState(e?.lieu ?? "");
+  const [visio, setVisio] = useState(e?.lienVisio ?? "");
   const [bureau, setBureau] = useState(e?.bureau || "Division");
   const [participants, setParticipants] = useState<number[]>(e?.participants ?? []);
   const [dossier, setDossier] = useState(e?.dossier ?? dossierPropose ?? 0);
   const [description, setDescription] = useState(e?.description ?? "");
   const [erreur, setErreur] = useState<unknown>(null);
+  /** Saisie à corriger (message précis, sans alerte technique). */
+  const [probleme, setProbleme] = useState("");
   const [envoi, setEnvoi] = useState(false);
   const actifs = m.agents.filter((a) => a.actif).sort((a, b) => nomAgent(a).localeCompare(nomAgent(b), "fr"));
   const dossiers = m.dossiers.filter((d) => !dossierClos(d) && peutVoirDetail(moi, d, m.taches)).sort((a, b) => a.titre.localeCompare(b.titre, "fr"));
 
   const valider = async (ev: FormEvent) => {
     ev.preventDefault();
+    setProbleme("");
     const j = dateSaisieVersGrist(jour);
     const jf = plusieurs ? dateSaisieVersGrist(jourFin) : null;
-    if (!titre.trim()) return setErreur(new Error("Donnez un titre à l'événement."));
-    if (j === null) return setErreur(new Error("Indiquez le jour."));
-    if (plusieurs && (jf === null || jf < j)) return setErreur(new Error("Le dernier jour doit être après le premier."));
-    if (!entiere && fin && fin <= debut && !plusieurs) return setErreur(new Error("L'heure de fin doit être après l'heure de début."));
+    if (!titre.trim()) return setProbleme("Donnez un titre à l'événement.");
+    if (j === null) return setProbleme("Indiquez le jour.");
+    if (plusieurs && (jf === null || jf < j)) return setProbleme("Le dernier jour doit être après le premier.");
+    if (!entiere && fin && fin <= debut && !plusieurs) return setProbleme("L'heure de fin doit être après l'heure de début.");
+    const lienVisio = normaliserLienVisio(visio);
+    if (lienVisio === null) return setProbleme("Le lien de visio ne ressemble pas à une adresse web : copiez-le depuis l'invitation (il commence par https://).");
     const valeurs = {
       Titre: titre.trim(),
       Jour: j,
@@ -147,6 +177,7 @@ export function FenetreEvenement({ evenement: e, jourPropose, dossierPropose, on
       HeureDebut: entiere ? "" : debut,
       HeureFin: entiere ? "" : fin,
       Lieu: lieu.trim(),
+      LienVisio: lienVisio,
       Bureau: bureau,
       Participants: versListeGrist(participants),
       Dossier: dossier || null,
@@ -161,7 +192,7 @@ export function FenetreEvenement({ evenement: e, jourPropose, dossierPropose, on
       const invites = participants.length ? participants : actifs.filter((a) => bureau === "Division" || a.bureaux.includes(bureau)).map((a) => a.id);
       const nouveaux = e ? invites.filter((x) => !e.participants.includes(x)) : invites;
       const anciens = e ? invites.filter((x) => e.participants.includes(x) || !e.participants.length) : [];
-      const q = quandEvenement({ jour: j, jourFin: plusieurs ? jf : null, heureDebut: valeurs.HeureDebut, heureFin: valeurs.HeureFin });
+      const q = quandEvenement({ jour: j, jourFin: plusieurs ? jf : null, heureDebut: valeurs.HeureDebut, heureFin: valeurs.HeureFin }) + (lienVisio && !valeurs.Lieu ? ", en visio" : "");
       await m.notifier([
         ...(nouveaux.length ? [{ destinataires: nouveaux, type: "evenement" as const, titre: "Calendrier de la division", texte: `${nomAgent(moi)} vous invite : « ${valeurs.Titre} », ${q}${valeurs.Lieu ? ` (${valeurs.Lieu})` : ""}.`, dossier: 0, lien: `#/calendrier/evenement/${id}` }] : []),
         ...(anciens.length ? [{ destinataires: anciens, type: "evenement" as const, titre: "Calendrier de la division", texte: `${nomAgent(moi)} a modifié « ${valeurs.Titre} » : ${q}${valeurs.Lieu ? ` (${valeurs.Lieu})` : ""}.`, dossier: 0, lien: `#/calendrier/evenement/${id}` }] : []),
@@ -218,7 +249,18 @@ export function FenetreEvenement({ evenement: e, jourPropose, dossierPropose, on
         )}
         <div className="fr-input-group">
           <label className="fr-label" htmlFor="evt-lieu">Lieu <span className="fr-hint-text">facultatif</span></label>
-          <input id="evt-lieu" className="fr-input" value={lieu} maxLength={100} placeholder="Salle de réunion, visio…" onChange={(x) => setLieu(x.target.value)} />
+          <input id="evt-lieu" className="fr-input" value={lieu} maxLength={100} placeholder="Salle de réunion, bureau du DASEN…" onChange={(x) => setLieu(x.target.value)} />
+        </div>
+        <div className="fr-input-group">
+          <label className="fr-label" htmlFor="evt-visio">
+            Lien de visioconférence <span className="fr-hint-text">Facultatif. Collez le lien de la réunion (Visio, Teams…) : un bouton « Rejoindre » apparaîtra.</span>
+          </label>
+          <input id="evt-visio" className="fr-input" type="url" inputMode="url" value={visio} placeholder="https://visio.numerique.gouv.fr/…" onChange={(x) => setVisio(x.target.value)} />
+          {!visio && (
+            <p className="fr-text--xs fr-mt-1v fr-mb-0">
+              <a className="fr-link fr-link--sm" href={ADRESSE_VISIO} target="_blank" rel="noopener noreferrer" title="Visio, La Suite numérique (nouvelle fenêtre)">Créer une salle sur Visio</a>, puis collez son lien ici.
+            </p>
+          )}
         </div>
         <fieldset className="fr-fieldset">
           <legend className="fr-fieldset__legend fr-text--regular">Pour qui ?</legend>
@@ -256,9 +298,10 @@ export function FenetreEvenement({ evenement: e, jourPropose, dossierPropose, on
           </div>
         )}
         <div className="fr-input-group">
-          <label className="fr-label" htmlFor="evt-description">Précisions <span className="fr-hint-text">facultatives (ordre du jour, lien de visio…)</span></label>
+          <label className="fr-label" htmlFor="evt-description">Précisions <span className="fr-hint-text">facultatives (ordre du jour, documents à prévoir…)</span></label>
           <textarea id="evt-description" className="fr-input" rows={3} value={description} onChange={(x) => setDescription(x.target.value)} />
         </div>
+        {probleme && <p className="fr-error-text" role="alert">{probleme}</p>}
         {erreur !== null && <MessageErreur erreur={erreur} onFermer={() => setErreur(null)} />}
         <ul className="fr-btns-group fr-btns-group--inline-md fr-btns-group--right fr-mt-2w">
           <li><button type="button" className="fr-btn fr-btn--secondary" onClick={onFermer}>Annuler</button></li>

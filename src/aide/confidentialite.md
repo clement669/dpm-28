@@ -21,6 +21,12 @@ Les liens et les pièces jointes d'un dossier s'affichent pour les personnes qui
 - Les **indisponibilités longues** n'ont pas de motif : il n'est ni demandé ni enregistré.
 - On ne pose des congés que pour soi, ou pour les personnes qu'on encadre (elles sont alors prévenues).
 
+## Ce qui sort de l'outil {#sorties}
+
+- **Calendrier scolaire** : l'outil lit les dates des vacances sur le site du ministère (data.education.gouv.fr). Il ne lui envoie aucune donnée de la division.
+- **Courriels** : « Envoyer par courriel » ouvre votre propre messagerie avec un texte prêt ; l'outil n'envoie rien lui-même, et vous choisissez les destinataires.
+- **Sauvegardes** : le document téléchargé par l'administrateur contient toutes les données de la division, noms compris. Rangez-le dans un dossier à accès restreint du partage réseau, comme les autres fichiers de travail de la division.
+
 ## Ce qui reste personnel {#personnel}
 
 - Vos **réglages**, vos **étiquettes personnelles** et votre **anniversaire** ne sont visibles que de vous.

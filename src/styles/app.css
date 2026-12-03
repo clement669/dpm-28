@@ -3862,7 +3862,8 @@ button.notification__merci:hover { transform: scale(1.04); }
 /* Étoile « raccourci » d'une fiche dossier */
 .fiche__ligne-titre { display: flex; align-items: flex-start; gap: 0.5rem; }
 .fiche__ligne-titre .fiche__titre { flex: 1; min-width: 0; }
-.etoile {
+.etoile,
+.bouton-rond {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3874,7 +3875,8 @@ button.notification__merci:hover { transform: scale(1.04); }
   background: transparent;
   transition: transform 0.35s var(--ressort), color 0.15s ease;
 }
-.etoile:hover:not(:disabled) { background: var(--background-default-grey-hover); }
+.etoile:hover:not(:disabled),
+.bouton-rond:hover:not(:disabled) { background: var(--background-default-grey-hover); color: var(--text-action-high-blue-france); }
 .etoile--active { color: var(--text-label-yellow-tournesol); animation: etoile-brille 0.5s var(--ressort); }
 .etoile:disabled { opacity: 0.4; cursor: default; }
 @keyframes etoile-brille { 0% { transform: scale(0.6) rotate(-20deg); } 100% { transform: scale(1) rotate(0); } }
@@ -4447,3 +4449,64 @@ button.document__titre { color: var(--text-action-high-blue-france); text-decora
   .indicateur-reseau { left: 0.5rem; right: 0.5rem; bottom: 0.5rem; max-width: none; }
 }
 a.document__titre { color: var(--text-action-high-blue-france); }
+
+/* ---------- Lot 13 : visio, courriel, calendrier officiel, sauvegarde ---------- */
+.liste-semaine li:has(.liste-semaine__visio) { display: flex; align-items: center; gap: 0.5rem; }
+.liste-semaine li:has(.liste-semaine__visio) .liste-semaine__lien { flex: 1; min-width: 0; }
+.liste-semaine__visio { flex-shrink: 0; }
+.detail-evenement__visio { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.detail-evenement__visio .fr-btn { margin: 0; }
+.puce-evenement__visio { flex-shrink: 0; opacity: 0.8; }
+.courriel__corps { font-family: inherit; line-height: 1.5; resize: vertical; min-height: 12rem; }
+.courriel__alerte { color: var(--text-default-warning); }
+.proposition-annee {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  border-left: 4px solid var(--border-plain-info);
+  border-radius: 0.25rem;
+  background: var(--background-contrast-info);
+  animation: apparition 0.3s ease-out;
+}
+.proposition-annee__icone { color: var(--text-default-info); }
+.proposition-annee__icone::before { --icon-size: 1.5rem; }
+.proposition-annee__texte { flex: 1 1 20rem; min-width: 0; }
+.proposition-annee__boutons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.proposition-annee__boutons .fr-btn { margin: 0; }
+.liste-annee { list-style: none; margin: 0 0 1rem; padding: 0; }
+.liste-annee li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border-default-grey);
+  transition: opacity 0.2s;
+}
+.liste-annee li:last-child { border-bottom: 0; }
+.liste-annee__ligne--decochee { opacity: 0.55; }
+.liste-annee__seuil { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
+.liste-annee__seuil .fr-label { color: var(--text-mention-grey); margin: 0; }
+.liste-annee__seuil .fr-input { width: 5rem; margin: 0; }
+@media (max-width: 36em) {
+  .liste-annee li { flex-direction: column; align-items: stretch; }
+  .liste-annee__seuil { justify-content: flex-start; padding-left: 2rem; }
+}
+/* Un bouton avec icône ET texte (fr-btn--icon-left) dans un groupe de boutons ne doit jamais être
+   réduit à son icône (règle du DSFR prévue pour les groupes « --icon-left ») : on applique la même
+   mise en forme que le DSFR pour ces groupes. */
+.fr-btns-group:not(.fr-btns-group--sm):not(.fr-btns-group--lg):not([class^=fr-btns-group--icon-]):not([class*=" fr-btns-group--icon-"]) .fr-btn.fr-btn--icon-left[class*=" fr-icon-"] {
+  max-height: none;
+  max-width: 100%;
+  overflow: initial;
+  padding: 0.5rem 1rem;
+  justify-content: center;
+}
+.fr-btns-group:not(.fr-btns-group--sm):not(.fr-btns-group--lg):not([class^=fr-btns-group--icon-]):not([class*=" fr-btns-group--icon-"]) .fr-btn.fr-btn--icon-left[class*=" fr-icon-"]::before {
+  --icon-size: 1rem;
+  margin-left: -0.125rem;
+  margin-right: 0.5rem;
+}

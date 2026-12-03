@@ -9,6 +9,9 @@ import { adresseApplication } from "../lib/application";
 import { estPlusRecente, lireVersionEnLigne, rechargerPage, rechargerWidget, VersionEnLigne } from "../lib/miseAJour";
 import { transport } from "../donnees/transport";
 import { useReseau } from "../components/IndicateurReseau";
+import { actualiserCalendrierScolaire, EtatCalendrier } from "../technique/calendrierScolaire";
+import { connuJusquA } from "../lib/calendrierScolaire";
+import { texteJour, depuisIso } from "../lib/conges";
 
 const ATTENTE: EtatVerification = { statut: "attente", message: "Vérification en cours…" };
 
@@ -22,6 +25,8 @@ export function Diagnostic() {
   const [adresse, setAdresse] = useState<string | null>(null);
   const [recharge, setRecharge] = useState("");
   const [fichiers, setFichiers] = useState(ATTENTE);
+  const [calendrier, setCalendrier] = useState(ATTENTE);
+  const [sauvegarde, setSauvegarde] = useState(ATTENTE);
   const reseau = useReseau();
 
   useEffect(() => {
@@ -34,6 +39,13 @@ export function Diagnostic() {
       .then((n) => setFichiers({ statut: "ok", message: `L'outil peut lire et joindre des fichiers (${n} pièce${n > 1 ? "s" : ""} jointe${n > 1 ? "s" : ""} dans le document).` }))
       .catch((e: unknown) =>
         setFichiers({ statut: "attention", message: `Les pièces jointes ne sont pas accessibles depuis l'outil (${e instanceof Error ? e.message : String(e)}). Les liens fonctionnent ; les fichiers peuvent être ajoutés directement dans Grist, table « PiecesJointes ».` }),
+      );
+    actualiserCalendrierScolaire(true).then((c) => setCalendrier(etatDuCalendrier(c)));
+    transport
+      .testerSauvegarde()
+      .then(() => setSauvegarde({ statut: "ok", message: "Grist accepte le téléchargement du document depuis l'outil (Espace technicien › Export)." }))
+      .catch((e: unknown) =>
+        setSauvegarde({ statut: "attention", message: `Le téléchargement du document depuis l'outil est refusé (${e instanceof Error ? e.message : String(e)}). La sauvegarde reste possible depuis Grist : menu du document, « Télécharger ».` }),
       );
     transport
       .lireTable("Configuration")
@@ -100,6 +112,8 @@ export function Diagnostic() {
           }
         />
         <Verification titre="Pièces jointes" etat={fichiers} />
+        <Verification titre="Sauvegarde du document" etat={sauvegarde} />
+        <Verification titre="Calendrier scolaire officiel" etat={calendrier} />
         <Verification
           titre="Coupures de réseau"
           etat={
@@ -120,4 +134,17 @@ export function Diagnostic() {
       </div>
     </>
   );
+}
+
+/** Lot 13 : où en est la lecture du calendrier scolaire (data.education.gouv.fr). */
+function etatDuCalendrier(c: EtatCalendrier): EtatVerification {
+  const fin = connuJusquA(c.vacances);
+  const jusqua = fin ? ` Dates connues jusqu'au ${texteJour(depuisIso(fin))} ${fin.slice(0, 4)}.` : "";
+  if (c.source === "officiel" && !c.erreur) {
+    return { statut: "ok", message: `Dates officielles de la zone B (académie d'Orléans-Tours), lues sur data.education.gouv.fr le ${new Date(c.luLe!).toLocaleString("fr-FR")}.${jusqua}` };
+  }
+  if (c.source === "officiel") {
+    return { statut: "attention", message: `Le site du ministère ne répond pas (${c.erreur}) : l'outil utilise la copie lue le ${new Date(c.luLe!).toLocaleDateString("fr-FR")}.${jusqua}` };
+  }
+  return { statut: "attention", message: `Le site du ministère ne répond pas${c.erreur ? ` (${c.erreur})` : ""} : l'outil utilise les dates intégrées.${jusqua}` };
 }

@@ -11,13 +11,25 @@ Tout ce qui rythme la division au même endroit : réunions et dates clés, abse
 - **Échéances et jalons** des dossiers ouverts ; un clic ouvre le dossier.
 - **Jours fériés et fermetures** (rayés) et **vacances scolaires** de la zone B (en jaune pâle).
 
+Les dates des vacances viennent du **calendrier scolaire officiel** du ministère (académie d'Orléans-Tours), lu chaque jour sur data.education.gouv.fr : rien à saisir quand une nouvelle année est publiée. Si le site ne répond pas, l'outil garde la dernière copie lue.
+
 Les boutons au-dessus du calendrier masquent ou affichent chaque catégorie. Le bandeau **Aujourd'hui** dit qui est absent et ce qui est au programme.
 
 ## Ajouter un événement {#evenement}
 
-**Nouvel événement** : titre, jour (ou plusieurs jours), heures ou journée entière, lieu, et pour qui (toute la division, un bureau, ou certaines personnes). Les personnes concernées sont prévenues par une notification, et l'événement apparaît dans leur « Ma semaine » sur l'accueil. On peut le rattacher à un dossier.
+**Nouvel événement** : titre, jour (ou plusieurs jours), heures ou journée entière, lieu, lien de visioconférence, et pour qui (toute la division, un bureau, ou certaines personnes). Les personnes concernées sont prévenues par une notification, et l'événement apparaît dans leur « Ma semaine » sur l'accueil. On peut le rattacher à un dossier.
 
 Celle ou celui qui a créé un événement peut le modifier ou le supprimer, comme l'administrateur de l'outil.
+
+## Réunion en visio {#visio}
+
+Collez le lien de la réunion (Visio de l'État, Teams…) dans **Lien de visioconférence**. Le détail de l'événement affiche alors un bouton **Rejoindre la visio**, repris le jour même dans « Ma semaine » sur l'accueil, et le lien suit l'événement dans votre agenda (.ics).
+
+Pour créer une salle : le lien **Créer une salle sur Visio** ouvre [Visio](https://visio.numerique.gouv.fr/), l'outil de visioconférence de La Suite numérique (connexion avec votre compte ProConnect) ; copiez le lien de la salle et collez-le dans l'événement.
+
+## Envoyer par courriel {#courriel}
+
+Dans le détail d'un événement, **Envoyer par courriel** prépare une invitation : quand, où, lien de visio et précisions. Les personnes invitées sont proposées comme destinataires ; vous pouvez en retirer ou ajouter d'autres adresses, et modifier le texte. **Ouvrir ma messagerie** ouvre un nouveau courriel déjà rédigé : relisez-le et envoyez-le. L'outil n'envoie rien lui-même.
 
 ## Vers mon agenda {#agenda}
 

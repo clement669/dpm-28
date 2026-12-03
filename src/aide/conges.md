@@ -29,11 +29,16 @@ Quand tout le monde a posé ses congés, le chef de division clique sur **Valide
 
 Le bouton **Dans mon agenda** (sur un tableau) ou **Mes congés dans mon agenda** (sur la page Congés) télécharge un fichier .ics : Outlook, l'Agenda de l'iPhone ou Thunderbird l'ouvrent et y ajoutent vos congés. Voir aussi [le calendrier de la division](aide:calendrier#agenda).
 
+> 💡 Les dates des vacances viennent du calendrier scolaire officiel (zone B, académie d'Orléans-Tours). Quand seul le début de l'été est publié, le dernier jour proposé est une estimation (fin août), signalée comme telle : corrigez-le si besoin.
+
 ## Réglages des congés {#reglages}
 
 Réservés au chef de division et à l'administrateur de l'outil, en bas de la page Congés :
 
-- **Nouveau tableau** : intitulé, premier et dernier jour, nombre minimum de présents (facultatif). Les vacances scolaires à venir sont proposées en un clic, du premier au dernier jour ouvré. Toute l'équipe est prévenue de l'ouverture.
+![Ouvrir les tableaux de toute une année](captures/conges-annee.png)
+
+- **Toute une année d'un coup** : dès que le ministère publie le calendrier scolaire d'une année, un encadré propose d'ouvrir ses tableaux (Toussaint, Noël, hiver, printemps, Ascension, été), du premier au dernier jour ouvré de chaque période. **Préparer l'ouverture** : décochez ce qui ne sert pas, ajustez le nombre minimum de présents si besoin, puis ouvrez tout. L'équipe reçoit une seule notification. **Plus tard** masque l'encadré pendant une semaine.
+- **Nouveau tableau** : intitulé, premier et dernier jour, nombre minimum de présents (facultatif). Les vacances scolaires à venir sont proposées en un clic. Toute l'équipe est prévenue de l'ouverture.
 - **Permanence** : le nombre minimum de présents par défaut.
 - **Fermetures de service et ponts** : les jours fériés sont connus de l'outil ; ajoutez les autres jours non travaillés.
 - **Indisponibilités longues** : la personne n'est pas comptée parmi les présents. Aucun motif n'est demandé ni enregistré.

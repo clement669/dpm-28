@@ -95,6 +95,15 @@ export class TransportResilient implements Transport {
     return this.base.testerFichiers();
   }
 
+  telechargerDocument(format: "grist" | "xlsx") {
+    if (!enLigne()) return Promise.reject(new Error("Hors ligne : la sauvegarde se fera quand le réseau sera revenu."));
+    return this.base.telechargerDocument(format);
+  }
+
+  testerSauvegarde() {
+    return this.base.testerSauvegarde();
+  }
+
   lireFichier(id: number) {
     if (!enLigne()) return Promise.reject(new Error("Hors ligne : la pièce jointe s'ouvrira quand le réseau sera revenu."));
     return this.base.lireFichier(id);

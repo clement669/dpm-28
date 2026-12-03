@@ -2,15 +2,17 @@ import { FormEvent, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { Avatar } from "../components/Avatar";
 import { FenetrePeriode } from "../components/FenetrePeriode";
+import { FenetreAnnee, nomCourt } from "../components/FenetreAnnee";
+import { useVacances } from "../technique/calendrierScolaire";
 import { RepriseExcel } from "../components/RepriseExcel";
-import { MessageErreur } from "../components/Erreur";
+import { ErreurSaisie, MessageErreur } from "../components/Erreur";
 import { useMagasin } from "../donnees/magasin";
 import { Periode } from "../donnees/modele";
 import { dateSaisieVersGrist } from "../donnees/valeurs";
 import { nomAgent } from "../lib/agents";
 import { aujourdhui, horodatage } from "../lib/dates";
 import {
-  CLE_SEUIL, decompte, ensembleConges, feriesNommes, joursDeLaPeriode, peutGererConges, peutValider, presence, seuilDe, sousLeSeuil, texteDates, texteJour, trierPeriodes,
+  anneesAOuvrir, lireEcartees, CLE_SEUIL, decompte, enumeration, ensembleConges, feriesNommes, joursDeLaPeriode, peutGererConges, peutValider, presence, seuilDe, sousLeSeuil, texteDates, texteJour, trierPeriodes,
   MOMENTS,
 } from "../lib/conges";
 import { calendrierIcs, congesVersIcs } from "../lib/ics";
@@ -41,6 +43,11 @@ function ListeConges() {
   const { actuelles, passees } = trierPeriodes(m.periodes, jour);
   const gestion = peutGererConges(moi) && !m.enTantQue;
   const miens = m.conges.filter((c) => c.agent === moi.id && c.jour >= jour);
+  const vacances = useVacances();
+  const [masquee, setMasquee] = useState(() => lirePlusTard());
+  const [annee, setAnnee] = useState<string | null>(null);
+  const aOuvrir = gestion ? anneesAOuvrir(jour, m.periodes, vacances, lireEcartees(m.configuration)) : [];
+  const proposee = aOuvrir.find((a) => masquee[a.annee] === undefined || masquee[a.annee] < Date.now());
 
   const exporter = () => {
     const ics = calendrierIcs(congesVersIcs(moi.id, miens), "Mes congés");
@@ -67,6 +74,32 @@ function ListeConges() {
           )}
         </div>
       </div>
+
+      {proposee && (
+        <section className="proposition-annee" aria-label={`Tableaux de congés de l'année ${proposee.annee}`}>
+          <span className="fr-icon-calendar-check-line proposition-annee__icone" aria-hidden="true" />
+          <div className="proposition-annee__texte">
+            <p className="fr-mb-1v">
+              <strong>
+                {proposee.suggestions.length > 1 ? `${proposee.suggestions.length} tableaux de congés peuvent être ouverts` : "Un tableau de congés peut être ouvert"} pour l'année {proposee.annee}
+              </strong>
+            </p>
+            <p className="fr-text--sm fr-mb-0">
+              {enumeration(proposee.suggestions.map((s) => nomCourt(s.titre)))}, d'après le calendrier scolaire officiel. Les ouvrir dès maintenant permet à chacun de s'organiser à l'avance.
+            </p>
+          </div>
+          <div className="proposition-annee__boutons">
+            <button type="button" className="fr-btn fr-btn--sm" onClick={() => setAnnee(proposee.annee)}>Préparer l'ouverture</button>
+            <button
+              type="button"
+              className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline"
+              onClick={() => setMasquee(remettreAPlusTard(proposee.annee))}
+            >
+              Plus tard
+            </button>
+          </div>
+        </section>
+      )}
 
       {actuelles.length === 0 ? (
         <section className="bloc etat-vide-illustre">
@@ -98,8 +131,30 @@ function ListeConges() {
 
       {gestion && <ReglagesConges />}
       {creation && <FenetrePeriode onFermer={() => setCreation(false)} />}
+      {annee && aOuvrir.find((a) => a.annee === annee) && (
+        <FenetreAnnee annee={annee} suggestions={aOuvrir.find((a) => a.annee === annee)!.suggestions} onFermer={() => setAnnee(null)} />
+      )}
     </>
   );
+}
+
+/** « Plus tard » : la proposition d'une année revient au bout d'une semaine (sur ce poste). */
+const CLE_PLUS_TARD = "dpm-conges-annee-plus-tard";
+function lirePlusTard(): Record<string, number> {
+  try {
+    return JSON.parse(localStorage.getItem(CLE_PLUS_TARD) ?? "{}") as Record<string, number>;
+  } catch {
+    return {};
+  }
+}
+function remettreAPlusTard(annee: string): Record<string, number> {
+  const r = { ...lirePlusTard(), [annee]: Date.now() + 7 * 86400000 };
+  try {
+    localStorage.setItem(CLE_PLUS_TARD, JSON.stringify(r));
+  } catch {
+    /* pas de stockage : masqué pour cette session seulement */
+  }
+  return r;
 }
 
 /** Carte d'un tableau : dates, état, mon décompte, permanence. */
@@ -166,7 +221,7 @@ function ReglagesConges() {
     e.preventDefault();
     const j = dateSaisieVersGrist(fJour);
     if (j === null) return;
-    if (m.fermetures.some((f) => f.jour === j)) return setErreur(new Error("Ce jour est déjà dans la liste des fermetures."));
+    if (m.fermetures.some((f) => f.jour === j)) return setErreur(new ErreurSaisie("Ce jour est déjà dans la liste des fermetures."));
     void ecrire([["AddRecord", "Fermetures", null, { Jour: j, Libelle: fLibelle.trim() || "Fermeture du service" }]]).then(() => {
       setFJour("");
       setFLibelle("");

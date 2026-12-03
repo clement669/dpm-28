@@ -1,5 +1,29 @@
 # Journal des versions
 
+## 0.14.0 — lot 13 : calendrier officiel, visio, courriel, sauvegarde (3 décembre 2026)
+
+- Calendrier scolaire officiel : les vacances de la zone B (académie d'Orléans-Tours) sont lues
+  sur data.education.gouv.fr (une fois par jour au plus, copie gardée sur le poste, dates intégrées
+  en secours). Plus de dates à saisir chaque année ; calendrier, accueil et congés s'en servent.
+- Congés : dès qu'une année est publiée, un encadré propose d'ouvrir tous ses tableaux en un clic
+  (vacances décochables, nombre minimum de présents par tableau, une seule notification à
+  l'équipe ; « Plus tard » pendant une semaine ; les vacances décochées ne sont plus reproposées).
+  Fin de l'été estimée et signalée quand seul son début est publié.
+- Événements : lien de visioconférence (Visio de l'État, Teams… reconnus), bouton « Rejoindre la
+  visio » dans le détail et le jour même dans « Ma semaine », lien repris dans l'export .ics et la
+  feuille Excel ; raccourci « Créer une salle sur Visio ».
+- « Envoyer par courriel » : point d'étape d'un dossier (avancement, météo, personnes, échéance,
+  prochaines étapes) ou invitation à un événement, destinataires proposés et modifiables, texte
+  modifiable ; ouvre la messagerie de l'agent, l'outil n'envoie rien lui-même.
+- Sauvegarde locale (espace technicien › Export) : document complet (.grist, réimportable dans
+  Grist) et copie Excel de toutes les tables ; date de la dernière sauvegarde rappelée sur la tuile
+  de l'espace technicien au-delà d'une semaine.
+- Diagnostic : lecture du calendrier officiel et téléchargement du document ; la carte « Aucune
+  ressource extérieure » ne compte plus les échanges de données.
+- Corrections : boutons avec icône et texte réduits à leur icône dans certaines fenêtres
+  (« Ajouter à mon agenda ») ; messages de saisie (« Donnez un titre… ») affichés comme une erreur
+  technique ; dates d'une période d'un seul jour (« le 7 mai 2027 »).
+
 ## 0.13.0 — lot 12 : modèles annuels, documents, coupures de réseau (3 décembre 2026)
 
 - « Préparer l'édition suivante » sur un dossier annuel : le dossier de l'an prochain avec les mêmes

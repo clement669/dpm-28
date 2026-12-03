@@ -22,6 +22,22 @@ export default defineConfig({
         const fichiers = new Map<number, { nom: string; type: string; octets: Buffer }>([
           [1, { nom: "Note au DASEN 2026.pdf", type: "application/pdf", octets: Buffer.from("%PDF-1.4\n% Banc d'essai : document fictif\n%%EOF\n") }],
         ]);
+        // Lot 13 : téléchargement du document (.grist, .xlsx) et test du jeton (/download/csv).
+        server.middlewares.use("/banc-api/docs/banc/download", (req, res) => {
+          const url = new URL(req.url ?? "/", "http://banc");
+          if (url.searchParams.get("auth") !== "jeton-banc") {
+            res.statusCode = 401;
+            return res.end("auth manquant");
+          }
+          res.setHeader("Access-Control-Allow-Origin", "*");
+          if (url.pathname === "/csv") {
+            res.setHeader("Content-Type", "text/csv");
+            return res.end("Quand\n1\n");
+          }
+          const xlsx = url.pathname === "/xlsx";
+          res.setHeader("Content-Type", xlsx ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "application/x-sqlite3");
+          return res.end(Buffer.from(xlsx ? "PK banc d'essai : classeur fictif" : "SQLite format 3\u0000 banc d'essai : document fictif"));
+        });
         server.middlewares.use("/banc-api/docs/banc/attachments", (req, res) => {
           const url = new URL(req.url ?? "/", "http://banc");
           if (url.searchParams.get("auth") !== "jeton-banc") {

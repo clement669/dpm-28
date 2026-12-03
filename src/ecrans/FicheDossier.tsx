@@ -15,6 +15,8 @@ import { SelecteurMeteo } from "../components/Meteo";
 import { Documents } from "../components/Documents";
 import { BlocEditions } from "../components/Editions";
 import { EtoileRaccourci } from "../components/Raccourcis";
+import { FenetreCourriel } from "../components/Courriel";
+import { courrielDossier } from "../lib/courriel";
 import { useMagasin } from "../donnees/magasin";
 import { Dossier, EntreeHistorique, Jalon, Tache } from "../donnees/modele";
 import { dateSaisieVersGrist } from "../donnees/valeurs";
@@ -74,6 +76,8 @@ export function FicheDossier({ id }: { id: number }) {
   const [erreur, setErreur] = useState<unknown>(null);
   /** Discussion ouverte dans le panneau latéral (tâche ou jalon). */
   const [fil, setFil] = useState<{ cle: string; titre: string; tache?: Tache } | null>(null);
+  /** Lot 13 : fenêtre « Envoyer par courriel ». */
+  const [courriel, setCourriel] = useState(false);
 
   const signaler = (e: unknown) => setErreur(e ?? "Erreur inconnue");
 
@@ -138,6 +142,9 @@ export function FicheDossier({ id }: { id: number }) {
             <h1 className="fiche__titre">
               <ChampTexte valeur={d.titre} libelle="Titre du dossier" obligatoire desactive={!modifiable} onEnregistrer={(v) => modifierDossier({ Titre: v })} />
             </h1>
+            {voit && (
+              <button type="button" className="bouton-rond fr-icon-mail-line" aria-label="Envoyer un point sur ce dossier par courriel" title="Envoyer par courriel" onClick={() => setCourriel(true)} />
+            )}
             <EtoileRaccourci dossier={d.id} titre={d.titre} />
           </div>
           <div className="carte-dossier__badges">
@@ -258,6 +265,18 @@ export function FicheDossier({ id }: { id: number }) {
           </>
         )}
       </section>
+      {courriel && (() => {
+        const personnes = [d.responsable, ...d.contributeurs, ...encadrants.map((a) => a.id)];
+        const proposes = [...new Set(personnes)].map((id) => m.agents.find((a) => a.id === id)).filter((a): a is Agent => Boolean(a && a.actif && a.id !== m.moi?.id));
+        return (
+          <FenetreCourriel
+            courriel={courrielDossier(d, { agents: m.agents, taches: m.taches, jalons: m.jalons, moi: m.moi, jour })}
+            proposes={proposes}
+            preselection={[d.responsable, ...d.contributeurs]}
+            onFermer={() => setCourriel(false)}
+          />
+        );
+      })()}
 
       {voit && <Documents dossier={d} modifiable={modifiable} />}
 

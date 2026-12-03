@@ -79,8 +79,9 @@ describe("tableau de congés", () => {
 
   it("propose les vacances scolaires, du premier au dernier jour ouvré", () => {
     const s = periodesSuggerees(J(2026, 12, 3), []);
-    expect(s[0]).toEqual({ titre: "Congés de Noël 2026", debut: J(2026, 12, 21), fin: J(2027, 1, 1) });
-    expect(s[1]).toEqual({ titre: "Congés d'hiver 2027", debut: J(2027, 2, 22), fin: J(2027, 3, 5) });
+    // Lot 13 : les suggestions portent aussi l'année scolaire.
+    expect(s[0]).toEqual({ titre: "Congés de Noël 2026", debut: J(2026, 12, 21), fin: J(2027, 1, 1), annee: "2026-2027" });
+    expect(s[1]).toEqual({ titre: "Congés d'hiver 2027", debut: J(2027, 2, 22), fin: J(2027, 3, 5), annee: "2026-2027" });
     expect(periodesSuggerees(J(2026, 12, 3), [{ id: 1, titre: "x", debut: J(2026, 12, 21), fin: J(2027, 1, 1), seuil: 0, statut: "Ouverte", valideePar: "", valideeLe: null, creePar: "" }])[0].titre).toBe("Congés d'hiver 2027");
     expect(texteDates(J(2026, 12, 21), J(2027, 1, 1))).toBe("du 21 décembre 2026 au 1er janvier 2027");
     expect(texteDates(J(2027, 2, 22), J(2027, 2, 26))).toBe("du 22 au 26 février 2027");
