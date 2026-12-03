@@ -24,6 +24,7 @@ import { Apparence } from "./components/Apparence";
 import { IndicateurReseau } from "./components/IndicateurReseau";
 import { Conges } from "./ecrans/Conges";
 import { Calendrier } from "./ecrans/Calendrier";
+import { Annuaire } from "./ecrans/Annuaire";
 import { Modeles } from "./ecrans/Modeles";
 import { compter, demarrerUsage } from "./technique/usage";
 import { Visite } from "./components/Visite";
@@ -242,6 +243,7 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         {route.page === "diagnostic" && <Diagnostic />}
         {route.page === "conges" && <Conges id={route.id} />}
         {route.page === "calendrier" && <Calendrier evenement={route.evenement} />}
+        {route.page === "annuaire" && <Annuaire cle={route.cle} />}
         {route.page === "modeles" && <Modeles />}
         </LimiteErreur>
       </main>

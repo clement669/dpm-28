@@ -1,5 +1,27 @@
 # Journal des versions
 
+## 0.15.0 — lot 14 : annuaire (3 décembre 2026)
+
+- Annuaire des écoles, collèges, lycées, autres services et mairies d'Eure-et-Loir, d'après les
+  sources officielles lues directement par l'outil (annuaire de l'éducation, annuaire de
+  Service-Public, Répertoire national des élus — sans jamais lire la date de naissance) ; copie sur
+  le poste, relue au plus une fois par jour, consultable hors ligne.
+- Recherche instantanée (nom, commune, UAI, nom d'une directrice ou d'un maire ; sans accents),
+  suggestions au clavier, filtres par catégorie, touche « / ». Lignes avec appel direct (lien
+  tel:, MiCollab) et courriel.
+- Fiche détaillée : direction ou maire avec la formule d'appel accordée (« Madame la Directrice »,
+  « Monsieur le Principal », « Madame la Proviseure », « Madame la Maire »), adresse avec plan
+  (fond Plan IGN de la Géoplateforme) et copie de l'adresse postale, téléphone, courriel, site,
+  horaires des mairies, circonscription, liens commune ↔ mairie ↔ établissements, note de l'équipe.
+- Complété et corrigé par toute l'équipe, champ par champ (table Annuaire : auteur et date de
+  chaque correction, retour à la donnée officielle d'un clic).
+- Import des civilités et des noms des directions depuis un classeur Excel (colonnes UAI ou RNE,
+  civilité, nom ; colonnes des enseignants ignorées), avec aperçu et sans écraser l'existant par
+  défaut.
+- Courriel : formule d'appel et de politesse prêtes ; interrupteur « Madame le Maire » qui
+  remplace la formule partout dans le courriel d'un seul geste.
+- Diagnostic : sources de l'annuaire.
+
 ## 0.14.2 — fermetures du service sur une période (3 décembre 2026)
 
 - Une fermeture du service se saisit du… au… (colonne JourFin de la table Fermetures). Pendant une

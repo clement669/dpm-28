@@ -1,4 +1,5 @@
 /** Les objets manipulés par l'interface, lus depuis les lignes Grist. */
+import type { CorrectionAnnuaire } from "../lib/annuaire";
 import { Ligne, texte } from "../lib/colonnes";
 import { booleen, liste, nombre, ref, refs } from "./valeurs";
 
@@ -448,4 +449,11 @@ export function versPieceJointe(l: Ligne): PieceJointe {
     ajoutePar: texte(l.AjoutePar),
     ajouteLe: nombre(l.AjouteLe),
   };
+}
+
+// ---------------------------------------------------------------------------
+// Lot 14 : annuaire
+
+export function versCorrectionAnnuaire(l: Ligne): CorrectionAnnuaire {
+  return { id: l.id, cle: texte(l.Cle), champ: texte(l.Champ), valeur: texte(l.Valeur), majLe: nombre(l.MajLe) ?? 0, majPar: texte(l.MajPar) };
 }

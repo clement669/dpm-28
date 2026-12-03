@@ -4,6 +4,7 @@
  */
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Session } from "../grist/session";
+import type { CorrectionAnnuaire } from "../lib/annuaire";
 import { Agent, nomAgent, trouverAgent, versAgent } from "../lib/agents";
 import { ecrireParametres, lireParametres, Parametres } from "../lib/parametres";
 import { avatarParDefaut, ReglageAvatar } from "../lib/personnalisation";
@@ -15,7 +16,7 @@ import { actionCreation, actionHistorique, actionSignal, actionsModification, ac
 import {
   Blague, Conge, Dossier, EntreeHistorique, Etiquette, Evenement, Fermeture, Indisponibilite, Jalon, Lecture, Message, Notification, Periode, Situation, Tache,
   versConge, versEvenement, versFermeture, versIndisponibilite, versPeriode,
-  Lien, Modele, ModeleJalon, ModeleTache, PieceJointe, versLien, versModele, versModeleJalon, versModeleTache, versPieceJointe,
+  Lien, Modele, ModeleJalon, ModeleTache, PieceJointe, versCorrectionAnnuaire, versLien, versModele, versModeleJalon, versModeleTache, versPieceJointe,
   versBlague, versDossier, versEntreeHistorique, versEtiquette, versJalon, versLecture, versMessage, versNotification, versSituation, versTache,
 } from "./modele";
 import { Action, transport } from "./transport";
@@ -48,6 +49,8 @@ export interface Donnees {
   modelesJalons: ModeleJalon[];
   liens: Lien[];
   piecesJointes: PieceJointe[];
+  /** Lot 14 : corrections de l'annuaire par l'équipe. */
+  annuaire: CorrectionAnnuaire[];
   /** Réglages communs (table Configuration) : clé → valeur. */
   configuration: Record<string, string>;
   signal: number;
@@ -115,7 +118,7 @@ export class ErreurLectureSeule extends Error {
 const SILENCIEUSES = new Set(["Lectures", "Agents", "Notifications"]);
 
 export async function chargerDonnees(): Promise<Donnees> {
-  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications, blagues, configuration, periodes, conges, indisponibilites, fermetures, evenements, modeles, modelesTaches, modelesJalons, liens, piecesJointes] = await Promise.all([
+  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications, blagues, configuration, periodes, conges, indisponibilites, fermetures, evenements, modeles, modelesTaches, modelesJalons, liens, piecesJointes, annuaire] = await Promise.all([
     transport.lireTable("Agents"),
     transport.lireTable("Dossiers"),
     transport.lireTable("Taches"),
@@ -138,6 +141,7 @@ export async function chargerDonnees(): Promise<Donnees> {
     transport.lireTable("ModelesJalons"),
     transport.lireTable("Liens"),
     transport.lireTable("PiecesJointes"),
+    transport.lireTable("Annuaire"),
   ]);
   let signalId = signal[0]?.id ?? 0;
   if (!signalId) {
@@ -165,6 +169,7 @@ export async function chargerDonnees(): Promise<Donnees> {
     modelesJalons: modelesJalons.map(versModeleJalon),
     liens: liens.map(versLien),
     piecesJointes: piecesJointes.map(versPieceJointe),
+    annuaire: annuaire.map(versCorrectionAnnuaire),
     configuration: Object.fromEntries(configuration.map((l) => [String(l.Cle ?? ""), String(l.Valeur ?? "")])),
     signal: signalId,
   };

@@ -45,6 +45,8 @@ export function verifierRessources(): EtatVerification {
   // seuls le code, les polices et les icônes doivent venir de l'adresse du widget.
   const adresses = (performance.getEntriesByType("resource") as PerformanceResourceTiming[])
     .filter((r) => !["fetch", "xmlhttprequest", "beacon"].includes(r.initiatorType))
+    // Fond de carte officiel de l'IGN (lot 14) : une donnée publique, pas du code.
+    .filter((r) => !r.name.startsWith("https://data.geopf.fr/"))
     .map((r) => r.name);
   const externes = ressourcesExternes(adresses, location.origin);
   return externes.length === 0

@@ -4533,3 +4533,158 @@ a.document__titre { color: var(--text-action-high-blue-france); }
   background-color: var(--background-action-low-blue-france);
   background-image: repeating-linear-gradient(-45deg, transparent 0 3px, color-mix(in srgb, var(--background-action-high-blue-france) 22%, transparent) 3px 5px);
 }
+
+/* ---------- Lot 14 : annuaire ---------- */
+.recherche-annuaire { position: relative; max-width: 48rem; margin-bottom: 1rem; }
+.recherche-annuaire__icone { position: absolute; left: 0.875rem; top: 50%; transform: translateY(-50%); color: var(--text-mention-grey); pointer-events: none; z-index: 1; }
+.recherche-annuaire__champ.fr-input { padding-left: 2.75rem; padding-right: 2.75rem; min-height: 3rem; font-size: 1.0625rem; border-radius: 0.5rem 0.5rem 0 0; }
+.recherche-annuaire__touche { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); opacity: 0.6; }
+.recherche-annuaire__champ:focus + .recherche-annuaire__touche { display: none; }
+.recherche-annuaire__suggestions {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  border-radius: 0.5rem;
+  background: var(--background-overlap-grey);
+  box-shadow: 0 8px 24px rgba(0, 0, 18, 0.16);
+  animation: apparition 0.15s ease-out;
+}
+.recherche-annuaire__suggestions li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+.recherche-annuaire__suggestion--active { background: var(--background-action-low-blue-france); }
+.recherche-annuaire__suggestions li > [class*="fr-icon"] { color: var(--text-action-high-blue-france); }
+.recherche-annuaire__nom { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.filtres-annuaire { margin-bottom: 0.25rem !important; }
+.etat-sources-annuaire { margin-bottom: 1rem; }
+.etat-sources-annuaire .fr-link { vertical-align: baseline; }
+
+.annuaire-liste { list-style: none; margin: 0; padding: 0; border-radius: 0.75rem; background: var(--background-default-grey); box-shadow: 0 0 0 1px var(--border-default-grey); overflow: hidden; }
+.ligne-annuaire { display: flex; align-items: center; gap: 0.5rem; padding: 0 0.75rem 0 0; border-bottom: 1px solid var(--border-default-grey); transition: background-color 0.12s ease; }
+.ligne-annuaire:last-child { border-bottom: 0; }
+.ligne-annuaire:hover { background: var(--background-alt-grey); }
+.ligne-annuaire__principal {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.75rem 0.5rem 0.75rem 1rem;
+  text-align: left;
+  background: transparent;
+}
+.ligne-annuaire__icone {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  color: var(--text-action-high-blue-france);
+  background: var(--background-action-low-blue-france);
+}
+.ligne-annuaire--mairie .ligne-annuaire__icone { color: var(--text-label-green-archipel); background: var(--background-contrast-green-archipel); }
+.ligne-annuaire--college .ligne-annuaire__icone, .ligne-annuaire--lycee .ligne-annuaire__icone { color: var(--text-label-purple-glycine); background: var(--background-contrast-purple-glycine); }
+.ligne-annuaire--autre .ligne-annuaire__icone { color: var(--text-mention-grey); background: var(--background-contrast-grey); }
+.ligne-annuaire__texte { display: flex; flex-direction: column; min-width: 0; }
+.ligne-annuaire__nom { font-weight: 700; color: var(--text-title-grey); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ligne-annuaire__sous { font-size: 0.875rem; color: var(--text-mention-grey); }
+.ligne-annuaire__responsable { font-size: 0.8125rem; color: var(--text-default-grey); }
+.ligne-annuaire__responsable--vide { font-style: italic; color: var(--text-mention-grey); }
+.ligne-annuaire__actions { display: flex; flex-shrink: 0; align-items: center; gap: 0.25rem; }
+.ligne-annuaire__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 1.125rem;
+  font-size: 0.875rem;
+  color: var(--text-action-high-blue-france);
+  background-image: none;
+  white-space: nowrap;
+}
+.ligne-annuaire__action:hover { background-color: var(--background-action-low-blue-france); }
+.ligne-annuaire__action--icone { justify-content: center; width: 2.25rem; padding: 0; }
+.ligne-annuaire__action--icone::before { --icon-size: 1rem; }
+.ligne-annuaire--fantome { height: 4.25rem; background: linear-gradient(90deg, var(--background-alt-grey) 0%, var(--background-contrast-grey) 50%, var(--background-alt-grey) 100%); background-size: 200% 100%; animation: fantome 1.2s linear infinite; }
+@keyframes fantome { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (max-width: 40em) {
+  .ligne-annuaire__numero { display: none; }
+  .ligne-annuaire__action { width: 2.25rem; justify-content: center; padding: 0; }
+}
+
+.fiche-annuaire { display: flex; flex-direction: column; gap: 1.25rem; }
+.fiche-annuaire__badges { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.badge--bouton { cursor: copy; border: 0; }
+.fiche-annuaire__bloc { padding-top: 1rem; border-top: 1px solid var(--border-default-grey); }
+.fiche-annuaire__titre { margin: 0 0 0.625rem; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-mention-grey); }
+.fiche-annuaire__personne { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.25rem 0.75rem; }
+.fiche-annuaire__personne p { font-size: 1.0625rem; }
+.fiche-annuaire__boutons { display: flex; align-items: center; gap: 0.25rem; }
+.fiche-annuaire__provenance { display: block; flex-basis: 100%; font-size: 0.75rem; color: var(--text-mention-grey); }
+.fiche-annuaire__adresse { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem 0.75rem; margin-bottom: 0.75rem; }
+.fiche-annuaire__adresse > [class*="fr-icon"] { color: var(--text-action-high-blue-france); margin-top: 0.125rem; }
+.fiche-annuaire__adresse address { flex: 1; font-style: normal; }
+.fiche-annuaire__horaires { display: grid; grid-template-columns: auto 1fr; gap: 0.375rem 1rem; margin: 0; font-size: 0.875rem; }
+.fiche-annuaire__horaires div { display: contents; }
+.fiche-annuaire__horaires dt { font-weight: 500; }
+.fiche-annuaire__horaires dd { margin: 0; }
+.fiche-annuaire__liens { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.875rem; }
+.fiche-annuaire__liens a { display: inline-flex; align-items: center; gap: 0.5rem; }
+.fiche-annuaire__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 1rem; border-top: 1px solid var(--border-default-grey); }
+.fiche-annuaire__actions .fr-btn { margin: 0; }
+.fiche-annuaire__sources { margin: 0; }
+.fiche-annuaire__formulaire .fr-fieldset { margin-bottom: 0.75rem; }
+.champ-annuaire { display: flex; align-items: flex-start; gap: 0.625rem; padding: 0.375rem 0; }
+.champ-annuaire > [class*="fr-icon"] { margin-top: 0.1875rem; color: var(--text-action-high-blue-france); }
+.champ-annuaire__valeur { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.champ-annuaire__texte { white-space: pre-line; }
+.champ-annuaire__boutons { display: flex; flex-shrink: 0; align-items: center; gap: 0.25rem; }
+.champ-annuaire--edition { flex-wrap: wrap; }
+.champ-annuaire--edition .fr-input { flex: 1 1 14rem; margin: 0; }
+.completer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--border-action-high-blue-france);
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text-action-high-blue-france);
+  background: transparent;
+}
+.completer:hover { background: var(--background-action-low-blue-france); }
+.completer--petit { padding: 0.125rem 0.5rem; font-size: 0.8125rem; }
+.choix-civilite { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.choix-civilite__option { padding: 0.375rem 0.875rem; border: 1px solid var(--border-default-grey); border-radius: 1.25rem; font-size: 0.875rem; background: var(--background-default-grey); }
+.choix-civilite__option[aria-pressed="true"] { border-color: var(--border-action-high-blue-france); color: var(--text-action-high-blue-france); background: var(--background-action-low-blue-france); font-weight: 700; }
+.import-annuaire__bilan { padding: 1rem; border-radius: 0.5rem; background: var(--background-alt-grey); }
+.courriel__variante { margin: 0 0 1rem; }
+
+.carte-ign { margin: 0 0 0.75rem; }
+.carte-ign__cadre { position: relative; height: 13rem; overflow: hidden; border-radius: 0.5rem; background: var(--background-contrast-grey); box-shadow: inset 0 0 0 1px var(--border-default-grey); }
+.carte-ign__tuiles { position: absolute; width: 1280px; height: 768px; }
+.carte-ign__tuiles img { position: absolute; width: 256px; height: 256px; max-width: none; user-select: none; }
+.carte-ign__repere { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); color: var(--background-flat-red-marianne); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
+.carte-ign__repere::before { --icon-size: 2rem; }
+.carte-ign__zoom { position: absolute; right: 0.5rem; top: 0.5rem; display: flex; flex-direction: column; border-radius: 0.375rem; overflow: hidden; box-shadow: 0 2px 6px rgba(0, 0, 18, 0.2); }
+.carte-ign__zoom button { width: 2rem; height: 2rem; color: var(--text-action-high-blue-france); background: var(--background-default-grey); }
+.carte-ign__zoom button + button { border-top: 1px solid var(--border-default-grey); }
+.carte-ign__zoom button:hover:not(:disabled) { background: var(--background-default-grey-hover); }
+.carte-ign__zoom button::before { --icon-size: 1rem; }
+.carte-ign__legende { display: flex; justify-content: space-between; gap: 1rem; margin-top: 0.25rem; font-size: 0.75rem; color: var(--text-mention-grey); }
+.lateral:has(.fiche-annuaire) { width: min(34rem, 100%); overflow-y: auto; }
+.fiche-annuaire__personne p { flex: 1; min-width: 0; }

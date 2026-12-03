@@ -1,0 +1,22 @@
+{
+"data": [
+{
+"Code de la commune": "28085",
+"Nom de l'élu": "FONTAINE",
+"Prénom de l'élu": "Claire",
+"Code sexe": "F"
+},
+{
+"Code de la commune": "28218",
+"Nom de l'élu": "MARCHAND",
+"Prénom de l'élu": "Bernard",
+"Code sexe": "M"
+}
+],
+"links": {
+"next": null
+},
+"meta": {
+"total": 2
+}
+}

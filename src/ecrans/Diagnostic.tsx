@@ -10,6 +10,7 @@ import { estPlusRecente, lireVersionEnLigne, rechargerPage, rechargerWidget, Ver
 import { transport } from "../donnees/transport";
 import { useReseau } from "../components/IndicateurReseau";
 import { actualiserCalendrierScolaire, EtatCalendrier } from "../technique/calendrierScolaire";
+import { actualiserAnnuaire } from "../technique/annuaire";
 import { connuJusquA } from "../lib/calendrierScolaire";
 import { texteJour, depuisIso } from "../lib/conges";
 
@@ -26,6 +27,7 @@ export function Diagnostic() {
   const [recharge, setRecharge] = useState("");
   const [fichiers, setFichiers] = useState(ATTENTE);
   const [calendrier, setCalendrier] = useState(ATTENTE);
+  const [annuaire, setAnnuaire] = useState(ATTENTE);
   const [sauvegarde, setSauvegarde] = useState(ATTENTE);
   const reseau = useReseau();
 
@@ -41,6 +43,13 @@ export function Diagnostic() {
         setFichiers({ statut: "attention", message: `Les pièces jointes ne sont pas accessibles depuis l'outil (${e instanceof Error ? e.message : String(e)}). Les liens fonctionnent ; les fichiers peuvent être ajoutés directement dans Grist, table « PiecesJointes ».` }),
       );
     actualiserCalendrierScolaire(true).then((c) => setCalendrier(etatDuCalendrier(c)));
+    actualiserAnnuaire(true).then((a) =>
+      setAnnuaire(
+        a.erreurs.length === 0
+          ? { statut: "ok", message: `Sources officielles joignables : ${a.fiches.filter((f) => f.categorie !== "mairie").length} établissements (annuaire de l'éducation), ${a.fiches.filter((f) => f.categorie === "mairie").length} mairies (Service-Public), ${a.maires.length} maires (Répertoire national des élus).` }
+          : { statut: "attention", message: `Sans réponse : ${a.erreurs.join(", ")}. L'annuaire affiche les dernières données gardées sur ce poste${a.luLe ? ` (lues le ${new Date(a.luLe).toLocaleDateString("fr-FR")})` : ""}.` },
+      ),
+    );
     transport
       .adresseDocument()
       .then(() =>
@@ -119,6 +128,7 @@ export function Diagnostic() {
         <Verification titre="Pièces jointes" etat={fichiers} />
         <Verification titre="Sauvegarde du document" etat={sauvegarde} />
         <Verification titre="Calendrier scolaire officiel" etat={calendrier} />
+        <Verification titre="Annuaire" etat={annuaire} />
         <Verification
           titre="Coupures de réseau"
           etat={

@@ -21,6 +21,12 @@ Les liens et les pièces jointes d'un dossier s'affichent pour les personnes qui
 - Les **indisponibilités longues** n'ont pas de motif : il n'est ni demandé ni enregistré.
 - On ne pose des congés que pour soi, ou pour les personnes qu'on encadre (elles sont alors prévenues).
 
+## L'annuaire {#annuaire}
+
+- Les établissements, mairies et maires viennent des sources officielles publiques ; l'outil les lit sans leur envoyer quoi que ce soit.
+- Les noms des directeurs et directrices, et les compléments de l'équipe, sont rangés dans le document Grist de la division, visibles de l'équipe comme le reste. Chaque correction garde son auteur et sa date.
+- Du Répertoire national des élus, l'outil ne lit que la commune, le nom, le prénom et la civilité : jamais la date de naissance ni la profession.
+
 ## Ce qui sort de l'outil {#sorties}
 
 - **Calendrier scolaire** : l'outil lit les dates des vacances sur le site du ministère (data.education.gouv.fr). Il ne lui envoie aucune donnée de la division.

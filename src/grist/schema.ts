@@ -401,6 +401,23 @@ export const TABLE_EVENEMENTS: DefTable = {
   ],
 };
 
+/**
+ * Lot 14 : corrections et compléments de l'annuaire, champ par champ (civilité et nom de la
+ * personne responsable, téléphone, courriel, site, note). La dernière valeur d'un champ l'emporte ;
+ * les précédentes restent comme historique.
+ */
+export const TABLE_ANNUAIRE: DefTable = {
+  id: "Annuaire",
+  colonnes: [
+    /** « uai:0280059M » ou « mairie:<identifiant Service-Public> ». */
+    { id: "Cle", type: "Text" },
+    { id: "Champ", type: "Text" },
+    { id: "Valeur", type: "Text" },
+    { id: "MajLe", type: "DateTime:Europe/Paris" },
+    { id: "MajPar", type: "Text" },
+  ],
+};
+
 /** Lot 12 : modèles de dossiers annuels (la structure, sans les dates de l'année). */
 export const TABLE_MODELES: DefTable = {
   id: "Modeles",
@@ -512,6 +529,7 @@ export const TABLES: DefTable[] = [
   TABLE_LIENS,
   TABLE_PIECES_JOINTES,
   TABLE_ENVOIS,
+  TABLE_ANNUAIRE,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

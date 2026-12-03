@@ -240,3 +240,32 @@ export function rapprocher<T extends { prenom: string; nom: string }>(nomExcel: 
   const n = normaliser(nomExcel);
   return agents.find((a) => [`${a.nom} ${a.prenom}`, `${a.prenom} ${a.nom}`].map(normaliser).includes(n));
 }
+
+/**
+ * Lot 14 : toutes les feuilles d'un classeur, en tableaux de textes (lignes × colonnes), pour les
+ * imports simples (civilités de l'annuaire). Les nombres sont rendus sans décimales inutiles.
+ */
+export function lireClasseurBrut(octets: Uint8Array): { nom: string; lignes: string[][] }[] {
+  const fichiers = unzipSync(octets, { filter: (f) => f.name.startsWith("xl/") && !f.name.includes("vbaProject") && !f.name.includes("media/") });
+  const lire = (nom: string) => (fichiers[nom] ? strFromU8(fichiers[nom]) : "");
+  const chaines = elements(lire("xl/sharedStrings.xml"), "si").map((si) => texteDe(si.contenu));
+  const liens = new Map(elements(lire("xl/_rels/workbook.xml.rels"), "Relationship").map((r) => [r.attr.Id, r.attr.Target]));
+  const feuilles: { nom: string; lignes: string[][] }[] = [];
+  for (const f of elements(lire("xl/workbook.xml"), "sheet")) {
+    const cible = liens.get(f.attr["r:id"]);
+    if (!cible) continue;
+    const chemin = cible.startsWith("/") ? cible.slice(1) : `xl/${cible}`;
+    const cellules = lireFeuille(lire(chemin), chaines);
+    const numeros = [...cellules.keys()].sort((a, b) => a - b);
+    const lignes = numeros.map((r) => {
+      const cs = cellules.get(r)!;
+      const max = Math.max(0, ...cs.keys());
+      return Array.from({ length: max + 1 }, (_, c) => {
+        const v = cs.get(c)?.valeur;
+        return v === null || v === undefined ? "" : typeof v === "number" ? String(Number.isInteger(v) ? v : v) : v;
+      });
+    });
+    feuilles.push({ nom: decoder(f.attr.name ?? ""), lignes });
+  }
+  return feuilles;
+}

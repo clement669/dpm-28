@@ -9,9 +9,11 @@ Outil de pilotage des dossiers de la Division de la prospective et des moyens (D
 
 Le widget n'appelle **aucune ressource extérieure** : police Marianne, icônes DSFR et API Grist
 sont incluses dans la publication. Seules des **données publiques** sont lues ailleurs : le
-calendrier scolaire officiel (data.education.gouv.fr, API ouverte, sans clé) ; rien n'y est envoyé.
+calendrier scolaire officiel et annuaire de l'éducation (data.education.gouv.fr), annuaire de
+Service-Public, Répertoire national des élus (data.gouv.fr) et fond de carte de l'IGN
+(data.geopf.fr) : API ouvertes, sans clé ; rien n'y est envoyé.
 
-## État actuel : lot 13 (calendrier officiel, visio, courriel, sauvegarde), version 0.14.0
+## État actuel : lot 14 (annuaire), version 0.15.0
 
 Accueil, « Mes dossiers », fiche dossier avec tâches, jalons, situations et discussion ; vues
 Bureau 1D/2D, État de la division, Pilotage et Indicateurs ; notifications ; messages du jour et
@@ -21,7 +23,8 @@ tuiles, raccourcis, météo des dossiers) ; calendrier de la division et congés
 période, validation, reprise du fichier Excel, export .ics) ; modèles annuels et édition suivante,
 documents et liens, résilience hors ligne ; calendrier scolaire officiel (data.education.gouv.fr)
 et tableaux de congés d'une année en un clic, lien de visio sur les événements, « Envoyer par
-courriel », sauvegarde locale du document. Détail lot par lot : [CHANGELOG.md](CHANGELOG.md).
+courriel », sauvegarde locale du document ; annuaire des établissements et des mairies (sources
+officielles, corrections de l'équipe, import des civilités, plan IGN). Détail lot par lot : [CHANGELOG.md](CHANGELOG.md).
 Captures d'écran du pas-à-pas : [public/aide/LISEZMOI.md](public/aide/LISEZMOI.md).
 Mode d'emploi : [docs/INSTALLATION-GRIST.md](docs/INSTALLATION-GRIST.md). Historique : [CHANGELOG.md](CHANGELOG.md).
 Cadrage complet : document « Pilotage DPM - document de cadrage » (division DPM).
@@ -44,7 +47,7 @@ Cadrage complet : document « Pilotage DPM - document de cadrage » (division DP
 npm ci          # installer les dépendances
 npm test        # tests automatiques
 npm run build   # vérifier les types et construire dans dist/
-npm run dev     # serveur local ; banc d'essai sur /banc-essai/?etat=vide|lot0|lot1|lot2|lot3|lot4|lot5|lot8|lot9|lot10|lot11|lot12|installe|complet&role=…&bureau=…&admin=oui&deux=oui&theme=sombre
+npm run dev     # serveur local ; banc d'essai sur /banc-essai/?etat=vide|lot0|lot1|lot2|lot3|lot4|lot5|lot8|lot9|lot10|lot11|lot12|lot13|installe|complet&role=…&bureau=…&admin=oui&deux=oui&theme=sombre
 ```
 
 ## Règles du projet

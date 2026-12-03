@@ -25,6 +25,7 @@ import technicien from "./technicien.md?raw";
 import conges from "./conges.md?raw";
 import calendrier from "./calendrier.md?raw";
 import modeles from "./modeles.md?raw";
+import annuaire from "./annuaire.md?raw";
 
 export interface Article {
   id: string;
@@ -47,6 +48,7 @@ const SOURCES: [string, string, string, string][] = [
   ["notifications", "fr-icon-notification-3-line", "Travailler ensemble", notifications],
   ["calendrier", "fr-icon-calendar-2-line", "Travailler ensemble", calendrier],
   ["conges", "fr-icon-sun-line", "Travailler ensemble", conges],
+  ["annuaire", "fr-icon-booklet-line", "Travailler ensemble", annuaire],
   ["pilotage", "fr-icon-team-line", "Piloter", pilotage],
   ["indicateurs", "fr-icon-line-chart-line", "Piloter", indicateurs],
   ["reglages", "fr-icon-equalizer-line", "Mon outil", reglages],

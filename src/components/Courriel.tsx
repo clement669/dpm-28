@@ -12,18 +12,35 @@ export function FenetreCourriel({
   courriel,
   proposes,
   preselection,
+  adresses: adressesConnues = [],
+  variante,
   onFermer,
 }: {
   courriel: Courriel;
   /** Personnes de l'équipe proposées comme destinataires (sans soi-même). */
   proposes: Agent[];
   preselection: number[];
+  /** Lot 14 : adresses extérieures déjà connues (établissement, mairie). */
+  adresses?: string[];
+  /**
+   * Lot 14 : formule à basculer d'un geste partout dans l'objet et le texte (« Madame la Maire »
+   * ↔ « Madame le Maire »), sans retoucher chaque occurrence à la main.
+   */
+  variante?: { de: string; vers: string; libelle: string };
   onFermer: () => void;
 }) {
   const [choisis, setChoisis] = useState<number[]>(preselection);
-  const [autres, setAutres] = useState("");
+  const [autres, setAutres] = useState(adressesConnues.join(", "));
   const [objet, setObjet] = useState(courriel.objet);
   const [corps, setCorps] = useState(courriel.corps);
+  const [bascule, setBascule] = useState(false);
+  const basculer2 = (actif: boolean) => {
+    if (!variante) return;
+    const [de, vers] = actif ? [variante.de, variante.vers] : [variante.vers, variante.de];
+    setObjet((o) => o.split(de).join(vers));
+    setCorps((c) => c.split(de).join(vers));
+    setBascule(actif);
+  };
   const [ouvert, setOuvert] = useState(false);
   const [copie, setCopie] = useState("");
   const extra = lireAdresses(autres);
@@ -64,6 +81,12 @@ export function FenetreCourriel({
         <input id="courriel-autres" className="fr-input" type="text" inputMode="email" autoComplete="off" value={autres} placeholder="prenom.nom@ac-orleans-tours.fr" onChange={(e) => setAutres(e.target.value)} />
         {extra.invalides.length > 0 && <p className="fr-error-text">Adresse non reconnue : {extra.invalides.join(", ")}. Elle ne sera pas reprise.</p>}
       </div>
+      {variante && (
+        <div className="fr-toggle fr-toggle--label-left courriel__variante">
+          <input type="checkbox" className="fr-toggle__input" id="courriel-variante" checked={bascule} onChange={(e) => basculer2(e.target.checked)} />
+          <label className="fr-toggle__label" htmlFor="courriel-variante">{variante.libelle}</label>
+        </div>
+      )}
       <div className="fr-input-group">
         <label className="fr-label" htmlFor="courriel-objet">Objet</label>
         <input id="courriel-objet" className="fr-input" value={objet} onChange={(e) => setObjet(e.target.value)} />

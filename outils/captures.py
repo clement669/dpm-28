@@ -9,6 +9,7 @@ Option : CHROME=/chemin/vers/chrome pour utiliser un Chrome déjà installé.
 """
 import asyncio
 import os
+import re
 from pathlib import Path
 
 from playwright.async_api import async_playwright
@@ -24,6 +25,16 @@ async def main():
         navigateur = await p.chromium.launch(**options)
         page = await navigateur.new_page(viewport={"width": 1100, "height": 760}, locale="fr-FR", device_scale_factor=1)
         cadre = page.locator("#widget")
+        # Lot 14 : sources de l'annuaire et fond de carte remplacés par des données fictives.
+        fixtures = Path(__file__).resolve().parent.parent / "banc-essai" / "annuaire"
+        def servir(fichier, type_="application/json"):
+            async def f(route):
+                await route.fulfill(status=200, content_type=type_, headers={"Access-Control-Allow-Origin": "*"}, body=(fixtures / fichier).read_bytes())
+            return f
+        await page.route(re.compile(r"https://data\.education\.gouv\.fr/.*fr-en-annuaire-education.*"), servir("education.json"))
+        await page.route(re.compile(r"https://api-lannuaire\.service-public\.gouv\.fr/.*"), servir("mairies.json"))
+        await page.route(re.compile(r"https://tabular-api\.data\.gouv\.fr/.*"), servir("maires.json"))
+        await page.route(re.compile(r"https://data\.geopf\.fr/.*"), servir("tuile.png", "image/png"))
         w = page.frame_locator("#widget")
 
         async def ouvrir(requete="", attente=2800):
@@ -105,6 +116,11 @@ async def main():
         await page.wait_for_timeout(600)
         await capturer("courriel")
         await w.get_by_role("button", name="Annuler").click()
+        # Lot 14 : annuaire, fiche ouverte
+        await aller("#/annuaire", 1500)
+        await w.locator("body").evaluate("() => location.hash = '#/annuaire/' + encodeURIComponent('mairie:banc-mairie-1')")
+        await page.wait_for_timeout(1200)
+        await capturer("annuaire")
         await ouvrir("&theme=sombre")
         await capturer("theme-sombre")
         await ouvrir("&role=Chef%20de%20division&bureau=Division")

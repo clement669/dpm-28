@@ -1,0 +1,50 @@
+[
+{
+"id": "banc-mairie-1",
+"nom": "Mairie - Chartres",
+"pivot": "[{\"type_service_local\": \"mairie\", \"code_insee_commune\": [\"28085\"]}]",
+"code_insee_commune": "28085",
+"adresse": "[{\"type_adresse\": \"Adresse\", \"complement1\": \"\", \"complement2\": \"\", \"numero_voie\": \"1 place des Halles\", \"service_distribution\": \"\", \"code_postal\": \"28000\", \"nom_commune\": \"Chartres\", \"pays\": \"France\", \"longitude\": \"1.4883\", \"latitude\": \"48.4436\"}]",
+"telephone": "[{\"valeur\": \"02 37 00 02 01\", \"description\": \"\"}]",
+"adresse_courriel": "contact@mairie-exemple-chartres.fr",
+"site_internet": "[{\"libelle\": \"\", \"valeur\": \"https://www.exemple-mairie.fr/\"}]",
+"plage_ouverture": "[{\"nom_jour_debut\": \"Lundi\", \"nom_jour_fin\": \"Vendredi\", \"valeur_heure_debut_1\": \"09:00:00\", \"valeur_heure_fin_1\": \"12:00:00\", \"valeur_heure_debut_2\": \"14:00:00\", \"valeur_heure_fin_2\": \"17:30:00\", \"commentaire\": \"\"}]",
+"url_service_public": "https://lannuaire.service-public.gouv.fr/"
+},
+{
+"id": "banc-mairie-2",
+"nom": "Mairie - Lucé",
+"pivot": "[{\"type_service_local\": \"mairie\", \"code_insee_commune\": [\"28218\"]}]",
+"code_insee_commune": "28218",
+"adresse": "[{\"type_adresse\": \"Adresse\", \"complement1\": \"\", \"complement2\": \"\", \"numero_voie\": \"4 rue de la Mairie\", \"service_distribution\": \"\", \"code_postal\": \"28110\", \"nom_commune\": \"Luc\\u00e9\", \"pays\": \"France\", \"longitude\": \"1.464\", \"latitude\": \"48.4385\"}]",
+"telephone": "[{\"valeur\": \"02 37 00 02 02\", \"description\": \"\"}]",
+"adresse_courriel": "mairie@exemple-luce.fr",
+"site_internet": "[{\"libelle\": \"\", \"valeur\": \"https://www.exemple-mairie.fr/\"}]",
+"plage_ouverture": "[{\"nom_jour_debut\": \"Lundi\", \"nom_jour_fin\": \"Vendredi\", \"valeur_heure_debut_1\": \"09:00:00\", \"valeur_heure_fin_1\": \"12:00:00\", \"valeur_heure_debut_2\": \"14:00:00\", \"valeur_heure_fin_2\": \"17:30:00\", \"commentaire\": \"\"}]",
+"url_service_public": "https://lannuaire.service-public.gouv.fr/"
+},
+{
+"id": "banc-mairie-3",
+"nom": "Mairie - Courville-sur-Eure",
+"pivot": "[{\"type_service_local\": \"mairie\", \"code_insee_commune\": [\"28098\"]}]",
+"code_insee_commune": "28098",
+"adresse": "[{\"type_adresse\": \"Adresse\", \"complement1\": \"\", \"complement2\": \"\", \"numero_voie\": \"1 place du March\\u00e9\", \"service_distribution\": \"\", \"code_postal\": \"28190\", \"nom_commune\": \"Courville-sur-Eure\", \"pays\": \"France\", \"longitude\": \"1.241\", \"latitude\": \"48.4478\"}]",
+"telephone": "[{\"valeur\": \"02 37 00 02 03\", \"description\": \"\"}]",
+"adresse_courriel": "",
+"site_internet": "[{\"libelle\": \"\", \"valeur\": \"https://www.exemple-mairie.fr/\"}]",
+"plage_ouverture": "[]",
+"url_service_public": "https://lannuaire.service-public.gouv.fr/"
+},
+{
+"id": "banc-mairie-4",
+"nom": "Mairie déléguée - Le Bourg-Fictif",
+"pivot": "[{\"type_service_local\": \"mairie\", \"code_insee_commune\": [\"28098\"]}]",
+"code_insee_commune": "28098",
+"adresse": "[{\"type_adresse\": \"Adresse\", \"complement1\": \"\", \"complement2\": \"\", \"numero_voie\": \"Rue du Lavoir\", \"service_distribution\": \"\", \"code_postal\": \"28190\", \"nom_commune\": \"Courville-sur-Eure\", \"pays\": \"France\", \"longitude\": \"1.25\", \"latitude\": \"48.45\"}]",
+"telephone": "[{\"valeur\": \"02 37 00 02 04\", \"description\": \"\"}]",
+"adresse_courriel": "",
+"site_internet": "[{\"libelle\": \"\", \"valeur\": \"https://www.exemple-mairie.fr/\"}]",
+"plage_ouverture": "[{\"nom_jour_debut\": \"Lundi\", \"nom_jour_fin\": \"Vendredi\", \"valeur_heure_debut_1\": \"09:00:00\", \"valeur_heure_fin_1\": \"12:00:00\", \"valeur_heure_debut_2\": \"14:00:00\", \"valeur_heure_fin_2\": \"17:30:00\", \"commentaire\": \"\"}]",
+"url_service_public": "https://lannuaire.service-public.gouv.fr/"
+}
+]

@@ -80,6 +80,12 @@ service peut couvrir une période ; ses jours ouvrés sont comptés comme congé
   complet depuis **Espace technicien › Export**. Orange : utilisez le menu du document Grist,
   « Télécharger ».
 
+Passage au lot 14 (version 0.15.0) : la mise à jour crée la table Annuaire (corrections et
+compléments de l'équipe). Ensuite, l'administrateur ouvre **Annuaire** › **Importer des civilités**
+et choisit le fichier des directions (colonnes UAI ou RNE, civilité, nom) ; un second fichier
+(par exemple RECAP_EILE, qui a les civilités des écoles privées) complète sans rien écraser.
+Le Diagnostic vérifie que les trois sources officielles répondent.
+
 Nouvelles clés de la table Configuration, écrites par l'outil : « DerniereSauvegarde » et
 « DerniereSauvegardePar » (dernière sauvegarde complète), « PeriodesEcartees » (vacances décochées
 lors de l'ouverture des tableaux d'une année, pour ne plus les reproposer).
