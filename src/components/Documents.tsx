@@ -1,0 +1,254 @@
+import { DragEvent, FormEvent, useRef, useState } from "react";
+import { useMagasin } from "../donnees/magasin";
+import { Dossier, Lien, PieceJointe } from "../donnees/modele";
+import { actionHistorique } from "../donnees/actions";
+import { transport } from "../donnees/transport";
+import { nomAgent, trouverAgent } from "../lib/agents";
+import { aujourdhui, dateCourte } from "../lib/dates";
+import { genreFichier, genreLien, iconeFichier, tailleLisible, TAILLE_MAX } from "../lib/documents";
+import { adresseValide, domaine } from "../lib/personnalisation";
+import { BoutonAide } from "./Aide";
+import { MessageErreur } from "./Erreur";
+
+type Element = { type: "lien"; lien: Lien; quand: number } | { type: "piece"; piece: PieceJointe; quand: number };
+
+interface EnCours {
+  nom: string;
+  erreur?: string;
+}
+
+/**
+ * « Documents et liens » d'un dossier : liens vers Docs, Tchap, Grist ou d'autres sites, et
+ * pièces jointes (rangées dans le document Grist). Un fichier se dépose aussi par glisser-déposer.
+ */
+export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifiable: boolean }) {
+  const m = useMagasin();
+  const jour = aujourdhui();
+  const taches = m.taches.filter((t) => t.dossier === d.id).sort((a, b) => a.ordre - b.ordre);
+  const elements: Element[] = [
+    ...m.liens.filter((l) => l.dossier === d.id).map((lien) => ({ type: "lien" as const, lien, quand: lien.creeLe ?? 0 })),
+    ...m.piecesJointes.filter((p) => p.dossier === d.id).map((piece) => ({ type: "piece" as const, piece, quand: piece.ajouteLe ?? 0 })),
+  ].sort((a, b) => a.quand - b.quand);
+  const [ajoutLien, setAjoutLien] = useState(false);
+  const [envois, setEnvois] = useState<EnCours[]>([]);
+  const [survol, setSurvol] = useState(false);
+  const [aRetirer, setARetirer] = useState<string | null>(null);
+  const [erreur, setErreur] = useState<unknown>(null);
+  const [ouverture, setOuverture] = useState<number | null>(null);
+  const champFichier = useRef<HTMLInputElement>(null);
+  const editable = modifiable && !m.enTantQue;
+
+  const personnes = (tache: number) => {
+    const t = m.taches.find((x) => x.id === tache);
+    return [d.responsable, ...d.contributeurs, ...(t ? [t.responsable, ...t.contributeurs] : [])];
+  };
+  const tracer = async (table: string, ligne: number, champ: "création" | "suppression", titre: string, tache: number, texte: string) => {
+    const quand = Math.floor(Date.now() / 1000);
+    await m.ecrireAvecSignal([actionHistorique(table, ligne, champ, champ === "suppression" ? titre : "", champ === "création" ? titre : "", quand, d.id)]);
+    await m.notifier([{ destinataires: personnes(tache), type: "modification", titre: d.titre, texte, dossier: d.id }]);
+  };
+
+  const envoyer = async (fichiers: File[]) => {
+    if (!fichiers.length) return;
+    setEnvois(fichiers.map((f) => ({ nom: f.name })));
+    for (const [i, f] of fichiers.entries()) {
+      const marquer = (erreur?: string) => setEnvois((avant) => avant.map((e, k) => (k === i ? { ...e, erreur } : e)));
+      if (f.size > TAILLE_MAX) {
+        marquer(`trop lourd (${tailleLisible(f.size)}, ${tailleLisible(TAILLE_MAX)} au plus)`);
+        continue;
+      }
+      try {
+        const id = await transport.envoyerFichier(f);
+        const quand = Math.floor(Date.now() / 1000);
+        const r = await m.ecrireAvecSignal([["AddRecord", "PiecesJointes", null, { Dossier: d.id, Fichier: ["L", id], Nom: f.name, Taille: f.size, TypeMime: f.type, AjouteLe: quand }]]);
+        await tracer("PiecesJointes", Number(r[0]), "création", f.name, 0, `${nomAgent(m.moi)} a joint « ${f.name} » au dossier « ${d.titre} ».`);
+        setEnvois((avant) => avant.map((e, k) => (k === i ? { ...e, erreur: "" } : e)));
+      } catch (x) {
+        marquer(x instanceof Error ? x.message : "l'envoi n'a pas abouti");
+      }
+    }
+    // Les fichiers envoyés disparaissent de la liste d'attente ; les erreurs restent affichées.
+    setEnvois((avant) => avant.filter((e) => e.erreur));
+  };
+
+  const ouvrir = async (p: PieceJointe) => {
+    if (!p.fichier) return;
+    setOuverture(p.id);
+    try {
+      const blob = await transport.lireFichier(p.fichier);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = p.nom || "piece-jointe";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (x) {
+      setErreur(x);
+    } finally {
+      setOuverture(null);
+    }
+  };
+
+  const retirer = async (x: Element) => {
+    setARetirer(null);
+    try {
+      if (x.type === "lien") {
+        await m.ecrireAvecSignal([["RemoveRecord", "Liens", x.lien.id]]);
+        await tracer("Liens", x.lien.id, "suppression", x.lien.titre, x.lien.tache, `${nomAgent(m.moi)} a retiré le lien « ${x.lien.titre} » du dossier « ${d.titre} ».`);
+      } else {
+        await m.ecrireAvecSignal([["RemoveRecord", "PiecesJointes", x.piece.id]]);
+        await tracer("PiecesJointes", x.piece.id, "suppression", x.piece.nom, x.piece.tache, `${nomAgent(m.moi)} a retiré « ${x.piece.nom} » du dossier « ${d.titre} ».`);
+      }
+    } catch (e) {
+      setErreur(e);
+    }
+  };
+
+  const deposer = (e: DragEvent) => {
+    e.preventDefault();
+    setSurvol(false);
+    if (editable) void envoyer([...e.dataTransfer.files]);
+  };
+
+  return (
+    <section
+      className={`bloc documents ${survol ? "documents--survol" : ""}`}
+      data-visite="documents"
+      onDragOver={(e) => {
+        if (!editable || ![...e.dataTransfer.types].includes("Files")) return;
+        e.preventDefault();
+        setSurvol(true);
+      }}
+      onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setSurvol(false)}
+      onDrop={deposer}
+    >
+      <div className="bloc__entete">
+        <h2 className="bloc__titre"><span className="fr-icon-attachment-line" aria-hidden="true" /> Documents et liens <BoutonAide cible="fiche#documents" /></h2>
+        {editable && (
+          <span className="documents__boutons">
+            <button type="button" className="fr-btn fr-btn--tertiary fr-btn--sm fr-icon-links-line fr-btn--icon-left" onClick={() => setAjoutLien(!ajoutLien)} aria-expanded={ajoutLien}>
+              Ajouter un lien
+            </button>
+            <button type="button" className="fr-btn fr-btn--tertiary fr-btn--sm fr-icon-file-add-line fr-btn--icon-left" onClick={() => champFichier.current?.click()}>
+              Joindre un fichier
+            </button>
+            <input ref={champFichier} type="file" multiple className="fr-sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => { void envoyer([...(e.target.files ?? [])]); e.target.value = ""; }} />
+          </span>
+        )}
+      </div>
+      {erreur !== null && <MessageErreur erreur={erreur} onFermer={() => setErreur(null)} />}
+      {ajoutLien && <FormulaireLien dossier={d} taches={taches} onFermer={() => setAjoutLien(false)} onAjoute={(l, tache) => tracer("Liens", l.id, "création", l.titre, tache, `${nomAgent(m.moi)} a ajouté le lien « ${l.titre} » au dossier « ${d.titre} ».`)} />}
+
+      {elements.length === 0 && !envois.length ? (
+        <p className="etat-vide">
+          {editable ? "Aucun document pour l'instant. Ajoutez un lien vers un document Docs ou un salon Tchap, ou déposez un fichier ici." : "Aucun document pour l'instant."}
+        </p>
+      ) : (
+        <ul className="documents__liste">
+          {elements.map((x) => {
+            const cle = x.type === "lien" ? `l${x.lien.id}` : `p${x.piece.id}`;
+            const tache = m.taches.find((t) => t.id === (x.type === "lien" ? x.lien.tache : x.piece.tache));
+            const auteur = nomAgent(trouverAgent(m.agents, x.type === "lien" ? x.lien.creePar : x.piece.ajoutePar));
+            const meta = [
+              x.type === "lien" ? genreLien(x.lien.adresse).nom : `${genreFichier(x.piece.nom)} · ${tailleLisible(x.piece.taille)}`,
+              tache ? `tâche « ${tache.titre} »` : "",
+              [auteur, x.quand ? `le ${dateCourte(Math.floor(x.quand / 86400) * 86400, jour)}` : ""].filter(Boolean).join(" "),
+            ].filter(Boolean).join(" · ");
+            return (
+              <li key={cle} className="document">
+                <span className={`document__icone ${x.type === "lien" ? genreLien(x.lien.adresse).icone : iconeFichier(x.piece.nom, x.piece.typeMime)}`} aria-hidden="true" />
+                <span className="document__texte">
+                  {x.type === "lien" ? (
+                    <a className="document__titre" href={x.lien.adresse} target="_blank" rel="noopener noreferrer" title={x.lien.adresse}>{x.lien.titre || domaine(x.lien.adresse)}</a>
+                  ) : (
+                    <button type="button" className="document__titre lien-bouton" onClick={() => void ouvrir(x.piece)} disabled={ouverture === x.piece.id} title="Télécharger">
+                      {x.piece.nom}{ouverture === x.piece.id ? " (ouverture…)" : ""}
+                    </button>
+                  )}
+                  <span className="document__meta">{meta}</span>
+                </span>
+                {editable &&
+                  (aRetirer === cle ? (
+                    <span className="document__confirmation">
+                      <button type="button" className="fr-btn fr-btn--sm bouton-danger" onClick={() => void retirer(x)}>Retirer</button>
+                      <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={() => setARetirer(null)}>Garder</button>
+                    </span>
+                  ) : (
+                    <button type="button" className="bouton-icone fr-icon-delete-bin-line" aria-label={`Retirer « ${x.type === "lien" ? x.lien.titre : x.piece.nom} »`} title="Retirer" onClick={() => setARetirer(cle)} />
+                  ))}
+              </li>
+            );
+          })}
+          {envois.map((e) => (
+            <li key={e.nom} className={`document document--envoi ${e.erreur ? "document--erreur" : ""}`}>
+              <span className={`document__icone ${e.erreur ? "fr-icon-warning-line" : "fr-icon-upload-line"}`} aria-hidden="true" />
+              <span className="document__texte">
+                <span className="document__titre">{e.nom}</span>
+                <span className="document__meta">{e.erreur ? `Non envoyé : ${e.erreur}.` : "Envoi en cours…"}</span>
+              </span>
+              {e.erreur && <button type="button" className="bouton-icone fr-icon-close-line" aria-label="Fermer" title="Fermer" onClick={() => setEnvois((avant) => avant.filter((x) => x !== e))} />}
+            </li>
+          ))}
+        </ul>
+      )}
+      {survol && <div className="documents__depot" aria-hidden="true"><span className="fr-icon-upload-line" /> Déposez les fichiers pour les joindre au dossier</div>}
+    </section>
+  );
+}
+
+/** Ajout d'un lien : adresse (vérifiée), titre facultatif, tâche concernée facultative. */
+function FormulaireLien({ dossier: d, taches, onFermer, onAjoute }: { dossier: Dossier; taches: { id: number; titre: string }[]; onFermer: () => void; onAjoute: (l: Lien, tache: number) => Promise<void> }) {
+  const m = useMagasin();
+  const [adresse, setAdresse] = useState("");
+  const [titre, setTitre] = useState("");
+  const [tache, setTache] = useState(0);
+  const [erreur, setErreur] = useState("");
+  const valide = adresseValide(adresse);
+  const genre = valide && !valide.startsWith("#/") ? genreLien(valide) : null;
+
+  const ajouter = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!valide || valide.startsWith("#/")) return setErreur("Cette adresse ne ressemble pas à celle d'un site (par exemple : https://docs.numerique.gouv.fr/docs/…).");
+    const t = titre.trim() || genre?.titre || domaine(valide);
+    try {
+      const quand = Math.floor(Date.now() / 1000);
+      const r = await m.ecrireAvecSignal([["AddRecord", "Liens", null, { Dossier: d.id, Tache: tache || null, Titre: t, Adresse: valide, CreeLe: quand }]]);
+      await onAjoute({ id: Number(r[0]), dossier: d.id, tache, titre: t, adresse: valide, creePar: "", creeLe: quand }, tache);
+      onFermer();
+    } catch (x) {
+      setErreur(x instanceof Error ? x.message : "L'enregistrement n'a pas abouti.");
+    }
+  };
+
+  return (
+    <form className="formulaire-lien" onSubmit={(e) => void ajouter(e)} noValidate>
+      <div className="fr-input-group">
+        <label className="fr-label" htmlFor="lien-adresse">Adresse<span className="fr-hint-text">Copiez-la depuis la barre d'adresse : document Docs, salon Tchap, tableau Grist, page web…</span></label>
+        <input id="lien-adresse" className="fr-input" type="url" inputMode="url" autoComplete="off" value={adresse} onChange={(e) => { setAdresse(e.target.value); setErreur(""); }} />
+        {genre && <p className="fr-text--xs texte-discret fr-mt-1v fr-mb-0"><span className={`${genre.icone} fr-icon--xs`} aria-hidden="true" /> {genre.nom}</p>}
+      </div>
+      <div className="champs-ligne">
+        <div className="fr-input-group">
+          <label className="fr-label" htmlFor="lien-titre">Titre <span className="fr-hint-text">facultatif</span></label>
+          <input id="lien-titre" className="fr-input" maxLength={100} value={titre} placeholder="Note au DASEN (brouillon)" onChange={(e) => setTitre(e.target.value)} />
+        </div>
+        {taches.length > 0 && (
+          <div className="fr-select-group">
+            <label className="fr-label" htmlFor="lien-tache">Concerne</label>
+            <select id="lien-tache" className="fr-select" value={tache} onChange={(e) => setTache(Number(e.target.value))}>
+              <option value={0}>Le dossier</option>
+              {taches.map((t) => <option key={t.id} value={t.id}>Tâche : {t.titre}</option>)}
+            </select>
+          </div>
+        )}
+      </div>
+      {erreur && <p className="fr-error-text fr-mt-0" role="alert">{erreur}</p>}
+      <ul className="fr-btns-group fr-btns-group--inline-sm fr-btns-group--right">
+        <li><button type="button" className="fr-btn fr-btn--secondary fr-btn--sm" onClick={onFermer}>Annuler</button></li>
+        <li><button type="submit" className="fr-btn fr-btn--sm" disabled={!adresse.trim()}>Ajouter le lien</button></li>
+      </ul>
+    </form>
+  );
+}

@@ -60,6 +60,14 @@ le premier tableau dans **Congés** ; « Reprendre un tableau Excel » recopie l
 le fichier « Congés DPM ». Le nombre minimum de présents par défaut (2) se règle au même endroit
 (clé « SeuilPresents » de la table Configuration).
 
+Passage au lot 12 (version 0.13.0) : la mise à jour crée les tables Modeles, ModelesTaches,
+ModelesJalons, Liens, PiecesJointes et Envois, et les colonnes Modele et Precedent de la table
+Dossiers. Ensuite, ouvrez **Diagnostic technique** : la carte « Pièces jointes » doit être verte. Si
+elle est orange, l'outil ne peut pas joindre de fichiers sur cette instance de Grist (les liens
+fonctionnent toujours) : signalez-le, et ajoutez les fichiers directement dans la table PiecesJointes.
+La table Envois ne sert qu'à éviter les doublons après une coupure de réseau ; l'outil efface lui-même
+les clés de plus de 30 jours.
+
 Les vacances scolaires (zone B) sont connues jusqu'à l'été 2027 : elles seront à compléter pour
 2027-2028 (fichier `src/lib/moments.ts`).
 

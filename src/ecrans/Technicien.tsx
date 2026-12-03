@@ -394,10 +394,10 @@ function Usage() {
 // ---------------------------------------------------------------------------
 
 async function lireTables(): Promise<Tables> {
-  const [Dossiers, Taches, Jalons, Situations, Messages, Lectures, Historique] = await Promise.all(
-    ["Dossiers", "Taches", "Jalons", "Situations", "Messages", "Lectures", "Historique"].map((t) => transport.lireTable(t)),
+  const [Dossiers, Taches, Jalons, Situations, Messages, Lectures, Historique, Liens, PiecesJointes] = await Promise.all(
+    ["Dossiers", "Taches", "Jalons", "Situations", "Messages", "Lectures", "Historique", "Liens", "PiecesJointes"].map((t) => transport.lireTable(t)),
   );
-  return { Dossiers, Taches, Jalons, Situations, Messages, Lectures, Historique };
+  return { Dossiers, Taches, Jalons, Situations, Messages, Lectures, Historique, Liens, PiecesJointes };
 }
 
 function Archives() {

@@ -7,6 +7,7 @@
  */
 import * as grist from "app/plugin/grist-plugin-api";
 import { enLignes, Ligne, TableEnColonnes } from "../lib/colonnes";
+import { TransportResilient } from "./transportResilient";
 
 export type Action = unknown[];
 
@@ -19,6 +20,18 @@ export interface Transport {
   surChangement(rappel: () => void): void;
   /** Table à laquelle le widget est rattaché dans Grist, si connue. */
   tableRattachee(): string | undefined;
+  /** Lot 12 : envoie un fichier dans les pièces jointes Grist ; renvoie son numéro. */
+  envoyerFichier(fichier: File): Promise<number>;
+  /** Lot 12 : télécharge une pièce jointe Grist. */
+  lireFichier(id: number): Promise<Blob>;
+  /** Lot 12 : vérifie l'accès aux pièces jointes (jeton et API de Grist) ; renvoie leur nombre. */
+  testerFichiers(): Promise<number>;
+}
+
+/** Jeton d'accès du document (API REST de Grist), pour les pièces jointes. */
+async function jeton(lectureSeule: boolean): Promise<{ token: string; baseUrl: string }> {
+  const t = await grist.docApi.getAccessToken({ readOnly: lectureSeule });
+  return { token: t.token, baseUrl: t.baseUrl };
 }
 
 const DELAI_CONNEXION_MS = 8000;
@@ -53,7 +66,30 @@ export const transportWidget: Transport = {
     });
   },
   tableRattachee: () => grist.getSelectedTableIdSync(),
+  async envoyerFichier(fichier) {
+    const { token, baseUrl } = await jeton(false);
+    const corps = new FormData();
+    corps.append("upload", fichier, fichier.name);
+    const r = await fetch(`${baseUrl}/attachments?auth=${encodeURIComponent(token)}`, { method: "POST", body: corps });
+    if (!r.ok) throw new Error(`Grist a refusé le fichier (${r.status}${r.statusText ? ` ${r.statusText}` : ""}).`);
+    const ids = (await r.json()) as number[];
+    if (!Array.isArray(ids) || !Number(ids[0])) throw new Error("Grist n'a pas renvoyé de numéro de pièce jointe.");
+    return Number(ids[0]);
+  },
+  async testerFichiers() {
+    const { token, baseUrl } = await jeton(true);
+    const r = await fetch(`${baseUrl}/attachments?auth=${encodeURIComponent(token)}`);
+    if (!r.ok) throw new Error(`Grist a répondu ${r.status}.`);
+    const corps = (await r.json()) as { records?: unknown[] };
+    return corps.records?.length ?? 0;
+  },
+  async lireFichier(id) {
+    const { token, baseUrl } = await jeton(true);
+    const r = await fetch(`${baseUrl}/attachments/${id}/download?auth=${encodeURIComponent(token)}`);
+    if (!r.ok) throw new Error(`La pièce jointe n'a pas pu être lue (${r.status}).`);
+    return r.blob();
+  },
 };
 
-/** Transport utilisé par toute l'application. */
-export const transport: Transport = transportWidget;
+/** Transport utilisé par toute l'application : le widget, avec la résilience hors ligne. */
+export const transport: TransportResilient = new TransportResilient(transportWidget);

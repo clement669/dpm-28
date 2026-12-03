@@ -20,8 +20,10 @@ import { Console } from "./components/Console";
 import { HoteRetour } from "./components/Retour";
 import { installerJournal } from "./technique/journal";
 import { Apparence } from "./components/Apparence";
+import { IndicateurReseau } from "./components/IndicateurReseau";
 import { Conges } from "./ecrans/Conges";
 import { Calendrier } from "./ecrans/Calendrier";
+import { Modeles } from "./ecrans/Modeles";
 import { compter, demarrerUsage } from "./technique/usage";
 import { Visite } from "./components/Visite";
 import { Etiquettes } from "./ecrans/Etiquettes";
@@ -237,8 +239,10 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         {route.page === "diagnostic" && <Diagnostic />}
         {route.page === "conges" && <Conges id={route.id} />}
         {route.page === "calendrier" && <Calendrier evenement={route.evenement} />}
+        {route.page === "modeles" && <Modeles />}
         </LimiteErreur>
       </main>
+      <IndicateurReseau />
       <Celebration />
       <Visite />
       <HoteRetour />

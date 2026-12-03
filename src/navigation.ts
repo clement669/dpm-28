@@ -23,12 +23,14 @@ export type Route =
   | { page: "technicien"; onglet?: string }
   | { page: "impression"; annee?: string }
   | { page: "conges"; id?: number }
-  | { page: "calendrier"; evenement?: number };
+  | { page: "calendrier"; evenement?: number }
+  | { page: "modeles" };
 
 export function lireRoute(hash: string): Route {
   const morceaux = hash.replace(/^#\/?/, "").split("/").filter(Boolean);
   if (morceaux[0] === "mes-dossiers") return { page: "mes-dossiers" };
-  if (morceaux[0] === "dossiers" && Number(morceaux[1]) > 0) return { page: "dossier", id: Number(morceaux[1]) };
+  // Un numéro négatif : dossier créé hors ligne, pas encore enregistré dans Grist (lot 12).
+  if (morceaux[0] === "dossiers" && Number.isInteger(Number(morceaux[1])) && Number(morceaux[1]) !== 0) return { page: "dossier", id: Number(morceaux[1]) };
   if (morceaux[0] === "bureaux" && (morceaux[1] === "1D" || morceaux[1] === "2D")) return { page: "bureau", bureau: morceaux[1] };
   if (morceaux[0] === "division") return { page: "division" };
   if (morceaux[0] === "pilotage" && Number(morceaux[1]) > 0) return { page: "pilotage-agent", id: Number(morceaux[1]) };
@@ -44,6 +46,7 @@ export function lireRoute(hash: string): Route {
   if (morceaux[0] === "technicien") return { page: "technicien", onglet: morceaux[1] };
   if (morceaux[0] === "conges") return { page: "conges", id: Number(morceaux[1]) > 0 ? Number(morceaux[1]) : undefined };
   if (morceaux[0] === "calendrier") return { page: "calendrier", evenement: morceaux[1] === "evenement" && Number(morceaux[2]) > 0 ? Number(morceaux[2]) : undefined };
+  if (morceaux[0] === "modeles") return { page: "modeles" };
   if (morceaux[0] === "aide") return { page: "aide", article: morceaux[1], ancre: morceaux[2] };
   return { page: "accueil" };
 }
@@ -84,6 +87,8 @@ export function lienVers(r: Route): string {
       return `#/conges${r.id ? `/${r.id}` : ""}`;
     case "calendrier":
       return `#/calendrier${r.evenement ? `/evenement/${r.evenement}` : ""}`;
+    case "modeles":
+      return "#/modeles";
     case "aide":
       return `#/aide${r.article ? `/${r.article}` : ""}${r.ancre ? `/${r.ancre}` : ""}`;
     default:

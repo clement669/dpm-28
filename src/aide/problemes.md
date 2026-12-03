@@ -2,6 +2,14 @@
 
 Un souci peut arriver : le réseau qui coupe, Grist qui ne répond pas. L'outil est conçu pour que rien ne se perde.
 
+## Le réseau coupe {#hors-ligne}
+
+Continuez à travailler. Si le réseau coupe alors que l'outil est ouvert, un bandeau **Hors ligne** apparaît en bas à gauche : vos modifications s'affichent tout de suite et sont gardées sur ce poste, avec l'heure où vous les avez faites, même si vous fermez la page. Au retour du réseau, elles sont envoyées dans l'ordre (« Réseau retrouvé : envoi de 3 modifications… ») puis le bandeau indique **Tout est enregistré**.
+
+Chaque modification porte une clé unique : un renvoi ne crée jamais de doublon. Si une modification ne peut plus s'appliquer (le dossier a été supprimé entre-temps par un collègue, par exemple), le bandeau le dit.
+
+Deux limites : sans réseau, la page Grist elle-même ne peut pas s'ouvrir ; et les fichiers ne s'envoient qu'avec du réseau (les liens, eux, sont gardés comme le reste).
+
 ## Un message d'erreur {#erreur}
 
 L'outil explique ce qui s'est passé et rassure : vos données sont dans Grist. Réessayez dans un instant. Si le souci persiste, cliquez sur **Signaler ce souci à l'administrateur** : les informations techniques sont jointes pour vous.
@@ -12,4 +20,4 @@ Menu **Paramètres** → **Diagnostic technique** → **Recharger l'outil (derni
 
 ## Le diagnostic technique {#diagnostic}
 
-La page **Diagnostic technique** vérifie la liaison avec Grist, la police, les icônes et la version. En cas de carte orange ou rouge, faites-en une capture d'écran pour l'administrateur.
+La page **Diagnostic technique** vérifie la liaison avec Grist, l'accès aux pièces jointes, l'état du réseau, la police, les icônes et la version. En cas de carte orange ou rouge, faites-en une capture d'écran pour l'administrateur.

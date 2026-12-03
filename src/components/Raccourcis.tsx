@@ -15,6 +15,7 @@ const PAGES: Raccourci[] = [
   { titre: "Indicateurs", adresse: "#/indicateurs" },
   { titre: "Pilotage", adresse: "#/pilotage" },
   { titre: "Étiquettes", adresse: "#/etiquettes" },
+  { titre: "Modèles de dossiers", adresse: "#/modeles" },
   { titre: "Équipe", adresse: "#/equipe" },
   { titre: "Aide", adresse: "#/aide" },
   { titre: "Mes réglages", adresse: "#/reglages" },

@@ -82,6 +82,9 @@ export const TABLE_DOSSIERS: DefTable = {
     { id: "Etiquettes", type: "RefList:Etiquettes", affichage: "Nom" },
     // Ajoutée au lot 10 : météo donnée par l'équipe (☀️ ⛅ 🌧️).
     choix("Meteo", METEOS.map((m) => m.valeur)),
+    // Ajoutées au lot 12 : modèle d'origine et édition précédente (dossiers annuels).
+    { id: "Modele", type: "Ref:Modeles", affichage: "Titre" },
+    { id: "Precedent", type: "Ref:Dossiers", affichage: "Titre" },
   ],
 };
 
@@ -394,11 +397,92 @@ export const TABLE_EVENEMENTS: DefTable = {
   ],
 };
 
+/** Lot 12 : modèles de dossiers annuels (la structure, sans les dates de l'année). */
+export const TABLE_MODELES: DefTable = {
+  id: "Modeles",
+  colonnes: [
+    { id: "Titre", type: "Text" },
+    { id: "Description", type: "Text" },
+    choix("Type", TYPES_DOSSIER),
+    choix("BureauPilote", BUREAUX_PILOTES),
+    { id: "Etiquettes", type: "RefList:Etiquettes", affichage: "Nom" },
+    /** Échéance de référence (celle du dossier d'origine), décalée à chaque nouvelle édition. */
+    { id: "Echeance", type: "Date" },
+    /** Numéro du dossier d'origine (simple nombre : la table Modeles est créée avant Dossiers). */
+    { id: "DossierSource", type: "Int" },
+    { id: "CreePar", type: "Text", formuleCreation: "user.Email" },
+    { id: "CreeLe", type: "DateTime:Europe/Paris" },
+  ],
+};
+
+export const TABLE_MODELES_TACHES: DefTable = {
+  id: "ModelesTaches",
+  colonnes: [
+    { id: "Modele", type: "Ref:Modeles", affichage: "Titre" },
+    { id: "Titre", type: "Text" },
+    { id: "Ordre", type: "Numeric" },
+    { id: "Echeance", type: "Date" },
+  ],
+};
+
+export const TABLE_MODELES_JALONS: DefTable = {
+  id: "ModelesJalons",
+  colonnes: [
+    { id: "Modele", type: "Ref:Modeles", affichage: "Titre" },
+    { id: "Titre", type: "Text" },
+    { id: "Date", type: "Date" },
+    { id: "Note", type: "Text" },
+  ],
+};
+
+/** Lot 12 : liens d'un dossier ou d'une tâche (Docs, Tchap, sites…). */
+export const TABLE_LIENS: DefTable = {
+  id: "Liens",
+  colonnes: [
+    { id: "Dossier", type: "Ref:Dossiers", affichage: "Titre" },
+    { id: "Tache", type: "Ref:Taches", affichage: "Titre" },
+    { id: "Titre", type: "Text" },
+    { id: "Adresse", type: "Text" },
+    { id: "CreePar", type: "Text", formuleCreation: "user.Email" },
+    { id: "CreeLe", type: "DateTime:Europe/Paris" },
+  ],
+};
+
+/** Lot 12 : pièces jointes (une ligne par fichier, rangé dans les pièces jointes Grist). */
+export const TABLE_PIECES_JOINTES: DefTable = {
+  id: "PiecesJointes",
+  colonnes: [
+    { id: "Dossier", type: "Ref:Dossiers", affichage: "Titre" },
+    { id: "Tache", type: "Ref:Taches", affichage: "Titre" },
+    { id: "Fichier", type: "Attachments" },
+    { id: "Nom", type: "Text" },
+    { id: "Taille", type: "Int" },
+    { id: "TypeMime", type: "Text" },
+    { id: "AjoutePar", type: "Text", formuleCreation: "user.Email" },
+    { id: "AjouteLe", type: "DateTime:Europe/Paris" },
+  ],
+};
+
+/**
+ * Lot 12 : clés des envois faits par l'outil. Une modification gardée sur le poste pendant une
+ * coupure de réseau porte une clé unique ; si elle figure ici, elle est déjà enregistrée et
+ * n'est pas renvoyée (jamais de doublon). Les clés de plus de 30 jours sont effacées.
+ */
+export const TABLE_ENVOIS: DefTable = {
+  id: "Envois",
+  colonnes: [
+    { id: "Cle", type: "Text" },
+    { id: "Quand", type: "DateTime:Europe/Paris" },
+  ],
+};
+
 /** Ordre de création : une table est créée avant les colonnes qui y font référence. */
 export const TABLES: DefTable[] = [
   TABLE_CONNEXIONS,
   TABLE_AGENTS,
   TABLE_ETIQUETTES,
+  // Lot 12 : avant Dossiers, dont la colonne Modele y fait référence.
+  TABLE_MODELES,
   TABLE_DOSSIERS,
   TABLE_TACHES,
   TABLE_JALONS,
@@ -419,6 +503,11 @@ export const TABLES: DefTable[] = [
   TABLE_INDISPONIBILITES,
   TABLE_FERMETURES,
   TABLE_EVENEMENTS,
+  TABLE_MODELES_TACHES,
+  TABLE_MODELES_JALONS,
+  TABLE_LIENS,
+  TABLE_PIECES_JOINTES,
+  TABLE_ENVOIS,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

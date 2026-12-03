@@ -12,6 +12,8 @@ import { PanneauLateral } from "../components/PanneauLateral";
 import { ListeSituations } from "../components/Situations";
 import { SelecteurAvancement } from "../components/SelecteurAvancement";
 import { SelecteurMeteo } from "../components/Meteo";
+import { Documents } from "../components/Documents";
+import { BlocEditions } from "../components/Editions";
 import { EtoileRaccourci } from "../components/Raccourcis";
 import { useMagasin } from "../donnees/magasin";
 import { Dossier, EntreeHistorique, Jalon, Tache } from "../donnees/modele";
@@ -252,9 +254,12 @@ export function FicheDossier({ id }: { id: number }) {
               <h2 className="fiche__sous-titre">Description</h2>
               <ChampTexte valeur={d.description} libelle="Description du dossier" multiligne placeholder="Ajouter une description (contexte, commanditaire, liens utiles…)" desactive={!modifiable} onEnregistrer={(v) => modifierDossier({ Description: v })} />
             </div>
+            <BlocEditions dossier={d} modifiable={modifiable} />
           </>
         )}
       </section>
+
+      {voit && <Documents dossier={d} modifiable={modifiable} />}
 
       {voit && (
         <section className="bloc">
@@ -411,7 +416,13 @@ function Journal({ dossier, taches }: { dossier: Dossier; taches: Tache[] }) {
               <span>
                 <strong>{nomAgent(trouverAgent(m.agents, e.par)) || e.par || "?"}</strong>{" "}
                 {e.champ === "création" ? (
-                  e.table === "Taches" ? <>a ajouté la tâche « {e.apres} »</> : e.table === "Jalons" ? <>a ajouté le jalon « {e.apres} »</> : <>a créé le dossier</>
+                  e.table === "Taches" ? <>a ajouté la tâche « {e.apres} »</> : e.table === "Jalons" ? <>a ajouté le jalon « {e.apres} »</> : e.table === "Liens" ? <>a ajouté le lien « {e.apres} »</> : e.table === "PiecesJointes" ? <>a joint le fichier « {e.apres} »</> : <>a créé le dossier</>
+                ) : e.champ === "origine" ? (
+                  <>a créé le dossier à partir de {e.apres}</>
+                ) : e.champ === "modèle" ? (
+                  <>a enregistré le dossier comme modèle « {e.apres} »</>
+                ) : e.champ === "suppression" && (e.table === "Liens" || e.table === "PiecesJointes") ? (
+                  <>a retiré {e.table === "Liens" ? "le lien" : "le fichier"} « {e.avant} »</>
                 ) : e.champ === "situation" ? (
                   e.apres ? <>a ajouté la situation : {e.apres}</> : <>a terminé la situation : {e.avant}</>
                 ) : e.champ === "suppression" ? (

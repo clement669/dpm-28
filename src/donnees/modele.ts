@@ -18,6 +18,9 @@ export interface Dossier {
   etiquettes: number[];
   /** Lot 10 : météo (« Ensoleillé », « Nuageux », « Orageux » ou vide). */
   meteo: string;
+  /** Lot 12 : modèle d'origine et édition précédente (0 si aucun). */
+  modele?: number;
+  precedent?: number;
 }
 
 export interface Tache {
@@ -95,6 +98,8 @@ export function versDossier(l: Ligne): Dossier {
     creeLe: nombre(l.CreeLe),
     etiquettes: refs(l.Etiquettes),
     meteo: texte(l.Meteo),
+    modele: ref(l.Modele),
+    precedent: ref(l.Precedent),
   };
 }
 
@@ -340,5 +345,101 @@ export function versEvenement(l: Ligne): Evenement {
     participants: refs(l.Participants),
     dossier: ref(l.Dossier),
     creePar: texte(l.CreePar),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Lot 12 : modèles, liens et pièces jointes
+
+export interface Modele {
+  id: number;
+  titre: string;
+  description: string;
+  type: string;
+  bureauPilote: string;
+  etiquettes: number[];
+  echeance: number | null;
+  dossierSource: number;
+  creePar: string;
+  creeLe: number | null;
+}
+
+export interface ModeleTache {
+  id: number;
+  modele: number;
+  titre: string;
+  ordre: number;
+  echeance: number | null;
+}
+
+export interface ModeleJalon {
+  id: number;
+  modele: number;
+  titre: string;
+  date: number | null;
+  note: string;
+}
+
+export interface Lien {
+  id: number;
+  dossier: number;
+  tache: number;
+  titre: string;
+  adresse: string;
+  creePar: string;
+  creeLe: number | null;
+}
+
+export interface PieceJointe {
+  id: number;
+  dossier: number;
+  tache: number;
+  /** Numéro de la pièce jointe Grist (0 si absente). */
+  fichier: number;
+  nom: string;
+  taille: number;
+  typeMime: string;
+  ajoutePar: string;
+  ajouteLe: number | null;
+}
+
+export function versModele(l: Ligne): Modele {
+  return {
+    id: l.id,
+    titre: texte(l.Titre),
+    description: texte(l.Description),
+    type: texte(l.Type) || "Annuel",
+    bureauPilote: texte(l.BureauPilote),
+    etiquettes: refs(l.Etiquettes),
+    echeance: nombre(l.Echeance),
+    dossierSource: Number(l.DossierSource) || 0,
+    creePar: texte(l.CreePar),
+    creeLe: nombre(l.CreeLe),
+  };
+}
+
+export function versModeleTache(l: Ligne): ModeleTache {
+  return { id: l.id, modele: ref(l.Modele), titre: texte(l.Titre), ordre: Number(l.Ordre) || 0, echeance: nombre(l.Echeance) };
+}
+
+export function versModeleJalon(l: Ligne): ModeleJalon {
+  return { id: l.id, modele: ref(l.Modele), titre: texte(l.Titre), date: nombre(l.Date), note: texte(l.Note) };
+}
+
+export function versLien(l: Ligne): Lien {
+  return { id: l.id, dossier: ref(l.Dossier), tache: ref(l.Tache), titre: texte(l.Titre), adresse: texte(l.Adresse), creePar: texte(l.CreePar), creeLe: nombre(l.CreeLe) };
+}
+
+export function versPieceJointe(l: Ligne): PieceJointe {
+  return {
+    id: l.id,
+    dossier: ref(l.Dossier),
+    tache: ref(l.Tache),
+    fichier: refs(l.Fichier)[0] ?? 0,
+    nom: texte(l.Nom),
+    taille: Number(l.Taille) || 0,
+    typeMime: texte(l.TypeMime),
+    ajoutePar: texte(l.AjoutePar),
+    ajouteLe: nombre(l.AjouteLe),
   };
 }

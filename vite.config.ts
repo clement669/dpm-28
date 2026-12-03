@@ -14,6 +14,60 @@ export default defineConfig({
   plugins: [
     react(),
     {
+      // Banc d'essai (développement seulement) : imite l'API des pièces jointes de Grist
+      // (POST /attachments avec un champ « upload », GET /attachments/:id/download), en mémoire.
+      name: "banc-pieces-jointes",
+      apply: "serve",
+      configureServer(server) {
+        const fichiers = new Map<number, { nom: string; type: string; octets: Buffer }>([
+          [1, { nom: "Note au DASEN 2026.pdf", type: "application/pdf", octets: Buffer.from("%PDF-1.4\n% Banc d'essai : document fictif\n%%EOF\n") }],
+        ]);
+        server.middlewares.use("/banc-api/docs/banc/attachments", (req, res) => {
+          const url = new URL(req.url ?? "/", "http://banc");
+          if (url.searchParams.get("auth") !== "jeton-banc") {
+            res.statusCode = 401;
+            return res.end("auth manquant");
+          }
+          res.setHeader("Access-Control-Allow-Origin", "*");
+          const telechargement = /^\/(\d+)\/download$/.exec(url.pathname);
+          if (req.method === "GET" && telechargement) {
+            const f = fichiers.get(Number(telechargement[1]));
+            if (!f) {
+              res.statusCode = 404;
+              return res.end();
+            }
+            res.setHeader("Content-Type", f.type);
+            res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(f.nom)}"`);
+            return res.end(f.octets);
+          }
+          if (req.method === "GET" && url.pathname === "/") {
+            res.setHeader("Content-Type", "application/json");
+            return res.end(JSON.stringify({ records: [...fichiers.keys()].map((id) => ({ id })) }));
+          }
+          if (req.method === "POST" && url.pathname === "/") {
+            const morceaux: Buffer[] = [];
+            req.on("data", (c: Buffer) => morceaux.push(c));
+            req.on("end", () => {
+              const corps = Buffer.concat(morceaux);
+              const frontiere = /boundary=(.+)$/.exec(req.headers["content-type"] ?? "")?.[1];
+              const texte = corps.toString("latin1");
+              const nom = /filename="([^"]*)"/.exec(texte)?.[1] ?? "fichier";
+              const type = /Content-Type: ([^\r\n]+)/.exec(texte.slice(texte.indexOf("filename=")))?.[1] ?? "application/octet-stream";
+              const debut = texte.indexOf("\r\n\r\n", texte.indexOf("filename=")) + 4;
+              const fin = frontiere ? texte.lastIndexOf(`\r\n--${frontiere}`) : corps.length;
+              const id = Math.max(0, ...fichiers.keys()) + 1;
+              fichiers.set(id, { nom: Buffer.from(nom, "latin1").toString("utf8"), type, octets: corps.subarray(debut, fin) });
+              res.setHeader("Content-Type", "application/json");
+              res.end(JSON.stringify([id]));
+            });
+            return;
+          }
+          res.statusCode = 405;
+          res.end();
+        });
+      },
+    },
+    {
       // Lanceur : index.html ne charge plus directement le code. Il lit d'abord version.json (jamais en
       // cache) puis charge les fichiers de la version en ligne. Ainsi, même si un navigateur (Safari,
       // app installée sur iOS) garde une ancienne page index.html en cache, il obtient la dernière version.

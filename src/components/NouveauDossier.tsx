@@ -6,6 +6,9 @@ import { agentsAffectables, bureauxPilotesPossibles } from "../lib/droits";
 import { TYPES_DOSSIER } from "../lib/referentiels";
 import { aller } from "../navigation";
 import { Fenetre } from "./Fenetre";
+import { AssistantEdition } from "./Editions";
+import { Modele } from "../donnees/modele";
+import { peutCreerDepuis } from "../lib/modeles";
 
 interface Props {
   onFermer: () => void;
@@ -27,6 +30,10 @@ export function NouveauDossier({ onFermer, responsableParDefaut }: Props) {
   const [occupe, setOccupe] = useState(false);
   const [erreur, setErreur] = useState("");
   const responsableValide = affectables.some((a) => a.id === responsable) ? responsable : moi.id;
+  // Lot 12 : partir d'un modèle (dossiers annuels).
+  const modeles = m.modeles.filter((x) => peutCreerDepuis(moi, x.bureauPilote)).sort((a, b) => a.titre.localeCompare(b.titre, "fr"));
+  const [modele, setModele] = useState<Modele | null>(null);
+  if (modele) return <AssistantEdition source={{ type: "modele", modele }} onFermer={onFermer} />;
 
   async function creer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -60,6 +67,16 @@ export function NouveauDossier({ onFermer, responsableParDefaut }: Props) {
   return (
     <Fenetre titre={personne && personne.id !== moi.id ? `Nouveau dossier pour ${nomAgent(personne)}` : "Nouveau dossier"} onFermer={onFermer}>
       <form onSubmit={(e) => void creer(e)}>
+        {modeles.length > 0 && !responsableParDefaut && (
+          <div className="depuis-modele">
+            <p className="fr-text--sm fr-mb-1w"><span className="fr-icon-stack-line fr-icon--sm" aria-hidden="true" /> Un dossier qui revient chaque année ? Partez d'un modèle :</p>
+            <ul className="fr-tags-group">
+              {modeles.map((x) => (
+                <li key={x.id}><button type="button" className="fr-tag" onClick={() => setModele(x)}>{x.titre}</button></li>
+              ))}
+            </ul>
+          </div>
+        )}
         <div className="fr-input-group">
           <label className="fr-label" htmlFor="titre">Titre</label>
           <input className="fr-input" id="titre" name="titre" required placeholder="Ex. : Carte scolaire 2027" />

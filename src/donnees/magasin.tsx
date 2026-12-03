@@ -15,6 +15,7 @@ import { actionCreation, actionHistorique, actionSignal, actionsModification, ac
 import {
   Blague, Conge, Dossier, EntreeHistorique, Etiquette, Evenement, Fermeture, Indisponibilite, Jalon, Lecture, Message, Notification, Periode, Situation, Tache,
   versConge, versEvenement, versFermeture, versIndisponibilite, versPeriode,
+  Lien, Modele, ModeleJalon, ModeleTache, PieceJointe, versLien, versModele, versModeleJalon, versModeleTache, versPieceJointe,
   versBlague, versDossier, versEntreeHistorique, versEtiquette, versJalon, versLecture, versMessage, versNotification, versSituation, versTache,
 } from "./modele";
 import { Action, transport } from "./transport";
@@ -41,6 +42,12 @@ export interface Donnees {
   indisponibilites: Indisponibilite[];
   fermetures: Fermeture[];
   evenements: Evenement[];
+  /** Lot 12 : modèles annuels, liens et pièces jointes. */
+  modeles: Modele[];
+  modelesTaches: ModeleTache[];
+  modelesJalons: ModeleJalon[];
+  liens: Lien[];
+  piecesJointes: PieceJointe[];
   /** Réglages communs (table Configuration) : clé → valeur. */
   configuration: Record<string, string>;
   signal: number;
@@ -108,7 +115,7 @@ export class ErreurLectureSeule extends Error {
 const SILENCIEUSES = new Set(["Lectures", "Agents", "Notifications"]);
 
 export async function chargerDonnees(): Promise<Donnees> {
-  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications, blagues, configuration, periodes, conges, indisponibilites, fermetures, evenements] = await Promise.all([
+  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications, blagues, configuration, periodes, conges, indisponibilites, fermetures, evenements, modeles, modelesTaches, modelesJalons, liens, piecesJointes] = await Promise.all([
     transport.lireTable("Agents"),
     transport.lireTable("Dossiers"),
     transport.lireTable("Taches"),
@@ -126,6 +133,11 @@ export async function chargerDonnees(): Promise<Donnees> {
     transport.lireTable("Indisponibilites"),
     transport.lireTable("Fermetures"),
     transport.lireTable("Evenements"),
+    transport.lireTable("Modeles"),
+    transport.lireTable("ModelesTaches"),
+    transport.lireTable("ModelesJalons"),
+    transport.lireTable("Liens"),
+    transport.lireTable("PiecesJointes"),
   ]);
   let signalId = signal[0]?.id ?? 0;
   if (!signalId) {
@@ -148,6 +160,11 @@ export async function chargerDonnees(): Promise<Donnees> {
     indisponibilites: indisponibilites.map(versIndisponibilite),
     fermetures: fermetures.map(versFermeture),
     evenements: evenements.map(versEvenement),
+    modeles: modeles.map(versModele),
+    modelesTaches: modelesTaches.map(versModeleTache),
+    modelesJalons: modelesJalons.map(versModeleJalon),
+    liens: liens.map(versLien),
+    piecesJointes: piecesJointes.map(versPieceJointe),
     configuration: Object.fromEntries(configuration.map((l) => [String(l.Cle ?? ""), String(l.Valeur ?? "")])),
     signal: signalId,
   };
@@ -182,6 +199,12 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
       console.warn("Relecture impossible :", e);
     }
   }, []);
+
+  // Lot 12 : modifications gardées pendant une coupure, puis enregistrées → relecture.
+  useEffect(() => {
+    transport.definirIdentite(session.email, session.nom);
+    return transport.surSynchronise(() => void recharger());
+  }, [session.email, session.nom, recharger]);
 
   // Mise à jour en direct : Grist prévient quand la table rattachée (« Signal ») change.
   useEffect(() => {

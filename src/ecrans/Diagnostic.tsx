@@ -8,6 +8,7 @@ import { texte } from "../lib/colonnes";
 import { adresseApplication } from "../lib/application";
 import { estPlusRecente, lireVersionEnLigne, rechargerPage, rechargerWidget, VersionEnLigne } from "../lib/miseAJour";
 import { transport } from "../donnees/transport";
+import { useReseau } from "../components/IndicateurReseau";
 
 const ATTENTE: EtatVerification = { statut: "attente", message: "Vérification en cours…" };
 
@@ -20,12 +21,20 @@ export function Diagnostic() {
   const [enLigne, setEnLigne] = useState<VersionEnLigne | null | undefined>(undefined);
   const [adresse, setAdresse] = useState<string | null>(null);
   const [recharge, setRecharge] = useState("");
+  const [fichiers, setFichiers] = useState(ATTENTE);
+  const reseau = useReseau();
 
   useEffect(() => {
     verifierPolice().then(setPolice);
     verifierIcones().then(setIcones);
     setRessources(verifierRessources());
     lireVersionEnLigne().then(setEnLigne);
+    transport
+      .testerFichiers()
+      .then((n) => setFichiers({ statut: "ok", message: `L'outil peut lire et joindre des fichiers (${n} pièce${n > 1 ? "s" : ""} jointe${n > 1 ? "s" : ""} dans le document).` }))
+      .catch((e: unknown) =>
+        setFichiers({ statut: "attention", message: `Les pièces jointes ne sont pas accessibles depuis l'outil (${e instanceof Error ? e.message : String(e)}). Les liens fonctionnent ; les fichiers peuvent être ajoutés directement dans Grist, table « PiecesJointes ».` }),
+      );
     transport
       .lireTable("Configuration")
       .then((l) => setAdresse(adresseApplication(texte(l.find((x) => texte(x.Cle) === "AdresseApplication")?.Valeur))))
@@ -88,6 +97,17 @@ export function Diagnostic() {
             m.enDirect
               ? { statut: "ok", message: "Le widget est rattaché à la table « Signal » : les modifications des collègues apparaissent aussitôt." }
               : { statut: "attention", message: "Le widget n'est pas rattaché à la table « Signal » : l'affichage se met à jour toutes les 30 secondes seulement. Dans Grist, choisissez « Signal » comme données du widget (panneau de droite)." }
+          }
+        />
+        <Verification titre="Pièces jointes" etat={fichiers} />
+        <Verification
+          titre="Coupures de réseau"
+          etat={
+            reseau.phase === "hors ligne"
+              ? { statut: "attention", message: `Hors ligne : ${reseau.attente} modification(s) gardée(s) sur ce poste, envoyée(s) au retour du réseau.` }
+              : reseau.attente
+                ? { statut: "attention", message: `${reseau.attente} modification(s) en cours d'envoi.` }
+                : { statut: "ok", message: "En ligne. Si le réseau coupe, vos modifications sont gardées sur ce poste puis envoyées automatiquement, sans doublon." }
           }
         />
         <Verification titre="Police Marianne" etat={police} />

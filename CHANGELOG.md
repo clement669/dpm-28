@@ -1,5 +1,24 @@
 # Journal des versions
 
+## 0.13.0 — lot 12 : modèles annuels, documents, coupures de réseau (3 décembre 2026)
+
+- « Préparer l'édition suivante » sur un dossier annuel : le dossier de l'an prochain avec les mêmes
+  tâches, jalons et étiquettes (d'équipe et officielles), dates de l'édition précédente décalées
+  d'un an (un jour non travaillé est avancé au jour ouvré précédent), tout modifiable avant la
+  création. Éditions précédente et suivante reliées sur la fiche.
+- Modèles de dossiers (menu Paramètres) : « Enregistrer comme modèle » depuis une fiche, mise à jour,
+  modification (tâches, jalons), suppression sans toucher aux dossiers ; proposés dans « Nouveau
+  dossier ». Les dates viennent toujours de la dernière édition.
+- « Documents et liens » sur la fiche : liens (Docs, Tchap, Grist, Resana… reconnus, avec icône et
+  titre proposé ; tâche concernée), pièces jointes rangées dans Grist (20 Mo au plus, glisser-déposer,
+  téléchargement d'un clic) ; ajouts et retraits tracés dans le journal et signalés aux personnes du
+  dossier. Onglet « Documents » dans l'export Excel ; liens et pièces jointes suivent l'archivage.
+- Coupures de réseau : les modifications faites hors ligne s'affichent aussitôt, sont gardées sur le
+  poste (même si la page se ferme) avec leur heure réelle, puis envoyées dans l'ordre au retour du
+  réseau ; une clé unique par envoi (table Envois) empêche tout doublon ; les éléments créés hors
+  ligne prennent leur vrai numéro. Indicateur discret en bas à gauche.
+- Diagnostic : accès aux pièces jointes et état du réseau.
+
 ## 0.12.0 — lot 11 : calendrier de la division et congés (3 décembre 2026)
 
 - Congés, repris du fichier Excel « Congés DPM » : un tableau par période, une ligne par personne,

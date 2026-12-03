@@ -10,6 +10,10 @@ L'outil sépare les responsabilités, pas les personnes : toute l'équipe voit l
 
 Voir le détail d'un dossier permet de le modifier. Changer le responsable ou les personnes en appui est réservé à l'encadrement.
 
+## Documents et liens {#documents}
+
+Les liens et les pièces jointes d'un dossier s'affichent pour les personnes qui voient le dossier en détail. Les fichiers sont rangés dans le document Grist de la division et ne sont envoyés nulle part ailleurs ; comme le reste des données, ils restent consultables dans Grist par l'équipe.
+
 ## Congés et calendrier {#conges}
 
 - Les **tableaux de congés** sont visibles de toute l'équipe, comme le fichier Excel partagé : chacun voit qui est absent, pour s'organiser.

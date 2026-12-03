@@ -22,6 +22,9 @@ export interface ContenuArchive {
   messages: Ligne[];
   lectures: Ligne[];
   historique: Ligne[];
+  /** Lot 12 (absents des archives plus anciennes). */
+  liens?: Ligne[];
+  pieces?: Ligne[];
 }
 
 export interface Tables {
@@ -32,6 +35,8 @@ export interface Tables {
   Messages: Ligne[];
   Lectures: Ligne[];
   Historique: Ligne[];
+  Liens?: Ligne[];
+  PiecesJointes?: Ligne[];
 }
 
 const ref = (v: unknown) => (typeof v === "number" ? v : Number(v) || 0);
@@ -65,6 +70,8 @@ export function contenuArchive(id: number, t: Tables): ContenuArchive | null {
     messages: t.Messages.filter((m) => fils.has(texte(m.Fil)) || ref(m.Dossier) === id),
     lectures: t.Lectures.filter((l) => fils.has(texte(l.Fil))),
     historique,
+    liens: (t.Liens ?? []).filter((x) => ref(x.Dossier) === id),
+    pieces: (t.PiecesJointes ?? []).filter((x) => ref(x.Dossier) === id),
   };
 }
 
@@ -78,6 +85,8 @@ export function actionsArchivage(c: ContenuArchive, nomResponsable: string, quan
       DossierOrigine: d.id, Titre: texte(d.Titre), AnneeScolaire: annee, BureauPilote: texte(d.BureauPilote), Responsable: nomResponsable,
       Avancement: texte(d.Avancement), Donnees: JSON.stringify(c), ArchiveLe: quand,
     }],
+    ...supprimer("Liens", c.liens ?? []),
+    ...supprimer("PiecesJointes", c.pieces ?? []),
     ...supprimer("Lectures", c.lectures),
     ...supprimer("Messages", c.messages),
     ...supprimer("Historique", c.historique),
@@ -140,6 +149,8 @@ export async function restaurer(c: ContenuArchive, ligneArchive: number, appliqu
       const table = texte(h.TableCible) as keyof typeof ids;
       return ["AddRecord", "Historique", null, valeursARecreer(h, { Dossier: nouveau, Ligne: ids[table]?.get(ref(h.Ligne)) ?? ref(h.Ligne) })];
     }),
+    ...(c.liens ?? []).map((l) => ["AddRecord", "Liens", null, valeursARecreer(l, { Dossier: nouveau, Tache: ids.Taches.get(ref(l.Tache)) ?? 0 })]),
+    ...(c.pieces ?? []).map((p) => ["AddRecord", "PiecesJointes", null, valeursARecreer(p, { Dossier: nouveau, Tache: ids.Taches.get(ref(p.Tache)) ?? 0 })]),
     ["RemoveRecord", "Archives", ligneArchive],
   ];
   await appliquer(reste);

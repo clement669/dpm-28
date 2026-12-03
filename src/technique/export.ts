@@ -3,6 +3,7 @@
  * personnes, dates au format français). Les étiquettes personnelles et les réglages ne sont
  * jamais exportés.
  */
+import { Lien, PieceJointe } from "../donnees/modele";
 import { Conge, Dossier, EntreeHistorique, Etiquette, Evenement, Jalon, Message, Situation, Tache } from "../donnees/modele";
 import { Agent, nomAgent, trouverAgent } from "../lib/agents";
 import { debutAnneeScolaire, libelleAnneeScolaire } from "../lib/indicateurs";
@@ -21,6 +22,9 @@ export interface DonneesExport {
   /** Lot 11 (facultatifs pour les appels plus anciens). */
   conges?: Conge[];
   evenements?: Evenement[];
+  /** Lot 12. */
+  liens?: Lien[];
+  piecesJointes?: PieceJointe[];
 }
 
 const d = (s: number | null): Cellule => (s === null ? "" : { date: s });
@@ -105,6 +109,14 @@ export function feuillesExport(x: DonneesExport, annee?: string): Feuille[] {
       nom: "Étiquettes",
       colonnes: ["Nom", "Type", "Portée", "Couleur"],
       lignes: [...publiques.values()].map((e) => [e.nom, e.type, e.portee, e.couleur]),
+    },
+    {
+      nom: "Documents",
+      colonnes: ["Dossier", "Type", "Titre ou nom", "Adresse", "Taille (octets)", "Ajouté par", "Ajouté le"],
+      lignes: [
+        ...(x.liens ?? []).filter((l) => ids.has(l.dossier)).map((l) => [titre(l.dossier), "Lien", l.titre, l.adresse, "", parEmail(l.creePar), dh(l.creeLe)]),
+        ...(x.piecesJointes ?? []).filter((p) => ids.has(p.dossier)).map((p) => [titre(p.dossier), "Pièce jointe", p.nom, "", p.taille, parEmail(p.ajoutePar), dh(p.ajouteLe)]),
+      ],
     },
     {
       // Les congés : une ligne par demi-journée (sans les indisponibilités, qui restent privées).
