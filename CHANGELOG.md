@@ -14,7 +14,6 @@
 - Annuaire : retour à la liste seule ; « Voir sur la carte » au-dessus des résultats, dans la
   fiche et sur le petit plan (bouton d'agrandissement) ; lien vers le secteur de la commune.
   L'import des secteurs passe dans la carte.
-- Correctif : la carte ne perd plus son cadre quand on change de couche.
 
 ## 0.16.0 — lot 15 : cartes (3 décembre 2026)
 
