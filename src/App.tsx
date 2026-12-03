@@ -49,7 +49,20 @@ import { Carte } from "./ecrans/Carte";
 import { AUTEUR, CONTACT_AUTEUR } from "./lib/auteur";
 import { Modeles } from "./ecrans/Modeles";
 // Lot 16 : la page des courriers (et son éditeur) se charge à part, à la première visite.
-const Courriers = lazy(() => import("./ecrans/Courriers"));
+// Si l'outil est resté ouvert pendant une mise à jour, l'ancien fichier de la page n'existe plus en
+// ligne : plutôt qu'une erreur, on propose de recharger (la nouvelle version s'ouvrira).
+const Courriers = lazy(() =>
+  import("./ecrans/Courriers").catch(() => ({
+    default: () => (
+      <section className="bloc etat-vide-illustre">
+        <span className="etat-vide-illustre__icone fr-icon-refresh-line" aria-hidden="true" />
+        <p className="fr-mb-1w"><strong>Une nouvelle version de l'outil est en ligne.</strong></p>
+        <p className="texte-discret fr-mb-2w">Rechargez la page pour ouvrir les courriers ; votre brouillon est gardé sur ce poste.</p>
+        <button type="button" className="fr-btn" onClick={() => location.reload()}>Recharger</button>
+      </section>
+    ),
+  })),
+);
 import { compter, demarrerUsage } from "./technique/usage";
 import { Visite } from "./components/Visite";
 import { Etiquettes } from "./ecrans/Etiquettes";
