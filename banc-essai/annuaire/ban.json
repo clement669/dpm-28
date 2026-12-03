@@ -1,0 +1,1 @@
+{"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [1.452, 48.441]}, "properties": {"label": "12 Rue des Lilas 28110 Lucé", "type": "housenumber", "citycode": "28218", "city": "Lucé", "postcode": "28110", "score": 0.9}}]}

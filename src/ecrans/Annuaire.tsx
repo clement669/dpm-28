@@ -1,8 +1,10 @@
 import { FormEvent, KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { BoutonAide } from "../components/Aide";
+import { CarteAnnuaire } from "../components/CarteAnnuaire";
 import { CarteIGN } from "../components/CarteIGN";
 import { FenetreCourriel } from "../components/Courriel";
 import { ImportAnnuaire } from "../components/ImportAnnuaire";
+import { ImportSecteurs } from "../components/ImportSecteurs";
 import { PanneauLateral } from "../components/PanneauLateral";
 import { useMagasin } from "../donnees/magasin";
 import { estAdministrateur, nomAgent, trouverAgent } from "../lib/agents";
@@ -10,10 +12,21 @@ import {
   adressePostale, assembler, CATEGORIES, Categorie, ChampModifiable, Civilite, etablissementsDe, Fiche, formuleAppel, lienAppel, mairieDe, rechercher,
 } from "../lib/annuaire";
 import { horodatage } from "../lib/dates";
+import { zonesSecteurs } from "../lib/secteurs";
 import { aller } from "../navigation";
 import { actualiserAnnuaire, useAnnuaireOfficiel } from "../technique/annuaire";
+import { usePrefixeSortie } from "../technique/telephone";
 
 const PAR_PAGE = 60;
+const CLE_VUE = "dpm-annuaire-vue";
+type Vue = "liste" | "carte";
+const vueEnregistree = (): Vue => {
+  try {
+    return localStorage.getItem(CLE_VUE) === "carte" ? "carte" : "liste";
+  } catch {
+    return "liste";
+  }
+};
 const icone = (c: Categorie) => CATEGORIES.find((x) => x.id === c)?.icone ?? "fr-icon-building-line";
 
 /** Annuaire : établissements scolaires et mairies d'Eure-et-Loir, complétés par l'équipe. */
@@ -23,7 +36,16 @@ export function Annuaire({ cle }: { cle?: string }) {
   const [requete, setRequete] = useState("");
   const [categories, setCategories] = useState<Set<Categorie>>(new Set());
   const [nombre, setNombre] = useState(PAR_PAGE);
-  const [importer, setImporter] = useState(false);
+  const [importer, setImporter] = useState<"" | "civilites" | "secteurs">("");
+  const [vue, setVueEtat] = useState<Vue>(vueEnregistree);
+  const setVue = (v: Vue) => {
+    setVueEtat(v);
+    try {
+      localStorage.setItem(CLE_VUE, v);
+    } catch {
+      /* réglage pour la session */
+    }
+  };
 
   useEffect(() => {
     void actualiserAnnuaire();
@@ -42,6 +64,7 @@ export function Annuaire({ cle }: { cle?: string }) {
     setCategories(n);
   };
   const ouvrir = (f: Fiche) => aller({ page: "annuaire", cle: f.cle });
+  const admin = estAdministrateur(m.moiReel) && !m.enTantQue;
 
   return (
     <>
@@ -50,10 +73,13 @@ export function Annuaire({ cle }: { cle?: string }) {
           <h1 className="titre-page fr-mb-1w">Annuaire <BoutonAide cible="annuaire" /></h1>
           <p className="texte-intro texte-discret fr-mb-0">Écoles, collèges, lycées et mairies d'Eure-et-Loir, d'après les sources officielles ; l'équipe complète et corrige au fil de l'eau.</p>
         </div>
-        {estAdministrateur(m.moiReel) && !m.enTantQue && (
+        {admin && (
           <div className="entete-page__boutons">
-            <button type="button" className="fr-btn fr-btn--secondary fr-icon-upload-line fr-btn--icon-left" disabled={!fiches.length} onClick={() => setImporter(true)}>
+            <button type="button" className="fr-btn fr-btn--secondary fr-icon-upload-line fr-btn--icon-left" disabled={!fiches.length} onClick={() => setImporter("civilites")}>
               Importer des civilités
+            </button>
+            <button type="button" className="fr-btn fr-btn--secondary fr-icon-upload-line fr-btn--icon-left" disabled={!fiches.length} onClick={() => setImporter("secteurs")}>
+              Importer les secteurs
             </button>
           </div>
         )}
@@ -71,7 +97,22 @@ export function Annuaire({ cle }: { cle?: string }) {
         ))}
       </ul>
 
-      <EtatSources />
+      <div className="annuaire-barre">
+        <EtatSources />
+        <fieldset className="fr-segmented fr-segmented--sm fr-segmented--no-legend annuaire-barre__vue">
+          <legend className="fr-segmented__legend">Affichage</legend>
+          <div className="fr-segmented__elements">
+            <div className="fr-segmented__element">
+              <input type="radio" id="annuaire-vue-liste" name="annuaire-vue" checked={vue === "liste"} onChange={() => setVue("liste")} />
+              <label className="fr-label fr-icon-list-unordered" htmlFor="annuaire-vue-liste">Liste</label>
+            </div>
+            <div className="fr-segmented__element">
+              <input type="radio" id="annuaire-vue-carte" name="annuaire-vue" checked={vue === "carte"} onChange={() => setVue("carte")} />
+              <label className="fr-label fr-icon-map-pin-2-line" htmlFor="annuaire-vue-carte">Carte</label>
+            </div>
+          </div>
+        </fieldset>
+      </div>
 
       {!fiches.length ? (
         officiel.enCours ? (
@@ -86,6 +127,8 @@ export function Annuaire({ cle }: { cle?: string }) {
             <button type="button" className="fr-btn fr-btn--secondary" onClick={() => void actualiserAnnuaire(true)}>Réessayer</button>
           </section>
         )
+      ) : vue === "carte" ? (
+        <CarteAnnuaire fiches={resultats} toutes={fiches} secteurs={m.secteurs} choisie={cle} onOuvrir={ouvrir} onImporterSecteurs={admin ? () => setImporter("secteurs") : undefined} />
       ) : resultats.length === 0 ? (
         <p className="etat-vide">Aucun résultat pour « {requete} ». Essayez le nom de la commune, l'UAI ou un mot du nom.</p>
       ) : (
@@ -104,9 +147,10 @@ export function Annuaire({ cle }: { cle?: string }) {
         </>
       )}
 
-      {ouverte && <FicheAnnuaire fiche={ouverte} fiches={fiches} onFermer={() => aller({ page: "annuaire" })} />}
+      {ouverte && <FicheAnnuaire fiche={ouverte} fiches={fiches} onFermer={() => aller({ page: "annuaire" })} onVoirCarte={vue === "liste" && ouverte.lat !== null ? () => setVue("carte") : undefined} />}
       {cle && !ouverte && fiches.length > 0 && <p className="fr-error-text">Cette fiche n'existe plus dans l'annuaire officiel.</p>}
-      {importer && <ImportAnnuaire fiches={fiches} onFermer={() => setImporter(false)} />}
+      {importer === "civilites" && <ImportAnnuaire fiches={fiches} onFermer={() => setImporter("")} />}
+      {importer === "secteurs" && <ImportSecteurs fiches={fiches} onFermer={() => setImporter("")} />}
     </>
   );
 }
@@ -216,6 +260,7 @@ function EtatSources() {
 /** Une ligne de résultat : l'essentiel, et les actions directes (appeler, écrire). */
 function LigneAnnuaire({ fiche: f, onOuvrir }: { fiche: Fiche; onOuvrir: () => void }) {
   const r = f.responsable;
+  const prefixe = usePrefixeSortie();
   return (
     <li className={`ligne-annuaire ligne-annuaire--${f.categorie}`}>
       <button type="button" className="ligne-annuaire__principal" onClick={onOuvrir} aria-label={`${f.nom}, ${f.commune} : ouvrir la fiche`}>
@@ -236,7 +281,7 @@ function LigneAnnuaire({ fiche: f, onOuvrir }: { fiche: Fiche; onOuvrir: () => v
       </button>
       <span className="ligne-annuaire__actions">
         {f.telephone && (
-          <a className="ligne-annuaire__action" href={lienAppel(f.telephone)} title={`Appeler le ${f.telephone}`}>
+          <a className="ligne-annuaire__action" href={lienAppel(f.telephone, prefixe)} title={`Appeler le ${f.telephone}${prefixe ? ` (avec le ${prefixe} de sortie)` : ""}`}>
             <span className="fr-icon-phone-line fr-icon--sm" aria-hidden="true" /> <span className="ligne-annuaire__numero">{f.telephone}</span>
           </a>
         )}
@@ -251,14 +296,18 @@ function LigneAnnuaire({ fiche: f, onOuvrir }: { fiche: Fiche; onOuvrir: () => v
 // ---------------------------------------------------------------------------
 // La fiche détaillée
 
-function FicheAnnuaire({ fiche: f, fiches, onFermer }: { fiche: Fiche; fiches: Fiche[]; onFermer: () => void }) {
+function FicheAnnuaire({ fiche: f, fiches, onFermer, onVoirCarte }: { fiche: Fiche; fiches: Fiche[]; onFermer: () => void; onVoirCarte?: () => void }) {
   const m = useMagasin();
+  const prefixe = usePrefixeSortie();
   const [courriel, setCourriel] = useState(false);
   const [copie, setCopie] = useState("");
   const [erreur, setErreur] = useState("");
   const lecture = Boolean(m.enTantQue);
   const mairie = f.categorie !== "mairie" ? mairieDe(fiches, f.codeCommune) : undefined;
   const voisins = etablissementsDe(fiches, f.codeCommune).filter((x) => x.cle !== f.cle);
+  // Collège(s) de secteur de la commune, d'après la dernière rentrée importée.
+  const derniere = m.secteurs.reduce((a, s) => (s.annee > a ? s.annee : a), "");
+  const secteur = derniere && f.categorie !== "college" && f.categorie !== "lycee" ? zonesSecteurs(m.secteurs, derniere, fiches).get(f.codeCommune) ?? [] : [];
 
   const enregistrer = async (valeurs: Partial<Record<ChampModifiable, string>>) => {
     setErreur("");
@@ -319,13 +368,20 @@ function FicheAnnuaire({ fiche: f, fiches, onFermer }: { fiche: Fiche; fiches: F
               {f.adresse.map((l) => <span key={l}>{l}<br /></span>)}
               {f.codePostal} {f.commune}
             </address>
-            <button type="button" className="fr-btn fr-btn--tertiary-no-outline fr-btn--sm fr-icon-clipboard-line fr-btn--icon-left" onClick={() => void copier(adressePostale(f), "L'adresse postale est")}>
-              Copier l'adresse
-            </button>
+            <span className="fiche-annuaire__boutons-adresse">
+              <button type="button" className="fr-btn fr-btn--tertiary-no-outline fr-btn--sm fr-icon-clipboard-line fr-btn--icon-left" onClick={() => void copier(adressePostale(f), "L'adresse postale est")}>
+                Copier l'adresse
+              </button>
+              {onVoirCarte && (
+                <button type="button" className="fr-btn fr-btn--tertiary-no-outline fr-btn--sm fr-icon-map-pin-2-line fr-btn--icon-left" onClick={onVoirCarte}>
+                  Voir sur la carte
+                </button>
+              )}
+            </span>
           </div>
           {f.lat !== null && f.lon !== null && <CarteIGN lat={f.lat} lon={f.lon} libelle={f.nom} />}
           <ChampAnnuaire fiche={f} champ="telephone" libelle="Téléphone" icone="fr-icon-phone-line" type="tel" lecture={lecture} onEnregistrer={enregistrer} onAnnuler={annulerCorrection}
-            lien={f.telephone ? lienAppel(f.telephone) : undefined} />
+            lien={f.telephone ? lienAppel(f.telephone, prefixe) : undefined} />
           <ChampAnnuaire fiche={f} champ="courriel" libelle="Courriel" icone="fr-icon-mail-line" type="email" lecture={lecture} onEnregistrer={enregistrer} onAnnuler={annulerCorrection}
             lien={f.courriel ? `mailto:${f.courriel}` : undefined} />
           <ChampAnnuaire fiche={f} champ="site" libelle="Site" icone="fr-icon-global-line" type="url" lecture={lecture} onEnregistrer={enregistrer} onAnnuler={annulerCorrection}
@@ -347,10 +403,20 @@ function FicheAnnuaire({ fiche: f, fiches, onFermer }: { fiche: Fiche; fiches: F
           </section>
         )}
 
-        {(f.circonscription || mairie || voisins.length > 0) && (
+        {(f.circonscription || f.bassin || secteur.length > 0 || mairie || voisins.length > 0) && (
           <section className="fiche-annuaire__bloc" aria-labelledby="fa-autour">
             <h3 className="fiche-annuaire__titre" id="fa-autour">Autour</h3>
             {f.circonscription && <p className="fr-text--sm fr-mb-1w"><span className="texte-discret">Circonscription :</span> {f.circonscription}</p>}
+            {f.bassin && <p className="fr-text--sm fr-mb-1w"><span className="texte-discret">Bassin de formation :</span> {f.bassin}</p>}
+            {secteur.length > 0 && (
+              <p className="fr-text--sm fr-mb-1w">
+                <span className="texte-discret">{secteur.length > 1 ? `Collèges de secteur de la commune (rentrée ${derniere}, selon l'adresse) :` : `Collège de secteur de la commune (rentrée ${derniere}) :`}</span>{" "}
+                {secteur.map((z, i) => {
+                  const c = fiches.find((x) => x.uai === z.cle);
+                  return <span key={z.cle}>{i > 0 && ", "}{c ? <a href={`#/annuaire/${encodeURIComponent(c.cle)}`}>{z.libelle}</a> : z.libelle}</span>;
+                })}
+              </p>
+            )}
             <ul className="fiche-annuaire__liens">
               {mairie && (
                 <li><a href={`#/annuaire/${encodeURIComponent(mairie.cle)}`}><span className={`${icone("mairie")} fr-icon--sm`} aria-hidden="true" /> {mairie.nom}{mairie.responsable?.civilite ? ` · ${formuleAppel(mairie, mairie.responsable.civilite)}` : ""}</a></li>
@@ -370,7 +436,7 @@ function FicheAnnuaire({ fiche: f, fiches, onFermer }: { fiche: Fiche; fiches: F
         </section>
 
         <div className="fiche-annuaire__actions">
-          {f.telephone && <a className="fr-btn fr-btn--secondary fr-icon-phone-line fr-btn--icon-left" href={lienAppel(f.telephone)}>Appeler</a>}
+          {f.telephone && <a className="fr-btn fr-btn--secondary fr-icon-phone-line fr-btn--icon-left" href={lienAppel(f.telephone, prefixe)}>Appeler</a>}
           <button type="button" className="fr-btn fr-icon-mail-line fr-btn--icon-left" onClick={() => setCourriel(true)}>Écrire un courriel</button>
         </div>
 

@@ -1,5 +1,6 @@
 /** Les objets manipulés par l'interface, lus depuis les lignes Grist. */
 import type { CorrectionAnnuaire } from "../lib/annuaire";
+import type { Secteur } from "../lib/secteurs";
 import { Ligne, texte } from "../lib/colonnes";
 import { booleen, liste, nombre, ref, refs } from "./valeurs";
 
@@ -456,4 +457,20 @@ export function versPieceJointe(l: Ligne): PieceJointe {
 
 export function versCorrectionAnnuaire(l: Ligne): CorrectionAnnuaire {
   return { id: l.id, cle: texte(l.Cle), champ: texte(l.Champ), valeur: texte(l.Valeur), majLe: nombre(l.MajLe) ?? 0, majPar: texte(l.MajPar) };
+}
+
+// ---------------------------------------------------------------------------
+// Lot 15 : secteurs de collège
+
+export function versSecteur(l: Ligne): Secteur {
+  return {
+    id: l.id,
+    annee: texte(l.Annee),
+    codeCommune: texte(l.CodeCommune),
+    commune: texte(l.Commune),
+    college: texte(l.College),
+    uai: texte(l.UAI),
+    effectif: nombre(l.Effectif),
+    origine: texte(l.Origine) === "hors-secteur" ? "hors-secteur" : "secteur",
+  };
 }

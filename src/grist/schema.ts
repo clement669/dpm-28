@@ -418,6 +418,25 @@ export const TABLE_ANNUAIRE: DefTable = {
   ],
 };
 
+/**
+ * Lot 15 : secteurs de collège par commune, importés du fichier « Montants CM2 par secteur de CLG »
+ * (une ligne par collège et par commune, pour une rentrée). Sert à la couche « Secteurs » de la carte.
+ */
+export const TABLE_SECTEURS: DefTable = {
+  id: "Secteurs",
+  colonnes: [
+    /** Rentrée scolaire du fichier : « RS 2026 ». */
+    { id: "Annee", type: "Text" },
+    { id: "CodeCommune", type: "Text" },
+    { id: "Commune", type: "Text" },
+    { id: "College", type: "Text" },
+    { id: "UAI", type: "Text" },
+    { id: "Effectif", type: "Numeric" },
+    /** « secteur » ou « hors-secteur » (élèves des écoles hors secteur, rattachés par leur adresse). */
+    { id: "Origine", type: "Text" },
+  ],
+};
+
 /** Lot 12 : modèles de dossiers annuels (la structure, sans les dates de l'année). */
 export const TABLE_MODELES: DefTable = {
   id: "Modeles",
@@ -530,6 +549,7 @@ export const TABLES: DefTable[] = [
   TABLE_PIECES_JOINTES,
   TABLE_ENVOIS,
   TABLE_ANNUAIRE,
+  TABLE_SECTEURS,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

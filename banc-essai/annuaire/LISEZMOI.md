@@ -1,1 +1,1 @@
-Données fictives pour le banc d'essai et les captures de l'annuaire (lot 14) : établissements, UAI, mairies et personnes inventés. Les scripts de test les servent à la place des API officielles.
+Données fictives pour le banc d'essai et les captures de l'annuaire (lots 14 et 15) : établissements, UAI, mairies et personnes inventés ; contours de communes schématiques (des rectangles, pas les vrais contours) et adresse inventée pour la Base Adresse Nationale. Les scripts de test les servent à la place des API officielles.

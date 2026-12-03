@@ -35,6 +35,9 @@ async def main():
         await page.route(re.compile(r"https://api-lannuaire\.service-public\.gouv\.fr/.*"), servir("mairies.json"))
         await page.route(re.compile(r"https://tabular-api\.data\.gouv\.fr/.*"), servir("maires.json"))
         await page.route(re.compile(r"https://data\.geopf\.fr/.*"), servir("tuile.png", "image/png"))
+        # Lot 15 : contours des communes et Base Adresse Nationale (fictifs eux aussi).
+        await page.route(re.compile(r"https://geo\.api\.gouv\.fr/departements/28/communes.*"), servir("communes.json"))
+        await page.route(re.compile(r"https://api-adresse\.data\.gouv\.fr/.*"), servir("ban.json"))
         w = page.frame_locator("#widget")
 
         async def ouvrir(requete="", attente=2800):
@@ -121,6 +124,25 @@ async def main():
         await w.locator("body").evaluate("() => location.hash = '#/annuaire/' + encodeURIComponent('mairie:banc-mairie-1')")
         await page.wait_for_timeout(1200)
         await capturer("annuaire")
+        # Lot 15 : carte de l'annuaire, couche des secteurs de collège, un secteur ouvert
+        await ouvrir("&secteurs=oui")
+        await aller("#/annuaire", 1500)
+        await w.locator("label[for=annuaire-vue-carte]").click()
+        await page.wait_for_timeout(1200)
+        await w.locator("label", has_text="Secteurs de collège").click()
+        await w.locator(".recherche-adresse input").fill("12 rue des lilas luce")
+        await page.wait_for_timeout(900)
+        await w.locator(".recherche-adresse input").press("Enter")
+        await page.wait_for_timeout(1200)
+        await w.locator(".encart-carte__fermer").click()
+        for _ in range(4):
+            await w.locator(".leaflet-control-zoom-out").click()
+            await page.wait_for_timeout(450)
+        await w.locator("path.contour-commune.zone--c0").first.dispatch_event("click")
+        await page.wait_for_timeout(600)
+        await w.locator("body").evaluate("() => { localStorage.setItem('dpm-annuaire-vue', 'liste'); document.querySelector('.carte-annuaire').scrollIntoView(); window.scrollBy(0, -80); }")
+        await page.wait_for_timeout(400)
+        await capturer("annuaire-carte")
         await ouvrir("&theme=sombre")
         await capturer("theme-sombre")
         await ouvrir("&role=Chef%20de%20division&bureau=Division")

@@ -1,4 +1,5 @@
 import { useMagasin } from "../donnees/magasin";
+import { choisirPrefixeSortie, usePrefixeSortie } from "../technique/telephone";
 import { BoutonAide } from "../components/Aide";
 import { genreDe, rendre } from "../lib/accueil";
 import { DEFS_NOTIFICATIONS } from "../lib/notifications";
@@ -134,9 +135,31 @@ export function Reglages() {
         </ul>
       </section>
 
+      <Telephone />
+
       <p className="fr-mt-3w">
         <a className="fr-link fr-icon-download-line fr-link--icon-left" href="#/installer">Installer l'outil comme une application (ordinateur, téléphone)</a>
       </p>
     </>
+  );
+}
+
+/** Lot 15 : préfixe de sortie pour les appels depuis l'annuaire (réglage de cet appareil). */
+function Telephone() {
+  const prefixe = usePrefixeSortie();
+  return (
+    <section className="bloc">
+      <h2 className="bloc__titre"><span className="fr-icon-phone-line" aria-hidden="true" /> Appels téléphoniques <BoutonAide cible="annuaire#appeler" /></h2>
+      <div className="fr-toggle fr-toggle--label-left">
+        <input type="checkbox" className="fr-toggle__input" id="prefixe-sortie" aria-describedby="prefixe-sortie-aide" checked={prefixe === "0"} onChange={(e) => choisirPrefixeSortie(e.target.checked ? "0" : "")} />
+        <label className="fr-toggle__label" htmlFor="prefixe-sortie" data-fr-checked-label="Activé" data-fr-unchecked-label="Désactivé">
+          Composer le 0 de sortie avant les numéros extérieurs
+        </label>
+        <p className="fr-hint-text" id="prefixe-sortie-aide">
+          Pour la téléphonie du bureau (MiCollab) : un clic sur 02 37 45 17 08 compose 0 02 37 45 17 08. Réglage propre à cet appareil :
+          laissez-le désactivé sur un téléphone mobile, où ce 0 en trop ferait un appel vers l'étranger.
+        </p>
+      </div>
+    </section>
   );
 }

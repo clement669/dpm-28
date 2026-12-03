@@ -4688,3 +4688,146 @@ a.document__titre { color: var(--text-action-high-blue-france); }
 .carte-ign__legende { display: flex; justify-content: space-between; gap: 1rem; margin-top: 0.25rem; font-size: 0.75rem; color: var(--text-mention-grey); }
 .lateral:has(.fiche-annuaire) { width: min(34rem, 100%); overflow-y: auto; }
 .fiche-annuaire__personne p { flex: 1; min-width: 0; }
+
+/* ---------------------------------------------------------------------------
+   Lot 15 : carte de l'annuaire (Leaflet, Plan IGN, zones) */
+.annuaire-barre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 1rem; }
+.annuaire-barre .etat-sources-annuaire { margin: 0; }
+.annuaire-barre__vue { margin: 0 0 0 auto; }
+.fiche-annuaire__boutons-adresse { display: flex; flex-wrap: wrap; gap: 0 0.25rem; }
+
+.carte-annuaire__outils { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem 1.5rem; margin-bottom: 1rem; }
+.carte-annuaire__couches { margin: 0; }
+.carte-annuaire__options { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1.5rem; }
+.carte-annuaire__options .fr-select { min-width: 7rem; }
+.carte-annuaire__options .fr-checkbox-group { margin-bottom: 0.25rem; }
+.carte-annuaire__cadre { position: relative; }
+.carte-annuaire__carte {
+  position: relative;
+  z-index: 0;
+  height: min(70vh, 42rem);
+  min-height: 24rem;
+  border-radius: 0.5rem;
+  background: var(--background-contrast-grey);
+  box-shadow: 0 0 0 1px var(--border-default-grey);
+  font-family: inherit;
+}
+.carte-annuaire .leaflet-container { font: inherit; font-size: 0.8125rem; }
+.carte-annuaire .leaflet-control-attribution { font-size: 0.6875rem; }
+.carte-annuaire .leaflet-bar a { color: var(--text-action-high-blue-france); background: var(--background-default-grey); border-color: var(--border-default-grey); }
+:root[data-fr-theme="dark"] .carte-annuaire .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
+:root[data-fr-theme="dark"] .carte-annuaire .leaflet-control-attribution { background: rgba(22, 22, 22, 0.8); color: var(--text-mention-grey); }
+
+.carte-annuaire__legende {
+  position: absolute;
+  z-index: 1;
+  left: 0.5rem;
+  bottom: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  max-width: calc(100% - 1rem);
+  padding: 0.375rem 0.625rem;
+  font-size: 0.75rem;
+  border-radius: 0.375rem;
+  background: var(--background-overlap-grey);
+  box-shadow: 0 2px 6px rgba(0, 0, 18, 0.16);
+  pointer-events: none;
+}
+.pastille-point { display: inline-block; width: 0.625rem; height: 0.625rem; margin-right: 0.125rem; border-radius: 50%; border: 1px solid #fff; vertical-align: -1px; }
+
+/* Points (établissements et mairies) : couleurs des lignes de l'annuaire. */
+.point-carte, .pastille-point { stroke: #fff; }
+.point-carte--ecole { fill: #6a6af4; } .pastille-point--ecole { background: #6a6af4; }
+.point-carte--college { fill: #a558a0; } .pastille-point--college { background: #a558a0; }
+.point-carte--lycee { fill: #6e445a; } .pastille-point--lycee { background: #6e445a; }
+.point-carte--mairie { fill: #009099; } .pastille-point--mairie { background: #009099; }
+.point-carte--autre { fill: #929292; } .pastille-point--autre { background: #929292; }
+.point-carte--choisi { stroke: #e1000f; stroke-width: 3px; }
+
+/* Communes et zones. */
+.contour-commune { stroke: #3a3a3a; stroke-opacity: 0.45; fill: #3a3a3a; fill-opacity: 0.01; transition: fill-opacity 0.12s, stroke-width 0.12s; }
+.contour-commune:hover { fill-opacity: 0.08; }
+.zone { fill-opacity: 0.34; stroke-opacity: 0.7; }
+.zone--c0 { fill: #68a532; stroke: #68a532; }
+.zone--c1 { fill: #417dc4; stroke: #417dc4; }
+.zone--c2 { fill: #e4794a; stroke: #e4794a; }
+.zone--c3 { fill: #a558a0; stroke: #a558a0; }
+.zone--c4 { fill: #c8aa39; stroke: #c8aa39; }
+.zone--c5 { fill: #009099; stroke: #009099; }
+.zone--c6 { fill: #ce614a; stroke: #ce614a; }
+.zone--c7 { fill: #465f9d; stroke: #465f9d; }
+.zone--c8 { fill: #c08c65; stroke: #c08c65; }
+.zone--c9 { fill: #00a95f; stroke: #00a95f; }
+.zone--sans { fill: #929292; fill-opacity: 0.06; stroke: #929292; }
+.zone--partagee { fill: #3a3a3a; fill-opacity: 0.22; stroke: #3a3a3a; stroke-width: 1.5px; stroke-dasharray: 4 3; }
+.contour-commune.zone--survol { fill-opacity: 0.62; stroke-opacity: 1; stroke-width: 2px; }
+.contour-commune.zone--choisie { fill-opacity: 0.6; stroke: #000091; stroke-opacity: 1; stroke-width: 2.5px; }
+:root[data-fr-theme="dark"] .contour-commune { stroke: #cecece; }
+:root[data-fr-theme="dark"] .contour-commune.zone--choisie { stroke: #8585f6; }
+
+.etiquette-zone { pointer-events: none; }
+.etiquette-zone span {
+  display: none;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0.0625rem 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: #161616;
+  border-radius: 0.25rem;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 1px 3px rgba(0, 0, 18, 0.2);
+}
+.etiquette-zone--partagee span { font-weight: 400; font-style: italic; }
+/* Étiquettes : toujours visibles pour les zones peu nombreuses ; à partir du zoom 10 pour les secteurs. */
+.carte-annuaire__cadre--circonscriptions .etiquette-zone span,
+.carte-annuaire__cadre--bassins .etiquette-zone span,
+.carte-annuaire__carte--proche .etiquette-zone span { display: block; }
+
+.repere-adresse { color: #e1000f; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
+.repere-adresse span::before { --icon-size: 2rem; }
+.infobulle-carte { font-size: 0.8125rem; }
+
+/* Recherche d'adresse. */
+.recherche-adresse { position: relative; margin-bottom: 1rem; max-width: 40rem; }
+.recherche-adresse__champ { position: relative; margin-top: 0.5rem; }
+.recherche-adresse__champ > [class*="fr-icon-"] { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--text-mention-grey); pointer-events: none; }
+.recherche-adresse__champ .fr-input { margin-top: 0; padding-left: 2.5rem; padding-right: 6rem; }
+.recherche-adresse__etat { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); }
+
+/* Encarts posés sur la carte. */
+.encart-carte {
+  position: absolute;
+  z-index: 1;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: min(21rem, calc(100% - 4rem));
+  max-height: calc(100% - 1rem);
+  overflow: auto;
+  padding: 1rem 1rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--background-overlap-grey);
+  box-shadow: 0 6px 18px rgba(0, 0, 18, 0.2);
+  animation: apparition 0.15s ease-out;
+}
+.encart-carte__fermer { position: absolute; top: 0.5rem; right: 0.5rem; width: 2rem; height: 2rem; border-radius: 50%; color: var(--text-mention-grey); }
+.encart-carte__fermer:hover { background: var(--background-default-grey-hover); }
+.encart-carte__fermer::before { --icon-size: 1rem; }
+.encart-carte__surtitre { margin: 0 2rem 0.125rem 0; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; color: var(--text-mention-grey); }
+.encart-carte__titre { margin: 0 2rem 0.5rem 0; font-weight: 700; color: var(--text-title-grey); }
+.encart-carte__sous-titre { margin: 0.75rem 0 0.25rem; font-size: 0.8125rem; font-weight: 700; color: var(--text-mention-grey); }
+.encart-carte__liste { margin: 0 0 0.5rem; padding: 0; list-style: none; font-size: 0.875rem; }
+.encart-carte__liste li { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.125rem 0; }
+.encart-carte__liste li > :last-child:not(:first-child) { flex: none; font-size: 0.8125rem; }
+.encart-carte__liste--defilante { max-height: 15rem; overflow: auto; padding-right: 0.25rem; }
+.encart-carte__lien { padding: 0; text-align: left; color: var(--text-action-high-blue-france); text-decoration: underline; text-underline-offset: 2px; background: none; }
+.encart-carte__lien:hover { text-decoration-thickness: 2px; }
+@media (max-width: 47.99em) {
+  .encart-carte { position: static; width: auto; max-height: none; margin-top: 0.5rem; box-shadow: 0 0 0 1px var(--border-default-grey); }
+  .carte-annuaire__carte { height: 60vh; }
+}
+.carte-annuaire__couches { max-width: 100%; }
+.carte-annuaire__couches .fr-segmented__elements { flex-wrap: wrap; max-width: 100%; }

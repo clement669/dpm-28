@@ -1,5 +1,28 @@
 # Journal des versions
 
+## 0.16.0 — lot 15 : cartes (3 décembre 2026)
+
+- Annuaire en **Liste** ou en **Carte** (choix retenu sur le poste). Carte Leaflet sur le Plan IGN
+  (Géoplateforme) : contours des communes (geo.api.gouv.fr, simplifiés et gardés un mois sur le
+  poste), établissements et mairies en points de couleur (survol : nom ; clic : fiche), légende,
+  thème sombre.
+- Zones au choix au-dessus de la carte : **Communes**, **Secteurs de collège**, **Circonscriptions**,
+  **Bassins de formation**. Deux zones voisines n'ont jamais la même couleur ; au survol, toute la
+  zone s'éclaire ; un clic donne le détail (collège, communes, habitants, effectifs de CM2). Les
+  communes partagées entre plusieurs collèges sont signalées (le collège y dépend de l'adresse).
+  Circonscriptions et bassins sont déduits des écoles de l'annuaire de l'éducation.
+- **Import des secteurs** (administrateur) depuis le fichier « Montants CM2 par secteur de CLG » :
+  une feuille par rentrée, communes reconnues par leur nom (abréviations, anciennes communes,
+  communes nouvelles, faute d'une lettre), collèges reconnus par l'annuaire (UAI), communes
+  d'autres départements gardées pour les totaux ; aperçu avant enregistrement, rentrée remplacée
+  d'un bloc. Table Secteurs.
+- **Situer une adresse** (Base Adresse Nationale, recherche limitée à la commune tapée) : repère,
+  mairie, zone de l'adresse, écoles et collèges les plus proches à vol d'oiseau.
+- Fiche : bassin de formation, collège de secteur de la commune, « Voir sur la carte ».
+- Téléphone : 0 de sortie ajouté pour MiCollab sur les ordinateurs (pas sur les téléphones),
+  réglable poste par poste dans Réglages › Téléphone.
+- Diagnostic : contours des communes.
+
 ## 0.15.1 — annuaire : écoles sans nom propre (3 décembre 2026)
 
 - Une école sans nom propre dans l'annuaire officiel (« École primaire ») prend celui de sa

@@ -86,6 +86,14 @@ et choisit le fichier des directions (colonnes UAI ou RNE, civilité, nom) ; un 
 (par exemple RECAP_EILE, qui a les civilités des écoles privées) complète sans rien écraser.
 Le Diagnostic vérifie que les trois sources officielles répondent.
 
+Passage au lot 15 (version 0.16.0) : la mise à jour crée la table Secteurs (collège de secteur de
+chaque commune, par rentrée). Ensuite, l'administrateur ouvre **Annuaire** › **Importer les
+secteurs** et choisit le fichier « Montants CM2 par secteur de CLG », enregistré au format .xlsx
+(un .xls s'ouvre dans Excel puis « Enregistrer sous » › « Classeur Excel ») ; la feuille de chaque
+rentrée s'importe à part. Le Diagnostic vérifie aussi les contours des communes (geo.api.gouv.fr).
+La recherche d'adresse de la carte interroge la Base Adresse Nationale (api-adresse.data.gouv.fr) :
+si le pare-feu la bloque, la carte fonctionne sans elle.
+
 Nouvelles clés de la table Configuration, écrites par l'outil : « DerniereSauvegarde » et
 « DerniereSauvegardePar » (dernière sauvegarde complète), « PeriodesEcartees » (vacances décochées
 lors de l'ouverture des tableaux d'une année, pour ne plus les reproposer).

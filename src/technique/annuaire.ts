@@ -15,7 +15,7 @@ export const SOURCES = {
   education: `https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-annuaire-education/exports/json?${q({
     select: [
       "identifiant_de_l_etablissement", "nom_etablissement", "type_etablissement", "statut_public_prive", "adresse_1", "adresse_2", "code_postal", "code_commune",
-      "nom_commune", "telephone", "mail", "web", "latitude", "longitude", "libelle_nature", "nom_circonscription", "appartenance_education_prioritaire", "ulis",
+      "nom_commune", "telephone", "mail", "web", "latitude", "longitude", "libelle_nature", "nom_circonscription", "libelle_bassin_formation", "appartenance_education_prioritaire", "ulis",
       "segpa", "restauration", "hebergement", "section_internationale", "section_europeenne", "lycee_des_metiers",
     ].join(","),
     where: 'code_departement="028"',

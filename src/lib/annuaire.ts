@@ -63,6 +63,8 @@ export interface Fiche {
   lat: number | null;
   lon: number | null;
   circonscription: string;
+  /** Bassin de formation (annuaire de l'éducation). */
+  bassin: string;
   educationPrioritaire: string;
   /** ULIS, SEGPA, restauration… */
   options: string[];
@@ -125,10 +127,14 @@ export function formaterTelephone(t: string): string {
   return t.trim();
 }
 
-/** Lien d'appel (téléphonie IP, mobile) : « tel:+33237451708 ». */
-export function lienAppel(t: string): string {
+/**
+ * Lien d'appel. Sans préfixe (téléphone mobile) : « tel:+33237451708 ». Avec le préfixe de
+ * sortie de la téléphonie de la DSDEN (MiCollab, « 0 » pour un appel externe) : on compose
+ * le préfixe puis le numéro national, « tel:00237451708 ».
+ */
+export function lienAppel(t: string, prefixeSortie = ""): string {
   const chiffres = t.replace(/\D/g, "").replace(/^33(?=\d{9}$)/, "0");
-  if (/^0\d{9}$/.test(chiffres)) return `tel:+33${chiffres.slice(1)}`;
+  if (/^0\d{9}$/.test(chiffres)) return prefixeSortie ? `tel:${prefixeSortie}${chiffres}` : `tel:+33${chiffres.slice(1)}`;
   return `tel:${t.replace(/[^\d+]/g, "")}`;
 }
 
@@ -220,6 +226,7 @@ export interface EnregistrementEducation {
   longitude?: number | null;
   libelle_nature?: string | null;
   nom_circonscription?: string | null;
+  libelle_bassin_formation?: string | null;
   appartenance_education_prioritaire?: string | null;
   ulis?: number | null;
   segpa?: string | number | null;
@@ -286,6 +293,7 @@ export function depuisEducation(e: EnregistrementEducation): Fiche | null {
     lat: typeof e.latitude === "number" ? e.latitude : null,
     lon: typeof e.longitude === "number" ? e.longitude : null,
     circonscription: texte(e.nom_circonscription).replace(/^Circonscription d'inspection du 1er degré de /i, ""),
+    bassin: texte(e.libelle_bassin_formation),
     educationPrioritaire: texte(e.appartenance_education_prioritaire),
     options,
     horaires: [],
@@ -357,6 +365,7 @@ export function depuisServicePublic(m: EnregistrementMairie): Fiche | null {
     lat: Number.isFinite(lat) && lat !== 0 ? lat : null,
     lon: Number.isFinite(lon) && lon !== 0 ? lon : null,
     circonscription: "",
+    bassin: "",
     educationPrioritaire: "",
     options: [],
     horaires: lireHoraires(m.plage_ouverture),

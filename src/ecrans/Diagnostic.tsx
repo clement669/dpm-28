@@ -11,6 +11,7 @@ import { transport } from "../donnees/transport";
 import { useReseau } from "../components/IndicateurReseau";
 import { actualiserCalendrierScolaire, EtatCalendrier } from "../technique/calendrierScolaire";
 import { actualiserAnnuaire } from "../technique/annuaire";
+import { actualiserCommunes } from "../technique/geo";
 import { connuJusquA } from "../lib/calendrierScolaire";
 import { texteJour, depuisIso } from "../lib/conges";
 
@@ -28,6 +29,7 @@ export function Diagnostic() {
   const [fichiers, setFichiers] = useState(ATTENTE);
   const [calendrier, setCalendrier] = useState(ATTENTE);
   const [annuaire, setAnnuaire] = useState(ATTENTE);
+  const [carte, setCarte] = useState(ATTENTE);
   const [sauvegarde, setSauvegarde] = useState(ATTENTE);
   const reseau = useReseau();
 
@@ -48,6 +50,13 @@ export function Diagnostic() {
         a.erreurs.length === 0
           ? { statut: "ok", message: `Sources officielles joignables : ${a.fiches.filter((f) => f.categorie !== "mairie").length} établissements (annuaire de l'éducation), ${a.fiches.filter((f) => f.categorie === "mairie").length} mairies (Service-Public), ${a.maires.length} maires (Répertoire national des élus).` }
           : { statut: "attention", message: `Sans réponse : ${a.erreurs.join(", ")}. L'annuaire affiche les dernières données gardées sur ce poste${a.luLe ? ` (lues le ${new Date(a.luLe).toLocaleDateString("fr-FR")})` : ""}.` },
+      ),
+    );
+    actualiserCommunes(true).then((c) =>
+      setCarte(
+        c.erreur === null && c.communes.length
+          ? { statut: "ok", message: `Contours des ${c.communes.length} communes joignables (geo.api.gouv.fr). Le fond de plan de l'IGN s'affiche dans la vue Carte de l'annuaire.` }
+          : { statut: "attention", message: `Les contours des communes ne répondent pas (${c.erreur ?? "aucune commune reçue"}). ${c.communes.length ? "La carte utilise la dernière copie gardée sur ce poste." : "La carte de l'annuaire s'affiche sans les communes ni les zones ; la vue Liste fonctionne."}` },
       ),
     );
     transport
@@ -129,6 +138,7 @@ export function Diagnostic() {
         <Verification titre="Sauvegarde du document" etat={sauvegarde} />
         <Verification titre="Calendrier scolaire officiel" etat={calendrier} />
         <Verification titre="Annuaire" etat={annuaire} />
+        <Verification titre="Carte des communes" etat={carte} />
         <Verification
           titre="Coupures de réseau"
           etat={
