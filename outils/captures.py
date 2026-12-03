@@ -80,6 +80,11 @@ async def main():
         await page.wait_for_timeout(700)
         await w.locator(".choix-avatar").screenshot(path=str(SORTIE / "avatar.png"), animations="disabled")
         print("capture : avatar")
+        # Lot 11 : congés et calendrier
+        await aller("#/conges/2", 1500)
+        await capturer("conges")
+        await aller("#/calendrier", 1500)
+        await capturer("calendrier")
         await ouvrir("&theme=sombre")
         await capturer("theme-sombre")
         await ouvrir("&role=Chef%20de%20division&bureau=Division")

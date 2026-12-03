@@ -1,5 +1,27 @@
 # Journal des versions
 
+## 0.12.0 — lot 11 : calendrier de la division et congés (3 décembre 2026)
+
+- Congés, repris du fichier Excel « Congés DPM » : un tableau par période, une ligne par personne,
+  deux cases par jour (matin, après-midi). Clic pour poser ou retirer, glisser à la souris pour en
+  poser plusieurs, « toute la période », annulation de la dernière action. Phrase de décompte
+  identique au fichier Excel (« 3 jours à poser, du lundi 21 au mercredi 23 décembre »).
+- Jours fériés calculés, fermetures de service et ponts, indisponibilités longues (sans motif) :
+  cases grisées. Ligne « Présents » et alerte de permanence sous le nombre minimum (2 par défaut,
+  réglable pour chaque tableau).
+- Validation par le chef de division (verrouillage, avec rappel des demi-journées sous le seuil),
+  réouverture ; l'équipe est prévenue. Nouveau tableau en un clic depuis les vacances scolaires.
+- Reprise des tableaux du fichier Excel (lecture dans le navigateur, aperçu, rapprochement des noms,
+  aucun doublon).
+- Calendrier de la division : événements (réunions, commissions, formations ; invités prévenus),
+  absences (« absent », jamais le motif), échéances et jalons, jours fériés, vacances scolaires ;
+  bandeau « Aujourd'hui ». Événements de la semaine dans « Ma semaine » sur l'accueil.
+- « Ajouter à mon agenda » : fichiers .ics pour un événement, ses congés, ou une sélection
+  (événements, congés, échéances et jalons). Pas de synchronisation dans les deux sens.
+- Tuiles « Calendrier » et « Congés », liens dans le menu Paramètres et dans « Mes raccourcis ».
+  Deux types de notification : « Congés » et « Calendrier de la division ». Onglets « Congés » et
+  « Événements » dans l'export Excel.
+
 ## 0.11.0 — lot 10 : personnalisation visuelle (3 décembre 2026)
 
 - Avatar (Mon profil) : initiales, emoji, icône ou photo, sur une couleur au choix ; bouton « Au

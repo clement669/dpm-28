@@ -9,6 +9,8 @@ const PAGES: Raccourci[] = [
   { titre: "Mes dossiers", adresse: "#/mes-dossiers" },
   { titre: "Bureau 1D", adresse: "#/bureaux/1D" },
   { titre: "Bureau 2D", adresse: "#/bureaux/2D" },
+  { titre: "Calendrier de la division", adresse: "#/calendrier" },
+  { titre: "Congés", adresse: "#/conges" },
   { titre: "État de la division", adresse: "#/division" },
   { titre: "Indicateurs", adresse: "#/indicateurs" },
   { titre: "Pilotage", adresse: "#/pilotage" },

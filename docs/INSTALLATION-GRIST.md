@@ -54,6 +54,12 @@ Passage au lot 10 (version 0.11.0) : la mise à jour crée la colonne Meteo (tab
 d'autre à faire. Avatar, thème, couleur d'accent, tuiles et raccourcis sont rangés dans la colonne
 Parametres de chaque agent ; une photo d'avatar y occupe quelques kilo-octets (160 × 160 pixels).
 
+Passage au lot 11 (version 0.12.0) : la mise à jour crée les tables Periodes, Conges,
+Indisponibilites, Fermetures et Evenements. Ensuite, le chef de division (ou l'administrateur) ouvre
+le premier tableau dans **Congés** ; « Reprendre un tableau Excel » recopie les congés déjà posés dans
+le fichier « Congés DPM ». Le nombre minimum de présents par défaut (2) se règle au même endroit
+(clé « SeuilPresents » de la table Configuration).
+
 Les vacances scolaires (zone B) sont connues jusqu'à l'été 2027 : elles seront à compléter pour
 2027-2028 (fichier `src/lib/moments.ts`).
 

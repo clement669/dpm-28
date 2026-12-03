@@ -5,7 +5,7 @@
  * renomme jamais. L'installation ne crée que ce qui manque et ne touche pas aux données.
  */
 import { METEOS } from "../lib/personnalisation";
-import { AVANCEMENTS, BUREAUX, BUREAUX_PILOTES, COULEURS_ETIQUETTES, GENRES, ROLES, SITUATIONS, STATUTS_RETOUR, THEMES_BLAGUES, TYPES_RETOUR, TYPES_DOSSIER, TYPES_ETIQUETTE, TYPES_NOTIFICATION } from "../lib/referentiels";
+import { AVANCEMENTS, BUREAUX, BUREAUX_PILOTES, COULEURS_ETIQUETTES, GENRES, ROLES, SITUATIONS, MOMENTS_JOURNEE, STATUTS_PERIODE, STATUTS_RETOUR, THEMES_BLAGUES, TYPES_RETOUR, TYPES_DOSSIER, TYPES_ETIQUETTE, TYPES_NOTIFICATION } from "../lib/referentiels";
 
 export interface DefColonne {
   id: string;
@@ -324,6 +324,76 @@ export const TABLE_ARCHIVES: DefTable = {
   ],
 };
 
+/** Lot 11 : tableaux de congés (une période chacun), validés par le chef de division. */
+export const TABLE_PERIODES: DefTable = {
+  id: "Periodes",
+  colonnes: [
+    { id: "Titre", type: "Text" },
+    { id: "Debut", type: "Date" },
+    { id: "Fin", type: "Date" },
+    /** Nombre minimum de présents ; 0 = réglage commun (Configuration « SeuilPresents »). */
+    { id: "Seuil", type: "Int" },
+    choix("Statut", STATUTS_PERIODE),
+    { id: "ValideePar", type: "Text" },
+    { id: "ValideeLe", type: "DateTime:Europe/Paris" },
+    { id: "CreePar", type: "Text", formuleCreation: "user.Email" },
+    { id: "CreeLe", type: "DateTime:Europe/Paris" },
+  ],
+};
+
+/** Lot 11 : une ligne par demi-journée de congé. */
+export const TABLE_CONGES: DefTable = {
+  id: "Conges",
+  colonnes: [
+    { id: "Agent", type: "Ref:Agents", affichage: "NomComplet" },
+    { id: "Jour", type: "Date" },
+    choix("Moment", MOMENTS_JOURNEE),
+    { id: "PosePar", type: "Text", formuleCreation: "user.Email" },
+    { id: "PoseLe", type: "DateTime:Europe/Paris" },
+  ],
+};
+
+/** Lot 11 : indisponibilités longues, sans motif (jamais affiché ni enregistré). */
+export const TABLE_INDISPONIBILITES: DefTable = {
+  id: "Indisponibilites",
+  colonnes: [
+    { id: "Agent", type: "Ref:Agents", affichage: "NomComplet" },
+    { id: "Debut", type: "Date" },
+    { id: "Fin", type: "Date" },
+    { id: "CreePar", type: "Text", formuleCreation: "user.Email" },
+  ],
+};
+
+/** Lot 11 : fermetures de service et ponts (les jours fériés légaux sont calculés par l'outil). */
+export const TABLE_FERMETURES: DefTable = {
+  id: "Fermetures",
+  colonnes: [
+    { id: "Jour", type: "Date" },
+    { id: "Libelle", type: "Text" },
+    { id: "CreePar", type: "Text", formuleCreation: "user.Email" },
+  ],
+};
+
+/** Lot 11 : événements du calendrier de la division. */
+export const TABLE_EVENEMENTS: DefTable = {
+  id: "Evenements",
+  colonnes: [
+    { id: "Titre", type: "Text" },
+    { id: "Jour", type: "Date" },
+    { id: "JourFin", type: "Date" },
+    /** Heures au format « 09:30 » ; vides pour une journée entière. */
+    { id: "HeureDebut", type: "Text" },
+    { id: "HeureFin", type: "Text" },
+    { id: "Lieu", type: "Text" },
+    { id: "Description", type: "Text" },
+    choix("Bureau", BUREAUX_PILOTES),
+    { id: "Participants", type: "RefList:Agents", affichage: "NomComplet" },
+    { id: "Dossier", type: "Ref:Dossiers", affichage: "Titre" },
+    { id: "CreePar", type: "Text", formuleCreation: "user.Email" },
+    { id: "CreeLe", type: "DateTime:Europe/Paris" },
+  ],
+};
+
 /** Ordre de création : une table est créée avant les colonnes qui y font référence. */
 export const TABLES: DefTable[] = [
   TABLE_CONNEXIONS,
@@ -344,6 +414,11 @@ export const TABLES: DefTable[] = [
   TABLE_ERREURS,
   TABLE_USAGE,
   TABLE_ARCHIVES,
+  TABLE_PERIODES,
+  TABLE_CONGES,
+  TABLE_INDISPONIBILITES,
+  TABLE_FERMETURES,
+  TABLE_EVENEMENTS,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

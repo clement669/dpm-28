@@ -10,6 +10,13 @@ L'outil sépare les responsabilités, pas les personnes : toute l'équipe voit l
 
 Voir le détail d'un dossier permet de le modifier. Changer le responsable ou les personnes en appui est réservé à l'encadrement.
 
+## Congés et calendrier {#conges}
+
+- Les **tableaux de congés** sont visibles de toute l'équipe, comme le fichier Excel partagé : chacun voit qui est absent, pour s'organiser.
+- Le **calendrier** indique seulement « absent » : jamais si c'est un congé ou une indisponibilité.
+- Les **indisponibilités longues** n'ont pas de motif : il n'est ni demandé ni enregistré.
+- On ne pose des congés que pour soi, ou pour les personnes qu'on encadre (elles sont alors prévenues).
+
 ## Ce qui reste personnel {#personnel}
 
 - Vos **réglages**, vos **étiquettes personnelles** et votre **anniversaire** ne sont visibles que de vous.

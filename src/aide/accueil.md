@@ -23,6 +23,8 @@ Les petites victoires du jour s'affichent dès la première : tâches terminées
 - **Mes dossiers** : ce que vous pilotez ou sur quoi vous aidez.
 - **Pilotage** (encadrement) : la charge et les alertes de votre équipe.
 - **Bureau 1D** et **Bureau 2D** : les dossiers de chaque bureau.
+- **Calendrier** : réunions, absences et dates clés de la division ([en savoir plus](aide:calendrier)).
+- **Congés** : les tableaux de congés de l'équipe ([en savoir plus](aide:conges)).
 - **État de la division** et **Indicateurs** : la vue d'ensemble.
 
 ### Ranger ses tuiles
@@ -46,7 +48,7 @@ Les demandes qui vous sont adressées par vos collègues : une signature, une va
 
 ## Ma semaine {#semaine}
 
-Ce qui est en retard, les échéances et les jalons des 7 prochains jours. Un clic ouvre le dossier.
+Ce qui est en retard, les échéances et les jalons des 7 prochains jours, et les événements de la division qui vous concernent. Un clic ouvre le dossier ou l'événement.
 
 ## Au retour d'une absence {#retour}
 

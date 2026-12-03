@@ -1,0 +1,338 @@
+/**
+ * Congés de la division (lot 11), repris du tableau Excel « Congés DPM » : demi-journées,
+ * jours fériés et fermetures grisés, indisponibilités longues, nombre minimum de présents,
+ * phrase de décompte (« 3 jours à poser, du lundi 21 au mercredi 23 décembre »), validation
+ * par le chef de division.
+ *
+ * Les jours sont des dates Grist (secondes à minuit UTC).
+ */
+import { Conge, Fermeture, Indisponibilite, Periode } from "../donnees/modele";
+import { Agent, estAdministrateur, estChefDivision, nomAgent } from "./agents";
+import { personnesEncadrees } from "./droits";
+import { paques, VACANCES_ZONE_B } from "./moments";
+
+export const JOUR = 86400;
+export const MOMENTS = ["Matin", "Après-midi"] as const;
+export type Moment = (typeof MOMENTS)[number];
+export const SEUIL_DEFAUT = 2;
+export const CLE_SEUIL = "SeuilPresents";
+
+const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+
+const utc = (j: number) => new Date(j * 1000);
+export const jourDe = (annee: number, mois: number, jour: number) => Date.UTC(annee, mois, jour) / 1000;
+/** « 2026-12-21 » → jour Grist. */
+export const depuisIso = (iso: string) => {
+  const [a, m, j] = iso.split("-").map(Number);
+  return jourDe(a, m - 1, j);
+};
+export const versIso = (j: number) => utc(j).toISOString().slice(0, 10);
+export const estWeekEnd = (j: number) => [0, 6].includes(utc(j).getUTCDay());
+
+/** Jours fériés légaux d'une année, avec leur nom. */
+export function feriesNommes(annee: number): Map<number, string> {
+  const p = paques(annee);
+  const pq = (n: number) => jourDe(p.getFullYear(), p.getMonth(), p.getDate() + n);
+  return new Map([
+    [jourDe(annee, 0, 1), "Jour de l'an"],
+    [pq(1), "Lundi de Pâques"],
+    [jourDe(annee, 4, 1), "Fête du Travail"],
+    [jourDe(annee, 4, 8), "Victoire 1945"],
+    [pq(39), "Ascension"],
+    [pq(50), "Lundi de Pentecôte"],
+    [jourDe(annee, 6, 14), "Fête nationale"],
+    [jourDe(annee, 7, 15), "Assomption"],
+    [jourDe(annee, 10, 1), "Toussaint"],
+    [jourDe(annee, 10, 11), "Armistice 1918"],
+    [jourDe(annee, 11, 25), "Noël"],
+  ]);
+}
+
+/** Jour férié ou fermeture de service : son nom, sinon null. */
+export function jourFerme(j: number, fermetures: Fermeture[]): string | null {
+  return feriesNommes(utc(j).getUTCFullYear()).get(j) ?? fermetures.find((f) => f.jour === j)?.libelle ?? null;
+}
+
+/** Jours ouvrés (du lundi au vendredi) d'une période, fériés compris (ils seront grisés). */
+export function joursDeLaPeriode(p: Pick<Periode, "debut" | "fin">): number[] {
+  const jours: number[] = [];
+  if (!p.debut || !p.fin || p.fin < p.debut) return jours;
+  for (let j = p.debut; j <= p.fin && jours.length < 400; j += JOUR) if (!estWeekEnd(j)) jours.push(j);
+  return jours;
+}
+
+export function indisponible(agent: number, j: number, indispos: Indisponibilite[]): boolean {
+  return indispos.some((i) => i.agent === agent && i.debut <= j && (i.fin === null || j <= i.fin));
+}
+
+/** Une demi-journée peut-elle recevoir un congé ? (ni week-end, ni fermé, ni indisponibilité.) */
+export function posable(agent: number, j: number, fermetures: Fermeture[], indispos: Indisponibilite[]): boolean {
+  return !estWeekEnd(j) && jourFerme(j, fermetures) === null && !indisponible(agent, j, indispos);
+}
+
+export const cleConge = (agent: number, j: number, moment: string) => `${agent}:${j}:${moment}`;
+
+/** Ensemble des demi-journées posées (clés agent:jour:moment). */
+export function ensembleConges(conges: Conge[]): Set<string> {
+  return new Set(conges.map((c) => cleConge(c.agent, c.jour, c.moment)));
+}
+
+/** Seuil de présents d'une période (réglage commun si elle n'en a pas). */
+export function seuilDe(p: Periode | undefined, configuration: Record<string, string>): number {
+  if (p?.seuil) return p.seuil;
+  const n = Number(configuration[CLE_SEUIL]);
+  return Number.isInteger(n) && n > 0 ? n : SEUIL_DEFAUT;
+}
+
+// ---------------------------------------------------------------------------
+// Textes
+
+/** « 4 jours et une demi-journée », « une demi-journée », « 0 jour ». */
+export function quantite(nDemi: number): string {
+  const j = Math.floor(nDemi / 2);
+  if (nDemi === 0) return "0 jour";
+  let s = j > 0 ? `${j} jour${j > 1 ? "s" : ""}` : "";
+  if (nDemi % 2) s = j > 0 ? `${s} et une demi-journée` : "une demi-journée";
+  return s;
+}
+
+/** « lundi 21 décembre », ou « lundi 21 » sans le mois. */
+export function texteJour(j: number, avecMois = true): string {
+  const d = utc(j);
+  const n = d.getUTCDate();
+  return `${JOURS[d.getUTCDay()]} ${n === 1 ? "1er" : n}${avecMois ? ` ${MOIS[d.getUTCMonth()]}` : ""}`;
+}
+
+/** « 21 déc. – 1er janv. 2027 » (dates d'une période). */
+export function texteDates(debut: number, fin: number): string {
+  const court = (j: number, annee: boolean) => {
+    const d = utc(j);
+    const n = d.getUTCDate();
+    return `${n === 1 ? "1er" : n} ${MOIS[d.getUTCMonth()]}${annee ? ` ${d.getUTCFullYear()}` : ""}`;
+  };
+  const memeAnnee = utc(debut).getUTCFullYear() === utc(fin).getUTCFullYear();
+  if (memeAnnee && utc(debut).getUTCMonth() === utc(fin).getUTCMonth()) {
+    const n = utc(debut).getUTCDate();
+    return `du ${n === 1 ? "1er" : n} au ${court(fin, true)}`;
+  }
+  return `du ${court(debut, !memeAnnee)} au ${court(fin, true)}`;
+}
+
+interface DemiJournee {
+  jour: number;
+  moment: Moment;
+}
+
+/** Demi-journées d'une période, dans l'ordre. */
+export function demiJournees(jours: number[]): DemiJournee[] {
+  return jours.flatMap((jour) => MOMENTS.map((moment) => ({ jour, moment })));
+}
+
+function textePeriode(deb: DemiJournee, fin: DemiJournee): string {
+  if (deb.jour === fin.jour) {
+    return `le ${texteJour(deb.jour)}${deb.moment === fin.moment ? (deb.moment === "Matin" ? " matin" : " après-midi") : ""}`;
+  }
+  const memeMois = utc(deb.jour).getUTCMonth() === utc(fin.jour).getUTCMonth() && utc(deb.jour).getUTCFullYear() === utc(fin.jour).getUTCFullYear();
+  const apm = deb.moment === "Après-midi";
+  return `du ${texteJour(deb.jour, !memeMois || apm)}${apm ? " après-midi" : ""} au ${texteJour(fin.jour)}${fin.moment === "Matin" ? " matin" : ""}`;
+}
+
+export interface Decompte {
+  /** Nombre de demi-journées posées. */
+  demi: number;
+  /** Phrase complète, comme dans le tableau Excel. */
+  phrase: string;
+  /** Début de la phrase à mettre en valeur (« 3 jours à poser »). */
+  quantite: string;
+  indisponible: boolean;
+}
+
+/**
+ * Décompte d'une personne sur une période. Les demi-journées grises (week-end, férié) ne
+ * coupent pas une suite de congés : « du lundi 21 au vendredi 1er janvier ».
+ */
+export function decompte(agent: number, jours: number[], poses: Set<string>, fermetures: Fermeture[], indispos: Indisponibilite[]): Decompte {
+  const blocs: string[] = [];
+  let demi = 0;
+  let nPosables = 0;
+  let debut: DemiJournee | null = null;
+  let fin: DemiJournee | null = null;
+  for (const d of demiJournees(jours)) {
+    if (!posable(agent, d.jour, fermetures, indispos)) continue;
+    nPosables++;
+    if (poses.has(cleConge(agent, d.jour, d.moment))) {
+      demi++;
+      debut ??= d;
+      fin = d;
+    } else if (debut && fin) {
+      blocs.push(textePeriode(debut, fin));
+      debut = fin = null;
+    }
+  }
+  if (debut && fin) blocs.push(textePeriode(debut, fin));
+  if (nPosables === 0 && jours.some((j) => indisponible(agent, j, indispos))) return { demi: 0, phrase: "Indisponibilité longue", quantite: "", indisponible: true };
+  if (demi === 0) return { demi: 0, phrase: "Aucun congé posé", quantite: "", indisponible: false };
+  const q = `${quantite(demi)} à poser`;
+  const liste = blocs.map((b, i) => (i === 0 ? "" : i === blocs.length - 1 ? " et " : ", ") + b).join("");
+  return { demi, phrase: `${q}, ${liste}`, quantite: q, indisponible: false };
+}
+
+// ---------------------------------------------------------------------------
+// Présences
+
+export interface Presence {
+  jour: number;
+  moment: Moment;
+  /** Personnes concernées (actives, pas indisponibles), jour non fermé. */
+  concernes: number;
+  presents: number;
+  /** Personnes en congé ou indisponibles. */
+  absents: Agent[];
+  ferme: string | null;
+}
+
+export function presence(jour: number, moment: Moment, agents: Agent[], poses: Set<string>, fermetures: Fermeture[], indispos: Indisponibilite[]): Presence {
+  const ferme = estWeekEnd(jour) ? "Week-end" : jourFerme(jour, fermetures);
+  const actifs = agents.filter((a) => a.actif);
+  if (ferme) return { jour, moment, concernes: 0, presents: 0, absents: [], ferme };
+  const absents: Agent[] = [];
+  let concernes = 0;
+  for (const a of actifs) {
+    if (indisponible(a.id, jour, indispos)) {
+      absents.push(a);
+      continue;
+    }
+    concernes++;
+    if (poses.has(cleConge(a.id, jour, moment))) absents.push(a);
+  }
+  return { jour, moment, concernes, presents: concernes - absents.filter((a) => !indisponible(a.id, jour, indispos)).length, absents, ferme: null };
+}
+
+/** Demi-journées où la permanence n'est pas assurée (moins de `seuil` présents). */
+export function sousLeSeuil(presences: Presence[], seuil: number): Presence[] {
+  return presences.filter((p) => !p.ferme && p.concernes >= seuil && p.presents < seuil);
+}
+
+export const libelleDemiJournee = (p: { jour: number; moment: string }) => `${texteJour(p.jour)} ${p.moment === "Matin" ? "matin" : "après-midi"}`;
+
+/** « le lundi 21 décembre, le mardi 22 décembre matin » : une journée entière n'est citée qu'une fois. */
+export function texteCreneaux(liste: { jour: number; moment: string }[]): string[] {
+  const parJour = new Map<number, string[]>();
+  for (const c of liste) parJour.set(c.jour, [...(parJour.get(c.jour) ?? []), c.moment]);
+  return [...parJour].map(([j, moments]) => (moments.length >= 2 ? `le ${texteJour(j)}` : `le ${libelleDemiJournee({ jour: j, moment: moments[0] })}`));
+}
+
+/** « Florence et Marc », « Florence, Marc et Julie ». */
+export function enumeration(noms: string[]): string {
+  if (noms.length <= 1) return noms.join("");
+  return `${noms.slice(0, -1).join(", ")} et ${noms[noms.length - 1]}`;
+}
+
+// ---------------------------------------------------------------------------
+// Absences pour le calendrier (« absent », jamais le motif)
+
+export interface Absence {
+  agent: Agent;
+  matin: boolean;
+  apresMidi: boolean;
+}
+
+export function absencesDuJour(jour: number, agents: Agent[], poses: Set<string>, indispos: Indisponibilite[]): Absence[] {
+  if (estWeekEnd(jour)) return [];
+  return agents
+    .filter((a) => a.actif)
+    .map((a) => {
+      const indispo = indisponible(a.id, jour, indispos);
+      return { agent: a, matin: indispo || poses.has(cleConge(a.id, jour, "Matin")), apresMidi: indispo || poses.has(cleConge(a.id, jour, "Après-midi")) };
+    })
+    .filter((x) => x.matin || x.apresMidi)
+    .sort((x, y) => nomAgent(x.agent).localeCompare(nomAgent(y.agent), "fr"));
+}
+
+/** « Florence absente », « Marc absent le matin », « Absence de Claude l'après-midi ». */
+export function texteAbsence(x: Absence): string {
+  const quand = x.matin && x.apresMidi ? "" : x.matin ? " le matin" : " l'après-midi";
+  const prenom = x.agent.prenom || nomAgent(x.agent);
+  if (x.agent.genre === "Féminin") return `${prenom} absente${quand}`;
+  if (x.agent.genre === "Masculin") return `${prenom} absent${quand}`;
+  return `Absence de ${prenom}${quand}`;
+}
+
+// ---------------------------------------------------------------------------
+// Droits
+
+/** Créer un tableau, régler les fermetures et les indisponibilités : chef de division ou administrateur. */
+export const peutGererConges = (a: Agent | undefined) => estAdministrateur(a);
+
+/** Valider ou rouvrir un tableau : le chef de division (l'administrateur s'il n'y en a pas). */
+export function peutValider(a: Agent | undefined, agents: Agent[]): boolean {
+  if (estChefDivision(a)) return true;
+  return estAdministrateur(a) && !agents.some((x) => x.actif && estChefDivision(x));
+}
+
+/** Poser pour quelqu'un : soi-même, les personnes qu'on encadre, ou tout le monde (administrateur). */
+export function peutPoserPour(a: Agent | undefined, cible: Agent, agents: Agent[]): boolean {
+  if (!a) return false;
+  if (a.id === cible.id || estAdministrateur(a)) return true;
+  return personnesEncadrees(a, agents).some((x) => x.id === cible.id);
+}
+
+// ---------------------------------------------------------------------------
+// Écritures
+
+/**
+ * Actions pour poser (ou retirer) des demi-journées. Ignore ce qui est déjà dans l'état voulu
+ * et ce qui n'est pas posable.
+ */
+export function actionsConges(
+  cibles: { agent: number; jour: number; moment: string }[],
+  poser: boolean,
+  conges: Conge[],
+  fermetures: Fermeture[],
+  indispos: Indisponibilite[],
+  quand: number,
+): unknown[][] {
+  const existants = new Map(conges.map((c) => [cleConge(c.agent, c.jour, c.moment), c.id]));
+  const vues = new Set<string>();
+  const actions: unknown[][] = [];
+  for (const c of cibles) {
+    const cle = cleConge(c.agent, c.jour, c.moment);
+    if (vues.has(cle)) continue;
+    vues.add(cle);
+    const id = existants.get(cle);
+    if (poser && !id && posable(c.agent, c.jour, fermetures, indispos)) actions.push(["AddRecord", "Conges", null, { Agent: c.agent, Jour: c.jour, Moment: c.moment, PoseLe: quand }]);
+    if (!poser && id) actions.push(["RemoveRecord", "Conges", id]);
+  }
+  return actions;
+}
+
+// ---------------------------------------------------------------------------
+// Périodes proposées (vacances scolaires de la zone B)
+
+export interface Suggestion {
+  titre: string;
+  debut: number;
+  fin: number;
+}
+
+/** Premières vacances à venir : du premier au dernier jour ouvré (comme les tableaux Excel). */
+export function periodesSuggerees(jour: number, existantes: Periode[]): Suggestion[] {
+  return VACANCES_ZONE_B.map((v) => {
+    let debut = depuisIso(v.debut);
+    while (estWeekEnd(debut)) debut += JOUR;
+    let fin = depuisIso(v.reprise) - JOUR;
+    while (estWeekEnd(fin)) fin -= JOUR;
+    return { titre: `Congés ${v.nom} ${utc(debut).getUTCFullYear()}`, debut, fin };
+  })
+    .filter((s) => s.fin >= jour && s.fin >= s.debut && !existantes.some((p) => p.debut === s.debut && p.fin === s.fin))
+    .slice(0, 3);
+}
+
+/** Périodes en cours ou à venir d'abord (par date), puis les passées (les plus récentes d'abord). */
+export function trierPeriodes(periodes: Periode[], jour: number): { actuelles: Periode[]; passees: Periode[] } {
+  return {
+    actuelles: periodes.filter((p) => p.fin >= jour).sort((a, b) => a.debut - b.debut),
+    passees: periodes.filter((p) => p.fin < jour).sort((a, b) => b.debut - a.debut),
+  };
+}

@@ -3991,3 +3991,323 @@ button.notification__merci:hover { transform: scale(1.04); }
   .meteo__option { padding: 0.375rem 0.625rem; }
 }
 .tuiles-masquees > span { margin: 0; }
+
+/* ------------------------------------------------------------------------------------------
+   Lot 11 : congés et calendrier de la division
+   ------------------------------------------------------------------------------------------ */
+
+.badge--succes { background: var(--background-contrast-success); color: var(--text-default-success); }
+.badge--info { background: var(--background-contrast-info); color: var(--text-default-info); }
+.badge--evenement { background: var(--background-contrast-green-archipel); color: var(--text-label-green-archipel); }
+
+.entete-page--actions { align-items: flex-end; }
+.entete-page__boutons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.entete-page__boutons .fr-btn { margin: 0; }
+
+.etat-vide-illustre { text-align: center; padding: 2.5rem 1.5rem; }
+.etat-vide-illustre__icone { display: inline-flex; margin-bottom: 0.75rem; color: var(--accent-texte); }
+.etat-vide-illustre__icone::before { --icon-size: 3rem; }
+
+.bloc__titre--repli { cursor: pointer; margin: 0; list-style: none; }
+.bloc__titre--repli::-webkit-details-marker { display: none; }
+.bloc__titre--repli::after { content: "▾"; margin-left: auto; color: var(--text-mention-grey); transition: transform 0.2s ease; }
+details[open] > .bloc__titre--repli::after { transform: rotate(180deg); }
+
+.liste-simple { margin: 0 0 1rem; padding: 0; list-style: none; }
+.liste-simple > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.375rem 0;
+  border-bottom: 1px solid var(--border-default-grey);
+}
+.liste-simple__personne { display: inline-flex; align-items: center; gap: 0.5rem; }
+
+.champ-court { max-width: 7rem; }
+.champs-ligne { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0 1rem; }
+.cases-ligne { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-bottom: 1.25rem; }
+.champ-et-bouton { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.5rem; }
+.champ-et-bouton .fr-input { margin-top: 0; }
+.formulaire-ligne { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; }
+.formulaire-ligne .fr-input-group, .formulaire-ligne .fr-select-group { margin: 0; flex: 1 1 10rem; }
+.formulaire-ligne > .fr-btn { margin-bottom: 0.125rem; }
+
+.confirmation-suppression {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--border-plain-error);
+  border-radius: 0.25rem;
+  background: var(--background-contrast-error);
+}
+
+.fenetre--large { max-width: 56rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+
+/* Cartes des tableaux de congés */
+.cartes-periodes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: 1rem; }
+.carte-periode {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border-default-grey);
+  border-top: 4px solid var(--border-plain-yellow-moutarde);
+  border-radius: 1rem;
+  background: var(--background-default-grey);
+  background-image: none;
+  color: var(--text-default-grey);
+  transition: transform 0.35s var(--ressort), box-shadow 0.2s ease;
+}
+.carte-periode:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0, 0, 18, 0.1); }
+.carte-periode--validee { border-top-color: var(--border-plain-success); }
+.carte-periode__haut { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+.carte-periode__titre { font-weight: 700; font-size: 1.125rem; color: var(--text-title-grey); }
+.carte-periode__moi { display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.875rem; }
+.carte-periode__alerte, .carte-periode__ok { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.8125rem; }
+.carte-periode__alerte { color: var(--text-default-warning); }
+.carte-periode__ok { color: var(--text-default-success); }
+
+.reglages-conges { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: 2rem; }
+.reglages-conges h3 { margin-top: 0; }
+
+/* Grille des congés */
+.mode-emploi { display: flex; gap: 0.5rem; color: var(--text-mention-grey); }
+.bandeau-validation, .alerte-permanence, .aujourdhui-division {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+}
+.bandeau-validation { background: var(--background-contrast-success); color: var(--text-default-success); }
+.alerte-permanence { background: var(--background-contrast-warning); color: var(--text-default-warning); }
+.aujourdhui-division { background: var(--accent-fond); }
+.aujourdhui-division > [class*="fr-icon-"] { color: var(--accent-texte); }
+
+.grille-conges__cadre {
+  overflow-x: auto;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border-default-grey);
+  border-radius: 0.75rem;
+  background: var(--background-default-grey);
+  -webkit-overflow-scrolling: touch;
+}
+.grille-conges { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.8125rem; }
+.grille-conges--peinture { cursor: cell; user-select: none; }
+.grille-conges th, .grille-conges td { padding: 0; text-align: center; vertical-align: middle; background: var(--background-default-grey); }
+.grille-conges thead th { font-weight: 500; color: var(--text-mention-grey); border-bottom: 1px solid var(--border-default-grey); }
+.grille-conges__mois th { padding: 0.375rem 0.25rem; font-weight: 700; color: var(--text-title-grey); }
+.grille-conges__mois th[scope="colgroup"]::first-letter { text-transform: uppercase; }
+.grille-conges__moments th { font-size: 0.6875rem; padding: 0.125rem 0; }
+.grille-conges__coin, .grille-conges__agent {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  min-width: 11rem;
+  padding: 0.375rem 0.75rem !important;
+  text-align: left !important;
+  border-right: 1px solid var(--border-default-grey);
+}
+.grille-conges__agent { font-weight: 500; color: var(--text-title-grey); }
+.grille-conges__nom { display: flex; align-items: center; gap: 0.5rem; }
+.grille-conges__nom > span:nth-child(2) { flex: 1; }
+.grille-conges__decompte-mobile { display: none; }
+.grille-conges__moi th, .grille-conges__moi td { background: var(--background-alt-blue-france); }
+.grille-conges__jour {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0.25rem 0;
+  border-radius: 0.375rem;
+  line-height: 1.1;
+  color: inherit;
+}
+.grille-conges__jour:hover { background: var(--background-default-grey-hover); }
+.grille-conges__jour strong { font-size: 0.875rem; color: var(--text-title-grey); }
+.grille-conges__aujourdhui .grille-conges__jour strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  color: var(--text-inverted-blue-france);
+  background: var(--background-action-high-blue-france);
+}
+.grille-conges__lundi { border-left: 2px solid var(--border-default-grey); }
+.grille-conges__case { height: 2.25rem; min-width: 1.625rem; padding: 2px !important; }
+.grille-conges__matin { padding-right: 0 !important; }
+.grille-conges__apm { padding-left: 1px !important; }
+.grille-conges__bouton {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 1.875rem;
+  border: 1px solid var(--border-default-grey);
+  border-radius: 0.3125rem;
+  background: var(--background-default-grey);
+  transition: background-color 0.12s ease, transform 0.25s var(--ressort);
+}
+.grille-conges__bouton:not(:disabled):hover { border-color: var(--border-action-high-blue-france); background: var(--background-action-low-blue-france); }
+.grille-conges__bouton--pose {
+  border-color: var(--background-action-high-blue-france);
+  background: var(--background-action-high-blue-france) !important;
+  animation: case-posee 0.3s var(--ressort);
+}
+.grille-conges__bouton--attente { opacity: 0.7; }
+.grille-conges__bouton:disabled { cursor: default; }
+.grille-conges__bouton:disabled:not(.grille-conges__bouton--pose) { background: transparent; border-style: dotted; }
+@keyframes case-posee { from { transform: scale(0.7); } }
+.grille-conges__case--grise {
+  background: repeating-linear-gradient(-45deg, var(--background-contrast-grey) 0 4px, var(--background-alt-grey) 4px 8px) !important;
+}
+.grille-conges__decompte-titre, .grille-conges__decompte {
+  min-width: 15rem;
+  padding: 0.375rem 0.75rem !important;
+  text-align: left !important;
+  border-left: 1px solid var(--border-default-grey);
+}
+.grille-conges__decompte { font-size: 0.8125rem; line-height: 1.25rem; }
+.grille-conges tfoot th, .grille-conges tfoot td { border-top: 1px solid var(--border-default-grey); padding: 0.375rem 0; }
+.grille-conges__presents { font-weight: 700; color: var(--text-default-success); }
+.grille-conges__presents--alerte { color: var(--text-default-error); background: var(--background-contrast-error) !important; }
+
+.menu-ligne { position: relative; }
+.menu-ligne__liste {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 13rem;
+  padding: 0.25rem;
+  border-radius: 0.5rem;
+  background: var(--background-overlap-grey);
+  box-shadow: 0 6px 18px rgba(0, 0, 18, 0.16);
+}
+.menu-ligne__liste button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.25rem;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--text-default-grey);
+}
+.menu-ligne__liste button:hover { background: var(--background-default-grey-hover); }
+
+.presences-jour { margin: 0; }
+.presences-jour > div { padding: 0.5rem 0; border-bottom: 1px solid var(--border-default-grey); }
+.presences-jour dt { font-weight: 700; }
+.presences-jour dd { margin: 0; }
+
+.toast-annulation {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-radius: 0.5rem;
+  color: var(--background-default-grey);
+  background: var(--text-title-grey);
+  box-shadow: 0 8px 24px rgba(0, 0, 18, 0.24);
+  transform: translateX(-50%);
+  animation: monte 0.35s var(--ressort);
+}
+.toast-annulation .fr-btn { color: var(--background-default-grey); box-shadow: inset 0 0 0 1px currentColor; }
+
+/* Reprise Excel */
+.reprise-tableau { margin: 0 0 1.5rem; padding: 1rem; border: 1px solid var(--border-default-grey); border-radius: 0.5rem; }
+.reprise-tableau__lignes { width: 100%; margin-top: 0.75rem; font-size: 0.875rem; border-collapse: collapse; }
+.reprise-tableau__lignes th { text-align: left; font-weight: 500; color: var(--text-mention-grey); }
+.reprise-tableau__lignes td, .reprise-tableau__lignes th { padding: 0.25rem 0.5rem; border-bottom: 1px solid var(--border-default-grey); }
+.reprise-tableau__lignes .fr-select { margin: 0; }
+.reprise-tableau__non { color: var(--text-mention-grey); }
+
+/* Calendrier de la division */
+.filtres-calendrier { margin: 0 0 0.75rem; }
+.filtres-calendrier .fr-tag { margin-bottom: 0.25rem; }
+.calendrier__jour--ferme { background: repeating-linear-gradient(-45deg, var(--background-default-grey) 0 6px, var(--background-alt-grey) 6px 12px) !important; }
+.calendrier__jour--vacances:not(.calendrier__jour--ferme):not(.calendrier__jour--hors) { background: var(--background-alt-yellow-tournesol, var(--background-alt-grey)) !important; }
+.calendrier__ferme, .calendrier__vacances { display: block; margin-bottom: 0.25rem; font-size: 0.6875rem; line-height: 1rem; color: var(--text-mention-grey); }
+.calendrier__vacances { font-weight: 700; color: var(--text-label-yellow-moutarde); }
+.calendrier__item { display: block; min-width: 0; }
+.puce-evenement {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+  line-height: 1.375rem;
+  text-align: left;
+  color: var(--text-label-green-archipel);
+  background: var(--background-contrast-green-archipel);
+  transition: transform 0.25s var(--ressort);
+}
+.puce-evenement:hover { transform: translateY(-1px); background: var(--background-contrast-green-archipel-hover); }
+.puce-evenement--1d { box-shadow: inset 3px 0 0 var(--border-plain-green-menthe); }
+.puce-evenement--2d { box-shadow: inset 3px 0 0 var(--border-plain-purple-glycine); }
+.puce-evenement__heure { font-weight: 700; white-space: nowrap; }
+.puce-evenement__texte, .puce-absence__texte { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.puce-absence {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+  line-height: 1.375rem;
+  color: var(--text-mention-grey);
+  background: var(--background-contrast-grey);
+}
+.pastille-legende { display: inline-block; width: 0.75rem; height: 0.75rem; margin-right: 0.25rem; border-radius: 0.1875rem; vertical-align: -1px; }
+.pastille-legende--evenement { background: var(--background-contrast-green-archipel); box-shadow: inset 0 0 0 1px var(--border-plain-green-archipel); }
+.pastille-legende--absence { background: var(--background-contrast-grey); box-shadow: inset 0 0 0 1px var(--border-default-grey); }
+.pastille-legende--ferme { background: repeating-linear-gradient(-45deg, var(--background-default-grey) 0 2px, var(--border-default-grey) 2px 4px); }
+.pastille-legende--vacances { background: var(--background-alt-yellow-tournesol, var(--background-alt-grey)); box-shadow: inset 0 0 0 1px var(--border-default-grey); }
+
+.detail-evenement { margin: 0 0 1rem; }
+.detail-evenement > div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.5rem; padding: 0.375rem 0; }
+.detail-evenement dt { display: inline-flex; align-items: center; gap: 0.375rem; color: var(--text-mention-grey); }
+.detail-evenement dd { margin: 0; }
+.detail-evenement__personnes { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+.detail-evenement__personne { display: inline-flex; align-items: center; gap: 0.375rem; }
+.detail-evenement__description { white-space: pre-wrap; padding: 0.75rem 1rem; border-radius: 0.5rem; background: var(--background-alt-grey); }
+
+.choix-personnes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.choix-personnes__personne {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+  border: 1px solid var(--border-default-grey);
+  border-radius: 1.25rem;
+  font-size: 0.875rem;
+  color: var(--text-default-grey);
+  background: var(--background-default-grey);
+}
+.choix-personnes__personne[aria-pressed="true"] {
+  border-color: var(--border-action-high-blue-france);
+  color: var(--text-action-high-blue-france);
+  background: var(--background-action-low-blue-france);
+  font-weight: 700;
+}
+
+@media (max-width: 48em) {
+  .grille-conges__decompte-titre, .grille-conges__decompte { display: none; }
+  .grille-conges__decompte-mobile { display: block; margin-top: 0.125rem; font-size: 0.75rem; font-weight: 400; line-height: 1.125rem; color: var(--text-mention-grey); white-space: normal; }
+  .grille-conges__coin, .grille-conges__agent { min-width: 9rem; max-width: 9rem; }
+  .calendrier__grille--mois .puce-evenement__texte, .calendrier__grille--mois .puce-absence__texte { display: none; }
+  .calendrier__grille--mois .calendrier__ferme, .calendrier__grille--mois .calendrier__vacances { display: none; }
+  .detail-evenement > div { grid-template-columns: 1fr; gap: 0; }
+}

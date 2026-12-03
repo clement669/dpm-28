@@ -4,13 +4,15 @@ import { BoutonAide } from "../components/Aide";
 import { BadgeEcheance } from "../components/Badges";
 import { useMagasin } from "../donnees/magasin";
 import { estAdministrateur, estChefDivision } from "../lib/agents";
-import { aujourdhui, statutEcheance } from "../lib/dates";
+import { aujourdhui, dateCourte, statutEcheance } from "../lib/dates";
+import { quandEvenement } from "../components/FenetreEvenement";
 import { dossierClos, maSemaine, mesDossiers } from "../lib/dossiers";
 import { personnesEncadrees } from "../lib/droits";
 import { fichePersonne, dossiersDuBureau } from "../lib/pilotage";
 import { aller } from "../navigation";
 import { MesRaccourcis } from "../components/Raccourcis";
 import { deplacer, ordonnerTuiles, placer } from "../lib/personnalisation";
+import { absencesDuJour, ensembleConges, enumeration, peutValider, texteAbsence } from "../lib/conges";
 import { useState } from "react";
 
 interface Tuile {
@@ -46,6 +48,16 @@ export function Accueil() {
   const encadres = personnesEncadrees(moi, m.agents);
   const alertes = encadres.filter((p) => fichePersonne(p, moi, m.dossiers, m.taches, jour).enRetard > 0).length;
   const [edition, setEdition] = useState(false);
+  const absentsAujourdhui = [0, 6].includes(new Date(jour * 1000).getUTCDay()) ? [] : absencesDuJour(jour, m.agents, ensembleConges(m.conges), m.indisponibilites);
+  const periodesOuvertes = m.periodes.filter((p) => p.statut !== "Validée" && p.fin >= jour);
+  const valideur = peutValider(moi, m.agents);
+  // Événements des 7 prochains jours qui me concernent (invité, ou toute ma division / mon bureau).
+  const evenementsSemaine = m.evenements.filter(
+    (e) =>
+      e.jour >= jour &&
+      e.jour < jour + 7 * 86400 &&
+      (e.participants.length ? e.participants.includes(moi.id) : e.bureau === "Division" || !e.bureau || moi.bureaux.includes(e.bureau) || estChefDivision(moi)),
+  );
   const tuiles: Tuile[] = [
     {
       id: "mes-dossiers",
@@ -78,6 +90,25 @@ export function Accueil() {
       action: () => aller({ page: "bureau", bureau: b }),
       compteur: String(dossiersDuBureau(b, m.dossiers, m.taches).filter((x) => !dossierClos(x.dossier)).length),
     })),
+    {
+      id: "calendrier",
+      titre: "Calendrier",
+      description: absentsAujourdhui.length ? `Aujourd'hui : ${enumeration(absentsAujourdhui.slice(0, 2).map(texteAbsence))}${absentsAujourdhui.length > 2 ? "…" : ""}` : "Réunions, absences et dates clés de la division",
+      icone: "fr-icon-calendar-2-line",
+      teinte: "green-archipel",
+      action: () => aller({ page: "calendrier" }),
+    },
+    {
+      id: "conges",
+      titre: "Congés",
+      description: periodesOuvertes.length
+        ? `${periodesOuvertes.map((p) => p.titre).slice(0, 2).join(", ")} : ${valideur ? "à valider" : "tableau ouvert"}`
+        : "Les tableaux de congés de l'équipe",
+      icone: "fr-icon-sun-line",
+      teinte: "yellow-moutarde",
+      action: () => aller({ page: "conges" }),
+      compteur: periodesOuvertes.length ? String(periodesOuvertes.length) : undefined,
+    },
     { id: "division", titre: "État de la division", description: "Vue d'ensemble des dossiers ouverts", icone: "fr-icon-bar-chart-box-line", teinte: "orange-terre-battue", action: () => aller({ page: "division" }) },
     { id: "indicateurs", titre: "Indicateurs", description: "Échéances tenues, temps d'attente, charge", icone: "fr-icon-line-chart-line", teinte: "blue-cumulus", action: () => aller({ page: "indicateurs" }) },
     { id: "outils", titre: "Outils", description: "Publipostage, extraction de texte…", icone: "fr-icon-tools-line", teinte: "yellow-tournesol", bientot: true },
@@ -99,20 +130,41 @@ export function Accueil() {
         <h2 className="bloc__titre">
           <span className="fr-icon-calendar-2-line" aria-hidden="true" /> Ma semaine <BoutonAide cible="accueil#semaine" />
         </h2>
-        {semaine.length === 0 ? (
+        {semaine.length === 0 && evenementsSemaine.length === 0 ? (
           <p className="etat-vide">Aucune échéance dans les 7 prochains jours. Profitez-en pour avancer sereinement.</p>
         ) : (
           <ul className="liste-semaine">
-            {semaine.map((e) => (
-              <li key={`${e.type}${e.id}`}>
-                <a className="liste-semaine__lien" href={`#/dossiers/${e.dossier}`}>
-                  <BadgeEcheance echeance={e.echeance} clos={false} jour={jour} />
-                  {e.type === "jalon" && <span className="fr-icon-flag-fill fr-icon--sm liste-semaine__jalon" aria-label="Jalon" />}
-                  <span className="liste-semaine__titre">{e.titre}</span>
-                  {e.type !== "dossier" && <span className="texte-discret">· {e.titreDossier}</span>}
-                </a>
-              </li>
-            ))}
+            {[
+              ...semaine.map((e) => ({
+                date: e.echeance ?? 0,
+                ordre: 1,
+                rendu: (
+                  <li key={`${e.type}${e.id}`}>
+                    <a className="liste-semaine__lien" href={`#/dossiers/${e.dossier}`}>
+                      <BadgeEcheance echeance={e.echeance} clos={false} jour={jour} />
+                      {e.type === "jalon" && <span className="fr-icon-flag-fill fr-icon--sm liste-semaine__jalon" aria-label="Jalon" />}
+                      <span className="liste-semaine__titre">{e.titre}</span>
+                      {e.type !== "dossier" && <span className="texte-discret">· {e.titreDossier}</span>}
+                    </a>
+                  </li>
+                ),
+              })),
+              ...evenementsSemaine.map((e) => ({
+                date: e.jour,
+                ordre: 0,
+                rendu: (
+                  <li key={`evt${e.id}`}>
+                    <a className="liste-semaine__lien" href={`#/calendrier/evenement/${e.id}`}>
+                      <span className="badge badge--evenement"><span className="fr-icon-calendar-event-line fr-icon--xs" aria-hidden="true" /> {e.jour === jour ? "Aujourd'hui" : dateCourte(e.jour, jour)}</span>
+                      <span className="liste-semaine__titre">{e.titre}</span>
+                      <span className="texte-discret">· {quandEvenement(e).replace(/^[^,]*,?\s*/, "") || "journée entière"}</span>
+                    </a>
+                  </li>
+                ),
+              })),
+            ]
+              .sort((a, b) => a.date - b.date || a.ordre - b.ordre)
+              .map((x) => x.rendu)}
           </ul>
         )}
       </section>

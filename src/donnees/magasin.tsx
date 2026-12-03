@@ -13,7 +13,8 @@ import { actionsNotifications, NouvelleNotification, notificationsCreation, noti
 import { defSituation, libelleSituation, objetDeLaSituation } from "../lib/situations";
 import { actionCreation, actionHistorique, actionSignal, actionsModification, actionsSuppression, actionTraceCreation, Contexte } from "./actions";
 import {
-  Blague, Dossier, EntreeHistorique, Etiquette, Jalon, Lecture, Message, Notification, Situation, Tache,
+  Blague, Conge, Dossier, EntreeHistorique, Etiquette, Evenement, Fermeture, Indisponibilite, Jalon, Lecture, Message, Notification, Periode, Situation, Tache,
+  versConge, versEvenement, versFermeture, versIndisponibilite, versPeriode,
   versBlague, versDossier, versEntreeHistorique, versEtiquette, versJalon, versLecture, versMessage, versNotification, versSituation, versTache,
 } from "./modele";
 import { Action, transport } from "./transport";
@@ -34,6 +35,12 @@ export interface Donnees {
   situations: Situation[];
   notifications: Notification[];
   blagues: Blague[];
+  /** Lot 11 : congés et calendrier de la division. */
+  periodes: Periode[];
+  conges: Conge[];
+  indisponibilites: Indisponibilite[];
+  fermetures: Fermeture[];
+  evenements: Evenement[];
   /** Réglages communs (table Configuration) : clé → valeur. */
   configuration: Record<string, string>;
   signal: number;
@@ -101,7 +108,7 @@ export class ErreurLectureSeule extends Error {
 const SILENCIEUSES = new Set(["Lectures", "Agents", "Notifications"]);
 
 export async function chargerDonnees(): Promise<Donnees> {
-  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications, blagues, configuration] = await Promise.all([
+  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications, blagues, configuration, periodes, conges, indisponibilites, fermetures, evenements] = await Promise.all([
     transport.lireTable("Agents"),
     transport.lireTable("Dossiers"),
     transport.lireTable("Taches"),
@@ -114,6 +121,11 @@ export async function chargerDonnees(): Promise<Donnees> {
     transport.lireTable("Notifications"),
     transport.lireTable("Blagues"),
     transport.lireTable("Configuration"),
+    transport.lireTable("Periodes"),
+    transport.lireTable("Conges"),
+    transport.lireTable("Indisponibilites"),
+    transport.lireTable("Fermetures"),
+    transport.lireTable("Evenements"),
   ]);
   let signalId = signal[0]?.id ?? 0;
   if (!signalId) {
@@ -131,6 +143,11 @@ export async function chargerDonnees(): Promise<Donnees> {
     situations: situations.map(versSituation),
     notifications: notifications.map(versNotification),
     blagues: blagues.map(versBlague),
+    periodes: periodes.map(versPeriode),
+    conges: conges.map(versConge),
+    indisponibilites: indisponibilites.map(versIndisponibilite),
+    fermetures: fermetures.map(versFermeture),
+    evenements: evenements.map(versEvenement),
     configuration: Object.fromEntries(configuration.map((l) => [String(l.Cle ?? ""), String(l.Valeur ?? "")])),
     signal: signalId,
   };

@@ -237,3 +237,108 @@ export function versNotification(l: Ligne): Notification {
     remercie: booleen(l.Remercie),
   };
 }
+
+// ---------------------------------------------------------------------------
+// Lot 11 : congés et calendrier de la division
+
+/** Un tableau de congés (une période : vacances de Noël, d'hiver…). */
+export interface Periode {
+  id: number;
+  titre: string;
+  debut: number;
+  fin: number;
+  /** Nombre minimum de présents (0 : réglage commun). */
+  seuil: number;
+  /** « Ouverte » ou « Validée ». */
+  statut: string;
+  valideePar: string;
+  valideeLe: number | null;
+  creePar: string;
+}
+
+/** Une demi-journée de congé. */
+export interface Conge {
+  id: number;
+  agent: number;
+  jour: number;
+  /** « Matin » ou « Après-midi ». */
+  moment: string;
+}
+
+/** Indisponibilité longue (sans motif) : la personne n'est pas comptée dans les présents. */
+export interface Indisponibilite {
+  id: number;
+  agent: number;
+  debut: number;
+  /** null : jusqu'à nouvel ordre. */
+  fin: number | null;
+}
+
+/** Fermeture de service ou pont (les jours fériés légaux sont calculés). */
+export interface Fermeture {
+  id: number;
+  jour: number;
+  libelle: string;
+}
+
+/** Événement du calendrier de la division (réunion, commission, formation…). */
+export interface Evenement {
+  id: number;
+  titre: string;
+  jour: number;
+  /** Dernier jour d'un événement sur plusieurs jours (null : un seul jour). */
+  jourFin: number | null;
+  /** « 09:30 » ou vide (journée entière). */
+  heureDebut: string;
+  heureFin: string;
+  lieu: string;
+  description: string;
+  bureau: string;
+  /** Personnes invitées ; vide : toute la division. */
+  participants: number[];
+  dossier: number;
+  creePar: string;
+}
+
+export function versPeriode(l: Ligne): Periode {
+  return {
+    id: l.id,
+    titre: texte(l.Titre),
+    debut: nombre(l.Debut) ?? 0,
+    fin: nombre(l.Fin) ?? 0,
+    seuil: Number(l.Seuil) || 0,
+    statut: texte(l.Statut) === "Validée" ? "Validée" : "Ouverte",
+    valideePar: texte(l.ValideePar),
+    valideeLe: nombre(l.ValideeLe),
+    creePar: texte(l.CreePar),
+  };
+}
+
+export function versConge(l: Ligne): Conge {
+  return { id: l.id, agent: ref(l.Agent), jour: nombre(l.Jour) ?? 0, moment: texte(l.Moment) === "Après-midi" ? "Après-midi" : "Matin" };
+}
+
+export function versIndisponibilite(l: Ligne): Indisponibilite {
+  return { id: l.id, agent: ref(l.Agent), debut: nombre(l.Debut) ?? 0, fin: nombre(l.Fin) };
+}
+
+export function versFermeture(l: Ligne): Fermeture {
+  return { id: l.id, jour: nombre(l.Jour) ?? 0, libelle: texte(l.Libelle) };
+}
+
+export function versEvenement(l: Ligne): Evenement {
+  return {
+    id: l.id,
+    titre: texte(l.Titre),
+    jour: nombre(l.Jour) ?? 0,
+    jourFin: nombre(l.JourFin),
+    heureDebut: texte(l.HeureDebut),
+    heureFin: texte(l.HeureFin),
+    lieu: texte(l.Lieu),
+    description: texte(l.Description),
+    bureau: texte(l.Bureau),
+    participants: refs(l.Participants),
+    dossier: ref(l.Dossier),
+    creePar: texte(l.CreePar),
+  };
+}

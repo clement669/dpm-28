@@ -3,7 +3,7 @@
  * personnes, dates au format français). Les étiquettes personnelles et les réglages ne sont
  * jamais exportés.
  */
-import { Dossier, EntreeHistorique, Etiquette, Jalon, Message, Situation, Tache } from "../donnees/modele";
+import { Conge, Dossier, EntreeHistorique, Etiquette, Evenement, Jalon, Message, Situation, Tache } from "../donnees/modele";
 import { Agent, nomAgent, trouverAgent } from "../lib/agents";
 import { debutAnneeScolaire, libelleAnneeScolaire } from "../lib/indicateurs";
 import { jourIso } from "../lib/moments";
@@ -18,6 +18,9 @@ export interface DonneesExport {
   messages: Message[];
   etiquettes: Etiquette[];
   historique: EntreeHistorique[];
+  /** Lot 11 (facultatifs pour les appels plus anciens). */
+  conges?: Conge[];
+  evenements?: Evenement[];
 }
 
 const d = (s: number | null): Cellule => (s === null ? "" : { date: s });
@@ -36,6 +39,11 @@ export function dossiersDeLAnnee(dossiers: Dossier[], annee?: string): Dossier[]
     const dansAnnee = (t: number | null) => t !== null && t >= debut && t < fin;
     return dansAnnee(x.creeLe) || dansAnnee(x.echeance) || (cree < fin && (x.echeance === null || x.echeance >= debut) && x.avancement !== "Terminé");
   });
+}
+
+function dansLAnnee(jour: number, annee: string): boolean {
+  const debut = Date.UTC(Number(annee.slice(0, 4)), 8, 1) / 1000;
+  return jour >= debut && jour < Date.UTC(Number(annee.slice(0, 4)) + 1, 8, 1) / 1000;
 }
 
 /** Années scolaires présentes dans les données, la plus récente d'abord. */
@@ -97,6 +105,20 @@ export function feuillesExport(x: DonneesExport, annee?: string): Feuille[] {
       nom: "Étiquettes",
       colonnes: ["Nom", "Type", "Portée", "Couleur"],
       lignes: [...publiques.values()].map((e) => [e.nom, e.type, e.portee, e.couleur]),
+    },
+    {
+      // Les congés : une ligne par demi-journée (sans les indisponibilités, qui restent privées).
+      nom: "Congés",
+      colonnes: ["Agent", "Jour", "Moment"],
+      lignes: (x.conges ?? []).filter((c) => !annee || dansLAnnee(c.jour, annee)).sort((a, b) => a.jour - b.jour || a.agent - b.agent).map((c) => [nom(c.agent), d(c.jour), c.moment]),
+    },
+    {
+      nom: "Événements",
+      colonnes: ["Titre", "Jour", "Dernier jour", "Début", "Fin", "Lieu", "Pour", "Dossier", "Précisions"],
+      lignes: (x.evenements ?? [])
+        .filter((e) => !annee || dansLAnnee(e.jour, annee))
+        .sort((a, b) => a.jour - b.jour)
+        .map((e) => [e.titre, d(e.jour), d(e.jourFin), e.heureDebut, e.heureFin, e.lieu, e.participants.length ? noms(e.participants) : e.bureau || "Division", titre(e.dossier), e.description]),
     },
     {
       nom: "Équipe",

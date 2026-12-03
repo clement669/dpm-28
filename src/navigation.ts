@@ -21,7 +21,9 @@ export type Route =
   | { page: "indicateurs" }
   | { page: "aide"; article?: string; ancre?: string }
   | { page: "technicien"; onglet?: string }
-  | { page: "impression"; annee?: string };
+  | { page: "impression"; annee?: string }
+  | { page: "conges"; id?: number }
+  | { page: "calendrier"; evenement?: number };
 
 export function lireRoute(hash: string): Route {
   const morceaux = hash.replace(/^#\/?/, "").split("/").filter(Boolean);
@@ -40,6 +42,8 @@ export function lireRoute(hash: string): Route {
   if (morceaux[0] === "indicateurs") return { page: "indicateurs" };
   if (morceaux[0] === "technicien" && morceaux[1] === "impression") return { page: "impression", annee: morceaux[2] };
   if (morceaux[0] === "technicien") return { page: "technicien", onglet: morceaux[1] };
+  if (morceaux[0] === "conges") return { page: "conges", id: Number(morceaux[1]) > 0 ? Number(morceaux[1]) : undefined };
+  if (morceaux[0] === "calendrier") return { page: "calendrier", evenement: morceaux[1] === "evenement" && Number(morceaux[2]) > 0 ? Number(morceaux[2]) : undefined };
   if (morceaux[0] === "aide") return { page: "aide", article: morceaux[1], ancre: morceaux[2] };
   return { page: "accueil" };
 }
@@ -76,6 +80,10 @@ export function lienVers(r: Route): string {
       return `#/technicien${r.onglet ? `/${r.onglet}` : ""}`;
     case "impression":
       return `#/technicien/impression${r.annee ? `/${r.annee}` : ""}`;
+    case "conges":
+      return `#/conges${r.id ? `/${r.id}` : ""}`;
+    case "calendrier":
+      return `#/calendrier${r.evenement ? `/evenement/${r.evenement}` : ""}`;
     case "aide":
       return `#/aide${r.article ? `/${r.article}` : ""}${r.ancre ? `/${r.ancre}` : ""}`;
     default:

@@ -1,0 +1,304 @@
+import { FormEvent, useState } from "react";
+import { BoutonAide } from "../components/Aide";
+import { Avatar } from "../components/Avatar";
+import { FenetrePeriode } from "../components/FenetrePeriode";
+import { RepriseExcel } from "../components/RepriseExcel";
+import { MessageErreur } from "../components/Erreur";
+import { useMagasin } from "../donnees/magasin";
+import { Periode } from "../donnees/modele";
+import { dateSaisieVersGrist } from "../donnees/valeurs";
+import { nomAgent } from "../lib/agents";
+import { aujourdhui, horodatage } from "../lib/dates";
+import {
+  CLE_SEUIL, decompte, ensembleConges, feriesNommes, joursDeLaPeriode, peutGererConges, peutValider, presence, seuilDe, sousLeSeuil, texteDates, texteJour, trierPeriodes,
+  MOMENTS,
+} from "../lib/conges";
+import { calendrierIcs, congesVersIcs } from "../lib/ics";
+import { telecharger } from "../technique/xlsx";
+import { TableauConges } from "./TableauConges";
+
+/** Congés : les tableaux par période (comme le fichier Excel), et leurs réglages communs. */
+export function Conges({ id }: { id?: number }) {
+  const m = useMagasin();
+  if (id) {
+    const p = m.periodes.find((x) => x.id === id);
+    if (p) return <TableauConges periode={p} />;
+    return (
+      <>
+        <h1 className="titre-page">Tableau introuvable</h1>
+        <p>Ce tableau de congés a peut-être été supprimé. <a href="#/conges">Revenir aux congés</a></p>
+      </>
+    );
+  }
+  return <ListeConges />;
+}
+
+function ListeConges() {
+  const m = useMagasin();
+  const jour = aujourdhui();
+  const moi = m.moi!;
+  const [creation, setCreation] = useState(false);
+  const { actuelles, passees } = trierPeriodes(m.periodes, jour);
+  const gestion = peutGererConges(moi) && !m.enTantQue;
+  const miens = m.conges.filter((c) => c.agent === moi.id && c.jour >= jour);
+
+  const exporter = () => {
+    const ics = calendrierIcs(congesVersIcs(moi.id, miens), "Mes congés");
+    telecharger(new TextEncoder().encode(ics), "Mes-conges.ics", "text/calendar");
+  };
+
+  return (
+    <>
+      <div className="entete-page entete-page--actions">
+        <div>
+          <h1 className="titre-page fr-mb-1w">Congés <BoutonAide cible="conges" /></h1>
+          <p className="texte-intro texte-discret fr-mb-0">Un tableau par période de vacances : chacun y pose ses demi-journées, le chef de division valide.</p>
+        </div>
+        <div className="entete-page__boutons">
+          {miens.length > 0 && (
+            <button type="button" className="fr-btn fr-btn--secondary fr-icon-calendar-2-line fr-btn--icon-left" onClick={exporter}>
+              Mes congés dans mon agenda
+            </button>
+          )}
+          {gestion && (
+            <button type="button" className="fr-btn fr-icon-add-line fr-btn--icon-left" onClick={() => setCreation(true)}>
+              Nouveau tableau
+            </button>
+          )}
+        </div>
+      </div>
+
+      {actuelles.length === 0 ? (
+        <section className="bloc etat-vide-illustre">
+          <span className="etat-vide-illustre__icone fr-icon-sun-line" aria-hidden="true" />
+          <p className="fr-mb-1w"><strong>Aucun tableau de congés en cours.</strong></p>
+          <p className="texte-discret fr-mb-0">
+            {gestion ? "Ouvrez-en un avant chaque période de vacances : l'équipe sera prévenue." : "Le chef de division en ouvre un avant chaque période de vacances : vous serez prévenu par une notification."}
+          </p>
+          {gestion && (
+            <button type="button" className="fr-btn fr-btn--secondary fr-mt-2w" onClick={() => setCreation(true)}>Ouvrir un tableau</button>
+          )}
+        </section>
+      ) : (
+        <div className="cartes-periodes">
+          {actuelles.map((p) => <CartePeriode key={p.id} periode={p} />)}
+        </div>
+      )}
+
+      {passees.length > 0 && (
+        <details className="bloc fr-mt-3w">
+          <summary className="bloc__titre bloc__titre--repli">
+            <span className="fr-icon-archive-line" aria-hidden="true" /> Tableaux passés ({passees.length})
+          </summary>
+          <div className="cartes-periodes fr-mt-2w">
+            {passees.map((p) => <CartePeriode key={p.id} periode={p} />)}
+          </div>
+        </details>
+      )}
+
+      {gestion && <ReglagesConges />}
+      {creation && <FenetrePeriode onFermer={() => setCreation(false)} />}
+    </>
+  );
+}
+
+/** Carte d'un tableau : dates, état, mon décompte, permanence. */
+function CartePeriode({ periode: p }: { periode: Periode }) {
+  const m = useMagasin();
+  const moi = m.moi!;
+  const jours = joursDeLaPeriode(p);
+  const poses = ensembleConges(m.conges);
+  const d = decompte(moi.id, jours, poses, m.fermetures, m.indisponibilites);
+  const seuil = seuilDe(p, m.configuration);
+  const alertes = sousLeSeuil(jours.flatMap((j) => MOMENTS.map((mo) => presence(j, mo, m.agents, poses, m.fermetures, m.indisponibilites))), seuil).length;
+  const valide = p.statut === "Validée";
+  const aValider = !valide && peutValider(moi, m.agents);
+  return (
+    <a className={`carte-periode ${valide ? "carte-periode--validee" : ""}`} href={`#/conges/${p.id}`}>
+      <span className="carte-periode__haut">
+        <span className="carte-periode__titre">{p.titre}</span>
+        {valide ? (
+          <span className="badge badge--succes"><span className="fr-icon-lock-line fr-icon--xs" aria-hidden="true" /> Validé</span>
+        ) : (
+          <span className="badge badge--info">{aValider ? "À valider" : "Ouvert"}</span>
+        )}
+      </span>
+      <span className="texte-discret">{texteDates(p.debut, p.fin)}</span>
+      <span className="carte-periode__moi">
+        <Avatar nom={nomAgent(moi)} email={moi.email} taille="sm" />
+        <span>{d.quantite ? <><strong>{d.quantite}</strong>{d.phrase.slice(d.quantite.length)}</> : d.phrase}</span>
+      </span>
+      {alertes > 0 ? (
+        <span className="carte-periode__alerte">
+          <span className="fr-icon-warning-line fr-icon--xs" aria-hidden="true" /> Moins de {seuil} présents sur {alertes} demi-journée{alertes > 1 ? "s" : ""}
+        </span>
+      ) : (
+        <span className="carte-periode__ok">
+          <span className="fr-icon-check-line fr-icon--xs" aria-hidden="true" /> Permanence assurée
+        </span>
+      )}
+      {valide && p.valideePar && <span className="fr-text--xs texte-discret fr-mb-0">Validé par {p.valideePar}{p.valideeLe ? ` le ${horodatage(p.valideeLe)}` : ""}</span>}
+    </a>
+  );
+}
+
+/** Réglages communs : seuil, fermetures, indisponibilités longues, reprise d'un fichier Excel. */
+function ReglagesConges() {
+  const m = useMagasin();
+  const jour = aujourdhui();
+  const [erreur, setErreur] = useState<unknown>(null);
+  const [seuil, setSeuil] = useState(String(seuilDe(undefined, m.configuration)));
+  const [fJour, setFJour] = useState("");
+  const [fLibelle, setFLibelle] = useState("");
+  const [iAgent, setIAgent] = useState("");
+  const [iDebut, setIDebut] = useState("");
+  const [iFin, setIFin] = useState("");
+  const [reprise, setReprise] = useState(false);
+  const actifs = m.agents.filter((a) => a.actif).sort((a, b) => nomAgent(a).localeCompare(nomAgent(b), "fr"));
+  const ecrire = (actions: unknown[][]) => m.ecrireAvecSignal(actions as never).catch(setErreur);
+
+  const fermetures = [...m.fermetures].filter((f) => f.jour >= jour - 31 * 86400).sort((a, b) => a.jour - b.jour);
+  const indispos = [...m.indisponibilites].filter((i) => i.fin === null || i.fin >= jour).sort((a, b) => a.debut - b.debut);
+  const annee = new Date(jour * 1000).getUTCFullYear();
+  const prochainsFeries = [...feriesNommes(annee), ...feriesNommes(annee + 1)].filter(([j]) => j >= jour).slice(0, 4);
+
+  const ajouterFermeture = (e: FormEvent) => {
+    e.preventDefault();
+    const j = dateSaisieVersGrist(fJour);
+    if (j === null) return;
+    if (m.fermetures.some((f) => f.jour === j)) return setErreur(new Error("Ce jour est déjà dans la liste des fermetures."));
+    void ecrire([["AddRecord", "Fermetures", null, { Jour: j, Libelle: fLibelle.trim() || "Fermeture du service" }]]).then(() => {
+      setFJour("");
+      setFLibelle("");
+    });
+  };
+  const ajouterIndispo = (e: FormEvent) => {
+    e.preventDefault();
+    const d = dateSaisieVersGrist(iDebut);
+    const f = dateSaisieVersGrist(iFin);
+    if (!Number(iAgent) || d === null) return;
+    void ecrire([["AddRecord", "Indisponibilites", null, { Agent: Number(iAgent), Debut: d, Fin: f !== null && f >= d ? f : null }]]).then(() => {
+      setIAgent("");
+      setIDebut("");
+      setIFin("");
+    });
+  };
+
+  return (
+    <section className="bloc fr-mt-3w" aria-labelledby="titre-reglages-conges">
+      <h2 className="bloc__titre" id="titre-reglages-conges"><span className="fr-icon-settings-5-line" aria-hidden="true" /> Réglages des congés <BoutonAide cible="conges#reglages" /></h2>
+      <p className="fr-text--sm texte-discret">Visibles et modifiables par le chef de division et l'administrateur de l'outil.</p>
+      {erreur !== null && <MessageErreur erreur={erreur} onFermer={() => setErreur(null)} />}
+
+      <div className="reglages-conges">
+        <div>
+          <h3 className="fr-h6 fr-mb-1w">Permanence</h3>
+          <div className="fr-input-group">
+            <label className="fr-label" htmlFor="seuil-commun">
+              Nombre minimum de présents
+              <span className="fr-hint-text">Une alerte s'affiche sous ce nombre. Chaque tableau peut avoir le sien.</span>
+            </label>
+            <span className="champ-et-bouton">
+              <input id="seuil-commun" className="fr-input champ-court" type="number" min={1} max={20} value={seuil} onChange={(e) => setSeuil(e.target.value)} />
+              <button
+                type="button"
+                className="fr-btn fr-btn--secondary fr-btn--sm"
+                disabled={!(Number(seuil) > 0) || Number(seuil) === seuilDe(undefined, m.configuration)}
+                onClick={() => void m.configurer(CLE_SEUIL, String(Math.round(Number(seuil)))).catch(setErreur)}
+              >
+                Enregistrer
+              </button>
+            </span>
+          </div>
+        </div>
+
+        <div>
+          <h3 className="fr-h6 fr-mb-1w">Fermetures de service et ponts</h3>
+          <p className="fr-text--sm texte-discret fr-mb-1w">
+            Les jours fériés sont connus de l'outil (prochains : {prochainsFeries.map(([j, nom]) => `${nom} le ${texteJour(j)}`).join(", ")}). Ajoutez ici les autres jours non travaillés : ils seront grisés.
+          </p>
+          {fermetures.length > 0 && (
+            <ul className="liste-simple">
+              {fermetures.map((f) => (
+                <li key={f.id}>
+                  <span><strong>{texteJour(f.jour)} {new Date(f.jour * 1000).getUTCFullYear()}</strong> · {f.libelle}</span>
+                  <button type="button" className="bouton-icone fr-icon-delete-bin-line" aria-label={`Retirer la fermeture du ${texteJour(f.jour)}`} title="Retirer" onClick={() => void ecrire([["RemoveRecord", "Fermetures", f.id]])} />
+                </li>
+              ))}
+            </ul>
+          )}
+          <form className="formulaire-ligne" onSubmit={ajouterFermeture}>
+            <div className="fr-input-group">
+              <label className="fr-label" htmlFor="fermeture-jour">Jour</label>
+              <input id="fermeture-jour" className="fr-input" type="date" value={fJour} onChange={(e) => setFJour(e.target.value)} />
+            </div>
+            <div className="fr-input-group">
+              <label className="fr-label" htmlFor="fermeture-libelle">Libellé</label>
+              <input id="fermeture-libelle" className="fr-input" placeholder="Pont de l'Ascension" value={fLibelle} maxLength={60} onChange={(e) => setFLibelle(e.target.value)} />
+            </div>
+            <button type="submit" className="fr-btn fr-btn--secondary fr-btn--sm" disabled={!fJour}>Ajouter</button>
+          </form>
+        </div>
+
+        <div>
+          <h3 className="fr-h6 fr-mb-1w">Indisponibilités longues</h3>
+          <p className="fr-text--sm texte-discret fr-mb-1w">
+            La personne n'est pas comptée parmi les présents. Aucun motif n'est demandé ni enregistré : le calendrier indique seulement « absent ».
+          </p>
+          {indispos.length > 0 && (
+            <ul className="liste-simple">
+              {indispos.map((i) => {
+                const a = m.agents.find((x) => x.id === i.agent);
+                return (
+                  <li key={i.id}>
+                    <span className="liste-simple__personne">
+                      {a && <Avatar nom={nomAgent(a)} email={a.email} taille="sm" />}
+                      <span><strong>{nomAgent(a) || "Personne inconnue"}</strong> · depuis le {texteJour(i.debut)}{i.fin ? `, jusqu'au ${texteJour(i.fin)}` : ", jusqu'à nouvel ordre"}</span>
+                    </span>
+                    <span>
+                      {i.fin === null && i.debut < jour && (
+                        <button type="button" className="fr-btn fr-btn--tertiary-no-outline fr-btn--sm" onClick={() => void ecrire([["UpdateRecord", "Indisponibilites", i.id, { Fin: jour - 86400 }]])}>
+                          Terminée hier
+                        </button>
+                      )}
+                      <button type="button" className="bouton-icone fr-icon-delete-bin-line" aria-label={`Retirer l'indisponibilité de ${nomAgent(a)}`} title="Retirer" onClick={() => void ecrire([["RemoveRecord", "Indisponibilites", i.id]])} />
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <form className="formulaire-ligne" onSubmit={ajouterIndispo}>
+            <div className="fr-select-group">
+              <label className="fr-label" htmlFor="indispo-agent">Personne</label>
+              <select id="indispo-agent" className="fr-select" value={iAgent} onChange={(e) => setIAgent(e.target.value)}>
+                <option value="">Choisir…</option>
+                {actifs.map((a) => <option key={a.id} value={a.id}>{nomAgent(a)}</option>)}
+              </select>
+            </div>
+            <div className="fr-input-group">
+              <label className="fr-label" htmlFor="indispo-debut">Depuis le</label>
+              <input id="indispo-debut" className="fr-input" type="date" value={iDebut} onChange={(e) => setIDebut(e.target.value)} />
+            </div>
+            <div className="fr-input-group">
+              <label className="fr-label" htmlFor="indispo-fin">Jusqu'au (facultatif)</label>
+              <input id="indispo-fin" className="fr-input" type="date" value={iFin} min={iDebut || undefined} onChange={(e) => setIFin(e.target.value)} />
+            </div>
+            <button type="submit" className="fr-btn fr-btn--secondary fr-btn--sm" disabled={!iAgent || !iDebut}>Ajouter</button>
+          </form>
+        </div>
+
+        <div>
+          <h3 className="fr-h6 fr-mb-1w">Reprendre un tableau Excel</h3>
+          <p className="fr-text--sm texte-discret fr-mb-1w">
+            Pour ne rien ressaisir : l'outil lit les tableaux du fichier « Congés DPM » (les demi-journées cochées d'une croix) et les recopie ici. Vous vérifiez avant que rien ne soit enregistré.
+          </p>
+          <button type="button" className="fr-btn fr-btn--secondary fr-btn--sm fr-icon-upload-line fr-btn--icon-left" onClick={() => setReprise(true)}>
+            Choisir le fichier Excel…
+          </button>
+        </div>
+      </div>
+      {reprise && <RepriseExcel onFermer={() => setReprise(false)} />}
+    </section>
+  );
+}
