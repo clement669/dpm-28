@@ -1,7 +1,7 @@
 {
   "name": "pilotage-dpm",
   "private": true,
-  "version": "0.18.0",
+  "version": "0.18.1",
   "description": "Outil de pilotage des dossiers de la division DPM (widget Grist, DSFR)",
   "type": "module",
   "scripts": {

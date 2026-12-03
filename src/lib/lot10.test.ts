@@ -15,7 +15,7 @@ import {
 } from "./personnalisation";
 
 const agent = (id: number): Agent => ({
-  id, email: `a${id}@x.fr`, prenom: `P${id}`, nom: `N${id}`, role: "Agent", bureaux: ["2D"], actif: true, administrateur: false, genre: "", anniversaire: "", parametres: "",
+  id, email: `a${id}@x.fr`, prenom: `P${id}`, nom: `N${id}`, role: "Agent", bureaux: ["2D"], actif: true, administrateur: false, genre: "", anniversaire: "", parametres: "", poste: "", horsOrganigramme: false,
 });
 const dossier = (id: number, p: Partial<Dossier> = {}): Dossier => ({
   id, titre: `D${id}`, description: "", type: "Ponctuel", bureauPilote: "2D", responsable: 2, contributeurs: [3],

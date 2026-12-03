@@ -288,8 +288,8 @@ describe("Word : le publipostage à l'ancienne", () => {
 
   it("produit la base Excel : une colonne par champ, une ligne par destinataire", () => {
     const b = tableBase([d(ecole), d(ecoleSansCivilite)], o);
-    expect(b.colonnes.slice(0, 4)).toEqual(["Formule_d_appel", "Civilite", "Nom", "Fonction"]);
-    expect(b.lignes[0].slice(0, 4)).toEqual(["Madame la Directrice", "Madame", "Claire Dubois", "Directrice"]);
+    expect(b.colonnes.slice(0, 5)).toEqual(["Formule_d_appel", "Formule_de_politesse", "Civilite", "Nom", "Fonction"]);
+    expect(b.lignes[0].filter((_, i) => i !== 1).slice(0, 4)).toEqual(["Madame la Directrice", "Madame", "Claire Dubois", "Directrice"]);
     expect(b.lignes[1][0]).toBe("Madame, Monsieur");
   });
 
@@ -337,5 +337,112 @@ describe("l'éditeur : conversion du format rangé", () => {
     expect(noms(" école")).toEqual([]);
     expect(propositions("chère|cher")).toEqual([{ sorte: "accord", feminin: "chère", masculin: "cher" }]);
     expect(noms("").length).toBeGreaterThan(15);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Version 0.18.1
+
+import { appliquerReconnaissances, modifierTexte, paragraphesPositionnes, retirerParagraphes } from "./word";
+import { reconnaitre, remplacerDansTexte } from "./reconnaissance";
+import { derniersMots, ressemblance, suggerer, ContexteSuggestion } from "./suggestions";
+import { formuleDePolitesse } from "./publipostage";
+
+describe("0.18.1 : modifier un modèle Word à un endroit précis", () => {
+  const xml = '<w:body><w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Bonjour </w:t></w:r><w:r><w:t xml:space="preserve">la directrice</w:t></w:r></w:p><w:p><w:pPr><w:rPr><w:sz w:val="18"/></w:rPr></w:pPr></w:p><w:p><w:r><w:t>Ligne 3</w:t></w:r></w:p></w:body>';
+  it("donne le texte des paragraphes et la place de chaque morceau", () => {
+    const ps = paragraphesPositionnes(xml);
+    expect(ps.map((p) => p.texte)).toEqual(["Bonjour la directrice", "", "Ligne 3"]);
+    expect(ps[0].morceaux.map((m) => [m.noeud, m.debut])).toEqual([[0, 0], [1, 8]]);
+  });
+  it("insère à un endroit, remplace une sélection à cheval sur deux morceaux, remplit un paragraphe vide", () => {
+    expect(texteDuXml(modifierTexte(xml, 0, 8, 8, "«Formule d'appel» "))[0]).toBe("Bonjour «Formule d'appel» la directrice");
+    const r = modifierTexte(xml, 0, 4, 11, "«X»");
+    expect(texteDuXml(r)[0]).toBe("Bonj«X»directrice");
+    expect(r).toContain('<w:rPr><w:b/></w:rPr><w:t xml:space="preserve">Bonj«X»</w:t>');
+    const vide = modifierTexte(xml, 1, 0, 0, "«Date»");
+    expect(vide).toContain('<w:r><w:rPr><w:sz w:val="18"/></w:rPr><w:t xml:space="preserve">«Date»</w:t></w:r></w:p>');
+    expect(texteDuXml(retirerParagraphes(xml, [1, 2]))).toEqual(["Bonjour la directrice"]);
+  });
+});
+
+describe("0.18.1 : transformer une vraie lettre en modèle", () => {
+  const lettre = [
+    "Chartres, le 2 décembre 2026",
+    "Madame la Directrice",
+    "École élémentaire Les Tilleuls",
+    "2 rue des Écoles",
+    "28260 ANET",
+    "",
+    "Objet : rentrée à Anet, le 3 décembre 2026",
+    "Madame la Directrice,",
+    "L'École élémentaire Les Tilleuls (UAI 0280000A) accueillera la mairie d'Anet et la planète entière.",
+    "Je vous prie d'agréer, Madame la Directrice, l'expression de mes salutations distinguées.",
+  ];
+  const r = reconnaitre(lettre, [ecole, mairieAnet]);
+  const resume = r.map((x) => [x.champ, x.valeur, x.occurrences.length, x.parDefaut]);
+  it("repère le bloc d'adresse, les formules, les noms, l'UAI et les dates (seule celle de la lettre est cochée), sans prendre notre ville pour celle du destinataire", () => {
+    expect(reconnaitre(["Anet, le 1er mars 2027"], [mairieAnet]).map((x) => x.champ)).toEqual(["Date"]);
+    expect(resume).toEqual([
+      ["Date", "2 décembre 2026", 1, true],
+      ["Adresse postale", "Madame la Directrice / École élémentaire Les Tilleuls / 2 rue des Écoles / 28260 ANET", 1, true],
+      ["Commune", "Anet", 1, true],
+      ["Date", "3 décembre 2026", 1, false],
+      ["Formule d'appel", "Madame la Directrice", 1, true],
+      ["Établissement", "École élémentaire Les Tilleuls", 1, true],
+      ["UAI", "0280000A", 1, true],
+      ["de + commune", "d'Anet", 1, true],
+      ["Formule de politesse", "Je vous prie d'agréer, Madame la Directrice, l'expression de mes salutations distinguées.", 1, true],
+    ]);
+  });
+  it("transforme la lettre en modèle d'un seul geste", () => {
+    const doc = lettre.map((l) => `<w:p><w:r><w:t xml:space="preserve">${l}</w:t></w:r></w:p>`).join("");
+    const t = texteDuXml(appliquerReconnaissances(doc, r));
+    expect(t).toEqual([
+      "Chartres, le «Date»",
+      "«Adresse postale»",
+      "",
+      "Objet : rentrée à «Commune», le «Date»",
+      "«Formule d'appel»,",
+      "L'«Établissement» (UAI «UAI») accueillera la mairie «de + commune» et la planète entière.",
+      "«Formule de politesse»",
+    ]);
+  });
+});
+
+describe("0.18.1 : les valeurs écrites en toutes lettres dans l'éditeur", () => {
+  it("les propose, sans jamais toucher un champ déjà posé, et les remplace", () => {
+    const t = "«Formule d'appel»,\nL'**École élémentaire Les Tilleuls** recevra Madame la Directrice.";
+    const r = reconnaitre(t.split("\n"), [ecole]);
+    expect(r.map((x) => x.champ)).toEqual(["Établissement", "Formule d'appel"]);
+    expect(remplacerDansTexte(t, r)).toBe("«Formule d'appel»,\nL'**«Établissement»** recevra «Formule d'appel».");
+  });
+});
+
+describe("0.18.1 : suggestions selon le contexte", () => {
+  const ctx = (x: Partial<ContexteSuggestion>): ContexteSuggestion => ({ avant: "", zone: "corps", debutDeLettre: false, categories: ["ecole"], parCommune: false, courant: "", modeles: [], usage: {}, ...x });
+  const premier = (x: Partial<ContexteSuggestion>) => suggerer(ctx(x))[0];
+  it("lit la place et les mots qui précèdent", () => {
+    expect(premier({ debutDeLettre: true })).toMatchObject({ champ: { nom: "Formule d'appel" }, raison: "en tête de lettre" });
+    expect(premier({ avant: "Je vous prie d'agréer, " }).champ.nom).toBe("Formule d'appel");
+    expect(premier({ avant: "dans les établissements suivants : ", parCommune: true }).champ.nom).toBe("Liste des établissements");
+    expect(premier({ avant: "les élèves de la commune de " }).champ.nom).toBe("Commune");
+    expect(premier({ avant: "la direction de l'école " }).champ.nom).toBe("Établissement");
+    expect(derniersMots("la «Commune» de l'école", 3)).toBe("de l ecole");
+  });
+  it("apprend des modèles de l'équipe, et favorise ceux qui ressemblent au courrier", () => {
+    const modeles = [{ titre: "Effectifs", texte: "Merci de vérifier le tableau pour «UAI» avant vendredi." }];
+    expect(premier({ avant: "le tableau pour ", modeles })).toMatchObject({ champ: { nom: "UAI" }, raison: "suit souvent « tableau pour » dans les modèles de l'équipe" });
+    expect(ressemblance("Effectifs : vérifier le tableau", "Effectifs vérifier tableau UAI")).toBeGreaterThan(0.3);
+    expect(premier({ avant: "Bonjour ", courant: "Effectifs : merci de vérifier le tableau", modeles }).champ.nom).toBe("UAI");
+  });
+  it("écarte la liste des établissements hors courrier par commune, et retient les habitudes", () => {
+    const s = suggerer(ctx({}));
+    expect(s.findIndex((x) => x.champ.nom === "Établissements")).toBeGreaterThan(s.length - 4);
+    expect(premier({ usage: { Commune: 12 } })).toMatchObject({ champ: { nom: "Commune" }, raison: "souvent employé par vous" });
+  });
+  it("accorde la formule de politesse au destinataire", () => {
+    expect(formuleDePolitesse(d(mairieAnet), o)).toBe("Je vous prie d'agréer, Madame la Maire, l'expression de ma considération distinguée.");
+    expect(formuleDePolitesse(d(college), o)).toBe("Je vous prie d'agréer, Monsieur le Principal, l'expression de mes salutations distinguées.");
   });
 });

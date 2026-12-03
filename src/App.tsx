@@ -48,6 +48,7 @@ import { Annuaire } from "./ecrans/Annuaire";
 import { Carte } from "./ecrans/Carte";
 import { AUTEUR, CONTACT_AUTEUR } from "./lib/auteur";
 import { Modeles } from "./ecrans/Modeles";
+import { Organigramme } from "./ecrans/Organigramme";
 // Lot 16 : la page des courriers (et son éditeur) se charge à part, à la première visite.
 // Si l'outil est resté ouvert pendant une mise à jour, l'ancien fichier de la page n'existe plus en
 // ligne : plutôt qu'une erreur, on propose de recharger (la nouvelle version s'ouvrira).
@@ -305,6 +306,7 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         {route.page === "annuaire" && <Annuaire cle={route.cle} />}
         {route.page === "carte" && <Carte cible={route.cible} />}
         {route.page === "modeles" && <Modeles />}
+        {route.page === "organigramme" && <Organigramme />}
         {route.page === "courriers" && (
           <Suspense fallback={<p className="fr-text--sm texte-discret" role="status">Ouverture de l'éditeur de courriers…</p>}>
             <Courriers />
@@ -323,7 +325,7 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
           Pilotage DPM, conçu et développé par {AUTEUR} · <a href={`mailto:${CONTACT_AUTEUR}`}>{CONTACT_AUTEUR}</a>
         </span>
         <span>
-          Version {__VERSION__} · {__COMMIT__} · <a href="#/aide/a-propos">À propos</a> · <a href="#/diagnostic">Diagnostic</a>
+          Version {__VERSION__} · {__COMMIT__} · <a href="#/organigramme">Organigramme</a> · <a href="#/aide/a-propos">À propos</a> · <a href="#/diagnostic">Diagnostic</a>
         </span>
       </footer>
     </div>

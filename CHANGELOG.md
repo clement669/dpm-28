@@ -6,6 +6,34 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.18.1 — suggestions, modèles Word au clic, organigramme (3 décembre 2026)
+
+Des courriers plus intelligents, une équipe plus facile à joindre, et la fin des écrasements silencieux.
+
+- **Suggestions de champs selon le contexte**, chacune avec sa raison : la place dans la lettre,
+  les mots qui précèdent (« agréer, » appelle la formule d'appel), les modèles de l'équipe (ce
+  qui suit les mêmes mots, ce qu'emploient les modèles semblables), les destinataires, vos
+  habitudes. Elles ordonnent le menu de l'accolade avant même la première lettre tapée.
+- **Palette** à côté de la feuille : les champs suggérés à l'endroit du curseur, des **blocs**
+  (formule d'appel, formule de politesse, établissements concernés, vos coordonnées, pièces
+  jointes) et tous les champs ; un clic insère, on peut aussi glisser sur la feuille.
+- Nouveau champ **«Formule de politesse»**, accordé au destinataire (considération distinguée
+  pour un élu, salutations distinguées pour une direction ou un chef d'établissement).
+- **Valeurs écrites en toutes lettres** repérées dans un courrier à plusieurs destinataires, avec
+  le champ proposé (« Remplacer » ou « Laisser »).
+- **Modèle Word au clic** : le texte du modèle s'affiche ; un clic pose un champ, une sélection se
+  remplace par un champ ; chaque modification s'annule ; le modèle préparé se télécharge.
+- **Une vraie lettre transformée en modèle** : bloc d'adresse, formules, établissements, communes,
+  personnes, UAI et dates reconnus, chacun avec sa raison ; on coche, puis tout devient champ
+  d'un seul geste. La ville d'où l'on écrit n'est jamais prise pour celle du destinataire.
+- **Organigramme** cliquable (menu Paramètres, et lien en pied de page) : la division et ses
+  bureaux, une fiche par personne (dossiers en cours, appui, courriel), absences sans motif.
+- **Numéros de poste** dans Mon profil et Gérer l'équipe : appel MiCollab d'un clic, sans préfixe.
+- **Modifications simultanées** : si un collègue modifie le texte que vous êtes en train d'écrire,
+  les deux versions s'affichent et vous choisissez, au lieu que la dernière écrase l'autre.
+- Dans Grist : **Mettre à jour le document** (deux colonnes ajoutées à Agents : Poste et
+  HorsOrganigramme).
+
 ## 0.18.0 — les courriers (3 décembre 2026)
 
 Le publipostage, enfin sans Excel tenu à la main ni sueurs froides : premier volet du hub métier.

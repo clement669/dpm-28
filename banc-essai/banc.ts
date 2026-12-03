@@ -37,7 +37,7 @@ const tables = new Map<string, Table>();
 let prochaineRefTable = 1;
 let prochaineRefColonne = 1;
 const journal: Valeur[][] = [];
-(window as unknown as { banc: unknown }).banc = { tables, utilisateur, journal };
+(window as unknown as { banc: unknown }).banc = { tables, utilisateur, journal, appliquer };
 
 function creerTable(id: string): Table {
   const t: Table = { ref: prochaineRefTable++, colonnes: [], lignes: new Map(), prochainId: 1 };
@@ -309,6 +309,9 @@ if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "
     }
   }
   if (!avant(13)) {
+    // 0.18.1 : numéros de poste (fictifs) et retrait de l'organigramme.
+    ajouterColonne(table("Agents"), "Poste", { type: "Text", isFormula: false });
+    ajouterColonne(table("Agents"), "HorsOrganigramme", { type: "Bool", isFormula: false });
     // lot 16 et suivants : modèles de courrier (publipostage), deux exemples fictifs.
     creerTableSimple("Courriers", [
       ["Titre", "Text"], ["Source", "Choice"], ["Destinataires", "Text"], ["ParCommune", "Bool"], ["Objet", "Text"], ["Texte", "Text"], ["Signature", "Text"], ["Fichier", "Attachments"],
@@ -340,6 +343,14 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
     Email: utilisateur.Email, Prenom: "Clément", Nom: "Gagnot", Role: params.get("role") ?? "Agent",
     Bureau: ["L", ...(params.get("bureau") ?? "2D").split(",")], Actif: true, Administrateur: params.get("admin") === "oui",
   });
+  // 0.18.1 : numéros de poste fictifs (organigramme, appels MiCollab).
+  if (etat === "complet") {
+    const postes: Record<string, string> = { "marc.durand": "4501", "julie.bernard": "4520", "helene.morin": "4518", "sophie.martin": "4530", "clement.gagnot": "4512" };
+    for (const l of ag.lignes.values()) {
+      const cle = String(l.Email ?? "").split("@")[0];
+      if (postes[cle]) l.Poste = postes[cle];
+    }
+  }
   const d = table("Dossiers");
   const t = table("Taches");
   const d1 = ajouterLigne(d, { Titre: "Carte scolaire 2027", Description: "Préparation des mesures de carte scolaire du second degré.", Type: "Annuel", BureauPilote: "2D", Responsable: moi, Echeance: jour(45), Avancement: "En cours", CreeLe: maintenant - 86400 * 20 });

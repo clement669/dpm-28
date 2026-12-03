@@ -18,7 +18,7 @@ const J = 86400;
 const AUJ = Date.UTC(2026, 11, 2) / 1000;
 
 const agent = (id: number, p: Partial<Agent> = {}): Agent => ({
-  id, email: `a${id}@x.fr`, prenom: `P${id}`, nom: `N${id}`, role: "Agent", bureaux: ["2D"], actif: true, administrateur: false, genre: "", anniversaire: "", parametres: "", ...p,
+  id, email: `a${id}@x.fr`, prenom: `P${id}`, nom: `N${id}`, role: "Agent", bureaux: ["2D"], actif: true, administrateur: false, genre: "", anniversaire: "", parametres: "", poste: "", horsOrganigramme: false, ...p,
 });
 const dossier = (id: number, p: Partial<Dossier> = {}): Dossier => ({
   id, titre: `D${id}`, description: "", type: "Ponctuel", bureauPilote: "2D", responsable: 1, contributeurs: [],

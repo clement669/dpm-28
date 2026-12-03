@@ -30,7 +30,7 @@ Les numéros de l'annuaire et de la carte se composent d'un clic. Pour la télé
 
 ## Mon profil {#profil}
 
-Menu du **profil** (votre avatar, en haut à droite) → **Mon profil** : prénom, nom, accord des titres (« Cheffe de bureau », « Chef de bureau »…) et anniversaire, le tout facultatif. L'anniversaire ne comporte pas l'année, et n'est visible que de vous : l'outil se contente de vous le souhaiter.
+Menu du **profil** (votre avatar, en haut à droite) → **Mon profil** : prénom, nom, accord des titres (« Cheffe de bureau », « Chef de bureau »…), numéro de poste et anniversaire, le tout facultatif. Le numéro de poste (quatre chiffres en général) permet à vos collègues de vous appeler par MiCollab d'un clic, depuis l'[organigramme](aide:organigramme). L'anniversaire ne comporte pas l'année, et n'est visible que de vous : l'outil se contente de vous le souhaiter.
 
 ## Mon avatar {#avatar}
 

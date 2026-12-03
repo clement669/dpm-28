@@ -597,3 +597,156 @@ export const colonneDe = (nom: string) => {
   const c = CHAMPS.find((x) => cleChamp(x.nom) === cleChamp(nom));
   return c ? nomColonne(c.nom) : "";
 };
+
+// ---------------------------------------------------------------------------
+// Modifier un modèle Word à un endroit précis (champs au clic, lettre transformée en modèle)
+
+/**
+ * §COURRIERS-WORD-POSITIONS — Le texte d'un document Word, paragraphe par paragraphe, avec l'adresse
+ * de chaque caractère dans le XML : c'est ce qui permet de poser un champ là où l'on a cliqué.
+ *
+ * Chaque balise <w:t> du document reçoit un numéro (son rang). Un paragraphe connaît ses morceaux
+ * (numéro de balise et position du morceau dans le texte du paragraphe), et, quand c'est un vrai
+ * paragraphe Word, l'emplacement de sa balise <w:p> et de sa fermeture, pour pouvoir le retirer.
+ */
+export interface Morceau {
+  noeud: number;
+  debut: number;
+  texte: string;
+}
+
+export interface Paragraphe {
+  texte: string;
+  morceaux: Morceau[];
+  /** Position de « <w:p » qui ouvre le paragraphe, -1 si le groupe ne commence pas par un paragraphe. */
+  ouverture: number;
+  /** Position juste après « </w:p> », -1 si le groupe ne finit pas par une fermeture de paragraphe. */
+  fermeture: number;
+}
+
+interface NoeudXml {
+  debut: number;
+  fin: number;
+  ouverture: string;
+  texte: string;
+}
+
+function noeudsXml(xml: string): NoeudXml[] {
+  return [...xml.matchAll(/(<w:t(?:\s[^>]*)?>)([^<]*)<\/w:t>/g)].map((m) => ({ debut: m.index!, fin: m.index! + m[0].length, ouverture: m[1], texte: desechapper(m[2]) }));
+}
+
+export function paragraphesPositionnes(xml: string): Paragraphe[] {
+  const r: Paragraphe[] = [];
+  let courant: Paragraphe = { texte: "", morceaux: [], ouverture: -1, fermeture: -1 };
+  let noeud = 0;
+  const clore = () => {
+    if (courant.ouverture >= 0 || courant.morceaux.length) r.push(courant);
+  };
+  for (const m of xml.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:p[\s>/]|<\/w:p>/g)) {
+    if (m[0].startsWith("<w:t")) {
+      const t = desechapper(m[1]);
+      courant.morceaux.push({ noeud: noeud++, debut: courant.texte.length, texte: t });
+      courant.texte += t;
+    } else if (m[0] === "</w:p>") {
+      courant.fermeture = m.index! + m[0].length;
+      clore();
+      courant = { texte: "", morceaux: [], ouverture: -1, fermeture: -1 };
+    } else {
+      // Un paragraphe s'ouvre (éventuellement dans un autre : zone de texte).
+      clore();
+      courant = { texte: "", morceaux: [], ouverture: m.index!, fermeture: -1 };
+    }
+  }
+  clore();
+  return r;
+}
+
+/** Réécrit des balises <w:t> données par leur rang, de la fin vers le début. */
+function reecrire(xml: string, changements: Map<number, string>): string {
+  const noeuds = noeudsXml(xml);
+  let r = xml;
+  for (const [rang, texte] of [...changements].sort((a, b) => b[0] - a[0])) {
+    const n = noeuds[rang];
+    if (!n) continue;
+    const ouverture = /xml:space=/.test(n.ouverture) ? n.ouverture : n.ouverture.replace(/^<w:t/, '<w:t xml:space="preserve"');
+    r = r.slice(0, n.debut) + `${ouverture}${echapper(texte)}</w:t>` + r.slice(n.fin);
+  }
+  return r;
+}
+
+/**
+ * Remplace, dans un paragraphe, le texte compris entre deux positions (égales : une simple insertion).
+ * Le texte inséré prend la mise en forme de l'endroit où il tombe. Un paragraphe vide reçoit un run
+ * neuf, avec la mise en forme de sa marque de paragraphe.
+ */
+export function modifierTexte(xml: string, numero: number, debut: number, fin: number, insertion: string): string {
+  const p = paragraphesPositionnes(xml)[numero];
+  if (!p) return xml;
+  if (!p.morceaux.length) {
+    if (p.fermeture < 0) return xml;
+    const fermeture = p.fermeture - "</w:p>".length;
+    const pPr = /<w:pPr>[\s\S]*?<\/w:pPr>/.exec(xml.slice(p.ouverture, fermeture))?.[0] ?? "";
+    const rPr = /<w:rPr>[\s\S]*?<\/w:rPr>/.exec(pPr)?.[0] ?? "";
+    return xml.slice(0, fermeture) + runTexte(insertion, rPr) + xml.slice(fermeture);
+  }
+  // Le morceau qui contient le début (une insertion en fin de morceau s'y rattache), et celui de la fin.
+  const trouver = (pos: number, pourFin: boolean) => {
+    for (let k = 0; k < p.morceaux.length; k++) {
+      const x = p.morceaux[k];
+      if (pourFin ? pos <= x.debut + x.texte.length : pos < x.debut + x.texte.length || k === p.morceaux.length - 1) return k;
+    }
+    return p.morceaux.length - 1;
+  };
+  const ka = debut === fin ? trouver(debut, true) : trouver(debut, false);
+  const kb = trouver(fin, true);
+  const a = p.morceaux[ka];
+  const b = p.morceaux[kb];
+  const changements = new Map<number, string>();
+  if (ka === kb) {
+    changements.set(a.noeud, a.texte.slice(0, debut - a.debut) + insertion + a.texte.slice(fin - a.debut));
+  } else {
+    changements.set(a.noeud, a.texte.slice(0, debut - a.debut) + insertion);
+    for (let k = ka + 1; k < kb; k++) changements.set(p.morceaux[k].noeud, "");
+    changements.set(b.noeud, b.texte.slice(fin - b.debut));
+  }
+  return reecrire(xml, changements);
+}
+
+/** Retire des paragraphes entiers (les lignes d'un bloc d'adresse devenu un seul champ). */
+export function retirerParagraphes(xml: string, numeros: number[]): string {
+  const ps = paragraphesPositionnes(xml);
+  let r = xml;
+  for (const n of [...numeros].sort((a, b) => b - a)) {
+    const p = ps[n];
+    if (!p || p.ouverture < 0 || p.fermeture < 0) continue;
+    const contenu = xml.slice(p.ouverture, p.fermeture);
+    // Un paragraphe qui en contient d'autres (zone de texte) ne se retire pas.
+    if ((contenu.match(/<w:p[\s>/]/g) ?? []).length > 1) continue;
+    r = r.slice(0, p.ouverture) + r.slice(p.fermeture);
+  }
+  return r;
+}
+
+/** Un modèle dont le document a changé : ses champs relus, ses fichiers à jour. */
+export function avecDocument(modele: ModeleWord, document: string): ModeleWord {
+  const fichiers = { ...modele.fichiers, "word/document.xml": strToU8(document) };
+  return { ...modele, fichiers, document, jetons: jetonsDuXml(document) };
+}
+
+/** Le fichier .docx d'un modèle (après modifications), prêt à enregistrer ou à télécharger. */
+export const octetsModele = (modele: ModeleWord) => zipSync(modele.fichiers, { level: 6 });
+
+/** Remplace chaque trouvaille par son champ, de la fin du document vers le début (les positions restent justes). */
+export function appliquerReconnaissances(xml: string, trouvailles: { champ: string; occurrences: { paragraphe: number; debut: number; fin: number }[]; bloc?: { debut: number; fin: number } }[]): string {
+  const operations = trouvailles.flatMap((t) => t.occurrences.map((o) => ({ ...o, champ: t.champ, bloc: t.bloc })));
+  operations.sort((a, b) => b.paragraphe - a.paragraphe || b.debut - a.debut);
+  let r = xml;
+  for (const o of operations) {
+    if (o.bloc) {
+      const ps = paragraphesPositionnes(r);
+      r = modifierTexte(r, o.bloc.debut, 0, ps[o.bloc.debut]?.texte.length ?? 0, `«${o.champ}»`);
+      r = retirerParagraphes(r, Array.from({ length: o.bloc.fin - o.bloc.debut }, (_, k) => o.bloc!.debut + 1 + k));
+    } else r = modifierTexte(r, o.paragraphe, o.debut, o.fin, `«${o.champ}»`);
+  }
+  return r;
+}

@@ -12,7 +12,7 @@ import { BoutonAide } from "../components/Aide";
 import { ChampTexte } from "../components/ChampTexte";
 import { Avatar } from "../components/Avatar";
 import { useMagasin } from "../donnees/magasin";
-import { libelleRole, lireAnniversaire, nomAgent } from "../lib/agents";
+import { libelleRole, lireAnniversaire, lirePoste, nomAgent } from "../lib/agents";
 import { GENRES } from "../lib/referentiels";
 import { peutGererEquipe } from "../lib/droits";
 
@@ -25,6 +25,7 @@ export function Profil() {
   const an = lireAnniversaire(moi.anniversaire);
   const [jour, setJour] = useState<number | null>(an?.jour ?? null);
   const [mois, setMois] = useState<number | null>(an?.mois ?? null);
+  const [erreurPoste, setErreurPoste] = useState("");
   const enregistrer = (avant: Record<string, unknown>, apres: Record<string, unknown>) => void m.modifier("Agents", moi.id, avant, apres);
   /** Enregistré quand le jour et le mois sont choisis tous les deux (ou effacés tous les deux). */
   const changerAnniversaire = (j: number | null, mo: number | null) => {
@@ -89,6 +90,23 @@ export function Profil() {
                 </select>
               </span>
               <span className="fr-hint-text">Facultatif, sans l'année. Visible de vous seul.</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Poste</dt>
+            <dd>
+              <ChampTexte
+                valeur={moi.poste}
+                libelle="Numéro de poste"
+                placeholder="4512"
+                onEnregistrer={(v) => {
+                  const p = lirePoste(v);
+                  if (p === null) return setErreurPoste("Un numéro de poste compte de trois à six chiffres (par exemple 4512).");
+                  setErreurPoste("");
+                  enregistrer({ Poste: moi.poste }, { Poste: p });
+                }}
+              />
+              {erreurPoste ? <span className="fr-error-text">{erreurPoste}</span> : <span className="fr-hint-text">Votre numéro de poste MiCollab, quatre chiffres en général : vos collègues vous appellent d'un clic depuis l'organigramme.</span>}
             </dd>
           </div>
           <div>

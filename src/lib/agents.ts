@@ -29,6 +29,10 @@ export interface Agent {
   anniversaire: string;
   /** Réglages personnels, en JSON (voir lib/parametres.ts). */
   parametres: string;
+  /** Numéro de poste interne (MiCollab), quelques chiffres ; vide s'il n'est pas renseigné. */
+  poste: string;
+  /** Retiré de l'organigramme par l'administrateur (sa fiche demeure). */
+  horsOrganigramme: boolean;
 }
 
 /** Normalise une adresse électronique pour la comparer (casse, espaces). */
@@ -49,8 +53,25 @@ export function versAgent(l: Ligne): Agent {
     genre: texte(l.Genre),
     anniversaire: texte(l.Anniversaire),
     parametres: texte(l.Parametres),
+    poste: texte(l.Poste),
+    horsOrganigramme: l.HorsOrganigramme === true,
   };
 }
+
+/**
+ * §AGENTS-POSTE — Le numéro de poste d'un collègue, et le lien qui l'appelle par MiCollab.
+ *
+ * Un poste interne se compose sans préfixe de sortie ni indicatif : quatre chiffres suffisent (à la
+ * différence des numéros extérieurs, voir §ANNUAIRE-APPEL). On garde les seuls chiffres, de trois à
+ * six, pour accepter « 45 12 » comme « 4512 ».
+ */
+export function lirePoste(saisie: string): string | null {
+  const chiffres = saisie.replace(/\D/g, "");
+  if (!chiffres) return "";
+  return /^\d{3,6}$/.test(chiffres) ? chiffres : null;
+}
+
+export const lienPoste = (poste: string) => `tel:${poste.replace(/\D/g, "")}`;
 
 // ---------- Rôles ----------
 // Les deux graphies sont acceptées : la colonne Rôle peut contenir « Chef » ou « Cheffe ».

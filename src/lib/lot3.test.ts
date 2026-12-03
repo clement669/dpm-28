@@ -15,7 +15,7 @@ import { COULEURS_ETIQUETTES } from "./referentiels";
 
 const agent = (id: number, role: string, bureaux: string[], p: Partial<Agent> = {}): Agent => ({
   id, email: `a${id}@x.fr`, prenom: `P${id}`, nom: `N${id}`, role, bureaux, actif: true,
-  administrateur: false, genre: "", anniversaire: "", parametres: "", ...p,
+  administrateur: false, genre: "", anniversaire: "", parametres: "", poste: "", horsOrganigramme: false, ...p,
 });
 const dossier = (id: number, p: Partial<Dossier> = {}): Dossier => ({
   id, titre: `D${id}`, description: "", type: "Ponctuel", bureauPilote: "2D", responsable: 0, contributeurs: [],

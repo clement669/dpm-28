@@ -66,7 +66,7 @@ export function enumerer(noms: string[]): string {
 // ---------------------------------------------------------------------------
 // Les champs
 
-export type GroupeChamp = "Destinataire" | "Établissement" | "Adresse" | "Courrier par commune" | "Divers";
+export type GroupeChamp = "Destinataire" | "Formules" | "Établissement" | "Adresse" | "Courrier par commune" | "Divers";
 
 /** §COURRIERS-CHAMPS — La liste des champs : leur nom tel qu'on l'écrit, une aide et un exemple. */
 export interface Champ {
@@ -83,6 +83,19 @@ export interface Champ {
 
 const formule = (d: Destinataire, o: OptionsFusion) => formuleAppel(d.fiche, civiliteDe(d), { maireAuMasculin: o.maireAuMasculin });
 
+/**
+ * §COURRIERS-POLITESSE — La formule de politesse, selon à qui l'on écrit. Aux élus, la « considération
+ * distinguée » ; aux directions d'école, aux chefs d'établissement et aux services, les « salutations
+ * distinguées », d'usage d'une administration vers ceux qui relèvent d'elle. Si la maison préfère
+ * d'autres tournures, c'est ici qu'on les change, et nulle part ailleurs.
+ */
+export function formuleDePolitesse(d: Destinataire, o: OptionsFusion): string {
+  const appel = formule(d, o);
+  return d.fiche.categorie === "mairie"
+    ? `Je vous prie d'agréer, ${appel}, l'expression de ma considération distinguée.`
+    : `Je vous prie d'agréer, ${appel}, l'expression de mes salutations distinguées.`;
+}
+
 /** Adresse sans la ligne de la personne : établissement, rue, code postal et COMMUNE. */
 const adresseSeule = (f: Fiche) => [f.nom, ...f.adresse, `${f.codePostal} ${f.commune.toUpperCase()}`.trim()].filter(Boolean);
 
@@ -94,6 +107,14 @@ export const CHAMPS: Champ[] = [
     exemple: "Madame la Directrice",
     genre: true,
     valeur: formule,
+  },
+  {
+    nom: "Formule de politesse",
+    groupe: "Formules",
+    aide: "La phrase finale, accordée au destinataire : « l'expression de ma considération distinguée » pour un élu, « de mes salutations distinguées » pour un chef d'établissement ou une direction d'école.",
+    exemple: "Je vous prie d'agréer, Madame la Directrice, l'expression de mes salutations distinguées.",
+    genre: true,
+    valeur: (d, o) => formuleDePolitesse(d, o),
   },
   { nom: "Civilité", groupe: "Destinataire", aide: "Madame ou Monsieur.", exemple: "Madame", genre: true, valeur: (d) => civiliteDe(d) },
   { nom: "Nom", groupe: "Destinataire", aide: "Prénom et nom de la personne, s'ils sont connus.", exemple: "Claire MARTIN", valeur: (d) => d.fiche.responsable?.nom ?? "" },

@@ -16,7 +16,7 @@ import { calendrierIcs, congesVersIcs, echapper, plier } from "./ics";
 import { lireClasseurConges, rapprocher, valideurDe } from "../technique/importConges";
 
 const agent = (id: number, p: Partial<Agent> = {}): Agent => ({
-  id, email: `a${id}@x.fr`, prenom: `P${id}`, nom: `N${id}`, role: "Agent", bureaux: ["2D"], actif: true, administrateur: false, genre: "", anniversaire: "", parametres: "", ...p,
+  id, email: `a${id}@x.fr`, prenom: `P${id}`, nom: `N${id}`, role: "Agent", bureaux: ["2D"], actif: true, administrateur: false, genre: "", anniversaire: "", parametres: "", poste: "", horsOrganigramme: false, ...p,
 });
 const J = (a: number, m: number, j: number) => jourDe(a, m - 1, j);
 let n = 0;

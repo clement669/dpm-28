@@ -116,6 +116,10 @@ l'équipe, rédigés dans l'outil ou rangés en fichier Word (pièce jointe). Ri
 page Courriers prend ses destinataires dans l'annuaire. L'expéditeur et le lieu des courriers se
 règlent depuis le ruban (bouton **En-tête**) et s'enregistrent dans Configuration.
 
+**Version 0.18.1.** La mise à jour ajoute deux colonnes à la table Agents : Poste (le numéro
+MiCollab de chacun, quatre chiffres en général) et HorsOrganigramme (une case, pour retirer
+quelqu'un de l'organigramme sans toucher à sa fiche).
+
 **Clés de la table Configuration écrites par l'outil lui-même.** « DerniereSauvegarde » et
 « DerniereSauvegardePar » retiennent la dernière sauvegarde complète ; « PeriodesEcartees » garde
 les vacances décochées lors de l'ouverture des tableaux d'une année, pour ne plus les reproposer ;

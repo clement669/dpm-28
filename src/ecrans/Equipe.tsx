@@ -9,7 +9,8 @@ import { BoutonAide } from "../components/Aide";
 import { Avatar } from "../components/Avatar";
 import { useMagasin } from "../donnees/magasin";
 import { versListeGrist } from "../donnees/valeurs";
-import { Agent, BUREAUX, libelleRole, nomAgent, ROLES } from "../lib/agents";
+import { Agent, BUREAUX, libelleRole, lirePoste, nomAgent, ROLES } from "../lib/agents";
+import { ChampTexte } from "../components/ChampTexte";
 import { peutGererEquipe } from "../lib/droits";
 import { ecrireHeure, HORAIRES_PAR_DEFAUT, lireHeure } from "../lib/moments";
 
@@ -41,6 +42,7 @@ export function Equipe() {
               <th scope="col">Personne</th>
               <th scope="col">Rôle</th>
               <th scope="col">Bureaux</th>
+              <th scope="col">Poste</th>
               <th scope="col">Administration</th>
               <th scope="col">Active</th>
             </tr>
@@ -80,8 +82,23 @@ export function Equipe() {
                   </span>
                 </td>
                 <td>
+                  <ChampTexte
+                    valeur={a.poste}
+                    libelle={`Poste de ${nomAgent(a)}`}
+                    placeholder="—"
+                    onEnregistrer={(v) => {
+                      const p = lirePoste(v);
+                      if (p === null) return setErreur(`Le poste de ${nomAgent(a)} doit compter de trois à six chiffres.`);
+                      void modifier(a, { Poste: a.poste }, { Poste: p });
+                    }}
+                  />
+                </td>
+                <td>
                   <label className="case">
                     <input type="checkbox" checked={a.administrateur} onChange={() => void modifier(a, { Administrateur: a.administrateur }, { Administrateur: !a.administrateur })} /> Administrateur de l'outil
+                  </label>
+                  <label className="case">
+                    <input type="checkbox" checked={!a.horsOrganigramme} onChange={() => void modifier(a, { HorsOrganigramme: a.horsOrganigramme }, { HorsOrganigramme: !a.horsOrganigramme })} /> Dans l'organigramme
                   </label>
                 </td>
                 <td>

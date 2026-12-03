@@ -43,7 +43,7 @@ et seulement d'une adresse, sans nom ni autre information.
 
 ## Où en est-on
 
-Nous en sommes au **lot 16 (courriers), version 0.18.0**. L'outil compte aujourd'hui :
+Nous en sommes au **lot 16 (courriers), version 0.18.1**. L'outil compte aujourd'hui :
 
 - l'accueil, « Mes dossiers », la fiche d'un dossier avec ses tâches, ses jalons, ses situations
   d'attente et sa discussion ;
@@ -67,7 +67,10 @@ Nous en sommes au **lot 16 (courriers), version 0.18.0**. L'outil compte aujourd
 - les courriers (publipostage) : destinataires pris dans l'annuaire, éditeur de texte sur une
   feuille A4 où les champs sont des étiquettes, accords selon la civilité, modèles Word maison,
   un fichier Word d'une lettre par page, l'envoi par courriel un par un, et le publipostage Word
-  classique (document principal et base Excel).
+  classique (document principal et base Excel) ; les suggestions de champs selon le contexte,
+  les champs posés au clic dans un modèle Word et la lettre transformée en modèle ;
+- l'organigramme cliquable, avec les numéros de poste MiCollab ; la détection des modifications
+  simultanées d'un même champ.
 
 Le détail, lot par lot, est consigné dans le [journal des versions](CHANGELOG.md).
 

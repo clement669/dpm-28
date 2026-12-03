@@ -48,6 +48,23 @@ Quelques exemples de ce qu'ils donnent :
 - **Adresse postale** : le bloc complet, prêt pour l'enveloppe à fenêtre ;
 - **de + commune** : de Chartres, d'Anet, du Thieulin.
 
+## Les suggestions et la palette {#suggestions}
+
+À droite de la feuille, la **palette** propose les champs utiles à l'endroit où se trouve le curseur, et change quand vous vous déplacez dans la lettre. Chaque proposition dit pourquoi elle est là, en quelques mots :
+
+- **en tête de lettre** : la formule d'appel ;
+- **dans la formule de politesse** : après « Je vous prie d'agréer, » ;
+- **après « établissements suivants »**, **après « l'école »**, **après « commune »**… : les mots qui précèdent ;
+- **suit souvent « … » dans les modèles de l'équipe** : ce que vos collègues ont écrit au même endroit ;
+- **employé dans « … », qui ressemble à ce courrier** : un modèle de l'équipe au même objet ;
+- **souvent employé par vous** : vos habitudes, gardées sur votre poste.
+
+Ce ne sont pas des devinettes : des règles de rédaction et les modèles de l'équipe, rien d'autre, et rien n'est envoyé nulle part. Le menu de l'accolade `{` suit le même ordre avant que vous ne tapiez, puis la correspondance avec ce que vous tapez prend le pas.
+
+Un clic dans la palette insère au curseur ; on peut aussi **glisser** un champ ou un bloc sur la feuille. Les **blocs** sont des phrases toutes faites : la formule d'appel, la **formule de politesse** (accordée à chaque destinataire : « l'expression de ma considération distinguée » pour un maire, « de mes salutations distinguées » pour une direction d'école ou un chef d'établissement), les établissements concernés, vos coordonnées, la mention des pièces jointes.
+
+Enfin, si une valeur qui change d'un destinataire à l'autre est écrite en toutes lettres (« Madame la Directrice » dans un courrier à douze personnes, le nom d'une école), un encadré sous la feuille le signale et propose le champ : **Remplacer**, ou **Laisser**.
+
 ## Les accords {#accords}
 
 Un mot qui s'accorde avec la personne s'écrit avec ses deux formes, féminine puis masculine, séparées par une barre : tapez `{chère|cher}`, ou passez par le bouton **Accord** du ruban. L'étiquette violette prendra la bonne forme selon la civilité ; si celle-ci est inconnue, les deux formes sont écrites (« chère ou cher ») plutôt que d'en deviner une.
@@ -61,6 +78,12 @@ La forme féminisée, « Madame la Maire », est celle que recommande la circula
 Pour un courrier officiel, sur votre papier à en-tête habituel, choisissez **Mon modèle Word**, puis déposez le fichier (.docx) dans le cadre prévu.
 
 Pour préparer le modèle, ouvrez votre lettre dans Word et tapez les champs entre chevrons, là où ils doivent aller : `«Formule d'appel»`, `«Adresse postale»`… Le bouton **Copier un champ** du ruban les copie pour vous : il n'y a plus qu'à les coller dans Word (Ctrl V). Un accord s'écrit de même : `«chère|cher»`.
+
+Le plus simple, souvent : déposez une **vraie lettre**, déjà écrite pour un destinataire. L'outil y reconnaît ce qui vient de l'annuaire ou de l'usage (le bloc d'adresse, les formules d'appel et de politesse, les noms d'établissements, de communes et de personnes, les UAI, une date en toutes lettres) et dit pourquoi pour chacun. Survolez une trouvaille pour la voir dans le texte, décochez celles qui doivent rester telles quelles, puis **Transformer en champs** : la lettre devient un modèle d'un seul geste. La date n'est pas cochée d'office, car une lettre peut citer une échéance qui n'a rien à voir avec la date du jour.
+
+![Une lettre transformée en modèle](captures/courriers-word.png)
+
+Le texte du modèle s'affiche sous la liste : **cliquez entre deux mots** pour y poser un champ, ou **sélectionnez un passage** pour le remplacer par un champ. Le sélecteur propose d'abord les champs utiles à cet endroit. Chaque modification s'**annule**, et **Télécharger le modèle préparé** vous rend le fichier Word, pour le garder parmi les vôtres.
 
 Un ancien modèle de publipostage Word convient aussi : ses champs de fusion sont repris, et l'outil retire le lien vers l'ancienne source de données. S'il contient des champs que l'outil ne connaît pas (`«CIV_MAIRE»`, par exemple), il vous demande à quoi ils correspondent, en proposant d'emblée le plus probable ; la réponse est retenue avec le modèle.
 

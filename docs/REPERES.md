@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-341 repères, en 58 domaines.
+356 repères, en 59 domaines.
 
 ## ACCUEIL
 
@@ -38,6 +38,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§AGENTS-FICHES` | Les membres de la division : lecture de leurs fiches, rôles, noms, anniversaires. | `src/lib/agents.ts` |
+| `§AGENTS-POSTE` | Le numéro de poste d'un collègue, et le lien qui l'appelle par MiCollab. | `src/lib/agents.ts` |
 | `§AGENTS-ROLES` | Les questions de rôle : chef de division, cheffe de bureau, encadrant, administrateur. | `src/lib/agents.ts` |
 | `§AGENTS-TROUVER` | La fiche d'une personne d'après son adresse (sans souci des majuscules). | `src/lib/agents.ts` |
 
@@ -186,29 +187,38 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§COURRIERS-ALERTES` | Ce qu'il faut savoir avant d'envoyer : civilités inconnues, champs vides. | `src/lib/publipostage.ts` |
 | `§COURRIERS-BROUILLON` | Tout ce qu'on a choisi et écrit, gardé sur le poste à chaque changement. | `src/ecrans/Courriers.tsx` |
 | `§COURRIERS-CHAMPS` | La liste des champs : leur nom tel qu'on l'écrit, une aide et un exemple. | `src/lib/publipostage.ts` |
+| `§COURRIERS-CHOIX-CHAMP` | Le sélecteur de champ : un champ de recherche, la liste classée selon le | `src/components/EditeurCourrier.tsx` |
+| `§COURRIERS-CONTEXTE` | Ce que les suggestions savent du courrier : ses destinataires, son texte, et | `src/ecrans/Courriers.tsx` |
 | `§COURRIERS-COURRIELS` | L'envoi par courriel, un destinataire après l'autre. | `src/components/EnvoiCourriels.tsx` |
 | `§COURRIERS-DESTINATAIRE` | Un destinataire : une fiche de l'annuaire, et pour un courrier par | `src/lib/publipostage.ts` |
 | `§COURRIERS-EDITEUR` | L'éditeur des courriers : un vrai traitement de texte, où les champs sont | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-EDITEUR-CHAMP` | Le nœud ProseMirror d'un champ : en ligne, atomique, déplaçable. | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-EDITEUR-CONVERSION` | Du format rangé (§COURRIERS-FORMAT) au document ProseMirror, et | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-EDITEUR-SUGGESTION` | Deux déclencheurs, « { » et « « », un seul menu. | `src/components/EditeurCourrier.tsx` |
+| `§COURRIERS-EN-DUR` | Les valeurs écrites en toutes lettres alors qu'elles changent d'un destinataire | `src/ecrans/Courriers.tsx` |
 | `§COURRIERS-FILTRES` | Les filtres de l'étape « Destinataires ». Une valeur vide ne filtre pas. | `src/lib/publipostage.ts` |
 | `§COURRIERS-FORMAT` | Le format du texte rédigé dans l'outil, tel qu'il est rangé dans Grist. | `src/lib/publipostage.ts` |
 | `§COURRIERS-FUSION` | Un texte, rempli pour un destinataire. | `src/lib/publipostage.ts` |
 | `§COURRIERS-JETONS` | « «Nom» » ou « <<Nom>> », sur une seule ligne. | `src/lib/publipostage.ts` |
 | `§COURRIERS-PAGE` | Lot 16 : les courriers (publipostage), en trois étapes. | `src/ecrans/Courriers.tsx` |
+| `§COURRIERS-PALETTE` | La palette, à côté de la feuille : les champs suggérés à l'endroit du | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-PAR-COMMUNE` | Un courrier par commune : au maire, avec la liste des établissements choisis. | `src/lib/publipostage.ts` |
+| `§COURRIERS-POLITESSE` | La formule de politesse, selon à qui l'on écrit. Aux élus, la « considération | `src/lib/publipostage.ts` |
+| `§COURRIERS-RECONNAISSANCE` | Transformer une vraie lettre en modèle. | `src/lib/reconnaissance.ts` |
 | `§COURRIERS-REGLAGES` | L'expéditeur et le lieu des courriers rédigés dans l'outil, communs à l'équipe. | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-REGLES` | Lot 16 : le publipostage, côté règles (sans écran ni réseau). | `src/lib/publipostage.ts` |
 | `§COURRIERS-RUBAN` | Le ruban d'outils, sur la zone active. | `src/components/EditeurCourrier.tsx` |
+| `§COURRIERS-SUGGESTIONS` | Quels champs proposer d'abord, et pourquoi. | `src/lib/suggestions.ts` |
 | `§COURRIERS-TYPOGRAPHIE` | Les espaces insécables de la typographie française : avant « : », « ; », | `src/lib/publipostage.ts` |
 | `§COURRIERS-WORD` | Lot 16 : les fichiers Word (.docx), lus, remplis et assemblés dans le navigateur. | `src/lib/word.ts` |
 | `§COURRIERS-WORD-ASSEMBLER` | Un seul fichier Word, une lettre par destinataire. | `src/lib/word.ts` |
 | `§COURRIERS-WORD-CLASSIQUE` | Le nom de colonne d'un champ dans la base Excel, et donc dans Word. | `src/lib/publipostage.ts` |
+| `§COURRIERS-WORD-CLIC` | Le modèle Word, préparé à la souris. | `src/components/ModeleWordInteractif.tsx` |
 | `§COURRIERS-WORD-DOCUMENT-FUSION` | Le document principal d'un publipostage Word : le modèle, avec | `src/lib/word.ts` |
 | `§COURRIERS-WORD-FUSION-WORD` | Les champs de fusion d'un ancien publipostage Word deviennent du texte « «Nom» ». | `src/lib/word.ts` |
 | `§COURRIERS-WORD-INTEGRE` | Ce que l'éditeur intégré met dans un courrier. | `src/lib/word.ts` |
 | `§COURRIERS-WORD-LIRE` | Un modèle Word, tel qu'on l'a lu : ses fichiers, et ce qu'on y a trouvé. | `src/lib/word.ts` |
+| `§COURRIERS-WORD-POSITIONS` | Le texte d'un document Word, paragraphe par paragraphe, avec l'adresse | `src/lib/word.ts` |
 | `§COURRIERS-WORD-RECOLLER` | Rassemble dans une seule balise <w:t> chaque champ que Word a éparpillé. | `src/lib/word.ts` |
 
 ## DATES
@@ -412,6 +422,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§NOTIFICATIONS-RAPPELS` | Les rappels d'échéance que mon widget doit créer pour moi (3 jours avant, et le dépassement). | `src/lib/notifications.ts` |
 | `§NOTIFICATIONS-REGLES` | Les notifications, affichées dans l'outil seulement (un courriel | `src/lib/notifications.ts` |
 
+## ORGANIGRAMME
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§ORGANIGRAMME-PAGE` | L'organigramme de la division : qui fait quoi, et comment le joindre. | `src/ecrans/Organigramme.tsx` |
+| `§ORGANIGRAMME-REGLES` | L'organigramme de la division, déduit de la table Agents. | `src/lib/organigramme.ts` |
+
 ## OUTILS
 
 | Repère | De quoi il s'agit | Fichier |
@@ -477,6 +494,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§SAISIE-CONFLIT` | Depuis la version 0.18.1, le champ surveille les modifications venues d'ailleurs | `src/components/ChampTexte.tsx` |
 | `§SAISIE-DATE` | Un champ de date qui n'enregistre qu'une date plausible. | `src/components/ChampDate.tsx` |
 | `§SAISIE-TEXTE` | Un texte modifiable sur place : un clic, on écrit, Entrée enregistre, Échap annule. | `src/components/ChampTexte.tsx` |
 
@@ -555,6 +573,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-CONGES-CALENDRIER-DIVISION` | Lot 11 : congés et calendrier de la division | `src/styles/app.css` |
 | `§STYLE-CONTENU` | Contenu | `src/styles/app.css` |
 | `§STYLE-COURRIERS` | Lot 16 : la page des courriers, sa feuille A4, son ruban et ses étiquettes | `src/styles/app.css` |
+| `§STYLE-COURRIERS-SUGGESTIONS` | Version 0.18.1 : la palette, le sélecteur de champ, le modèle Word au clic, les conflits | `src/styles/app.css` |
 | `§STYLE-CURSEUR-TON` | Lot 7 : curseur de ton | `src/styles/app.css` |
 | `§STYLE-DOCUMENTATION` | Lot 8 : documentation | `src/styles/app.css` |
 | `§STYLE-ELEMENTS-DATES` | Éléments datés | `src/styles/app.css` |
@@ -578,6 +597,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-MINI-TCHAT` | Mini-tchat | `src/styles/app.css` |
 | `§STYLE-MISES-JOUR` | Mises à jour | `src/styles/app.css` |
 | `§STYLE-NOTIFICATIONS` | Lot 5 : notifications | `src/styles/app.css` |
+| `§STYLE-ORGANIGRAMME` | L'organigramme : la tête, les bureaux, et les traits qui les relient | `src/styles/app.css` |
 | `§STYLE-PAGES-APPLICATION` | Lot 1 : pages de l'application | `src/styles/app.css` |
 | `§STYLE-PANNEAU-LATERAL` | Panneau latéral | `src/styles/app.css` |
 | `§STYLE-PARAMETRES` | Paramètres | `src/styles/app.css` |

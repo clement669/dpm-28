@@ -29,13 +29,14 @@ import { Placeholder } from "@tiptap/extensions";
 import { PluginKey } from "@tiptap/pm/state";
 import { EditorContent, NodeViewWrapper, ReactNodeViewProps, ReactNodeViewRenderer, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import Suggestion, { SuggestionProps } from "@tiptap/suggestion";
+import Suggestion, { exitSuggestion, SuggestionProps } from "@tiptap/suggestion";
 import { createContext, CSSProperties, FormEvent, RefObject, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { normaliser } from "../lib/annuaire";
 import {
   Champ, CHAMPS, cleChamp, Correspondances, Destinataire, ecrireTexteRiche, fusionner, GroupeChamp, LigneRiche, lireJeton, lireTexteRiche, MOTIF_JETON, OptionsFusion, Segment, suggestion,
 } from "../lib/publipostage";
+import { ContexteSuggestion, lireUsage, noterUsage, suggerer } from "../lib/suggestions";
 import { Fenetre } from "./Fenetre";
 
 // ---------------------------------------------------------------------------
@@ -295,7 +296,7 @@ function useFermeture(boite: RefObject<HTMLElement | null>, onFermer: () => void
   }, [boite, aussi]);
 }
 
-const GROUPES: GroupeChamp[] = ["Destinataire", "Établissement", "Adresse", "Courrier par commune", "Divers"];
+const GROUPES: GroupeChamp[] = ["Destinataire", "Formules", "Établissement", "Adresse", "Courrier par commune", "Divers"];
 
 /** La liste des champs, groupée, pour un menu déroulant. */
 function OptionsChamps() {
@@ -403,28 +404,47 @@ function BulleChamp({ ancre, jeton, onFermer, onChanger, onRetirer }: { ancre: R
 // ---------------------------------------------------------------------------
 // Le menu qui s'ouvre en tapant « { » ou « « »
 
-type Proposition = { sorte: "champ"; champ: Champ } | { sorte: "accord"; feminin: string; masculin: string } | { sorte: "aide-accord" };
+type Proposition = { sorte: "champ"; champ: Champ; raison?: string } | { sorte: "accord"; feminin: string; masculin: string } | { sorte: "aide-accord" };
 
-/** Les champs qui répondent à ce qu'on tape, du plus probable au moins probable. */
-export function propositions(requete: string): Proposition[] {
+/**
+ * Les champs qui répondent à ce qu'on tape. Sans rien tapé, l'ordre est celui des suggestions du
+ * contexte (§COURRIERS-SUGGESTIONS), raisons comprises ; dès qu'on tape, la correspondance avec le
+ * nom passe d'abord, et le contexte départage les ex æquo.
+ */
+export function propositions(requete: string, contexte?: ContexteSuggestion): Proposition[] {
   // « « » suivi d'une espace : c'est un guillemet de citation, pas un champ.
-  if (/^[\s  ]/.test(requete)) return [];
+  if (/^[\s\u00a0\u202f]/.test(requete)) return [];
   if (requete.includes("|")) {
     const [f, m] = requete.split("|").map((x) => x.trim());
     return f && m ? [{ sorte: "accord", feminin: f, masculin: m }] : [{ sorte: "aide-accord" }];
   }
+  const classement = contexte ? suggerer(contexte) : CHAMPS.map((c) => ({ champ: c, score: 0, raison: "" }));
+  const rang = new Map(classement.map((x, i) => [x.champ.nom, i]));
+  const raison = new Map(classement.map((x) => [x.champ.nom, x.score > 0.9 ? x.raison : ""]));
   const q = cleChamp(requete);
-  if (!q) return [...CHAMPS.map((c): Proposition => ({ sorte: "champ", champ: c })), { sorte: "aide-accord" }];
+  if (!q) return [...classement.map((x): Proposition => ({ sorte: "champ", champ: x.champ, raison: raison.get(x.champ.nom) })), { sorte: "aide-accord" }];
   const notes = CHAMPS.map((c) => {
     const n = cleChamp(c.nom);
     const note = n.startsWith(q) ? 0 : n.split(" ").some((mot) => mot.startsWith(q)) ? 1 : n.includes(q) ? 2 : normaliser(c.aide).includes(q) ? 3 : 9;
     return { c, note };
   })
     .filter((x) => x.note < 9)
-    .sort((a, b) => a.note - b.note);
-  const r: Proposition[] = notes.map((x) => ({ sorte: "champ", champ: x.c }));
+    .sort((a, b) => a.note - b.note || (rang.get(a.c.nom) ?? 0) - (rang.get(b.c.nom) ?? 0));
+  const r: Proposition[] = notes.map((x) => ({ sorte: "champ", champ: x.c, raison: raison.get(x.c.nom) }));
   if ("accord".startsWith(q)) r.push({ sorte: "aide-accord" });
   return r.slice(0, 12);
+}
+
+/** Le contexte figé d'un éditeur (destinataires, modèles…), que l'éditeur complète avec la position du curseur. */
+export type ContexteFixe = Omit<ContexteSuggestion, "avant" | "debutDeLettre" | "zone" | "usage">;
+
+/** Ce qui précède le curseur, champs compris, et si l'on est en tout début de texte. */
+export function contexteCurseur(editor: Editor, retirer = ""): { avant: string; debutDeLettre: boolean } {
+  const { from } = editor.state.selection;
+  const feuille = (n: { type: { name: string }; attrs: Record<string, unknown> }) => (n.type.name === "champ" ? `«${String(n.attrs.jeton)}»` : "");
+  let tout = editor.state.doc.textBetween(0, from, "\n", feuille);
+  if (retirer && tout.endsWith(retirer)) tout = tout.slice(0, -retirer.length);
+  return { avant: tout.slice(-300), debutDeLettre: !tout.trim() };
 }
 
 interface EtatSuggestion {
@@ -435,37 +455,43 @@ interface EtatSuggestion {
 
 interface Pont {
   maj: (p: SuggestionProps<Proposition, Proposition> | null) => void;
-  touche: (e: KeyboardEvent) => boolean;
+  touche: (e: KeyboardEvent, sortir: () => void) => boolean;
 }
 
 /** §COURRIERS-EDITEUR-SUGGESTION — Deux déclencheurs, « { » et « « », un seul menu. */
-function extensionSuggestion(pont: RefObject<Pont>) {
+function extensionSuggestion(pont: RefObject<Pont>, contexte: RefObject<(() => ContexteFixe) | undefined>, zone: ContexteSuggestion["zone"]) {
   return Extension.create({
     name: "suggestionChamps",
     addProseMirrorPlugins() {
-      return (["{", "«"] as const).map((char) =>
-        Suggestion<Proposition, Proposition>({
+      return (["{", "«"] as const).map((char) => {
+        const cle = new PluginKey(`champs-${char === "{" ? "accolade" : "chevron"}`);
+        return Suggestion<Proposition, Proposition>({
           editor: this.editor,
           char,
-          pluginKey: new PluginKey(`champs-${char === "{" ? "accolade" : "chevron"}`),
+          pluginKey: cle,
           allowSpaces: true,
           // « l'«Établissement» », « («Commune») » : le déclencheur peut suivre n'importe quoi.
           allowedPrefixes: null,
           decorationClass: "suggestion-en-cours",
-          items: ({ query }) => propositions(query),
+          items: ({ query, editor }) => {
+            const fixe = contexte.current?.();
+            if (!fixe) return propositions(query);
+            return propositions(query, { ...fixe, ...contexteCurseur(editor, `${char}${query}`), zone, usage: lireUsage() });
+          },
           command: ({ editor, range, props }) => {
             if (props.sorte === "aide-accord") return;
             const jeton = props.sorte === "accord" ? `${props.feminin}|${props.masculin}` : props.champ.nom;
             editor.chain().focus().deleteRange(range).insertContent({ type: "champ", attrs: { jeton } }).run();
+            if (props.sorte === "champ") noterUsage(props.champ.nom);
           },
           render: () => ({
             onStart: (p) => pont.current.maj(p),
             onUpdate: (p) => pont.current.maj(p),
             onExit: () => pont.current.maj(null),
-            onKeyDown: ({ event }) => pont.current.touche(event),
+            onKeyDown: ({ event, view }) => pont.current.touche(event, () => exitSuggestion(view, cle)),
           }),
-        }),
-      );
+        });
+      });
     },
   });
 }
@@ -515,7 +541,7 @@ function MenuSuggestion({ etat, indice, onIndice }: { etat: EtatSuggestion; indi
               <span className="menu-champs__exemple">
                 {p.sorte === "accord" ? "Accord selon la civilité" : valeur !== null ? valeur || "vide pour ce destinataire" : p.champ.exemple.replace(/\n/g, " · ")}
               </span>
-              {p.sorte === "champ" && <span className="menu-champs__groupe">{p.champ.groupe}</span>}
+              {p.sorte === "champ" && (p.raison ? <span className="menu-champs__raison" title="Pourquoi cette proposition">✦ {p.raison}</span> : <span className="menu-champs__groupe">{p.champ.groupe}</span>)}
             </li>
           );
         })}
@@ -542,6 +568,8 @@ export function EditeurRiche({
   onEntree,
   onPret,
   className,
+  contexte,
+  zone = "corps",
 }: {
   valeur: string;
   onChange: (texte: string) => void;
@@ -556,7 +584,12 @@ export function EditeurRiche({
   /** L'éditeur est prêt : le ruban peut s'en servir avant même le premier clic. */
   onPret?: (e: Editor) => void;
   className?: string;
+  /** Le contexte des suggestions (destinataires, modèles de l'équipe…). */
+  contexte?: () => ContexteFixe;
+  zone?: ContexteSuggestion["zone"];
 }) {
+  const contexteRef = useRef(contexte);
+  contexteRef.current = contexte;
   const [sugg, setSugg] = useState<EtatSuggestion | null>(null);
   const [indice, setIndice] = useState(0);
   const etatRef = useRef({ sugg, indice });
@@ -580,7 +613,7 @@ export function EditeurRiche({
         return { items: p.items, rect: p.clientRect?.() ?? null, choisir: (x) => p.command(x) };
       });
     },
-    touche: (e) => {
+    touche: (e, sortir) => {
       const { sugg: s, indice: i } = etatRef.current;
       if (!s || !s.items.length) return false;
       if (e.key === "ArrowDown") {
@@ -600,7 +633,10 @@ export function EditeurRiche({
         return false;
       }
       if (e.key === "Escape") {
+        // On referme pour de bon : le menu, et la recherche en cours dans l'éditeur.
+        etatRef.current = { sugg: null, indice: 0 };
         setSugg(null);
+        sortir();
         return true;
       }
       return false;
@@ -625,7 +661,7 @@ export function EditeurRiche({
       ...(uneLigne ? [DocumentUneLigne] : []),
       Placeholder.configure({ placeholder }),
       NoeudChamp,
-      extensionSuggestion(pont),
+      extensionSuggestion(pont, contexteRef, zone),
       Extension.create({
         name: "entreeUneLigne",
         addKeyboardShortcuts: (): Record<string, () => boolean> =>
@@ -640,7 +676,7 @@ export function EditeurRiche({
       }),
     ],
     // Les extensions se créent une fois pour toutes : la valeur du texte de remplacement suffit.
-    [uneLigne, placeholder],
+    [uneLigne, placeholder, zone],
   );
 
   const editor = useEditor({
@@ -741,7 +777,7 @@ export function Ruban({
   const placer = async (jeton: string) => {
     setMenu("");
     if (!word && editeur) {
-      editeur.chain().focus().insertContent({ type: "champ", attrs: { jeton } }).run();
+      insererChamp(editeur, jeton);
       return;
     }
     const texte = `«${jeton}»`;
@@ -921,5 +957,204 @@ export function FenetreEnTete({ expediteur, lieu, onEnregistrer, onFermer }: { e
         </li>
       </ul>
     </Fenetre>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Insérer au clic : le sélecteur de champ, et la palette à côté de la feuille
+
+/** Insère un champ à l'endroit du curseur, et retient l'habitude. */
+export function insererChamp(editeur: Editor | null, jeton: string) {
+  if (!editeur) return;
+  editeur.chain().focus().insertContent({ type: "champ", attrs: { jeton } }).run();
+  if (!jeton.includes("|")) noterUsage(jeton);
+}
+
+const echapperHtml = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** Du HTML pour le glisser-déposer : les champs deviennent des étiquettes à l'arrivée. */
+export function htmlDepuisTexte(texte: string): string {
+  return texte
+    .split("\n")
+    .map((ligne) => `<p>${echapperHtml(ligne).replace(/«([^«»\n]{1,80})»/g, (_m, nom: string) => `<span data-champ="${nom}">«${nom}»</span>`)}</p>`)
+    .join("");
+}
+
+/**
+ * §COURRIERS-CHOIX-CHAMP — Le sélecteur de champ : un champ de recherche, la liste classée selon le
+ * contexte (raisons comprises), et la saisie d'un accord. Servi par la palette et par le modèle Word.
+ */
+export function ChoixChamp({ contexte, onChoisir, titre }: { contexte?: ContexteSuggestion; onChoisir: (jeton: string) => void; titre?: string }) {
+  const [requete, setRequete] = useState("");
+  const [indice, setIndice] = useState(0);
+  const [accord, setAccord] = useState(false);
+  const [f, setF] = useState("");
+  const [m, setM] = useState("");
+  const liste = propositions(requete, contexte).filter((p): p is Extract<Proposition, { sorte: "champ" | "accord" }> => p.sorte !== "aide-accord");
+  const choisir = (p: (typeof liste)[number]) => onChoisir(p.sorte === "accord" ? `${p.feminin}|${p.masculin}` : p.champ.nom);
+  const boite = useRef<HTMLUListElement>(null);
+  useEffect(() => setIndice(0), [requete]);
+  useEffect(() => {
+    boite.current?.querySelector(`[data-indice="${indice}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [indice]);
+  if (accord)
+    return (
+      <form
+        className="choix-champ"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (f.trim() && m.trim()) onChoisir(`${f.trim()}|${m.trim()}`);
+        }}
+      >
+        <p className="choix-champ__titre">Un mot qui s'accorde</p>
+        <div className="bulle-champ__deux">
+          <div className="fr-input-group fr-mb-0">
+            <label className="fr-label fr-text--sm" htmlFor="choix-f">Madame</label>
+            <input id="choix-f" className="fr-input" value={f} placeholder="chère" autoFocus onChange={(e) => setF(e.target.value)} />
+          </div>
+          <div className="fr-input-group fr-mb-0">
+            <label className="fr-label fr-text--sm" htmlFor="choix-m">Monsieur</label>
+            <input id="choix-m" className="fr-input" value={m} placeholder="cher" onChange={(e) => setM(e.target.value)} />
+          </div>
+        </div>
+        <div className="bulle-champ__actions fr-mt-1w">
+          <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={() => setAccord(false)}>Retour</button>
+          <button type="submit" className="fr-btn fr-btn--sm" disabled={!f.trim() || !m.trim()}>Poser l'accord</button>
+        </div>
+      </form>
+    );
+  return (
+    <div className="choix-champ">
+      {titre && <p className="choix-champ__titre">{titre}</p>}
+      <input
+        className="fr-input choix-champ__recherche"
+        type="search"
+        placeholder="Chercher un champ…"
+        aria-label="Chercher un champ"
+        autoFocus
+        value={requete}
+        onChange={(e) => setRequete(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            setIndice(Math.min(indice + 1, liste.length - 1));
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            setIndice(Math.max(indice - 1, 0));
+          } else if (e.key === "Enter" && liste[indice]) {
+            e.preventDefault();
+            choisir(liste[indice]);
+          }
+        }}
+      />
+      <ul className="choix-champ__liste" ref={boite} role="listbox" aria-label="Champs">
+        {liste.map((p, i) => (
+          <li key={p.sorte === "accord" ? "accord" : p.champ.nom} data-indice={i} role="option" aria-selected={i === indice} className={i === indice ? "est-choisi" : ""} onMouseEnter={() => setIndice(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => choisir(p)}>
+            <span className={`menu-champs__nom menu-champs__nom--${p.sorte}`}>{p.sorte === "accord" ? `${p.feminin} / ${p.masculin}` : p.champ.nom}</span>
+            {p.sorte === "champ" && p.raison && <span className="menu-champs__raison">✦ {p.raison}</span>}
+          </li>
+        ))}
+        {!liste.length && <li className="choix-champ__vide">Aucun champ de ce nom. Pour un accord, tapez <kbd>chère|cher</kbd>.</li>}
+      </ul>
+      <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-parent-line fr-btn--icon-left" onClick={() => setAccord(true)}>Un accord (chère / cher)…</button>
+    </div>
+  );
+}
+
+export interface Bloc {
+  titre: string;
+  description: string;
+  texte: string;
+}
+
+/**
+ * §COURRIERS-PALETTE — La palette, à côté de la feuille : les champs suggérés à l'endroit du
+ * curseur (ils changent quand on se déplace dans la lettre), des blocs tout faits, et tous les
+ * champs. Un clic insère au curseur ; on peut aussi les glisser sur la feuille.
+ */
+export function PaletteChamps({ editeur, contexte, zone, blocs }: { editeur: Editor | null; contexte: () => ContexteFixe; zone: ContexteSuggestion["zone"]; blocs: Bloc[] }) {
+  const position = useEditorState({
+    editor: editeur,
+    selector: ({ editor: e }) => (e ? contexteCurseur(e) : null),
+    equalityFn: (a, b) => a?.avant === b?.avant && a?.debutDeLettre === b?.debutDeLettre,
+  });
+  const [tous, setTous] = useState(false);
+  const suggestions = useMemo(() => {
+    const ctx: ContexteSuggestion = { ...contexte(), avant: position?.avant ?? "", debutDeLettre: position?.debutDeLettre ?? false, zone, usage: lireUsage() };
+    return suggerer(ctx).filter((s) => s.score > 0.9).slice(0, 5);
+  }, [position, zone]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Rien ne désigne un champ en particulier à cet endroit : les plus courants, tout simplement.
+  const courants = ["Formule d'appel", "Établissement", "Commune"];
+
+  const glisser = (html: string, texte: string) => (e: React.DragEvent) => {
+    e.dataTransfer.setData("text/html", html);
+    e.dataTransfer.setData("text/plain", texte);
+    e.dataTransfer.effectAllowed = "copy";
+  };
+  const champ = (nom: string, raison?: string) => (
+    <button
+      key={nom}
+      type="button"
+      className="palette__champ"
+      draggable
+      onDragStart={glisser(`<span data-champ="${nom}">«${nom}»</span>`, `«${nom}»`)}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={() => insererChamp(editeur, nom)}
+      disabled={!editeur}
+      title={raison ? `Suggéré : ${raison}` : CHAMPS.find((c) => c.nom === nom)?.aide}
+    >
+      <span className="palette__nom">{nom}</span>
+      {raison && <span className="palette__raison">{raison}</span>}
+    </button>
+  );
+
+  return (
+    <aside className="palette" aria-label="Champs et blocs à insérer">
+      <section>
+        <h3 className="palette__titre"><span aria-hidden="true">✦</span> Suggérés ici</h3>
+        {suggestions.length ? (
+          suggestions.map((s) => champ(s.champ.nom, s.raison))
+        ) : (
+          <>
+            <p className="palette__vide">Rien de particulier à cet endroit ; les plus courants :</p>
+            {courants.map((n) => champ(n))}
+          </>
+        )}
+      </section>
+      <section>
+        <h3 className="palette__titre">Blocs</h3>
+        {blocs.map((b) => (
+          <button
+            key={b.titre}
+            type="button"
+            className="palette__bloc"
+            draggable
+            onDragStart={glisser(htmlDepuisTexte(b.texte), b.texte)}
+            onMouseDown={(e) => e.preventDefault()}
+            disabled={!editeur}
+            onClick={() => {
+              if (!editeur) return;
+              const doc = versDocument(b.texte);
+              editeur.chain().focus().insertContent(doc.content ?? []).run();
+            }}
+          >
+            <span className="palette__nom">{b.titre}</span>
+            <span className="palette__raison">{b.description}</span>
+          </button>
+        ))}
+      </section>
+      <section>
+        <button type="button" className="palette__titre palette__titre--bouton" aria-expanded={tous} onClick={() => setTous(!tous)}>
+          Tous les champs <span className={`fr-icon-arrow-${tous ? "up" : "down"}-s-line fr-icon--sm`} aria-hidden="true" />
+        </button>
+        {tous && GROUPES.map((g) => (
+          <div key={g}>
+            <p className="ruban__titre">{g}</p>
+            {CHAMPS.filter((c) => c.groupe === g).map((c) => champ(c.nom))}
+          </div>
+        ))}
+      </section>
+      <p className="palette__astuce">Un clic insère au curseur ; on peut aussi glisser un champ ou un bloc sur la feuille.</p>
+    </aside>
   );
 }

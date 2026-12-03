@@ -21,7 +21,9 @@
 import type { Editor } from "@tiptap/core";
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BoutonAide } from "../components/Aide";
-import { ContexteEditeur, CLE_EXPEDITEUR, CLE_LIEU, EditeurContexte, EditeurRiche, EXPEDITEUR_PAR_DEFAUT, FenetreEnTete, LIEU_PAR_DEFAUT, Ruban } from "../components/EditeurCourrier";
+import { Bloc, ContexteEditeur, ContexteFixe, CLE_EXPEDITEUR, CLE_LIEU, EditeurContexte, EditeurRiche, EXPEDITEUR_PAR_DEFAUT, FenetreEnTete, LIEU_PAR_DEFAUT, PaletteChamps, Ruban } from "../components/EditeurCourrier";
+import { ModeleWordInteractif } from "../components/ModeleWordInteractif";
+import { reconnaitre, remplacerDansTexte } from "../lib/reconnaissance";
 import { EnvoiCourriels } from "../components/EnvoiCourriels";
 import { Fenetre } from "../components/Fenetre";
 import { useMagasin } from "../donnees/magasin";
@@ -35,7 +37,7 @@ import {
   sansMiseEnForme, suggestion, tableBase, typographie, Zones,
 } from "../lib/publipostage";
 import { zonesDepuisAnnuaire, zonesSecteurs } from "../lib/secteurs";
-import { apercuTexte, assembler, documentDeFusion, docxModele, ErreurWord, lireModele, modeleIntegre, ModeleWord } from "../lib/word";
+import { apercuTexte, assembler, documentDeFusion, docxModele, ErreurWord, lireModele, modeleIntegre, ModeleWord, octetsModele } from "../lib/word";
 import { lienVers } from "../navigation";
 import { actualiserAnnuaire, useAnnuaireOfficiel } from "../technique/annuaire";
 import { classeur, telecharger } from "../technique/xlsx";
@@ -235,6 +237,7 @@ export default function Courriers() {
 
       {b.etape === 2 && (
         <EtapeCourrier
+          fiches={fiches}
           b={b}
           maj={maj}
           word={word}
@@ -559,6 +562,7 @@ function Choix({ id, libelle, valeur, options, onChange }: { id: string; libelle
 // Étape 2 : le courrier
 
 interface PropsCourrier {
+  fiches: Fiche[];
   b: Brouillon;
   maj: (x: Partial<Brouillon>) => void;
   word: { nom: string; octets: Uint8Array; modele: ModeleWord; nouveau: boolean } | null;
@@ -582,8 +586,27 @@ interface PropsCourrier {
 /** §COURRIERS-ETAPE-COURRIER */
 function EtapeCourrier(p: PropsCourrier) {
   const { b, maj } = p;
+  const m = useMagasin();
   const [actif, setActif] = useState<Editor | null>(null);
+  const [zone, setZone] = useState<"objet" | "corps" | "signature">("corps");
   const corps = useRef<Editor | null>(null);
+
+  // §COURRIERS-CONTEXTE — Ce que les suggestions savent du courrier : ses destinataires, son texte, et
+  // les autres modèles de l'équipe (celui qu'on modifie ne se compare pas à lui-même).
+  const contexte = (): ContexteFixe => ({
+    categories: [...new Set(p.destinataires.flatMap((d) => [d.fiche.categorie, ...d.etablissements.map((e) => e.categorie)]))],
+    parCommune: b.parCommune,
+    courant: b.source === "Word" && p.word ? apercuTexte(p.word.modele, (j) => j).join("\n") : `${b.objet}\n${b.texte}`,
+    modeles: m.courriers.filter((x) => x.id !== b.modeleId && x.source === "Texte").map((x) => ({ titre: x.titre, texte: `${x.objet}\n${x.texte}` })),
+  });
+  const moi = m.moiReel;
+  const blocs: Bloc[] = [
+    { titre: "Formule d'appel", description: "Le début de la lettre", texte: "«Formule d'appel»," },
+    { titre: "Formule de politesse", description: "Accordée à chaque destinataire", texte: "«Formule de politesse»" },
+    { titre: "Établissements concernés", description: "Pour un courrier par commune", texte: "Sont concernés : «Liste des établissements»." },
+    ...(moi ? [{ titre: "Pour tout renseignement", description: "Vos coordonnées", texte: `Pour tout renseignement, vous pouvez joindre ${nomAgent(moi)} (${moi.email}).` }] : []),
+    { titre: "Pièces jointes", description: "La mention en fin de lettre", texte: "**P. J. :** " },
+  ];
   return (
     <div className="courriers-redaction">
       <BibliothequeModeles {...p} />
@@ -616,19 +639,23 @@ function EtapeCourrier(p: PropsCourrier) {
       </div>
 
       {b.source === "Texte" ? (
-        <>
-          <Feuille {...p} onActif={setActif} corps={corps} />
-          <BarreEtat texte={[b.objet, b.texte, b.signature].join("\n")} inconnus={p.inconnus} />
-        </>
+        <div className="courriers-plan">
+          <div>
+            <Feuille {...p} onActif={(e, z) => { setActif(e); setZone(z); }} corps={corps} contexte={contexte} />
+            <ValeursEnDur {...p} />
+            <BarreEtat texte={[b.objet, b.texte, b.signature].join("\n")} inconnus={p.inconnus} />
+          </div>
+          <PaletteChamps editeur={actif} contexte={contexte} zone={zone} blocs={blocs} />
+        </div>
       ) : (
-        <ZoneWord {...p} />
+        <ZoneWord {...p} contexte={contexte} />
       )}
     </div>
   );
 }
 
 /** La feuille A4 : ce qui sortira, tel qu'on l'écrit. */
-function Feuille({ b, maj, expediteur, lieu, date, destinataires, indice, valeurs, onEnTete, onActif, corps }: PropsCourrier & { onActif: (e: Editor) => void; corps: React.MutableRefObject<Editor | null> }) {
+function Feuille({ b, maj, expediteur, lieu, date, destinataires, indice, valeurs, onEnTete, onActif, corps, contexte }: PropsCourrier & { onActif: (e: Editor, zone: "objet" | "corps" | "signature") => void; corps: React.MutableRefObject<Editor | null>; contexte: () => ContexteFixe }) {
   const feuille = useRef<HTMLDivElement>(null);
   const [repere, setRepere] = useState<number | null>(null);
   const d = destinataires[Math.min(indice, destinataires.length - 1)];
@@ -667,7 +694,9 @@ function Feuille({ b, maj, expediteur, lieu, date, destinataires, indice, valeur
             placeholder="l'objet du courrier"
             valeur={b.objet}
             onChange={(v) => maj({ objet: v })}
-            onActif={onActif}
+            onActif={(e) => onActif(e, "objet")}
+            zone="objet"
+            contexte={contexte}
             onEntree={() => corps.current?.commands.focus("start")}
           />
         </div>
@@ -677,15 +706,17 @@ function Feuille({ b, maj, expediteur, lieu, date, destinataires, indice, valeur
             placeholder="Écrivez ici. Tapez { pour insérer un champ : formule d'appel, établissement, commune…"
             valeur={b.texte}
             onChange={(v) => maj({ texte: v })}
-            onActif={onActif}
+            onActif={(e) => onActif(e, "corps")}
+            zone="corps"
+            contexte={contexte}
             onPret={(e) => {
               corps.current = e;
-              onActif(e);
+              onActif(e, "corps");
             }}
           />
         </div>
         <div className="feuille__droite feuille__signature">
-          <EditeurRiche etiquette="Signature" placeholder="Signature (par exemple : Pour le directeur académique, …)" valeur={b.signature} onChange={(v) => maj({ signature: v })} onActif={onActif} />
+          <EditeurRiche etiquette="Signature" placeholder="Signature (par exemple : Pour le directeur académique, …)" valeur={b.signature} onChange={(v) => maj({ signature: v })} onActif={(e) => onActif(e, "signature")} zone="signature" contexte={contexte} />
         </div>
         {repere !== null && (
           <div className="feuille__repere" style={{ top: repere }} aria-hidden="true">
@@ -724,7 +755,7 @@ function BarreEtat({ texte, inconnus }: { texte: string; inconnus: string[] }) {
 }
 
 /** Le modèle Word maison : le déposer, voir ses champs, corriger les inconnus. */
-function ZoneWord({ b, maj, word, setWord, erreurWord, setErreurWord, chargementWord, inconnus, expediteur, lieu }: PropsCourrier) {
+function ZoneWord({ b, maj, word, setWord, erreurWord, setErreurWord, chargementWord, inconnus, expediteur, lieu, fiches, contexte }: PropsCourrier & { contexte: () => ContexteFixe }) {
   const [survol, setSurvol] = useState(false);
   const lire = async (fichier: File | undefined) => {
     if (!fichier) return;
@@ -828,6 +859,13 @@ function ZoneWord({ b, maj, word, setWord, erreurWord, setErreurWord, chargement
               </ul>
             </div>
           )}
+          <ModeleWordInteractif
+            modele={word.modele}
+            nom={word.nom}
+            fiches={fiches}
+            contexte={contexte}
+            onModifier={(modele) => setWord({ ...word, modele, octets: octetsModele(modele), nouveau: true })}
+          />
           {word.modele.jetonsEnTete.length > 0 && (
             <p className="fr-text--sm encadre-doux encadre-doux--alerte">
               <span className="fr-icon-warning-line fr-icon--sm" aria-hidden="true" /> {new Set(word.modele.jetonsEnTete).size > 1 ? "Des champs sont placés" : "Un champ est placé"} dans l'en-tête ou le pied de page ({[...new Set(word.modele.jetonsEnTete)].join(", ")}) : {new Set(word.modele.jetonsEnTete).size > 1 ? "ils resteront tels quels" : "il restera tel quel"} dans les courriers produits ici. Placez-les dans le corps de la lettre, ou passez par le publipostage Word classique, qui sait les remplir.
@@ -1246,5 +1284,39 @@ function ApercuWord({ modele, d, options, correspondances }: { modele: ModeleWor
         {paragraphes.map((x, i) => <p key={i}>{x ? x.split("\n").flatMap((l, k) => (k ? [<br key={k} />, l] : [l])) : " "}</p>)}
       </article>
     </div>
+  );
+}
+
+/**
+ * §COURRIERS-EN-DUR — Les valeurs écrites en toutes lettres alors qu'elles changent d'un destinataire
+ * à l'autre (« Madame la Directrice » dans un courrier à douze personnes) : l'outil les repère et
+ * propose le champ. On accepte d'un clic, ou l'on écarte la proposition.
+ */
+function ValeursEnDur({ b, maj, destinataires }: PropsCourrier) {
+  const [ecartees, setEcartees] = useState<Set<string>>(new Set());
+  const fiches = useMemo(() => [...new Map(destinataires.flatMap((d) => [d.fiche, ...d.etablissements]).map((f) => [f.cle, f])).values()], [destinataires]);
+  const trouvailles = useMemo(() => {
+    if (destinataires.length < 2) return [];
+    return reconnaitre(b.texte.split("\n"), fiches).filter((r) => !r.bloc && r.champ !== "Date" && !ecartees.has(r.cle));
+  }, [b.texte, fiches, destinataires.length, ecartees]);
+  if (!trouvailles.length) return null;
+  return (
+    <section className="valeurs-en-dur" aria-label="Valeurs à remplacer par des champs">
+      <p className="valeurs-en-dur__titre"><span aria-hidden="true">✦</span> Ce courrier part à {destinataires.length} destinataires : {trouvailles.length > 1 ? "ces valeurs sont écrites" : "cette valeur est écrite"} en toutes lettres.</p>
+      <ul>
+        {trouvailles.slice(0, 5).map((r) => (
+          <li key={r.cle}>
+            <span>« {r.valeur} »</span>
+            <span className="fr-icon-arrow-right-line fr-icon--sm texte-discret" aria-hidden="true" />
+            <span className="etiquette-champ etiquette-champ--champ etiquette-champ--fixe"><span className="etiquette-champ__corps">{r.champ}</span></span>
+            <span className="fr-hint-text">{r.raison}</span>
+            <span className="valeurs-en-dur__boutons">
+              <button type="button" className="fr-btn fr-btn--sm" onClick={() => maj({ texte: remplacerDansTexte(b.texte, [r]) })}>Remplacer</button>
+              <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={() => setEcartees(new Set([...ecartees, r.cle]))}>Laisser</button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

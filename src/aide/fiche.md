@@ -8,6 +8,8 @@ La fiche réunit tout ce qui touche à un dossier : son avancement, ses situatio
 
 Les textes (titre, description, tâches…) se modifient d'un clic : **Entrée** enregistre, **Échap** annule. Les listes et les dates s'enregistrent dès qu'on les change.
 
+> 💡 Si un collègue modifie le même texte pendant que vous l'écrivez, l'outil ne l'écrase plus en silence : les deux versions s'affichent côte à côte, et vous choisissez **Garder la mienne** ou **Prendre l'autre**.
+
 ## La météo du dossier {#meteo}
 
 Sous l'avancement, trois boutons donnent la **météo** du dossier, telle que la ressent l'équipe qui le suit : ☀️ **tout va bien**, ⛅ **quelques nuages**, 🌧️ **ça se complique**. Un second clic sur la météo choisie l'efface.

@@ -81,6 +81,9 @@ export const TABLE_AGENTS: DefTable = {
     { id: "Anniversaire", type: "Text" },
     // Ajoutée au lot 4 : réglages personnels en JSON (voir lib/parametres.ts).
     { id: "Parametres", type: "Text" },
+    // Version 0.18.1 : numéro de poste (MiCollab, quatre chiffres), et retrait de l'organigramme.
+    { id: "Poste", type: "Text" },
+    { id: "HorsOrganigramme", type: "Bool" },
   ],
 };
 

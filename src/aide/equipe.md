@@ -4,7 +4,7 @@ Réservé à l'administrateur de l'outil et au chef de division : menu **Paramè
 
 ## Les personnes {#personnes}
 
-Rôle, bureaux de rattachement (un ou plusieurs), accès administrateur. Une personne qui quitte la division est **désactivée**, jamais supprimée : ses anciens dossiers et les statistiques passées restent ainsi justes, et sa contribution n'est pas effacée.
+Rôle, bureaux de rattachement (un ou plusieurs), numéro de poste, accès administrateur, et présence dans l'[organigramme](aide:organigramme) (la case **Dans l'organigramme** retire une personne de l'organigramme sans toucher à sa fiche). Une personne qui quitte la division est **désactivée**, jamais supprimée : ses anciens dossiers et les statistiques passées restent ainsi justes, et sa contribution n'est pas effacée.
 
 ## Les horaires de la division {#horaires}
 
