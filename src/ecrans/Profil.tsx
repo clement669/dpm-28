@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Nuancier } from "../components/Nuancier";
+import { avatarParDefaut, EMOJIS, ICONES, ReglageAvatar, TEINTES, TypeAvatar } from "../lib/personnalisation";
+import { reduirePhoto } from "../lib/photo";
 import { BoutonAide } from "../components/Aide";
 import { ChampTexte } from "../components/ChampTexte";
 import { Avatar } from "../components/Avatar";
@@ -37,6 +40,8 @@ export function Profil() {
           </div>
         </div>
       </div>
+
+      <ChoixAvatar />
 
       <section className="bloc">
         <dl className="fiche__infos fr-my-0">
@@ -98,5 +103,125 @@ export function Profil() {
         </p>
       </section>
     </>
+  );
+}
+
+const TYPES: { valeur: TypeAvatar; libelle: string; icone: string }[] = [
+  { valeur: "initiales", libelle: "Initiales", icone: "fr-icon-font-size" },
+  { valeur: "emoji", libelle: "Emoji", icone: "fr-icon-emoji-sticker-line" },
+  { valeur: "icone", libelle: "Icône", icone: "fr-icon-star-line" },
+  { valeur: "photo", libelle: "Photo", icone: "fr-icon-camera-line" },
+];
+
+const auHasard = <T,>(liste: readonly T[]): T => liste[Math.floor(Math.random() * liste.length)];
+
+/** Choix de l'avatar : initiales, emoji, icône ou photo, sur une couleur au choix. */
+function ChoixAvatar() {
+  const m = useMagasin();
+  const moi = m.moi!;
+  const p = m.parametres;
+  const actuel = p.avatar ?? avatarParDefaut(moi.email);
+  // L'aperçu suit les clics sans attendre l'enregistrement.
+  const [apercu, setApercu] = useState<ReglageAvatar | null>(null);
+  const a = apercu ?? actuel;
+  const [erreur, setErreur] = useState("");
+  const [photoPrete, setPhotoPrete] = useState(a.type === "photo" ? a.valeur : "");
+  const fichier = useRef<HTMLInputElement>(null);
+
+  const choisir = (n: ReglageAvatar | null) => {
+    setErreur("");
+    setApercu(n ?? avatarParDefaut(moi.email));
+    void m.enregistrerParametres({ ...p, avatar: n });
+  };
+  const changerType = (type: TypeAvatar) => {
+    if (type === a.type) return;
+    if (type === "photo") {
+      if (photoPrete) choisir({ ...a, type, valeur: photoPrete });
+      else fichier.current?.click();
+      return;
+    }
+    const valeur = type === "emoji" ? auHasard(EMOJIS) : type === "icone" ? auHasard(ICONES) : "";
+    choisir({ ...a, type, valeur });
+  };
+  const lirePhoto = async (f: File | undefined) => {
+    if (!f) return;
+    try {
+      const valeur = await reduirePhoto(f);
+      setPhotoPrete(valeur);
+      choisir({ ...a, type: "photo", valeur });
+    } catch (e) {
+      setErreur(e instanceof Error ? e.message : "Cette image n'a pas pu être lue.");
+    } finally {
+      if (fichier.current) fichier.current.value = "";
+    }
+  };
+  const tirerAuSort = () => {
+    const type = auHasard<TypeAvatar>(["initiales", "emoji", "icone"]);
+    choisir({ type, teinte: auHasard(TEINTES), valeur: type === "emoji" ? auHasard(EMOJIS) : type === "icone" ? auHasard(ICONES) : "" });
+  };
+
+  return (
+    <section className="bloc choix-avatar" aria-labelledby="titre-avatar">
+      <h2 className="bloc__titre" id="titre-avatar"><span className="fr-icon-user-line" aria-hidden="true" /> Mon avatar</h2>
+      <div className="choix-avatar__corps">
+        <div className="choix-avatar__apercu">
+          <Avatar nom={nomAgent(moi)} email={moi.email} taille="xl" reglage={a} />
+          <button type="button" className="fr-btn fr-btn--tertiary fr-btn--sm" onClick={tirerAuSort}>
+            <span aria-hidden="true">🎲</span>&nbsp;Au hasard
+          </button>
+        </div>
+        <div className="choix-avatar__reglages">
+          <div className="segments" role="radiogroup" aria-label="Type d'avatar">
+            {TYPES.map((t) => (
+              <button key={t.valeur} type="button" role="radio" aria-checked={a.type === t.valeur} className="segments__option" onClick={() => changerType(t.valeur)}>
+                <span className={`${t.icone} fr-icon--sm`} aria-hidden="true" /> {t.libelle}
+              </button>
+            ))}
+          </div>
+
+          {a.type === "emoji" && (
+            <div className="grille-avatar" role="radiogroup" aria-label="Emoji">
+              {EMOJIS.map((e) => (
+                <button key={e} type="button" role="radio" aria-checked={a.valeur === e} className="grille-avatar__choix grille-avatar__choix--emoji" onClick={() => choisir({ ...a, valeur: e })}>{e}</button>
+              ))}
+            </div>
+          )}
+          {a.type === "icone" && (
+            <div className="grille-avatar" role="radiogroup" aria-label="Icône">
+              {ICONES.map((i) => (
+                <button key={i} type="button" role="radio" aria-checked={a.valeur === i} aria-label={i.replace("fr-icon-", "").replace(/-line$/, "").replace(/-\d$/, "")} className={`grille-avatar__choix ${i}`} onClick={() => choisir({ ...a, valeur: i })} />
+              ))}
+            </div>
+          )}
+          {a.type === "photo" && (
+            <p className="fr-mb-2w">
+              <button type="button" className="fr-btn fr-btn--secondary fr-btn--sm fr-icon-image-add-line fr-btn--icon-left" onClick={() => fichier.current?.click()}>
+                Choisir une autre photo
+              </button>
+            </p>
+          )}
+          <input ref={fichier} type="file" accept="image/*" className="fr-sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => void lirePhoto(e.target.files?.[0])} />
+          {erreur && <p className="fr-error-text fr-mt-0" role="alert">{erreur}</p>}
+
+          {a.type !== "photo" && (
+            <>
+              <p className="fr-text--sm fr-mb-1w">Couleur</p>
+              <Nuancier libelle="Couleur de l'avatar" valeur={a.teinte} onChoisir={(teinte) => choisir({ ...a, teinte })} />
+            </>
+          )}
+
+          <p className="fr-hint-text fr-mt-2w fr-mb-0">
+            Votre avatar est visible de toute l'équipe, à côté de votre nom.
+            {a.type === "photo" && " La photo est réduite à 160 × 160 pixels et rangée dans le document Grist de la division ; elle n'est envoyée nulle part ailleurs."}
+            {p.avatar && (
+              <>
+                {" "}
+                <button type="button" className="fr-link fr-text--sm lien-bouton" onClick={() => choisir(null)}>Reprendre l'avatar tiré au sort à mon arrivée</button>
+              </>
+            )}
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }

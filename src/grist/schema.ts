@@ -4,6 +4,7 @@
  * Règle de non-régression : on AJOUTE des tables ou des colonnes, on n'en supprime ni n'en
  * renomme jamais. L'installation ne crée que ce qui manque et ne touche pas aux données.
  */
+import { METEOS } from "../lib/personnalisation";
 import { AVANCEMENTS, BUREAUX, BUREAUX_PILOTES, COULEURS_ETIQUETTES, GENRES, ROLES, SITUATIONS, STATUTS_RETOUR, THEMES_BLAGUES, TYPES_RETOUR, TYPES_DOSSIER, TYPES_ETIQUETTE, TYPES_NOTIFICATION } from "../lib/referentiels";
 
 export interface DefColonne {
@@ -79,6 +80,8 @@ export const TABLE_DOSSIERS: DefTable = {
     { id: "CreeLe", type: "DateTime:Europe/Paris" },
     // Ajoutée au lot 3.
     { id: "Etiquettes", type: "RefList:Etiquettes", affichage: "Nom" },
+    // Ajoutée au lot 10 : météo donnée par l'équipe (☀️ ⛅ 🌧️).
+    choix("Meteo", METEOS.map((m) => m.valeur)),
   ],
 };
 

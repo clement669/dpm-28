@@ -17,6 +17,7 @@ import { cleFil, nonLus, peutVoirFil } from "./discussions";
 import { dossierClos, encadrement } from "./dossiers";
 import { encadre } from "./droits";
 import { lireParametres } from "./parametres";
+import { defMeteo } from "./personnalisation";
 import { estClos, TypeNotification } from "./referentiels";
 
 export const DEFS_NOTIFICATIONS: { type: TypeNotification; titre: string; texte: string; icone: string }[] = [
@@ -86,6 +87,7 @@ const CHAMPS: Record<string, string> = {
   Contributeurs: "a changé les personnes en appui de",
   Date: "a changé la date de",
   Note: "a modifié la note de",
+  Meteo: "a changé la météo de",
 };
 
 const ids = (v: unknown): number[] => {
@@ -158,8 +160,9 @@ export function notificationsModification(
   const autres = affectes(d, t).filter((id) => !nouveaux.has(id));
   const champ = changes[0];
   const objet = t ? `la tâche « ${t.titre} »` : j ? `le jalon « ${j.titre} »` : `le dossier « ${d.titre} »`;
-  let detail = `${qui} ${CHAMPS[champ] ?? "a modifié"} ${objet}`;
+  let detail = `${qui} ${CHAMPS[champ] ?? "a modifié"} ${objet}`.replace(/ de le /, " du ");
   if (champ === "Avancement") detail += ` : ${String(apres.Avancement)}`;
+  if (champ === "Meteo") detail += apres.Meteo ? ` : ${defMeteo(String(apres.Meteo))?.emoji ?? ""} ${(defMeteo(String(apres.Meteo))?.libelle ?? String(apres.Meteo)).toLowerCase()}` : " (effacée)";
   if (champ === "Titre") detail = `${qui} a renommé ${t ? "une tâche" : j ? "un jalon" : "le dossier"} en « ${String(apres.Titre)} »`;
   if (autres.length) resultat.push({ destinataires: autres, type: "modification", titre: d.titre, texte: `${detail}.`, dossier: d.id });
   return resultat;

@@ -36,7 +36,7 @@ describe("classeur Excel", () => {
 describe("export", () => {
   const dossier = (id: number, p: Partial<Dossier> = {}): Dossier => ({
     id, titre: `D${id}`, description: "", type: "Ponctuel", bureauPilote: "2D", responsable: 1, contributeurs: [],
-    echeance: null, avancement: "En cours", archive: false, creePar: "", creeLe: AUJ, etiquettes: [], ...p,
+    echeance: null, avancement: "En cours", archive: false, creePar: "", creeLe: AUJ, etiquettes: [], meteo: "", ...p,
   });
   it("choisit les dossiers d'une année scolaire", () => {
     const ds = [dossier(1), dossier(2, { creeLe: Date.UTC(2025, 9, 1) / 1000, avancement: "Terminé", echeance: Date.UTC(2026, 1, 1) / 1000 }), dossier(3, { creeLe: Date.UTC(2025, 9, 1) / 1000 })];
@@ -52,7 +52,7 @@ describe("export", () => {
       ],
     });
     expect(JSON.stringify(f)).not.toContain("Secret");
-    expect(f[0].lignes[0][8]).toBe("Officielle");
+    expect(f[0].lignes[0][9]).toBe("Officielle");
   });
 });
 
@@ -77,7 +77,7 @@ describe("archives", () => {
   });
 
   it("ne propose que les dossiers clos d'une année passée", () => {
-    const d = (id: number, avancement: string, creeLe: number): Dossier => ({ id, titre: "", description: "", type: "Ponctuel", bureauPilote: "2D", responsable: 0, contributeurs: [], echeance: null, avancement, archive: false, creePar: "", creeLe, etiquettes: [] });
+    const d = (id: number, avancement: string, creeLe: number): Dossier => ({ id, titre: "", description: "", type: "Ponctuel", bureauPilote: "2D", responsable: 0, contributeurs: [], echeance: null, avancement, archive: false, creePar: "", creeLe, etiquettes: [], meteo: "" });
     const clos = new Map([["Dossiers:1", Date.UTC(2026, 2, 1) / 1000]]);
     const ds = [d(1, "Terminé", Date.UTC(2025, 9, 1) / 1000), d(2, "En cours", Date.UTC(2025, 9, 1) / 1000), d(3, "Abandonné", Date.UTC(2025, 10, 1) / 1000)];
     expect(dossiersArchivables(ds, clos, "2025-2026", "2026-2027").map((x) => x.id)).toEqual([1, 3]);

@@ -10,13 +10,13 @@ Outil de pilotage des dossiers de la Division de la prospective et des moyens (D
 Le widget n'appelle **aucune ressource extérieure** : police Marianne, icônes DSFR et API Grist
 sont incluses dans la publication.
 
-## État actuel : lot 4 (calendrier, frise, réglages, installation)
+## État actuel : lot 10 (personnalisation visuelle), version 0.11.0
 
-Accueil, « Mes dossiers », fiche dossier avec tâches, avancement avec annulation de 3 secondes,
-historique, mise à jour en direct ; vues Bureau 1D/2D et État de la division ; tour de contrôle
-« Pilotage » pour l'encadrement, affectation ; gestion de l'équipe ; profil ; mini-tchat avec
-mention « Lu » ; étiquettes personnelles, d'équipe et officielles ; jalons ; affichages liste,
-calendrier et frise avec filtre par étiquette ; réglages personnels ; pas-à-pas d'installation.
+Accueil, « Mes dossiers », fiche dossier avec tâches, jalons, situations et discussion ; vues
+Bureau 1D/2D, État de la division, Pilotage et Indicateurs ; notifications ; messages du jour et
+pause ; aide intégrée et visite guidée ; espace technicien (retours, erreurs, usage, archives,
+export, « en tant que ») ; personnalisation (avatar, thème clair ou sombre, couleur d'accent,
+tuiles, raccourcis, météo des dossiers). Détail lot par lot : [CHANGELOG.md](CHANGELOG.md).
 Captures d'écran du pas-à-pas : [public/aide/LISEZMOI.md](public/aide/LISEZMOI.md).
 Mode d'emploi : [docs/INSTALLATION-GRIST.md](docs/INSTALLATION-GRIST.md). Historique : [CHANGELOG.md](CHANGELOG.md).
 Cadrage complet : document « Pilotage DPM - document de cadrage » (division DPM).
@@ -39,7 +39,7 @@ Cadrage complet : document « Pilotage DPM - document de cadrage » (division DP
 npm ci          # installer les dépendances
 npm test        # tests automatiques
 npm run build   # vérifier les types et construire dans dist/
-npm run dev     # serveur local ; banc d'essai sur /banc-essai/?etat=vide|lot0|lot1|lot2|lot3|installe|complet&role=…&bureau=…&admin=oui&deux=oui
+npm run dev     # serveur local ; banc d'essai sur /banc-essai/?etat=vide|lot0|lot1|lot2|lot3|lot4|lot5|lot8|lot9|installe|complet&role=…&bureau=…&admin=oui&deux=oui&theme=sombre
 ```
 
 ## Règles du projet

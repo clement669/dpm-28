@@ -12,7 +12,7 @@ const MAINTENANT = AUJ + 12 * 3600;
 
 const dossier = (id: number, p: Partial<Dossier> = {}): Dossier => ({
   id, titre: `D${id}`, description: "", type: "Ponctuel", bureauPilote: "2D", responsable: 1, contributeurs: [],
-  echeance: null, avancement: "En cours", archive: false, creePar: "", creeLe: AUJ - 60 * J, etiquettes: [], ...p,
+  echeance: null, avancement: "En cours", archive: false, creePar: "", creeLe: AUJ - 60 * J, etiquettes: [], meteo: "", ...p,
 });
 const tache = (id: number, d: number, p: Partial<Tache> = {}): Tache => ({
   id, dossier: d, titre: `T${id}`, responsable: 1, contributeurs: [], echeance: null, avancement: "À faire", ordre: id, creePar: "", creeLe: null, ...p,

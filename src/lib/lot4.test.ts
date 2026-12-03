@@ -9,7 +9,7 @@ const AUJ = Date.UTC(2026, 11, 2) / 1000; // mercredi 2 décembre 2026
 
 const dossier = (id: number, p: Partial<Dossier> = {}): Dossier => ({
   id, titre: `D${id}`, description: "", type: "Ponctuel", bureauPilote: "2D", responsable: 0, contributeurs: [],
-  echeance: null, avancement: "En cours", archive: false, creePar: "", creeLe: null, etiquettes: [], ...p,
+  echeance: null, avancement: "En cours", archive: false, creePar: "", creeLe: null, etiquettes: [], meteo: "", ...p,
 });
 const tache = (id: number, d: number, p: Partial<Tache> = {}): Tache => ({
   id, dossier: d, titre: `T${id}`, responsable: 0, contributeurs: [], echeance: null,

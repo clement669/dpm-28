@@ -1,5 +1,23 @@
 # Journal des versions
 
+## 0.11.0 — lot 10 : personnalisation visuelle (3 décembre 2026)
+
+- Avatar (Mon profil) : initiales, emoji, icône ou photo, sur une couleur au choix ; bouton « Au
+  hasard ». Tant que rien n'est choisi, un avatar est tiré au sort une fois pour toutes. Visible de
+  toute l'équipe. La photo est recadrée et réduite à 160 × 160 pixels sur l'appareil.
+- Thème clair, sombre ou « comme mon appareil » (Mes réglages → Apparence), retenu sur chaque
+  appareil dès l'ouverture suivante, sans éclair blanc.
+- Couleur d'accent personnelle : bandeau de l'accueil et icônes des titres seulement ; boutons et
+  liens restent bleu France.
+- « Personnaliser l'accueil » : tuiles réordonnées par glisser-déposer ou par flèches (au clavier
+  aussi), tuiles masquées et réaffichées, retour à l'accueil d'origine.
+- « Mes raccourcis » sur l'accueil : pages de l'outil, dossiers (étoile sur la fiche) et sites web
+  (nouvelle fenêtre, adresses vérifiées) ; douze au plus.
+- Météo des dossiers (☀️ ⛅ 🌧️) sur la fiche, les cartes et l'État de la division ; changement tracé
+  dans le journal et signalé aux personnes du dossier ; colonne « Météo » dans l'export Excel.
+- Corrections : « a changé l'avancement du dossier » (et non « de le dossier ») dans les
+  notifications ; pastilles des situations lisibles en thème sombre.
+
 ## 0.10.0 — lot 9 : espace technicien (3 décembre 2026)
 
 - Espace technicien (administrateur : tuile d'accueil, Paramètres → Espace technicien) : aperçu

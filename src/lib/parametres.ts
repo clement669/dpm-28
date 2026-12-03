@@ -6,6 +6,7 @@
  */
 import { TYPES_NOTIFICATION, TypeNotification } from "./referentiels";
 import { EtatTirage, lireEtat } from "./tirage";
+import { estTeinte, lireAvatar, lireRaccourcis, lireTheme, Raccourci, ReglageAvatar, ReglageTuiles, Teinte, Theme } from "./personnalisation";
 
 export type Affichage = "liste" | "calendrier" | "frise";
 export const AFFICHAGES: Affichage[] = ["liste", "calendrier", "frise"];
@@ -35,6 +36,13 @@ export interface Parametres {
   blagues: { bof: string[]; aime: string[] };
   /** Lot 8 : visite guidée déjà vue (elle ne se lance plus d'elle-même). */
   visite: boolean;
+  /** Lot 10 : avatar choisi (null : avatar par défaut, tiré une fois pour toutes). */
+  avatar: ReglageAvatar | null;
+  theme: Theme;
+  /** Couleur d'accent personnelle (décor seulement). */
+  accent: Teinte;
+  tuiles: ReglageTuiles;
+  raccourcis: Raccourci[];
 }
 
 export const PARAMETRES_PAR_DEFAUT: Parametres = {
@@ -47,6 +55,11 @@ export const PARAMETRES_PAR_DEFAUT: Parametres = {
   tirages: { accueil: { poids: {}, historique: [] }, blagues: { poids: {}, historique: [] } },
   blagues: { bof: [], aime: [] },
   visite: false,
+  avatar: null,
+  theme: "clair",
+  accent: "blue-ecume",
+  tuiles: { ordre: [], masquees: [] },
+  raccourcis: [],
 };
 
 const chaines = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
@@ -95,6 +108,14 @@ export function lireParametres(json: string): Parametres {
       aime: chaines((brut.blagues as Record<string, unknown> | undefined)?.aime),
     },
     visite: brut.visite === true,
+    avatar: lireAvatar(brut.avatar),
+    theme: lireTheme(brut.theme),
+    accent: estTeinte(brut.accent) ? brut.accent : "blue-ecume",
+    tuiles: {
+      ordre: chaines((brut.tuiles as Record<string, unknown> | undefined)?.ordre),
+      masquees: chaines((brut.tuiles as Record<string, unknown> | undefined)?.masquees),
+    },
+    raccourcis: lireRaccourcis(brut.raccourcis),
   } as Parametres;
 }
 

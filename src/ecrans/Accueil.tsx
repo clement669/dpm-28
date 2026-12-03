@@ -9,8 +9,13 @@ import { dossierClos, maSemaine, mesDossiers } from "../lib/dossiers";
 import { personnesEncadrees } from "../lib/droits";
 import { fichePersonne, dossiersDuBureau } from "../lib/pilotage";
 import { aller } from "../navigation";
+import { MesRaccourcis } from "../components/Raccourcis";
+import { deplacer, ordonnerTuiles, placer } from "../lib/personnalisation";
+import { useState } from "react";
 
 interface Tuile {
+  /** Identifiant stable, pour mémoriser l'ordre et les tuiles masquées. */
+  id: string;
   titre: string;
   description: string;
   icone: string;
@@ -40,8 +45,10 @@ export function Accueil() {
   const bureaux = estChefDivision(moi) ? ["1D", "2D"] : moi.bureaux.filter((b) => b === "1D" || b === "2D");
   const encadres = personnesEncadrees(moi, m.agents);
   const alertes = encadres.filter((p) => fichePersonne(p, moi, m.dossiers, m.taches, jour).enRetard > 0).length;
+  const [edition, setEdition] = useState(false);
   const tuiles: Tuile[] = [
     {
+      id: "mes-dossiers",
       titre: "Mes dossiers",
       description: "Ce que vous pilotez ou sur quoi vous aidez",
       icone: "fr-icon-folder-2-line",
@@ -52,6 +59,7 @@ export function Accueil() {
     ...(encadres.length
       ? [
           {
+            id: "pilotage",
             titre: "Pilotage",
             description: alertes ? `${alertes} personne${alertes > 1 ? "s ont" : " a"} des dossiers en retard` : "La charge et les alertes de votre équipe",
             icone: "fr-icon-team-line",
@@ -62,6 +70,7 @@ export function Accueil() {
         ]
       : []),
     ...bureaux.map<Tuile>((b) => ({
+      id: `bureau-${b}`,
       titre: `Bureau ${b}`,
       description: `Les dossiers du ${b === "1D" ? "premier" : "second"} degré`,
       icone: b === "1D" ? "fr-icon-school-line" : "fr-icon-building-line",
@@ -69,11 +78,11 @@ export function Accueil() {
       action: () => aller({ page: "bureau", bureau: b }),
       compteur: String(dossiersDuBureau(b, m.dossiers, m.taches).filter((x) => !dossierClos(x.dossier)).length),
     })),
-    { titre: "État de la division", description: "Vue d'ensemble des dossiers ouverts", icone: "fr-icon-bar-chart-box-line", teinte: "orange-terre-battue", action: () => aller({ page: "division" }) },
-    { titre: "Indicateurs", description: "Échéances tenues, temps d'attente, charge", icone: "fr-icon-line-chart-line", teinte: "blue-cumulus", action: () => aller({ page: "indicateurs" }) },
-    { titre: "Outils", description: "Publipostage, extraction de texte…", icone: "fr-icon-tools-line", teinte: "yellow-tournesol", bientot: true },
+    { id: "division", titre: "État de la division", description: "Vue d'ensemble des dossiers ouverts", icone: "fr-icon-bar-chart-box-line", teinte: "orange-terre-battue", action: () => aller({ page: "division" }) },
+    { id: "indicateurs", titre: "Indicateurs", description: "Échéances tenues, temps d'attente, charge", icone: "fr-icon-line-chart-line", teinte: "blue-cumulus", action: () => aller({ page: "indicateurs" }) },
+    { id: "outils", titre: "Outils", description: "Publipostage, extraction de texte…", icone: "fr-icon-tools-line", teinte: "yellow-tournesol", bientot: true },
     ...(estAdministrateur(m.moiReel) && !m.enTantQue
-      ? [{ titre: "Espace technicien", description: "Retours, erreurs, usage, archives", icone: "fr-icon-terminal-box-line", teinte: "beige-gris-galet", action: () => aller({ page: "technicien" }) } as Tuile]
+      ? [{ id: "technicien", titre: "Espace technicien", description: "Retours, erreurs, usage, archives", icone: "fr-icon-terminal-box-line", teinte: "beige-gris-galet", action: () => aller({ page: "technicien" }) } as Tuile]
       : []),
   ];
 
@@ -81,24 +90,8 @@ export function Accueil() {
     <>
       <EnTeteAccueil resume={ouverts.length ? `${resume.join(" · ")}.` : "Aucun dossier en cours pour l'instant : tout commence par « Mes dossiers »."} />
 
-      <div className="tuiles" data-visite="tuiles">
-        {tuiles.map((t) => (
-          <button
-            key={t.titre}
-            type="button"
-            className={`tuile ${t.bientot ? "tuile--bientot" : ""}`}
-            style={{ ["--teinte-fond" as string]: `var(--background-contrast-${t.teinte})`, ["--teinte-texte" as string]: `var(--text-label-${t.teinte})` }}
-            onClick={t.action}
-            disabled={t.bientot}
-          >
-            <span className={`tuile__icone ${t.icone}`} aria-hidden="true" />
-            <span className="tuile__titre">{t.titre}</span>
-            <span className="tuile__description">{t.description}</span>
-            {t.compteur && <span className="tuile__compteur">{t.compteur}</span>}
-            {t.bientot && <span className="tuile__bientot">Bientôt</span>}
-          </button>
-        ))}
-      </div>
+      <TuilesAccueil tuiles={tuiles} edition={edition} onEdition={setEdition} />
+      <MesRaccourcis edition={edition} />
 
       <AFairePourMoi />
 
@@ -123,6 +116,129 @@ export function Accueil() {
           </ul>
         )}
       </section>
+    </>
+  );
+}
+
+/**
+ * Tuiles de l'accueil. En mode « Personnaliser », on les déplace (glisser-déposer ou flèches,
+ * au clavier aussi) et on masque celles qui ne servent pas. Mémorisé pour chaque personne.
+ */
+function TuilesAccueil({ tuiles, edition, onEdition }: { tuiles: Tuile[]; edition: boolean; onEdition: (v: boolean) => void }) {
+  const m = useMagasin();
+  const p = m.parametres;
+  // Pendant la personnalisation, l'affichage suit les clics sans attendre l'enregistrement.
+  const [local, setLocal] = useState<typeof p.tuiles | null>(null);
+  const [glisse, setGlisse] = useState<string | null>(null);
+  const reglage = (edition && local) || p.tuiles;
+  const { visibles, masquees } = ordonnerTuiles(tuiles, reglage);
+  const enregistrer = (r: typeof p.tuiles) => {
+    setLocal(r);
+    void m.enregistrerParametres({ ...p, tuiles: r });
+  };
+  const ordre = (ids: string[]) => enregistrer({ ordre: [...ids, ...masquees.map((t) => t.id)], masquees: reglage.masquees });
+  const ids = visibles.map((t) => t.id);
+  const terminer = () => {
+    onEdition(false);
+    setLocal(null);
+  };
+  const personnalise = p.tuiles.ordre.length > 0 || p.tuiles.masquees.length > 0;
+
+  return (
+    <>
+      {edition && (
+        <div className="personnaliser fr-mb-2w" role="status">
+          <p className="fr-mb-0">
+            <strong>Personnalisation de l'accueil.</strong> Glissez les tuiles, ou utilisez les flèches, pour les ranger dans l'ordre qui vous convient. Masquez celles qui ne vous servent pas : elles restent accessibles par le menu.
+          </p>
+        </div>
+      )}
+      <div className={`tuiles ${edition ? "tuiles--edition" : ""}`} data-visite="tuiles">
+        {visibles.map((t, i) =>
+          edition ? (
+            <div
+              key={t.id}
+              className={`tuile tuile--edition ${glisse === t.id ? "tuile--glissee" : ""}`}
+              style={{ ["--teinte-fond" as string]: `var(--background-contrast-${t.teinte})`, ["--teinte-texte" as string]: `var(--text-label-${t.teinte})` }}
+              draggable
+              onDragStart={(e) => {
+                setGlisse(t.id);
+                e.dataTransfer.effectAllowed = "move";
+                e.dataTransfer.setData("text/plain", t.id);
+              }}
+              onDragEnd={() => setGlisse(null)}
+              onDragOver={(e) => glisse && e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (glisse) ordre(placer(ids, glisse, t.id));
+                setGlisse(null);
+              }}
+            >
+              <span className="tuile__poignee fr-icon-drag-move-2-line" aria-hidden="true" />
+              <span className={`tuile__icone ${t.icone}`} aria-hidden="true" />
+              <span className="tuile__titre">{t.titre}</span>
+              <span className="tuile__description">{t.description}</span>
+              <span className="tuile__actions">
+                <button type="button" className="bouton-icone fr-icon-arrow-left-s-line" aria-label={`Avancer la tuile « ${t.titre} »`} title="Avancer" disabled={i === 0} onClick={() => ordre(deplacer(ids, t.id, -1))} />
+                <button type="button" className="bouton-icone fr-icon-arrow-right-s-line" aria-label={`Reculer la tuile « ${t.titre} »`} title="Reculer" disabled={i === visibles.length - 1} onClick={() => ordre(deplacer(ids, t.id, 1))} />
+                <button
+                  type="button"
+                  className="bouton-icone fr-icon-eye-off-line"
+                  aria-label={`Masquer la tuile « ${t.titre} »`}
+                  title="Masquer"
+                  disabled={visibles.length === 1}
+                  onClick={() => enregistrer({ ordre: reglage.ordre.length ? reglage.ordre : tuiles.map((x) => x.id), masquees: [...reglage.masquees, t.id] })}
+                />
+              </span>
+            </div>
+          ) : (
+            <button
+              key={t.id}
+              type="button"
+              className={`tuile ${t.bientot ? "tuile--bientot" : ""}`}
+              style={{ ["--teinte-fond" as string]: `var(--background-contrast-${t.teinte})`, ["--teinte-texte" as string]: `var(--text-label-${t.teinte})` }}
+              onClick={t.action}
+              disabled={t.bientot}
+            >
+              <span className={`tuile__icone ${t.icone}`} aria-hidden="true" />
+              <span className="tuile__titre">{t.titre}</span>
+              <span className="tuile__description">{t.description}</span>
+              {t.compteur && <span className="tuile__compteur">{t.compteur}</span>}
+              {t.bientot && <span className="tuile__bientot">Bientôt</span>}
+            </button>
+          ),
+        )}
+      </div>
+      {edition && masquees.length > 0 && (
+        <div className="tuiles-masquees">
+          <span className="texte-discret fr-text--sm">Tuiles masquées :</span>
+          {masquees.map((t) => (
+            <button key={t.id} type="button" className="fr-tag fr-tag--sm fr-icon-eye-line fr-tag--icon-left" onClick={() => enregistrer({ ...reglage, masquees: reglage.masquees.filter((x) => x !== t.id) })}>
+              Afficher « {t.titre} »
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="tuiles-outils">
+        {edition ? (
+          <>
+            {personnalise && (
+              <button type="button" className="fr-btn fr-btn--tertiary-no-outline fr-btn--sm fr-icon-refresh-line fr-btn--icon-left" onClick={() => enregistrer({ ordre: [], masquees: [] })}>
+                Rétablir les tuiles d'origine
+              </button>
+            )}
+            <button type="button" className="fr-btn fr-btn--sm fr-icon-check-line fr-btn--icon-left" onClick={terminer}>
+              Terminer
+            </button>
+          </>
+        ) : (
+          !m.enTantQue && (
+            <button type="button" className="fr-btn fr-btn--tertiary-no-outline fr-btn--sm fr-icon-layout-grid-line fr-btn--icon-left" onClick={() => onEdition(true)}>
+              Personnaliser l'accueil{masquees.length ? ` (${masquees.length} tuile${masquees.length > 1 ? "s" : ""} masquée${masquees.length > 1 ? "s" : ""})` : ""}
+            </button>
+          )
+        )}
+      </div>
     </>
   );
 }

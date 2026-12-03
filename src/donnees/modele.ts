@@ -16,6 +16,8 @@ export interface Dossier {
   creePar: string;
   creeLe: number | null;
   etiquettes: number[];
+  /** Lot 10 : météo (« Ensoleillé », « Nuageux », « Orageux » ou vide). */
+  meteo: string;
 }
 
 export interface Tache {
@@ -92,6 +94,7 @@ export function versDossier(l: Ligne): Dossier {
     creePar: texte(l.CreePar),
     creeLe: nombre(l.CreeLe),
     etiquettes: refs(l.Etiquettes),
+    meteo: texte(l.Meteo),
   };
 }
 

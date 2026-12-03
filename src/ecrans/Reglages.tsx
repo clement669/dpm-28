@@ -4,6 +4,14 @@ import { genreDe, rendre } from "../lib/accueil";
 import { DEFS_NOTIFICATIONS } from "../lib/notifications";
 import { Affichage, Parametres } from "../lib/parametres";
 import { TypeNotification } from "../lib/referentiels";
+import { Nuancier } from "../components/Nuancier";
+import { NOMS_TEINTES, Theme } from "../lib/personnalisation";
+
+const THEMES: { valeur: Theme; titre: string; texte: string; icone: string }[] = [
+  { valeur: "clair", titre: "Clair", texte: "Fond blanc, l'affichage habituel.", icone: "fr-icon-sun-line" },
+  { valeur: "sombre", titre: "Sombre", texte: "Fond sombre, plus doux le soir ou en faible lumière.", icone: "fr-icon-moon-line" },
+  { valeur: "systeme", titre: "Comme mon appareil", texte: "Suit le réglage de l'ordinateur ou du téléphone.", icone: "fr-icon-computer-line" },
+];
 
 const AFFICHAGES: { valeur: Affichage; titre: string; texte: string; icone: string }[] = [
   { valeur: "liste", titre: "Liste", texte: "Les dossiers en cartes, triés par échéance.", icone: "fr-icon-list-unordered" },
@@ -28,7 +36,30 @@ export function Reglages() {
   return (
     <>
       <h1 className="titre-page fr-mb-1w">Mes réglages <BoutonAide cible="reglages" /></h1>
-      <p className="texte-intro texte-discret">Ces réglages ne concernent que vous. D'autres arriveront au fil des versions (thème, couleur, avatar…).</p>
+      <p className="texte-intro texte-discret">
+        Ces réglages ne concernent que vous. Votre avatar se choisit dans <a href="#/profil">Mon profil</a>, et l'accueil se range avec « Personnaliser l'accueil ».
+      </p>
+
+      <section className="bloc" data-visite="apparence">
+        <h2 className="bloc__titre"><span className="fr-icon-palette-line" aria-hidden="true" /> Apparence <BoutonAide cible="reglages#apparence" /></h2>
+        <p className="fr-text--sm texte-discret">Thème</p>
+        <div className="cartes-choix" role="radiogroup" aria-label="Thème">
+          {THEMES.map((t) => (
+            <button key={t.valeur} type="button" role="radio" aria-checked={p.theme === t.valeur} className="carte-choix" onClick={() => void m.enregistrerParametres({ ...p, theme: t.valeur })}>
+              <span className={`${t.icone} carte-choix__icone`} aria-hidden="true" />
+              <span className="carte-choix__titre">{t.titre}</span>
+              <span className="carte-choix__texte">{t.texte}</span>
+            </button>
+          ))}
+        </div>
+        <p className="fr-text--sm texte-discret fr-mt-3w fr-mb-1w">
+          Couleur d'accent : <strong>{NOMS_TEINTES[p.accent]}</strong>
+        </p>
+        <Nuancier libelle="Couleur d'accent" valeur={p.accent} onChoisir={(accent) => void m.enregistrerParametres({ ...p, accent })} />
+        <p className="fr-hint-text fr-mt-1w fr-mb-0">
+          Elle colore le bandeau d'accueil et les icônes des titres. Les boutons et les liens restent en bleu, pour qu'on les reconnaisse toujours.
+        </p>
+      </section>
 
       <section className="bloc">
         <h2 className="bloc__titre"><span className="fr-icon-layout-grid-line" aria-hidden="true" /> Affichage des listes de dossiers</h2>

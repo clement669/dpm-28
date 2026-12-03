@@ -25,6 +25,21 @@ Les petites victoires du jour s'affichent dès la première : tâches terminées
 - **Bureau 1D** et **Bureau 2D** : les dossiers de chaque bureau.
 - **État de la division** et **Indicateurs** : la vue d'ensemble.
 
+### Ranger ses tuiles
+
+Sous les tuiles, **Personnaliser l'accueil** permet de les ranger à votre façon : glissez-les à la souris, ou utilisez les flèches ‹ › (au clavier aussi). L'œil barré masque une tuile dont vous ne vous servez pas : elle reste accessible par le menu, et le bouton **Afficher** la fait revenir. **Terminer** referme la personnalisation ; **Rétablir les tuiles d'origine** remet tout comme au premier jour. Ce rangement n'appartient qu'à vous.
+
+![Personnaliser l'accueil](captures/personnaliser.png)
+
+## Mes raccourcis {#raccourcis}
+
+Un dossier, une page de l'outil ou un site que vous ouvrez souvent ? Ajoutez-le à **Mes raccourcis** :
+
+- depuis la fiche d'un dossier, avec l'**étoile** à droite du titre ;
+- depuis l'accueil, avec **Personnaliser l'accueil** puis **+ Ajouter** (une page, un de vos dossiers, ou l'adresse d'un site).
+
+Les raccourcis vers un site s'ouvrent dans une nouvelle fenêtre. En mode personnalisation, les flèches les déplacent et la croix les retire. Douze raccourcis au plus, pour qu'ils restent des raccourcis.
+
 ## À faire pour moi {#a-faire}
 
 Les demandes qui vous sont adressées par vos collègues : une signature, une validation, une relecture… Le bouton (**C'est signé**, **Valider**, **C'est fait**) prévient la personne qui a demandé. Voir [Situations et demandes](aide:situations).

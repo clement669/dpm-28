@@ -22,7 +22,7 @@ const agents = [chef, cheffe2D, florence, paul, parti];
 
 const dossier = (id: number, p: Partial<Dossier> = {}): Dossier => ({
   id, titre: `D${id}`, description: "", type: "Ponctuel", bureauPilote: "2D", responsable: 3, contributeurs: [4],
-  echeance: null, avancement: "En cours", archive: false, creePar: "", creeLe: null, etiquettes: [], ...p,
+  echeance: null, avancement: "En cours", archive: false, creePar: "", creeLe: null, etiquettes: [], meteo: "", ...p,
 });
 const tache = (id: number, d: number, p: Partial<Tache> = {}): Tache => ({
   id, dossier: d, titre: `T${id}`, responsable: 3, contributeurs: [], echeance: null, avancement: "À faire", ordre: id, creePar: "", creeLe: null, ...p,

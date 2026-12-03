@@ -11,6 +11,8 @@ import { BoutonAide } from "../components/Aide";
 import { PanneauLateral } from "../components/PanneauLateral";
 import { ListeSituations } from "../components/Situations";
 import { SelecteurAvancement } from "../components/SelecteurAvancement";
+import { SelecteurMeteo } from "../components/Meteo";
+import { EtoileRaccourci } from "../components/Raccourcis";
 import { useMagasin } from "../donnees/magasin";
 import { Dossier, EntreeHistorique, Jalon, Tache } from "../donnees/modele";
 import { dateSaisieVersGrist } from "../donnees/valeurs";
@@ -34,6 +36,7 @@ const CHAMPS_LISIBLES: Record<string, string> = {
   Responsable: "a changé le responsable",
   Contributeurs: "a changé les personnes en appui",
   Etiquettes: "a changé les étiquettes",
+  Meteo: "a changé la météo",
   Date: "a changé la date",
   Note: "a modifié la note",
 };
@@ -42,7 +45,7 @@ const CHAMPS_LISIBLES: Record<string, string> = {
 function valeursDossier(d: Dossier): Record<string, unknown> {
   return {
     Titre: d.titre, Description: d.description, Type: d.type, BureauPilote: d.bureauPilote, Echeance: d.echeance,
-    Avancement: d.avancement, Responsable: d.responsable, Contributeurs: versListeGrist(d.contributeurs),
+    Avancement: d.avancement, Responsable: d.responsable, Contributeurs: versListeGrist(d.contributeurs), Meteo: d.meteo,
   };
 }
 function valeursTache(t: Tache): Record<string, unknown> {
@@ -129,9 +132,12 @@ export function FicheDossier({ id }: { id: number }) {
 
       <section className={`fiche fiche--${d.bureauPilote === "1D" ? "1d" : d.bureauPilote === "2D" ? "2d" : "division"}`}>
         <div className="fiche__tete">
-          <h1 className="fiche__titre">
-            <ChampTexte valeur={d.titre} libelle="Titre du dossier" obligatoire desactive={!modifiable} onEnregistrer={(v) => modifierDossier({ Titre: v })} />
-          </h1>
+          <div className="fiche__ligne-titre">
+            <h1 className="fiche__titre">
+              <ChampTexte valeur={d.titre} libelle="Titre du dossier" obligatoire desactive={!modifiable} onEnregistrer={(v) => modifierDossier({ Titre: v })} />
+            </h1>
+            <EtoileRaccourci dossier={d.id} titre={d.titre} />
+          </div>
           <div className="carte-dossier__badges">
             <BadgeBureau bureau={d.bureauPilote} />
             {d.type !== "Ponctuel" && <span className="badge badge--neutre">{d.type}</span>}
@@ -157,6 +163,7 @@ export function FicheDossier({ id }: { id: number }) {
               onChoisir={(v) => demanderChangement(cleDossier, d.avancement, v)}
               onAnnuler={() => annuler(cleDossier)}
             />
+            {!clos && <SelecteurMeteo valeur={d.meteo} modifiable={modifiable} onChoisir={(v) => void modifierDossier({ Meteo: v })} />}
             <div className="fiche__situations">
               <ListeSituations dossier={d} titreObjet={d.titre} modifiable={modifiable} sansAjout={clos} />
               {modifiable && <BoutonAide cible="situations" libelle="Situations et demandes" />}

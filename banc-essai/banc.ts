@@ -1,6 +1,6 @@
 /**
  * Banc d'essai : simule un document Grist dans le navigateur pour tester le widget sans Grist.
- * Uniquement en développement : npm run dev, puis /banc-essai/?etat=vide|lot0|lot1|lot2|lot3|lot4|lot5|lot8|installe|complet
+ * Uniquement en développement : npm run dev, puis /banc-essai/?etat=vide|lot0|lot1|lot2|lot3|lot4|lot5|lot8|lot9|installe|complet
  * (paramètres facultatifs : email=…, nom=…, role=…, bureau=1D,2D, admin=oui, rattache=non, absence=oui, ton=0..3, vous=oui, visite=oui,
  * deux=oui pour afficher côte à côte un second widget connecté en tant que Florence Avignon). Seules les actions utilisées par le widget sont simulées.
  */
@@ -176,8 +176,8 @@ if (etat !== "vide") {
   ajouterLigne(table("Agents"), { Email: "sophie.martin@ac-orleans-tours.fr", Prenom: "Sophie", Nom: "Martin", Role: "Cheffe de bureau", Bureau: ["L", "1D"], Actif: true });
   ajouterLigne(table("Agents"), { Email: "florence.avignon@ac-orleans-tours.fr", Prenom: "Florence", Nom: "Avignon", Role: "Agent", Bureau: ["L", "1D", "2D"], Actif: true });
 }
-const avant = (lot: number) => ["lot1", "lot2", "lot3", "lot4", "lot5", "lot8"].slice(0, lot).includes(etat);
-if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "installe", "complet"].includes(etat)) {
+const avant = (lot: number) => ["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9"].slice(0, lot).includes(etat);
+if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "installe", "complet"].includes(etat)) {
   const ag = table("Agents");
   ajouterColonne(ag, "NomComplet", { type: "Text", isFormula: true, formula: '" ".join(...)  $Prenom $Nom' });
   if (etat !== "lot1") {
@@ -243,8 +243,12 @@ if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "installe", "complet"].incl
     creerTableSimple("Usage", [["Jour", "Text"], ["Session", "Text"], ["Operation", "Text"], ["Nombre", "Int"], ["DureeTotale", "Numeric"], ["DureeMax", "Numeric"], ["Heures", "Text"]]);
     creerTableSimple("Archives", [["DossierOrigine", "Int"], ["Titre", "Text"], ["AnneeScolaire", "Text"], ["BureauPilote", "Text"], ["Responsable", "Text"], ["Avancement", "Text"], ["Donnees", "Text"], ["ArchiveLe", "DateTime:Europe/Paris"], ["ArchivePar", "Text", "user.Email"]]);
   }
+  if (!avant(7)) {
+    // lot 10 et suivants
+    ajouterColonne(table("Dossiers"), "Meteo", { type: "Choice", isFormula: false });
+  }
 }
-if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8"].includes(etat)) {
+if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9"].includes(etat)) {
   const ag = table("Agents");
   ag.lignes.get(1)!.Genre = "Féminin";
   ajouterLigne(ag, { Email: "marc.durand@ac-orleans-tours.fr", Prenom: "Marc", Nom: "Durand", Role: "Chef de division", Bureau: ["L", "Division"], Actif: true, Genre: "Masculin" });
@@ -259,6 +263,10 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8"].includes(etat)) 
   const d1 = ajouterLigne(d, { Titre: "Carte scolaire 2027", Description: "Préparation des mesures de carte scolaire du second degré.", Type: "Annuel", BureauPilote: "2D", Responsable: moi, Echeance: jour(45), Avancement: "En cours", CreeLe: maintenant - 86400 * 20 });
   const d2 = ajouterLigne(d, { Titre: "Sectorisation Châteaudun", Description: "Scénarios de sectorisation demandés par le chef de division.", Type: "Ponctuel", BureauPilote: "Division", Responsable: moi, Contributeurs: ["L", 2], Echeance: jour(-2), Avancement: "En cours", CreeLe: maintenant - 86400 * 40 });
   const d3 = ajouterLigne(d, { Titre: "Enquête effectifs 1D", Type: "Ponctuel", BureauPilote: "1D", Responsable: 2, Contributeurs: ["L", moi], Echeance: jour(5), Avancement: "À faire", CreeLe: maintenant - 86400 * 3 });
+  if (etat === "complet") {
+    d.lignes.get(d1)!.Meteo = "Ensoleillé";
+    d.lignes.get(d2)!.Meteo = "Orageux";
+  }
   ajouterLigne(d, { Titre: "Suivi des DHG", Type: "Permanent", BureauPilote: "2D", Responsable: moi, Avancement: "Terminé", CreeLe: maintenant - 86400 * 90 });
   ajouterLigne(t, { Dossier: d1, Titre: "Collecter les prévisions des collèges", Responsable: moi, Echeance: jour(3), Avancement: "Terminé", Ordre: 1 });
   ajouterLigne(t, { Dossier: d1, Titre: "Préparer la note au DASEN", Responsable: moi, Echeance: jour(6), Avancement: "En cours", Ordre: 2 });
@@ -270,7 +278,7 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8"].includes(etat)) 
   ajouterLigne(d, { Titre: "Ouvertures de classes 2D", Type: "Annuel", BureauPilote: "2D", Responsable: 2, Echeance: jour(20), Avancement: "En cours", CreeLe: maintenant - 86400 * 10 });
   const d7 = ajouterLigne(d, { Titre: "Dotations horaires", Type: "Annuel", BureauPilote: "2D", Responsable: paul, Echeance: jour(4), Avancement: "En cours", CreeLe: maintenant - 86400 * 15 });
   ajouterLigne(t, { Dossier: d7, Titre: "Tableau de répartition", Responsable: paul, Echeance: jour(4), Avancement: "À faire", Ordre: 1 });
-  if (["complet", "lot3", "lot4", "lot5", "lot8"].includes(etat)) {
+  if (["complet", "lot3", "lot4", "lot5", "lot8", "lot9"].includes(etat)) {
     const e = table("Etiquettes");
     const off = ajouterLigne(e, { Nom: "Carte scolaire", NomNormalise: "carte scolaire", Type: "Officielle", Portee: "2D", Couleur: "purple-glycine", Auteur: "julie.bernard@ac-orleans-tours.fr" });
     const eq = ajouterLigne(e, { Nom: "Relance mairie", NomNormalise: "relance mairie", Type: "Équipe", Couleur: "orange-terre-battue", Auteur: "florence.avignon@ac-orleans-tours.fr" });
@@ -311,6 +319,7 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8"].includes(etat)) 
     if (params.get("absence") === "oui") reglages.derniereVisite = "2026-11-20";
     if (params.get("ton")) reglages.ton = Number(params.get("ton"));
     if (params.get("vous") === "oui") reglages.tutoiement = false;
+    if (params.get("theme")) reglages.theme = params.get("theme");
     table("Agents").lignes.get(moi)!.Parametres = JSON.stringify(reglages);
     // Lot 9 : retours, erreurs, statistiques d'usage, un dossier d'une année passée à archiver.
     const r = table("Retours");

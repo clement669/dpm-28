@@ -6,6 +6,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { Session } from "../grist/session";
 import { Agent, nomAgent, trouverAgent, versAgent } from "../lib/agents";
 import { ecrireParametres, lireParametres, Parametres } from "../lib/parametres";
+import { avatarParDefaut, ReglageAvatar } from "../lib/personnalisation";
 import { estAdministrateur } from "../lib/agents";
 import { compter, operationDe, suspendreUsage } from "../technique/usage";
 import { actionsNotifications, NouvelleNotification, notificationsCreation, notificationsModification } from "../lib/notifications";
@@ -64,6 +65,10 @@ export interface Magasin extends Donnees {
   lireHistorique(): Promise<EntreeHistorique[]>;
   /** Réglages personnels de la personne connectée (valeurs par défaut si rien n'est enregistré). */
   parametres: Parametres;
+  /** Réglages de la personne réellement connectée, même en mode « en tant que » (thème, accent). */
+  parametresReels: Parametres;
+  /** Avatar de chaque personne (adresse en minuscules → avatar choisi ou tiré au sort). */
+  avatars: Map<string, ReglageAvatar>;
   enregistrerParametres(p: Parametres): Promise<void>;
   /** Ajoute une situation (tracée, et notifiée à la personne visée). quandMs : heure réelle du clic. */
   ajouterSituation(n: NouvelleSituation, quandMs: number): Promise<void>;
@@ -132,6 +137,11 @@ export async function chargerDonnees(): Promise<Donnees> {
 }
 
 const ContexteMagasin = createContext<Magasin | null>(null);
+
+/** Avatars de l'équipe, ou null hors du magasin (écrans d'installation). */
+export function useAvatars(): Map<string, ReglageAvatar> | null {
+  return useContext(ContexteMagasin)?.avatars ?? null;
+}
 
 export function useMagasin(): Magasin {
   const m = useContext(ContexteMagasin);
@@ -350,6 +360,12 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
 
   // En mode « en tant que », les réglages de la personne restent privés : réglages par défaut.
   const parametres = useMemo(() => (enTantQue ? { ...lireParametres(""), visite: true } : lireParametres(moi?.parametres ?? "")), [moi?.parametres, enTantQue]);
+  const parametresReels = useMemo(() => lireParametres(moiReel?.parametres ?? ""), [moiReel?.parametres]);
+  // Avatars : visibles de toute l'équipe (ils sont faits pour ça).
+  const avatars = useMemo(
+    () => new Map(donnees.agents.map((a) => [a.email.trim().toLowerCase(), lireParametres(a.parametres ?? "").avatar ?? avatarParDefaut(a.email)])),
+    [donnees.agents],
+  );
   // Réglages personnels : ni historique ni signal (personne d'autre n'en a besoin).
   const enregistrerParametres = useCallback(
     async (p: Parametres) => {
@@ -388,6 +404,8 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
       supprimer,
       lireHistorique,
       parametres,
+      parametresReels,
+      avatars,
       enregistrerParametres,
       ajouterSituation,
       leverSituation,
@@ -395,7 +413,7 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
       marquerLues,
       configurer,
     }),
-    [donnees, sessionEffective, moi, moiReel, enTantQue, voirEnTantQue, enDirect, derniereLecture, recharger, ecrire, ecrireAvecSignal, creer, modifier, supprimer, lireHistorique, parametres, enregistrerParametres, ajouterSituation, leverSituation, notifier, marquerLues, configurer],
+    [donnees, sessionEffective, moi, moiReel, enTantQue, voirEnTantQue, enDirect, derniereLecture, recharger, ecrire, ecrireAvecSignal, creer, modifier, supprimer, lireHistorique, parametres, parametresReels, avatars, enregistrerParametres, ajouterSituation, leverSituation, notifier, marquerLues, configurer],
   );
 
   return <ContexteMagasin.Provider value={valeur}>{children}</ContexteMagasin.Provider>;

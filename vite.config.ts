@@ -32,8 +32,14 @@ export default defineConfig({
           return "";
         });
         const entree = { js: js[1], css };
-        const lanceur = `<script>
+        const lanceur = `<style>html[data-fr-theme=dark]{background:#161616;color-scheme:dark}</style>
+<script>
 (function () {
+  // Thème mémorisé sur cet appareil : appliqué avant tout affichage (pas d'éclair blanc).
+  try {
+    var t = localStorage.getItem("dpm-theme");
+    if (t === "sombre" || (t === "systeme" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.setAttribute("data-fr-theme", "dark");
+  } catch (x) {}
   var secours = ${JSON.stringify(entree)};
   var parti = false;
   function charger(e) {

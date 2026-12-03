@@ -8,6 +8,8 @@ import { aujourdhui, joursEntre } from "../lib/dates";
 import { dossierClos, prochaineEcheance } from "../lib/dossiers";
 import { chiffresParBureau } from "../lib/pilotage";
 import { BUREAUX_PILOTES } from "../lib/referentiels";
+import { PastilleMeteo } from "../components/Meteo";
+import { METEOS } from "../lib/personnalisation";
 
 const NOMS: Record<string, string> = { "1D": "Bureau 1D", "2D": "Bureau 2D", Division: "Division" };
 
@@ -21,6 +23,9 @@ export function EtatDivision() {
     .map((d) => ({ d, e: prochaineEcheance(d, m.taches) }))
     .filter((x) => x.e !== null && joursEntre(jour, x.e) < 0)
     .sort((a, b) => a.e! - b.e!);
+  const ouverts = m.dossiers.filter((d) => !dossierClos(d));
+  const orageux = ouverts.filter((d) => d.meteo === "Orageux");
+  const avecMeteo = ouverts.filter((d) => d.meteo).length;
 
   return (
     <>
@@ -58,6 +63,7 @@ export function EtatDivision() {
                   <a className="liste-semaine__lien" href={`#/dossiers/${d.id}`}>
                     <BadgeEcheance echeance={e} clos={false} jour={jour} />
                     <span className="liste-semaine__titre">{d.titre}</span>
+                    <PastilleMeteo meteo={d.meteo} />
                     <BadgeBureau bureau={d.bureauPilote} />
                     {r && (
                       <span className="carte-dossier__responsable">
@@ -71,6 +77,46 @@ export function EtatDivision() {
           </ul>
         )}
       </section>
+
+      {avecMeteo > 0 && (
+        <section className="bloc">
+          <h2 className="bloc__titre"><span className="fr-icon-sun-line" aria-hidden="true" /> Météo des dossiers <BoutonAide cible="fiche#meteo" /></h2>
+          <p className="meteo-division">
+            {METEOS.map((x) => {
+              const n = ouverts.filter((d) => d.meteo === x.valeur).length;
+              return (
+                <span key={x.valeur} className="meteo-division__compte">
+                  <span aria-hidden="true">{x.emoji}</span> <strong>{n}</strong> {x.valeur.toLowerCase()}{n > 1 && !x.valeur.endsWith("x") ? "s" : ""}
+                </span>
+              );
+            })}
+          </p>
+          {orageux.length > 0 && (
+            <>
+              <p className="fr-text--sm texte-discret fr-mb-1w">Ces dossiers traversent un orage : un coup de main y serait sans doute bienvenu.</p>
+              <ul className="liste-semaine">
+                {orageux.map((d) => {
+                  const r = m.agents.find((a) => a.id === d.responsable);
+                  return (
+                    <li key={d.id}>
+                      <a className="liste-semaine__lien" href={`#/dossiers/${d.id}`}>
+                        <PastilleMeteo meteo={d.meteo} />
+                        <span className="liste-semaine__titre">{d.titre}</span>
+                        <BadgeBureau bureau={d.bureauPilote} />
+                        {r && (
+                          <span className="carte-dossier__responsable">
+                            <Avatar nom={nomAgent(r)} email={r.email} taille="sm" /> {nomAgent(r)}
+                          </span>
+                        )}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
     </>
   );
 }

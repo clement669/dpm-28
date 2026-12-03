@@ -5,6 +5,7 @@ import { nonLusDuDossier } from "../lib/discussions";
 import { etiquettesAffichees } from "../lib/etiquettes";
 import { PuceEtiquette } from "./Etiquette";
 import { dossierClos, Implication, progression } from "../lib/dossiers";
+import { PastilleMeteo } from "./Meteo";
 import { Avatar } from "./Avatar";
 import { BadgeAvancement, BadgeBureau, BadgeEcheance, BarreProgression } from "./Badges";
 
@@ -43,6 +44,7 @@ export function CarteDossier({ dossier: d, taches, echeance, jour, implication, 
               <span className="fr-icon-chat-3-line fr-icon--xs" aria-hidden="true" /> {nouveaux}
             </span>
           )}
+          {!clos && <PastilleMeteo meteo={d.meteo} />}
           <BadgeAvancement avancement={d.avancement} />
         </span>
       </div>

@@ -59,9 +59,9 @@ export function feuillesExport(x: DonneesExport, annee?: string): Feuille[] {
   return [
     {
       nom: "Dossiers",
-      colonnes: ["N°", "Titre", "Type", "Bureau pilote", "Responsable", "En appui", "Échéance", "Avancement", "Étiquettes", "Créé le", "Créé par", "Description", "Archivé"],
+      colonnes: ["N°", "Titre", "Type", "Bureau pilote", "Responsable", "En appui", "Échéance", "Avancement", "Météo", "Étiquettes", "Créé le", "Créé par", "Description", "Archivé"],
       lignes: dossiers.map((y) => [
-        y.id, y.titre, y.type, y.bureauPilote, nom(y.responsable), noms(y.contributeurs), d(y.echeance), y.avancement,
+        y.id, y.titre, y.type, y.bureauPilote, nom(y.responsable), noms(y.contributeurs), d(y.echeance), y.avancement, y.meteo,
         y.etiquettes.map((e) => publiques.get(e)?.nom).filter(Boolean).join(", "), dh(y.creeLe), parEmail(y.creePar), y.description, y.archive,
       ]),
     },

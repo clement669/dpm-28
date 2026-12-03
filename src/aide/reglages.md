@@ -1,8 +1,15 @@
 # Mes réglages et mon profil
 
-Vos réglages ne concernent que vous : personne d'autre ne les voit. Menu **Paramètres** → **Mes réglages**.
+Vos réglages ne concernent que vous : personne d'autre ne les voit (sauf votre avatar, fait pour être vu). Menu **Paramètres** → **Mes réglages**.
 
 ![Mes réglages](captures/reglages.png)
+
+## Apparence {#apparence}
+
+- **Thème** : clair, sombre, ou « Comme mon appareil » (il suit alors le réglage de l'ordinateur ou du téléphone, et change tout seul le soir si celui-ci le fait). Le thème est retenu sur chaque appareil dès l'ouverture suivante.
+- **Couleur d'accent** : elle colore le bandeau de l'accueil et les icônes des titres. Les boutons et les liens restent toujours en bleu, pour qu'on les reconnaisse au premier coup d'œil.
+
+![Thème sombre](captures/theme-sombre.png)
 
 ## Affichage des listes {#affichage}
 
@@ -19,4 +26,16 @@ Un interrupteur par type de notification. Un type désactivé n'apparaît plus d
 
 ## Mon profil {#profil}
 
-Menu du **profil** (vos initiales, en haut à droite) → **Mon profil** : prénom, nom, accord des titres (« Cheffe de bureau », « Chef de bureau »…) et anniversaire, tous facultatifs. L'anniversaire ne comporte pas l'année et n'est visible que de vous.
+Menu du **profil** (votre avatar, en haut à droite) → **Mon profil** : prénom, nom, accord des titres (« Cheffe de bureau », « Chef de bureau »…) et anniversaire, tous facultatifs. L'anniversaire ne comporte pas l'année et n'est visible que de vous.
+
+## Mon avatar {#avatar}
+
+À votre arrivée, un avatar vous est attribué au hasard, une fois pour toutes : vos initiales, un emoji ou une icône, sur une couleur. Dans **Mon profil**, vous pouvez le changer à tout moment :
+
+- **Initiales**, **Emoji** ou **Icône**, puis la couleur ;
+- **Photo** : choisissez une image, elle est recadrée au centre et réduite à 160 × 160 pixels. Elle est rangée dans le document Grist de la division et n'est envoyée nulle part ailleurs ;
+- **🎲 Au hasard**, pour vous laisser surprendre.
+
+Votre avatar est visible de toute l'équipe, à côté de votre nom. Le lien **Reprendre l'avatar tiré au sort à mon arrivée** annule votre choix.
+
+![Choisir son avatar](captures/avatar.png)

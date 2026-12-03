@@ -19,6 +19,7 @@ import { Impression, Technicien } from "./ecrans/Technicien";
 import { Console } from "./components/Console";
 import { HoteRetour } from "./components/Retour";
 import { installerJournal } from "./technique/journal";
+import { Apparence } from "./components/Apparence";
 import { compter, demarrerUsage } from "./technique/usage";
 import { Visite } from "./components/Visite";
 import { Etiquettes } from "./ecrans/Etiquettes";
@@ -190,6 +191,7 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="page">
+      <Apparence />
       <BarreHaute
         nom={nomAgent(m.moi)}
         email={m.session.email}

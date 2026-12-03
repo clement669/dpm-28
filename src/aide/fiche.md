@@ -8,6 +8,12 @@ La fiche réunit tout ce qui concerne un dossier : son avancement, ses situation
 
 Les textes (titre, description, tâches…) se modifient d'un clic : **Entrée** enregistre, **Échap** annule. Les listes et les dates s'enregistrent dès qu'on les change.
 
+## La météo du dossier {#meteo}
+
+Sous l'avancement, trois boutons donnent la **météo** du dossier, telle que la ressent l'équipe qui le suit : ☀️ **tout va bien**, ⛅ **quelques nuages**, 🌧️ **ça se complique**. Un second clic sur la météo choisie l'efface.
+
+Ce n'est pas une note : c'est une information pour l'équipe. Un dossier orageux n'a rien d'un reproche ; c'est même le meilleur moyen d'obtenir un coup de main. La météo apparaît sur les cartes des dossiers et dans [l'État de la division](aide:indicateurs#etat), et les personnes du dossier sont prévenues quand elle change.
+
 ## Responsable, appui, encadrement {#personnes}
 
 - **Responsable** : la personne qui gère le dossier au quotidien.
@@ -27,6 +33,10 @@ Les dates clés sans travail associé : une commission, un CTSD, une date de rem
 ## Journal des modifications {#journal}
 
 Tout ce qui a changé, par qui et quand. Les étiquettes personnelles et vos réglages n'y figurent jamais.
+
+## Garder le dossier sous la main {#raccourci}
+
+L'**étoile** à droite du titre ajoute le dossier à [Mes raccourcis](aide:accueil#raccourcis), sur l'accueil. Un second clic l'en retire.
 
 ## Proposer mon aide {#aide}
 
