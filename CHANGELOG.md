@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.15.1 — annuaire : écoles sans nom propre (3 décembre 2026)
+
+- Une école sans nom propre dans l'annuaire officiel (« École primaire ») prend celui de sa
+  commune : « École primaire d'Ymonville ».
+
 ## 0.15.0 — lot 14 : annuaire (3 décembre 2026)
 
 - Annuaire des écoles, collèges, lycées, autres services et mairies d'Eure-et-Loir, d'après les

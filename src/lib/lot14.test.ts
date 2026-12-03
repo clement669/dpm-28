@@ -171,3 +171,11 @@ describe("annuaire : noms des mairies", async () => {
     expect(deDevant("Épernon")).toBe("d'Épernon");
   });
 });
+
+describe("annuaire : écoles sans nom propre", () => {
+  it("prennent le nom de leur commune", () => {
+    expect(depuisEducation({ identifiant_de_l_etablissement: "0289990A", nom_etablissement: "Ecole primaire", nom_commune: "Ymonville", type_etablissement: "Ecole" })!.nom).toBe("École primaire d'Ymonville");
+    expect(depuisEducation({ identifiant_de_l_etablissement: "0289990B", nom_etablissement: "Ecole maternelle publique", nom_commune: "Le Thieulin", type_etablissement: "Ecole" })!.nom).toBe("École maternelle publique du Thieulin");
+    expect(depuisEducation({ identifiant_de_l_etablissement: "0289990C", nom_etablissement: "Ecole primaire Jules Verne", nom_commune: "Dreux", type_etablissement: "Ecole" })!.nom).toBe("École primaire Jules Verne");
+  });
+});

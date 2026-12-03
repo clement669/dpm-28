@@ -255,6 +255,10 @@ export function depuisEducation(e: EnregistrementEducation): Fiche | null {
   const uai = texte(e.identifiant_de_l_etablissement).toUpperCase();
   if (!uai || !e.nom_etablissement) return null;
   const nature = libelleNature(texte(e.libelle_nature));
+  const commune = texte(e.nom_commune);
+  let nom = joliNom(texte(e.nom_etablissement));
+  // Une école sans nom propre (« École primaire ») prend celui de sa commune : « École primaire d'Ymonville ».
+  if (/^(École|Collège) (primaire|maternelle|élémentaire|publique?)( (publique|privée))?$/i.test(nom) && commune) nom = `${nom} ${deDevant(commune)}`;
   const categorie = categorieDe(texte(e.type_etablissement), texte(e.libelle_nature));
   const options = [
     oui(e.ulis) ? "ULIS" : "",
@@ -268,11 +272,11 @@ export function depuisEducation(e: EnregistrementEducation): Fiche | null {
   return {
     cle: `uai:${uai}`,
     categorie,
-    nom: joliNom(texte(e.nom_etablissement)),
+    nom,
     nature,
     statut: e.statut_public_prive === "Privé" ? "Privé" : e.statut_public_prive === "Public" ? "Public" : "",
     uai,
-    commune: texte(e.nom_commune),
+    commune,
     codeCommune: texte(e.code_commune),
     codePostal: texte(e.code_postal),
     adresse: [texte(e.adresse_1), texte(e.adresse_2)].filter(Boolean),
