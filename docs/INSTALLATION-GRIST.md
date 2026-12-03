@@ -111,9 +111,15 @@ CLG », enregistré au format .xlsx ; un .xls s'ouvre dans Excel, puis « Enregi
 les contours des communes (geo.api.gouv.fr). La recherche d'adresse de la carte interroge la Base
 Adresse Nationale (api-adresse.data.gouv.fr) ; si le pare-feu la bloque, la carte s'en passe.
 
+**Lot 16 (version 0.18.0).** La mise à jour crée la table Courriers : les modèles de courrier de
+l'équipe, rédigés dans l'outil ou rangés en fichier Word (pièce jointe). Rien d'autre à faire : la
+page Courriers prend ses destinataires dans l'annuaire. L'expéditeur et le lieu des courriers se
+règlent depuis le ruban (bouton **En-tête**) et s'enregistrent dans Configuration.
+
 **Clés de la table Configuration écrites par l'outil lui-même.** « DerniereSauvegarde » et
 « DerniereSauvegardePar » retiennent la dernière sauvegarde complète ; « PeriodesEcartees » garde
-les vacances décochées lors de l'ouverture des tableaux d'une année, pour ne plus les reproposer.
+les vacances décochées lors de l'ouverture des tableaux d'une année, pour ne plus les reproposer ;
+« CourrierExpediteur » et « CourrierLieu » portent l'en-tête des courriers rédigés dans l'outil.
 Inutile d'y toucher.
 
 ## 3. En faire une application (je le recommande)

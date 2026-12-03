@@ -28,7 +28,7 @@ Les petites victoires du jour s'affichent dès la première : tâches terminées
 - **Annuaire** : écoles, collèges, lycées et mairies, pour appeler ou écrire ([en savoir plus](aide:annuaire)).
 - **Carte** : établissements, secteurs de collège, circonscriptions et adresses ([en savoir plus](aide:carte)).
 - **État de la division** et **Indicateurs** : la vue d'ensemble.
-- **Outils** : publipostage et extraction de texte, bientôt.
+- **Courriers** : un même courrier, personnalisé pour chaque école, établissement ou mairie, en Word ou par courriel ([en savoir plus](aide:courriers)).
 - **Espace technicien** (administrateur) : retours, erreurs, usage, archives, export et sauvegarde ([en savoir plus](aide:technicien)).
 
 ### Ranger ses tuiles

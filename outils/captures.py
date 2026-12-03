@@ -137,6 +137,17 @@ async def main():
         await w.locator("label", has_text="Secteurs de collège").click()
         await page.wait_for_timeout(2500)
         await capturer("carte")
+        # Lot 16 : les courriers, rédigés sur leur feuille, à partir d'un modèle de l'équipe.
+        await ouvrir()
+        await aller("#/courriers", 2500)
+        for i in range(3):
+            await w.locator(".courriers-liste label").nth(i).click()
+        await w.locator("label[for=par-commune]").click()
+        await w.get_by_role("button", name=re.compile("Écrire le courrier")).click()
+        await page.wait_for_timeout(1200)
+        await w.locator("#modele-equipe").select_option(label="EILE : information des maires")
+        await page.wait_for_timeout(1500)
+        await capturer("courriers")
         await ouvrir("&theme=sombre")
         await capturer("theme-sombre")
         await ouvrir("&role=Chef%20de%20division&bureau=Division")

@@ -470,6 +470,53 @@ export function versCorrectionAnnuaire(l: Ligne): CorrectionAnnuaire {
 }
 
 // ---------------------------------------------------------------------------
+// Lot 16 : modèles de courrier
+
+export interface ModeleCourrier {
+  id: number;
+  titre: string;
+  source: "Texte" | "Word";
+  destinataires: string;
+  parCommune: boolean;
+  objet: string;
+  texte: string;
+  signature: string;
+  /** Numéro de la pièce jointe Grist (modèle Word), 0 sinon. */
+  fichier: number;
+  nomFichier: string;
+  correspondances: Record<string, string>;
+  creePar: string;
+  majLe: number | null;
+  majPar: string;
+}
+
+export function versModeleCourrier(l: Ligne): ModeleCourrier {
+  let correspondances: Record<string, string> = {};
+  try {
+    const v = JSON.parse(texte(l.Correspondances) || "{}");
+    if (v && typeof v === "object" && !Array.isArray(v)) correspondances = Object.fromEntries(Object.entries(v).filter(([, x]) => typeof x === "string")) as Record<string, string>;
+  } catch {
+    // Correspondances illisibles : on fait comme s'il n'y en avait pas, l'écran les redemandera.
+  }
+  return {
+    id: l.id,
+    titre: texte(l.Titre),
+    source: texte(l.Source) === "Word" ? "Word" : "Texte",
+    destinataires: texte(l.Destinataires),
+    parCommune: l.ParCommune === true,
+    objet: texte(l.Objet),
+    texte: texte(l.Texte),
+    signature: texte(l.Signature),
+    fichier: refs(l.Fichier)[0] ?? 0,
+    nomFichier: texte(l.NomFichier),
+    correspondances,
+    creePar: texte(l.CreePar),
+    majLe: nombre(l.MajLe),
+    majPar: texte(l.MajPar),
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Lot 15 : secteurs de collège
 
 export function versSecteur(l: Ligne): Secteur {

@@ -8,7 +8,7 @@ Pilotage DPM rassemble les dossiers de la division : ce que chacun a sur le feu,
 
 - **Le nom de l'outil**, en haut à gauche, vous ramène toujours à l'accueil, d'où que vous veniez.
 - En haut à droite, quatre boutons ronds : **Une pause ?** (une blague pour souffler), **la cloche** (vos notifications), **les paramètres** (réglages, aide, installation) et **votre profil**.
-- Les **grosses tuiles** de l'accueil mènent à vos dossiers, à ceux de votre bureau, au calendrier, aux congés, à l'annuaire, à la carte, à l'état de la division et aux indicateurs.
+- Les **grosses tuiles** de l'accueil mènent à vos dossiers, à ceux de votre bureau, au calendrier, aux congés, à l'annuaire, à la carte, aux courriers, à l'état de la division et aux indicateurs.
 
 ## La visite guidée {#visite}
 

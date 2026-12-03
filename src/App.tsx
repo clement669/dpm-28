@@ -18,7 +18,7 @@
  * du démarrage. Si un jour il faut une étape de plus (une charte à accepter, par exemple), c'est
  * là qu'on l'ajoute, et nulle part ailleurs.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { BandeauMiseAJour } from "./components/BandeauMiseAJour";
 import { BarreHaute } from "./components/BarreHaute";
 import { BoutonPause } from "./components/Pause";
@@ -48,6 +48,8 @@ import { Annuaire } from "./ecrans/Annuaire";
 import { Carte } from "./ecrans/Carte";
 import { AUTEUR, CONTACT_AUTEUR } from "./lib/auteur";
 import { Modeles } from "./ecrans/Modeles";
+// Lot 16 : la page des courriers (et son éditeur) se charge à part, à la première visite.
+const Courriers = lazy(() => import("./ecrans/Courriers"));
 import { compter, demarrerUsage } from "./technique/usage";
 import { Visite } from "./components/Visite";
 import { Etiquettes } from "./ecrans/Etiquettes";
@@ -290,6 +292,11 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         {route.page === "annuaire" && <Annuaire cle={route.cle} />}
         {route.page === "carte" && <Carte cible={route.cible} />}
         {route.page === "modeles" && <Modeles />}
+        {route.page === "courriers" && (
+          <Suspense fallback={<p className="fr-text--sm texte-discret" role="status">Ouverture de l'éditeur de courriers…</p>}>
+            <Courriers />
+          </Suspense>
+        )}
         </LimiteErreur>
       </main>
       <IndicateurReseau />

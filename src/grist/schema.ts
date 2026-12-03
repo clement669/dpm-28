@@ -546,6 +546,34 @@ export const TABLE_ENVOIS: DefTable = {
   ],
 };
 
+/**
+ * §SCHEMA-COURRIERS — Lot 16 : les modèles de courrier de l'équipe (publipostage).
+ *
+ * Un modèle est soit un texte rédigé dans l'outil (Objet, Texte, Signature), soit un fichier Word
+ * rangé en pièce jointe. Les correspondances (JSON) relient les champs inconnus d'un ancien
+ * modèle Word aux champs de l'outil, pour ne pas les redemander à chaque fois. L'expéditeur et le
+ * lieu, communs à tous les courriers, vivent dans Configuration (§COURRIERS-REGLAGES).
+ */
+export const TABLE_COURRIERS: DefTable = {
+  id: "Courriers",
+  colonnes: [
+    { id: "Titre", type: "Text" },
+    choix("Source", ["Texte", "Word"]),
+    /** Catégorie de destinataires habituelle (« mairie », « ecole »…), proposée à l'ouverture. */
+    { id: "Destinataires", type: "Text" },
+    { id: "ParCommune", type: "Bool" },
+    { id: "Objet", type: "Text" },
+    { id: "Texte", type: "Text" },
+    { id: "Signature", type: "Text" },
+    { id: "Fichier", type: "Attachments" },
+    { id: "NomFichier", type: "Text" },
+    { id: "Correspondances", type: "Text" },
+    { id: "CreePar", type: "Text", formuleCreation: "user.Email" },
+    { id: "MajLe", type: "DateTime:Europe/Paris" },
+    { id: "MajPar", type: "Text" },
+  ],
+};
+
 /** Ordre de création : une table est créée avant les colonnes qui y font référence. */
 /**
  * §SCHEMA-LISTE — Toutes les tables, dans l'ordre où l'installation les crée. Une nouvelle table s'ajoute
@@ -584,6 +612,7 @@ export const TABLES: DefTable[] = [
   TABLE_ENVOIS,
   TABLE_ANNUAIRE,
   TABLE_SECTEURS,
+  TABLE_COURRIERS,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

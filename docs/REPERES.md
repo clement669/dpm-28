@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-311 repères, en 57 domaines.
+341 repères, en 58 domaines.
 
 ## ACCUEIL
 
@@ -178,6 +178,38 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§COURRIEL-FENETRE` | La fenêtre « Envoyer par courriel » : destinataires, objet et texte, puis la messagerie de l'agent. | `src/components/Courriel.tsx` |
 | `§COURRIEL-PREPARER` | Lot 13 : « Envoyer par courriel ». | `src/lib/courriel.ts` |
+
+## COURRIERS
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§COURRIERS-ALERTES` | Ce qu'il faut savoir avant d'envoyer : civilités inconnues, champs vides. | `src/lib/publipostage.ts` |
+| `§COURRIERS-BROUILLON` | Tout ce qu'on a choisi et écrit, gardé sur le poste à chaque changement. | `src/ecrans/Courriers.tsx` |
+| `§COURRIERS-CHAMPS` | La liste des champs : leur nom tel qu'on l'écrit, une aide et un exemple. | `src/lib/publipostage.ts` |
+| `§COURRIERS-COURRIELS` | L'envoi par courriel, un destinataire après l'autre. | `src/components/EnvoiCourriels.tsx` |
+| `§COURRIERS-DESTINATAIRE` | Un destinataire : une fiche de l'annuaire, et pour un courrier par | `src/lib/publipostage.ts` |
+| `§COURRIERS-EDITEUR` | L'éditeur des courriers : un vrai traitement de texte, où les champs sont | `src/components/EditeurCourrier.tsx` |
+| `§COURRIERS-EDITEUR-CHAMP` | Le nœud ProseMirror d'un champ : en ligne, atomique, déplaçable. | `src/components/EditeurCourrier.tsx` |
+| `§COURRIERS-EDITEUR-CONVERSION` | Du format rangé (§COURRIERS-FORMAT) au document ProseMirror, et | `src/components/EditeurCourrier.tsx` |
+| `§COURRIERS-EDITEUR-SUGGESTION` | Deux déclencheurs, « { » et « « », un seul menu. | `src/components/EditeurCourrier.tsx` |
+| `§COURRIERS-FILTRES` | Les filtres de l'étape « Destinataires ». Une valeur vide ne filtre pas. | `src/lib/publipostage.ts` |
+| `§COURRIERS-FORMAT` | Le format du texte rédigé dans l'outil, tel qu'il est rangé dans Grist. | `src/lib/publipostage.ts` |
+| `§COURRIERS-FUSION` | Un texte, rempli pour un destinataire. | `src/lib/publipostage.ts` |
+| `§COURRIERS-JETONS` | « «Nom» » ou « <<Nom>> », sur une seule ligne. | `src/lib/publipostage.ts` |
+| `§COURRIERS-PAGE` | Lot 16 : les courriers (publipostage), en trois étapes. | `src/ecrans/Courriers.tsx` |
+| `§COURRIERS-PAR-COMMUNE` | Un courrier par commune : au maire, avec la liste des établissements choisis. | `src/lib/publipostage.ts` |
+| `§COURRIERS-REGLAGES` | L'expéditeur et le lieu des courriers rédigés dans l'outil, communs à l'équipe. | `src/components/EditeurCourrier.tsx` |
+| `§COURRIERS-REGLES` | Lot 16 : le publipostage, côté règles (sans écran ni réseau). | `src/lib/publipostage.ts` |
+| `§COURRIERS-RUBAN` | Le ruban d'outils, sur la zone active. | `src/components/EditeurCourrier.tsx` |
+| `§COURRIERS-TYPOGRAPHIE` | Les espaces insécables de la typographie française : avant « : », « ; », | `src/lib/publipostage.ts` |
+| `§COURRIERS-WORD` | Lot 16 : les fichiers Word (.docx), lus, remplis et assemblés dans le navigateur. | `src/lib/word.ts` |
+| `§COURRIERS-WORD-ASSEMBLER` | Un seul fichier Word, une lettre par destinataire. | `src/lib/word.ts` |
+| `§COURRIERS-WORD-CLASSIQUE` | Le nom de colonne d'un champ dans la base Excel, et donc dans Word. | `src/lib/publipostage.ts` |
+| `§COURRIERS-WORD-DOCUMENT-FUSION` | Le document principal d'un publipostage Word : le modèle, avec | `src/lib/word.ts` |
+| `§COURRIERS-WORD-FUSION-WORD` | Les champs de fusion d'un ancien publipostage Word deviennent du texte « «Nom» ». | `src/lib/word.ts` |
+| `§COURRIERS-WORD-INTEGRE` | Ce que l'éditeur intégré met dans un courrier. | `src/lib/word.ts` |
+| `§COURRIERS-WORD-LIRE` | Un modèle Word, tel qu'on l'a lu : ses fichiers, et ce qu'on y a trouvé. | `src/lib/word.ts` |
+| `§COURRIERS-WORD-RECOLLER` | Rassemble dans une seule balise <w:t> chaque champ que Word a éparpillé. | `src/lib/word.ts` |
 
 ## DATES
 
@@ -460,6 +492,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§SCHEMA-AGENTS` | Les membres de la division : identité, rôle, bureaux, et leurs réglages personnels | `src/grist/schema.ts` |
 | `§SCHEMA-CONNEXIONS` | Une ligne par ouverture du widget ; voir §SESSION-GRIST pour le procédé. | `src/grist/schema.ts` |
+| `§SCHEMA-COURRIERS` | Lot 16 : les modèles de courrier de l'équipe (publipostage). | `src/grist/schema.ts` |
 | `§SCHEMA-DOSSIERS` | Le cœur de l'outil : un dossier, son bureau pilote, son responsable, ses personnes en appui, | `src/grist/schema.ts` |
 | `§SCHEMA-ETIQUETTES` | Les étiquettes : personnelles, d'équipe ou officielles (voir §ETIQUETTES-TYPES). | `src/grist/schema.ts` |
 | `§SCHEMA-FINITIONS` | Finitions d'affichage dans Grist : une colonne de référence affiche un nom | `src/grist/schema.ts` |
@@ -521,6 +554,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-CELEBRATION-ERREURS` | Lot 7 : célébration et erreurs | `src/styles/app.css` |
 | `§STYLE-CONGES-CALENDRIER-DIVISION` | Lot 11 : congés et calendrier de la division | `src/styles/app.css` |
 | `§STYLE-CONTENU` | Contenu | `src/styles/app.css` |
+| `§STYLE-COURRIERS` | Lot 16 : la page des courriers, sa feuille A4, son ruban et ses étiquettes | `src/styles/app.css` |
 | `§STYLE-CURSEUR-TON` | Lot 7 : curseur de ton | `src/styles/app.css` |
 | `§STYLE-DOCUMENTATION` | Lot 8 : documentation | `src/styles/app.css` |
 | `§STYLE-ELEMENTS-DATES` | Éléments datés | `src/styles/app.css` |
@@ -581,6 +615,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-LOT13` | Tests du lot 13 : calendrier officiel, année entière, visio, courriel, sauvegarde, fermetures. | `src/lib/lot13.test.ts` |
 | `§TESTS-LOT14` | Tests du lot 14 : l'annuaire (sources, formules d'appel, corrections, recherche, import). | `src/lib/lot14.test.ts` |
 | `§TESTS-LOT15` | Tests du lot 15 : téléphone, géographie, fichier des secteurs, zones, outil Carte. | `src/lib/lot15.test.ts` |
+| `§TESTS-LOT16` | Tests du lot 16 : le publipostage (champs, accords, destinataires, filtres) et | `src/lib/lot16.test.ts` |
 | `§TESTS-LOT2` | Tests du lot 2 : rôles, affectation, tour de contrôle, vues d'ensemble. | `src/lib/lot2.test.ts` |
 | `§TESTS-LOT3` | Tests du lot 3 : étiquettes, mini-tchat, jalons, traces. | `src/lib/lot3.test.ts` |
 | `§TESTS-LOT4` | Tests du lot 4 : agenda, calendrier, frise, réglages, filtres, installation, mises à jour. | `src/lib/lot4.test.ts` |

@@ -1,0 +1,925 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §COURRIERS-EDITEUR — L'éditeur des courriers : un vrai traitement de texte, où les champs sont
+ * des étiquettes qu'on ne peut pas abîmer.
+ *
+ * J'ai voulu que ce soit le plus bel endroit de l'outil, parce que c'est là qu'on passe du temps,
+ * et qu'une lettre partira ensuite chez quarante maires. D'où quelques choix, que je consigne :
+ *
+ *   - Le moteur est ProseMirror (par TipTap), le même que celui des meilleurs éditeurs du marché.
+ *     Écrire soi-même un éditeur riche sur « contenteditable » est un puits sans fond ; je l'ai
+ *     sondé, et j'en suis remonté.
+ *   - Un champ est un nœud « atomique » (§COURRIERS-EDITEUR-CHAMP) : il se sélectionne, se déplace,
+ *     s'efface d'un bloc, prend le gras comme une lettre, mais ne se coupe jamais en deux. Un clic
+ *     l'ouvre : on y voit sa valeur pour le destinataire en cours, on le remplace, on corrige une
+ *     faute de frappe proposée, ou l'on fait correspondre un champ inconnu à un champ connu.
+ *   - On insère un champ en tapant « { » ou « « » : une liste s'ouvre sous le curseur, filtrée à
+ *     mesure qu'on tape, avec la valeur de chaque champ pour le destinataire choisi
+ *     (§COURRIERS-EDITEUR-SUGGESTION). On peut aussi taper « {Commune} » ou « «Commune» » d'une
+ *     traite, ou coller un texte qui en contient : tout devient étiquette.
+ *   - Le texte est rangé dans le format simple de §COURRIERS-FORMAT ; l'éditeur le lit et l'écrit
+ *     (§COURRIERS-EDITEUR-CONVERSION). Rien de propre à TipTap ne descend dans Grist.
+ *   - Le ruban (§COURRIERS-RUBAN) agit sur la zone où se trouve le curseur (objet, corps ou
+ *     signature), et montre l'état du texte sélectionné (gras, liste…).
+ */
+import { Editor, Extension, InputRule, JSONContent, Node, PasteRule } from "@tiptap/core";
+import { Placeholder } from "@tiptap/extensions";
+import { PluginKey } from "@tiptap/pm/state";
+import { EditorContent, NodeViewWrapper, ReactNodeViewProps, ReactNodeViewRenderer, useEditor, useEditorState } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import Suggestion, { SuggestionProps } from "@tiptap/suggestion";
+import { createContext, CSSProperties, FormEvent, RefObject, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { normaliser } from "../lib/annuaire";
+import {
+  Champ, CHAMPS, cleChamp, Correspondances, Destinataire, ecrireTexteRiche, fusionner, GroupeChamp, LigneRiche, lireJeton, lireTexteRiche, MOTIF_JETON, OptionsFusion, Segment, suggestion,
+} from "../lib/publipostage";
+import { Fenetre } from "./Fenetre";
+
+// ---------------------------------------------------------------------------
+// Le contexte partagé par les étiquettes
+
+/** Ce que les étiquettes doivent savoir pour s'afficher : valeurs du destinataire, correspondances. */
+export interface ContexteEditeur {
+  correspondances: Correspondances;
+  /** Afficher la valeur pour le destinataire en cours, plutôt que le nom du champ. */
+  valeurs: boolean;
+  destinataire: Destinataire | null;
+  options: OptionsFusion;
+  /** Relier un champ inconnu à un champ connu (ou "" : le laisser vide), pour tout le courrier. */
+  onCorrespondance: (nomInconnu: string, cible: string | null) => void;
+}
+
+export const EditeurContexte = createContext<ContexteEditeur>({
+  correspondances: {},
+  valeurs: false,
+  destinataire: null,
+  options: { maireAuMasculin: false, date: new Date() },
+  onCorrespondance: () => undefined,
+});
+
+/** La valeur d'un champ pour le destinataire, sur une ligne. */
+function valeurEnLigne(jeton: string, ctx: ContexteEditeur): string | null {
+  if (!ctx.destinataire) return null;
+  return fusionner(`«${jeton}»`, ctx.destinataire, ctx.options, ctx.correspondances).replace(/\n+/g, " · ");
+}
+
+// ---------------------------------------------------------------------------
+// Conversion entre le format rangé et le document de l'éditeur
+
+/**
+ * §COURRIERS-EDITEUR-CONVERSION — Du format rangé (§COURRIERS-FORMAT) au document ProseMirror, et
+ * retour. Les lignes à puce consécutives forment une liste ; une ligne vide reste un paragraphe vide.
+ */
+export function versDocument(texte: string, uneLigne = false): JSONContent {
+  const lignes = uneLigne ? [{ puce: false, segments: lireTexteRiche(texte).flatMap((l) => l.segments) }] : lireTexteRiche(texte);
+  const enLigne = (segments: Segment[]): JSONContent[] =>
+    segments.flatMap((s) => {
+      const marks = [s.gras && { type: "bold" }, s.italique && { type: "italic" }, s.souligne && { type: "underline" }].filter(Boolean) as { type: string }[];
+      const r: JSONContent[] = [];
+      let dernier = 0;
+      for (const m of s.texte.matchAll(MOTIF_JETON)) {
+        const j = lireJeton(m[1] ?? m[2]);
+        if (j.sorte === "texte") continue;
+        if (m.index! > dernier) r.push({ type: "text", text: s.texte.slice(dernier, m.index), marks });
+        r.push({ type: "champ", attrs: { jeton: m[1] ?? m[2] }, marks });
+        dernier = m.index! + m[0].length;
+      }
+      if (dernier < s.texte.length) r.push({ type: "text", text: s.texte.slice(dernier), marks });
+      return r;
+    });
+  const paragraphe = (l: LigneRiche): JSONContent => {
+    const contenu = enLigne(l.segments);
+    return contenu.length ? { type: "paragraph", content: contenu } : { type: "paragraph" };
+  };
+  const contenu: JSONContent[] = [];
+  for (const l of lignes) {
+    if (l.puce) {
+      const dernier = contenu[contenu.length - 1];
+      const element = { type: "listItem", content: [paragraphe(l)] };
+      if (dernier?.type === "bulletList") dernier.content!.push(element);
+      else contenu.push({ type: "bulletList", content: [element] });
+    } else contenu.push(paragraphe(l));
+  }
+  return { type: "doc", content: contenu.length ? contenu : [{ type: "paragraph" }] };
+}
+
+export function versTexte(doc: JSONContent): string {
+  const lignes: LigneRiche[] = [];
+  const enLigne = (contenu: JSONContent[] = []): Segment[] =>
+    contenu.map((n) => {
+      const marques = new Set((n.marks ?? []).map((m) => m.type));
+      return {
+        texte: n.type === "champ" ? `«${String(n.attrs?.jeton ?? "")}»` : n.type === "text" ? (n.text ?? "") : "",
+        gras: marques.has("bold"),
+        italique: marques.has("italic"),
+        souligne: marques.has("underline"),
+      };
+    });
+  const parcourir = (n: JSONContent, puce: boolean) => {
+    if (n.type === "paragraph") lignes.push({ puce, segments: enLigne(n.content) });
+    else for (const e of n.content ?? []) parcourir(e, puce || n.type === "bulletList");
+  };
+  for (const n of doc.content ?? []) parcourir(n, false);
+  // Les paragraphes vides de la toute fin ne servent à rien dans un courrier.
+  while (lignes.length > 1 && !lignes[lignes.length - 1].segments.some((s) => s.texte)) lignes.pop();
+  return ecrireTexteRiche(lignes);
+}
+
+// ---------------------------------------------------------------------------
+// Le nœud « champ »
+
+/** Un champ tapé d'une traite (« «Commune» », « <<Commune>> », « {Commune} ») devient une étiquette. */
+const MOTIFS_SAISIE = [/«([^«»\n]{1,80})»$/, /<<([^<>\n]{1,80})>>$/, /\{([^{}\n]{1,80})\}$/];
+const MOTIFS_COLLAGE = [/«([^«»\n]{1,80})»/g, /<<([^<>\n]{1,80})>>/g, /\{([^{}\n]{1,80})\}/g];
+
+/** Une accolade n'a pas l'usage d'un guillemet : « {texte} » n'est un champ que s'il est connu, ou un accord. */
+const champAccepte = (interieur: string, motif: RegExp) => {
+  const j = lireJeton(interieur);
+  if (j.sorte === "texte") return false;
+  if (motif.source.startsWith("\\{")) return j.sorte === "champ" || j.sorte === "accord";
+  return true;
+};
+
+/** §COURRIERS-EDITEUR-CHAMP — Le nœud ProseMirror d'un champ : en ligne, atomique, déplaçable. */
+const NoeudChamp = Node.create({
+  name: "champ",
+  group: "inline",
+  inline: true,
+  atom: true,
+  selectable: true,
+  draggable: true,
+  addAttributes() {
+    return { jeton: { default: "" } };
+  },
+  parseHTML() {
+    return [{ tag: "span[data-champ]", getAttrs: (el) => ({ jeton: (el as HTMLElement).getAttribute("data-champ") ?? "" }) }];
+  },
+  renderHTML({ node }) {
+    return ["span", { "data-champ": node.attrs.jeton }, `«${node.attrs.jeton}»`];
+  },
+  // Copié vers un autre logiciel, un champ garde ses chevrons : on le retrouve en le recollant.
+  renderText({ node }) {
+    return `«${node.attrs.jeton}»`;
+  },
+  addNodeView() {
+    return ReactNodeViewRenderer(VueChamp, { as: "span" });
+  },
+  addInputRules() {
+    return MOTIFS_SAISIE.map(
+      (find) =>
+        new InputRule({
+          find,
+          handler: ({ state, range, match }) => {
+            if (!champAccepte(match[1], find)) return null;
+            state.tr.replaceWith(range.from, range.to, this.type.create({ jeton: match[1] }));
+          },
+        }),
+    );
+  },
+  addPasteRules() {
+    return MOTIFS_COLLAGE.map(
+      (find) =>
+        new PasteRule({
+          find,
+          handler: ({ state, range, match }) => {
+            if (!champAccepte(match[1], find)) return null;
+            state.tr.replaceWith(range.from, range.to, this.type.create({ jeton: match[1] }));
+          },
+        }),
+    );
+  },
+});
+
+/** L'étiquette d'un champ, telle qu'on la voit dans le texte, et sa bulle au clic. */
+function VueChamp({ node, updateAttributes, deleteNode, selected, editor }: ReactNodeViewProps) {
+  const ctx = useContext(EditeurContexte);
+  const jeton = String(node.attrs.jeton ?? "");
+  const j = lireJeton(jeton, ctx.correspondances);
+  const [ouvert, setOuvert] = useState(false);
+  const ancre = useRef<HTMLButtonElement>(null);
+  const valeur = ctx.valeurs ? valeurEnLigne(jeton, ctx) : null;
+  const nom = j.sorte === "accord" ? `${j.feminin} / ${j.masculin}` : j.sorte === "champ" ? j.champ.nom : j.sorte === "inconnu" ? j.nom : jeton;
+  const vide = valeur !== null && !valeur.trim();
+  const sorte = j.sorte === "vide" ? "champ" : j.sorte;
+  const description =
+    j.sorte === "champ" ? `Champ « ${j.champ.nom} »${valeur !== null ? ` : ${valeur || "vide pour ce destinataire"}` : ""}` :
+    j.sorte === "accord" ? `Accord : « ${j.feminin} » ou « ${j.masculin} » selon la civilité` :
+    j.sorte === "vide" ? `Champ « ${jeton} », laissé vide` :
+    `Champ inconnu « ${jeton} » : cliquez pour le corriger`;
+  return (
+    <NodeViewWrapper as="span" className={`etiquette-champ etiquette-champ--${sorte}${selected ? " est-choisie" : ""}${valeur !== null ? " etiquette-champ--valeur" : ""}${vide ? " etiquette-champ--vide" : ""}`} data-drag-handle="">
+      <button
+        ref={ancre}
+        type="button"
+        className="etiquette-champ__corps"
+        aria-label={description}
+        aria-haspopup="dialog"
+        aria-expanded={ouvert}
+        title={description}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => editor.isEditable && setOuvert(!ouvert)}
+      >
+        {j.sorte === "accord" && valeur === null && <span className="etiquette-champ__icone fr-icon-parent-line" aria-hidden="true" />}
+        {j.sorte === "inconnu" && <span className="etiquette-champ__icone fr-icon-question-line" aria-hidden="true" />}
+        {valeur !== null ? (vide ? nom : valeur) : nom}
+      </button>
+      {ouvert && (
+        <BulleChamp
+          ancre={ancre}
+          jeton={jeton}
+          onFermer={() => {
+            setOuvert(false);
+            editor.commands.focus();
+          }}
+          onChanger={(v) => updateAttributes({ jeton: v })}
+          onRetirer={() => {
+            deleteNode();
+            editor.commands.focus();
+          }}
+        />
+      )}
+    </NodeViewWrapper>
+  );
+}
+
+/** Position d'une bulle sous (ou au-dessus de) son ancre, sans sortir de l'écran. */
+function useBulle(ancre: RefObject<HTMLElement | null>, bulle: RefObject<HTMLElement | null>, ouverte: boolean): CSSProperties {
+  const [style, setStyle] = useState<CSSProperties>({ visibility: "hidden" });
+  useLayoutEffect(() => {
+    if (!ouverte) return;
+    const placer = () => {
+      const a = ancre.current?.getBoundingClientRect();
+      const b = bulle.current?.getBoundingClientRect();
+      if (!a || !b) return;
+      const dessous = a.bottom + 8 + b.height < window.innerHeight || a.top - 8 - b.height < 0;
+      setStyle({
+        top: dessous ? a.bottom + 8 : a.top - 8 - b.height,
+        left: Math.max(8, Math.min(a.left, window.innerWidth - b.width - 8)),
+      });
+    };
+    placer();
+    window.addEventListener("scroll", placer, true);
+    window.addEventListener("resize", placer);
+    return () => {
+      window.removeEventListener("scroll", placer, true);
+      window.removeEventListener("resize", placer);
+    };
+  }, [ancre, bulle, ouverte]);
+  return style;
+}
+
+/** Ferme une bulle au clic ailleurs ou sur Échap. */
+function useFermeture(boite: RefObject<HTMLElement | null>, onFermer: () => void, aussi?: RefObject<HTMLElement | null>) {
+  const fermer = useRef(onFermer);
+  fermer.current = onFermer;
+  useEffect(() => {
+    const clic = (e: MouseEvent) => {
+      const t = e.target as globalThis.Node | null;
+      if (t && !boite.current?.contains(t) && !aussi?.current?.contains(t)) fermer.current();
+    };
+    const touche = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        fermer.current();
+      }
+    };
+    document.addEventListener("mousedown", clic);
+    document.addEventListener("keydown", touche, true);
+    return () => {
+      document.removeEventListener("mousedown", clic);
+      document.removeEventListener("keydown", touche, true);
+    };
+  }, [boite, aussi]);
+}
+
+const GROUPES: GroupeChamp[] = ["Destinataire", "Établissement", "Adresse", "Courrier par commune", "Divers"];
+
+/** La liste des champs, groupée, pour un menu déroulant. */
+function OptionsChamps() {
+  return (
+    <>
+      {GROUPES.map((g) => (
+        <optgroup key={g} label={g}>
+          {CHAMPS.filter((c) => c.groupe === g).map((c) => <option key={c.nom} value={c.nom}>{c.nom}</option>)}
+        </optgroup>
+      ))}
+    </>
+  );
+}
+
+/** La bulle d'un champ : sa valeur, le remplacer, le corriger, le retirer. */
+function BulleChamp({ ancre, jeton, onFermer, onChanger, onRetirer }: { ancre: RefObject<HTMLElement | null>; jeton: string; onFermer: () => void; onChanger: (j: string) => void; onRetirer: () => void }) {
+  const ctx = useContext(EditeurContexte);
+  const boite = useRef<HTMLDivElement>(null);
+  const style = useBulle(ancre, boite, true);
+  useFermeture(boite, onFermer, ancre);
+  const j = lireJeton(jeton, ctx.correspondances);
+  const [f, setF] = useState(j.sorte === "accord" ? j.feminin : "");
+  const [m, setM] = useState(j.sorte === "accord" ? j.masculin : "");
+  const valeur = valeurEnLigne(jeton, ctx);
+  const proche = j.sorte === "inconnu" ? suggestion(j.nom) : undefined;
+  const qui = ctx.destinataire ? ctx.destinataire.fiche.nom : "";
+
+  return createPortal(
+    <div ref={boite} className="bulle-champ" role="dialog" aria-label="Champ du courrier" style={style}>
+      {j.sorte === "accord" ? (
+        <form
+          onSubmit={(e: FormEvent) => {
+            e.preventDefault();
+            if (f.trim() && m.trim()) {
+              onChanger(`${f.trim()}|${m.trim()}`);
+              onFermer();
+            }
+          }}
+        >
+          <p className="bulle-champ__titre"><span className="fr-icon-parent-line fr-icon--sm" aria-hidden="true" /> Accord selon la civilité</p>
+          <div className="bulle-champ__deux">
+            <div className="fr-input-group fr-mb-0">
+              <label className="fr-label fr-text--sm" htmlFor="bulle-f">Madame</label>
+              <input id="bulle-f" className="fr-input" value={f} autoFocus onChange={(e) => setF(e.target.value)} />
+            </div>
+            <div className="fr-input-group fr-mb-0">
+              <label className="fr-label fr-text--sm" htmlFor="bulle-m">Monsieur</label>
+              <input id="bulle-m" className="fr-input" value={m} onChange={(e) => setM(e.target.value)} />
+            </div>
+          </div>
+          <p className="bulle-champ__note">Civilité inconnue : « {f || "…"} ou {m || "…"} ».</p>
+          <div className="bulle-champ__actions">
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-delete-line fr-btn--icon-left" onClick={onRetirer}>Retirer</button>
+            <button type="submit" className="fr-btn fr-btn--sm" disabled={!f.trim() || !m.trim()}>Appliquer</button>
+          </div>
+        </form>
+      ) : j.sorte === "inconnu" ? (
+        <>
+          <p className="bulle-champ__titre bulle-champ__titre--alerte"><span className="fr-icon-question-line fr-icon--sm" aria-hidden="true" /> Champ inconnu : «{j.nom}»</p>
+          <p className="bulle-champ__note">L'outil ne sait pas quoi mettre ici. {proche ? "Une faute de frappe ?" : "Dites-lui à quoi il correspond : ce sera retenu pour tout le courrier."}</p>
+          {proche && (
+            <button type="button" className="fr-btn fr-btn--sm fr-mb-1w" onClick={() => { onChanger(proche.nom); onFermer(); }}>
+              Remplacer par «{proche.nom}»
+            </button>
+          )}
+          <div className="fr-select-group fr-mb-1w">
+            <label className="fr-label fr-text--sm" htmlFor="bulle-corr">Correspond à</label>
+            <select id="bulle-corr" className="fr-select" defaultValue="" onChange={(e) => { ctx.onCorrespondance(j.nom, e.target.value === "-" ? "" : e.target.value); onFermer(); }}>
+              <option value="" disabled>Choisir un champ…</option>
+              <option value="-">Rien : le laisser vide</option>
+              <OptionsChamps />
+            </select>
+          </div>
+          <div className="bulle-champ__actions">
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-delete-line fr-btn--icon-left" onClick={onRetirer}>Retirer</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="bulle-champ__titre"><span className="fr-icon-braces-line fr-icon--sm" aria-hidden="true" /> {j.sorte === "champ" ? j.champ.nom : jeton}</p>
+          {j.sorte === "champ" && j.champ.aide && <p className="bulle-champ__note">{j.champ.aide}</p>}
+          {j.sorte === "vide" && <p className="bulle-champ__note">Ce champ d'un ancien modèle est laissé vide.</p>}
+          {valeur !== null && (
+            <p className="bulle-champ__valeur">
+              <span className="bulle-champ__qui">Pour {qui} :</span> {valeur.trim() ? valeur : <em>vide</em>}
+            </p>
+          )}
+          <div className="fr-select-group fr-mb-1w">
+            <label className="fr-label fr-text--sm" htmlFor="bulle-autre">Remplacer par</label>
+            <select id="bulle-autre" className="fr-select" value={j.sorte === "champ" ? j.champ.nom : ""} onChange={(e) => { onChanger(e.target.value); onFermer(); }}>
+              {j.sorte !== "champ" && <option value="" disabled>Choisir un champ…</option>}
+              <OptionsChamps />
+            </select>
+          </div>
+          <div className="bulle-champ__actions">
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-delete-line fr-btn--icon-left" onClick={onRetirer}>Retirer</button>
+          </div>
+        </>
+      )}
+    </div>,
+    document.body,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Le menu qui s'ouvre en tapant « { » ou « « »
+
+type Proposition = { sorte: "champ"; champ: Champ } | { sorte: "accord"; feminin: string; masculin: string } | { sorte: "aide-accord" };
+
+/** Les champs qui répondent à ce qu'on tape, du plus probable au moins probable. */
+export function propositions(requete: string): Proposition[] {
+  // « « » suivi d'une espace : c'est un guillemet de citation, pas un champ.
+  if (/^[\s  ]/.test(requete)) return [];
+  if (requete.includes("|")) {
+    const [f, m] = requete.split("|").map((x) => x.trim());
+    return f && m ? [{ sorte: "accord", feminin: f, masculin: m }] : [{ sorte: "aide-accord" }];
+  }
+  const q = cleChamp(requete);
+  if (!q) return [...CHAMPS.map((c): Proposition => ({ sorte: "champ", champ: c })), { sorte: "aide-accord" }];
+  const notes = CHAMPS.map((c) => {
+    const n = cleChamp(c.nom);
+    const note = n.startsWith(q) ? 0 : n.split(" ").some((mot) => mot.startsWith(q)) ? 1 : n.includes(q) ? 2 : normaliser(c.aide).includes(q) ? 3 : 9;
+    return { c, note };
+  })
+    .filter((x) => x.note < 9)
+    .sort((a, b) => a.note - b.note);
+  const r: Proposition[] = notes.map((x) => ({ sorte: "champ", champ: x.c }));
+  if ("accord".startsWith(q)) r.push({ sorte: "aide-accord" });
+  return r.slice(0, 12);
+}
+
+interface EtatSuggestion {
+  items: Proposition[];
+  rect: DOMRect | null;
+  choisir: (p: Proposition) => void;
+}
+
+interface Pont {
+  maj: (p: SuggestionProps<Proposition, Proposition> | null) => void;
+  touche: (e: KeyboardEvent) => boolean;
+}
+
+/** §COURRIERS-EDITEUR-SUGGESTION — Deux déclencheurs, « { » et « « », un seul menu. */
+function extensionSuggestion(pont: RefObject<Pont>) {
+  return Extension.create({
+    name: "suggestionChamps",
+    addProseMirrorPlugins() {
+      return (["{", "«"] as const).map((char) =>
+        Suggestion<Proposition, Proposition>({
+          editor: this.editor,
+          char,
+          pluginKey: new PluginKey(`champs-${char === "{" ? "accolade" : "chevron"}`),
+          allowSpaces: true,
+          // « l'«Établissement» », « («Commune») » : le déclencheur peut suivre n'importe quoi.
+          allowedPrefixes: null,
+          decorationClass: "suggestion-en-cours",
+          items: ({ query }) => propositions(query),
+          command: ({ editor, range, props }) => {
+            if (props.sorte === "aide-accord") return;
+            const jeton = props.sorte === "accord" ? `${props.feminin}|${props.masculin}` : props.champ.nom;
+            editor.chain().focus().deleteRange(range).insertContent({ type: "champ", attrs: { jeton } }).run();
+          },
+          render: () => ({
+            onStart: (p) => pont.current.maj(p),
+            onUpdate: (p) => pont.current.maj(p),
+            onExit: () => pont.current.maj(null),
+            onKeyDown: ({ event }) => pont.current.touche(event),
+          }),
+        }),
+      );
+    },
+  });
+}
+
+/** Le menu lui-même, posé sous le curseur. */
+function MenuSuggestion({ etat, indice, onIndice }: { etat: EtatSuggestion; indice: number; onIndice: (i: number) => void }) {
+  const ctx = useContext(EditeurContexte);
+  const boite = useRef<HTMLDivElement>(null);
+  const [style, setStyle] = useState<CSSProperties>({ visibility: "hidden" });
+  useLayoutEffect(() => {
+    const r = etat.rect;
+    const b = boite.current?.getBoundingClientRect();
+    if (!r || !b) return;
+    const dessous = r.bottom + 6 + b.height < window.innerHeight || r.top - 6 - b.height < 0;
+    setStyle({ top: dessous ? r.bottom + 6 : r.top - 6 - b.height, left: Math.max(8, Math.min(r.left - 8, window.innerWidth - b.width - 8)) });
+  }, [etat]);
+  useEffect(() => {
+    boite.current?.querySelector(`[data-indice="${indice}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [indice]);
+  return createPortal(
+    <div ref={boite} className="menu-champs" role="listbox" aria-label="Champs à insérer" style={style}>
+      <ul className="menu-champs__liste">
+        {etat.items.map((p, i) => {
+          const choisi = i === indice;
+          if (p.sorte === "aide-accord")
+            return (
+              <li key="accord" data-indice={i} className={`menu-champs__aide${choisi ? " est-choisi" : ""}`} role="option" aria-selected={choisi} onMouseEnter={() => onIndice(i)}>
+                <span className="fr-icon-parent-line fr-icon--sm" aria-hidden="true" /> <span><strong>Un accord ?</strong> Tapez la forme féminine, une barre, puis la masculine : <kbd>chère|cher</kbd></span>
+              </li>
+            );
+          const jeton = p.sorte === "accord" ? `${p.feminin}|${p.masculin}` : p.champ.nom;
+          const valeur = valeurEnLigne(jeton, ctx);
+          return (
+            <li
+              key={jeton}
+              data-indice={i}
+              className={`menu-champs__item${choisi ? " est-choisi" : ""}`}
+              role="option"
+              aria-selected={choisi}
+              onMouseEnter={() => onIndice(i)}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                etat.choisir(p);
+              }}
+            >
+              <span className={`menu-champs__nom menu-champs__nom--${p.sorte}`}>{p.sorte === "accord" ? `${p.feminin} / ${p.masculin}` : p.champ.nom}</span>
+              <span className="menu-champs__exemple">
+                {p.sorte === "accord" ? "Accord selon la civilité" : valeur !== null ? valeur || "vide pour ce destinataire" : p.champ.exemple.replace(/\n/g, " · ")}
+              </span>
+              {p.sorte === "champ" && <span className="menu-champs__groupe">{p.champ.groupe}</span>}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="menu-champs__pied"><kbd>↑</kbd><kbd>↓</kbd> choisir · <kbd>Entrée</kbd> insérer · <kbd>Échap</kbd> fermer</p>
+    </div>,
+    document.body,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// L'éditeur
+
+/** Le document d'une seule ligne (l'objet) : un paragraphe, pas davantage. */
+const DocumentUneLigne = Node.create({ name: "doc", topNode: true, content: "paragraph" });
+
+export function EditeurRiche({
+  valeur,
+  onChange,
+  uneLigne = false,
+  placeholder,
+  etiquette,
+  onActif,
+  onEntree,
+  onPret,
+  className,
+}: {
+  valeur: string;
+  onChange: (texte: string) => void;
+  uneLigne?: boolean;
+  placeholder: string;
+  /** Nom de la zone, pour les lecteurs d'écran (« Corps du courrier »). */
+  etiquette: string;
+  /** La zone reçoit le curseur : le ruban agira sur elle. */
+  onActif?: (e: Editor) => void;
+  /** Entrée dans une zone d'une ligne : on passe à la suivante. */
+  onEntree?: () => void;
+  /** L'éditeur est prêt : le ruban peut s'en servir avant même le premier clic. */
+  onPret?: (e: Editor) => void;
+  className?: string;
+}) {
+  const [sugg, setSugg] = useState<EtatSuggestion | null>(null);
+  const [indice, setIndice] = useState(0);
+  const etatRef = useRef({ sugg, indice });
+  etatRef.current = { sugg, indice };
+  const dernierTexte = useRef(valeur);
+  const changer = useRef(onChange);
+  changer.current = onChange;
+  const entree = useRef(onEntree);
+  entree.current = onEntree;
+  const actif = useRef(onActif);
+  actif.current = onActif;
+
+  const pont = useRef<Pont>({
+    maj: (p) => {
+      if (!p || !p.items.length) {
+        setSugg(null);
+        return;
+      }
+      setSugg((avant) => {
+        if (!avant || avant.items.length !== p.items.length) setIndice(0);
+        return { items: p.items, rect: p.clientRect?.() ?? null, choisir: (x) => p.command(x) };
+      });
+    },
+    touche: (e) => {
+      const { sugg: s, indice: i } = etatRef.current;
+      if (!s || !s.items.length) return false;
+      if (e.key === "ArrowDown") {
+        setIndice((i + 1) % s.items.length);
+        return true;
+      }
+      if (e.key === "ArrowUp") {
+        setIndice((i - 1 + s.items.length) % s.items.length);
+        return true;
+      }
+      if (e.key === "Enter" || e.key === "Tab") {
+        const p = s.items[i];
+        if (p && p.sorte !== "aide-accord") {
+          s.choisir(p);
+          return true;
+        }
+        return false;
+      }
+      if (e.key === "Escape") {
+        setSugg(null);
+        return true;
+      }
+      return false;
+    },
+  });
+
+  const extensions = useMemo(
+    () => [
+      StarterKit.configure({
+        heading: false,
+        codeBlock: false,
+        code: false,
+        blockquote: false,
+        horizontalRule: false,
+        strike: false,
+        link: false,
+        orderedList: false,
+        hardBreak: false,
+        trailingNode: false,
+        ...(uneLigne ? { document: false, bulletList: false, listItem: false, listKeymap: false } : {}),
+      }),
+      ...(uneLigne ? [DocumentUneLigne] : []),
+      Placeholder.configure({ placeholder }),
+      NoeudChamp,
+      extensionSuggestion(pont),
+      Extension.create({
+        name: "entreeUneLigne",
+        addKeyboardShortcuts: (): Record<string, () => boolean> =>
+          uneLigne
+            ? {
+                Enter: () => {
+                  entree.current?.();
+                  return true;
+                },
+              }
+            : {},
+      }),
+    ],
+    // Les extensions se créent une fois pour toutes : la valeur du texte de remplacement suffit.
+    [uneLigne, placeholder],
+  );
+
+  const editor = useEditor({
+    extensions,
+    content: versDocument(valeur, uneLigne),
+    shouldRerenderOnTransaction: false,
+    editorProps: {
+      attributes: {
+        class: `editeur-riche__zone${className ? ` ${className}` : ""}`,
+        "aria-label": etiquette,
+        role: "textbox",
+        "aria-multiline": uneLigne ? "false" : "true",
+        spellcheck: "true",
+        lang: "fr",
+      },
+    },
+    onUpdate: ({ editor: e }) => {
+      const t = versTexte(e.getJSON());
+      dernierTexte.current = t;
+      changer.current(t);
+    },
+    onFocus: ({ editor: e }) => actif.current?.(e),
+  });
+
+  const pret = useRef(onPret);
+  pret.current = onPret;
+  useEffect(() => {
+    if (editor) pret.current?.(editor);
+  }, [editor]);
+
+  // Un texte changé du dehors (modèle ouvert, nouveau courrier) remplace le contenu ; nos propres
+  // modifications, elles, ne reviennent pas en boucle.
+  useEffect(() => {
+    if (!editor || valeur === dernierTexte.current) return;
+    dernierTexte.current = valeur;
+    editor.commands.setContent(versDocument(valeur, uneLigne), { emitUpdate: false });
+  }, [editor, valeur, uneLigne]);
+
+  return (
+    <div className="editeur-riche">
+      <EditorContent editor={editor} />
+      {sugg && <MenuSuggestion etat={sugg} indice={Math.min(indice, sugg.items.length - 1)} onIndice={setIndice} />}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Le ruban
+
+/** §COURRIERS-RUBAN — Le ruban d'outils, sur la zone active. */
+export function Ruban({
+  editeur,
+  word,
+  maireAuMasculin,
+  onMaireAuMasculin,
+  valeurs,
+  onValeurs,
+  navigation,
+  onEnTete,
+}: {
+  editeur: Editor | null;
+  /** Avec un modèle Word : on copie les champs au lieu de les insérer. */
+  word: boolean;
+  maireAuMasculin: boolean;
+  onMaireAuMasculin: (v: boolean) => void;
+  valeurs: boolean;
+  onValeurs: (v: boolean) => void;
+  /** Le sélecteur de destinataire (aperçu des valeurs). */
+  navigation?: React.ReactNode;
+  onEnTete?: () => void;
+}) {
+  const etat = useEditorState({
+    editor: editeur,
+    selector: ({ editor: e }) =>
+      e
+        ? {
+            gras: e.isActive("bold"),
+            italique: e.isActive("italic"),
+            souligne: e.isActive("underline"),
+            liste: e.isActive("bulletList"),
+            listePossible: e.can().toggleBulletList(),
+            annuler: e.can().undo(),
+            refaire: e.can().redo(),
+          }
+        : null,
+  });
+  const [menu, setMenu] = useState<"" | "champs" | "accord">("");
+  const [message, setMessage] = useState("");
+  const boite = useRef<HTMLDivElement>(null);
+  useFermeture(boite, () => setMenu(""));
+
+  useEffect(() => {
+    if (!message) return;
+    const t = window.setTimeout(() => setMessage(""), 5000);
+    return () => window.clearTimeout(t);
+  }, [message]);
+
+  const placer = async (jeton: string) => {
+    setMenu("");
+    if (!word && editeur) {
+      editeur.chain().focus().insertContent({ type: "champ", attrs: { jeton } }).run();
+      return;
+    }
+    const texte = `«${jeton}»`;
+    try {
+      await navigator.clipboard.writeText(texte);
+      setMessage(`${texte} est copié : collez-le dans votre modèle Word, à sa place (Ctrl V).`);
+    } catch {
+      setMessage(`Recopiez ce champ dans votre modèle Word : ${texte}`);
+    }
+  };
+
+  const bouton = (libelle: string, raccourci: string, actif: boolean | undefined, action: () => void, contenu: React.ReactNode, desactive = false) => (
+    <button
+      type="button"
+      className={`ruban__bouton${actif ? " est-actif" : ""}`}
+      aria-pressed={actif}
+      aria-label={`${libelle} (${raccourci})`}
+      title={`${libelle} (${raccourci})`}
+      disabled={!editeur || desactive}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={action}
+    >
+      {contenu}
+    </button>
+  );
+
+  return (
+    <div className="ruban" role="toolbar" aria-label="Outils du courrier" ref={boite}>
+      {!word && (
+        <>
+          <div className="ruban__groupe" aria-label="Historique">
+            {bouton("Annuler", "Ctrl Z", undefined, () => editeur?.chain().focus().undo().run(), <span className="fr-icon-arrow-go-back-line fr-icon--sm" aria-hidden="true" />, !etat?.annuler)}
+            {bouton("Rétablir", "Ctrl Y", undefined, () => editeur?.chain().focus().redo().run(), <span className="fr-icon-arrow-go-forward-line fr-icon--sm" aria-hidden="true" />, !etat?.refaire)}
+          </div>
+          <div className="ruban__groupe" aria-label="Mise en forme">
+            {bouton("Gras", "Ctrl B", etat?.gras, () => editeur?.chain().focus().toggleBold().run(), <strong>G</strong>)}
+            {bouton("Italique", "Ctrl I", etat?.italique, () => editeur?.chain().focus().toggleItalic().run(), <em>I</em>)}
+            {bouton("Souligné", "Ctrl U", etat?.souligne, () => editeur?.chain().focus().toggleUnderline().run(), <u>S</u>)}
+            {bouton("Liste à puces", "Ctrl Maj 8", etat?.liste, () => editeur?.chain().focus().toggleBulletList().run(), <span className="fr-icon-list-unordered fr-icon--sm" aria-hidden="true" />, !etat?.listePossible && !etat?.liste)}
+          </div>
+        </>
+      )}
+
+      <div className="ruban__groupe" aria-label="Champs">
+        <div className="ruban__menu">
+          <button type="button" className="ruban__bouton ruban__bouton--texte" aria-expanded={menu === "champs"} onMouseDown={(e) => e.preventDefault()} onClick={() => setMenu(menu === "champs" ? "" : "champs")}>
+            <span className="fr-icon-braces-line fr-icon--sm" aria-hidden="true" /> {word ? "Copier un champ" : "Champ"} <span className="fr-icon-arrow-down-s-line fr-icon--sm" aria-hidden="true" />
+          </button>
+          {menu === "champs" && (
+            <div className="ruban__panneau ruban__panneau--champs" role="menu">
+              {!word && <p className="ruban__astuce">Astuce : tapez <kbd>{"{"}</kbd> dans le texte pour chercher un champ sans quitter le clavier.</p>}
+              {GROUPES.map((g) => (
+                <div key={g} className="ruban__section">
+                  <p className="ruban__titre">{g}</p>
+                  {CHAMPS.filter((c) => c.groupe === g).map((c) => (
+                    <button key={c.nom} type="button" role="menuitem" className="ruban__champ" title={c.aide || undefined} onMouseDown={(e) => e.preventDefault()} onClick={() => void placer(c.nom)}>
+                      <span className="ruban__nom">{c.nom}</span>
+                      <span className="ruban__exemple">{c.exemple.split("\n")[0]}{c.exemple.includes("\n") ? "…" : ""}</span>
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="ruban__menu">
+          <button type="button" className="ruban__bouton ruban__bouton--texte" aria-expanded={menu === "accord"} onMouseDown={(e) => e.preventDefault()} onClick={() => setMenu(menu === "accord" ? "" : "accord")}>
+            <span className="fr-icon-parent-line fr-icon--sm" aria-hidden="true" /> Accord
+          </button>
+          {menu === "accord" && <PanneauAccord word={word} onInserer={(f, m) => void placer(`${f}|${m}`)} />}
+        </div>
+      </div>
+
+      {!word && (
+        <div className="ruban__groupe ruban__groupe--apercu" aria-label="Affichage des champs">
+          <div className="ruban__bascule" role="radiogroup" aria-label="Afficher">
+            <button type="button" role="radio" aria-checked={!valeurs} className={!valeurs ? "est-actif" : ""} onClick={() => onValeurs(false)}>Champs</button>
+            <button type="button" role="radio" aria-checked={valeurs} className={valeurs ? "est-actif" : ""} onClick={() => onValeurs(true)}>Valeurs</button>
+          </div>
+          {valeurs && navigation}
+        </div>
+      )}
+
+      <div className="ruban__groupe" aria-label="Formules">
+        <div className="fr-checkbox-group fr-checkbox-group--sm ruban__case">
+          <input type="checkbox" id="ruban-maire" checked={maireAuMasculin} onChange={(e) => onMaireAuMasculin(e.target.checked)} />
+          <label className="fr-label" htmlFor="ruban-maire" title="S'applique à toutes les formules d'appel et adresses du document, pour toutes les mairies dirigées par une femme.">« Madame le Maire »</label>
+        </div>
+      </div>
+
+      {onEnTete && (
+        <div className="ruban__groupe ruban__groupe--fin">
+          <button type="button" className="ruban__bouton ruban__bouton--texte" onClick={onEnTete}>
+            <span className="fr-icon-file-text-line fr-icon--sm" aria-hidden="true" /> En-tête
+          </button>
+        </div>
+      )}
+      {message && <p className="ruban__message" role="status">{message}</p>}
+    </div>
+  );
+}
+
+/** Le petit formulaire d'accord du ruban. */
+function PanneauAccord({ word, onInserer }: { word: boolean; onInserer: (f: string, m: string) => void }) {
+  const [f, setF] = useState("");
+  const [m, setM] = useState("");
+  return (
+    <form
+      className="ruban__panneau ruban__panneau--accord"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (f.trim() && m.trim()) onInserer(f.trim(), m.trim());
+      }}
+    >
+      <p className="fr-text--sm fr-mb-1w">Un mot qui s'accorde avec la personne. L'outil choisit selon sa civilité, et écrit les deux formes si elle est inconnue.</p>
+      <div className="bulle-champ__deux">
+        <div className="fr-input-group fr-mb-0">
+          <label className="fr-label fr-text--sm" htmlFor="accord-f">Madame</label>
+          <input id="accord-f" className="fr-input" value={f} placeholder="chère" autoFocus onChange={(e) => setF(e.target.value)} />
+        </div>
+        <div className="fr-input-group fr-mb-0">
+          <label className="fr-label fr-text--sm" htmlFor="accord-m">Monsieur</label>
+          <input id="accord-m" className="fr-input" value={m} placeholder="cher" onChange={(e) => setM(e.target.value)} />
+        </div>
+      </div>
+      <button type="submit" className="fr-btn fr-btn--sm fr-mt-1w" disabled={!f.trim() || !m.trim()}>{word ? "Copier l'accord" : "Insérer"}</button>
+    </form>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// En-tête et lieu
+
+/** §COURRIERS-REGLAGES — L'expéditeur et le lieu des courriers rédigés dans l'outil, communs à l'équipe. */
+export const CLE_EXPEDITEUR = "CourrierExpediteur";
+export const CLE_LIEU = "CourrierLieu";
+export const EXPEDITEUR_PAR_DEFAUT = "Direction des services départementaux de l'éducation nationale d'Eure-et-Loir\nDivision de la prospective et des moyens";
+export const LIEU_PAR_DEFAUT = "Chartres";
+
+export function FenetreEnTete({ expediteur, lieu, onEnregistrer, onFermer }: { expediteur: string; lieu: string; onEnregistrer: (expediteur: string, lieu: string) => Promise<void>; onFermer: () => void }) {
+  const [e, setE] = useState(expediteur);
+  const [l, setL] = useState(lieu);
+  const [enCours, setEnCours] = useState(false);
+  const [erreur, setErreur] = useState("");
+  return (
+    <Fenetre titre="En-tête et lieu des courriers" onFermer={onFermer}>
+      <p className="fr-text--sm texte-discret">Communs à toute l'équipe, pour les courriers rédigés dans l'outil. Un modèle Word, lui, garde son propre papier à en-tête.</p>
+      <div className="fr-input-group">
+        <label className="fr-label" htmlFor="entete-exp">Expéditeur<span className="fr-hint-text">En haut à gauche, ligne par ligne : service, affaire suivie par, téléphone…</span></label>
+        <textarea id="entete-exp" className="fr-input" rows={5} value={e} onChange={(x) => setE(x.target.value)} />
+      </div>
+      <div className="fr-input-group">
+        <label className="fr-label" htmlFor="entete-lieu">Lieu<span className="fr-hint-text">La lettre est datée « {l.trim() || "…"}, le 3 décembre 2026 ».</span></label>
+        <input id="entete-lieu" className="fr-input" value={l} onChange={(x) => setL(x.target.value)} />
+      </div>
+      {erreur && <p className="fr-error-text" role="alert">{erreur}</p>}
+      <ul className="fr-btns-group fr-btns-group--inline-md fr-btns-group--right">
+        <li><button type="button" className="fr-btn fr-btn--secondary" onClick={onFermer}>Annuler</button></li>
+        <li>
+          <button
+            type="button"
+            className="fr-btn"
+            disabled={enCours}
+            onClick={async () => {
+              setEnCours(true);
+              try {
+                await onEnregistrer(e.trim(), l.trim());
+                onFermer();
+              } catch (x) {
+                setErreur(x instanceof Error ? x.message : String(x));
+                setEnCours(false);
+              }
+            }}
+          >
+            Enregistrer pour l'équipe
+          </button>
+        </li>
+      </ul>
+    </Fenetre>
+  );
+}

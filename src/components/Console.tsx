@@ -88,6 +88,9 @@ export function Console() {
       { id: "dossiers", groupe: "Aller à", titre: "Mes dossiers", icone: "fr-icon-folder-2-line", lancer: aller("#/mes-dossiers") },
       { id: "indicateurs", groupe: "Aller à", titre: "Indicateurs", icone: "fr-icon-line-chart-line", lancer: aller("#/indicateurs") },
       { id: "equipe", groupe: "Aller à", titre: "Gérer l'équipe", icone: "fr-icon-team-line", lancer: aller("#/equipe") },
+      { id: "annuaire", groupe: "Aller à", titre: "Annuaire", icone: "fr-icon-booklet-line", lancer: aller("#/annuaire") },
+      { id: "carte", groupe: "Aller à", titre: "Carte", icone: "fr-icon-road-map-line", lancer: aller("#/carte") },
+      { id: "courriers", groupe: "Aller à", titre: "Courriers (publipostage)", icone: "fr-icon-mail-line", lancer: aller("#/courriers") },
       { id: "aide", groupe: "Aller à", titre: "Aide et documentation", icone: "fr-icon-book-2-line", lancer: aller("#/aide") },
       ...[
         ["retours", "Retours de l'équipe", "fr-icon-feedback-line"],

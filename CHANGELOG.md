@@ -6,6 +6,35 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.18.0 — les courriers (3 décembre 2026)
+
+Le publipostage, enfin sans Excel tenu à la main ni sueurs froides : premier volet du hub métier.
+
+- Nouvelle page **Courriers** (tuile de l'accueil, à la place de « Outils, bientôt » ; menu
+  Paramètres), en trois étapes : destinataires, courrier, aperçu et envoi.
+- **Destinataires** pris dans l'annuaire : écoles, collèges, lycées, services, mairies ; filtres
+  par circonscription, secteur de collège, bassin, statut, nature ; sélection gardée d'un filtre
+  à l'autre. **Un courrier par commune**, au maire, avec la liste des établissements cochés.
+- **Éditeur de texte** sur une feuille A4 fidèle à la lettre produite : gras, italique,
+  souligné, listes, annuler et rétablir ; ruban qui reste en vue ; les champs sont des
+  étiquettes insécables, insérées en tapant `{` (liste filtrée, avec la valeur de chaque champ
+  pour le destinataire choisi), cliquables pour les remplacer ou les corriger ; affichage des
+  noms ou des valeurs ; repère de fin de première page.
+- **Accords** selon la civilité (`{chère|cher}`), et les deux formes si elle est inconnue ; case
+  **« Madame le Maire »** appliquée d'un geste à tout le courrier ; espaces insécables de la
+  typographie française posées d'office.
+- **Modèles Word maison** : champs tapés entre chevrons (le ruban les copie), anciens modèles
+  de publipostage repris, champs inconnus rapprochés d'un champ connu et retenus avec le modèle.
+- **Sorties** : un seul fichier Word, une lettre par section (le papier à en-tête reparaît sur
+  chaque lettre, les numéros de page repartent à 1) ; l'envoi par courriel, un message
+  personnalisé par destinataire ; le **publipostage Word classique**, document principal à vrais
+  champs de fusion (accords en champs conditionnels) et base Excel assortie.
+- **Modèles de l'équipe**, rangés dans le document (nouvelle table Courriers) ; brouillon gardé
+  sur le poste à chaque frappe.
+- La page et son éditeur (ProseMirror, par TipTap, licence MIT) se chargent à part, à la première
+  visite : l'ouverture de l'outil n'en est pas alourdie.
+- Dans Grist : **Mettre à jour le document** (une table ajoutée, Courriers), comme d'habitude.
+
 ## 0.17.1 — auteur, licence et documentation (3 décembre 2026)
 
 L'outil dit désormais qui l'a fait, et à quelles conditions on peut le reprendre.

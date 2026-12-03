@@ -6,7 +6,7 @@
  * widget sans Grist et sans données réelles.
  *
  * Il ne sert qu'en développement : npm run dev, puis /banc-essai/?etat=… où l'état de départ vaut
- * vide, lot0 à lot14, installe ou complet (un document de démonstration bien garni). Paramètres
+ * vide, lot0 à lot15, installe ou complet (un document de démonstration bien garni). Paramètres
  * facultatifs, à combiner librement :
  *   email=…, nom=…, role=…, bureau=1D,2D, admin=oui, rattache=non, absence=oui, ton=0..3,
  *   vous=oui, theme=…, visite=oui, fermeture=oui, secteurs=oui (secteurs fictifs déjà importés),
@@ -197,8 +197,8 @@ if (etat !== "vide") {
   ajouterLigne(table("Agents"), { Email: "sophie.martin@ac-orleans-tours.fr", Prenom: "Sophie", Nom: "Martin", Role: "Cheffe de bureau", Bureau: ["L", "1D"], Actif: true });
   ajouterLigne(table("Agents"), { Email: "helene.morin@ac-orleans-tours.fr", Prenom: "Hélène", Nom: "Morin", Role: "Agent", Bureau: ["L", "1D", "2D"], Actif: true });
 }
-const avant = (lot: number) => ["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12", "lot13", "lot14"].slice(0, lot).includes(etat);
-if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12", "lot13", "lot14", "installe", "complet"].includes(etat)) {
+const avant = (lot: number) => ["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12", "lot13", "lot14", "lot15"].slice(0, lot).includes(etat);
+if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12", "lot13", "lot14", "lot15", "installe", "complet"].includes(etat)) {
   const ag = table("Agents");
   ajouterColonne(ag, "NomComplet", { type: "Text", isFormula: true, formula: '" ".join(...)  $Prenom $Nom' });
   if (etat !== "lot1") {
@@ -308,8 +308,29 @@ if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "
       ] as const) ajouterLigne(table("Secteurs"), { Annee: "2026", CodeCommune, Commune, College, UAI, Effectif, Origine: "secteur" });
     }
   }
+  if (!avant(13)) {
+    // lot 16 et suivants : modèles de courrier (publipostage), deux exemples fictifs.
+    creerTableSimple("Courriers", [
+      ["Titre", "Text"], ["Source", "Choice"], ["Destinataires", "Text"], ["ParCommune", "Bool"], ["Objet", "Text"], ["Texte", "Text"], ["Signature", "Text"], ["Fichier", "Attachments"],
+      ["NomFichier", "Text"], ["Correspondances", "Text"], ["CreePar", "Text", "user.Email"], ["MajLe", "DateTime:Europe/Paris"], ["MajPar", "Text"],
+    ]);
+    if (etat === "complet") {
+      ajouterLigne(table("Courriers"), {
+        Titre: "EILE : information des maires", Source: "Texte", Destinataires: "ecole", ParCommune: true, Objet: "Enseignements internationaux de langues étrangères",
+        Texte: "«Formule d'appel»,\nJ'ai l'honneur de vous informer que des enseignements internationaux de langues étrangères (EILE) seront proposés à la rentrée prochaine dans les établissements suivants de votre commune : «Liste des établissements».\nJe vous serais reconnaissant de bien vouloir leur réserver le meilleur accueil.\nJe vous prie d'agréer, «Formule d'appel», l'expression de ma considération distinguée.",
+        Signature: "Pour le directeur académique,\nLe chef de division", Correspondances: "{}", MajLe: maintenant, MajPar: "helene.morin@ac-orleans-tours.fr",
+      });
+      ajouterLigne(table("Courriers"), {
+        Titre: "Enquête de rentrée : relance des directions", Source: "Texte", Destinataires: "ecole", ParCommune: false, Objet: "Enquête de rentrée",
+        Texte: "«Formule d'appel»,\nSauf erreur de ma part, l'enquête de rentrée de l'établissement « «Établissement» » ne nous est pas encore parvenue. Je vous serais **très reconnaissant** de bien vouloir la retourner avant la fin de la semaine.\nJe reste à votre disposition et vous prie d'agréer, «Formule d'appel», mes salutations les meilleures.",
+        Signature: "Hélène Morin\nDivision de la prospective et des moyens", Correspondances: "{}", MajLe: maintenant, MajPar: "helene.morin@ac-orleans-tours.fr",
+      });
+      ajouterLigne(table("Configuration"), { Cle: "CourrierExpediteur", Valeur: "Direction des services départementaux de l'éducation nationale d'Eure-et-Loir\nDivision de la prospective et des moyens" });
+      ajouterLigne(table("Configuration"), { Cle: "CourrierLieu", Valeur: "Chartres" });
+    }
+  }
 }
-if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12", "lot13", "lot14"].includes(etat)) {
+if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12", "lot13", "lot14", "lot15"].includes(etat)) {
   const ag = table("Agents");
   ag.lignes.get(1)!.Genre = "Féminin";
   ajouterLigne(ag, { Email: "marc.durand@ac-orleans-tours.fr", Prenom: "Marc", Nom: "Durand", Role: "Chef de division", Bureau: ["L", "Division"], Actif: true, Genre: "Masculin" });
@@ -339,7 +360,7 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
   ajouterLigne(d, { Titre: "Ouvertures de classes 2D", Type: "Annuel", BureauPilote: "2D", Responsable: 2, Echeance: jour(20), Avancement: "En cours", CreeLe: maintenant - 86400 * 10 });
   const d7 = ajouterLigne(d, { Titre: "Dotations horaires", Type: "Annuel", BureauPilote: "2D", Responsable: paul, Echeance: jour(4), Avancement: "En cours", CreeLe: maintenant - 86400 * 15 });
   ajouterLigne(t, { Dossier: d7, Titre: "Tableau de répartition", Responsable: paul, Echeance: jour(4), Avancement: "À faire", Ordre: 1 });
-  if (["complet", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12", "lot13", "lot14"].includes(etat)) {
+  if (["complet", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12", "lot13", "lot14", "lot15"].includes(etat)) {
     const e = table("Etiquettes");
     const off = ajouterLigne(e, { Nom: "Carte scolaire", NomNormalise: "carte scolaire", Type: "Officielle", Portee: "2D", Couleur: "purple-glycine", Auteur: "julie.bernard@ac-orleans-tours.fr" });
     const eq = ajouterLigne(e, { Nom: "Relance mairie", NomNormalise: "relance mairie", Type: "Équipe", Couleur: "orange-terre-battue", Auteur: "helene.morin@ac-orleans-tours.fr" });

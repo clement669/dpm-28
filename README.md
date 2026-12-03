@@ -43,7 +43,7 @@ et seulement d'une adresse, sans nom ni autre information.
 
 ## Où en est-on
 
-Nous en sommes au **lot 15 (cartes), version 0.17.1**. L'outil compte aujourd'hui :
+Nous en sommes au **lot 16 (courriers), version 0.18.0**. L'outil compte aujourd'hui :
 
 - l'accueil, « Mes dossiers », la fiche d'un dossier avec ses tâches, ses jalons, ses situations
   d'attente et sa discussion ;
@@ -63,7 +63,11 @@ Nous en sommes au **lot 15 (cartes), version 0.17.1**. L'outil compte aujourd'hu
   import des civilités, petit plan IGN) ;
 - l'outil Carte (Leaflet sur le Plan IGN), avec ses zones au choix : secteurs de collège
   importés, circonscriptions, bassins de formation ; la recherche d'adresse ; le 0 de sortie
-  pour MiCollab.
+  pour MiCollab ;
+- les courriers (publipostage) : destinataires pris dans l'annuaire, éditeur de texte sur une
+  feuille A4 où les champs sont des étiquettes, accords selon la civilité, modèles Word maison,
+  un fichier Word d'une lettre par page, l'envoi par courriel un par un, et le publipostage Word
+  classique (document principal et base Excel).
 
 Le détail, lot par lot, est consigné dans le [journal des versions](CHANGELOG.md).
 
@@ -89,7 +93,7 @@ propre à la division.
 | `src/grist/` | La structure des tables (le schéma) et la gestion des sessions |
 | `src/lib/` | Les règles de gestion, sans aucune interface : échéances, droits, congés, annuaire, secteurs, géographie… Chaque lot y a son fichier de tests (`lotN.test.ts`) |
 | `src/technique/` | Ce qui parle au monde extérieur ou au navigateur : sources officielles, lecture des fichiers Excel, réglages du poste |
-| `src/ecrans/` | Les pages : accueil, dossiers, fiche, calendrier, congés, annuaire, carte, espace technicien, diagnostic… |
+| `src/ecrans/` | Les pages : accueil, dossiers, fiche, calendrier, congés, annuaire, carte, courriers, espace technicien, diagnostic… |
 | `src/components/` | Les éléments d'interface réutilisables (fenêtres, panneaux, formulaires, petits plans…) |
 | `src/hooks/` | Quelques crochets React d'usage général |
 | `src/aide/` | Les articles de l'aide intégrée, en Markdown, livrés avec chaque version |
