@@ -11,7 +11,7 @@ Comme dans le fichier Excel « Congés DPM » : un tableau par période de vacan
 - **Toute la période** : le bouton « ⋯ » à côté de votre nom pose ou retire toute la période.
 - **Annuler** : après chaque action, un bandeau en bas de l'écran propose d'annuler pendant quelques secondes.
 
-Les cases rayées ne se modifient pas : jours fériés, fermetures du service, indisponibilité longue. À droite, la phrase de décompte se met à jour toute seule, comme dans le fichier Excel : « **3 jours à poser**, du lundi 21 au mercredi 23 décembre ». Sur téléphone, elle s'affiche sous le nom.
+Les cases rayées ne se modifient pas : jours fériés, indisponibilité longue. Les cases **hachurées en bleu** sont une fermeture du service : tout le monde est en congé, ces jours comptent dans le décompte (ils sont à poser à la pointeuse) et il n'y a pas d'alerte de permanence. À droite, la phrase de décompte se met à jour toute seule, comme dans le fichier Excel : « **3 jours à poser**, du lundi 21 au mercredi 23 décembre ». Sur téléphone, elle s'affiche sous le nom.
 
 Un clic sur un jour (en haut du tableau) montre qui est présent le matin et l'après-midi.
 
@@ -40,6 +40,6 @@ Réservés au chef de division et à l'administrateur de l'outil, en bas de la p
 - **Toute une année d'un coup** : dès que le ministère publie le calendrier scolaire d'une année, un encadré propose d'ouvrir ses tableaux (Toussaint, Noël, hiver, printemps, Ascension, été), du premier au dernier jour ouvré de chaque période. **Préparer l'ouverture** : décochez ce qui ne sert pas, ajustez le nombre minimum de présents si besoin, puis ouvrez tout. L'équipe reçoit une seule notification. **Plus tard** masque l'encadré pendant une semaine.
 - **Nouveau tableau** : intitulé, premier et dernier jour, nombre minimum de présents (facultatif). Les vacances scolaires à venir sont proposées en un clic. Toute l'équipe est prévenue de l'ouverture.
 - **Permanence** : le nombre minimum de présents par défaut.
-- **Fermetures de service et ponts** : les jours fériés sont connus de l'outil ; ajoutez les autres jours non travaillés.
+- **Fermetures du service** : un jour ou une période (du… au…), par exemple la fermeture de fin d'année. Pendant une fermeture, toute l'équipe est en congé : ces jours sont comptés dans le décompte de chacun, car ils sont à poser à la pointeuse (sauf week-ends et jours fériés, qu'on ne pose pas), sans alerte de permanence. La liste indique combien de jours chacun aura à poser. Les jours fériés, eux, sont connus de l'outil.
 - **Indisponibilités longues** : la personne n'est pas comptée parmi les présents. Aucun motif n'est demandé ni enregistré.
 - **Reprendre un tableau Excel** : l'outil lit le fichier « Congés DPM » sur votre ordinateur (les demi-journées marquées d'une croix), vous montre ce qu'il a trouvé et rapproche les noms des fiches agents. Rien n'est enregistré avant votre confirmation, et un congé déjà présent n'est jamais dupliqué.

@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 0.14.2 — fermetures du service sur une période (3 décembre 2026)
+
+- Une fermeture du service se saisit du… au… (colonne JourFin de la table Fermetures). Pendant une
+  fermeture, toute l'équipe est en congé : ses jours ouvrés (hors week-ends et jours fériés) sont
+  comptés dans le décompte de chacun, puisqu'ils sont à poser à la pointeuse, sans alerte de
+  permanence. Cases hachurées en bleu dans les tableaux, nombre de jours à poser affiché dans les
+  réglages, chevauchements refusés. Ces jours suivent aussi dans « Mes congés dans mon agenda ».
+- Auparavant, un jour de fermeture était retiré du décompte (comme un jour férié) : ce n'était pas
+  la règle de la division.
+
 ## 0.14.1 — sauvegarde par la session Grist (3 décembre 2026)
 
 - Sauvegarde locale : grist.numerique.gouv.fr refuse le jeton du widget pour télécharger le

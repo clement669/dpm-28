@@ -49,9 +49,42 @@ export function feriesNommes(annee: number): Map<number, string> {
   ]);
 }
 
-/** Jour férié ou fermeture de service : son nom, sinon null. */
+/** Nom du jour férié, sinon null. */
+export function ferie(j: number): string | null {
+  return feriesNommes(utc(j).getUTCFullYear()).get(j) ?? null;
+}
+
+/** Dernier jour d'une fermeture (le premier s'il n'y en a qu'un). */
+export const finFermeture = (f: Fermeture) => (f.jourFin && f.jourFin > f.jour ? f.jourFin : f.jour);
+
+/** Lot 13 : fermeture obligatoire du service qui couvre ce jour (période du premier au dernier jour). */
+export function fermetureDu(j: number, fermetures: Fermeture[]): Fermeture | undefined {
+  return fermetures.find((f) => f.jour <= j && j <= finFermeture(f));
+}
+
+/** Jour non travaillé au bureau (férié ou fermeture du service) : son nom, sinon null. */
 export function jourFerme(j: number, fermetures: Fermeture[]): string | null {
-  return feriesNommes(utc(j).getUTCFullYear()).get(j) ?? fermetures.find((f) => f.jour === j)?.libelle ?? null;
+  return ferie(j) ?? fermetureDu(j, fermetures)?.libelle ?? null;
+}
+
+/**
+ * Lot 13 : demi-journée de congé imposée par une fermeture du service. Tout le monde est en
+ * congé, et chacun doit poser ces jours à la pointeuse : ils comptent dans le décompte (sauf
+ * week-ends et jours fériés, qu'on ne pose pas), sans alerte de permanence.
+ */
+export function impose(agent: number, j: number, fermetures: Fermeture[], indispos: Indisponibilite[]): boolean {
+  return !estWeekEnd(j) && ferie(j) === null && fermetureDu(j, fermetures) !== undefined && !indisponible(agent, j, indispos);
+}
+
+/** Demi-journées imposées d'une personne (à partir d'un jour), sous la forme de congés, pour l'export .ics. */
+export function congesImposes(agent: number, fermetures: Fermeture[], indispos: Indisponibilite[], depuis: number): Conge[] {
+  const r: Conge[] = [];
+  for (const f of fermetures) {
+    for (let j = Math.max(f.jour, depuis); j <= finFermeture(f); j += JOUR) {
+      if (impose(agent, j, fermetures, indispos)) for (const moment of MOMENTS) r.push({ id: 0, agent, jour: j, moment } as Conge);
+    }
+  }
+  return r;
 }
 
 /** Jours ouvrés (du lundi au vendredi) d'une période, fériés compris (ils seront grisés). */
@@ -160,9 +193,10 @@ export function decompte(agent: number, jours: number[], poses: Set<string>, fer
   let debut: DemiJournee | null = null;
   let fin: DemiJournee | null = null;
   for (const d of demiJournees(jours)) {
-    if (!posable(agent, d.jour, fermetures, indispos)) continue;
+    const imp = impose(agent, d.jour, fermetures, indispos);
+    if (!imp && !posable(agent, d.jour, fermetures, indispos)) continue;
     nPosables++;
-    if (poses.has(cleConge(agent, d.jour, d.moment))) {
+    if (imp || poses.has(cleConge(agent, d.jour, d.moment))) {
       demi++;
       debut ??= d;
       fin = d;

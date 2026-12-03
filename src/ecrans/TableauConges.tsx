@@ -9,7 +9,7 @@ import { Periode } from "../donnees/modele";
 import { Agent, nomAgent } from "../lib/agents";
 import { aujourdhui, horodatage } from "../lib/dates";
 import {
-  actionsConges, cleConge, decompte, enumeration, ensembleConges, indisponible, jourFerme, joursDeLaPeriode, libelleDemiJournee, MOMENTS, Moment, peutGererConges,
+  actionsConges, cleConge, congesImposes, decompte, finFermeture, enumeration, ensembleConges, impose, indisponible, jourFerme, joursDeLaPeriode, libelleDemiJournee, MOMENTS, Moment, peutGererConges,
   peutPoserPour, peutValider, posable, presence, Presence, quantite, seuilDe, sousLeSeuil, texteCreneaux, texteDates, texteJour,
 } from "../lib/conges";
 import { calendrierIcs, congesVersIcs, nomFichier } from "../lib/ics";
@@ -162,7 +162,8 @@ export function TableauConges({ periode: p }: { periode: Periode }) {
     else groupesMois.push({ mois: nom, n: 1 });
   }
   const lundi = (j: number, i: number) => i > 0 && new Date(j * 1000).getUTCDay() === 1;
-  const mesPoses = m.conges.filter((c) => c.agent === moi.id && c.jour >= p.debut && c.jour <= p.fin);
+  // Avec les jours de fermeture du service (congés imposés), qui sont aussi à poser.
+  const mesPoses = [...m.conges, ...congesImposes(moi.id, m.fermetures, m.indisponibilites, p.debut)].filter((c) => c.agent === moi.id && c.jour >= p.debut && c.jour <= p.fin);
 
   return (
     <>
@@ -217,7 +218,7 @@ export function TableauConges({ periode: p }: { periode: Periode }) {
         </div>
       ) : (
         <p className="mode-emploi fr-text--sm">
-          <span className="fr-icon-information-line fr-icon--sm" aria-hidden="true" /> Cliquez sur une demi-journée pour poser ou retirer un congé (matin à gauche, après-midi à droite). À la souris, faites glisser pour en poser plusieurs d'un coup. Les cases grisées (jours fériés, fermetures, indisponibilités) ne se modifient pas.
+          <span className="fr-icon-information-line fr-icon--sm" aria-hidden="true" /> Cliquez sur une demi-journée pour poser ou retirer un congé (matin à gauche, après-midi à droite). À la souris, faites glisser pour en poser plusieurs d'un coup. Les cases grisées (jours fériés, indisponibilités) ne se modifient pas.{m.fermetures.some((f) => f.jour <= p.fin && p.debut <= finFermeture(f)) && <> Les cases <span className="legende-conges__imposee" aria-hidden="true" />hachurées en bleu sont la fermeture du service : congé pour tous, compté dans le décompte et à poser à la pointeuse.</>}
         </p>
       )}
 
@@ -288,6 +289,14 @@ export function TableauConges({ periode: p }: { periode: Periode }) {
                       const indispo = indisponible(a.id, j, m.indisponibilites);
                       const libelle = `${nomAgent(a)}, ${libelleDemiJournee(c)}`;
                       const classes = ["grille-conges__case", mo === "Matin" && lundi(j, i) ? "grille-conges__lundi" : "", mo === "Matin" ? "grille-conges__matin" : "grille-conges__apm"].join(" ");
+                      // Lot 13 : fermeture du service, congé imposé à tous (compté, à poser à la pointeuse).
+                      if (impose(a.id, j, m.fermetures, m.indisponibilites)) {
+                        return (
+                          <td key={k} className={`${classes} grille-conges__case--imposee`} title={`${ferme} : congé pour tous, à poser à la pointeuse`}>
+                            <span className="fr-sr-only">{`${libelle} : congé imposé (${ferme})`}</span>
+                          </td>
+                        );
+                      }
                       if (ferme || indispo) {
                         return (
                           <td key={k} className={`${classes} grille-conges__case--grise`} title={ferme ?? "Indisponibilité"}>

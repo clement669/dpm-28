@@ -9,7 +9,7 @@ Tout ce qui rythme la division au même endroit : réunions et dates clés, abse
 - **Événements** (en vert) : réunions, commissions, formations… Un clic ouvre le détail.
 - **Absences** (en gris) : « Florence absente », « Marc absent le matin ». Le motif n'apparaît jamais : congé et indisponibilité s'affichent de la même façon.
 - **Échéances et jalons** des dossiers ouverts ; un clic ouvre le dossier.
-- **Jours fériés et fermetures** (rayés) et **vacances scolaires** de la zone B (en jaune pâle).
+- **Jours fériés et fermetures du service** (rayés ; pendant une fermeture, toute l'équipe est en congé) et **vacances scolaires** de la zone B (en jaune pâle).
 
 Les dates des vacances viennent du **calendrier scolaire officiel** du ministère (académie d'Orléans-Tours), lu chaque jour sur data.education.gouv.fr : rien à saisir quand une nouvelle année est publiée. Si le site ne répond pas, l'outil garde la dernière copie lue.
 

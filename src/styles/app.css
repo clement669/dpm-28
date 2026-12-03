@@ -4511,3 +4511,25 @@ a.document__titre { color: var(--text-action-high-blue-france); }
   margin-right: 0.5rem;
 }
 .lien-inactif { pointer-events: none; opacity: 0.5; }
+/* Lot 13 : fermeture du service, congé imposé à tous (compté dans le décompte). */
+.grille-conges__case--imposee::before {
+  content: "";
+  display: block;
+  height: 100%;
+  min-height: 1.875rem;
+  border: 1px solid var(--border-action-high-blue-france);
+  border-radius: 0.3125rem;
+  background-color: var(--background-action-low-blue-france);
+  background-image: repeating-linear-gradient(-45deg, transparent 0 4px, color-mix(in srgb, var(--background-action-high-blue-france) 22%, transparent) 4px 6px);
+}
+.legende-conges__imposee {
+  display: inline-block;
+  width: 1rem;
+  height: 0.875rem;
+  margin-right: 0.25rem;
+  vertical-align: -0.125rem;
+  border: 1px solid var(--border-action-high-blue-france);
+  border-radius: 0.1875rem;
+  background-color: var(--background-action-low-blue-france);
+  background-image: repeating-linear-gradient(-45deg, transparent 0 3px, color-mix(in srgb, var(--background-action-high-blue-france) 22%, transparent) 3px 5px);
+}

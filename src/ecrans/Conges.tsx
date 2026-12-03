@@ -7,12 +7,12 @@ import { useVacances } from "../technique/calendrierScolaire";
 import { RepriseExcel } from "../components/RepriseExcel";
 import { ErreurSaisie, MessageErreur } from "../components/Erreur";
 import { useMagasin } from "../donnees/magasin";
-import { Periode } from "../donnees/modele";
+import { Fermeture, Periode } from "../donnees/modele";
 import { dateSaisieVersGrist } from "../donnees/valeurs";
 import { nomAgent } from "../lib/agents";
 import { aujourdhui, horodatage } from "../lib/dates";
 import {
-  anneesAOuvrir, lireEcartees, CLE_SEUIL, decompte, enumeration, ensembleConges, feriesNommes, joursDeLaPeriode, peutGererConges, peutValider, presence, seuilDe, sousLeSeuil, texteDates, texteJour, trierPeriodes,
+  anneesAOuvrir, congesImposes, ferie, finFermeture, lireEcartees, quantite, CLE_SEUIL, decompte, enumeration, ensembleConges, feriesNommes, joursDeLaPeriode, peutGererConges, peutValider, presence, seuilDe, sousLeSeuil, texteDates, texteJour, trierPeriodes,
   MOMENTS,
 } from "../lib/conges";
 import { calendrierIcs, congesVersIcs } from "../lib/ics";
@@ -42,7 +42,7 @@ function ListeConges() {
   const [creation, setCreation] = useState(false);
   const { actuelles, passees } = trierPeriodes(m.periodes, jour);
   const gestion = peutGererConges(moi) && !m.enTantQue;
-  const miens = m.conges.filter((c) => c.agent === moi.id && c.jour >= jour);
+  const miens = [...m.conges, ...congesImposes(moi.id, m.fermetures, m.indisponibilites, jour)].filter((c) => c.agent === moi.id && c.jour >= jour);
   const vacances = useVacances();
   const [masquee, setMasquee] = useState(() => lirePlusTard());
   const [annee, setAnnee] = useState<string | null>(null);
@@ -204,6 +204,7 @@ function ReglagesConges() {
   const [erreur, setErreur] = useState<unknown>(null);
   const [seuil, setSeuil] = useState(String(seuilDe(undefined, m.configuration)));
   const [fJour, setFJour] = useState("");
+  const [fFin, setFFin] = useState("");
   const [fLibelle, setFLibelle] = useState("");
   const [iAgent, setIAgent] = useState("");
   const [iDebut, setIDebut] = useState("");
@@ -212,7 +213,9 @@ function ReglagesConges() {
   const actifs = m.agents.filter((a) => a.actif).sort((a, b) => nomAgent(a).localeCompare(nomAgent(b), "fr"));
   const ecrire = (actions: unknown[][]) => m.ecrireAvecSignal(actions as never).catch(setErreur);
 
-  const fermetures = [...m.fermetures].filter((f) => f.jour >= jour - 31 * 86400).sort((a, b) => a.jour - b.jour);
+  const fermetures = [...m.fermetures].filter((f) => finFermeture(f) >= jour - 31 * 86400).sort((a, b) => a.jour - b.jour);
+  /** Jours ouvrés (hors fériés) d'une fermeture : ceux que chacun pose à la pointeuse. */
+  const joursAPoser = (f: Fermeture) => joursDeLaPeriode({ debut: f.jour, fin: finFermeture(f) }).filter((j) => ferie(j) === null).length;
   const indispos = [...m.indisponibilites].filter((i) => i.fin === null || i.fin >= jour).sort((a, b) => a.debut - b.debut);
   const annee = new Date(jour * 1000).getUTCFullYear();
   const prochainsFeries = [...feriesNommes(annee), ...feriesNommes(annee + 1)].filter(([j]) => j >= jour).slice(0, 4);
@@ -220,10 +223,15 @@ function ReglagesConges() {
   const ajouterFermeture = (e: FormEvent) => {
     e.preventDefault();
     const j = dateSaisieVersGrist(fJour);
+    const jf = dateSaisieVersGrist(fFin);
     if (j === null) return;
-    if (m.fermetures.some((f) => f.jour === j)) return setErreur(new ErreurSaisie("Ce jour est déjà dans la liste des fermetures."));
-    void ecrire([["AddRecord", "Fermetures", null, { Jour: j, Libelle: fLibelle.trim() || "Fermeture du service" }]]).then(() => {
+    if (jf !== null && jf < j) return setErreur(new ErreurSaisie("Le dernier jour de la fermeture est avant le premier."));
+    const fin = jf ?? j;
+    const chevauche = m.fermetures.find((f) => f.jour <= fin && j <= finFermeture(f));
+    if (chevauche) return setErreur(new ErreurSaisie(`Ces dates recoupent une fermeture déjà enregistrée (« ${chevauche.libelle} », ${texteDates(chevauche.jour, finFermeture(chevauche))}).`));
+    void ecrire([["AddRecord", "Fermetures", null, { Jour: j, JourFin: fin > j ? fin : null, Libelle: fLibelle.trim() || "Fermeture du service" }]]).then(() => {
       setFJour("");
+      setFFin("");
       setFLibelle("");
     });
   };
@@ -268,28 +276,39 @@ function ReglagesConges() {
         </div>
 
         <div>
-          <h3 className="fr-h6 fr-mb-1w">Fermetures de service et ponts</h3>
+          <h3 className="fr-h6 fr-mb-1w">Fermetures du service</h3>
           <p className="fr-text--sm texte-discret fr-mb-1w">
-            Les jours fériés sont connus de l'outil (prochains : {prochainsFeries.map(([j, nom]) => `${nom} le ${texteJour(j)}`).join(", ")}). Ajoutez ici les autres jours non travaillés : ils seront grisés.
+            Pendant une fermeture, toute l'équipe est en congé : pas d'alerte de permanence, et ces jours comptent dans le décompte de chacun, puisqu'ils sont à poser à la pointeuse (sauf week-ends et jours fériés).
+            Les jours fériés sont déjà connus de l'outil (prochains : {prochainsFeries.map(([j, nom]) => `${nom} le ${texteJour(j)}`).join(", ")}).
           </p>
           {fermetures.length > 0 && (
             <ul className="liste-simple">
-              {fermetures.map((f) => (
-                <li key={f.id}>
-                  <span><strong>{texteJour(f.jour)} {new Date(f.jour * 1000).getUTCFullYear()}</strong> · {f.libelle}</span>
-                  <button type="button" className="bouton-icone fr-icon-delete-bin-line" aria-label={`Retirer la fermeture du ${texteJour(f.jour)}`} title="Retirer" onClick={() => void ecrire([["RemoveRecord", "Fermetures", f.id]])} />
-                </li>
-              ))}
+              {fermetures.map((f) => {
+                const n = joursAPoser(f);
+                return (
+                  <li key={f.id}>
+                    <span>
+                      <strong>{finFermeture(f) > f.jour ? texteDates(f.jour, finFermeture(f)) : `${texteJour(f.jour)} ${new Date(f.jour * 1000).getUTCFullYear()}`}</strong> · {f.libelle}
+                      <span className="texte-discret"> · {n ? `${quantite(2 * n)} à poser par chacun` : "aucun jour à poser"}</span>
+                    </span>
+                    <button type="button" className="bouton-icone fr-icon-delete-bin-line" aria-label={`Retirer la fermeture « ${f.libelle} »`} title="Retirer" onClick={() => void ecrire([["RemoveRecord", "Fermetures", f.id]])} />
+                  </li>
+                );
+              })}
             </ul>
           )}
           <form className="formulaire-ligne" onSubmit={ajouterFermeture}>
             <div className="fr-input-group">
-              <label className="fr-label" htmlFor="fermeture-jour">Jour</label>
+              <label className="fr-label" htmlFor="fermeture-jour">Du</label>
               <input id="fermeture-jour" className="fr-input" type="date" value={fJour} onChange={(e) => setFJour(e.target.value)} />
             </div>
             <div className="fr-input-group">
+              <label className="fr-label" htmlFor="fermeture-fin">Au <span className="fr-hint-text">si plusieurs jours</span></label>
+              <input id="fermeture-fin" className="fr-input" type="date" value={fFin} min={fJour || undefined} onChange={(e) => setFFin(e.target.value)} />
+            </div>
+            <div className="fr-input-group">
               <label className="fr-label" htmlFor="fermeture-libelle">Libellé</label>
-              <input id="fermeture-libelle" className="fr-input" placeholder="Pont de l'Ascension" value={fLibelle} maxLength={60} onChange={(e) => setFLibelle(e.target.value)} />
+              <input id="fermeture-libelle" className="fr-input" placeholder="Fermeture de fin d'année" value={fLibelle} maxLength={60} onChange={(e) => setFLibelle(e.target.value)} />
             </div>
             <button type="submit" className="fr-btn fr-btn--secondary fr-btn--sm" disabled={!fJour}>Ajouter</button>
           </form>

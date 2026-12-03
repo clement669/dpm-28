@@ -271,6 +271,7 @@ if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "
   if (!avant(10)) {
     // lot 13 et suivants
     ajouterColonne(table("Evenements"), "LienVisio", { type: "Text", isFormula: false });
+    ajouterColonne(table("Fermetures"), "JourFin", { type: "Date", isFormula: false });
   }
 }
 if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12"].includes(etat)) {
@@ -363,6 +364,8 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
     poser(moi, [date(2026, 10, 29), date(2026, 10, 30)]);
     ajouterLigne(table("Indisponibilites"), { Agent: paul, Debut: jour(-20), Fin: null });
     ajouterLigne(table("Fermetures"), { Jour: date(2027, 5, 7), Libelle: "Pont de l'Ascension" });
+    // Lot 13 : fermeture du service sur plusieurs jours (« fermeture=oui »).
+    if (params.get("fermeture") === "oui") ajouterLigne(table("Fermetures"), { Jour: date(2026, 12, 28), JourFin: date(2026, 12, 31), Libelle: "Fermeture de fin d'année" });
     const ev = table("Evenements");
     ajouterLigne(ev, { Titre: "Réunion de division", Jour: jour(1), HeureDebut: "09:30", HeureFin: "11:00", Lieu: "Salle 204", Bureau: "Division", Description: "Ordre du jour : carte scolaire, congés de Noël, questions diverses.", CreePar: "marc.durand@ac-orleans-tours.fr" });
     ajouterLigne(ev, { Titre: "Point carte scolaire", Jour: jour(0), HeureDebut: "14:00", HeureFin: "15:00", Lieu: "", Bureau: "2D", Participants: ["L", moi, 4], Dossier: d1, CreePar: utilisateur.Email, ...(etat === "complet" ? { LienVisio: "https://visio.numerique.gouv.fr/abc-defg-hij" } : {}) });

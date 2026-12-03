@@ -7,7 +7,7 @@ import { useMagasin } from "../donnees/magasin";
 import { Evenement } from "../donnees/modele";
 import { debutSemaine, ElementAgenda, elementsAgenda, grilleMois } from "../lib/agenda";
 import { aujourdhui } from "../lib/dates";
-import { Absence, absencesDuJour, depuisIso, enumeration, ensembleConges, jourFerme, JOUR, texteAbsence, texteJour } from "../lib/conges";
+import { Absence, absencesDuJour, congesImposes, depuisIso, enumeration, ensembleConges, ferie, jourFerme, JOUR, texteAbsence, texteJour } from "../lib/conges";
 import { dossierClos, mesDossiers } from "../lib/dossiers";
 import { peutVoirDetail } from "../lib/droits";
 import { calendrierIcs, congesVersIcs, EvenementIcs, evenementVersIcs } from "../lib/ics";
@@ -110,7 +110,9 @@ export function Calendrier({ evenement }: { evenement?: number }) {
           <span>
             <strong>Aujourd'hui, {texteJour(jour, true)}.</strong>{" "}
             {fermeAujourdhui
-              ? `${fermeAujourdhui} : jour non travaillé.`
+              ? ferie(jour)
+                ? `${fermeAujourdhui} : jour non travaillé.`
+                : `${fermeAujourdhui} : le service est fermé, toute l'équipe est en congé.`
               : absentsAujourdhui.length
                 ? `${enumeration(absentsAujourdhui.map(texteAbsence))}.`
                 : "Toute l'équipe est là."}
@@ -269,7 +271,7 @@ function FenetreExport({ onFermer }: { onFermer: () => void }) {
   const moi = m.moi!;
   const [choix, setChoix] = useState({ evenements: true, conges: true, dossiers: true });
   const evenements = m.evenements.filter((e) => (e.jourFin ?? e.jour) >= jour && (!e.participants.length || e.participants.includes(moi.id)));
-  const conges = congesVersIcs(moi.id, m.conges.filter((c) => c.agent === moi.id && c.jour >= jour));
+  const conges = congesVersIcs(moi.id, [...m.conges, ...congesImposes(moi.id, m.fermetures, m.indisponibilites, jour)].filter((c) => c.agent === moi.id && c.jour >= jour));
   const miens = new Set(mesDossiers(m.dossiers, m.taches, moi.id).map((x) => x.dossier.id));
   const dossiers: EvenementIcs[] = elementsAgenda(m.dossiers.filter((x) => miens.has(x.id) && !dossierClos(x)), m.taches, m.jalons, () => true, jour)
     .filter((e) => e.date >= jour && !e.fait && e.type !== "tache")

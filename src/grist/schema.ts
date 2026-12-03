@@ -374,6 +374,8 @@ export const TABLE_FERMETURES: DefTable = {
     { id: "Jour", type: "Date" },
     { id: "Libelle", type: "Text" },
     { id: "CreePar", type: "Text", formuleCreation: "user.Email" },
+    /** Lot 13 : dernier jour d'une fermeture sur plusieurs jours (vide : un seul jour). */
+    { id: "JourFin", type: "Date" },
   ],
 };
 

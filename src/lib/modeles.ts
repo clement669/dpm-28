@@ -91,7 +91,7 @@ export function dateDecalee(j: number, annees: number, fermetures: Fermeture[] =
   const a = d.getUTCFullYear() + annees;
   const jourDuMois = Math.min(d.getUTCDate(), new Date(Date.UTC(a, d.getUTCMonth() + 1, 0)).getUTCDate());
   let r = Date.UTC(a, d.getUTCMonth(), jourDuMois) / 1000;
-  for (let k = 0; k < 10 && (estWeekEnd(r) || jourFerme(r, fermetures)); k++) r -= JOUR;
+  for (let k = 0; k < 40 && (estWeekEnd(r) || jourFerme(r, fermetures)); k++) r -= JOUR;
   return r;
 }
 

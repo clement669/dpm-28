@@ -69,7 +69,8 @@ La table Envois ne sert qu'à éviter les doublons après une coupure de réseau
 les clés de plus de 30 jours.
 
 Passage au lot 13 (version 0.14.0) : la mise à jour crée la colonne LienVisio de la table
-Evenements. Ensuite, ouvrez **Diagnostic technique** :
+Evenements (et, en version 0.14.2, la colonne JourFin de la table Fermetures : une fermeture du
+service peut couvrir une période ; ses jours ouvrés sont comptés comme congés à poser). Ensuite, ouvrez **Diagnostic technique** :
 
 - « Calendrier scolaire officiel » doit être vert : les vacances (zone B, académie d'Orléans-Tours)
   sont lues sur data.education.gouv.fr, il n'y a plus de dates à saisir chaque année. Orange : le

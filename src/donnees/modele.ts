@@ -282,7 +282,10 @@ export interface Indisponibilite {
 /** Fermeture de service ou pont (les jours fériés légaux sont calculés). */
 export interface Fermeture {
   id: number;
+  /** Premier jour de la fermeture. */
   jour: number;
+  /** Lot 13 : dernier jour (null ou absent : un seul jour). */
+  jourFin?: number | null;
   libelle: string;
 }
 
@@ -330,7 +333,7 @@ export function versIndisponibilite(l: Ligne): Indisponibilite {
 }
 
 export function versFermeture(l: Ligne): Fermeture {
-  return { id: l.id, jour: nombre(l.Jour) ?? 0, libelle: texte(l.Libelle) };
+  return { id: l.id, jour: nombre(l.Jour) ?? 0, jourFin: nombre(l.JourFin), libelle: texte(l.Libelle) };
 }
 
 export function versEvenement(l: Ligne): Evenement {

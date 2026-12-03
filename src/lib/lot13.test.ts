@@ -191,3 +191,54 @@ describe("tableaux écartés et dates d'un seul jour", () => {
     expect(texteDates(J(2027, 5, 7), J(2027, 5, 7))).toBe("le 7 mai 2027");
   });
 });
+
+describe("fermetures obligatoires du service", async () => {
+  const { congesImposes, decompte, ensembleConges, fermetureDu, impose, jourFerme, joursDeLaPeriode, presence, sousLeSeuil, actionsConges } = await import("./conges");
+  const { dateDecalee } = await import("./modeles");
+  const fin = [{ id: 1, jour: J(2026, 12, 24), jourFin: J(2027, 1, 1), libelle: "Fermeture de fin d'année" }];
+  const agents = [
+    { id: 1, prenom: "Clément", nom: "Gagnot", email: "c@x.fr", actif: true },
+    { id: 2, prenom: "Florence", nom: "Avignon", email: "f@x.fr", actif: true },
+  ] as unknown as Agent[];
+
+  it("couvre toute la période, du premier au dernier jour", () => {
+    expect(fermetureDu(J(2026, 12, 29), fin)?.libelle).toBe("Fermeture de fin d'année");
+    expect(fermetureDu(J(2027, 1, 4), fin)).toBeUndefined();
+    expect(jourFerme(J(2026, 12, 25), fin)).toBe("Noël");
+  });
+
+  it("impose les jours ouvrés, pas les week-ends, les fériés ni les indisponibilités", () => {
+    expect(impose(1, J(2026, 12, 24), fin, [])).toBe(true);
+    expect(impose(1, J(2026, 12, 25), fin, [])).toBe(false); // Noël
+    expect(impose(1, J(2026, 12, 26), fin, [])).toBe(false); // samedi
+    expect(impose(1, J(2026, 12, 28), fin, [{ id: 1, agent: 1, debut: J(2026, 12, 1), fin: null }])).toBe(false);
+  });
+
+  it("compte les jours de fermeture dans le décompte, à poser à la pointeuse", () => {
+    // Tableau du 21 décembre au 1er janvier ; fermeture du 24 au 1er : 24, 28, 29, 30, 31 (25 et 1er fériés).
+    const jours = joursDeLaPeriode({ debut: J(2026, 12, 21), fin: J(2027, 1, 1) });
+    const rien = decompte(1, jours, new Set(), fin, []);
+    expect(rien.quantite).toBe("5 jours à poser");
+    expect(rien.phrase).toBe("5 jours à poser, du jeudi 24 au jeudi 31 décembre");
+    const avec = decompte(1, jours, ensembleConges([{ id: 1, agent: 1, jour: J(2026, 12, 23), moment: "Après-midi" }]), fin, []);
+    expect(avec.phrase).toBe("5 jours et une demi-journée à poser, du mercredi 23 décembre après-midi au jeudi 31 décembre");
+  });
+
+  it("n'alerte pas sur la permanence pendant une fermeture, et ne se pose pas à la main", () => {
+    const p = presence(J(2026, 12, 28), "Matin", agents, new Set(), fin, []);
+    expect(p.ferme).toBe("Fermeture de fin d'année");
+    expect(sousLeSeuil([p], 2)).toEqual([]);
+    expect(actionsConges([{ agent: 1, jour: J(2026, 12, 28), moment: "Matin" }], true, [], fin, [], 0)).toEqual([]);
+  });
+
+  it("met les jours imposés dans l'agenda (.ics)", () => {
+    const c = congesImposes(1, fin, [], J(2026, 12, 29));
+    expect([...new Set(c.map((x) => x.jour))]).toEqual([J(2026, 12, 29), J(2026, 12, 30), J(2026, 12, 31)]);
+    expect(c).toHaveLength(6);
+  });
+
+  it("recule une date d'édition suivante au-delà d'une longue fermeture", () => {
+    const longue = [{ id: 2, jour: J(2027, 7, 12), jourFin: J(2027, 8, 6), libelle: "Été" }];
+    expect(dateDecalee(J(2026, 8, 3), 1, longue)).toBe(J(2027, 7, 9));
+  });
+});
