@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { TABLE_SECTEURS, TABLES } from "../grist/schema";
+import { lireRoute, lienVers } from "../navigation";
+import { lireCible, ressembleAUneAdresse } from "./carte";
 import { depuisEducation, EnregistrementEducation, Fiche, lienAppel } from "./annuaire";
 import { centreCommune, communeCitee, lireAdresses, lireCommunes, plusProches, simplifier, texteDistance, voisinages } from "./geo";
 import {
@@ -177,5 +179,24 @@ describe("lot 15 : zones de la carte", () => {
     expect(c.get("D")).toBe(0);
     // Palette de deux couleurs pour trois zones qui se touchent : on réutilise, sans planter.
     expect(colorierZones(zones, voisinages(communes), 2).size).toBe(4);
+  });
+});
+
+describe("lot 15 bis : l'outil Carte", () => {
+  it("ouvre la carte sur une fiche, une commune ou une zone, par un lien", () => {
+    expect(lireRoute("#/carte")).toEqual({ page: "carte", cible: undefined });
+    for (const cible of ["fiche/uai:0289904D", "commune/28218", "commune/28085/secteurs", "zone/secteurs/chartres v hugo"]) {
+      expect(lireRoute(lienVers({ page: "carte", cible }))).toEqual({ page: "carte", cible });
+    }
+    expect(lireCible("fiche/uai:0289904D").selection).toMatchObject({ type: "fiche", cle: "uai:0289904D" });
+    expect(lireCible("commune/28085/secteurs")).toMatchObject({ selection: { type: "commune", code: "28085" }, couche: "secteurs" });
+    expect(lireCible("zone/circonscriptions/Chartres 1")).toMatchObject({ selection: { type: "zone", cle: "Chartres 1" }, couche: "circonscriptions" });
+    expect(lireCible("zone/inconnue/x").selection).toBeNull();
+    expect(lireCible(undefined).selection).toBeNull();
+  });
+
+  it("n'envoie à la Base Adresse Nationale que ce qui ressemble à une adresse", () => {
+    for (const t of ["12 rue des Lilas Lucé", "rue Jean Moulin", "allée des Tilleuls", "Cité des Fleurs", "place du marché"]) expect(ressembleAUneAdresse(t), t).toBe(true);
+    for (const t of ["Lucé", "collège Les Trois Ponts", "Jean Moulin", "Rueil-la-Gadelière", "Placé"]) expect(ressembleAUneAdresse(t), t).toBe(false);
   });
 });

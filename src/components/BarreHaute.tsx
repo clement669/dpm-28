@@ -134,6 +134,11 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
                 </a>
               </li>
               <li>
+                <a className="fr-link fr-icon-road-map-line fr-link--icon-left" href="#/carte" onClick={() => setOuvert(null)}>
+                  Carte
+                </a>
+              </li>
+              <li>
                 <a className="fr-link fr-icon-stack-line fr-link--icon-left" href="#/modeles" onClick={() => setOuvert(null)}>
                   Modèles de dossiers
                 </a>

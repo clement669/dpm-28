@@ -25,7 +25,9 @@ export type Route =
   | { page: "conges"; id?: number }
   | { page: "calendrier"; evenement?: number }
   | { page: "modeles" }
-  | { page: "annuaire"; cle?: string };
+  | { page: "annuaire"; cle?: string }
+  /** Lot 15 bis : la carte ; cible « fiche/<clé> », « commune/<code INSEE> » ou « zone/<couche>/<clé> ». */
+  | { page: "carte"; cible?: string };
 
 export function lireRoute(hash: string): Route {
   const morceaux = hash.replace(/^#\/?/, "").split("/").filter(Boolean);
@@ -49,6 +51,7 @@ export function lireRoute(hash: string): Route {
   if (morceaux[0] === "calendrier") return { page: "calendrier", evenement: morceaux[1] === "evenement" && Number(morceaux[2]) > 0 ? Number(morceaux[2]) : undefined };
   if (morceaux[0] === "modeles") return { page: "modeles" };
   if (morceaux[0] === "annuaire") return { page: "annuaire", cle: morceaux[1] ? decodeURIComponent(morceaux[1]) : undefined };
+  if (morceaux[0] === "carte") return { page: "carte", cible: morceaux.length > 1 ? morceaux.slice(1).map(decodeURIComponent).join("/") : undefined };
   if (morceaux[0] === "aide") return { page: "aide", article: morceaux[1], ancre: morceaux[2] };
   return { page: "accueil" };
 }
@@ -93,6 +96,8 @@ export function lienVers(r: Route): string {
       return "#/modeles";
     case "annuaire":
       return `#/annuaire${r.cle ? `/${encodeURIComponent(r.cle)}` : ""}`;
+    case "carte":
+      return `#/carte${r.cible ? `/${r.cible.split("/").map(encodeURIComponent).join("/")}` : ""}`;
     case "aide":
       return `#/aide${r.article ? `/${r.article}` : ""}${r.ancre ? `/${r.ancre}` : ""}`;
     default:

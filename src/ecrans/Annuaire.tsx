@@ -1,10 +1,8 @@
 import { FormEvent, KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { BoutonAide } from "../components/Aide";
-import { CarteAnnuaire } from "../components/CarteAnnuaire";
 import { CarteIGN } from "../components/CarteIGN";
 import { FenetreCourriel } from "../components/Courriel";
 import { ImportAnnuaire } from "../components/ImportAnnuaire";
-import { ImportSecteurs } from "../components/ImportSecteurs";
 import { PanneauLateral } from "../components/PanneauLateral";
 import { useMagasin } from "../donnees/magasin";
 import { estAdministrateur, nomAgent, trouverAgent } from "../lib/agents";
@@ -13,21 +11,23 @@ import {
 } from "../lib/annuaire";
 import { horodatage } from "../lib/dates";
 import { zonesSecteurs } from "../lib/secteurs";
-import { aller } from "../navigation";
+import { aller, lienVers } from "../navigation";
 import { actualiserAnnuaire, useAnnuaireOfficiel } from "../technique/annuaire";
 import { usePrefixeSortie } from "../technique/telephone";
 
 const PAR_PAGE = 60;
-const CLE_VUE = "dpm-annuaire-vue";
-type Vue = "liste" | "carte";
-const vueEnregistree = (): Vue => {
-  try {
-    return localStorage.getItem(CLE_VUE) === "carte" ? "carte" : "liste";
-  } catch {
-    return "liste";
-  }
-};
-const icone = (c: Categorie) => CATEGORIES.find((x) => x.id === c)?.icone ?? "fr-icon-building-line";
+export const icone = (c: Categorie) => CATEGORIES.find((x) => x.id === c)?.icone ?? "fr-icon-building-line";
+
+/** Fiches de l'annuaire : sources officielles complétées par l'équipe (annuaire et carte). */
+export function useFichesAnnuaire(): Fiche[] {
+  const m = useMagasin();
+  const officiel = useAnnuaireOfficiel();
+  useEffect(() => {
+    void actualiserAnnuaire();
+  }, []);
+  const nomDe = (email: string) => nomAgent(trouverAgent(m.agents, email)) || email;
+  return useMemo(() => assembler(officiel.fiches, officiel.maires, m.annuaire, nomDe), [officiel.fiches, officiel.maires, m.annuaire, m.agents]); // eslint-disable-line react-hooks/exhaustive-deps
+}
 
 /** Annuaire : établissements scolaires et mairies d'Eure-et-Loir, complétés par l'équipe. */
 export function Annuaire({ cle }: { cle?: string }) {
@@ -36,24 +36,11 @@ export function Annuaire({ cle }: { cle?: string }) {
   const [requete, setRequete] = useState("");
   const [categories, setCategories] = useState<Set<Categorie>>(new Set());
   const [nombre, setNombre] = useState(PAR_PAGE);
-  const [importer, setImporter] = useState<"" | "civilites" | "secteurs">("");
-  const [vue, setVueEtat] = useState<Vue>(vueEnregistree);
-  const setVue = (v: Vue) => {
-    setVueEtat(v);
-    try {
-      localStorage.setItem(CLE_VUE, v);
-    } catch {
-      /* réglage pour la session */
-    }
-  };
+  const [importer, setImporter] = useState(false);
 
-  useEffect(() => {
-    void actualiserAnnuaire();
-  }, []);
   useEffect(() => setNombre(PAR_PAGE), [requete, categories]);
 
-  const nomDe = (email: string) => nomAgent(trouverAgent(m.agents, email)) || email;
-  const fiches = useMemo(() => assembler(officiel.fiches, officiel.maires, m.annuaire, nomDe), [officiel.fiches, officiel.maires, m.annuaire, m.agents]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fiches = useFichesAnnuaire();
   const resultats = useMemo(() => rechercher(fiches, requete, categories), [fiches, requete, categories]);
   const ouverte = cle ? fiches.find((f) => f.cle === cle) : undefined;
   const compte = (c: Categorie) => fiches.filter((f) => f.categorie === c).length;
@@ -75,11 +62,8 @@ export function Annuaire({ cle }: { cle?: string }) {
         </div>
         {admin && (
           <div className="entete-page__boutons">
-            <button type="button" className="fr-btn fr-btn--secondary fr-icon-upload-line fr-btn--icon-left" disabled={!fiches.length} onClick={() => setImporter("civilites")}>
+            <button type="button" className="fr-btn fr-btn--secondary fr-icon-upload-line fr-btn--icon-left" disabled={!fiches.length} onClick={() => setImporter(true)}>
               Importer des civilités
-            </button>
-            <button type="button" className="fr-btn fr-btn--secondary fr-icon-upload-line fr-btn--icon-left" disabled={!fiches.length} onClick={() => setImporter("secteurs")}>
-              Importer les secteurs
             </button>
           </div>
         )}
@@ -99,19 +83,7 @@ export function Annuaire({ cle }: { cle?: string }) {
 
       <div className="annuaire-barre">
         <EtatSources />
-        <fieldset className="fr-segmented fr-segmented--sm fr-segmented--no-legend annuaire-barre__vue">
-          <legend className="fr-segmented__legend">Affichage</legend>
-          <div className="fr-segmented__elements">
-            <div className="fr-segmented__element">
-              <input type="radio" id="annuaire-vue-liste" name="annuaire-vue" checked={vue === "liste"} onChange={() => setVue("liste")} />
-              <label className="fr-label fr-icon-list-unordered" htmlFor="annuaire-vue-liste">Liste</label>
-            </div>
-            <div className="fr-segmented__element">
-              <input type="radio" id="annuaire-vue-carte" name="annuaire-vue" checked={vue === "carte"} onChange={() => setVue("carte")} />
-              <label className="fr-label fr-icon-map-pin-2-line" htmlFor="annuaire-vue-carte">Carte</label>
-            </div>
-          </div>
-        </fieldset>
+        <a className="fr-link fr-icon-road-map-line fr-link--icon-left fr-text--sm" href="#/carte">Voir sur la carte</a>
       </div>
 
       {!fiches.length ? (
@@ -127,8 +99,6 @@ export function Annuaire({ cle }: { cle?: string }) {
             <button type="button" className="fr-btn fr-btn--secondary" onClick={() => void actualiserAnnuaire(true)}>Réessayer</button>
           </section>
         )
-      ) : vue === "carte" ? (
-        <CarteAnnuaire fiches={resultats} toutes={fiches} secteurs={m.secteurs} choisie={cle} onOuvrir={ouvrir} onImporterSecteurs={admin ? () => setImporter("secteurs") : undefined} />
       ) : resultats.length === 0 ? (
         <p className="etat-vide">Aucun résultat pour « {requete} ». Essayez le nom de la commune, l'UAI ou un mot du nom.</p>
       ) : (
@@ -147,10 +117,9 @@ export function Annuaire({ cle }: { cle?: string }) {
         </>
       )}
 
-      {ouverte && <FicheAnnuaire fiche={ouverte} fiches={fiches} onFermer={() => aller({ page: "annuaire" })} onVoirCarte={vue === "liste" && ouverte.lat !== null ? () => setVue("carte") : undefined} />}
+      {ouverte && <FicheAnnuaire fiche={ouverte} fiches={fiches} onFermer={() => aller({ page: "annuaire" })} onVoirCarte={ouverte.lat !== null ? () => aller({ page: "carte", cible: `fiche/${ouverte.cle}` }) : undefined} />}
       {cle && !ouverte && fiches.length > 0 && <p className="fr-error-text">Cette fiche n'existe plus dans l'annuaire officiel.</p>}
-      {importer === "civilites" && <ImportAnnuaire fiches={fiches} onFermer={() => setImporter("")} />}
-      {importer === "secteurs" && <ImportSecteurs fiches={fiches} onFermer={() => setImporter("")} />}
+      {importer && <ImportAnnuaire fiches={fiches} onFermer={() => setImporter(false)} />}
     </>
   );
 }
@@ -296,7 +265,7 @@ function LigneAnnuaire({ fiche: f, onOuvrir }: { fiche: Fiche; onOuvrir: () => v
 // ---------------------------------------------------------------------------
 // La fiche détaillée
 
-function FicheAnnuaire({ fiche: f, fiches, onFermer, onVoirCarte }: { fiche: Fiche; fiches: Fiche[]; onFermer: () => void; onVoirCarte?: () => void }) {
+export function FicheAnnuaire({ fiche: f, fiches, onFermer, onVoirCarte }: { fiche: Fiche; fiches: Fiche[]; onFermer: () => void; onVoirCarte?: () => void }) {
   const m = useMagasin();
   const prefixe = usePrefixeSortie();
   const [courriel, setCourriel] = useState(false);
@@ -379,7 +348,7 @@ function FicheAnnuaire({ fiche: f, fiches, onFermer, onVoirCarte }: { fiche: Fic
               )}
             </span>
           </div>
-          {f.lat !== null && f.lon !== null && <CarteIGN lat={f.lat} lon={f.lon} libelle={f.nom} />}
+          {f.lat !== null && f.lon !== null && <CarteIGN lat={f.lat} lon={f.lon} libelle={f.nom} onAgrandir={onVoirCarte} />}
           <ChampAnnuaire fiche={f} champ="telephone" libelle="Téléphone" icone="fr-icon-phone-line" type="tel" lecture={lecture} onEnregistrer={enregistrer} onAnnuler={annulerCorrection}
             lien={f.telephone ? lienAppel(f.telephone, prefixe) : undefined} />
           <ChampAnnuaire fiche={f} champ="courriel" libelle="Courriel" icone="fr-icon-mail-line" type="email" lecture={lecture} onEnregistrer={enregistrer} onAnnuler={annulerCorrection}
@@ -415,6 +384,7 @@ function FicheAnnuaire({ fiche: f, fiches, onFermer, onVoirCarte }: { fiche: Fic
                   const c = fiches.find((x) => x.uai === z.cle);
                   return <span key={z.cle}>{i > 0 && ", "}{c ? <a href={`#/annuaire/${encodeURIComponent(c.cle)}`}>{z.libelle}</a> : z.libelle}</span>;
                 })}
+                {onVoirCarte && <>{" · "}<a href={lienVers({ page: "carte", cible: secteur.length > 1 ? `commune/${f.codeCommune}/secteurs` : `zone/secteurs/${secteur[0].cle}` })}>voir {secteur.length > 1 ? "les secteurs" : "le secteur"} sur la carte</a></>}
               </p>
             )}
             <ul className="fiche-annuaire__liens">

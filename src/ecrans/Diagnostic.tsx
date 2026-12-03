@@ -55,8 +55,8 @@ export function Diagnostic() {
     actualiserCommunes(true).then((c) =>
       setCarte(
         c.erreur === null && c.communes.length
-          ? { statut: "ok", message: `Contours des ${c.communes.length} communes joignables (geo.api.gouv.fr). Le fond de plan de l'IGN s'affiche dans la vue Carte de l'annuaire.` }
-          : { statut: "attention", message: `Les contours des communes ne répondent pas (${c.erreur ?? "aucune commune reçue"}). ${c.communes.length ? "La carte utilise la dernière copie gardée sur ce poste." : "La carte de l'annuaire s'affiche sans les communes ni les zones ; la vue Liste fonctionne."}` },
+          ? { statut: "ok", message: `Contours des ${c.communes.length} communes joignables (geo.api.gouv.fr). Le fond de plan de l'IGN s'affiche dans l'outil Carte.` }
+          : { statut: "attention", message: `Les contours des communes ne répondent pas (${c.erreur ?? "aucune commune reçue"}). ${c.communes.length ? "La carte utilise la dernière copie gardée sur ce poste." : "La carte s'affiche sans les communes ni les zones ; l'annuaire fonctionne."}` },
       ),
     );
     transport

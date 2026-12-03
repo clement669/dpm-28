@@ -26,6 +26,7 @@ import conges from "./conges.md?raw";
 import calendrier from "./calendrier.md?raw";
 import modeles from "./modeles.md?raw";
 import annuaire from "./annuaire.md?raw";
+import carte from "./carte.md?raw";
 
 export interface Article {
   id: string;
@@ -49,6 +50,7 @@ const SOURCES: [string, string, string, string][] = [
   ["calendrier", "fr-icon-calendar-2-line", "Travailler ensemble", calendrier],
   ["conges", "fr-icon-sun-line", "Travailler ensemble", conges],
   ["annuaire", "fr-icon-booklet-line", "Travailler ensemble", annuaire],
+  ["carte", "fr-icon-road-map-line", "Travailler ensemble", carte],
   ["pilotage", "fr-icon-team-line", "Piloter", pilotage],
   ["indicateurs", "fr-icon-line-chart-line", "Piloter", indicateurs],
   ["reglages", "fr-icon-equalizer-line", "Mon outil", reglages],

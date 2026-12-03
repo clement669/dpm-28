@@ -87,8 +87,8 @@ et choisit le fichier des directions (colonnes UAI ou RNE, civilité, nom) ; un 
 Le Diagnostic vérifie que les trois sources officielles répondent.
 
 Passage au lot 15 (version 0.16.0) : la mise à jour crée la table Secteurs (collège de secteur de
-chaque commune, par rentrée). Ensuite, l'administrateur ouvre **Annuaire** › **Importer les
-secteurs** et choisit le fichier « Montants CM2 par secteur de CLG », enregistré au format .xlsx
+chaque commune, par rentrée). Ensuite, l'administrateur ouvre **Carte** › **Importer les
+secteurs de collège** (en bas du panneau, depuis la version 0.17.0) et choisit le fichier « Montants CM2 par secteur de CLG », enregistré au format .xlsx
 (un .xls s'ouvre dans Excel puis « Enregistrer sous » › « Classeur Excel ») ; la feuille de chaque
 rentrée s'importe à part. Le Diagnostic vérifie aussi les contours des communes (geo.api.gouv.fr).
 La recherche d'adresse de la carte interroge la Base Adresse Nationale (api-adresse.data.gouv.fr) :

@@ -4690,51 +4690,74 @@ a.document__titre { color: var(--text-action-high-blue-france); }
 .fiche-annuaire__personne p { flex: 1; min-width: 0; }
 
 /* ---------------------------------------------------------------------------
-   Lot 15 : carte de l'annuaire (Leaflet, Plan IGN, zones) */
+   Lot 15 : la carte (outil dédié depuis la version 0.17.0) */
 .annuaire-barre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 1rem; }
 .annuaire-barre .etat-sources-annuaire { margin: 0; }
-.annuaire-barre__vue { margin: 0 0 0 auto; }
 .fiche-annuaire__boutons-adresse { display: flex; flex-wrap: wrap; gap: 0 0.25rem; }
 
-.carte-annuaire__outils { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem 1.5rem; margin-bottom: 1rem; }
-.carte-annuaire__couches { margin: 0; }
-.carte-annuaire__options { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1.5rem; }
-.carte-annuaire__options .fr-select { min-width: 7rem; }
-.carte-annuaire__options .fr-checkbox-group { margin-bottom: 0.25rem; }
-.carte-annuaire__cadre { position: relative; }
-.carte-annuaire__carte {
+.carte-outil {
+  display: grid;
+  grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "recherche carte" "panneau carte";
+  gap: 0 1.5rem;
+  height: max(34rem, calc(100dvh - 10rem));
+}
+.carte-outil__recherche { grid-area: recherche; padding-bottom: 1rem; }
+.carte-outil__panneau { grid-area: panneau; min-height: 0; overflow-y: auto; padding: 0.5rem 0.5rem 1rem 0.25rem; }
+.carte-outil__cadre { grid-area: carte; position: relative; min-height: 0; }
+.carte-outil__carte {
   position: relative;
   z-index: 0;
-  height: min(70vh, 42rem);
-  min-height: 24rem;
+  height: 100%;
   border-radius: 0.5rem;
   background: var(--background-contrast-grey);
   box-shadow: 0 0 0 1px var(--border-default-grey);
-  font-family: inherit;
 }
-.carte-annuaire .leaflet-container { font: inherit; font-size: 0.8125rem; }
-.carte-annuaire .leaflet-control-attribution { font-size: 0.6875rem; }
-.carte-annuaire .leaflet-bar a { color: var(--text-action-high-blue-france); background: var(--background-default-grey); border-color: var(--border-default-grey); }
-:root[data-fr-theme="dark"] .carte-annuaire .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
-:root[data-fr-theme="dark"] .carte-annuaire .leaflet-control-attribution { background: rgba(22, 22, 22, 0.8); color: var(--text-mention-grey); }
+.carte-outil .leaflet-container { font: inherit; font-size: 0.8125rem; }
+.carte-outil .leaflet-control-attribution { font-size: 0.6875rem; }
+.carte-outil .leaflet-bar a { color: var(--text-action-high-blue-france); background: var(--background-default-grey); border-color: var(--border-default-grey); }
+:root[data-fr-theme="dark"] .carte-outil .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
+:root[data-fr-theme="dark"] .carte-outil .leaflet-control-attribution { background: rgba(22, 22, 22, 0.8); color: var(--text-mention-grey); }
+.carte-outil__avertissement { position: absolute; z-index: 1; left: 3.5rem; right: 0.75rem; top: 0.75rem; margin: 0; padding: 0.5rem 0.75rem; border-radius: 0.375rem; background: var(--background-overlap-grey); box-shadow: 0 2px 6px rgba(0, 0, 18, 0.16); }
+.carte-outil__bloc { margin: 0 0 1rem; }
+.carte-outil__bloc .fr-hint-text { margin-top: 0; }
+.carte-outil__sources { margin: 0 0 0.5rem; }
+.pastille-point { display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; border: 1px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2); vertical-align: 0; }
 
-.carte-annuaire__legende {
-  position: absolute;
-  z-index: 1;
-  left: 0.5rem;
-  bottom: 1.5rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
-  max-width: calc(100% - 1rem);
-  padding: 0.375rem 0.625rem;
-  font-size: 0.75rem;
-  border-radius: 0.375rem;
-  background: var(--background-overlap-grey);
-  box-shadow: 0 2px 6px rgba(0, 0, 18, 0.16);
-  pointer-events: none;
+/* Recherche unique de la carte (reprend l'allure de celle de l'annuaire). */
+.recherche-carte__champ { position: relative; }
+.recherche-carte .recherche-annuaire__champ.fr-input { padding-right: 5rem; }
+.recherche-carte__etat { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); }
+.recherche-carte__groupe { padding: 0.5rem 0.75rem 0.125rem !important; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; color: var(--text-mention-grey); cursor: default !important; background: none !important; display: block !important; }
+
+/* Détail de la sélection, en tête du panneau. */
+.detail-carte {
+  position: relative;
+  margin-bottom: 1.25rem;
+  padding: 1rem 1rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--background-default-grey);
+  box-shadow: 0 0 0 1px var(--border-default-grey), 0 4px 12px rgba(0, 0, 18, 0.08);
+  animation: apparition 0.15s ease-out;
 }
-.pastille-point { display: inline-block; width: 0.625rem; height: 0.625rem; margin-right: 0.125rem; border-radius: 50%; border: 1px solid #fff; vertical-align: -1px; }
+.detail-carte__fermer { position: absolute; top: 0.5rem; right: 0.5rem; width: 2rem; height: 2rem; border-radius: 50%; color: var(--text-mention-grey); }
+.detail-carte__fermer:hover { background: var(--background-default-grey-hover); }
+.detail-carte__fermer::before { --icon-size: 1rem; }
+.detail-carte__surtitre { margin: 0 2rem 0.125rem 0; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; color: var(--text-mention-grey); }
+.detail-carte__titre { margin: 0 2rem 0.5rem 0; font-size: 1.125rem; line-height: 1.4; }
+.detail-carte__sous-titre { margin: 0.75rem 0 0.25rem; font-size: 0.8125rem; font-weight: 700; color: var(--text-mention-grey); }
+.detail-carte__liste { margin: 0 0 0.5rem; padding: 0; list-style: none; font-size: 0.875rem; max-height: 16rem; overflow: auto; }
+.detail-carte__liste li { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.125rem 0; }
+.detail-carte__liste li > :last-child:not(:first-child) { flex: none; font-size: 0.8125rem; }
+.detail-carte__actions { margin: 0 0 0.25rem; padding: 0; list-style: none; }
+.detail-carte__lien { padding: 0; text-align: left; color: var(--text-action-high-blue-france); text-decoration: underline; text-underline-offset: 2px; background: none; }
+.detail-carte__lien:hover { text-decoration-thickness: 2px; }
+
+@media (max-width: 61.99em) {
+  .carte-outil { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 62vh auto; grid-template-areas: "recherche" "carte" "panneau"; height: auto; }
+  .carte-outil__panneau { overflow: visible; padding-top: 1rem; }
+}
 
 /* Points (établissements et mairies) : couleurs des lignes de l'annuaire. */
 .point-carte, .pastille-point { stroke: #fff; }
@@ -4763,6 +4786,7 @@ a.document__titre { color: var(--text-action-high-blue-france); }
 .zone--partagee { fill: #3a3a3a; fill-opacity: 0.22; stroke: #3a3a3a; stroke-width: 1.5px; stroke-dasharray: 4 3; }
 .contour-commune.zone--survol { fill-opacity: 0.62; stroke-opacity: 1; stroke-width: 2px; }
 .contour-commune.zone--choisie { fill-opacity: 0.6; stroke: #000091; stroke-opacity: 1; stroke-width: 2.5px; }
+.contour-commune.zone--partagee.zone--choisie { fill-opacity: 0.32; }
 :root[data-fr-theme="dark"] .contour-commune { stroke: #cecece; }
 :root[data-fr-theme="dark"] .contour-commune.zone--choisie { stroke: #8585f6; }
 
@@ -4783,51 +4807,11 @@ a.document__titre { color: var(--text-action-high-blue-france); }
 }
 .etiquette-zone--partagee span { font-weight: 400; font-style: italic; }
 /* Étiquettes : toujours visibles pour les zones peu nombreuses ; à partir du zoom 10 pour les secteurs. */
-.carte-annuaire__cadre--circonscriptions .etiquette-zone span,
-.carte-annuaire__cadre--bassins .etiquette-zone span,
-.carte-annuaire__carte--proche .etiquette-zone span { display: block; }
+.carte-outil--circonscriptions .etiquette-zone span,
+.carte-outil--bassins .etiquette-zone span,
+.carte-outil__carte--proche .etiquette-zone span { display: block; }
 
 .repere-adresse { color: #e1000f; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
 .repere-adresse span::before { --icon-size: 2rem; }
 .infobulle-carte { font-size: 0.8125rem; }
 
-/* Recherche d'adresse. */
-.recherche-adresse { position: relative; margin-bottom: 1rem; max-width: 40rem; }
-.recherche-adresse__champ { position: relative; margin-top: 0.5rem; }
-.recherche-adresse__champ > [class*="fr-icon-"] { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--text-mention-grey); pointer-events: none; }
-.recherche-adresse__champ .fr-input { margin-top: 0; padding-left: 2.5rem; padding-right: 6rem; }
-.recherche-adresse__etat { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); }
-
-/* Encarts posés sur la carte. */
-.encart-carte {
-  position: absolute;
-  z-index: 1;
-  top: 0.5rem;
-  right: 0.5rem;
-  width: min(21rem, calc(100% - 4rem));
-  max-height: calc(100% - 1rem);
-  overflow: auto;
-  padding: 1rem 1rem 0.75rem;
-  border-radius: 0.5rem;
-  background: var(--background-overlap-grey);
-  box-shadow: 0 6px 18px rgba(0, 0, 18, 0.2);
-  animation: apparition 0.15s ease-out;
-}
-.encart-carte__fermer { position: absolute; top: 0.5rem; right: 0.5rem; width: 2rem; height: 2rem; border-radius: 50%; color: var(--text-mention-grey); }
-.encart-carte__fermer:hover { background: var(--background-default-grey-hover); }
-.encart-carte__fermer::before { --icon-size: 1rem; }
-.encart-carte__surtitre { margin: 0 2rem 0.125rem 0; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; color: var(--text-mention-grey); }
-.encart-carte__titre { margin: 0 2rem 0.5rem 0; font-weight: 700; color: var(--text-title-grey); }
-.encart-carte__sous-titre { margin: 0.75rem 0 0.25rem; font-size: 0.8125rem; font-weight: 700; color: var(--text-mention-grey); }
-.encart-carte__liste { margin: 0 0 0.5rem; padding: 0; list-style: none; font-size: 0.875rem; }
-.encart-carte__liste li { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.125rem 0; }
-.encart-carte__liste li > :last-child:not(:first-child) { flex: none; font-size: 0.8125rem; }
-.encart-carte__liste--defilante { max-height: 15rem; overflow: auto; padding-right: 0.25rem; }
-.encart-carte__lien { padding: 0; text-align: left; color: var(--text-action-high-blue-france); text-decoration: underline; text-underline-offset: 2px; background: none; }
-.encart-carte__lien:hover { text-decoration-thickness: 2px; }
-@media (max-width: 47.99em) {
-  .encart-carte { position: static; width: auto; max-height: none; margin-top: 0.5rem; box-shadow: 0 0 0 1px var(--border-default-grey); }
-  .carte-annuaire__carte { height: 60vh; }
-}
-.carte-annuaire__couches { max-width: 100%; }
-.carte-annuaire__couches .fr-segmented__elements { flex-wrap: wrap; max-width: 100%; }

@@ -12,10 +12,10 @@ sont incluses dans la publication. Seules des **données publiques** sont lues a
 calendrier scolaire officiel et annuaire de l'éducation (data.education.gouv.fr), annuaire de
 Service-Public, Répertoire national des élus (data.gouv.fr), fond de carte de l'IGN
 (data.geopf.fr) et contours des communes (geo.api.gouv.fr) : API ouvertes, sans clé ; rien n'y est
-envoyé. Seule exception : « Situer une adresse » envoie le texte de l'adresse tapée à la Base
+envoyé. Seule exception : la recherche de la carte envoie le texte d'une adresse tapée à la Base
 Adresse Nationale (api-adresse.data.gouv.fr).
 
-## État actuel : lot 15 (cartes), version 0.16.0
+## État actuel : lot 15 (cartes), version 0.17.0
 
 Accueil, « Mes dossiers », fiche dossier avec tâches, jalons, situations et discussion ; vues
 Bureau 1D/2D, État de la division, Pilotage et Indicateurs ; notifications ; messages du jour et
@@ -26,7 +26,7 @@ période, validation, reprise du fichier Excel, export .ics) ; modèles annuels 
 documents et liens, résilience hors ligne ; calendrier scolaire officiel (data.education.gouv.fr)
 et tableaux de congés d'une année en un clic, lien de visio sur les événements, « Envoyer par
 courriel », sauvegarde locale du document ; annuaire des établissements et des mairies (sources
-officielles, corrections de l'équipe, import des civilités, plan IGN) ; carte de l'annuaire
+officielles, corrections de l'équipe, import des civilités, plan IGN) ; outil Carte
 (Leaflet, Plan IGN) avec zones au choix : secteurs de collège importés, circonscriptions, bassins
 de formation, et recherche d'adresse ; 0 de sortie pour MiCollab. Détail lot par lot : [CHANGELOG.md](CHANGELOG.md).
 Captures d'écran du pas-à-pas : [public/aide/LISEZMOI.md](public/aide/LISEZMOI.md).

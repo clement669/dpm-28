@@ -1,5 +1,21 @@
 # Journal des versions
 
+## 0.17.0 — la carte devient un outil (3 décembre 2026)
+
+- **Carte** : outil à part entière, dans le menu et sur l'accueil (tuile Carte). La carte occupe
+  la page ; un panneau à gauche porte la recherche, le détail de la sélection, les zones et les
+  établissements affichés (cases par catégorie, pastilles de couleur en guise de légende, choix
+  retenus sur le poste) ; sur téléphone, le panneau passe sous la carte.
+- **Recherche unique** : établissement, commune ou adresse, suggestions rangées par sorte. Seul ce
+  qui ressemble à une adresse (numéro, type de voie) part vers la Base Adresse Nationale.
+- Détail d'un établissement dans le panneau (adresse, direction, téléphone, courriel, zone ;
+  « Voir son secteur » pour un collège) et « Ouvrir la fiche complète » de l'annuaire.
+- Liens vers une vue précise de la carte : un établissement, une commune, un secteur.
+- Annuaire : retour à la liste seule ; « Voir sur la carte » au-dessus des résultats, dans la
+  fiche et sur le petit plan (bouton d'agrandissement) ; lien vers le secteur de la commune.
+  L'import des secteurs passe dans la carte.
+- Correctif : la carte ne perd plus son cadre quand on change de couche.
+
 ## 0.16.0 — lot 15 : cartes (3 décembre 2026)
 
 - Annuaire en **Liste** ou en **Carte** (choix retenu sur le poste). Carte Leaflet sur le Plan IGN

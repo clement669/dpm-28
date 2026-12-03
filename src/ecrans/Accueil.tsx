@@ -111,6 +111,7 @@ export function Accueil() {
       compteur: periodesOuvertes.length ? String(periodesOuvertes.length) : undefined,
     },
     { id: "annuaire", titre: "Annuaire", description: "Écoles, collèges, lycées et mairies : appeler, écrire, retrouver", icone: "fr-icon-booklet-line", teinte: "blue-ecume", action: () => aller({ page: "annuaire" }) },
+    { id: "carte", titre: "Carte", description: "Secteurs de collège, circonscriptions, adresses", icone: "fr-icon-road-map-line", teinte: "green-emeraude", action: () => aller({ page: "carte" }) },
     { id: "division", titre: "État de la division", description: "Vue d'ensemble des dossiers ouverts", icone: "fr-icon-bar-chart-box-line", teinte: "orange-terre-battue", action: () => aller({ page: "division" }) },
     { id: "indicateurs", titre: "Indicateurs", description: "Échéances tenues, temps d'attente, charge", icone: "fr-icon-line-chart-line", teinte: "blue-cumulus", action: () => aller({ page: "indicateurs" }) },
     { id: "outils", titre: "Outils", description: "Publipostage, extraction de texte…", icone: "fr-icon-tools-line", teinte: "yellow-tournesol", bientot: true },

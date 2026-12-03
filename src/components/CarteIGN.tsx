@@ -24,7 +24,8 @@ export function lienGeoportail(lat: number, lon: number): string {
   return `https://www.geoportail.gouv.fr/carte?c=${lon.toFixed(5)},${lat.toFixed(5)}&z=17&l0=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2::GEOPORTAIL:OGC:WMTS(1)&permalink=yes`;
 }
 
-export function CarteIGN({ lat, lon, libelle }: { lat: number; lon: number; libelle: string }) {
+/** Petit plan de situation ; « Agrandir » ouvre l'outil Carte centré sur le point (lot 15 bis). */
+export function CarteIGN({ lat, lon, libelle, onAgrandir }: { lat: number; lon: number; libelle: string; onAgrandir?: () => void }) {
   const [z, setZ] = useState(16);
   const p = pixelsMonde(lat, lon, z);
   const tx = Math.floor(p.x / TAILLE);
@@ -46,6 +47,7 @@ export function CarteIGN({ lat, lon, libelle }: { lat: number; lon: number; libe
         <div className="carte-ign__zoom">
           <button type="button" className="fr-icon-add-line" aria-label="Rapprocher" title="Rapprocher" disabled={z >= ZOOM_MAX} onClick={() => setZ(z + 1)} />
           <button type="button" className="fr-icon-subtract-line" aria-label="Éloigner" title="Éloigner" disabled={z <= ZOOM_MIN} onClick={() => setZ(z - 1)} />
+          {onAgrandir && <button type="button" className="fr-icon-fullscreen-line" aria-label="Agrandir : ouvrir la carte" title="Agrandir : ouvrir la carte" onClick={onAgrandir} />}
         </div>
       </div>
       <figcaption className="carte-ign__legende">

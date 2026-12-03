@@ -163,8 +163,8 @@ export function ImportSecteurs({ fiches, onFermer }: { fiches: Fiche[]; onFermer
           </p>
           <ul className="fr-text--sm">
             <li><strong>{bilan.couvertes}</strong> communes d'Eure-et-Loir rattachées à un collège de secteur{bilan.manquantes.length ? ` ; sans collège : ${bilan.manquantes.slice(0, 6).join(", ")}${bilan.manquantes.length > 6 ? "…" : ""}` : " : toutes"}.</li>
-            <li>{bilan.nbColleges - bilan.nonReconnus.length} collèges reconnus dans l'annuaire{bilan.nonReconnus.length ? ` ; autres (hors département ou nom non reconnu) : ${bilan.nonReconnus.slice(0, 6).join(", ")}${bilan.nonReconnus.length > 6 ? "…" : ""}` : ""}.</li>
-            {bilan.horsDep > 0 && <li>{pluriel(bilan.horsDep, "commune")} d'un autre département : gardées pour les totaux, sans place sur la carte.</li>}
+            <li>{pluriel(bilan.nbColleges - bilan.nonReconnus.length, "collège")} reconnu{bilan.nbColleges - bilan.nonReconnus.length > 1 ? "s" : ""} dans l'annuaire{bilan.nonReconnus.length ? ` ; autres (hors département ou nom non reconnu) : ${bilan.nonReconnus.slice(0, 6).join(", ")}${bilan.nonReconnus.length > 6 ? "…" : ""}` : ""}.</li>
+            {bilan.horsDep > 0 && <li>{pluriel(bilan.horsDep, "commune")} d'un autre département : {bilan.horsDep > 1 ? "gardées" : "gardée"} pour les totaux, sans place sur la carte.</li>}
             {bilan.autres.length > 0 && (
               <li>
                 {bilan.autres.length} ligne{bilan.autres.length > 1 ? "s" : ""} sans commune reconnue, gardée{bilan.autres.length > 1 ? "s" : ""} pour les totaux :{" "}

@@ -26,7 +26,7 @@ Les liens et les pièces jointes d'un dossier s'affichent pour les personnes qui
 - Les établissements, mairies et maires viennent des sources officielles publiques ; l'outil les lit sans leur envoyer quoi que ce soit.
 - Les noms des directeurs et directrices, et les compléments de l'équipe, sont rangés dans le document Grist de la division, visibles de l'équipe comme le reste. Chaque correction garde son auteur et sa date.
 - Du Répertoire national des élus, l'outil ne lit que la commune, le nom, le prénom et la civilité : jamais la date de naissance ni la profession.
-- **Carte** : le fond de plan vient de l'IGN, les contours des communes de geo.api.gouv.fr ; l'outil les lit sans rien envoyer. **Situer une adresse** envoie le seul texte de l'adresse tapée à la Base Adresse Nationale, sans nom ni autre information.
+- **Carte** : le fond de plan vient de l'IGN, les contours des communes de geo.api.gouv.fr ; l'outil les lit sans rien envoyer. La **recherche de la carte** n'envoie à la Base Adresse Nationale que ce qui ressemble à une adresse (un numéro, un type de voie), sans nom ni autre information ; un nom d'établissement ou de commune ne quitte pas l'outil.
 - **Secteurs de collège** : le fichier importé est lu sur le poste ; seuls les collèges, communes et effectifs de CM2 (des nombres, aucun nom d'élève) vont dans le document Grist.
 
 ## Ce qui sort de l'outil {#sorties}
