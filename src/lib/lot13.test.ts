@@ -126,7 +126,7 @@ describe("visio", () => {
 describe("envoyer par courriel", () => {
   const agents = [
     { id: 1, prenom: "Clément", nom: "Gagnot", email: "clement.gagnot@ac-orleans-tours.fr", actif: true },
-    { id: 2, prenom: "Florence", nom: "Avignon", email: "florence.avignon@ac-orleans-tours.fr", actif: true },
+    { id: 2, prenom: "Hélène", nom: "Morin", email: "helene.morin@ac-orleans-tours.fr", actif: true },
   ] as unknown as Agent[];
 
   it("fabrique un lien mailto lisible par les messageries", () => {
@@ -149,7 +149,7 @@ describe("envoyer par courriel", () => {
     const jalons = [{ id: 1, dossier: 7, titre: "CTSD", date: J(2026, 12, 12), note: "" }];
     const c = courrielDossier(d, { agents, taches, jalons, moi: agents[0], jour: J(2026, 12, 3) });
     expect(c.objet).toBe("Dossier « Carte scolaire 2027 »");
-    expect(c.corps).toContain("- Responsable : Clément Gagnot (en appui : Florence Avignon)");
+    expect(c.corps).toContain("- Responsable : Clément Gagnot (en appui : Hélène Morin)");
     expect(c.corps).toContain("- Échéance : vendredi 15 janvier 2027");
     expect(c.corps).toContain("- Note au DASEN (Clément Gagnot), pour le mercredi 9 décembre");
     expect(c.corps).toContain("- Jalon : CTSD, le samedi 12 décembre");
@@ -198,7 +198,7 @@ describe("fermetures obligatoires du service", async () => {
   const fin = [{ id: 1, jour: J(2026, 12, 24), jourFin: J(2027, 1, 1), libelle: "Fermeture de fin d'année" }];
   const agents = [
     { id: 1, prenom: "Clément", nom: "Gagnot", email: "c@x.fr", actif: true },
-    { id: 2, prenom: "Florence", nom: "Avignon", email: "f@x.fr", actif: true },
+    { id: 2, prenom: "Hélène", nom: "Morin", email: "f@x.fr", actif: true },
   ] as unknown as Agent[];
 
   it("couvre toute la période, du premier au dernier jour", () => {

@@ -1,1 +1,17 @@
-Données fictives pour le banc d'essai et les captures de l'annuaire (lots 14 et 15) : établissements, UAI, mairies et personnes inventés ; contours de communes schématiques (des rectangles, pas les vrais contours) et adresse inventée pour la Base Adresse Nationale. Les scripts de test les servent à la place des API officielles.
+# Les données fictives de l'annuaire et de la carte
+
+Ce dossier contient de quoi faire tourner l'annuaire et la carte sur le banc d'essai, sans
+interroger les vrais services en ligne : les tests automatiques et le script des captures servent
+ces fichiers à la place des API officielles.
+
+Tout y est inventé, et je tiens à ce qu'il en reste ainsi, le dépôt étant public :
+
+- `education.json` : quelques établissements, avec des UAI fictifs (0289901A, 0289902B…) ;
+- `mairies.json` et `maires.json` : des mairies et des maires imaginaires ;
+- `communes.json` : quatre communes dont les contours sont de simples rectangles, et non les
+  vrais ; les noms et les codes INSEE, eux, sont réels, car ils sont publics ;
+- `ban.json` : une adresse inventée, telle que la renverrait la Base Adresse Nationale ;
+- `tuile.png` : une tuile de fond de carte de remplacement, répétée à l'infini.
+
+Si vous ajoutez des données ici, gardez la même règle : des noms de personnes et d'écoles
+inventés, jamais repris de la réalité.

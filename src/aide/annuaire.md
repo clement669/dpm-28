@@ -1,14 +1,14 @@
 # L'annuaire
 
-Les écoles, collèges, lycées et mairies d'Eure-et-Loir au même endroit : trouver, appeler, écrire. Tuile **Annuaire** de l'accueil, ou menu **Paramètres** → **Annuaire**.
+Les écoles, collèges, lycées et mairies d'Eure-et-Loir, réunis au même endroit : trouver, appeler, écrire. Fini les numéros glanés dans trois fichiers et un vieux carnet. Tuile **Annuaire** de l'accueil, ou menu **Paramètres** → **Annuaire**.
 
 ![L'annuaire](captures/annuaire.png)
 
 ## Rechercher {#recherche}
 
-Tapez quelques lettres : le nom, la commune, l'UAI, ou le nom d'une directrice ou d'un maire. Les résultats s'affichent à mesure, sans accents ni majuscules à respecter (« luce » trouve Lucé). Les flèches du clavier parcourent les suggestions, **Entrée** ouvre la fiche, **Échap** efface. La touche **/** place le curseur dans la recherche depuis n'importe où sur la page.
+Tapez quelques lettres : le nom, la commune, l'UAI, ou le nom d'une directrice ou d'un maire. Les résultats s'affichent à mesure, sans souci des accents ni des majuscules (« luce » trouve Lucé). Les flèches du clavier parcourent les suggestions, **Entrée** ouvre la fiche, **Échap** efface. La touche **/** place le curseur dans la recherche depuis n'importe où sur la page.
 
-Les boutons **Écoles**, **Collèges**, **Lycées**, **Autres services** et **Mairies** limitent la liste. Sur chaque ligne, le numéro de téléphone lance l'appel et l'enveloppe ouvre un courriel.
+Les boutons **Écoles**, **Collèges**, **Lycées**, **Autres services** et **Mairies** restreignent la liste. Sur chaque ligne, le numéro de téléphone lance l'appel et l'enveloppe ouvre un courriel.
 
 ## La fiche {#fiche}
 
@@ -17,14 +17,13 @@ Un clic sur une ligne ouvre la fiche complète : direction ou maire, adresse ave
 - **Appeler** : le numéro est cliquable. Sur le poste, il ouvre MiCollab (s'il est l'application d'appel par défaut) ; sur un téléphone, il lance l'appel. Voir [Appeler depuis le poste](aide:annuaire#appeler).
 - **Copier l'adresse** : l'adresse postale complète, destinataire compris (« Madame la Directrice… »), prête à coller dans un courrier.
 - **Écrire un courriel** : un courriel s'ouvre avec la bonne formule d'appel et la formule de politesse.
-
 - **Voir sur la carte** (ou le bouton d'agrandissement du plan) : ouvre l'outil [Carte](aide:carte), centré sur l'établissement.
 
 La fiche indique aussi la circonscription, le bassin de formation et, quand les secteurs ont été importés, le **collège de secteur de la commune**, avec un lien vers son secteur sur la carte.
 
 ## Appeler depuis le poste {#appeler}
 
-Pour appeler l'extérieur, MiCollab demande un **0 de sortie** devant le numéro. L'outil l'ajoute tout seul sur les ordinateurs ; sur un téléphone portable, il ne l'ajoute pas (l'appel partirait à l'étranger). Le réglage se change poste par poste dans **Mes réglages** → **Appels téléphoniques** : « Composer le 0 de sortie avant les numéros extérieurs ».
+Pour appeler l'extérieur, MiCollab demande un **0 de sortie** devant le numéro. L'outil l'ajoute de lui-même sur les ordinateurs ; sur un téléphone portable, il s'en garde bien (l'appel partirait à l'étranger). Le réglage se change poste par poste dans **Mes réglages** → **Appels téléphoniques** : « Composer le 0 de sortie avant les numéros extérieurs ».
 
 ## Sur la carte {#carte}
 
@@ -32,28 +31,28 @@ La carte est un outil à part, dans le menu et sur l'accueil : établissements, 
 
 ## Madame la Maire ou Madame le Maire {#formule}
 
-L'outil écrit « Madame la Maire », « Madame la Directrice », « Madame la Proviseure » : c'est la forme recommandée par la circulaire du Premier ministre du 21 novembre 2017. Si une maire préfère « Madame le Maire », un interrupteur dans la fenêtre du courriel remplace la formule **partout** dans le courriel, d'un seul geste.
+L'outil écrit « Madame la Maire », « Madame la Directrice », « Madame la Proviseure » : c'est la forme recommandée par la circulaire du Premier ministre du 21 novembre 2017. Si une maire préfère « Madame le Maire », et certaines y tiennent, un interrupteur dans la fenêtre du courriel remplace la formule **partout** dans le courriel, d'un seul geste.
 
 ## Compléter et corriger {#corriger}
 
 Les sources officielles ne disent pas tout : les directeurs et directrices d'école, par exemple, n'y figurent pas. Chacun peut compléter ou corriger une fiche, en une seconde :
 
 - un champ vide propose « Compléter » ; un champ rempli a son crayon ✏️ ;
-- la correction est enregistrée **pour toute l'équipe**, avec son auteur et sa date (« Mis à jour par Florence le 3 décembre ») ;
+- la correction est enregistrée **pour toute l'équipe**, avec son auteur et sa date (« Mis à jour par Hélène le 3 décembre ») ;
 - la flèche de retour rétablit la donnée officielle ;
 - la **note de l'équipe** garde les informations utiles (accès, interlocuteur, habitudes).
 
-> 💡 Une petite correction par-ci par-là, par chacun, et l'annuaire reste juste sans que personne n'y passe des heures.
+> 💡 Une petite correction par-ci, une autre par-là, chacun à son tour : l'annuaire reste juste sans que personne n'y passe ses journées.
 
 ## D'où viennent les données {#sources}
 
 - **Établissements** : l'annuaire de l'éducation du ministère de l'Éducation nationale (data.education.gouv.fr).
 - **Mairies** : l'annuaire de l'administration de Service-Public (adresse, téléphone, courriel, horaires).
 - **Maires** : le Répertoire national des élus du ministère de l'Intérieur (civilité et nom ; la date de naissance n'est jamais lue).
-- **Directions d'école et compléments** : l'équipe (import d'un fichier par l'administrateur, puis corrections au fil de l'eau).
+- **Directions d'école et compléments** : l'équipe elle-même (import d'un fichier par l'administrateur, puis corrections au fil de l'eau).
 
-L'outil relit les sources officielles une fois par jour au plus et en garde une copie sur le poste : l'annuaire s'ouvre instantanément, même si un site ne répond pas. Le lien **Actualiser** les relit tout de suite.
+L'outil relit les sources officielles une fois par jour au plus et en garde une copie sur le poste : l'annuaire s'ouvre instantanément, même si un site ne répond pas. Le lien **Actualiser** les relit sur-le-champ.
 
 ## Importer des civilités {#import}
 
-Réservé à l'administrateur de l'outil (bouton **Importer des civilités**). Le classeur Excel doit avoir une colonne **UAI** (ou RNE) et une colonne de **civilité de la direction** (« Madame la Directrice »…), et peut avoir une colonne de **noms**. L'outil montre ce qu'il a trouvé avant d'enregistrer quoi que ce soit ; par défaut, il ne remplace pas ce que l'équipe a déjà saisi. Le fichier est lu sur le poste : seules les civilités et les noms retenus vont dans le document Grist, jamais ailleurs.
+Réservé à l'administrateur de l'outil (bouton **Importer des civilités**). Le classeur Excel doit avoir une colonne **UAI** (ou RNE) et une colonne de **civilité de la direction** (« Madame la Directrice »…), et peut avoir une colonne de **noms**. L'outil montre ce qu'il a trouvé avant d'enregistrer quoi que ce soit ; par défaut, il ne remplace pas ce que l'équipe a déjà saisi. Le fichier est lu sur le poste : seules les civilités et les noms retenus vont dans le document Grist, et nulle part ailleurs.

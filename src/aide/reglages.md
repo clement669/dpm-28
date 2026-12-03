@@ -1,24 +1,24 @@
 # Mes réglages et mon profil
 
-Vos réglages ne concernent que vous : personne d'autre ne les voit (sauf votre avatar, fait pour être vu). Menu **Paramètres** → **Mes réglages**.
+Vos réglages ne regardent que vous : personne d'autre ne les voit, à l'exception de votre avatar, qui est fait pour être vu. Menu **Paramètres** → **Mes réglages**.
 
 ![Mes réglages](captures/reglages.png)
 
 ## Apparence {#apparence}
 
-- **Thème** : clair, sombre, ou « Comme mon appareil » (il suit alors le réglage de l'ordinateur ou du téléphone, et change tout seul le soir si celui-ci le fait). Le thème est retenu sur chaque appareil dès l'ouverture suivante.
-- **Couleur d'accent** : elle colore le bandeau de l'accueil et les icônes des titres. Les boutons et les liens restent toujours en bleu, pour qu'on les reconnaisse au premier coup d'œil.
+- **Thème** : clair, sombre, ou « Comme mon appareil » (il suit alors le réglage de l'ordinateur ou du téléphone, et passe de lui-même au sombre le soir si celui-ci le fait). Le thème est retenu sur chaque appareil dès l'ouverture suivante.
+- **Couleur d'accent** : elle colore le bandeau de l'accueil et les icônes des titres. Les boutons et les liens restent toujours bleus, pour qu'on les reconnaisse au premier coup d'œil.
 
 ![Thème sombre](captures/theme-sombre.png)
 
 ## Affichage des listes {#affichage}
 
-L'affichage proposé à l'ouverture de « Mes dossiers » et des vues Bureau (liste, calendrier ou frise), ou le dernier que vous avez utilisé sur chaque page.
+L'affichage proposé à l'ouverture de « Mes dossiers » et des vues Bureau (liste, calendrier ou frise), ou bien le dernier que vous avez utilisé sur chaque page.
 
 ## Messages personnels {#messages}
 
 - **Tutoiement ou vouvoiement** dans le message du jour, les félicitations et les encouragements.
-- **Le ton**, avec le curseur : désactivés (seulement « Bonjour » et l'essentiel), sobres, chaleureux ou pétillants. Un aperçu s'affiche sous le curseur.
+- **Le ton**, avec le curseur : désactivés (seulement « Bonjour » et l'essentiel), sobres, chaleureux ou pétillants. Un aperçu s'affiche sous le curseur ; essayez, rien ne vous engage.
 
 ## Notifications {#notifications}
 
@@ -30,7 +30,7 @@ Les numéros de l'annuaire et de la carte se composent d'un clic. Pour la télé
 
 ## Mon profil {#profil}
 
-Menu du **profil** (votre avatar, en haut à droite) → **Mon profil** : prénom, nom, accord des titres (« Cheffe de bureau », « Chef de bureau »…) et anniversaire, tous facultatifs. L'anniversaire ne comporte pas l'année et n'est visible que de vous.
+Menu du **profil** (votre avatar, en haut à droite) → **Mon profil** : prénom, nom, accord des titres (« Cheffe de bureau », « Chef de bureau »…) et anniversaire, le tout facultatif. L'anniversaire ne comporte pas l'année, et n'est visible que de vous : l'outil se contente de vous le souhaiter.
 
 ## Mon avatar {#avatar}
 

@@ -1,6 +1,28 @@
 # Journal des versions
 
+Je consigne ici, version après version, ce que l'outil a gagné, ce qui a été corrigé et, le cas
+échéant, ce qu'il faut faire dans le document Grist pour en profiter (le détail de ces gestes est
+dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les plus récentes sont
+en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
+intermédiaires (0.14.1, 0.15.1…) sont des retouches.
+
+## 0.17.1 — auteur, licence et documentation (3 décembre 2026)
+
+L'outil dit désormais qui l'a fait, et à quelles conditions on peut le reprendre.
+
+- Licence : GNU AGPL v3 ou ultérieure (au lieu d'Apache 2.0), complétée selon son article 7 :
+  mention de l'auteur et de ses coordonnées visible dans l'interface de toute copie ou version
+  modifiée, versions modifiées signalées comme telles, nom « Pilotage DPM » réservé. Détail dans
+  AUTEUR-ET-LICENCE.md.
+- Pied de page : « Pilotage DPM, conçu et développé par Clément Gagnot », avec l'adresse de
+  contact et un lien « À propos » ; nouvel article d'aide « À propos ».
+- Documentation réécrite de ma plume : README, guide d'installation, journal, LISEZMOI et
+  articles de l'aide.
+- Données d'essai : un prénom réel remplacé par un prénom inventé.
+
 ## 0.17.0 — la carte devient un outil (3 décembre 2026)
+
+À l'usage, la carte méritait mieux qu'un onglet de l'annuaire : elle devient un outil à part entière, avec sa place dans le menu.
 
 - **Carte** : outil à part entière, dans le menu et sur l'accueil (tuile Carte). La carte occupe
   la page ; un panneau à gauche porte la recherche, le détail de la sélection, les zones et les
@@ -16,6 +38,8 @@
   L'import des secteurs passe dans la carte.
 
 ## 0.16.0 — lot 15 : cartes (3 décembre 2026)
+
+Le lot des cartes : l'annuaire prend place sur le plan de l'IGN, et les secteurs de collège quittent enfin nos tableaux pour s'y dessiner.
 
 - Annuaire en **Liste** ou en **Carte** (choix retenu sur le poste). Carte Leaflet sur le Plan IGN
   (Géoplateforme) : contours des communes (geo.api.gouv.fr, simplifiés et gardés un mois sur le
@@ -40,10 +64,14 @@
 
 ## 0.15.1 — annuaire : écoles sans nom propre (3 décembre 2026)
 
+Petite retouche, mais qui comptait : une école sans nom propre ne s'appelle plus seulement « École primaire ».
+
 - Une école sans nom propre dans l'annuaire officiel (« École primaire ») prend celui de sa
   commune : « École primaire d'Ymonville ».
 
 ## 0.15.0 — lot 14 : annuaire (3 décembre 2026)
+
+Fini les numéros cherchés dans trois fichiers : l'annuaire réunit écoles, collèges, lycées et mairies, d'après les sources officielles, et chacun peut le compléter au fil de l'eau.
 
 - Annuaire des écoles, collèges, lycées, autres services et mairies d'Eure-et-Loir, d'après les
   sources officielles lues directement par l'outil (annuaire de l'éducation, annuaire de
@@ -67,6 +95,8 @@
 
 ## 0.14.2 — fermetures du service sur une période (3 décembre 2026)
 
+Une précision de règle, signalée à juste titre : les jours de fermeture du service se posent bel et bien à la pointeuse.
+
 - Une fermeture du service se saisit du… au… (colonne JourFin de la table Fermetures). Pendant une
   fermeture, toute l'équipe est en congé : ses jours ouvrés (hors week-ends et jours fériés) sont
   comptés dans le décompte de chacun, puisqu'ils sont à poser à la pointeuse, sans alerte de
@@ -77,12 +107,16 @@
 
 ## 0.14.1 — sauvegarde par la session Grist (3 décembre 2026)
 
+Grist s'est montré plus pointilleux que prévu sur le téléchargement du document ; j'ai donc fait passer la sauvegarde par la session de l'administrateur.
+
 - Sauvegarde locale : grist.numerique.gouv.fr refuse le jeton du widget pour télécharger le
   document (403). Les boutons ouvrent désormais le téléchargement dans un nouvel onglet, avec la
   session Grist de l'administrateur. Le Diagnostic l'indique comme « non vérifié » (l'outil ne
   peut pas le tester lui-même) au lieu d'un faux échec.
 
 ## 0.14.0 — lot 13 : calendrier officiel, visio, courriel, sauvegarde (3 décembre 2026)
+
+Un lot de commodités : les vacances officielles sans rien saisir, le lien de visio, l'envoi par courriel et la sauvegarde chez nous.
 
 - Calendrier scolaire officiel : les vacances de la zone B (académie d'Orléans-Tours) sont lues
   sur data.education.gouv.fr (une fois par jour au plus, copie gardée sur le poste, dates intégrées
@@ -108,6 +142,8 @@
 
 ## 0.13.0 — lot 12 : modèles annuels, documents, coupures de réseau (3 décembre 2026)
 
+Pour les dossiers qui reviennent chaque année, pour les pièces qu'on ne savait où ranger, et pour les jours où le réseau nous fait faux bond.
+
 - « Préparer l'édition suivante » sur un dossier annuel : le dossier de l'an prochain avec les mêmes
   tâches, jalons et étiquettes (d'équipe et officielles), dates de l'édition précédente décalées
   d'un an (un jour non travaillé est avancé au jour ouvré précédent), tout modifiable avant la
@@ -126,6 +162,8 @@
 - Diagnostic : accès aux pièces jointes et état du réseau.
 
 ## 0.12.0 — lot 11 : calendrier de la division et congés (3 décembre 2026)
+
+Le fichier « Congés DPM » rend les armes : les congés et le calendrier de la division entrent dans l'outil.
 
 - Congés, repris du fichier Excel « Congés DPM » : un tableau par période, une ligne par personne,
   deux cases par jour (matin, après-midi). Clic pour poser ou retirer, glisser à la souris pour en
@@ -149,6 +187,8 @@
 
 ## 0.11.0 — lot 10 : personnalisation visuelle (3 décembre 2026)
 
+Parce qu'on travaille mieux dans un lieu qui nous ressemble, chacun peut désormais habiller l'outil à sa façon.
+
 - Avatar (Mon profil) : initiales, emoji, icône ou photo, sur une couleur au choix ; bouton « Au
   hasard ». Tant que rien n'est choisi, un avatar est tiré au sort une fois pour toutes. Visible de
   toute l'équipe. La photo est recadrée et réduite à 160 × 160 pixels sur l'appareil.
@@ -166,6 +206,8 @@
   notifications ; pastilles des situations lisibles en thème sombre.
 
 ## 0.10.0 — lot 9 : espace technicien (3 décembre 2026)
+
+De quoi entretenir l'outil sans jamais surveiller personne : retours, erreurs et usage, tous anonymes, et l'archivage des années passées.
 
 - Espace technicien (administrateur : tuile d'accueil, Paramètres → Espace technicien) : aperçu
   (retours à lire, erreurs de la semaine, archives, poids du document table par table).
@@ -192,6 +234,8 @@
 
 ## 0.9.0 — lot 8 : aide, documentation, visite guidée (2 décembre 2026)
 
+Un outil n'est vraiment à tous que si chacun peut s'en servir seul : voici l'aide, et une visite guidée.
+
 - Documentation intégrée (Paramètres → Aide et documentation) : 17 articles par rubrique, recherche
   sans accents ni majuscules, liens entre articles, captures d'écran ; sur téléphone, l'article
   passe d'abord et le sommaire se déplie à la demande.
@@ -205,6 +249,8 @@
   documents existants (lot de contenus, sans doublon).
 
 ## 0.8.0 — lot 7 : l'humain d'abord (2 décembre 2026)
+
+Le lot qui me tenait le plus à cœur : un peu de chaleur humaine dans nos journées.
 
 - Accueil : message du jour (un par jour, stable, qui change aux moments marquants : vendredi à
   partir de 16 h, après l'heure de sortie, week-end), accordé au genre et au tutoiement, tiré sans
@@ -229,6 +275,8 @@
 
 ## 0.7.0 — lot 6 : indicateurs (2 décembre 2026)
 
+Des indicateurs pour comprendre où passe le temps, et non pour compter les points.
+
 - Page « Indicateurs » (tuile d'accueil, lien depuis « État de la division »), filtres périmètre
   (division, 1D, 2D, pilotés par la division) et période (année scolaire, 12 mois, depuis le début).
 - Chiffres clés : dossiers ouverts, en retard, à échéance dans 7 jours, part des échéances tenues
@@ -243,6 +291,8 @@
   les daltonismes).
 
 ## 0.6.0 — lot 5 : situations, demandes internes, notifications (2 décembre 2026)
+
+Les attentes, les demandes entre collègues et les notifications : ce qui se perdait dans les couloirs a désormais sa place.
 
 - Situations cumulables sur un dossier ou une tâche : à envoyer, en attente de réponse (auprès d'un
   interlocuteur extérieur), de validation, de signature, demande à un collègue. Pastilles colorées par
@@ -262,12 +312,16 @@
 
 ## 0.5.2 — lanceur contre le cache (2 décembre 2026)
 
+Safari aime trop ses vieilles pages ; un petit lanceur le ramène à la raison.
+
 - index.html devient un lanceur : il lit version.json (jamais en cache) puis charge le code de la
   version en ligne. Un navigateur qui garde une ancienne page en cache (Safari, application installée
   sur iOS) obtient quand même la dernière version. Secours : si version.json est inaccessible ou pointe
   vers un fichier absent, la version de la page est chargée.
 
 ## 0.5.1 — rechargement et mises à jour (2 décembre 2026)
+
+Pour que chacun dispose sans délai de la dernière version.
 
 - Diagnostic : boutons « Recharger l'outil (dernière version) », qui contourne le cache, et
   « Recharger toute la page Grist » ; carte « Version » comparant la version chargée à celle en ligne.
@@ -276,6 +330,8 @@
 - Publication : fichier version.json produit à chaque construction.
 
 ## 0.5.0 — lot 4 : calendrier, frise, réglages, installation (2 décembre 2026)
+
+Trois façons de voir ses dossiers, ses réglages à soi, et l'outil installé comme une vraie application.
 
 - **Trois affichages** dans « Mes dossiers » et les vues Bureau : Liste, **Calendrier** (mois ou
   semaine, navigation, « Aujourd'hui ») et **Frise** (ligne du temps centrée sur aujourd'hui, passé à
@@ -292,6 +348,8 @@
 - Nouvelle table Configuration (réglages communs à la division).
 
 ## 0.4.0 — lot 3 : mini-tchat, étiquettes, jalons (2 décembre 2026)
+
+On se parle, on range, on jalonne : le mini-tchat, les étiquettes et les jalons.
 
 - **Mini-tchat** sur chaque dossier (dans la fiche), chaque tâche et chaque jalon (panneau latéral) :
   messages en direct, horodatés, auteur inscrit par Grist ; mention « Lu » / « Lu par … » sous mon
@@ -310,6 +368,8 @@
 
 ## 0.3.0 — lot 2 : bureaux, division, pilotage (2 décembre 2026)
 
+Les bureaux, la division et l'encadrement trouvent leur place.
+
 - Vues **Bureau 1D** et **Bureau 2D** : tous les dossiers pilotés par le bureau, avec leur responsable ;
   ceux dont on n'est pas chargé s'affichent en résumé.
 - **État de la division** : chiffres par bureau pilote (en cours, en retard, cette semaine, terminés)
@@ -326,6 +386,8 @@
 - Accueil : tuiles Pilotage, Bureau 1D/2D et État de la division actives, avec compteurs ; message d'anniversaire.
 
 ## 0.2.0 — lot 1 : mes dossiers (2 décembre 2026)
+
+Le premier vrai service rendu : chacun retrouve ses dossiers et ses tâches.
 
 - Nouvelles tables : Dossiers, Taches, Historique, Signal ; colonne calculée NomComplet dans Agents.
   Un document du lot 0 est mis à niveau d'un clic, sans rien modifier ni supprimer.
@@ -344,6 +406,8 @@
 - Technique : couche d'accès aux données unique (transport), droits calculés dans le widget.
 
 ## 0.1.0 — lot 0 : faisabilité (2 décembre 2026)
+
+Tout commence par une question simple : un widget Grist peut-il faire tout cela ? La réponse fut oui.
 
 - Widget React + DSFR publié sur GitHub Pages, sans aucune ressource extérieure.
 - Connexion à Grist en accès complet (API des widgets intégrée au code).

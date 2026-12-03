@@ -26,6 +26,7 @@ import { Conges } from "./ecrans/Conges";
 import { Calendrier } from "./ecrans/Calendrier";
 import { Annuaire } from "./ecrans/Annuaire";
 import { Carte } from "./ecrans/Carte";
+import { AUTEUR, CONTACT_AUTEUR } from "./lib/auteur";
 import { Modeles } from "./ecrans/Modeles";
 import { compter, demarrerUsage } from "./technique/usage";
 import { Visite } from "./components/Visite";
@@ -255,7 +256,13 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
       <HoteRetour />
       <Console />
       <footer className="pied">
-        Version {__VERSION__} · {__COMMIT__} · <a href="#/diagnostic">Diagnostic</a>
+        {/* §AUTEUR-PIED — Mention d'auteur exigée par la licence (AGPL v3, article 7) : à laisser visible. */}
+        <span className="pied__auteur">
+          Pilotage DPM, conçu et développé par {AUTEUR} · <a href={`mailto:${CONTACT_AUTEUR}`}>{CONTACT_AUTEUR}</a>
+        </span>
+        <span>
+          Version {__VERSION__} · {__COMMIT__} · <a href="#/aide/a-propos">À propos</a> · <a href="#/diagnostic">Diagnostic</a>
+        </span>
       </footer>
     </div>
   );

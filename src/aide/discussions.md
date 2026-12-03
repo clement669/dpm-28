@@ -1,16 +1,16 @@
 # Discussions
 
-Chaque dossier, chaque tâche et chaque jalon a sa propre discussion, pour échanger au bon endroit plutôt que par courriel.
+Chaque dossier, chaque tâche et chaque jalon a sa propre discussion. L'idée est d'échanger au bon endroit, plutôt que dans un courriel qui se perdra entre deux circulaires.
 
 ## Qui voit la discussion {#participants}
 
-La liste **Visible de : …** s'affiche au-dessus de chaque fil : le responsable, les personnes en appui et l'encadrement (et, pour une tâche, son responsable et ses personnes en appui).
+La liste **Visible de : …** s'affiche au-dessus de chaque fil : le responsable, les personnes en appui et l'encadrement (et, pour une tâche, son responsable et ses personnes en appui). Vous savez donc toujours à qui vous parlez.
 
 ## Écrire {#ecrire}
 
 - **Entrée** envoie, **Maj + Entrée** va à la ligne.
 - Les adresses web deviennent des liens cliquables.
-- **Lu** s'affiche sous votre dernier message quand le destinataire a ouvert le fil.
+- **Lu** s'affiche sous votre dernier message dès que le destinataire a ouvert le fil.
 
 ## Messages non lus {#non-lus}
 

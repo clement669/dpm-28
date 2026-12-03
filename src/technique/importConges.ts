@@ -235,7 +235,7 @@ export function valideurDe(texteValidation: string): string {
   return /valid[ée]+ par (.+?)(?: le \d|$)/i.exec(texteValidation)?.[1]?.trim() ?? "";
 }
 
-/** Rapproche un nom écrit dans Excel (« AVIGNON Florence ») d'une fiche agent. */
+/** Rapproche un nom écrit dans Excel (« MORIN Hélène ») d'une fiche agent. */
 export function rapprocher<T extends { prenom: string; nom: string }>(nomExcel: string, agents: T[]): T | undefined {
   const n = normaliser(nomExcel);
   return agents.find((a) => [`${a.nom} ${a.prenom}`, `${a.prenom} ${a.nom}`].map(normaliser).includes(n));

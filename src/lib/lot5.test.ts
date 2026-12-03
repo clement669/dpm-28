@@ -15,10 +15,10 @@ const agent = (id: number, role: string, bureaux: string[], p: Partial<Agent> = 
 });
 const chef = agent(1, "Chef de division", ["Division"]);
 const cheffe2D = agent(2, "Cheffe de bureau", ["2D"]);
-const florence = agent(3, "Agent", ["1D", "2D"]);
+const helene = agent(3, "Agent", ["1D", "2D"]);
 const paul = agent(4, "Agent", ["2D"], { parametres: JSON.stringify({ notifications: { modification: false } }) });
 const parti = agent(5, "Agent", ["2D"], { actif: false });
-const agents = [chef, cheffe2D, florence, paul, parti];
+const agents = [chef, cheffe2D, helene, paul, parti];
 
 const dossier = (id: number, p: Partial<Dossier> = {}): Dossier => ({
   id, titre: `D${id}`, description: "", type: "Ponctuel", bureauPilote: "2D", responsable: 3, contributeurs: [4],
@@ -53,12 +53,12 @@ describe("situations", () => {
   });
 
   it("proposent le bon valideur et le bon signataire", () => {
-    expect(valideurPropose(dossier(1), agents, florence)?.id).toBe(2);
-    expect(valideurPropose(dossier(1, { bureauPilote: "Division" }), agents, florence)?.id).toBe(1);
+    expect(valideurPropose(dossier(1), agents, helene)?.id).toBe(2);
+    expect(valideurPropose(dossier(1, { bureauPilote: "Division" }), agents, helene)?.id).toBe(1);
     expect(valideurPropose(dossier(1), agents, cheffe2D)?.id).toBe(1);
-    expect(valideurPropose(dossier(1, { bureauPilote: "1D" }), agents, florence)?.id).toBe(1);
-    expect(ciblePropose("En attente de signature", dossier(1), agents, florence)?.id).toBe(1);
-    expect(ciblePropose("À envoyer", dossier(1), agents, florence)).toBeUndefined();
+    expect(valideurPropose(dossier(1, { bureauPilote: "1D" }), agents, helene)?.id).toBe(1);
+    expect(ciblePropose("En attente de signature", dossier(1), agents, helene)?.id).toBe(1);
+    expect(ciblePropose("À envoyer", dossier(1), agents, helene)).toBeUndefined();
   });
 
   it("se lèvent par ceux qui modifient le dossier ou par la personne visée", () => {
@@ -115,12 +115,12 @@ describe("notifications", () => {
   it("rappellent les échéances proches et dépassées, une seule fois", () => {
     const ds = [dossier(1, { echeance: AUJ + 2 * J }), dossier(2, { echeance: AUJ + 9 * J }), dossier(3, { echeance: AUJ - J, responsable: 4 })];
     const ts = [tache(7, 1, { echeance: AUJ - 2 * J }), tache(8, 1, { echeance: AUJ, avancement: "Terminé" })];
-    const r = rappelsAttendus(florence, ds, ts, agents, AUJ);
+    const r = rappelsAttendus(helene, ds, ts, agents, AUJ);
     expect(r.map((x) => x.titre)).toEqual(["Échéance dans 2 jours", "Échéance dépassée (30 nov.)"]);
     // La cheffe est prévenue du dossier en retard de Paul (2D).
     expect(rappelsAttendus(cheffe2D, ds, ts, agents, AUJ).map((x) => x.titre)).toEqual(["Dossier en retard dans votre équipe"]);
     const deja = [notif(1, { cle: r[0].cle, type: "echeance" })];
-    expect(actionsRappels(florence, r, deja, AUJ)).toHaveLength(1);
+    expect(actionsRappels(helene, r, deja, AUJ)).toHaveLength(1);
   });
 
   it("n'affichent que les types acceptés, non lues d'abord", () => {

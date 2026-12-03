@@ -1,7 +1,15 @@
-# Captures d'écran du pas-à-pas « Installer l'application »
+# Les captures d'écran de l'aide
 
-Déposez ici des images PNG portant exactement ces noms : elles apparaîtront automatiquement sous
-l'étape correspondante (menu Paramètres → Installer l'application). Tant qu'une image manque,
+Ce dossier rassemble les images de l'aide intégrée. Il en contient de deux sortes.
+
+**Les captures de l'aide** (dossier `captures/`) sont fabriquées par un script, à partir du banc
+d'essai et de données inventées : `npm run dev`, puis `python3 outils/captures.py`. On ne les
+retouche pas à la main ; on relance le script à chaque version qui change l'interface.
+
+**Les captures du pas-à-pas « Installer l'application »**, elles, se font à la main, sur un vrai
+poste ou un vrai téléphone, puisqu'elles montrent Edge, Safari ou Chrome. Déposez ici des images
+PNG portant exactement les noms ci-dessous : elles apparaîtront d'elles-mêmes sous l'étape
+correspondante (menu Paramètres → Installer l'application). Tant qu'une image manque,
 l'administrateur voit un emplacement réservé ; les autres ne voient rien.
 
 | Fichier | Étape |
@@ -19,6 +27,7 @@ l'administrateur voit un emplacement réservé ; les autres ne voient rien.
 | android-2.png | Chrome : menu « ⋮ » |
 | android-3.png | Chrome : Ajouter à l'écran d'accueil |
 
-Ajout depuis GitHub : ouvrez ce dossier dans le dépôt, « Add file » → « Upload files », déposez les
-images, puis « Commit changes ». La publication se fait automatiquement en une à deux minutes.
-Conseil : recadrez sur la zone utile et masquez toute information personnelle.
+Pour les ajouter depuis GitHub : ouvrez ce dossier dans le dépôt, « Add file » → « Upload
+files », déposez les images, puis « Commit changes ». La publication suit d'elle-même, en une à
+deux minutes. Un conseil : recadrez sur la zone utile, et masquez toute information personnelle,
+la vôtre comprise.

@@ -109,12 +109,12 @@ describe("tableau de congés", () => {
 
 describe("calendrier", () => {
   it("dit « absent » sans jamais donner le motif", () => {
-    const f = agent(1, { prenom: "Florence", genre: "Féminin" });
+    const f = agent(1, { prenom: "Hélène", genre: "Féminin" });
     const m = agent(2, { prenom: "Marc", genre: "Masculin" });
     const c = agent(3, { prenom: "Claude" });
     const j = J(2026, 12, 29);
     const abs = absencesDuJour(j, [f, m, c], ensembleConges([...journee(1, j), conge(2, j, "Matin")]), [{ id: 1, agent: 3, debut: j, fin: null }]);
-    expect(abs.map(texteAbsence)).toEqual(["Absence de Claude", "Florence absente", "Marc absent le matin"]);
+    expect(abs.map(texteAbsence)).toEqual(["Absence de Claude", "Hélène absente", "Marc absent le matin"]);
     expect(absencesDuJour(J(2026, 12, 26), [f], ensembleConges(journee(1, J(2026, 12, 26))), [])).toEqual([]);
   });
 

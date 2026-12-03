@@ -1,0 +1,97 @@
+# Auteur et licence
+
+## L'auteur
+
+**Pilotage DPM** a été conçu et développé par **Clément Gagnot**, Division de la prospective et
+des moyens, DSDEN d'Eure-et-Loir.
+
+Coordonnées professionnelles à jour : **clement.gagnot@ac-orleans-tours.fr**
+
+Copyright (C) 2026 Clément Gagnot.
+
+L'outil est né de mon initiative, avec l'accord de ma hiérarchie, sans commande ni instruction
+particulière ; je l'ai réalisé pour partie sur mon temps personnel et pour partie sur mon temps de
+travail. Il a été créé pour l'usage interne de ma division, afin de pallier des moyens limités et
+des outils peu adaptés à nos besoins.
+
+## La licence
+
+Ce programme est un logiciel libre : vous pouvez le redistribuer et le modifier selon les termes
+de la **GNU Affero General Public License** telle que publiée par la Free Software Foundation,
+**version 3** de la licence ou, à votre choix, toute version ultérieure (identifiant SPDX :
+`AGPL-3.0-or-later`). Son texte intégral figure dans le fichier [LICENSE](LICENSE).
+
+Ce programme est distribué dans l'espoir qu'il sera utile, mais **sans aucune garantie** ; sans
+même la garantie implicite de qualité marchande ou d'adéquation à un usage particulier. Voir la
+licence pour plus de détails.
+
+L'AGPL v3 figure parmi les licences que les administrations peuvent retenir pour la réutilisation
+de leurs codes sources (article D. 323-2-1 du code des relations entre le public et
+l'administration).
+
+## Conditions supplémentaires (article 7 de la licence)
+
+Conformément à l'article 7 de la GNU AGPL v3, les conditions supplémentaires suivantes
+s'appliquent à l'ensemble des fichiers de ce dépôt, à l'exception du dossier
+`vendor/grist-plugin-api/`, qui conserve sa propre licence (Apache 2.0).
+
+**1. Mention d'auteur (article 7, b).** Toute copie, version modifiée ou œuvre fondée sur ce
+programme doit conserver, de manière clairement visible pour les utilisateurs de son interface,
+la mention « Pilotage DPM, conçu et développé par Clément Gagnot », accompagnée des coordonnées
+professionnelles de l'auteur telles qu'elles figurent dans la dernière version de ce fichier
+publiée par l'auteur. Cette mention fait partie des « mentions légales appropriées »
+(Appropriate Legal Notices) que l'interface affiche, en particulier en pied de page et dans la
+page « À propos » de l'aide. Elle ne peut être ni supprimée, ni masquée, ni rendue illisible.
+Elle doit aussi être conservée dans les en-têtes des fichiers sources, dans ce fichier et dans le
+README.
+
+**2. Versions modifiées (article 7, c).** Une version modifiée doit être signalée comme telle,
+de manière raisonnable, avec la date et l'auteur des modifications ; elle ne doit pas être
+présentée comme la version d'origine, ni laisser croire que l'auteur l'a approuvée.
+
+**3. Nom de l'outil (article 7, e).** La présente licence n'accorde aucun droit d'utiliser le
+nom « Pilotage DPM » pour désigner une version modifiée, sauf accord écrit de l'auteur. Une
+version modifiée peut en revanche indiquer qu'elle est « fondée sur Pilotage DPM, de Clément
+Gagnot ».
+
+### English version of the additional terms
+
+Pursuant to section 7 of the GNU AGPL v3, the following additional terms apply to all files in
+this repository except `vendor/grist-plugin-api/` (Apache 2.0):
+
+1. *Author attribution (section 7(b)).* Any copy, modified version or work based on this
+   program must preserve, in a clearly visible manner for the users of its interface, the
+   notice "Pilotage DPM, conçu et développé par Clément Gagnot" together with the author's
+   professional contact details as stated in the latest version of this file published by the
+   author. This notice is part of the Appropriate Legal Notices displayed by the interface
+   (page footer and "À propos" help page) and must not be removed, hidden or made illegible. It
+   must also be preserved in source file headers, in this file and in the README.
+2. *Modified versions (section 7(c)).* Modified versions must be reasonably marked as such,
+   with the date and author of the modifications, and must not be represented as the original
+   version or as endorsed by the author.
+3. *Name (section 7(e)).* This license grants no right to use the name "Pilotage DPM" for a
+   modified version without the author's written consent.
+
+## Ce que je vous demande, au-delà de la licence
+
+La licence autorise toute personne à modifier l'outil, à condition de respecter ses termes. Je
+vous serais néanmoins reconnaissant, avant toute reprise ou adaptation, de **prendre contact avec
+moi** : je connais les recoins de l'outil, et une conversation épargne souvent bien des heures.
+
+## Reprendre l'outil dans une autre administration
+
+Une administration qui souhaiterait s'approprier l'outil peut s'adresser à moi. Selon ce que
+permettent les règles applicables aux agents publics et l'accord de ma hiérarchie, je suis
+disposé à étudier :
+
+- une **licence distincte**, pour un usage qui ne voudrait pas des obligations de réciprocité de
+  l'AGPL ;
+- un **accompagnement** : installation, adaptation aux besoins du service, formation,
+  maintenance.
+
+## Le Système de design de l'État
+
+L'interface utilise le Système de design de l'État (DSFR). Son code est libre, mais la marque de
+l'État (bloc-marque, Marianne, typographie Marianne) est réservée aux sites de l'État. Une
+réutilisation hors de l'État doit retirer ces éléments de marque, conformément aux conditions
+d'utilisation du DSFR.

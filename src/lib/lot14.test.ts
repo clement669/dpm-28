@@ -13,7 +13,7 @@ const mai = JSON.parse(readFileSync(new URL("mairies.json", dossier), "utf8")) a
 const elus = JSON.parse(readFileSync(new URL("maires.json", dossier), "utf8")).data;
 const base = [...edu.map(depuisEducation), ...mai.map(depuisServicePublic)].filter((f): f is Fiche => f !== null);
 const maires = elus.map(depuisRne);
-const corr = (id: number, cle: string, champ: string, valeur: string, majLe = id): CorrectionAnnuaire => ({ id, cle, champ, valeur, majLe, majPar: "florence.avignon@ac-orleans-tours.fr" });
+const corr = (id: number, cle: string, champ: string, valeur: string, majLe = id): CorrectionAnnuaire => ({ id, cle, champ, valeur, majLe, majPar: "helene.morin@ac-orleans-tours.fr" });
 
 describe("annuaire : mise en forme", () => {
   it("retouche les noms sans casser les sigles", () => {
@@ -89,11 +89,11 @@ describe("annuaire : corrections de l'équipe", () => {
       corr(3, "uai:0289901A", "nom", "DUPRÉ Alice"),
       corr(4, "uai:0289901A", "telephone", "0237999999"),
       corr(5, "mairie:banc-mairie-1", "civilite", "Monsieur"),
-    ], () => "Florence Avignon");
+    ], () => "Hélène Morin");
     const e = fiches.find((f) => f.cle === "uai:0289901A")!;
     expect(e.responsable).toEqual({ fonction: "Directrice", civilite: "Madame", nom: "DUPRÉ Alice" });
     expect(e.telephone).toBe("02 37 99 99 99");
-    expect(e.corrections.civilite).toEqual({ par: "Florence Avignon", le: 20 });
+    expect(e.corrections.civilite).toEqual({ par: "Hélène Morin", le: 20 });
     expect(fiches.find((f) => f.cle === "mairie:banc-mairie-1")!.responsable?.civilite).toBe("Monsieur");
   });
 

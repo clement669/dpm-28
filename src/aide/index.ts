@@ -27,6 +27,7 @@ import calendrier from "./calendrier.md?raw";
 import modeles from "./modeles.md?raw";
 import annuaire from "./annuaire.md?raw";
 import carte from "./carte.md?raw";
+import aPropos from "./a-propos.md?raw";
 
 export interface Article {
   id: string;
@@ -58,6 +59,7 @@ const SOURCES: [string, string, string, string][] = [
   ["installer", "fr-icon-download-line", "Mon outil", installer],
   ["confidentialite", "fr-icon-lock-line", "Repères", confidentialite],
   ["problemes", "fr-icon-alert-line", "Repères", problemes],
+  ["a-propos", "fr-icon-information-line", "Repères", aPropos],
   ["equipe", "fr-icon-user-setting-line", "Administration", equipe],
   ["technicien", "fr-icon-terminal-box-line", "Administration", technicien],
 ];

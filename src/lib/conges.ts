@@ -258,7 +258,7 @@ export function texteCreneaux(liste: { jour: number; moment: string }[]): string
   return [...parJour].map(([j, moments]) => (moments.length >= 2 ? `le ${texteJour(j)}` : `le ${libelleDemiJournee({ jour: j, moment: moments[0] })}`));
 }
 
-/** « Florence et Marc », « Florence, Marc et Julie ». */
+/** « Hélène et Marc », « Hélène, Marc et Julie ». */
 export function enumeration(noms: string[]): string {
   if (noms.length <= 1) return noms.join("");
   return `${noms.slice(0, -1).join(", ")} et ${noms[noms.length - 1]}`;
@@ -285,7 +285,7 @@ export function absencesDuJour(jour: number, agents: Agent[], poses: Set<string>
     .sort((x, y) => nomAgent(x.agent).localeCompare(nomAgent(y.agent), "fr"));
 }
 
-/** « Florence absente », « Marc absent le matin », « Absence de Claude l'après-midi ». */
+/** « Hélène absente », « Marc absent le matin », « Absence de Claude l'après-midi ». */
 export function texteAbsence(x: Absence): string {
   const quand = x.matin && x.apresMidi ? "" : x.matin ? " le matin" : " l'après-midi";
   const prenom = x.agent.prenom || nomAgent(x.agent);

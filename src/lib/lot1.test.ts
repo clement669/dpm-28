@@ -100,8 +100,8 @@ describe("mes dossiers", () => {
 describe("encadrement et droits", () => {
   const chef = agent(1, "Chef de division", ["Division"]);
   const cheffe1D = agent(2, "Cheffe de bureau", ["1D"]);
-  const florence = agent(3, "Agent", ["1D", "2D"]);
-  const agents = [chef, cheffe1D, florence];
+  const helene = agent(3, "Agent", ["1D", "2D"]);
+  const agents = [chef, cheffe1D, helene];
 
   it("désigne l'encadrement du bureau pilote", () => {
     expect(encadrement(dossier(1, { bureauPilote: "1D" }), agents).map((a) => a.id)).toEqual([2, 1]);
@@ -113,12 +113,12 @@ describe("encadrement et droits", () => {
     expect(encadre(cheffe1D, d1D)).toBe(true);
     expect(encadre(cheffe1D, d2D)).toBe(false);
     expect(peutVoirDetail(chef, d2D, [])).toBe(true);
-    expect(peutVoirDetail(florence, d2D, [])).toBe(false);
-    expect(peutVoirDetail(florence, d2D, [tache(1, 2, { contributeurs: [3] })])).toBe(true);
+    expect(peutVoirDetail(helene, d2D, [])).toBe(false);
+    expect(peutVoirDetail(helene, d2D, [tache(1, 2, { contributeurs: [3] })])).toBe(true);
   });
   it("propose les bons bureaux pilotes à la création", () => {
     expect(bureauxPilotesPossibles(chef)).toEqual(["1D", "2D", "Division"]);
-    expect(bureauxPilotesPossibles(florence)).toEqual(["1D", "2D"]);
+    expect(bureauxPilotesPossibles(helene)).toEqual(["1D", "2D"]);
   });
 });
 

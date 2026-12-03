@@ -1,14 +1,14 @@
 # Qui voit quoi
 
-L'outil sépare les responsabilités, pas les personnes : toute l'équipe voit l'état général, chacun voit le détail de ce qui le concerne.
+L'outil sépare les responsabilités, non les personnes : toute l'équipe voit l'état général, chacun voit le détail de ce qui le concerne. J'ai tenu à ce que tout cela soit dit noir sur blanc ; la confiance se nourrit de clarté.
 
 ## Les dossiers {#dossiers}
 
-- **Agent** : le détail de ses dossiers (responsable, en appui, ou tâche confiée) ; ailleurs, le titre, l'avancement et l'échéance.
+- **Agent** : le détail de ses dossiers (responsable, en appui, ou tâche confiée) ; pour les autres, le titre, l'avancement et l'échéance.
 - **Cheffe de bureau** : tout le détail des dossiers de son bureau.
 - **Chef de division** : tout.
 
-Voir le détail d'un dossier permet de le modifier. Changer le responsable ou les personnes en appui est réservé à l'encadrement.
+Voir le détail d'un dossier permet de le modifier. Changer le responsable ou les personnes en appui demeure réservé à l'encadrement.
 
 ## Documents et liens {#documents}
 
@@ -16,24 +16,24 @@ Les liens et les pièces jointes d'un dossier s'affichent pour les personnes qui
 
 ## Congés et calendrier {#conges}
 
-- Les **tableaux de congés** sont visibles de toute l'équipe, comme le fichier Excel partagé : chacun voit qui est absent, pour s'organiser.
-- Le **calendrier** indique seulement « absent » : jamais si c'est un congé ou une indisponibilité.
+- Les **tableaux de congés** sont visibles de toute l'équipe, comme l'était le fichier Excel partagé : chacun voit qui est absent, pour s'organiser.
+- Le **calendrier** indique seulement « absent » : jamais s'il s'agit d'un congé ou d'une indisponibilité.
 - Les **indisponibilités longues** n'ont pas de motif : il n'est ni demandé ni enregistré.
-- On ne pose des congés que pour soi, ou pour les personnes qu'on encadre (elles sont alors prévenues).
+- On ne pose des congés que pour soi, ou pour les personnes qu'on encadre (elles en sont alors prévenues).
 
-## L'annuaire {#annuaire}
+## L'annuaire et la carte {#annuaire}
 
-- Les établissements, mairies et maires viennent des sources officielles publiques ; l'outil les lit sans leur envoyer quoi que ce soit.
+- Les établissements, mairies et maires viennent des sources officielles publiques ; l'outil les lit sans rien leur envoyer.
 - Les noms des directeurs et directrices, et les compléments de l'équipe, sont rangés dans le document Grist de la division, visibles de l'équipe comme le reste. Chaque correction garde son auteur et sa date.
-- Du Répertoire national des élus, l'outil ne lit que la commune, le nom, le prénom et la civilité : jamais la date de naissance ni la profession.
+- Du Répertoire national des élus, l'outil ne lit que la commune, le nom, le prénom et la civilité : jamais la date de naissance, ni la profession.
 - **Carte** : le fond de plan vient de l'IGN, les contours des communes de geo.api.gouv.fr ; l'outil les lit sans rien envoyer. La **recherche de la carte** n'envoie à la Base Adresse Nationale que ce qui ressemble à une adresse (un numéro, un type de voie), sans nom ni autre information ; un nom d'établissement ou de commune ne quitte pas l'outil.
-- **Secteurs de collège** : le fichier importé est lu sur le poste ; seuls les collèges, communes et effectifs de CM2 (des nombres, aucun nom d'élève) vont dans le document Grist.
+- **Secteurs de collège** : le fichier importé est lu sur le poste ; seuls les collèges, les communes et les effectifs de CM2 (des nombres, aucun nom d'élève) vont dans le document Grist.
 
 ## Ce qui sort de l'outil {#sorties}
 
 - **Calendrier scolaire** : l'outil lit les dates des vacances sur le site du ministère (data.education.gouv.fr). Il ne lui envoie aucune donnée de la division.
-- **Courriels** : « Envoyer par courriel » ouvre votre propre messagerie avec un texte prêt ; l'outil n'envoie rien lui-même, et vous choisissez les destinataires.
-- **Sauvegardes** : le document téléchargé par l'administrateur contient toutes les données de la division, noms compris. Rangez-le dans un dossier à accès restreint du partage réseau, comme les autres fichiers de travail de la division.
+- **Courriels** : « Envoyer par courriel » ouvre votre propre messagerie avec un texte prêt ; l'outil n'envoie rien de lui-même, et c'est vous qui choisissez les destinataires.
+- **Sauvegardes** : le document téléchargé par l'administrateur contient toutes les données de la division, noms compris. Il se range dans un dossier à accès restreint du partage réseau, comme les autres fichiers de travail de la division.
 
 ## Ce qui reste personnel {#personnel}
 
@@ -43,10 +43,12 @@ Les liens et les pièces jointes d'un dossier s'affichent pour les personnes qui
 
 ## Ce que voit l'administrateur de l'outil {#administrateur}
 
-- Les **statistiques d'usage** et le **journal des erreurs** sont anonymes : aucune personne n'y figure.
-- Les **retours** que vous envoyez (« Un avis, un souci ? ») lui sont adressés avec votre nom ; le contexte technique n'est joint que si vous le laissez coché.
+Je suis, à ce jour, cet administrateur ; voici donc ce que je vois, et ce que je ne vois pas.
+
+- Les **statistiques d'usage** et le **journal des erreurs** sont anonymes : personne n'y figure.
+- Les **retours** que vous envoyez (« Un avis, un souci ? ») me parviennent avec votre nom ; le contexte technique n'est joint que si vous le laissez coché.
 - La vue **« en tant que »**, qui sert à vérifier l'affichage de chaque rôle, est en lecture seule et masque vos données personnelles (notifications, lectures, étiquettes personnelles, réglages).
 
 ## Ce qui est tracé {#trace}
 
-Le journal de chaque dossier garde les modifications (qui, quoi, quand) : c'est la mémoire du dossier et la base des indicateurs. Les changements annulés dans les 3 secondes n'y apparaissent jamais.
+Le journal de chaque dossier garde les modifications (qui, quoi, quand) : c'est la mémoire du dossier et le fondement des indicateurs. Les changements annulés dans les 3 secondes n'y apparaissent jamais.

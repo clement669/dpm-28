@@ -1,10 +1,10 @@
 # Installer l'application
 
-L'outil peut s'ouvrir dans sa propre fenêtre, sans les menus de Grist, comme une application : sur ordinateur (Edge) et sur téléphone (iPhone, Android).
+L'outil peut s'ouvrir dans sa propre fenêtre, débarrassé des menus de Grist, comme une véritable application : sur ordinateur (Edge) comme sur téléphone (iPhone, Android). Je vous le recommande, c'est autrement plus confortable.
 
 ## Le pas-à-pas {#pas-a-pas}
 
-Menu **Paramètres** → **Installer l'application** : le lien de l'outil, un bouton pour le copier, un QR code à scanner avec le téléphone, et les étapes pour Windows, iPhone/iPad et Android. L'onglet de votre appareil s'ouvre tout seul.
+Menu **Paramètres** → **Installer l'application** : le lien de l'outil, un bouton pour le copier, un QR code à scanner avec le téléphone, et les étapes pour Windows, iPhone/iPad et Android. L'onglet qui correspond à votre appareil s'ouvre de lui-même.
 
 ## Les mises à jour {#mises-a-jour}
 

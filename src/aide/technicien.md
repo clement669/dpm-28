@@ -1,18 +1,18 @@
 # Espace technicien (administration)
 
-L'espace de l'administrateur de l'outil : les retours de l'équipe, le journal des erreurs, les statistiques d'usage, l'archivage et l'export des années passées, et la vue « en tant que ». Menu **Paramètres** → **Espace technicien**, ou la tuile de l'accueil.
+L'espace de l'administrateur de l'outil : les retours de l'équipe, le journal des erreurs, les statistiques d'usage, l'archivage et l'export des années passées, et la vue « en tant que ». Menu **Paramètres** → **Espace technicien**, ou la tuile de l'accueil. Si c'est vous qui me succédez à ce poste, bienvenue : tout ce qu'il faut pour veiller sur l'outil se trouve ici.
 
 ## La console {#console}
 
-`Ctrl K` ouvre la console : toutes les commandes au clavier, avec recherche (aller à une page, voir l'outil en tant que quelqu'un, effacer les vieilles notifications, vérifier les références orphelines…). Les commandes sensibles demandent un second `Entrée` et sont notées dans le journal.
+`Ctrl K` ouvre la console : toutes les commandes au clavier, avec recherche (aller à une page, voir l'outil en tant que quelqu'un, effacer les vieilles notifications, vérifier les références orphelines…). Les commandes sensibles demandent un second `Entrée` et sont consignées dans le journal.
 
 ## Les retours de l'équipe {#retours}
 
-Chacun peut envoyer une idée, un souci, une question ou un merci depuis **Paramètres** → **Un avis, un souci ?** (ou depuis un message d'erreur). Le contexte technique est joint si la personne le souhaite. Vous répondez dans l'espace technicien : la personne est notifiée et retrouve votre réponse dans la fenêtre des retours.
+Chacun peut envoyer une idée, un souci, une question ou un merci depuis **Paramètres** → **Un avis, un souci ?** (ou depuis un message d'erreur). Le contexte technique est joint si la personne le souhaite. Vous répondez dans l'espace technicien : la personne est notifiée, et retrouve votre réponse dans la fenêtre des retours. Répondez à tous, même brièvement ; c'est ainsi que l'outil reste celui de l'équipe.
 
 ## Le journal des erreurs {#erreurs}
 
-Les erreurs rencontrées par l'outil, **sans aucun nom** : une même erreur sur la même page et la même version est regroupée, avec son nombre d'occurrences. Une erreur sans nouvelle occurrence depuis 60 jours disparaît d'elle-même.
+Les erreurs rencontrées par l'outil, **sans aucun nom** : une même erreur, sur la même page et la même version, est regroupée avec son nombre d'occurrences. Une erreur sans nouvelle occurrence depuis 60 jours disparaît d'elle-même.
 
 ## Les statistiques d'usage {#usage}
 
@@ -20,16 +20,16 @@ Quand l'outil est utilisé (carte de chaleur par jour et par heure), les temps d
 
 ## Archiver une année scolaire {#archives}
 
-Les dossiers **clos** d'une année passée sont compressés dans la table Archives (avec leurs tâches, jalons, situations, discussions et leur journal), puis retirés des tables de travail : le document s'allège. Trois étapes protègent l'opération : télécharger la sauvegarde Excel de l'année, taper **ARCHIVER**, puis confirmer. Les dossiers archivés restent consultables et peuvent être **restaurés** d'un clic.
+Les dossiers **clos** d'une année passée sont compressés dans la table Archives (avec leurs tâches, jalons, situations, discussions et leur journal), puis retirés des tables de travail : le document s'allège d'autant. Trois étapes protègent l'opération : télécharger la sauvegarde Excel de l'année, taper **ARCHIVER**, puis confirmer. Les dossiers archivés restent consultables et peuvent être **restaurés** d'un clic.
 
 ## Sauvegarder sur un poste {#sauvegarde}
 
-Grist garde déjà l'historique du document : on peut revenir à une version antérieure (menu « Historique du document », onglet « Instantanés »). La sauvegarde de l'onglet **Export** en fait une copie de plus, chez nous :
+Grist garde déjà l'historique du document : on peut revenir à une version antérieure (menu « Historique du document », onglet « Instantanés »). La sauvegarde de l'onglet **Export** en fait une copie de plus, chez nous, ce qui ne nuit jamais :
 
 - **Télécharger le document complet** : un fichier .grist avec toutes les tables et tous les réglages. En cas de besoin, il se réimporte tel quel dans Grist (« Importer un document »).
 - **Copie Excel de toutes les tables** : lisible sans Grist.
 
-Le téléchargement s'ouvre dans un nouvel onglet, avec votre session Grist ; le fichier porte le nom du document. Rangez-le dans le dossier de la division sur le partage réseau, en gardant les plus récents. Une fois par semaine suffit : au-delà, la tuile « Espace technicien » de l'accueil le rappelle discrètement.
+Le téléchargement s'ouvre dans un nouvel onglet, avec votre session Grist ; le fichier porte le nom du document. Rangez-le dans le dossier de la division sur le partage réseau, en gardant les plus récents. Une fois par semaine suffit : au-delà, la tuile « Espace technicien » de l'accueil vous le rappelle, discrètement.
 
 Si l'onglet affiche « No view access », vous n'êtes pas connecté à Grist dans ce navigateur : reconnectez-vous, ou passez par le menu du document Grist (en haut à gauche), « Télécharger ».
 
@@ -39,4 +39,4 @@ Un classeur Excel (lisible dans LibreOffice) avec un onglet par sujet, les noms 
 
 ## Voir l'outil en tant que… {#en-tant-que}
 
-Pour vérifier ce que voit chaque rôle, l'outil s'affiche avec les droits d'une autre personne. Il est alors **en lecture seule**, et les **données personnelles** de cette personne restent masquées (notifications, lectures des discussions, étiquettes personnelles, réglages). Un bandeau jaune rappelle le mode et permet de revenir à son compte.
+Pour vérifier ce que voit chaque rôle, l'outil s'affiche avec les droits d'une autre personne. Il est alors **en lecture seule**, et les **données personnelles** de cette personne restent masquées (notifications, lectures des discussions, étiquettes personnelles, réglages). Un bandeau jaune rappelle le mode et permet de revenir à son propre compte.

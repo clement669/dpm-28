@@ -1,7 +1,7 @@
 {
   "name": "pilotage-dpm",
   "private": true,
-  "version": "0.17.0",
+  "version": "0.17.1",
   "description": "Outil de pilotage des dossiers de la division DPM (widget Grist, DSFR)",
   "type": "module",
   "scripts": {
@@ -10,7 +10,7 @@
     "test": "vitest run",
     "preview": "vite preview"
   },
-  "license": "Apache-2.0",
+  "license": "AGPL-3.0-or-later",
   "devDependencies": {
     "@types/lodash": "^4.17.28",
     "@types/node": "^26.6.11",

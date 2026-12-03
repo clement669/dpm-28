@@ -150,11 +150,11 @@ describe("petites victoires et entraide", () => {
   });
 
   it("mettent en valeur les coups de main", () => {
-    const florence = agent(3);
+    const helene = agent(3);
     const ds = [dossier(1, { contributeurs: [3] }), dossier(2), dossier(3, { responsable: 3 })];
     const ts = [tache(1, 2, { responsable: 3 }), tache(2, 3, { responsable: 3 })];
     const s: Situation[] = [{ id: 1, dossier: 2, tache: 0, type: "Demande à un collègue", debut: AUJ - J, fin: AUJ, aupresAgent: 3, aupresExterne: "", demande: "", creePar: "", cloturePar: "" }];
-    expect(coupsDeMain(florence, ds, ts, s, [], AUJ + 10)).toEqual({ dossiers: 2, demandes: 1, aides: 0, total: 3 });
+    expect(coupsDeMain(helene, ds, ts, s, [], AUJ + 10)).toEqual({ dossiers: 2, demandes: 1, aides: 0, total: 3 });
   });
 });
 

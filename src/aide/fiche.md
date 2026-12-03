@@ -1,6 +1,6 @@
 # La fiche d'un dossier
 
-La fiche réunit tout ce qui concerne un dossier : son avancement, ses situations, ses tâches, ses jalons, sa discussion et son journal.
+La fiche réunit tout ce qui touche à un dossier : son avancement, ses situations, ses tâches, ses jalons, sa discussion et son journal. Tout ce qu'il faut savoir d'un dossier, en somme, sans fouiller trois répertoires et deux boîtes aux lettres.
 
 ![La fiche d'un dossier](captures/fiche.png)
 
@@ -12,13 +12,13 @@ Les textes (titre, description, tâches…) se modifient d'un clic : **Entrée**
 
 Sous l'avancement, trois boutons donnent la **météo** du dossier, telle que la ressent l'équipe qui le suit : ☀️ **tout va bien**, ⛅ **quelques nuages**, 🌧️ **ça se complique**. Un second clic sur la météo choisie l'efface.
 
-Ce n'est pas une note : c'est une information pour l'équipe. Un dossier orageux n'a rien d'un reproche ; c'est même le meilleur moyen d'obtenir un coup de main. La météo apparaît sur les cartes des dossiers et dans [l'État de la division](aide:indicateurs#etat), et les personnes du dossier sont prévenues quand elle change.
+Ce n'est pas une note, c'est une information pour l'équipe. Un dossier orageux n'a rien d'un reproche ; c'est même le meilleur moyen d'obtenir un coup de main. La météo apparaît sur les cartes des dossiers et dans [l'État de la division](aide:indicateurs#etat), et les personnes du dossier sont prévenues quand elle change.
 
 ## Responsable, appui, encadrement {#personnes}
 
-- **Responsable** : la personne qui gère le dossier au quotidien.
-- **En appui** : les collègues qui donnent un coup de main.
-- **Encadrement** : la cheffe du bureau pilote et le chef de division, affichés automatiquement.
+- **Responsable** : la personne qui mène le dossier au quotidien.
+- **En appui** : les collègues qui prêtent main-forte.
+- **Encadrement** : la cheffe du bureau pilote et le chef de division, affichés d'office.
 
 Seul l'encadrement change le responsable et les personnes en appui. Voir [Qui voit quoi](aide:confidentialite).
 
@@ -26,16 +26,16 @@ Seul l'encadrement change le responsable et les personnes en appui. Voir [Qui vo
 
 Le bloc **Documents et liens** réunit ce dont le dossier a besoin :
 
-- **Ajouter un lien** : collez l'adresse d'un document Docs, d'un salon Tchap, d'un tableau Grist ou de n'importe quelle page web. L'outil reconnaît les outils de la Suite numérique et leur donne une icône et un titre ; vous pouvez écrire le vôtre, et préciser la tâche concernée. Un lien s'ouvre dans une nouvelle fenêtre.
+- **Ajouter un lien** : collez l'adresse d'un document Docs, d'un salon Tchap, d'un tableau Grist ou de n'importe quelle page web. L'outil reconnaît les outils de la Suite numérique et leur donne une icône et un titre ; libre à vous d'écrire le vôtre, et de préciser la tâche concernée. Un lien s'ouvre dans une nouvelle fenêtre.
 - **Joindre un fichier** (20 Mo au plus), ou le glisser-déposer sur le bloc depuis l'ordinateur. Le fichier est rangé dans le document Grist de la division ; un clic sur son nom le télécharge.
 
-Les personnes du dossier sont prévenues, et le journal garde la trace des ajouts et des retraits. Pour retirer un élément, la corbeille demande une confirmation.
+Les personnes du dossier sont prévenues, et le journal garde la trace des ajouts comme des retraits. Pour retirer un élément, la corbeille demande confirmation.
 
 ![Documents et liens](captures/documents.png)
 
 ## L'édition suivante et les modèles {#editions}
 
-Pour un dossier **annuel**, le bouton **Préparer l'édition suivante** crée le dossier de l'an prochain : mêmes tâches, mêmes jalons, mêmes étiquettes d'équipe et officielles, et les dates de cette année décalées d'un an (un jour non travaillé est avancé au jour ouvré précédent). Vous vérifiez, décochez ce qui ne sert plus, corrigez une date, puis **Créer le dossier**. Les deux éditions sont reliées : « Édition précédente » et « Édition suivante » apparaissent en bas de la fiche.
+Pour un dossier **annuel**, le bouton **Préparer l'édition suivante** crée le dossier de l'an prochain : mêmes tâches, mêmes jalons, mêmes étiquettes d'équipe et officielles, et les dates de cette année décalées d'un an (un jour non travaillé est avancé au jour ouvré précédent). Vous vérifiez, décochez ce qui ne sert plus, corrigez une date, puis **Créer le dossier**. Les deux éditions sont reliées : « Édition précédente » et « Édition suivante » apparaissent en bas de la fiche. L'an prochain, vous me remercierez.
 
 **Enregistrer comme modèle** garde la structure du dossier pour la réutiliser, même sans édition précédente : voir [les modèles](aide:modeles).
 
@@ -47,7 +47,7 @@ Découpez le dossier en étapes concrètes : une ligne en bas de la liste suffit
 
 ## Jalons {#jalons}
 
-Les dates clés sans travail associé : une commission, un CTSD, une date de remontée. Ils apparaissent dans le calendrier, la frise et « Ma semaine ».
+Ce sont les dates clés sans travail associé : une commission, un CTSD, une date de remontée. Ils apparaissent dans le calendrier, la frise et « Ma semaine ».
 
 ## Journal des modifications {#journal}
 
@@ -57,7 +57,7 @@ Tout ce qui a changé, par qui et quand. Les étiquettes personnelles et vos ré
 
 ![Envoyer un point sur un dossier](captures/courriel.png)
 
-L'enveloppe, à côté du titre, prépare un point d'étape sur le dossier : avancement, météo, responsable, échéance et prochaines étapes (tâches à venir et jalons). Le responsable et les personnes en appui sont proposés comme destinataires ; vous pouvez en ajouter et modifier le texte. **Ouvrir ma messagerie** ouvre un nouveau courriel déjà rédigé : relisez-le et envoyez-le. L'outil n'envoie rien lui-même.
+L'enveloppe, à côté du titre, prépare un point d'étape sur le dossier : avancement, météo, responsable, échéance et prochaines étapes (tâches à venir et jalons). Le responsable et les personnes en appui sont proposés comme destinataires ; vous pouvez en ajouter, et modifier le texte. **Ouvrir ma messagerie** ouvre un nouveau courriel déjà rédigé : relisez-le, puis envoyez-le. L'outil, lui, n'envoie jamais rien de son propre chef.
 
 ## Garder le dossier sous la main {#raccourci}
 
@@ -65,4 +65,4 @@ L'**étoile** à droite du titre ajoute le dossier à [Mes raccourcis](aide:accu
 
 ## Proposer mon aide {#aide}
 
-Sur un dossier que vous voyez en résumé, le bouton **Proposer mon aide** prévient son responsable et son encadrement, avec un message facultatif. Ils pourront vous ajouter en appui.
+Sur un dossier que vous voyez en résumé, le bouton **Proposer mon aide** prévient son responsable et son encadrement, avec un message facultatif. Ils pourront vous ajouter en appui. Le geste est simple ; il est souvent précieux.

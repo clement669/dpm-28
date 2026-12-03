@@ -24,10 +24,10 @@ const tache = (id: number, d: number, p: Partial<Tache> = {}): Tache => ({
 const chef = agent(1, "Chef de division", ["Division"], { genre: "Masculin" });
 const cheffe1D = agent(2, "Cheffe de bureau", ["1D"], { genre: "Féminin" });
 const cheffe2D = agent(3, "Cheffe de bureau", ["2D"]);
-const florence = agent(4, "Agent", ["1D", "2D"]);
+const helene = agent(4, "Agent", ["1D", "2D"]);
 const paul = agent(5, "Agent", ["2D"]);
 const parti = agent(6, "Agent", ["1D"], { actif: false });
-const agents = [chef, cheffe1D, cheffe2D, florence, paul, parti];
+const agents = [chef, cheffe1D, cheffe2D, helene, paul, parti];
 
 describe("rôles et libellés", () => {
   it("accorde les titres selon le genre", () => {
@@ -37,8 +37,8 @@ describe("rôles et libellés", () => {
     expect(libelleRole(agent(9, "Chef de bureau", ["1D"], { genre: "Féminin" }))).toBe("Cheffe de bureau");
   });
   it("reconnaît l'administrateur de l'outil", () => {
-    expect(estAdministrateur(florence)).toBe(false);
-    expect(estAdministrateur({ ...florence, administrateur: true })).toBe(true);
+    expect(estAdministrateur(helene)).toBe(false);
+    expect(estAdministrateur({ ...helene, administrateur: true })).toBe(true);
     expect(estAdministrateur(chef)).toBe(true);
   });
   it("lit l'anniversaire (jour et mois)", () => {
@@ -88,14 +88,14 @@ describe("tour de contrôle", () => {
       dossier(4, { bureauPilote: "1D", responsable: 4, avancement: "Terminé" }),
     ];
     const taches = [tache(1, 1, { responsable: 4, echeance: AUJ + 2 * J }), tache(2, 2, { responsable: 4, echeance: AUJ - J })];
-    const f = fichePersonne(florence, cheffe1D, dossiers, taches, AUJ);
+    const f = fichePersonne(helene, cheffe1D, dossiers, taches, AUJ);
     expect(f.dossiers.map((x) => x.dossier.id)).toEqual([1]);
     expect(f.ailleurs).toEqual([{ bureau: "2D", nombre: 2 }]);
     expect(f.enRetard).toBe(1); // le dossier 1 ; la tâche en retard du 2D n'est pas comptée ici
     expect(f.cetteSemaine).toBe(1);
     expect(f.tachesOuvertes).toBe(1);
 
-    const vueChef = fichePersonne(florence, chef, dossiers, taches, AUJ);
+    const vueChef = fichePersonne(helene, chef, dossiers, taches, AUJ);
     expect(vueChef.dossiers.map((x) => x.dossier.id).sort()).toEqual([1, 2, 3]);
     expect(vueChef.ailleurs).toEqual([]);
     expect(vueChef.enRetard).toBe(2);
