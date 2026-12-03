@@ -1,9 +1,26 @@
-/**
- * Navigation par l'adresse (« #/dossiers/12 ») : le bouton Précédent fonctionne, et une page
- * peut être rouverte telle quelle.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §NAVIGATION-ROUTES — La navigation par l'adresse : « #/dossiers/12 », « #/carte/commune/28218 »…
+ *
+ * L'outil vit dans un cadre de Grist ; il n'a donc pas de « vraies » pages. Tout se joue après le
+ * dièse de l'adresse : c'est ce qui permet au bouton Précédent de fonctionner, et à une page d'être
+ * rouverte telle quelle.
+ *
+ * Trois choses à savoir avant de toucher à ce fichier :
+ *   - le type Route énumère toutes les pages possibles, avec leurs paramètres ;
+ *   - lireRoute traduit une adresse en Route, lienVers fait l'inverse ; les deux doivent rester en
+ *     miroir (un test le vérifie pour la carte) ;
+ *   - une adresse inconnue mène à l'accueil, jamais à une erreur.
+ *
+ * Pour ajouter une page : un cas dans Route, une ligne dans lireRoute, un cas dans lienVers, puis
+ * l'affichage dans App.tsx (§DEMARRAGE-COQUILLE). Les liens n'ont de sens qu'à l'intérieur de
+ * l'outil : l'adresse du cadre de Grist, elle, ne change pas.
  */
 import { useEffect, useState } from "react";
 
+/** Toutes les pages de l'outil. Les identifiants numériques sont les numéros de ligne Grist. */
 export type Route =
   | { page: "accueil" }
   | { page: "mes-dossiers" }
@@ -29,6 +46,7 @@ export type Route =
   /** Lot 15 bis : la carte ; cible « fiche/<clé> », « commune/<code INSEE> » ou « zone/<couche>/<clé> ». */
   | { page: "carte"; cible?: string };
 
+/** §NAVIGATION-LIRE — Adresse → page. Les morceaux de l'adresse sont décodés ici, et ici seulement. */
 export function lireRoute(hash: string): Route {
   const morceaux = hash.replace(/^#\/?/, "").split("/").filter(Boolean);
   if (morceaux[0] === "mes-dossiers") return { page: "mes-dossiers" };
@@ -56,6 +74,10 @@ export function lireRoute(hash: string): Route {
   return { page: "accueil" };
 }
 
+/**
+ * §NAVIGATION-LIEN — Page → adresse. Toujours passer par cette fonction pour fabriquer un lien interne :
+ * elle encode ce qui doit l'être (une clé d'annuaire contient des deux-points, un nom de zone des espaces).
+ */
 export function lienVers(r: Route): string {
   switch (r.page) {
     case "mes-dossiers":
@@ -105,10 +127,12 @@ export function lienVers(r: Route): string {
   }
 }
 
+/** Va à une page. Le changement d'adresse suffit : useRoute s'en aperçoit et l'écran suit. */
 export function aller(r: Route): void {
   window.location.hash = lienVers(r);
 }
 
+/** La page courante, tenue à jour au fil des changements d'adresse ; chaque changement remonte en haut de page. */
 export function useRoute(): Route {
   const [route, setRoute] = useState(() => lireRoute(window.location.hash));
   useEffect(() => {

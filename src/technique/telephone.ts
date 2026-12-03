@@ -1,7 +1,13 @@
-/**
- * Lot 15 : préfixe de sortie de la téléphonie (MiCollab : « 0 » avant un numéro extérieur).
- * Réglage propre à chaque appareil : actif par défaut sur un ordinateur, jamais sur un
- * téléphone mobile (« 0 02… » y deviendrait un appel international).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §ANNUAIRE-PREFIXE-SORTIE — Lot 15 : le préfixe de sortie de la téléphonie (le « 0 » de MiCollab).
+ *
+ * Pour appeler l'extérieur depuis nos postes, MiCollab veut un 0 devant le numéro. Le réglage est
+ * propre à chaque appareil, et rangé dans le stockage du navigateur : actif par défaut sur un
+ * ordinateur (pointeur précis), jamais sur un téléphone mobile, où « 0 02… » deviendrait un appel
+ * international, ce qui n'est guère dans nos moyens.
  */
 import { useSyncExternalStore } from "react";
 

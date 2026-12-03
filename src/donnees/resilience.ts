@@ -1,16 +1,23 @@
-/**
- * Résilience hors ligne (lot 12).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * Si le réseau coupe alors que l'outil est ouvert, les modifications sont gardées sur le poste
- * (avec leur heure réelle), affichées tout de suite comme si elles étaient enregistrées, puis
- * envoyées dans l'ordre au retour du réseau. Elles survivent à la fermeture de la page.
+ * §DONNEES-HORS-LIGNE — La résilience hors ligne (lot 12) : le principe.
+ *
+ * Si le réseau coupe alors que l'outil est ouvert, les modifications sont gardées sur le poste,
+ * avec leur heure réelle, affichées tout de suite comme si elles étaient enregistrées, puis
+ * envoyées dans l'ordre au retour du réseau. Elles survivent même à la fermeture de la page.
  *
  * Chaque envoi porte une clé unique, écrite dans la table « Envois » dans le même lot d'actions
  * Grist (tout ou rien). Avant de renvoyer une modification gardée, l'outil vérifie que sa clé n'y
- * figure pas : un renvoi ne crée jamais de doublon, même si la réponse s'était perdue.
+ * figure pas : un renvoi ne crée jamais de doublon, même si la réponse s'était perdue en route.
  *
  * Les lignes créées hors ligne reçoivent un numéro provisoire (négatif), remplacé par le vrai
  * numéro dans les modifications suivantes dès que Grist l'a attribué.
+ *
+ * Ce fichier contient les règles, sans aucun effet de bord ; la mécanique (file d'attente,
+ * envois, état affiché) est dans transportResilient.ts. Les tests du lot 12 couvrent l'ensemble ;
+ * si vous touchez à ceci, lancez-les deux fois plutôt qu'une.
  */
 import { Ligne } from "../lib/colonnes";
 
@@ -24,7 +31,7 @@ export interface Envoi {
   creeLe: number;
 }
 
-/** Numéros provisoires : négatifs et très grands, impossibles à confondre avec une vraie ligne. */
+/** §DONNEES-NUMEROS-PROVISOIRES — Numéros provisoires : négatifs et très grands, impossibles à confondre avec une vraie ligne. */
 export const BASE_TEMPORAIRE = -1_000_000_000;
 export const estTemporaire = (n: unknown): n is number => typeof n === "number" && n <= BASE_TEMPORAIRE;
 

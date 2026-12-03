@@ -1,8 +1,16 @@
-/**
- * Fabrique les actions Grist d'une modification, toujours accompagnées :
- * - d'une ligne d'historique par champ modifié (base des futurs indicateurs) ;
- * - d'une mise à jour de la table « Signal », qui prévient les collègues connectés.
- * Grist applique un lot d'actions d'un bloc : tout passe ou rien ne passe.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DONNEES-ACTIONS — La fabrique des actions Grist d'une modification.
+ *
+ * Toute modification faite dans l'outil est traduite ici en « actions » Grist, et toujours
+ * accompagnée :
+ *   - d'une ligne d'historique par champ modifié (c'est la mémoire des dossiers, et la base des
+ *     indicateurs) ;
+ *   - d'une mise à jour de la table « Signal », qui prévient les collègues connectés.
+ * Grist applique un lot d'actions d'un seul bloc : tout passe, ou rien ne passe. On n'a donc
+ * jamais une modification sans sa trace, ni une trace sans sa modification.
  */
 import { Etiquette } from "./modele";
 import { dateGristVersSaisie, versListeGrist } from "./valeurs";
@@ -51,6 +59,8 @@ export function actionSignal(ctx: Contexte): Action {
 }
 
 /**
+ * §DONNEES-MODIFIER — La modification ordinaire d'une ligne, et sa trace champ par champ.
+ *
  * Modification de champs d'une ligne. `avant` contient les valeurs actuelles (format Grist) ;
  * seuls les champs réellement changés sont écrits et tracés.
  */

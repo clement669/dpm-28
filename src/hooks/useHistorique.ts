@@ -1,3 +1,10 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * L'historique complet, relu à chaque mise à jour des données. Il n'est pas chargé avec le reste,
+ * car il grossit vite et seules quelques pages (fiche, indicateurs) en ont besoin.
+ */
 import { useEffect, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { EntreeHistorique } from "../donnees/modele";

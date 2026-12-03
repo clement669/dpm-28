@@ -1,3 +1,23 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DEMARRAGE-APP — L'application : son démarrage, ses états successifs, et le cadre de toutes les pages.
+ *
+ * Le démarrage suit une suite d'étapes que voici, dans l'ordre :
+ *   1. se lier à Grist (le widget parle au document par l'API des widgets) ;
+ *   2. lire la structure du document et, s'il manque des tables ou des colonnes, proposer la mise à
+ *      jour (écran Installation) : l'outil ne touche jamais au document sans qu'on le lui demande ;
+ *   3. ouvrir une session (une ligne dans la table Connexions, que Grist signe de l'adresse de la
+ *      personne) ;
+ *   4. charger toutes les données d'un coup dans le « magasin » ;
+ *   5. si la personne n'a pas encore de fiche dans Agents, l'accueillir (écran Bienvenue) ;
+ *   6. sinon, afficher l'outil.
+ *
+ * Note pour qui me succédera : la machine à états (type Phase ci-dessous) est le seul aiguillage
+ * du démarrage. Si un jour il faut une étape de plus (une charte à accepter, par exemple), c'est
+ * là qu'on l'ajoute, et nulle part ailleurs.
+ */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BandeauMiseAJour } from "./components/BandeauMiseAJour";
 import { BarreHaute } from "./components/BarreHaute";
@@ -45,6 +65,7 @@ import { libelleRole, nomAgent, trouverAgent } from "./lib/agents";
 import { peutGererEquipe } from "./lib/droits";
 import { useRoute } from "./navigation";
 
+/** §DEMARRAGE-PHASES — Les états possibles de l'application, du chargement à l'outil prêt. */
 type Phase =
   | { nom: "connexion" }
   | { nom: "erreur"; message: string }
@@ -53,6 +74,7 @@ type Phase =
   | { nom: "pret"; session: Session; donnees: Donnees }
   | { nom: "deconnecte" };
 
+/** Un message lisible, quelle que soit la forme de l'erreur reçue. */
 function messageErreur(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
@@ -60,6 +82,10 @@ function messageErreur(e: unknown): string {
 /**
  * Enchaînement au démarrage : liaison avec Grist → structure du document (installation ou mise à
  * niveau si besoin) → session → données → fiche agent (première visite) → application.
+ *
+ * Les références (useRef) gardent ce qui doit survivre aux rendus sans en provoquer : la session,
+ * la fonction qui arrête le signal de présence, et deux drapeaux qui évitent de se connecter ou de
+ * démarrer deux fois (le mode strict de React appelle volontiers les effets en double).
  */
 export function App() {
   const [phase, setPhase] = useState<Phase>({ nom: "connexion" });
@@ -68,6 +94,10 @@ export function App() {
   const connecte = useRef(false);
   const dejaDemarre = useRef(false);
 
+  /**
+   * §DEMARRAGE-SEQUENCE — Les étapes 1 à 6 décrites en tête de fichier. Rappelée après une installation,
+   * une première visite ou une reconnexion : elle reprend là où il faut, sans refaire ce qui est fait.
+   */
   const demarrer = useCallback(async () => {
     setPhase({ nom: "connexion" });
     try {
@@ -110,6 +140,10 @@ export function App() {
     return () => window.removeEventListener("pagehide", quitter);
   }, [demarrer]);
 
+  /**
+   * §DEMARRAGE-INSTALLATION — L'administrateur a accepté la mise à jour du document : on crée ce qui manque,
+   * puis on redémarre. En cas d'échec, on reste sur l'écran d'installation avec le message.
+   */
   async function lancerInstallation(etat: EtatDocument) {
     setPhase({ nom: "installation", etat, occupe: true });
     try {
@@ -120,6 +154,7 @@ export function App() {
     }
   }
 
+  /** Déconnexion volontaire : on arrête le signal, on retire la ligne de Connexions, et on le dit. */
   async function seDeconnecter() {
     arreterSignal.current?.();
     arreterSignal.current = null;
@@ -174,7 +209,14 @@ export function App() {
   }
 }
 
-/** Cadre commun des pages : barre du haut, contenu selon l'adresse, pied de page. */
+/**
+ * §DEMARRAGE-COQUILLE — Le cadre commun de toutes les pages : barre du haut, bandeaux, contenu et pied.
+ *
+ * Le contenu dépend de l'adresse (#/accueil, #/dossiers/12…) lue par useRoute ; la clé de <main>
+ * est l'adresse elle-même, si bien que chaque changement de page remonte l'écran à neuf. C'est
+ * voulu : un écran ne garde jamais l'état d'un autre. Contrepartie : un écran qui voudrait garder
+ * quelque chose d'une visite à l'autre doit le ranger ailleurs (réglages, stockage du poste).
+ */
 function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
   const m = useMagasin();
   const route = useRoute();

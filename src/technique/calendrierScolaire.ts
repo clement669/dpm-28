@@ -1,8 +1,17 @@
-/**
- * Lot 13 : calendrier scolaire officiel, lu sur data.education.gouv.fr (API publique, sans clé,
- * ouverte aux navigateurs). Une copie est gardée sur le poste : l'outil reste juste hors ligne,
- * et ne relit le site qu'une fois par jour au plus. Si rien n'est disponible, il se rabat sur
- * les dates intégrées (lib/moments.ts).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §CALENDRIER-OFFICIEL — Lot 13 : le calendrier scolaire officiel, lu sur data.education.gouv.fr.
+ *
+ * Le jeu de données du ministère est public, sans clé, et ouvert aux navigateurs. Une copie est
+ * gardée sur le poste : l'outil reste juste hors ligne, et ne relit le site qu'une fois par jour au
+ * plus. Si rien n'est disponible (premier lancement sans réseau, site muet), il se rabat sur les
+ * dates intégrées dans lib/moments.ts, connues jusqu'à l'été 2028.
+ *
+ * Les particularités du jeu de données (dates en UTC, ponts d'un jour, fin de l'été parfois non
+ * publiée…) sont traitées dans lib/calendrierScolaire.ts ; ici, seulement la lecture et la copie.
+ * Note pour plus tard : quand on approchera de 2028, il faudra prolonger les dates intégrées.
  */
 import { useSyncExternalStore } from "react";
 import { adresseCalendrier, EnregistrementCalendrier, versVacances } from "../lib/calendrierScolaire";
@@ -52,6 +61,8 @@ function depuis(): string {
 }
 
 /**
+ * §CALENDRIER-ACTUALISER — Relit le calendrier officiel (une fois par jour au plus, sauf si l'on force).
+ *
  * Relit le site du ministère si la copie a plus d'un jour (ou si « forcer »). Ne lève jamais :
  * en cas d'échec, l'état garde les dates connues et note l'erreur.
  */

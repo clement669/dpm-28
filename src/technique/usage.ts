@@ -1,7 +1,13 @@
-/**
- * Statistiques d'usage anonymes (lot 9). Chaque ouverture de l'outil compte ses opérations sous un
- * identifiant tiré au hasard, jamais relié à une personne ; l'espace technicien regroupe ensuite
- * ces lignes par jour (l'identifiant disparaît). Rien n'est compté pour le bouton « Une pause ? ».
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §TECHNICIEN-USAGE — Les statistiques d'usage anonymes (lot 9).
+ *
+ * Chaque ouverture de l'outil compte ses opérations sous un identifiant tiré au hasard, jamais
+ * relié à une personne ; l'espace technicien regroupe ensuite ces lignes par jour, et
+ * l'identifiant disparaît. Rien n'est compté pour le bouton « Une pause ? » : c'est un engagement
+ * pris auprès de l'équipe, et il ne souffre aucune exception.
  */
 import { transport } from "../donnees/transport";
 import { jourIso } from "../lib/moments";
@@ -104,6 +110,8 @@ export function lireHeures(v: unknown): number[] {
 }
 
 /**
+ * §TECHNICIEN-REGROUPER — Regroupe les lignes de la veille et d'avant par jour, et efface les identifiants.
+ *
  * Regroupement : les lignes des jours passés sont fusionnées en une ligne par jour et par
  * opération, sans identifiant de session. Les lignes de plus de 400 jours sont effacées.
  */

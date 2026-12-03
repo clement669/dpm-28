@@ -1,9 +1,19 @@
-/**
- * Transport : la seule porte d'entrée vers les données.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * Aujourd'hui, une seule implémentation : le widget Grist (messages avec la page Grist).
- * Si un autre accès devient possible un jour (application autonome, serveur relais),
- * il suffira d'ajouter une implémentation de cette interface, sans toucher à l'interface.
+ * §DONNEES-TRANSPORT — Le transport : la seule porte d'entrée vers les données du document Grist.
+ *
+ * Tout ce qui lit ou écrit dans Grist passe par ici, et par nulle part ailleurs. Je l'ai voulu
+ * ainsi dès le premier jour : le jour où un autre accès deviendrait possible (une application
+ * autonome, un petit serveur relais), il suffirait d'écrire une nouvelle implémentation de
+ * l'interface Transport, sans toucher au reste de l'outil.
+ *
+ * Aujourd'hui, une seule implémentation : le widget Grist, qui dialogue avec la page qui l'héberge
+ * par messages (bibliothèque grist-plugin-api, copiée dans vendor/). Les pièces jointes et le
+ * téléchargement passent, eux, par l'API REST de Grist, avec un jeton que le document délivre au
+ * widget. Enfin, l'objet `transport` exporté en bas de fichier enveloppe ce transport dans sa
+ * version résistante aux coupures de réseau (§DONNEES-HORS-LIGNE) : c'est lui qu'utilise l'outil.
  */
 import * as grist from "app/plugin/grist-plugin-api";
 import { enLignes, Ligne, TableEnColonnes } from "../lib/colonnes";
@@ -11,6 +21,7 @@ import { TransportResilient } from "./transportResilient";
 
 export type Action = unknown[];
 
+/** Ce que tout transport doit savoir faire. Les méthodes marquées d'un lot ont été ajoutées en route. */
 export interface Transport {
   connecter(): Promise<void>;
   listerTables(): Promise<string[]>;
@@ -34,14 +45,24 @@ export interface Transport {
   adresseDocument(): Promise<string>;
 }
 
-/** Jeton d'accès du document (API REST de Grist), pour les pièces jointes. */
+/**
+ * Jeton d'accès du document (API REST de Grist), pour les pièces jointes. Il expire vite : on en
+ * demande un neuf à chaque usage plutôt que de le garder.
+ */
 async function jeton(lectureSeule: boolean): Promise<{ token: string; baseUrl: string }> {
   const t = await grist.docApi.getAccessToken({ readOnly: lectureSeule });
   return { token: t.token, baseUrl: t.baseUrl };
 }
 
+/** Au-delà de huit secondes sans réponse de Grist, on considère que l'accès du widget est mal réglé. */
 const DELAI_CONNEXION_MS = 8000;
 
+/**
+ * §DONNEES-TRANSPORT-WIDGET — L'implémentation par le widget Grist.
+ *
+ * « requiredAccess: full » : le widget a besoin de lire et d'écrire tout le document. Si l'accès
+ * n'est pas accordé, Grist ne répond tout simplement pas ; d'où le délai et le message explicite.
+ */
 export const transportWidget: Transport = {
   async connecter() {
     if (window.parent === window) {
@@ -100,5 +121,5 @@ export const transportWidget: Transport = {
   },
 };
 
-/** Transport utilisé par toute l'application : le widget, avec la résilience hors ligne. */
+/** Le transport qu'utilise toute l'application : le widget, avec la résilience hors ligne. */
 export const transport: TransportResilient = new TransportResilient(transportWidget);

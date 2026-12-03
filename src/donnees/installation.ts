@@ -1,5 +1,13 @@
-/**
- * Lecture de la structure du document et création de ce qui manque.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DONNEES-INSTALLATION — La lecture de la structure du document, et la création de ce qui manque.
+ *
+ * C'est le bras armé de schema.ts (§SCHEMA-REGLE) : ce fichier interroge Grist pour savoir quelles
+ * tables et colonnes existent, puis applique les actions d'installation quand l'administrateur l'a
+ * demandé. On y trouve aussi les « contenus livrés après coup », comme les nouvelles blagues d'une
+ * version, ajoutés une seule fois aux documents déjà installés.
  */
 import { texte } from "../lib/colonnes";
 import { nombre } from "./valeurs";

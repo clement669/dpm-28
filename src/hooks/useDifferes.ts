@@ -1,3 +1,12 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §AVANCEMENT-MINUTEURS — Les minuteurs de la règle des 3 secondes, côté interface.
+ *
+ * La logique pure (quand valider, quand annuler) est dans lib/differe.ts (§AVANCEMENT-DIFFERE) ;
+ * ce crochet ne fait que tenir les minuteurs et prévenir l'écran.
+ */
 /** Minuteurs de la règle des 3 secondes (logique pure dans lib/differe.ts). */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Attente, DELAI_ANNULATION_MS, demander } from "../lib/differe";

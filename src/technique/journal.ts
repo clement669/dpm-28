@@ -1,7 +1,13 @@
-/**
- * Journal des erreurs (lot 9), anonyme : aucune personne n'y figure. Une même erreur (message,
- * page, version) est regroupée sur une ligne. Le journal ne doit jamais provoquer d'erreur
- * lui-même : tout échec est ignoré en silence, et au plus 10 erreurs sont notées par ouverture.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §TECHNICIEN-JOURNAL-ERREURS — Le journal des erreurs (lot 9), anonyme : aucune personne n'y figure.
+ *
+ * Une même erreur (même message, même page, même version) est regroupée sur une seule ligne, avec
+ * son nombre d'occurrences. Le journal ne doit jamais provoquer d'erreur lui-même : tout échec y
+ * est ignoré en silence, et l'on ne note pas plus de dix erreurs par ouverture, pour qu'une
+ * cascade ne remplisse pas le document. Le bruit habituel des navigateurs est écarté d'office.
  */
 import { transport } from "../donnees/transport";
 import { texte } from "../lib/colonnes";
@@ -39,6 +45,7 @@ export function erreursRecentes() {
   return [...recentes];
 }
 
+/** §TECHNICIEN-JOURNALISER — Note une erreur (regroupée avec ses semblables), sans jamais en provoquer une. */
 export async function journaliser(erreur: unknown): Promise<void> {
   try {
     const message = messageDe(erreur).slice(0, 500);

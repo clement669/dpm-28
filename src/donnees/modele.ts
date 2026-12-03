@@ -1,4 +1,14 @@
-/** Les objets manipulés par l'interface, lus depuis les lignes Grist. */
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DONNEES-MODELE — Les objets manipulés par l'interface, et leur lecture depuis les lignes Grist.
+ *
+ * Une ligne Grist est un sac de colonnes aux noms sans accents (Echeance, Parametres…) ; l'interface,
+ * elle, manipule des objets propres et typés (echeance, parametres…). Chaque fonction « versXxx »
+ * fait la traduction, une fois pour toutes, en s'appuyant sur valeurs.ts. Le jour où une colonne
+ * s'ajoute, c'est ici qu'on la lit.
+ */
 import type { CorrectionAnnuaire } from "../lib/annuaire";
 import type { Secteur } from "../lib/secteurs";
 import { Ligne, texte } from "../lib/colonnes";

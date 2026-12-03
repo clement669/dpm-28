@@ -1,7 +1,18 @@
-/**
- * Lot 15 : communes d'Eure-et-Loir (contours et population, geo.api.gouv.fr) et recherche
- * d'adresses (Base Adresse Nationale). API publiques de l'État, sans clé. Les contours,
- * simplifiés, sont gardés sur le poste un mois (ils ne changent qu'avec les fusions de communes).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §CARTE-SOURCES — Lot 15 : les communes d'Eure-et-Loir et la recherche d'adresses.
+ *
+ * Deux services publics de l'État, sans clé : geo.api.gouv.fr pour les contours et la population
+ * des 363 communes, la Base Adresse Nationale pour les adresses. Les contours, simplifiés à une
+ * trentaine de mètres près (§CARTE-SIMPLIFIER), sont gardés sur le poste un mois : ils ne changent
+ * qu'avec les fusions de communes, et ce n'est pas tous les jours.
+ *
+ * Seul le texte d'une adresse part vers la Base Adresse Nationale, et seulement s'il ressemble à
+ * une adresse (§CARTE-ADRESSE-OU-PAS). Si une commune est reconnue dans le texte, la recherche est
+ * limitée à cette commune : la BAN, livrée à elle-même, trouverait volontiers une « rue Jean
+ * Moulin » dans le Finistère.
  */
 import { useSyncExternalStore } from "react";
 import { Commune, communeCitee, lireAdresses, lireCommunes, ResultatAdresse } from "../lib/geo";
@@ -37,6 +48,7 @@ const changer = (n: EtatCommunes) => {
   abonnes.forEach((f) => f());
 };
 
+/** §CARTE-COMMUNES — Charge les contours des communes (au plus une fois par mois, sauf si l'on force). */
 export function actualiserCommunes(forcer = false): Promise<EtatCommunes> {
   if (!forcer && etat.communes.length && etat.luLe && Date.now() - etat.luLe < UN_MOIS_MS) return Promise.resolve(etat);
   if (enCours) return enCours;
@@ -76,6 +88,8 @@ export const etatCommunes = () => etat;
 export const useCommunes = (): EtatCommunes => useSyncExternalStore(abonner, etatCommunes, etatCommunes);
 
 /**
+ * §CARTE-BAN — Cherche une adresse dans la Base Adresse Nationale, limitée à la commune reconnue.
+ *
  * Cherche une adresse en Eure-et-Loir. Si une commune est reconnue dans le texte, la recherche
  * est limitée à cette commune (bien plus juste) ; sinon, on garde les réponses du département.
  * Seul le texte de l'adresse est envoyé au service de la Base Adresse Nationale.
@@ -96,7 +110,11 @@ export async function chercherAdresse(texte: string, communes: Pick<Commune, "co
 
 export const ADRESSE_ANCIENNES = "https://geo.api.gouv.fr/communes_associees_deleguees?codeDepartement=28&fields=nom,code,chefLieu";
 
-/** Anciennes communes (déléguées ou associées) et leur commune actuelle : pour lire les fichiers anciens. */
+/**
+ * §CARTE-ANCIENNES-COMMUNES — Les anciennes communes (déléguées, associées), pour lire les fichiers d'avant les fusions.
+ *
+ * Anciennes communes (déléguées ou associées) et leur commune actuelle : pour lire les fichiers anciens.
+ */
 export async function chargerAnciennesCommunes(): Promise<{ nom: string; chefLieu: string }[]> {
   try {
     const r = await fetch(ADRESSE_ANCIENNES);

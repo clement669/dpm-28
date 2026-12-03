@@ -1,9 +1,14 @@
-/**
- * Conversion des valeurs entre Grist et le widget.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * Grist encode certaines valeurs : une liste (choix multiple, références multiples) arrive sous la
- * forme ["L", a, b] ; une référence est un numéro de ligne (0 = vide) ; une date est un nombre de
- * secondes depuis 1970 (minuit UTC pour une date simple).
+ * §DONNEES-VALEURS — La conversion des valeurs entre Grist et le widget.
+ *
+ * Grist a ses manies, qu'il faut connaître : une liste (choix multiple, références multiples)
+ * arrive sous la forme ["L", a, b] ; une référence est un numéro de ligne, 0 voulant dire « vide » ;
+ * une date est un nombre de secondes depuis 1970, minuit UTC pour une date sans heure. Les
+ * fonctions ci-dessous absorbent ces particularités, pour que le reste du code n'ait jamais à
+ * s'en soucier.
  */
 
 /** Lit une liste Grist. Tolère l'ancien format texte (« 1D,2D ») et les valeurs vides. */

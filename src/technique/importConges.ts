@@ -1,10 +1,18 @@
-/**
- * Reprise des tableaux du fichier Excel « Congés DPM » (.xlsm ou .xlsx), lus directement dans
- * le navigateur : rien n'est envoyé ailleurs.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * Le fichier Excel marque un congé par une croix (bordures en diagonale) sur une demi-journée ;
- * une case grisée est un week-end, un jour férié ou une indisponibilité. Chaque onglet qui a une
- * ligne de jours (« Lu », « Ma »…) est un tableau.
+ * §CONGES-REPRISE-EXCEL — La reprise des tableaux du fichier Excel « Congés DPM » (.xlsm ou .xlsx).
+ *
+ * Le fichier est lu directement dans le navigateur : rien n'est envoyé nulle part. Un classeur
+ * .xlsx n'est qu'une archive de fichiers XML ; on la décompresse (bibliothèque fflate) et l'on
+ * déchiffre les feuilles nous-mêmes, sans bibliothèque Excel complète, trop lourde pour l'usage.
+ *
+ * Les conventions du fichier, qu'il a fallu reconstituer à partir de l'existant : un congé est
+ * marqué par une croix (deux bordures en diagonale) sur une demi-journée ; une case grisée est un
+ * week-end, un jour férié ou une indisponibilité ; chaque onglet qui comporte une ligne de jours
+ * (« Lu », « Ma »…) est un tableau. Le même lecteur sert aussi, sous une forme plus brute, aux
+ * imports de l'annuaire et des secteurs (§IMPORT-CLASSEUR-BRUT).
  */
 import { unzipSync, strFromU8 } from "fflate";
 
@@ -125,7 +133,11 @@ const texte = (c: Cellule | undefined) => (typeof c?.valeur === "string" ? c.val
 /** Date Excel (jours depuis 1900) → jour Grist. */
 const depuisExcel = (n: number) => Math.round(n - 25569) * 86400;
 
-/** Lit un tableau de congés dans une feuille ; null si la feuille n'en contient pas. */
+/**
+ * §CONGES-LIRE-TABLEAU — Retrouve, dans une feuille, la ligne des jours, les noms, et les croix de chaque demi-journée.
+ *
+ * Lit un tableau de congés dans une feuille ; null si la feuille n'en contient pas.
+ */
 export function lireTableau(feuille: string, cellules: Map<number, Map<number, Cellule>>, styles: Styles): TableauExcel | null {
   // 1. Ligne des jours : celle qui a le plus d'abréviations (« Lu », « Ma »…).
   let ligneJours = 0;
@@ -235,13 +247,19 @@ export function valideurDe(texteValidation: string): string {
   return /valid[ée]+ par (.+?)(?: le \d|$)/i.exec(texteValidation)?.[1]?.trim() ?? "";
 }
 
-/** Rapproche un nom écrit dans Excel (« MORIN Hélène ») d'une fiche agent. */
+/**
+ * §CONGES-RAPPROCHER-NOMS — Rapproche un nom écrit dans Excel d'une fiche agent, sans souci des accents ni de l'ordre.
+ *
+ * Rapproche un nom écrit dans Excel (« MORIN Hélène ») d'une fiche agent.
+ */
 export function rapprocher<T extends { prenom: string; nom: string }>(nomExcel: string, agents: T[]): T | undefined {
   const n = normaliser(nomExcel);
   return agents.find((a) => [`${a.nom} ${a.prenom}`, `${a.prenom} ${a.nom}`].map(normaliser).includes(n));
 }
 
 /**
+ * §IMPORT-CLASSEUR-BRUT — Toutes les feuilles d'un classeur, en simples tableaux de textes (imports de l'annuaire et des secteurs).
+ *
  * Lot 14 : toutes les feuilles d'un classeur, en tableaux de textes (lignes × colonnes), pour les
  * imports simples (civilités de l'annuaire). Les nombres sont rendus sans décimales inutiles.
  */

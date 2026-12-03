@@ -1,6 +1,12 @@
-/**
- * Écriture d'un classeur Excel (.xlsx) dans le navigateur, sans service extérieur : quelques
- * fichiers XML compressés (bibliothèque fflate). Lisible par Excel et LibreOffice.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §EXPORT-XLSX — L'écriture d'un classeur Excel (.xlsx) dans le navigateur, sans service extérieur.
+ *
+ * Un .xlsx n'est jamais qu'une poignée de fichiers XML compressés : on les écrit nous-mêmes, et
+ * fflate les met en archive. Le résultat s'ouvre dans Excel comme dans LibreOffice. Les dates
+ * deviennent des « numéros de série » Excel (jours depuis le 30 décembre 1899, merci à Lotus 1-2-3).
  */
 import { strToU8, zipSync } from "fflate";
 

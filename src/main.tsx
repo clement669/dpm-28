@@ -1,6 +1,20 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DEMARRAGE-POINT-ENTREE — Le tout premier fichier exécuté : il monte l'application dans la page.
+ *
+ * Rien de savant ici. On charge le Système de design de l'État (styles, police Marianne, icônes),
+ * puis notre propre feuille de styles, et l'on confie la balise « racine » d'index.html au
+ * composant App. Le mode strict de React double certains appels en développement pour débusquer
+ * les effets mal fermés ; il est sans effet une fois l'outil publié.
+ */
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-// Système de design de l'État : styles, police Marianne et icônes, tous servis avec le widget.
+/**
+ * Le DSFR est embarqué avec le widget : aucune requête vers un serveur extérieur, ce qui compte
+ * sur grist.numerique.gouv.fr, où les ressources distantes sont mal vues.
+ */
 import "@gouvfr/dsfr/dist/dsfr.min.css";
 import "@gouvfr/dsfr/dist/utility/icons/icons.min.css";
 import "./styles/app.css";

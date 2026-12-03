@@ -1,8 +1,18 @@
-/**
- * Archivage des années passées (lot 9). Un dossier clos est « compressé » : lui, ses tâches,
- * jalons, situations, messages, lectures et son journal sont rangés en JSON sur une ligne de la
- * table Archives, puis retirés des tables de travail. Tout se fait en une seule opération Grist
- * (tout ou rien). L'archive reste consultable dans l'outil et peut être restaurée.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §ARCHIVES-PRINCIPE — L'archivage des années passées (lot 9).
+ *
+ * Un dossier clos est « compressé » : lui, ses tâches, jalons, situations, messages, lectures et
+ * son journal sont rangés en JSON sur une seule ligne de la table Archives, puis retirés des
+ * tables de travail. Tout se fait en une seule opération Grist, tout ou rien. L'archive reste
+ * consultable dans l'outil, et peut être restaurée à l'identique (les numéros de ligne changent,
+ * les liens entre éléments sont recousus).
+ *
+ * VERSION_ARCHIVE numérote le format du JSON. Si vous le faites évoluer, augmentez-la, et
+ * apprenez à lireArchive à relire les anciennes versions : une archive doit pouvoir être restaurée
+ * dix ans plus tard.
  */
 import { Dossier } from "../donnees/modele";
 import { Action } from "../donnees/actions";
@@ -77,7 +87,11 @@ export function contenuArchive(id: number, t: Tables): ContenuArchive | null {
 
 const supprimer = (table: string, lignes: Ligne[]): Action[] => (lignes.length ? [["BulkRemoveRecord", table, lignes.map((l) => l.id)]] : []);
 
-/** Actions d'archivage d'un dossier : la ligne d'archive, puis le retrait de tout son contenu. */
+/**
+ * §ARCHIVES-ARCHIVER — Les actions qui rangent un dossier dans Archives et le retirent des tables de travail.
+ *
+ * Actions d'archivage d'un dossier : la ligne d'archive, puis le retrait de tout son contenu.
+ */
 export function actionsArchivage(c: ContenuArchive, nomResponsable: string, quand: number, annee: string): Action[] {
   const d = c.dossier;
   return [
@@ -130,6 +144,8 @@ export function nouveauFil(fil: string, ids: { Dossiers: Map<number, number>; Ta
 export type Appliquer = (actions: Action[]) => Promise<{ retValues: unknown[] }>;
 
 /**
+ * §ARCHIVES-RESTAURER — Recrée un dossier archivé et tout ce qui l'accompagne, en recousant les références.
+ *
  * Restauration : recrée le dossier puis son contenu avec de nouveaux numéros (les références et
  * les fils de discussion suivent), puis retire la ligne d'archive. Renvoie le nouveau numéro.
  */

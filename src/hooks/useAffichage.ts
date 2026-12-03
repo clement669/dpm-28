@@ -1,3 +1,12 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §REGLAGES-AFFICHAGE — L'affichage d'une page (liste, calendrier, frise), selon les réglages de la personne.
+ *
+ * Si elle a choisi de rouvrir le dernier affichage utilisé, on le mémorise dans ses réglages à
+ * chaque changement ; sinon, on lui propose toujours son affichage par défaut.
+ */
 /** Affichage d'une page (liste, calendrier, frise), selon les réglages personnels. */
 import { useState } from "react";
 import { useMagasin } from "../donnees/magasin";

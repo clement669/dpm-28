@@ -1,7 +1,12 @@
-/**
- * Export Excel des données de la division (lot 9) : un onglet par table, en clair (noms des
- * personnes, dates au format français). Les étiquettes personnelles et les réglages ne sont
- * jamais exportés.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §EXPORT-EXCEL — L'export Excel des données de la division (lot 9).
+ *
+ * Un onglet par sujet, en clair : les personnes par leur nom, les dates au format français. Les
+ * étiquettes personnelles et les réglages ne sont jamais exportés : ce qui est personnel le reste,
+ * même dans un fichier. Le classeur est fabriqué dans le navigateur (§EXPORT-XLSX).
  */
 import { Lien, PieceJointe } from "../donnees/modele";
 import { Conge, Dossier, EntreeHistorique, Etiquette, Evenement, Jalon, Message, Situation, Tache } from "../donnees/modele";
@@ -57,6 +62,7 @@ export function anneesConnues(dossiers: Dossier[], jour: number): string[] {
   return [...a].sort().reverse();
 }
 
+/** §EXPORT-FEUILLES — Les onglets du classeur, un par sujet. Pour exporter une nouvelle table, c'est ici. */
 export function feuillesExport(x: DonneesExport, annee?: string): Feuille[] {
   const nom = (id: number) => nomAgent(x.agents.find((a) => a.id === id));
   const noms = (ids: number[]) => ids.map(nom).filter(Boolean).join(", ");

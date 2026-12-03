@@ -1,7 +1,17 @@
-/**
- * Transport résilient (lot 12) : enveloppe le transport du widget pour absorber les coupures de
- * réseau. Voir resilience.ts pour le principe ; ici, la mécanique (file d'attente sur le poste,
- * envois dans l'ordre, état affiché à la personne).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DONNEES-FILE-ATTENTE — Le transport résilient (lot 12) : la mécanique de la résilience hors ligne.
+ *
+ * Il enveloppe le transport du widget et absorbe les coupures de réseau. Le principe est exposé
+ * dans resilience.ts (§DONNEES-HORS-LIGNE) ; ici se trouvent la file d'attente gardée sur le poste,
+ * les envois dans l'ordre, et l'état affiché à la personne (« Hors ligne — 3 modifications en
+ * attente », puis « Tout est enregistré »).
+ *
+ * Un mot de prudence à qui reprendra ce fichier : c'est le plus délicat de l'outil. Une erreur ici
+ * ne se voit pas tout de suite ; elle se paie, un jour de coupure, par une saisie perdue ou en
+ * double. Toute modification doit être accompagnée d'un test dans lot12.test.ts.
  */
 import type { Ligne } from "../lib/colonnes";
 import { TABLES } from "../grist/schema";
@@ -40,6 +50,7 @@ interface Sauvegarde {
   prochain: number;
 }
 
+/** §DONNEES-RESILIENT — La classe elle-même : même interface que le transport du widget, plus la file. */
 export class TransportResilient implements Transport {
   private file: Envoi[] = [];
   private enVol = new Map<string, Envoi>();
@@ -173,6 +184,7 @@ export class TransportResilient implements Transport {
 
   // ---------------------------------------------------------------- écriture
 
+  /** §DONNEES-APPLIQUER — Une écriture : envoyée tout de suite si possible, sinon mise en file sur le poste. */
   async appliquer(actions: Action[]): Promise<{ retValues: unknown[] }> {
     // Statistiques, journal d'erreurs, connexions : perdus sans dommage hors ligne.
     if (actions.length && actions.every((a) => TABLES_ACCESSOIRES.has(String(a[1])))) {
@@ -271,7 +283,7 @@ export class TransportResilient implements Transport {
     this.etat = { ...this.etat, rejets: [...this.etat.rejets, descriptionEnvoi(envoi)] };
   }
 
-  /** Envoie les modifications gardées, dans l'ordre, sans jamais en doubler une. */
+  /** §DONNEES-VIDER — Envoie les modifications gardées, dans l'ordre, sans jamais en doubler une. */
   async vider(): Promise<void> {
     if (this.envoiEnCours || this.enVol.size || !this.file.length || !enLigne()) return;
     this.envoiEnCours = true;

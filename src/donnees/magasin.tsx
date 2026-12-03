@@ -1,6 +1,22 @@
-/**
- * Magasin de données : charge les tables utiles, les tient à jour et centralise les écritures.
- * Toute l'interface lit et écrit par ici (via le crochet useMagasin).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DONNEES-MAGASIN — Le magasin : toutes les données de l'outil, en mémoire, et toutes les écritures.
+ *
+ * Toute l'interface lit et écrit par ici, au moyen du crochet useMagasin. Au démarrage, le magasin
+ * charge d'un coup toutes les tables utiles ; ensuite, il se tient à jour de lui-même : chaque
+ * écriture d'un collègue touche la table « Signal », Grist prévient le widget, et le magasin relit
+ * les tables. Si le widget n'est pas rattaché à « Signal », une relecture toutes les trente
+ * secondes prend le relais.
+ *
+ * Pourquoi tout charger ? Parce que la division compte une poignée de personnes et quelques
+ * centaines de dossiers : tout tient en mémoire sans effort, et l'outil y gagne une réactivité
+ * que des requêtes au coup par coup ne lui donneraient pas. Si un jour le volume explosait (un
+ * outil départemental, par exemple), c'est ici qu'il faudrait revoir la stratégie.
+ *
+ * Le mode « en tant que » (vue d'une autre personne, pour l'administrateur) passe aussi par ici :
+ * les écritures y sont refusées, à l'exception de quelques-unes sans conséquence.
  */
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Session } from "../grist/session";
@@ -119,6 +135,10 @@ export class ErreurLectureSeule extends Error {
 /** Écritures sans conséquence ignorées en silence en lecture seule (lectures, réglages, rappels). */
 const SILENCIEUSES = new Set(["Lectures", "Agents", "Notifications"]);
 
+/**
+ * §DONNEES-CHARGER — Lit toutes les tables d'un coup. Une table absente revient vide, sans erreur.
+ * Pour une nouvelle table : la lire ici, la convertir (modele.ts), et l'ajouter à l'interface Donnees.
+ */
 export async function chargerDonnees(): Promise<Donnees> {
   const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications, blagues, configuration, periodes, conges, indisponibilites, fermetures, evenements, modeles, modelesTaches, modelesJalons, liens, piecesJointes, annuaire, secteurs] = await Promise.all([
     transport.lireTable("Agents"),
@@ -192,6 +212,7 @@ export function useMagasin(): Magasin {
   return m;
 }
 
+/** §DONNEES-FOURNISSEUR — Le composant qui porte le magasin et le met à disposition de tous les écrans. */
 export function FournisseurMagasin({ session, initiales, children }: { session: Session; initiales: Donnees; children: ReactNode }) {
   const [donnees, setDonnees] = useState<Donnees>(initiales);
   const [derniereLecture, setDerniereLecture] = useState(Date.now());

@@ -1,12 +1,25 @@
-/**
- * Structure des tables que le widget attend dans le document Grist.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * Règle de non-régression : on AJOUTE des tables ou des colonnes, on n'en supprime ni n'en
- * renomme jamais. L'installation ne crée que ce qui manque et ne touche pas aux données.
+ * §SCHEMA-REGLE — La structure des tables que l'outil attend dans le document Grist.
+ *
+ * Ce fichier est, en quelque sorte, le cadastre du document : chaque table, chaque colonne, son
+ * type, ses formules. Au démarrage, l'outil compare ce cadastre à ce qu'il trouve dans Grist ;
+ * s'il manque quelque chose, il propose de l'ajouter (§DEMARRAGE-INSTALLATION).
+ *
+ * La règle d'or, que je vous demande de ne jamais enfreindre : on AJOUTE des tables ou des
+ * colonnes, on n'en supprime ni n'en renomme jamais. L'installation ne crée que ce qui manque et
+ * ne touche pas aux données. Une colonne devenue inutile reste donc en place, simplement délaissée ;
+ * c'est le prix, modeste, d'une mise à jour qui ne casse jamais rien chez personne.
+ *
+ * Les noms des tables et des colonnes sont ceux de Grist, sans accents (Taches, Parametres…) :
+ * Grist les accepte mal, et les formules s'en portent mieux.
  */
 import { METEOS } from "../lib/personnalisation";
 import { AVANCEMENTS, BUREAUX, BUREAUX_PILOTES, COULEURS_ETIQUETTES, GENRES, ROLES, SITUATIONS, MOMENTS_JOURNEE, STATUTS_PERIODE, STATUTS_RETOUR, THEMES_BLAGUES, TYPES_RETOUR, TYPES_DOSSIER, TYPES_ETIQUETTE, TYPES_NOTIFICATION } from "../lib/referentiels";
 
+/** La description d'une colonne, telle que l'installation saura la créer. */
 export interface DefColonne {
   id: string;
   type: string;
@@ -19,17 +32,20 @@ export interface DefColonne {
   affichage?: string;
 }
 
+/** Une table : son identifiant Grist et ses colonnes, dans l'ordre d'affichage souhaité. */
 export interface DefTable {
   id: string;
   colonnes: DefColonne[];
 }
 
+/** Raccourci pour une colonne à liste de choix (simple ou multiple). */
 const choix = (id: string, valeurs: readonly string[], multiple = false): DefColonne => ({
   id,
   type: multiple ? "ChoiceList" : "Choice",
   choix: valeurs,
 });
 
+/** §SCHEMA-CONNEXIONS — Une ligne par ouverture du widget ; voir §SESSION-GRIST pour le procédé. */
 export const TABLE_CONNEXIONS: DefTable = {
   id: "Connexions",
   colonnes: [
@@ -43,6 +59,10 @@ export const TABLE_CONNEXIONS: DefTable = {
   ],
 };
 
+/**
+ * §SCHEMA-AGENTS — Les membres de la division : identité, rôle, bureaux, et leurs réglages personnels
+ * (colonne Parametres, en JSON, voir §REGLAGES-PARAMETRES).
+ */
 export const TABLE_AGENTS: DefTable = {
   id: "Agents",
   colonnes: [
@@ -64,6 +84,10 @@ export const TABLE_AGENTS: DefTable = {
   ],
 };
 
+/**
+ * §SCHEMA-DOSSIERS — Le cœur de l'outil : un dossier, son bureau pilote, son responsable, ses personnes en appui,
+ * son échéance et son avancement.
+ */
 export const TABLE_DOSSIERS: DefTable = {
   id: "Dossiers",
   colonnes: [
@@ -88,6 +112,7 @@ export const TABLE_DOSSIERS: DefTable = {
   ],
 };
 
+/** §SCHEMA-TACHES — Les étapes d'un dossier, chacune avec son responsable, son échéance et son avancement. */
 export const TABLE_TACHES: DefTable = {
   id: "Taches",
   colonnes: [
@@ -103,6 +128,10 @@ export const TABLE_TACHES: DefTable = {
   ],
 };
 
+/**
+ * §SCHEMA-HISTORIQUE — Le journal : une ligne par modification (qui, quand, avant, après). La mémoire des
+ * dossiers et la matière première des indicateurs.
+ */
 export const TABLE_HISTORIQUE: DefTable = {
   id: "Historique",
   colonnes: [
@@ -118,6 +147,7 @@ export const TABLE_HISTORIQUE: DefTable = {
   ],
 };
 
+/** §SCHEMA-ETIQUETTES — Les étiquettes : personnelles, d'équipe ou officielles (voir §ETIQUETTES-TYPES). */
 export const TABLE_ETIQUETTES: DefTable = {
   id: "Etiquettes",
   colonnes: [
@@ -517,6 +547,10 @@ export const TABLE_ENVOIS: DefTable = {
 };
 
 /** Ordre de création : une table est créée avant les colonnes qui y font référence. */
+/**
+ * §SCHEMA-LISTE — Toutes les tables, dans l'ordre où l'installation les crée. Une nouvelle table s'ajoute
+ * en fin de liste, sans quoi les références d'une table à l'autre pourraient manquer leur cible.
+ */
 export const TABLES: DefTable[] = [
   TABLE_CONNEXIONS,
   TABLE_AGENTS,
@@ -564,6 +598,7 @@ export type EtatDocument = Record<string, Record<string, InfoColonne> | undefine
 
 type Action = unknown[];
 
+/** Traduit une colonne du cadastre en options pour l'action AddColumn de Grist. */
 function infoColonne(c: DefColonne): Record<string, unknown> {
   const info: Record<string, unknown> = { type: c.type, isFormula: Boolean(c.formule) };
   if (c.formule) info.formula = c.formule;
@@ -572,7 +607,7 @@ function infoColonne(c: DefColonne): Record<string, unknown> {
   return info;
 }
 
-/** Liste des éléments manquants, lisible par un humain (pour l'écran d'installation). */
+/** §SCHEMA-MANQUANTS — La liste de ce qui manque, en français lisible, pour l'écran d'installation. */
 export function elementsManquants(etat: EtatDocument, tables: DefTable[] = TABLES): string[] {
   const manquants: string[] = [];
   for (const t of tables) {
@@ -589,9 +624,9 @@ export function elementsManquants(etat: EtatDocument, tables: DefTable[] = TABLE
 }
 
 /**
- * Actions Grist qui créent ce qui manque. Une table absente est créée vide, puis chaque colonne
- * est ajoutée une par une : cette voie conserve les formules de déclenchement et les listes de
- * choix (l'action de création de table, elle, les ignore).
+ * §SCHEMA-INSTALLATION — Les actions Grist qui créent ce qui manque. Une table absente est créée vide, puis
+ * chaque colonne est ajoutée une à une : cette voie conserve les formules de déclenchement et les
+ * listes de choix, que l'action de création de table, elle, ignore. Je l'ai appris à mes dépens.
  */
 export function actionsInstallation(etat: EtatDocument, tables: DefTable[] = TABLES): Action[] {
   const actions: Action[] = [];
@@ -607,9 +642,10 @@ export function actionsInstallation(etat: EtatDocument, tables: DefTable[] = TAB
 }
 
 /**
- * Finitions d'affichage dans Grist : une colonne de référence affiche un nom (« Clément Gagnot »)
- * plutôt qu'un numéro (« Agents[3] »). Purement esthétique : le widget n'en dépend pas.
- * Nécessite les numéros internes des colonnes (lus dans les tables techniques de Grist).
+ * §SCHEMA-FINITIONS — Finitions d'affichage dans Grist : une colonne de référence affiche un nom
+ * (« Clément Gagnot ») plutôt qu'un numéro (« Agents[3] »). Purement esthétique : le widget n'en
+ * dépend pas. Il faut pour cela les numéros internes des colonnes, lus dans les tables techniques
+ * de Grist (_grist_Tables_column).
  */
 export function actionsFinitions(etat: EtatDocument, tables: DefTable[] = TABLES): Action[] {
   const actions: Action[] = [];

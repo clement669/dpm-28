@@ -1,8 +1,19 @@
-/**
- * Lot 14 : lecture des sources officielles de l'annuaire (API publiques, sans clé, ouvertes aux
- * navigateurs). Une copie est gardée sur le poste (relue au plus une fois par jour) : l'annuaire
- * s'ouvre instantanément et reste consultable hors ligne. Les corrections de l'équipe, elles,
- * vivent dans le document Grist (table « Annuaire »).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §ANNUAIRE-SOURCES — Lot 14 : la lecture des sources officielles de l'annuaire.
+ *
+ * Trois services publics, ouverts aux navigateurs et sans clé : l'annuaire de l'éducation
+ * (data.education.gouv.fr), l'annuaire de l'administration de Service-Public, et le Répertoire
+ * national des élus (tabular-api de data.gouv.fr). On ne demande à ce dernier que la commune, le
+ * nom, le prénom et la civilité : jamais la date de naissance, que le jeu de données contient
+ * pourtant. Je tiens à cette sobriété ; gardez-la, je vous prie.
+ *
+ * Une copie est gardée sur le poste et relue au plus une fois par jour : l'annuaire s'ouvre
+ * instantanément et reste consultable hors ligne. Les corrections de l'équipe, elles, vivent dans
+ * le document Grist (table « Annuaire ») et se superposent aux données officielles au moment de
+ * l'affichage (§ANNUAIRE-ASSEMBLER).
  */
 import { useSyncExternalStore } from "react";
 import {
@@ -11,6 +22,7 @@ import {
 
 const q = (p: Record<string, string>) => Object.entries(p).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
 
+/** §ANNUAIRE-ADRESSES — Les adresses exactes des trois sources, avec les seules colonnes utiles. */
 export const SOURCES = {
   education: `https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-annuaire-education/exports/json?${q({
     select: [
@@ -81,7 +93,11 @@ async function lireElus(signal: AbortSignal): Promise<EnregistrementElu[]> {
   return tout;
 }
 
-/** Relit les sources si la copie a plus d'un jour (ou si « forcer »). Ne lève jamais. */
+/**
+ * §ANNUAIRE-ACTUALISER — Relit les sources (au plus une fois par jour, sauf si l'on force) et garde la copie.
+ *
+ * Relit les sources si la copie a plus d'un jour (ou si « forcer »). Ne lève jamais.
+ */
 export function actualiserAnnuaire(forcer = false): Promise<EtatAnnuaire> {
   if (!forcer && etat.fiches.length && etat.luLe && Date.now() - etat.luLe < UN_JOUR_MS) return Promise.resolve(etat);
   if (enCours) return enCours;
