@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §SAISIE-TEXTE — Un texte modifiable sur place : un clic, on écrit, Entrée enregistre, Échap annule.
+ */
 import { KeyboardEvent, useEffect, useRef, useState } from "react";
 
 interface Props {

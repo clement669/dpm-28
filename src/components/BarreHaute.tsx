@@ -1,3 +1,12 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §BARRE-HAUTE — La barre du haut : le nom de l'outil, puis la pause, la cloche, les paramètres et le profil.
+ *
+ * Chaque bouton rond ouvre un petit panneau ; un clic ailleurs ou la touche Échap le referme. Le menu
+ * des paramètres est aussi le plan du site : toute nouvelle page doit y trouver sa place.
+ */
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { Avatar } from "./Avatar";
 import { lancerVisite } from "./Visite";

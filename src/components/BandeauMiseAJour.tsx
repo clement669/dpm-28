@@ -1,3 +1,12 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §MISE-A-JOUR-BANDEAU — Le bandeau discret « Une nouvelle version est disponible ».
+ *
+ * Vérifié à l'ouverture, tous les quarts d'heure, et quand l'application revient au premier plan
+ * (l'application installée sur iPhone a la mémoire longue).
+ */
 import { useEffect, useState } from "react";
 import { estPlusRecente, lireVersionEnLigne, rechargerWidget, VersionEnLigne } from "../lib/miseAJour";
 

@@ -1,3 +1,12 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §AIDE-PAGE — La documentation intégrée : le sommaire par rubrique, la recherche sans accents, l'article.
+ *
+ * Les articles sont les fichiers Markdown de src/aide/, livrés avec chaque version et déclarés dans
+ * src/aide/index.ts (§AIDE-SOMMAIRE).
+ */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ARTICLES, article, rechercher } from "../aide";
 import { allerAncre } from "../components/Aide";

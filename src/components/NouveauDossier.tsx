@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DOSSIERS-NOUVEAU — La création d'un dossier ; l'encadrement peut le confier d'emblée à quelqu'un.
+ */
 import { FormEvent, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { dateSaisieVersGrist } from "../donnees/valeurs";

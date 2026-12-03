@@ -1,3 +1,12 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §CALENDRIER-PAGE — Le calendrier de la division : événements, absences, échéances, fériés et vacances.
+ *
+ * Les absences n'y portent jamais de motif : congé ou indisponibilité, c'est « absent », et rien de
+ * plus. Les fichiers .ics de « Vers mon agenda » sont fabriqués par lib/ics.ts (§AGENDA-ICS).
+ */
 import { CSSProperties, ReactNode, useMemo, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { PuceAgenda } from "../components/Agenda";

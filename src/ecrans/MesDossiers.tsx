@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DOSSIERS-MES-DOSSIERS — « Mes dossiers » : ceux dont je suis responsable, ceux où j'aide, ceux où une tâche m'est confiée.
+ */
 import { useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { NouveauDossier } from "../components/NouveauDossier";

@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DOSSIERS-CARTE — La carte d'un dossier, commune à « Mes dossiers », aux vues Bureau et au Pilotage.
+ */
 import { useMagasin } from "../donnees/magasin";
 import { Dossier, Tache } from "../donnees/modele";
 import { Agent, nomAgent, trouverAgent } from "../lib/agents";

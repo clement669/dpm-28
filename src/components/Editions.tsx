@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §MODELES-ASSISTANT — L'assistant « Préparer l'édition suivante » et la fenêtre des modèles.
+ */
 import { FormEvent, useMemo, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { Dossier, Modele } from "../donnees/modele";

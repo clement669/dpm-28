@@ -1,3 +1,13 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §ANNUAIRE-PAGE — L'annuaire : la recherche, la liste, et la fiche détaillée que chacun peut compléter.
+ *
+ * La fiche (FicheAnnuaire) est exportée : l'outil Carte l'ouvre aussi, depuis le détail d'un
+ * établissement. Les corrections de l'équipe s'écrivent champ par champ dans la table Annuaire ; la
+ * flèche de retour les efface, et la donnée officielle reparaît.
+ */
 import { FormEvent, KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { CarteIGN } from "../components/CarteIGN";

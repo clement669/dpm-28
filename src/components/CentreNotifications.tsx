@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §NOTIFICATIONS-CENTRE — Le centre de notifications (la cloche) et la création des rappels d'échéance à l'ouverture.
+ */
 import { useEffect, useMemo, useRef } from "react";
 import { BoutonAide } from "./Aide";
 import { useMagasin } from "../donnees/magasin";

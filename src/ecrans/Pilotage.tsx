@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §PILOTAGE-PAGE — La tour de contrôle de l'encadrement : une carte par personne, sa charge, ses alertes, ses coups de main.
+ */
 import { useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { Avatar } from "../components/Avatar";

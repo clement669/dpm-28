@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §REGLAGES-PROFIL — Mon profil : prénom, nom, accord des titres, anniversaire, avatar.
+ */
 import { useRef, useState } from "react";
 import { Nuancier } from "../components/Nuancier";
 import { avatarParDefaut, EMOJIS, ICONES, ReglageAvatar, TEINTES, TypeAvatar } from "../lib/personnalisation";

@@ -1,3 +1,14 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §ERREURS-AFFICHAGE — L'affichage des erreurs : humain d'abord, détails techniques repliés pour l'administrateur.
+ *
+ * Principe 9 de la charte : un message clair et rassurant pour l'agent ; les détails techniques derrière
+ * un bouton ; un clic pour me signaler le souci. Une saisie à corriger (ErreurSaisie) n'est pas une
+ * panne : elle s'affiche comme une simple consigne, sans alerte ni journal. La LimiteErreur, enfin,
+ * empêche qu'une page qui plante n'emporte tout l'outil avec elle.
+ */
 import { Component, ErrorInfo, ReactNode, useEffect, useState } from "react";
 import { ErreurLectureSeule } from "../donnees/magasin";
 import { journaliser } from "../technique/journal";

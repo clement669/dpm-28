@@ -1,3 +1,13 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §SITUATIONS-A-FAIRE — Le bloc « À faire pour moi » de l'accueil : les demandes de mes collègues, et celles que j'attends.
+ *
+ * Un bouton suffit pour répondre (« C'est signé », « Valider », « C'est fait ») ; la personne qui a
+ * demandé en est aussitôt prévenue. Les demandes que j'ai faites, elles, s'affichent plus discrètement
+ * (« Vous attendez 2 réponses »), pour mémoire et sans pression.
+ */
 import { useCallback, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { MessageErreur } from "./Erreur";

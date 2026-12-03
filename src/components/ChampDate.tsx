@@ -1,3 +1,13 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §SAISIE-DATE — Un champ de date qui n'enregistre qu'une date plausible.
+ *
+ * Une date tapée au clavier passe par « 0002 », « 0020 »… avant d'arriver à « 2026 » : on attend
+ * qu'elle ait l'air vraisemblable pour l'enregistrer, sans quoi le journal se remplirait de dates
+ * de l'Antiquité.
+ */
 import { useEffect, useRef, useState } from "react";
 import { dateGristVersSaisie, dateSaisieVersGrist } from "../donnees/valeurs";
 

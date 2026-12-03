@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §CONGES-NOUVEAU-TABLEAU — Nouveau tableau de congés (ou modification) : intitulé, dates, nombre minimum de présents.
+ */
 import { FormEvent, useState } from "react";
 import { Periode } from "../donnees/modele";
 import { useMagasin } from "../donnees/magasin";

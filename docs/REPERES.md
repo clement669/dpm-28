@@ -7,15 +7,18 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-161 repères, en 46 domaines.
+231 repères, en 51 domaines.
 
 ## ACCUEIL
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§ACCUEIL-CANDIDATS` | Les messages du jour possibles, avec leur poids selon le contexte et le ton choisi. | `src/lib/accueil.ts` |
+| `§ACCUEIL-CELEBRATION` | Les confettis de la clôture d'un dossier (sauf si le poste demande de réduire les animations). | `src/components/Celebration.tsx` |
 | `§ACCUEIL-DOSSIER-EN-COURS` | La ligne sur le dossier en cours : félicitations nuancées après une clôture, sinon ce qui vient. | `src/lib/accueil.ts` |
+| `§ACCUEIL-EN-TETE` | L'en-tête de l'accueil : salutation, mot du jour, dossier en cours, victoires, retour d'absence. | `src/components/EnTeteAccueil.tsx` |
 | `§ACCUEIL-MESSAGES` | L'accueil personnalisé : message du jour, ligne sur le dossier en cours, | `src/lib/accueil.ts` |
+| `§ACCUEIL-PAGE` | L'accueil : l'en-tête personnel, les tuiles, « À faire pour moi », « Ma semaine » et les raccourcis. | `src/ecrans/Accueil.tsx` |
 | `§ACCUEIL-RENDRE` | Applique la syntaxe des textes : tutoiement, accords, valeurs. | `src/lib/accueil.ts` |
 | `§ACCUEIL-TIRAGE` | Le tirage au sort sans répétition, pour les messages d'accueil et les blagues. | `src/lib/tirage.ts` |
 | `§ACCUEIL-VICTOIRES` | Les petites victoires du jour, lues dans le journal. | `src/lib/accueil.ts` |
@@ -27,6 +30,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§AGENDA-ELEMENTS` | Les éléments datés du calendrier et de la frise : échéances des dossiers et des | `src/lib/agenda.ts` |
 | `§AGENDA-ICS` | Les fichiers .ics de « Ajouter à mon agenda ». | `src/lib/ics.ts` |
 | `§AGENDA-PISTES` | Range les éléments de la frise sur des pistes, pour qu'aucun ne chevauche son voisin. | `src/lib/agenda.ts` |
+| `§AGENDA-SELECTEUR` | Le choix Liste, Calendrier ou Frise, avec sa pastille qui glisse en rebondissant. | `src/components/SelecteurAffichage.tsx` |
+| `§AGENDA-VUES` | Les vues Calendrier et Frise de « Mes dossiers » et des vues Bureau. | `src/components/Agenda.tsx` |
 
 ## AGENTS
 
@@ -40,7 +45,11 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§AIDE-AFFICHAGE` | L'affichage d'un article de l'aide (aucun HTML n'y est interprété, voir §AIDE-MARKDOWN). | `src/components/Markdown.tsx` |
 | `§AIDE-MARKDOWN` | Un Markdown minimal et sûr, pour la documentation intégrée. | `src/lib/markdown.ts` |
+| `§AIDE-PAGE` | La documentation intégrée : le sommaire par rubrique, la recherche sans accents, l'article. | `src/ecrans/Aide.tsx` |
+| `§AIDE-PANNEAU` | Le « ? » d'aide contextuelle : un extrait au survol, l'article complet dans un panneau au clic. | `src/components/Aide.tsx` |
+| `§AIDE-VISITE` | La visite guidée : l'écran s'assombrit, sauf l'élément présenté, et une bulle l'explique. | `src/components/Visite.tsx` |
 
 ## ANNUAIRE
 
@@ -52,8 +61,11 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ANNUAIRE-EDUCATION` | Un établissement de l'annuaire de l'éducation devient une fiche. | `src/lib/annuaire.ts` |
 | `§ANNUAIRE-FORMULES` | La formule d'appel accordée : « Madame la Directrice », « Monsieur le Principal »… | `src/lib/annuaire.ts` |
 | `§ANNUAIRE-IMPORT-CIVILITES` | Lit un fichier des directions : colonne UAI, colonne de civilité, et éventuellement les noms. | `src/lib/annuaire.ts` |
+| `§ANNUAIRE-IMPORT-FENETRE` | La fenêtre d'import des civilités des directions : lecture sur le poste, aperçu, puis écriture. | `src/components/ImportAnnuaire.tsx` |
 | `§ANNUAIRE-JOLI-NOM` | Remet en forme un nom écrit en capitales, sans toucher aux sigles ni aux chiffres romains. | `src/lib/annuaire.ts` |
 | `§ANNUAIRE-MAIRIES` | Une mairie de Service-Public devient une fiche. | `src/lib/annuaire.ts` |
+| `§ANNUAIRE-PAGE` | L'annuaire : la recherche, la liste, et la fiche détaillée que chacun peut compléter. | `src/ecrans/Annuaire.tsx` |
+| `§ANNUAIRE-PETIT-PLAN` | Le petit plan de situation des fiches de l'annuaire, sans bibliothèque. | `src/components/CarteIGN.tsx` |
 | `§ANNUAIRE-PREFIXE-SORTIE` | Lot 15 : le préfixe de sortie de la téléphonie (le « 0 » de MiCollab). | `src/technique/telephone.ts` |
 | `§ANNUAIRE-RECHERCHE` | La recherche instantanée : sans accents, mot à mot, les meilleures correspondances d'abord. | `src/lib/annuaire.ts` |
 | `§ANNUAIRE-REGLES` | Lot 14 : l'annuaire des établissements scolaires et des mairies d'Eure-et-Loir. | `src/lib/annuaire.ts` |
@@ -82,14 +94,23 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§AVANCEMENT-DIFFERE` | La règle des 3 secondes : la logique. | `src/lib/differe.ts` |
 | `§AVANCEMENT-MINUTEURS` | Les minuteurs de la règle des 3 secondes, côté interface. | `src/hooks/useDifferes.ts` |
+| `§AVANCEMENT-SELECTEUR` | Le choix de l'avancement, et le cercle qui se vide pendant les 3 secondes d'annulation. | `src/components/SelecteurAvancement.tsx` |
+
+## BARRE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§BARRE-HAUTE` | La barre du haut : le nom de l'outil, puis la pause, la cloche, les paramètres et le profil. | `src/components/BarreHaute.tsx` |
 
 ## CALENDRIER
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§CALENDRIER-ACTUALISER` | Relit le calendrier officiel (une fois par jour au plus, sauf si l'on force). | `src/technique/calendrierScolaire.ts` |
+| `§CALENDRIER-EVENEMENT` | Le détail et la saisie d'un événement du calendrier (visio, courriel, agenda compris). | `src/components/FenetreEvenement.tsx` |
 | `§CALENDRIER-JEU-DE-DONNEES` | Lot 13 : la conversion du calendrier scolaire officiel en vacances de l'outil. | `src/lib/calendrierScolaire.ts` |
 | `§CALENDRIER-OFFICIEL` | Lot 13 : le calendrier scolaire officiel, lu sur data.education.gouv.fr. | `src/technique/calendrierScolaire.ts` |
+| `§CALENDRIER-PAGE` | Le calendrier de la division : événements, absences, échéances, fériés et vacances. | `src/ecrans/Calendrier.tsx` |
 
 ## CARTE
 
@@ -103,6 +124,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CARTE-COMMUNES` | Charge les contours des communes (au plus une fois par mois, sauf si l'on force). | `src/technique/geo.ts` |
 | `§CARTE-LIENS` | Lit la fin d'un lien vers la carte : « fiche/… », « commune/…[/couche] », « zone/couche/… ». | `src/lib/carte.ts` |
 | `§CARTE-LIRE-COMMUNES` | Le GeoJSON de geo.api.gouv.fr devient une liste de communes aux contours simplifiés (≈ 30 m). | `src/lib/geo.ts` |
+| `§CARTE-PAGE` | L'outil Carte (lot 15 bis) : la carte pleine page et son panneau. | `src/ecrans/Carte.tsx` |
 | `§CARTE-PLUS-PROCHES` | Les établissements les plus proches d'un point, à vol d'oiseau. | `src/lib/geo.ts` |
 | `§CARTE-REGLES` | Lot 15 bis : les règles de l'outil Carte, sans interface. | `src/lib/carte.ts` |
 | `§CARTE-SIMPLIFIER` | La simplification de Douglas-Peucker, sans récursion : un contour allégé de ses points superflus. | `src/lib/geo.ts` |
@@ -113,18 +135,24 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§CONGES-ANNEE` | La fenêtre « Toute une année d'un coup » : ouvrir les tableaux de congés d'une année scolaire. | `src/components/FenetreAnnee.tsx` |
 | `§CONGES-DECOMPTE` | Les dates de la phrase de décompte, à la manière du fichier Excel. | `src/lib/conges.ts` |
 | `§CONGES-FERIES` | Les jours fériés d'une année, calculés (Pâques et ses suites comprises). | `src/lib/conges.ts` |
 | `§CONGES-FERMETURES` | Un jour de fermeture du service est un congé imposé : compté, non modifiable. | `src/lib/conges.ts` |
 | `§CONGES-LIRE-TABLEAU` | Retrouve, dans une feuille, la ligne des jours, les noms, et les croix de chaque demi-journée. | `src/technique/importConges.ts` |
+| `§CONGES-NOUVEAU-TABLEAU` | Nouveau tableau de congés (ou modification) : intitulé, dates, nombre minimum de présents. | `src/components/FenetrePeriode.tsx` |
+| `§CONGES-PAGE` | La page Congés : la liste des tableaux, l'ouverture d'une année entière, et les réglages communs. | `src/ecrans/Conges.tsx` |
 | `§CONGES-RAPPROCHER-NOMS` | Rapproche un nom écrit dans Excel d'une fiche agent, sans souci des accents ni de l'ordre. | `src/technique/importConges.ts` |
 | `§CONGES-REGLES` | Les congés de la division (lot 11), repris du tableau Excel « Congés DPM ». | `src/lib/conges.ts` |
 | `§CONGES-REPRISE-EXCEL` | La reprise des tableaux du fichier Excel « Congés DPM » (.xlsm ou .xlsx). | `src/technique/importConges.ts` |
+| `§CONGES-REPRISE-FENETRE` | La fenêtre de reprise des tableaux du fichier « Congés DPM » : lecture, aperçu, rapprochement. | `src/components/RepriseExcel.tsx` |
+| `§CONGES-TABLEAU` | Un tableau de congés : la grille des demi-journées, la ligne des présents, la validation. | `src/ecrans/TableauConges.tsx` |
 
 ## COURRIEL
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§COURRIEL-FENETRE` | La fenêtre « Envoyer par courriel » : destinataires, objet et texte, puis la messagerie de l'agent. | `src/components/Courriel.tsx` |
 | `§COURRIEL-PREPARER` | Lot 13 : « Envoyer par courriel ». | `src/lib/courriel.ts` |
 
 ## DATES
@@ -138,8 +166,10 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§DEMARRAGE-APP` | L'application : son démarrage, ses états successifs, et le cadre de toutes les pages. | `src/App.tsx` |
+| `§DEMARRAGE-BIENVENUE` | La première visite : la personne complète sa fiche (prénom, nom, rôle, bureaux). | `src/ecrans/Bienvenue.tsx` |
 | `§DEMARRAGE-CONSTANTES` | Les trois valeurs que Vite inscrit dans le code au moment de la construction. | `src/global.d.ts` |
 | `§DEMARRAGE-COQUILLE` | Le cadre commun de toutes les pages : barre du haut, bandeaux, contenu et pied. | `src/App.tsx` |
+| `§DEMARRAGE-ECRAN-INSTALLATION` | L'écran affiché quand le document ne contient pas encore tout ce qu'attend cette version. | `src/ecrans/Installation.tsx` |
 | `§DEMARRAGE-INSTALLATION` | L'administrateur a accepté la mise à jour du document : on crée ce qui manque, | `src/App.tsx` |
 | `§DEMARRAGE-PHASES` | Les états possibles de l'application, du chargement à l'outil prêt. | `src/App.tsx` |
 | `§DEMARRAGE-POINT-ENTREE` | Le tout premier fichier exécuté : il monte l'application dans la page. | `src/main.tsx` |
@@ -149,13 +179,16 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§DIAGNOSTIC-CARTE` | Une carte de vérification du Diagnostic : titre, statut coloré, explication, action. | `src/components/Verification.tsx` |
 | `§DIAGNOSTIC-NAVIGATEUR` | Les vérifications faites dans le navigateur, pour la page Diagnostic : | `src/lib/navigateur.ts` |
+| `§DIAGNOSTIC-PAGE` | Le Diagnostic technique : toutes les vérifications utiles en cas de souci, ou au service informatique. | `src/ecrans/Diagnostic.tsx` |
 | `§DIAGNOSTIC-RESSOURCES` | Les ressources chargées depuis une autre adresse que celle du widget. | `src/lib/diagnostic.ts` |
 
 ## DISCUSSIONS
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§DISCUSSIONS-FIL` | Le mini-tchat d'un dossier, d'une tâche ou d'un jalon. | `src/components/FilDiscussion.tsx` |
 | `§DISCUSSIONS-FILS` | Le mini-tchat : un fil par dossier, par tâche et par jalon. | `src/lib/discussions.ts` |
 | `§DISCUSSIONS-NON-LUS` | Le nombre de messages non lus d'un fil, pour une personne. | `src/lib/discussions.ts` |
 
@@ -163,6 +196,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§DOCUMENTS-BLOC` | Le bloc « Documents et liens » d'une fiche : liens, pièces jointes, glisser-déposer. | `src/components/Documents.tsx` |
 | `§DOCUMENTS-LIENS` | Les documents d'un dossier (lot 12) : liens (Docs, Tchap, Grist, sites…) et | `src/lib/documents.ts` |
 
 ## DONNEES
@@ -176,6 +210,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DONNEES-FILE-ATTENTE` | Le transport résilient (lot 12) : la mécanique de la résilience hors ligne. | `src/donnees/transportResilient.ts` |
 | `§DONNEES-FOURNISSEUR` | Le composant qui porte le magasin et le met à disposition de tous les écrans. | `src/donnees/magasin.tsx` |
 | `§DONNEES-HORS-LIGNE` | La résilience hors ligne (lot 12) : le principe. | `src/donnees/resilience.ts` |
+| `§DONNEES-INDICATEUR-RESEAU` | Le petit indicateur « Hors ligne — 3 modifications en attente », en bas à gauche. | `src/components/IndicateurReseau.tsx` |
 | `§DONNEES-INSTALLATION` | La lecture de la structure du document, et la création de ce qui manque. | `src/donnees/installation.ts` |
 | `§DONNEES-MAGASIN` | Le magasin : toutes les données de l'outil, en mémoire, et toutes les écritures. | `src/donnees/magasin.tsx` |
 | `§DONNEES-MODELE` | Les objets manipulés par l'interface, et leur lecture depuis les lignes Grist. | `src/donnees/modele.ts` |
@@ -191,9 +226,17 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§DOSSIERS-BADGES` | Les petits badges des dossiers : échéance, bureau, avancement, barre de progression. | `src/components/Badges.tsx` |
+| `§DOSSIERS-CARTE` | La carte d'un dossier, commune à « Mes dossiers », aux vues Bureau et au Pilotage. | `src/components/CarteDossier.tsx` |
+| `§DOSSIERS-FICHE` | La fiche d'un dossier : avancement, météo, situations, personnes, tâches, jalons, documents, | `src/ecrans/FicheDossier.tsx` |
 | `§DOSSIERS-IMPLICATION` | Ma place dans un dossier : responsable, en appui, tâche confiée, ou rien. | `src/lib/dossiers.ts` |
 | `§DOSSIERS-MA-SEMAINE` | Ce qui m'attend : les retards, et les échéances et jalons des 7 prochains jours. | `src/lib/dossiers.ts` |
+| `§DOSSIERS-MES-DOSSIERS` | « Mes dossiers » : ceux dont je suis responsable, ceux où j'aide, ceux où une tâche m'est confiée. | `src/ecrans/MesDossiers.tsx` |
+| `§DOSSIERS-METEO` | La météo d'un dossier (☀️ ⛅ 🌧️) : un ressenti de l'équipe, jamais une note. | `src/components/Meteo.tsx` |
+| `§DOSSIERS-NOUVEAU` | La création d'un dossier ; l'encadrement peut le confier d'emblée à quelqu'un. | `src/components/NouveauDossier.tsx` |
 | `§DOSSIERS-REGLES` | Les règles de gestion autour des dossiers : implication, progression, | `src/lib/dossiers.ts` |
+| `§DOSSIERS-VUE` | La vue commune à « Mes dossiers » et aux vues Bureau : filtres, affichage, et les dossiers. | `src/components/VueDossiers.tsx` |
+| `§DOSSIERS-VUE-BUREAU` | Les vues Bureau 1D et 2D : tous les dossiers pilotés par un bureau, ceux des autres en résumé. | `src/ecrans/VueBureau.tsx` |
 
 ## DROITS
 
@@ -203,10 +246,25 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DROITS-REGLES` | Les droits : qui voit et qui modifie quoi. | `src/lib/droits.ts` |
 | `§DROITS-VOIR-DETAIL` | Peut-on voir (et donc modifier) le détail de ce dossier ? | `src/lib/droits.ts` |
 
+## EQUIPE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§EQUIPE-PAGE` | Gérer l'équipe : rôles, bureaux, administration, activation, horaires de la division. | `src/ecrans/Equipe.tsx` |
+
+## ERREURS
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§ERREURS-AFFICHAGE` | L'affichage des erreurs : humain d'abord, détails techniques repliés pour l'administrateur. | `src/components/Erreur.tsx` |
+
 ## ETIQUETTES
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§ETIQUETTES-PAGE` | La gestion des étiquettes : officielles, d'équipe, et les miennes. | `src/ecrans/Etiquettes.tsx` |
+| `§ETIQUETTES-PUCE` | L'affichage d'une étiquette : aplat clair, ou aspect « solide » avec drapeau pour les officielles. | `src/components/Etiquette.tsx` |
+| `§ETIQUETTES-SAISIE` | La pose des étiquettes d'un dossier, avec autocomplétion. | `src/components/ChampEtiquettes.tsx` |
 | `§ETIQUETTES-SUGGESTIONS` | Les étiquettes proposées pendant la saisie. | `src/lib/etiquettes.ts` |
 | `§ETIQUETTES-TYPES` | Les étiquettes, en trois sortes : | `src/lib/etiquettes.ts` |
 | `§ETIQUETTES-VISIBLE` | Telle étiquette est-elle visible de telle personne ? | `src/lib/etiquettes.ts` |
@@ -224,6 +282,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§FILTRES-ETIQUETTES` | Le filtre par étiquette : un dossier est gardé s'il porte au moins une des étiquettes choisies. | `src/lib/filtres.ts` |
+| `§FILTRES-PUCES` | Les puces de filtre par étiquette, au-dessus des listes de dossiers. | `src/components/FiltreEtiquettes.tsx` |
 
 ## IMPORT
 
@@ -236,6 +295,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§INDICATEURS-CALCULS` | Les indicateurs (lot 6), tous calculés dans le widget à partir des tables | `src/lib/indicateurs.ts` |
+| `§INDICATEURS-PAGE` | La page des indicateurs : périmètre, période, et les graphiques. | `src/ecrans/Indicateurs.tsx` |
 | `§INDICATEURS-TEMPS` | Les jours de travail, d'attente interne et d'attente extérieure, sur une période. | `src/lib/indicateurs.ts` |
 
 ## INSTALLER
@@ -243,19 +303,31 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§INSTALLER-APPLICATION` | L'installation de l'outil comme application : Edge sous Windows, écran | `src/lib/application.ts` |
+| `§INSTALLER-PAGE` | Installer l'application : le lien, le QR code et le pas-à-pas par appareil. | `src/ecrans/Installer.tsx` |
+| `§INSTALLER-QR` | Le QR code de l'installation sur téléphone, dessiné en SVG, sans ressource extérieure. | `src/components/CodeQR.tsx` |
+
+## INTERFACE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§INTERFACE-FENETRE` | La fenêtre de dialogue de l'outil : Échap ou un clic sur le fond la referment. | `src/components/Fenetre.tsx` |
+| `§INTERFACE-PANNEAU` | Le panneau qui glisse depuis la droite (discussions, fiches de l'annuaire). | `src/components/PanneauLateral.tsx` |
 
 ## MISE
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§MISE-A-JOUR` | Les mises à jour du widget. | `src/lib/miseAJour.ts` |
+| `§MISE-A-JOUR-BANDEAU` | Le bandeau discret « Une nouvelle version est disponible ». | `src/components/BandeauMiseAJour.tsx` |
 
 ## MODELES
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§MODELES-ASSISTANT` | L'assistant « Préparer l'édition suivante » et la fenêtre des modèles. | `src/components/Editions.tsx` |
 | `§MODELES-DECALER` | Une date décalée d'un an (ou plus), ramenée au jour ouvré précédent si besoin. | `src/lib/modeles.ts` |
 | `§MODELES-EDITIONS` | Les modèles de dossiers annuels (lot 12). | `src/lib/modeles.ts` |
+| `§MODELES-PAGE` | Les modèles de dossiers annuels : la liste, l'édition suivante en un clic, l'entretien. | `src/ecrans/Modeles.tsx` |
 | `§MODELES-SUIVANTE` | La proposition d'édition suivante : tâches, jalons et dates, prêts à être revus. | `src/lib/modeles.ts` |
 
 ## MOMENTS
@@ -278,6 +350,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§NOTIFICATIONS-CENTRE` | Le centre de notifications (la cloche) et la création des rappels d'échéance à l'ouverture. | `src/components/CentreNotifications.tsx` |
 | `§NOTIFICATIONS-ECRIRE` | Les notifications à écrire avec une modification, en respectant les choix de chacun. | `src/lib/notifications.ts` |
 | `§NOTIFICATIONS-MODIFICATION` | Qui prévenir d'une modification, et de quoi. | `src/lib/notifications.ts` |
 | `§NOTIFICATIONS-RAPPELS` | Les rappels d'échéance que mon widget doit créer pour moi (3 jours avant, et le dépassement). | `src/lib/notifications.ts` |
@@ -295,12 +368,17 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§PAUSE-BLAGUES` | Le bouton « Une pause ? » : les blagues de la table Blagues, tirées sans répétition. | `src/lib/blagues.ts` |
 | `§PAUSE-BLAGUES-INITIALES` | Les blagues livrées avec l'outil, ajoutées une seule fois à un document. | `src/lib/blagues.ts` |
+| `§PAUSE-BOUTON` | Le bouton « Une pause ? » : une blague racontée en trois temps. | `src/components/Pause.tsx` |
 
 ## PERSONNALISATION
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§PERSONNALISATION-APPARENCE` | Applique le thème (clair ou sombre) et la couleur d'accent de la personne, sur ce poste. | `src/components/Apparence.tsx` |
+| `§PERSONNALISATION-AVATAR` | L'avatar d'une personne : celui qu'elle a choisi, ou celui tiré au sort à son arrivée. | `src/components/Avatar.tsx` |
+| `§PERSONNALISATION-NUANCIER` | Le choix d'une couleur illustrative du DSFR (pastilles rondes, utilisables au clavier). | `src/components/Nuancier.tsx` |
 | `§PERSONNALISATION-PHOTO` | La photo d'avatar, recadrée au centre et réduite sur l'appareil avant d'être rangée | `src/lib/photo.ts` |
+| `§PERSONNALISATION-RACCOURCIS` | « Mes raccourcis » sur l'accueil, et l'étoile qui en ajoute un depuis une fiche. | `src/components/Raccourcis.tsx` |
 | `§PERSONNALISATION-REGLES` | La personnalisation visuelle (lot 10) : avatar, thème, couleur | `src/lib/personnalisation.ts` |
 
 ## PILOTAGE
@@ -308,6 +386,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§PILOTAGE-CALCULS` | Les calculs de la tour de contrôle (une carte par personne encadrée) et des vues | `src/lib/pilotage.ts` |
+| `§PILOTAGE-ETAT-DIVISION` | L'état de la division, ouvert à tous : chiffres par bureau et dossiers en retard, en résumé. | `src/ecrans/EtatDivision.tsx` |
+| `§PILOTAGE-PAGE` | La tour de contrôle de l'encadrement : une carte par personne, sa charge, ses alertes, ses coups de main. | `src/ecrans/Pilotage.tsx` |
 
 ## REFERENTIELS
 
@@ -321,7 +401,16 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§REGLAGES-AFFICHAGE` | L'affichage d'une page (liste, calendrier, frise), selon les réglages de la personne. | `src/hooks/useAffichage.ts` |
 | `§REGLAGES-LIRE` | Lit les réglages, en remplaçant prudemment tout ce qui manque ou paraît douteux. | `src/lib/parametres.ts` |
+| `§REGLAGES-PAGE` | Mes réglages : apparence, affichage, messages, notifications, appels téléphoniques. | `src/ecrans/Reglages.tsx` |
 | `§REGLAGES-PARAMETRES` | Les réglages personnels de l'agent, rangés en JSON dans la colonne | `src/lib/parametres.ts` |
+| `§REGLAGES-PROFIL` | Mon profil : prénom, nom, accord des titres, anniversaire, avatar. | `src/ecrans/Profil.tsx` |
+
+## SAISIE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§SAISIE-DATE` | Un champ de date qui n'enregistre qu'une date plausible. | `src/components/ChampDate.tsx` |
+| `§SAISIE-TEXTE` | Un texte modifiable sur place : un clic, on écrit, Entrée enregistre, Échap annule. | `src/components/ChampTexte.tsx` |
 
 ## SAUVEGARDE
 
@@ -352,6 +441,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§SECTEURS-COLLEGES` | Libellé de collège du fichier → UAI de l'annuaire, seulement s'il n'y a qu'une possibilité. | `src/lib/secteurs.ts` |
 | `§SECTEURS-COMMUNES` | Commune du fichier → code INSEE, par essais successifs du plus sûr au plus tolérant. | `src/lib/secteurs.ts` |
 | `§SECTEURS-COULEURS` | Le coloriage des zones : deux zones voisines n'ont jamais la même couleur. | `src/lib/secteurs.ts` |
+| `§SECTEURS-IMPORT-FENETRE` | La fenêtre d'import des secteurs de collège : une feuille par rentrée, aperçu, puis écriture. | `src/components/ImportSecteurs.tsx` |
 | `§SECTEURS-LIRE-FICHIER` | Lit une feuille du fichier : collège reporté, commune, effectif de CM2. | `src/lib/secteurs.ts` |
 | `§SECTEURS-REGLES` | Lot 15 : les secteurs de collège par commune, et les zones de la carte. | `src/lib/secteurs.ts` |
 | `§SECTEURS-ZONES` | Les collèges de secteur de chaque commune, pour une rentrée. | `src/lib/secteurs.ts` |
@@ -369,7 +459,9 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§SITUATIONS-A-FAIRE` | Le bloc « À faire pour moi » de l'accueil : les demandes de mes collègues, et celles que j'attends. | `src/components/AFairePourMoi.tsx` |
 | `§SITUATIONS-DEMANDES` | Les demandes qui m'attendent (« À faire pour moi »). | `src/lib/situations.ts` |
+| `§SITUATIONS-PASTILLES` | Les situations d'une tâche ou d'un dossier, en pastilles cumulables. | `src/components/Situations.tsx` |
 | `§SITUATIONS-PROPOSER` | La personne proposée d'office : la cheffe du bureau pour une validation, le chef pour une signature. | `src/lib/situations.ts` |
 | `§SITUATIONS-REGLES` | Les situations (« à envoyer », « en attente de signature »…) et les demandes internes. | `src/lib/situations.ts` |
 
@@ -377,9 +469,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§TECHNICIEN-CONSOLE` | La console de l'administrateur (Ctrl + K) : toutes les commandes au clavier. | `src/components/Console.tsx` |
 | `§TECHNICIEN-JOURNAL-ERREURS` | Le journal des erreurs (lot 9), anonyme : aucune personne n'y figure. | `src/technique/journal.ts` |
 | `§TECHNICIEN-JOURNALISER` | Note une erreur (regroupée avec ses semblables), sans jamais en provoquer une. | `src/technique/journal.ts` |
+| `§TECHNICIEN-PAGE` | L'espace technicien : retours, erreurs, usage, archives, export, sauvegarde et « en tant que ». | `src/ecrans/Technicien.tsx` |
 | `§TECHNICIEN-REGROUPER` | Regroupe les lignes de la veille et d'avant par jour, et efface les identifiants. | `src/technique/usage.ts` |
+| `§TECHNICIEN-RETOURS` | La fenêtre « Un avis, un souci ? » : idée, souci, question ou merci, adressés à l'administrateur. | `src/components/Retour.tsx` |
 | `§TECHNICIEN-USAGE` | Les statistiques d'usage anonymes (lot 9). | `src/technique/usage.ts` |
 
 ## TESTS

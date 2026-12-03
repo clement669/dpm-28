@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DEMARRAGE-BIENVENUE — La première visite : la personne complète sa fiche (prénom, nom, rôle, bureaux).
+ */
 import { FormEvent, useState } from "react";
 import { Session } from "../grist/session";
 import { BUREAUX, decouperNom, ROLES } from "../lib/agents";

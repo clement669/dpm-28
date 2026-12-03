@@ -1,3 +1,23 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §CARTE-PAGE — L'outil Carte (lot 15 bis) : la carte pleine page et son panneau.
+ *
+ * Le panneau de gauche porte la recherche unique, le détail de la sélection, le choix des zones et des
+ * catégories d'établissements. La carte, à droite, est une carte Leaflet sur le Plan IGN.
+ *
+ * Trois remarques, fruits de l'expérience, pour qui reprendra ce fichier :
+ *   - la div qui accueille la carte appartient à Leaflet, qui y pose ses propres classes ; React ne
+ *     doit jamais en changer le className, sous peine de voir la carte déborder de son cadre (bogue
+ *     constaté puis corrigé en version 0.16.0). Les classes qui changent vont donc sur le conteneur ;
+ *   - l'aspect des communes (couleur de zone, survol, sélection) se règle par des classes CSS posées
+ *     directement sur les tracés SVG : c'est bien plus rapide que de redessiner 363 communes ;
+ *   - les gestionnaires d'événements de Leaflet lisent les données par une référence (etat.current),
+ *     pour toujours voir les dernières valeurs sans réinstaller les écouteurs.
+ * Les règles sans interface sont dans lib/carte.ts (§CARTE-REGLES), lib/geo.ts (§CARTE-CALCULS) et
+ * lib/secteurs.ts (§SECTEURS-REGLES).
+ */
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";

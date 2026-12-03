@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §SITUATIONS-PASTILLES — Les situations d'une tâche ou d'un dossier, en pastilles cumulables.
+ */
 import { FormEvent, ReactNode, useCallback, useMemo, useState } from "react";
 import { NouvelleSituation, useMagasin } from "../donnees/magasin";
 import { Dossier, Situation } from "../donnees/modele";

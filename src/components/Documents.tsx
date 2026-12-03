@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DOCUMENTS-BLOC — Le bloc « Documents et liens » d'une fiche : liens, pièces jointes, glisser-déposer.
+ */
 import { DragEvent, FormEvent, useRef, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { Dossier, Lien, PieceJointe } from "../donnees/modele";

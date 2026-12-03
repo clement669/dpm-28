@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DOSSIERS-BADGES — Les petits badges des dossiers : échéance, bureau, avancement, barre de progression.
+ */
 import { dateCourte, echeanceRelative, statutEcheance } from "../lib/dates";
 
 export function BadgeEcheance({ echeance, clos, jour, court = false }: { echeance: number | null; clos: boolean; jour: number; court?: boolean }) {

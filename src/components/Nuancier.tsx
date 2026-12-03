@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §PERSONNALISATION-NUANCIER — Le choix d'une couleur illustrative du DSFR (pastilles rondes, utilisables au clavier).
+ */
 import { NOMS_TEINTES, Teinte, TEINTES } from "../lib/personnalisation";
 
 /** Choix d'une couleur illustrative du DSFR (pastilles rondes, utilisables au clavier). */

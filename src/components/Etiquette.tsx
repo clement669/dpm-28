@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §ETIQUETTES-PUCE — L'affichage d'une étiquette : aplat clair, ou aspect « solide » avec drapeau pour les officielles.
+ */
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { Etiquette } from "../donnees/modele";
 import { descriptionEtiquette } from "../lib/etiquettes";

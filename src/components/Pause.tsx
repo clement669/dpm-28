@@ -1,3 +1,12 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §PAUSE-BOUTON — Le bouton « Une pause ? » : une blague racontée en trois temps.
+ *
+ * Rien n'est tracé, ni le clic, ni la blague : personne ne sait qui fait une pause, pas même
+ * l'administrateur. Si vous touchez à ce composant, gardez cette promesse.
+ */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { Blague } from "../donnees/modele";

@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DOSSIERS-VUE-BUREAU — Les vues Bureau 1D et 2D : tous les dossiers pilotés par un bureau, ceux des autres en résumé.
+ */
 import { VueDossiers } from "../components/VueDossiers";
 import { BoutonAide } from "../components/Aide";
 import { useMagasin } from "../donnees/magasin";

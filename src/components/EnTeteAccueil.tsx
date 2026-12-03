@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §ACCUEIL-EN-TETE — L'en-tête de l'accueil : salutation, mot du jour, dossier en cours, victoires, retour d'absence.
+ */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { EntreeHistorique } from "../donnees/modele";

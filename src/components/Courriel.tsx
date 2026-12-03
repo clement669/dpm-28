@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §COURRIEL-FENETRE — La fenêtre « Envoyer par courriel » : destinataires, objet et texte, puis la messagerie de l'agent.
+ */
 import { useState } from "react";
 import { Agent, nomAgent } from "../lib/agents";
 import { Courriel, lienMailto, lireAdresses, LONGUEUR_MAX_MAILTO } from "../lib/courriel";

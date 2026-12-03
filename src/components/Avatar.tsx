@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §PERSONNALISATION-AVATAR — L'avatar d'une personne : celui qu'elle a choisi, ou celui tiré au sort à son arrivée.
+ */
 import { useAvatars } from "../donnees/magasin";
 import { initiales } from "../lib/agents";
 import { avatarParDefaut, ReglageAvatar } from "../lib/personnalisation";

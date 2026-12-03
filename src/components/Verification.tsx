@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DIAGNOSTIC-CARTE — Une carte de vérification du Diagnostic : titre, statut coloré, explication, action.
+ */
 import { ReactNode } from "react";
 
 export type Statut = "attente" | "bloque" | "ok" | "attention" | "erreur";

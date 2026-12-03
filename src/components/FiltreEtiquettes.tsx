@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §FILTRES-PUCES — Les puces de filtre par étiquette, au-dessus des listes de dossiers.
+ */
 import { Etiquette } from "../donnees/modele";
 import { styleCouleur } from "./Etiquette";
 

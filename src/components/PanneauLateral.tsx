@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §INTERFACE-PANNEAU — Le panneau qui glisse depuis la droite (discussions, fiches de l'annuaire).
+ */
 import { ReactNode, useEffect } from "react";
 
 /** Panneau qui glisse depuis la droite (discussion d'une tâche ou d'un jalon). Échap le ferme. */

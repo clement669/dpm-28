@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §ACCUEIL-CELEBRATION — Les confettis de la clôture d'un dossier (sauf si le poste demande de réduire les animations).
+ */
 import { CSSProperties, useEffect, useState } from "react";
 
 const COULEURS = ["#000091", "#6a6af4", "#009081", "#c3992a", "#a558a0", "#e1000f", "#ff9940", "#3a9e5f"];

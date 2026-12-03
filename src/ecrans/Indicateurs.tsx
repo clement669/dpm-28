@@ -1,3 +1,12 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §INDICATEURS-PAGE — La page des indicateurs : périmètre, période, et les graphiques.
+ *
+ * La palette des familles d'attente a été vérifiée pour les daltonismes, et les libellés restent
+ * toujours visibles : la couleur n'est jamais seule à porter l'information.
+ */
 import { CSSProperties, useEffect, useMemo, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { useMagasin } from "../donnees/magasin";

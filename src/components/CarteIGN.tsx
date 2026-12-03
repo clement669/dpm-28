@@ -1,3 +1,13 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §ANNUAIRE-PETIT-PLAN — Le petit plan de situation des fiches de l'annuaire, sans bibliothèque.
+ *
+ * Quelques tuiles de 256 pixels du Plan IGN, placées autour du point par un calcul de projection
+ * (Web Mercator), et un repère. Léger, et suffisant pour situer une école. Pour une vraie carte, on
+ * passe à l'outil Carte (bouton d'agrandissement).
+ */
 import { useState } from "react";
 
 /**

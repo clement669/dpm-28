@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §CALENDRIER-EVENEMENT — Le détail et la saisie d'un événement du calendrier (visio, courriel, agenda compris).
+ */
 import { FormEvent, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { Evenement } from "../donnees/modele";

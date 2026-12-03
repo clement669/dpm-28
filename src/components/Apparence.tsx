@@ -1,3 +1,12 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §PERSONNALISATION-APPARENCE — Applique le thème (clair ou sombre) et la couleur d'accent de la personne, sur ce poste.
+ *
+ * Le thème est aussi noté dans le stockage du navigateur, que le lanceur lit avant même de charger
+ * l'outil : c'est ce qui évite l'éclair blanc à l'ouverture d'un thème sombre.
+ */
 import { useEffect } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { themeEffectif, variablesAccent } from "../lib/personnalisation";

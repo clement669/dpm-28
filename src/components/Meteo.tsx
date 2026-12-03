@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DOSSIERS-METEO — La météo d'un dossier (☀️ ⛅ 🌧️) : un ressenti de l'équipe, jamais une note.
+ */
 import { defMeteo, METEOS } from "../lib/personnalisation";
 
 /** Petite météo d'un dossier (☀️ ⛅ 🌧️), lisible aussi par les lecteurs d'écran. */

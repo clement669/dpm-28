@@ -1,3 +1,13 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §TECHNICIEN-CONSOLE — La console de l'administrateur (Ctrl + K) : toutes les commandes au clavier.
+ *
+ * Les commandes sensibles demandent une seconde validation et sont consignées au journal. Pour
+ * ajouter une commande : une entrée dans la liste, avec son titre, son groupe, son icône, son action
+ * (« lancer ») et, si elle est sensible, son texte de confirmation (« confirmer »).
+ */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { mettreAJourContenus } from "../donnees/installation";

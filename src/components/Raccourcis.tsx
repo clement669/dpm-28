@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §PERSONNALISATION-RACCOURCIS — « Mes raccourcis » sur l'accueil, et l'étoile qui en ajoute un depuis une fiche.
+ */
 import { FormEvent, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { dossierClos, mesDossiers } from "../lib/dossiers";

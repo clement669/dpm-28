@@ -1,3 +1,13 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §SECTEURS-IMPORT-FENETRE — La fenêtre d'import des secteurs de collège : une feuille par rentrée, aperçu, puis écriture.
+ *
+ * La rentrée déjà importée est remplacée d'un bloc : le retrait de l'ancienne version part avec le
+ * premier paquet de lignes, dans la même écriture, pour qu'une coupure ne laisse jamais une rentrée
+ * à moitié effacée.
+ */
 import { useEffect, useMemo, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { Fiche } from "../lib/annuaire";

@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §REGLAGES-PAGE — Mes réglages : apparence, affichage, messages, notifications, appels téléphoniques.
+ */
 import { useMagasin } from "../donnees/magasin";
 import { choisirPrefixeSortie, usePrefixeSortie } from "../technique/telephone";
 import { BoutonAide } from "../components/Aide";

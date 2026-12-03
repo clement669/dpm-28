@@ -1,3 +1,13 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §TECHNICIEN-PAGE — L'espace technicien : retours, erreurs, usage, archives, export, sauvegarde et « en tant que ».
+ *
+ * Réservé à l'administrateur de l'outil. Les opérations lourdes (archivage, restauration) exigent
+ * une sauvegarde et une confirmation explicite, et laissent une trace au journal : principe 13 de
+ * la charte. Ne les rendez jamais plus faciles qu'elles ne le sont.
+ */
 import { CSSProperties, useCallback, useEffect, useMemo, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { Avatar } from "../components/Avatar";

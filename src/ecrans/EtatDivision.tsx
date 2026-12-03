@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §PILOTAGE-ETAT-DIVISION — L'état de la division, ouvert à tous : chiffres par bureau et dossiers en retard, en résumé.
+ */
 import { Avatar } from "../components/Avatar";
 import { BoutonAide } from "../components/Aide";
 import { BadgeBureau, BadgeEcheance } from "../components/Badges";

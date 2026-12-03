@@ -1,3 +1,14 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §ACCUEIL-PAGE — L'accueil : l'en-tête personnel, les tuiles, « À faire pour moi », « Ma semaine » et les raccourcis.
+ *
+ * Les tuiles sont définies ici, dans l'ordre d'origine ; chacun les range à sa guise (Personnaliser
+ * l'accueil), et ce rangement est mémorisé dans ses réglages. Une nouvelle page de l'outil mérite en
+ * général sa tuile : ajoutez-la à la liste, avec un identifiant stable, car c'est lui que retiennent
+ * les réglages des uns et des autres.
+ */
 import { AFairePourMoi } from "../components/AFairePourMoi";
 import { EnTeteAccueil } from "../components/EnTeteAccueil";
 import { BoutonAide } from "../components/Aide";

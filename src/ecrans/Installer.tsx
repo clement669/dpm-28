@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §INSTALLER-PAGE — Installer l'application : le lien, le QR code et le pas-à-pas par appareil.
+ */
 import { FormEvent, useEffect, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { CodeQR } from "../components/CodeQR";

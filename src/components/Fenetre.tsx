@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §INTERFACE-FENETRE — La fenêtre de dialogue de l'outil : Échap ou un clic sur le fond la referment.
+ */
 import { ReactNode, useEffect, useRef } from "react";
 
 /** Fenêtre de dialogue : se ferme avec Échap ou un clic sur le fond. */

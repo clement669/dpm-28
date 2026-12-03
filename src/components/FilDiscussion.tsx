@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DISCUSSIONS-FIL — Le mini-tchat d'un dossier, d'une tâche ou d'un jalon.
+ */
 import { Fragment, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { Dossier, Tache } from "../donnees/modele";

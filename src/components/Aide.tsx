@@ -1,3 +1,13 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §AIDE-PANNEAU — Le « ? » d'aide contextuelle : un extrait au survol, l'article complet dans un panneau au clic.
+ *
+ * Chaque titre de page ou de bloc peut porter un BoutonAide qui vise un article (« conges ») ou une
+ * section (« annuaire#appeler »). Un test vérifie qu'aucun ne pointe dans le vide : si vous renommez
+ * une ancre dans un article, il vous le dira.
+ */
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { article, extrait, lireCible, titreCible } from "../aide";

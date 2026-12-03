@@ -1,3 +1,12 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §CONGES-TABLEAU — Un tableau de congés : la grille des demi-journées, la ligne des présents, la validation.
+ *
+ * On pose d'un clic, on glisse pour en poser plusieurs, et la dernière action s'annule. La phrase
+ * de décompte et l'alerte de permanence viennent de lib/conges.ts (§CONGES-REGLES).
+ */
 import { Fragment, PointerEvent as PointerEventReact, useEffect, useMemo, useRef, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { Avatar } from "../components/Avatar";

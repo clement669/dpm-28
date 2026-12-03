@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DEMARRAGE-ECRAN-INSTALLATION — L'écran affiché quand le document ne contient pas encore tout ce qu'attend cette version.
+ */
 import { elementsManquants, EtatDocument } from "../grist/schema";
 
 interface Props {

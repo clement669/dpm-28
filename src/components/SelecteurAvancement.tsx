@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §AVANCEMENT-SELECTEUR — Le choix de l'avancement, et le cercle qui se vide pendant les 3 secondes d'annulation.
+ */
 import { CSSProperties } from "react";
 import { Attente, DELAI_ANNULATION_MS } from "../lib/differe";
 import { AVANCEMENTS } from "../lib/referentiels";

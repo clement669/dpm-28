@@ -1,3 +1,12 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §TECHNICIEN-RETOURS — La fenêtre « Un avis, un souci ? » : idée, souci, question ou merci, adressés à l'administrateur.
+ *
+ * Le contexte technique n'est joint que si la personne le laisse coché, et il lui est montré avant
+ * l'envoi : on ne transmet rien à son insu.
+ */
 import { FormEvent, useEffect, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { transport } from "../donnees/transport";

@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §AIDE-AFFICHAGE — L'affichage d'un article de l'aide (aucun HTML n'y est interprété, voir §AIDE-MARKDOWN).
+ */
 import { Fragment } from "react";
 import { Bloc, enLigne } from "../lib/markdown";
 

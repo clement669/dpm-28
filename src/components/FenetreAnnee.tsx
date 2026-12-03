@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §CONGES-ANNEE — La fenêtre « Toute une année d'un coup » : ouvrir les tableaux de congés d'une année scolaire.
+ */
 import { useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { nomAgent } from "../lib/agents";

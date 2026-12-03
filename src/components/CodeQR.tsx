@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §INSTALLER-QR — Le QR code de l'installation sur téléphone, dessiné en SVG, sans ressource extérieure.
+ */
 import qrcode from "qrcode-generator";
 import { useMemo } from "react";
 

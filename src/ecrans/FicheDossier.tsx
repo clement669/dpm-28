@@ -1,3 +1,14 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DOSSIERS-FICHE — La fiche d'un dossier : avancement, météo, situations, personnes, tâches, jalons, documents,
+ * discussion, éditions et journal.
+ *
+ * C'est la page la plus riche de l'outil. Toute modification y passe par le magasin, avec sa trace
+ * au journal et ses notifications (§DONNEES-MODIFIER). Les droits décident de ce qui est modifiable
+ * (§DROITS-VOIR-DETAIL) : un dossier vu en résumé ne propose que « Proposer mon aide ».
+ */
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { BadgeAvancement, BadgeBureau, BadgeEcheance, BarreProgression } from "../components/Badges";
 import { ChampDate } from "../components/ChampDate";

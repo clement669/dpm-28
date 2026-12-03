@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §MODELES-PAGE — Les modèles de dossiers annuels : la liste, l'édition suivante en un clic, l'entretien.
+ */
 import { useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { AssistantEdition } from "../components/Editions";

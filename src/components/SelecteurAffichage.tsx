@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §AGENDA-SELECTEUR — Le choix Liste, Calendrier ou Frise, avec sa pastille qui glisse en rebondissant.
+ */
 import { CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import { Affichage } from "../lib/parametres";
 

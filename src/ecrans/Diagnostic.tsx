@@ -1,3 +1,13 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DIAGNOSTIC-PAGE — Le Diagnostic technique : toutes les vérifications utiles en cas de souci, ou au service informatique.
+ *
+ * Chaque vérification est une carte (verte, orange ou rouge) avec une explication en clair. Quand une
+ * nouvelle dépendance extérieure apparaît (une source de données, un service), ajoutez sa carte ici :
+ * c'est souvent la première page qu'on m'envoie en capture quand quelque chose ne va pas.
+ */
 import { useEffect, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { EtatVerification, Verification } from "../components/Verification";

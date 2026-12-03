@@ -1,3 +1,12 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §AIDE-VISITE — La visite guidée : l'écran s'assombrit, sauf l'élément présenté, et une bulle l'explique.
+ *
+ * Les étapes sont listées plus bas ; chacune vise un élément marqué data-visite="…" dans les pages.
+ * Si un élément disparaît, l'étape s'affiche simplement au centre : la visite ne casse jamais.
+ */
 import { CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 

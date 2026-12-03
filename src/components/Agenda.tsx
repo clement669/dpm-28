@@ -1,3 +1,12 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §AGENDA-VUES — Les vues Calendrier et Frise de « Mes dossiers » et des vues Bureau.
+ *
+ * Le calendrier montre un mois ou une semaine ; la frise, une ligne du temps centrée sur aujourd'hui
+ * qu'on fait glisser à la souris ou du doigt. Les éléments viennent de lib/agenda.ts (§AGENDA-ELEMENTS).
+ */
 import { CSSProperties, PointerEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { debutSemaine, ElementAgenda, grilleMois, parJour, placerSurPistes } from "../lib/agenda";
 import { dateCourte, joursEntre } from "../lib/dates";

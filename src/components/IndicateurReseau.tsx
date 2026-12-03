@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DONNEES-INDICATEUR-RESEAU — Le petit indicateur « Hors ligne — 3 modifications en attente », en bas à gauche.
+ */
 import { useEffect, useRef, useState } from "react";
 import { transport } from "../donnees/transport";
 import { EtatReseau } from "../donnees/transportResilient";
