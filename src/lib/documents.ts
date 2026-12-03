@@ -1,5 +1,9 @@
-/**
- * Documents d'un dossier (lot 12) : liens (Docs, Tchap, Grist, sites…) et pièces jointes.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DOCUMENTS-LIENS — Les documents d'un dossier (lot 12) : liens (Docs, Tchap, Grist, sites…) et
+ * pièces jointes. Ici, la reconnaissance des liens et des fichiers, et leur présentation.
  */
 import { domaine } from "./personnalisation";
 

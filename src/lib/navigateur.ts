@@ -1,4 +1,11 @@
-/** Vérifications techniques faites dans le navigateur (page Diagnostic). */
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DIAGNOSTIC-NAVIGATEUR — Les vérifications faites dans le navigateur, pour la page Diagnostic :
+ * la police Marianne est-elle chargée, les icônes s'affichent-elles, aucune ressource n'est-elle
+ * venue d'ailleurs ?
+ */
 import { EtatVerification } from "../components/Verification";
 import { ressourcesExternes } from "./diagnostic";
 

@@ -1,4 +1,9 @@
-/** Filtre par étiquette : un dossier est gardé s'il porte au moins une des étiquettes choisies. */
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §FILTRES-ETIQUETTES — Le filtre par étiquette : un dossier est gardé s'il porte au moins une des étiquettes choisies.
+ */
 import { Dossier, Etiquette } from "../donnees/modele";
 
 export function filtrerParEtiquettes<T extends { dossier: Dossier }>(elements: T[], choisies: number[]): T[] {

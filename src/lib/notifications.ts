@@ -1,12 +1,16 @@
-/**
- * Notifications : affichées dans l'outil seulement (un e-mail demanderait un serveur).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * - Les notifications d'une personne vers une autre (affectation, demande, aide, modification)
- *   sont écrites par le widget de l'auteur, dans le même lot d'actions que la modification.
- * - Les rappels d'échéance sont créés par le widget du destinataire lui-même, à l'ouverture,
- *   avec une clé unique (jamais de doublon).
- * - Les messages non lus du mini-tchat sont calculés à partir des lectures : rien n'est stocké.
+ * §NOTIFICATIONS-REGLES — Les notifications, affichées dans l'outil seulement (un courriel
+ * demanderait un serveur, que nous n'avons pas).
  *
+ * Trois mécanismes distincts, qu'il vaut mieux connaître avant d'en ajouter un quatrième :
+ *   - les notifications d'une personne vers une autre (affectation, demande, aide, modification)
+ *     sont écrites par le widget de l'auteur, dans le même lot d'actions que la modification ;
+ *   - les rappels d'échéance sont créés par le widget du destinataire lui-même, à l'ouverture, avec
+ *     une clé unique, pour ne jamais faire doublon ;
+ *   - les messages non lus du mini-tchat sont calculés à partir des lectures : rien n'est stocké.
  * Chaque type se désactive dans « Mes réglages » ; un type désactivé n'est ni écrit ni affiché.
  */
 import { Action } from "../donnees/actions";
@@ -52,6 +56,8 @@ export interface NouvelleNotification {
 }
 
 /**
+ * §NOTIFICATIONS-ECRIRE — Les notifications à écrire avec une modification, en respectant les choix de chacun.
+ *
  * Actions d'écriture des notifications : jamais à soi-même, jamais à une personne inactive ou qui
  * a désactivé ce type. Les modifications d'un même dossier non encore lues sont regroupées en une
  * seule notification (« et 2 autres modifications »).
@@ -115,6 +121,8 @@ function affectes(d: Dossier | undefined, t?: Tache): number[] {
 }
 
 /**
+ * §NOTIFICATIONS-MODIFICATION — Qui prévenir d'une modification, et de quoi.
+ *
  * Notifications d'une modification : « affectation » pour les personnes nouvellement confiées,
  * « modification » pour les autres personnes affectées.
  */
@@ -202,6 +210,8 @@ export interface Rappel {
 export const SEUIL_RAPPEL_JOURS = 3;
 
 /**
+ * §NOTIFICATIONS-RAPPELS — Les rappels d'échéance que mon widget doit créer pour moi (3 jours avant, et le dépassement).
+ *
  * Rappels d'échéance attendus pour une personne : ses dossiers et tâches (dont elle est
  * responsable) à 3 jours ou moins, ou dépassés ; et, pour l'encadrement, les dossiers en retard
  * de ses bureaux confiés à d'autres. La date fait partie de la clé : une échéance repoussée

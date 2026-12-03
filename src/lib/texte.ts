@@ -1,3 +1,9 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §TEXTE-OUTILS — Petits outils de texte : liens cliquables dans un message, libellé d'un jour (« hier », « lundi »…).
+ */
 /** Découpe un message en morceaux de texte et en liens cliquables (adresses http et https). */
 export type Morceau = { texte: string } | { lien: string };
 

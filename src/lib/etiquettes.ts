@@ -1,8 +1,15 @@
-/**
- * Étiquettes : trois types.
- * - Personnelle : visible de son auteur seulement, sur n'importe quel dossier qu'il voit.
- * - D'équipe : visible de tous ceux qui voient le dossier en détail (pas de partage à gérer).
- * - Officielle : visible de tous, y compris dans les vues résumées ; couleur commune.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §ETIQUETTES-TYPES — Les étiquettes, en trois sortes :
+ *   - personnelle : visible de son seul auteur, sur n'importe quel dossier qu'il voit, et jamais
+ *     inscrite au journal ;
+ *   - d'équipe : visible de tous ceux qui voient le dossier en détail (aucun partage à gérer) ;
+ *   - officielle : visible de tous, y compris dans les vues résumées, avec une couleur commune ;
+ *     créée par l'encadrement ou l'administrateur.
+ * La saisie propose les étiquettes existantes sans souci des accents ni des majuscules, pour
+ * éviter que « Carte scolaire » et « carte  scolaire » ne vivent leur vie chacune de leur côté.
  */
 import { Dossier, Etiquette } from "../donnees/modele";
 import { normaliser } from "../donnees/valeurs";
@@ -11,7 +18,11 @@ import { BUREAUX_PILOTES, COULEURS_ETIQUETTES } from "./referentiels";
 
 export const estDe = (e: Etiquette, a: Agent | undefined) => Boolean(a) && normaliserEmail(e.auteur) === normaliserEmail(a!.email);
 
-/** L'étiquette existe-t-elle pour cette personne (suggestions, page de gestion) ? */
+/**
+ * §ETIQUETTES-VISIBLE — Telle étiquette est-elle visible de telle personne ?
+ *
+ * L'étiquette existe-t-elle pour cette personne (suggestions, page de gestion) ?
+ */
 export function etiquetteVisible(e: Etiquette, a: Agent | undefined): boolean {
   return e.type !== "Personnelle" || estDe(e, a);
 }
@@ -49,6 +60,8 @@ export function peutGererEtiquette(e: Etiquette, a: Agent | undefined): boolean 
 export const peutFusionner = (a: Agent | undefined) => estAdministrateur(a);
 
 /**
+ * §ETIQUETTES-SUGGESTIONS — Les étiquettes proposées pendant la saisie.
+ *
  * Suggestions pendant la saisie : étiquettes existantes dont le nom contient le texte tapé
  * (sans tenir compte de la casse ni des accents), en commençant par celles qui commencent ainsi.
  */

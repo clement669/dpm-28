@@ -1,9 +1,16 @@
-/**
- * Règle des 3 secondes : un changement d'avancement n'est enregistré qu'après 3 secondes.
- * Pendant ce délai, on peut l'annuler (clic sur le cercle) ou changer d'avis ; revenir à la
- * valeur de départ annule tout. Rien n'arrive dans l'historique tant que le délai court.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * Cette partie ne contient que la logique (testée) ; les minuteurs sont dans le composant React.
+ * §AVANCEMENT-DIFFERE — La règle des 3 secondes : la logique.
+ *
+ * Un changement d'avancement n'est enregistré qu'au bout de 3 secondes. Pendant ce délai, on peut
+ * l'annuler (clic sur le cercle) ou changer d'avis ; revenir à la valeur de départ annule tout.
+ * Rien n'arrive dans l'historique tant que le délai court : un mauvais clic ne laisse aucune trace,
+ * ni dans le journal ni dans les indicateurs.
+ *
+ * Ce fichier ne contient que la logique, testée ; les minuteurs sont dans le crochet useDifferes
+ * (§AVANCEMENT-MINUTEURS).
  */
 export const DELAI_ANNULATION_MS = 3000;
 

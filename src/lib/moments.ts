@@ -1,10 +1,17 @@
-/**
- * Le temps qui passe : vacances scolaires (zone B, académie d'Orléans-Tours), jours fériés,
- * horaires de la division et « moments » de la journée qui colorent les messages d'accueil.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * Lot 13 : les vacances viennent du calendrier officiel du ministère (voir
- * technique/calendrierScolaire.ts). La liste ci-dessous n'est qu'une solution de secours, utilisée
- * si le site du ministère ne répond pas et qu'aucune copie récente n'est gardée sur le poste.
+ * §MOMENTS-TEMPS — Le temps qui passe : vacances scolaires (zone B, académie d'Orléans-Tours), jours
+ * fériés, horaires de la division, et « moments » de la journée qui colorent les messages d'accueil.
+ *
+ * Depuis le lot 13, les vacances viennent du calendrier officiel du ministère (§CALENDRIER-OFFICIEL).
+ * La liste intégrée ci-dessous n'est plus qu'une solution de secours, utilisée si le site du
+ * ministère ne répond pas et qu'aucune copie récente n'est gardée sur le poste. Elle court jusqu'à
+ * l'été 2028 ; prolongez-la le moment venu, par prudence.
+ *
+ * Les horaires suivent la règle de la maison : pas de « Bon week-end » avant l'heure de sortie, fût-ce
+ * un vendredi à 16 h 30.
  */
 
 export interface Vacances {
@@ -37,7 +44,11 @@ export const VACANCES_ZONE_B: Vacances[] = [
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const jourIso = iso;
 
-/** Dimanche de Pâques (algorithme de Meeus). */
+/**
+ * §MOMENTS-PAQUES — La date de Pâques (algorithme de Meeus), dont dépendent trois jours fériés.
+ *
+ * Dimanche de Pâques (algorithme de Meeus).
+ */
 export function paques(annee: number): Date {
   const a = annee % 19, b = Math.floor(annee / 100), c = annee % 100, d = Math.floor(b / 4), e = b % 4;
   const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
@@ -113,6 +124,7 @@ export const ecrireHeure = (minutes: number) => `${String(Math.floor(minutes / 6
  */
 export type Moment = "journee" | "vendredi" | "soir" | "weekend";
 
+/** §MOMENTS-JOURNEE — Le moment de la journée : matin, midi, après-midi, vendredi, après l'heure, week-end… */
 export function moment(d: Date, h: Horaires = HORAIRES_PAR_DEFAUT): Moment {
   if (!estOuvre(d)) return "weekend";
   const minutes = d.getHours() * 60 + d.getMinutes();

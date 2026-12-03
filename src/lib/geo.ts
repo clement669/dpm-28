@@ -1,6 +1,16 @@
-/**
- * Lot 15 : calculs géographiques purs (contours des communes simplifiés, distances, communes
- * reconnues dans une adresse, établissements les plus proches).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §CARTE-CALCULS — Lot 15 : les calculs géographiques, purs et testés.
+ *
+ * Contours des communes simplifiés, distances, commune reconnue dans une adresse tapée,
+ * établissements les plus proches, centre d'une commune pour y poser une étiquette, voisinage des
+ * communes pour colorier la carte. Rien ici ne touche au réseau ni à l'écran.
+ *
+ * Les coordonnées suivent l'ordre du GeoJSON : [longitude, latitude]. Leaflet, lui, veut
+ * [latitude, longitude] ; c'est la source d'erreur la plus classique en cartographie, et je l'ai
+ * commise comme tout le monde. Méfiez-vous en à chaque passage de l'un à l'autre.
  */
 import { Categorie, Fiche, normaliser } from "./annuaire";
 
@@ -27,7 +37,11 @@ function distanceSegment(p: Point, a: Point, b: Point): number {
   return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy));
 }
 
-/** Simplification de Douglas-Peucker (sans récursion profonde). */
+/**
+ * §CARTE-SIMPLIFIER — La simplification de Douglas-Peucker, sans récursion : un contour allégé de ses points superflus.
+ *
+ * Simplification de Douglas-Peucker (sans récursion profonde).
+ */
 export function simplifier(points: Point[], tolerance: number): Point[] {
   if (points.length <= 4) return points;
   const garder = new Uint8Array(points.length);
@@ -61,7 +75,11 @@ interface EntiteGeo {
   geometry?: { type?: string; coordinates?: unknown };
 }
 
-/** GeoJSON de geo.api.gouv.fr → communes aux contours simplifiés (≈ 30 m), bien plus légers. */
+/**
+ * §CARTE-LIRE-COMMUNES — Le GeoJSON de geo.api.gouv.fr devient une liste de communes aux contours simplifiés (≈ 30 m).
+ *
+ * GeoJSON de geo.api.gouv.fr → communes aux contours simplifiés (≈ 30 m), bien plus légers.
+ */
 export function lireCommunes(geojson: { features?: EntiteGeo[] }, tolerance = 0.0003): Commune[] {
   return (geojson.features ?? [])
     .map((f) => {
@@ -92,6 +110,8 @@ export function texteDistance(km: number): string {
 }
 
 /**
+ * §CARTE-COMMUNE-CITEE — La commune d'Eure-et-Loir citée dans une adresse tapée, pour limiter la recherche de la BAN.
+ *
  * Commune d'Eure-et-Loir citée dans une adresse tapée (« 12 rue de la gare luce » → Lucé),
  * pour limiter la recherche de la Base Adresse Nationale à cette commune. La commune écrite le
  * plus à la fin l'emporte (« rue de Chartres, Lucé » → Lucé) ; à égalité, le nom le plus long.
@@ -112,7 +132,11 @@ export function communeCitee(requete: string, communes: Pick<Commune, "code" | "
   return meilleure ? { code: meilleure.code, nom: meilleure.nom, reste: meilleure.reste } : null;
 }
 
-/** Les établissements les plus proches d'un point (écoles, collèges… selon les catégories). */
+/**
+ * §CARTE-PLUS-PROCHES — Les établissements les plus proches d'un point, à vol d'oiseau.
+ *
+ * Les établissements les plus proches d'un point (écoles, collèges… selon les catégories).
+ */
 export function plusProches(fiches: Fiche[], lat: number, lon: number, categories: Categorie[], n = 5): { fiche: Fiche; km: number }[] {
   return fiches
     .filter((f) => f.lat !== null && f.lon !== null && categories.includes(f.categorie))
@@ -165,6 +189,8 @@ export function centreCommune(c: Pick<Commune, "polygones">): { lat: number; lon
 }
 
 /**
+ * §CARTE-VOISINAGES — Les communes voisines, à 150 m près, pour que deux zones contiguës n'aient pas la même couleur.
+ *
  * Communes voisines : celles dont les contours passent à moins de ~150 m l'un de l'autre (les
  * contours simplifiés de deux voisines ne gardent pas toujours les mêmes points). Quelques fausses
  * voisines par un coin ne gênent pas : il s'agit seulement de ne pas colorer pareil deux zones qui

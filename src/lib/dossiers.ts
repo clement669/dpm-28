@@ -1,4 +1,10 @@
-/** Règles de gestion autour des dossiers : implication, progression, encadrement, échéances. */
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DOSSIERS-REGLES — Les règles de gestion autour des dossiers : implication, progression,
+ * encadrement, échéances, et le contenu de « Ma semaine ».
+ */
 import { Dossier, Jalon, Tache } from "../donnees/modele";
 import { Agent, estCheffeBureau, estChefDivision } from "./agents";
 import { aujourdhui as aujourdhuiParDefaut, joursEntre, SEUIL_PROCHE_JOURS } from "./dates";
@@ -6,7 +12,11 @@ import { estClos } from "./referentiels";
 
 export type Implication = "responsable" | "contributeur" | "taches" | null;
 
-/** Comment une personne est impliquée dans un dossier. */
+/**
+ * §DOSSIERS-IMPLICATION — Ma place dans un dossier : responsable, en appui, tâche confiée, ou rien.
+ *
+ * Comment une personne est impliquée dans un dossier.
+ */
 export function implication(dossier: Dossier, taches: Tache[], moi: number): Implication {
   if (!moi) return null;
   if (dossier.responsable === moi) return "responsable";
@@ -79,6 +89,8 @@ export interface ElementSemaine {
 }
 
 /**
+ * §DOSSIERS-MA-SEMAINE — Ce qui m'attend : les retards, et les échéances et jalons des 7 prochains jours.
+ *
  * « Ma semaine » : mes dossiers et tâches ouverts, en retard ou à échéance dans les 7 jours, et les
  * jalons des 7 prochains jours (un jalon passé n'est pas « en retard » : c'est une date, pas un travail).
  */

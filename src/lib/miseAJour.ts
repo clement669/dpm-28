@@ -1,7 +1,13 @@
-/**
- * Mises à jour du widget. Une application installée (surtout sur iOS) peut garder longtemps
- * l'ancienne version en mémoire : on compare la version chargée à celle publiée en ligne
- * (fichier version.json), et on propose de recharger.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §MISE-A-JOUR — Les mises à jour du widget.
+ *
+ * Une application installée, surtout sur iPhone, peut garder longtemps l'ancienne version en
+ * mémoire. On compare donc la version chargée à celle publiée en ligne (fichier version.json, jamais
+ * mis en cache), et l'on propose de recharger. Voir aussi le lanceur d'index.html, qui fait de même
+ * dès l'ouverture.
  */
 export interface VersionEnLigne {
   version: string;

@@ -1,8 +1,14 @@
-/**
- * Réglages personnels de l'agent, enregistrés en JSON dans la colonne « Parametres » de sa ligne
- * de la table Agents. Seul l'agent écrit dans sa propre cellule : aucun conflit possible.
- * Toute valeur absente ou illisible prend sa valeur par défaut (un réglage ajouté plus tard ne
- * casse jamais les anciens).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §REGLAGES-PARAMETRES — Les réglages personnels de l'agent, rangés en JSON dans la colonne
+ * « Parametres » de sa ligne de la table Agents.
+ *
+ * Seul l'agent écrit dans sa propre cellule : aucun conflit possible. Toute valeur absente ou
+ * illisible prend sa valeur par défaut, si bien qu'un réglage ajouté plus tard ne casse jamais les
+ * anciens. Pour ajouter un réglage : un champ dans le type Parametres, sa valeur par défaut, et sa
+ * lecture prudente dans lireParametres. Rien d'autre.
  */
 import { TYPES_NOTIFICATION, TypeNotification } from "./referentiels";
 import { EtatTirage, lireEtat } from "./tirage";
@@ -66,6 +72,7 @@ const chaines = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is
 
 const estAffichage = (v: unknown): v is Affichage => AFFICHAGES.includes(v as Affichage);
 
+/** §REGLAGES-LIRE — Lit les réglages, en remplaçant prudemment tout ce qui manque ou paraît douteux. */
 export function lireParametres(json: string): Parametres {
   let brut: Record<string, unknown> = {};
   try {

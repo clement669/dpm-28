@@ -1,6 +1,13 @@
-/**
- * Fichiers .ics (« Ajouter à mon agenda ») : Outlook, Agenda de l'iPhone, Thunderbird… les
- * ouvrent tous. Pas de synchronisation : un fichier est une photo à un instant donné.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §AGENDA-ICS — Les fichiers .ics de « Ajouter à mon agenda ».
+ *
+ * Outlook, l'Agenda de l'iPhone, Thunderbird… tous les ouvrent. Il n'y a pas de synchronisation :
+ * un fichier est une photographie à un instant donné, et je l'assume, car une synchronisation
+ * exigerait un serveur, et l'agenda personnel des gens doit rester le leur. Le format a ses
+ * exigences (lignes repliées à 75 octets, caractères échappés) : elles sont respectées ici.
  */
 import { Conge, Evenement } from "../donnees/modele";
 import { cleConge, JOUR, MOMENTS } from "./conges";

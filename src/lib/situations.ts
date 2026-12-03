@@ -1,10 +1,14 @@
-/**
- * Situations (« à envoyer », « en attente de signature »…) et demandes internes.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * - Plusieurs situations peuvent être actives en même temps sur une tâche ou un dossier.
- * - Une situation qui vise une personne de la division (validation, signature, demande à un
- *   collègue) devient une « demande interne » : elle apparaît dans « À faire pour moi » de cette
- *   personne, qui la marque comme faite.
+ * §SITUATIONS-REGLES — Les situations (« à envoyer », « en attente de signature »…) et les demandes internes.
+ *
+ * Plusieurs situations peuvent être actives en même temps sur une tâche ou un dossier, comme dans
+ * la vraie vie. Une situation qui vise une personne de la division (validation, signature, demande
+ * à un collègue) devient une « demande interne » : elle apparaît dans « À faire pour moi » de cette
+ * personne, qui la marque comme faite. Les durées de ces situations nourrissent les indicateurs
+ * d'attente, qui distinguent enfin l'attente du travail.
  */
 import { Dossier, Situation, Tache } from "../donnees/modele";
 import { Agent, estCheffeBureau, estChefDivision, nomAgent } from "./agents";
@@ -60,14 +64,22 @@ export function valideurPropose(d: Dossier, agents: Agent[], demandeur?: Agent):
   return actifs.find((a) => estCheffeBureau(a) && a.bureaux.includes(d.bureauPilote)) ?? chef;
 }
 
-/** Personne proposée par défaut selon le type (signature : le chef de division). */
+/**
+ * §SITUATIONS-PROPOSER — La personne proposée d'office : la cheffe du bureau pour une validation, le chef pour une signature.
+ *
+ * Personne proposée par défaut selon le type (signature : le chef de division).
+ */
 export function ciblePropose(type: string, d: Dossier, agents: Agent[], demandeur?: Agent): Agent | undefined {
   if (type === "En attente de validation") return valideurPropose(d, agents, demandeur);
   if (type === "En attente de signature") return agents.find((a) => a.actif && estChefDivision(a) && a.id !== demandeur?.id);
   return undefined;
 }
 
-/** Demandes internes adressées à une personne, les plus anciennes d'abord. */
+/**
+ * §SITUATIONS-DEMANDES — Les demandes qui m'attendent (« À faire pour moi »).
+ *
+ * Demandes internes adressées à une personne, les plus anciennes d'abord.
+ */
 export function demandesPour(moi: number, situations: Situation[]): Situation[] {
   return situations
     .filter((s) => estActive(s) && s.aupresAgent === moi && defSituation(s.type).cible === "agent")

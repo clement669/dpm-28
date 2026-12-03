@@ -1,7 +1,23 @@
-/**
- * Lot 15 : secteurs de collège par commune (couche de la carte), d'après le fichier « Montants CM2
- * par secteur de CLG » (colonnes COLLEGES, COMMUNES DU SECTEUR, CM2), et zones déduites de
- * l'annuaire (circonscriptions, bassins de formation).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §SECTEURS-REGLES — Lot 15 : les secteurs de collège par commune, et les zones de la carte.
+ *
+ * La source est notre fichier « Montants CM2 par secteur de CLG » (colonnes COLLEGES, COMMUNES DU
+ * SECTEUR, CM2), tel que nous le tenons depuis des années. Il a ses habitudes d'écriture, qu'il a
+ * fallu apprivoiser plutôt que de demander à chacun de les changer :
+ *   - le collège n'est écrit que sur la première ligne de son bloc ; on le reporte ;
+ *   - les communes s'écrivent « ST-PREST », « BERCHERES S/ VESGRE », « COMMUNE NOUVELLE DE … »,
+ *     avec parfois l'ancienne commune entre parenthèses, et l'on y trouve même une faute d'une
+ *     lettre ; le rapprochement les reconnaît toutes (§SECTEURS-COMMUNES) ;
+ *   - les villes partagées entre plusieurs collèges ont des lignes « écoles de secteur » et
+ *     « écoles hors secteur » ; seules les premières dessinent le secteur ;
+ *   - les communes d'autres départements sont gardées pour les totaux, sans place sur la carte.
+ * Sur la feuille RS 2026 réelle : 446 lignes, 44 collèges, les 363 communes rattachées.
+ *
+ * On y trouve aussi les zones déduites de l'annuaire (circonscriptions, bassins) et le coloriage
+ * des zones, deux voisines n'ayant jamais la même couleur (§SECTEURS-COULEURS).
  */
 import { Fiche, joliNom, normaliser } from "./annuaire";
 
@@ -62,6 +78,8 @@ function presque(a: string, b: string): boolean {
 }
 
 /**
+ * §SECTEURS-COMMUNES — Commune du fichier → code INSEE, par essais successifs du plus sûr au plus tolérant.
+ *
  * Commune du fichier → code INSEE. Essais successifs : le libellé entier, chacune de ses parties
  * séparées par « - » (« AUNEAU-BLEURY ST SYMPHORIEN - BLEURY »), les anciennes communes déléguées
  * ou associées, le début d'un nom (« MITTAINVILLIERS » → Mittainvilliers-Vérigny), puis une faute
@@ -89,7 +107,11 @@ export function rapprocherCommune(libelle: string, communes: { code: string; nom
   return "";
 }
 
-/** Lit une feuille du fichier (lignes × colonnes) : collège (reporté sur les lignes suivantes), commune, effectif CM2. */
+/**
+ * §SECTEURS-LIRE-FICHIER — Lit une feuille du fichier : collège reporté, commune, effectif de CM2.
+ *
+ * Lit une feuille du fichier (lignes × colonnes) : collège (reporté sur les lignes suivantes), commune, effectif CM2.
+ */
 export function lireFichierSecteurs(lignes: string[][]): { lignes: LigneSecteur[]; colonnes: { college: string; commune: string; effectif: string } } | null {
   for (let i = 0; i < Math.min(lignes.length, 20); i++) {
     const en = lignes[i].map((c) => normaliser(c ?? ""));
@@ -128,7 +150,11 @@ export function anneeDeFeuille(nom: string): string {
   return /\bRS\s*(20\d\d)\b/i.exec(nom)?.[1] ?? /\b(20\d\d)\b/.exec(nom)?.[1] ?? "";
 }
 
-/** Libellé de collège du fichier (« CHARTRES H. BOUCHER », « ANET ») → UAI de l'annuaire, si une seule possibilité. */
+/**
+ * §SECTEURS-COLLEGES — Libellé de collège du fichier → UAI de l'annuaire, seulement s'il n'y a qu'une possibilité.
+ *
+ * Libellé de collège du fichier (« CHARTRES H. BOUCHER », « ANET ») → UAI de l'annuaire, si une seule possibilité.
+ */
 export function rapprocherCollege(libelle: string, colleges: Fiche[]): string {
   if (/\((loiret|eure|yvelines|essonne|orne|sarthe|loir|\d{2})\)/i.test(libelle)) return "";
   const mots = normaliser(libelle).split(" ");
@@ -171,7 +197,11 @@ export interface ZoneCommune {
   court: string;
 }
 
-/** Collèges de secteur de chaque commune (sans les lignes « hors secteur »), pour une année. */
+/**
+ * §SECTEURS-ZONES — Les collèges de secteur de chaque commune, pour une rentrée.
+ *
+ * Collèges de secteur de chaque commune (sans les lignes « hors secteur »), pour une année.
+ */
 export function zonesSecteurs(secteurs: Secteur[], annee: string, colleges: Fiche[]): Map<string, ZoneCommune[]> {
   const r = new Map<string, ZoneCommune[]>();
   for (const s of secteurs) {
@@ -203,6 +233,8 @@ export function zonesDepuisAnnuaire(fiches: Fiche[], champ: "circonscription" | 
 }
 
 /**
+ * §SECTEURS-COULEURS — Le coloriage des zones : deux zones voisines n'ont jamais la même couleur.
+ *
  * Couleurs des zones : deux zones voisines (une commune de l'une touche une commune de l'autre)
  * n'ont pas la même couleur. Les zones les plus contraintes sont servies d'abord ; résultat stable.
  */

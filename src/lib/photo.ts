@@ -1,3 +1,10 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §PERSONNALISATION-PHOTO — La photo d'avatar, recadrée au centre et réduite sur l'appareil avant d'être rangée
+ * dans le document : 160 × 160 pixels, quelques kilo-octets, et rien n'est envoyé ailleurs.
+ */
 /** Taille de la photo d'avatar enregistrée (pixels de côté). */
 export const COTE_PHOTO = 160;
 

@@ -1,12 +1,25 @@
-/**
- * Lot 14 : annuaire des établissements scolaires et des mairies d'Eure-et-Loir.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * Fonctions pures : conversion des données officielles, fusion avec les corrections de
- * l'équipe, recherche, formules d'appel. Sources (API publiques, sans clé) :
- * - établissements : annuaire de l'éducation (data.education.gouv.fr) ;
- * - mairies : annuaire de l'administration (Service-Public) ;
- * - maires : Répertoire national des élus (data.gouv.fr) — la date de naissance n'est jamais lue.
- * Les directeurs et directrices viennent de l'équipe (import d'un fichier, puis corrections).
+ * §ANNUAIRE-REGLES — Lot 14 : l'annuaire des établissements scolaires et des mairies d'Eure-et-Loir.
+ *
+ * Des fonctions pures, sans effet de bord : conversion des données officielles en « fiches »,
+ * fusion avec les corrections de l'équipe, recherche, formules d'appel. Les sources, toutes
+ * publiques et sans clé (lecture dans technique/annuaire.ts, §ANNUAIRE-SOURCES) :
+ *   - les établissements : l'annuaire de l'éducation (data.education.gouv.fr) ;
+ *   - les mairies : l'annuaire de l'administration (Service-Public) ;
+ *   - les maires : le Répertoire national des élus (data.gouv.fr), dont la date de naissance n'est
+ *     jamais lue.
+ * Les directeurs et directrices, que nulle source ne publie, viennent de l'équipe : un fichier
+ * importé une fois, puis des corrections au fil de l'eau.
+ *
+ * Quelques choix qui méritent d'être connus :
+ *   - les noms officiels sont souvent en capitales (« ECOLE PRIMAIRE DES TILLEULS ») ; joliNom les
+ *     remet en forme sans écraser les sigles ni les chiffres romains (§ANNUAIRE-JOLI-NOM) ;
+ *   - les formules d'appel suivent la circulaire du 21 novembre 2017 : « Madame la Maire » par
+ *     défaut, « Madame le Maire » sur demande (§ANNUAIRE-FORMULES) ;
+ *   - une correction de l'équipe est rangée champ par champ, et la plus récente l'emporte.
  */
 
 export type Categorie = "ecole" | "college" | "lycee" | "autre" | "mairie";
@@ -128,6 +141,8 @@ export function formaterTelephone(t: string): string {
 }
 
 /**
+ * §ANNUAIRE-TELEPHONE — Le lien d'appel d'un numéro, avec le 0 de sortie de MiCollab si le poste le demande.
+ *
  * Lien d'appel. Sans préfixe (téléphone mobile) : « tel:+33237451708 ». Avec le préfixe de
  * sortie de la téléphonie de la DSDEN (MiCollab, « 0 » pour un appel externe) : on compose
  * le préfixe puis le numéro national, « tel:00237451708 ».
@@ -140,7 +155,11 @@ export function lienAppel(t: string, prefixeSortie = ""): string {
 
 const SIGLES = /^(EREA|SEGPA|ULIS|LGT|ITEP|EPLE|DSDEN)$/;
 
-/** « Ecole élémentaire HENRI IV » → « École élémentaire Henri IV » (petites retouches seulement). */
+/**
+ * §ANNUAIRE-JOLI-NOM — Remet en forme un nom écrit en capitales, sans toucher aux sigles ni aux chiffres romains.
+ *
+ * « Ecole élémentaire HENRI IV » → « École élémentaire Henri IV » (petites retouches seulement).
+ */
 export function joliNom(nom: string): string {
   let n = nom.replace(/\s*-\s+|\s+-\s*/g, " - ").replace(/\s{2,}/g, " ").trim();
   n = n.replace(/^Ecole/i, "École").replace(/^College/i, "Collège").replace(/^Lycee/i, "Lycée");
@@ -194,6 +213,8 @@ export function fonctionDe(f: Pick<Fiche, "categorie" | "nature">, civilite: Civ
 }
 
 /**
+ * §ANNUAIRE-FORMULES — La formule d'appel accordée : « Madame la Directrice », « Monsieur le Principal »…
+ *
  * Formule d'appel : « Madame la Directrice », « Monsieur le Principal », « Madame la Maire »
  * (forme féminisée recommandée par la circulaire du 21 novembre 2017 ; « Madame le Maire » sur
  * demande). Sans civilité connue : « Madame, Monsieur ».
@@ -258,6 +279,7 @@ export function libelleNature(nature: string): string {
   return capitaliser(nature.replace(/ D /g, " d'").replace(/\s+/g, " "));
 }
 
+/** §ANNUAIRE-EDUCATION — Un établissement de l'annuaire de l'éducation devient une fiche. */
 export function depuisEducation(e: EnregistrementEducation): Fiche | null {
   const uai = texte(e.identifiant_de_l_etablissement).toUpperCase();
   if (!uai || !e.nom_etablissement) return null;
@@ -337,6 +359,7 @@ export function deDevant(commune: string): string {
   return `de ${commune}`;
 }
 
+/** §ANNUAIRE-MAIRIES — Une mairie de Service-Public devient une fiche. */
 export function depuisServicePublic(m: EnregistrementMairie): Fiche | null {
   const id = texte(m.id);
   const nomBrut = texte(m.nom);
@@ -410,6 +433,7 @@ export function indexerCorrections(corrections: CorrectionAnnuaire[]): Map<strin
 
 const estCivilite = (s: string): Civilite => (s === "Madame" || s === "Monsieur" ? s : "");
 
+/** §ANNUAIRE-ASSEMBLER — Les fiches officielles, les maires et les corrections de l'équipe, réunis en un seul annuaire. */
 export function assembler(base: Fiche[], maires: Maire[], corrections: CorrectionAnnuaire[], nomAgent: (email: string) => string = (e) => e): Fiche[] {
   const parCommune = new Map(maires.map((m) => [m.codeCommune, m]));
   const index = indexerCorrections(corrections);
@@ -442,6 +466,8 @@ export function assembler(base: Fiche[], maires: Maire[], corrections: Correctio
 const POIDS_CATEGORIE: Record<Categorie, number> = { ecole: 0, college: 1, lycee: 2, mairie: 3, autre: 4 };
 
 /**
+ * §ANNUAIRE-RECHERCHE — La recherche instantanée : sans accents, mot à mot, les meilleures correspondances d'abord.
+ *
  * Recherche instantanée : chaque mot tapé doit se retrouver (début de mot) dans la fiche ;
  * le nom et la commune comptent davantage ; un UAI exact passe en premier.
  */
@@ -510,6 +536,8 @@ export function lireCivilite(s: string): Civilite {
 const NOMS_VIDES = /^(non renseigne|vacant|inconnu|a pourvoir|\?|-|)$/;
 
 /**
+ * §ANNUAIRE-IMPORT-CIVILITES — Lit un fichier des directions : colonne UAI, colonne de civilité, et éventuellement les noms.
+ *
  * Trouve, dans un tableau (lignes de cellules), la ligne d'en-têtes et les colonnes UAI/RNE,
  * civilité et nom (« Nouveaux directeurs » de préférence), puis lit les lignes.
  */

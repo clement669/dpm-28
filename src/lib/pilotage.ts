@@ -1,5 +1,9 @@
-/**
- * Calculs de la tour de contrôle et des vues d'ensemble (bureau, division).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §PILOTAGE-CALCULS — Les calculs de la tour de contrôle (une carte par personne encadrée) et des vues
+ * d'ensemble par bureau et pour la division.
  */
 import { Dossier, Tache } from "../donnees/modele";
 import { Agent } from "./agents";

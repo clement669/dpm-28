@@ -1,6 +1,12 @@
-/**
- * Éléments datés pour le calendrier et la frise : échéances des dossiers, échéances des tâches,
- * jalons. Les dates sont des jours Grist (secondes à minuit UTC).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §AGENDA-ELEMENTS — Les éléments datés du calendrier et de la frise : échéances des dossiers et des
+ * tâches, jalons.
+ *
+ * Les dates sont des jours Grist (secondes à minuit UTC). On ne manipule jamais d'heures ici : une
+ * échéance est un jour, et le fuseau horaire n'a pas voix au chapitre.
  */
 import { Dossier, Jalon, Tache } from "../donnees/modele";
 import { joursEntre } from "./dates";
@@ -73,6 +79,8 @@ export function parJour(elements: ElementAgenda[]): Map<number, ElementAgenda[]>
 }
 
 /**
+ * §AGENDA-PISTES — Range les éléments de la frise sur des pistes, pour qu'aucun ne chevauche son voisin.
+ *
  * Frise : place chaque élément sur la première piste libre, pour que les étiquettes ne se
  * chevauchent pas. Entrée triée par position ; renvoie le numéro de piste de chaque élément.
  */

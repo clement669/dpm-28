@@ -1,10 +1,16 @@
-/**
- * Markdown minimal et sûr pour la documentation intégrée (aucun HTML n'est interprété).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * Blocs : titres (#, ##, ###, avec ancre facultative « {#ancre} »), paragraphes, listes (- et 1.),
- * encadrés (> …), images seules sur leur ligne.
- * En ligne : **gras**, *italique*, `touche ou code`, [lien](adresse), où l'adresse peut être
- * « aide:article#ancre » (autre article), « #/page » (page de l'outil) ou « https://… ».
+ * §AIDE-MARKDOWN — Un Markdown minimal et sûr, pour la documentation intégrée.
+ *
+ * Aucun HTML n'y est interprété : les articles ne peuvent rien injecter dans la page. On y trouve
+ * seulement ce dont l'aide a besoin :
+ *   - blocs : titres (#, ##, ###, avec une ancre facultative « {#ancre} »), paragraphes, listes (-
+ *     et 1.), encadrés (> …), images seules sur leur ligne ;
+ *   - en ligne : **gras**, *italique*, `touche ou code`, [lien](adresse), où l'adresse peut être
+ *     « aide:article#ancre » (un autre article), « #/page » (une page de l'outil) ou « https://… ».
+ * Si vous écrivez un article, tenez-vous-en à cela ; le reste s'afficherait tel quel.
  */
 import { normaliser } from "../donnees/valeurs";
 

@@ -1,10 +1,15 @@
-/**
- * Indicateurs (lot 6). Tout est calculé dans le widget à partir des tables existantes :
- * dossiers, tâches, situations (temps d'attente), historique (dates de clôture, activité).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * Les indicateurs agrégés (sans nom de personne) sont visibles de tous. Les indicateurs par
- * personne (charge, dossiers sans mouvement) ne sont visibles que de la personne concernée et de
- * sa hiérarchie (choix du cadrage).
+ * §INDICATEURS-CALCULS — Les indicateurs (lot 6), tous calculés dans le widget à partir des tables
+ * existantes : dossiers, tâches, situations (temps d'attente), historique (dates de clôture,
+ * activité).
+ *
+ * Les indicateurs agrégés, sans nom de personne, sont visibles de tous. Les indicateurs par
+ * personne (charge, dossiers sans mouvement) ne sont visibles que de la personne concernée et de sa
+ * hiérarchie : c'est un choix du cadrage. Aucun indicateur ne mesure les connexions, les clics ni
+ * les pauses ; l'outil aide à comprendre où passe le temps, il ne surveille personne.
  */
 import { Dossier, EntreeHistorique, Etiquette, Jalon, Message, Notification, Situation, Tache } from "../donnees/modele";
 import { Agent, normaliserEmail } from "./agents";
@@ -106,7 +111,11 @@ export interface TempsParFamille {
   externe: number;
 }
 
-/** Jours cumulés de situations, par famille (plusieurs situations simultanées s'additionnent). */
+/**
+ * §INDICATEURS-TEMPS — Les jours de travail, d'attente interne et d'attente extérieure, sur une période.
+ *
+ * Jours cumulés de situations, par famille (plusieurs situations simultanées s'additionnent).
+ */
 export function tempsParFamille(situations: Situation[], periode: [number, number]): TempsParFamille {
   const r: TempsParFamille = { travail: 0, interne: 0, externe: 0 };
   for (const s of situations) r[defSituation(s.type).famille as Famille] += joursDansPeriode(s, periode);

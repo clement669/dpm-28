@@ -1,4 +1,10 @@
-/** Lot 13 : liens de visioconférence des événements. */
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §VISIO-LIENS — Lot 13 : les liens de visioconférence des événements (Visio de l'État, Webconférence,
+ * Teams…), vérifiés et reconnus pour afficher le bon nom.
+ */
 
 /** Visio, l'outil de visioconférence de La Suite numérique (agents de l'État, connexion ProConnect). */
 export const ADRESSE_VISIO = "https://visio.numerique.gouv.fr/";

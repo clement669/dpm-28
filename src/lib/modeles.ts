@@ -1,6 +1,12 @@
-/**
- * Modèles de dossiers annuels (lot 12) : la structure d'un dossier (tâches, jalons, étiquettes),
- * reprise chaque année avec les dates de l'édition précédente décalées d'un an.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §MODELES-EDITIONS — Les modèles de dossiers annuels (lot 12).
+ *
+ * La structure d'un dossier (tâches, jalons, étiquettes) est reprise chaque année, avec les dates
+ * de la dernière édition décalées d'un an. Un jour non travaillé (week-end, férié, fermeture) est
+ * avancé au jour ouvré précédent : mieux vaut une échéance un vendredi qu'un dimanche.
  */
 import { Dossier, Etiquette, Fermeture, Jalon, Modele, ModeleJalon, ModeleTache, Tache } from "../donnees/modele";
 import { Agent, estAdministrateur, normaliserEmail } from "./agents";
@@ -83,6 +89,8 @@ export function titreModele(titre: string): string {
 }
 
 /**
+ * §MODELES-DECALER — Une date décalée d'un an (ou plus), ramenée au jour ouvré précédent si besoin.
+ *
  * Même jour, `annees` plus tard ; un jour non travaillé (week-end, férié, fermeture) est avancé
  * au jour ouvré précédent. Le 29 février devient le 28.
  */
@@ -105,7 +113,11 @@ export function decalageAnnees(s: Structure, jour: number): number {
   return n;
 }
 
-/** Structure de l'édition suivante : titre et dates décalés. */
+/**
+ * §MODELES-SUIVANTE — La proposition d'édition suivante : tâches, jalons et dates, prêts à être revus.
+ *
+ * Structure de l'édition suivante : titre et dates décalés.
+ */
 export function editionSuivante(s: Structure, annees: number, fermetures: Fermeture[] = []): Structure {
   const decaler = (x: number | null) => (x === null ? null : dateDecalee(x, annees, fermetures));
   return {

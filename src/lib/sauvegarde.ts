@@ -1,4 +1,10 @@
-/** Lot 13 : sauvegarde locale du document (rappel à l'administrateur). */
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §SAUVEGARDE-RAPPEL — Lot 13 : la sauvegarde locale du document, et le rappel discret à l'administrateur
+ * quand la dernière date de plus d'une semaine.
+ */
 
 export const CLE_SAUVEGARDE = "DerniereSauvegarde";
 export const CLE_SAUVEGARDE_PAR = "DerniereSauvegardePar";

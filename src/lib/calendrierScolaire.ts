@@ -1,13 +1,20 @@
-/**
- * Lot 13 : calendrier scolaire officiel (data.education.gouv.fr, jeu « fr-en-calendrier-scolaire »).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * Fonctions pures : conversion des enregistrements du ministère en vacances de l'outil.
- * Particularités du jeu de données, vérifiées sur les années 2026-2027 et 2027-2028 :
- * - les dates sont en UTC, la veille à 22 h ou 23 h : il faut les lire à l'heure de Paris ;
- * - start_date = premier jour de vacances (samedi), end_date = jour de reprise des cours ;
- * - l'été existe deux fois (« Élèves » et « Enseignants ») : on garde les élèves ;
- * - un pont peut avoir start_date = end_date : la reprise est alors le lundi suivant ;
- * - l'été de l'année la plus lointaine peut n'avoir que son début (« Début des Vacances d'Été »).
+ * §CALENDRIER-JEU-DE-DONNEES — Lot 13 : la conversion du calendrier scolaire officiel en vacances de l'outil.
+ *
+ * Le jeu de données est « fr-en-calendrier-scolaire », sur data.education.gouv.fr. Il a ses
+ * particularités, que j'ai vérifiées sur les années 2026-2027 et 2027-2028 et que voici :
+ *   - les dates sont en UTC, la veille à 22 h ou 23 h : il faut les lire à l'heure de Paris, sans
+ *     quoi toutes les vacances commencent un jour trop tôt ;
+ *   - start_date est le premier jour de vacances (un samedi), end_date le jour de reprise ;
+ *   - l'été figure deux fois (« Élèves » et « Enseignants ») : on garde les élèves ;
+ *   - un pont peut avoir start_date égale à end_date : la reprise est alors le lundi suivant ;
+ *   - l'été de l'année la plus lointaine n'a parfois que son début (« Début des Vacances d'Été ») :
+ *     on en estime la fin au 31 août, et on le signale.
+ * Si le ministère change ses habitudes, c'est ici qu'il faudra s'adapter ; les tests du lot 13
+ * diront tout de suite ce qui ne passe plus.
  */
 import { Vacances } from "./moments";
 

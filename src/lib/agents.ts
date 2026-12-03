@@ -1,3 +1,14 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §AGENTS-FICHES — Les membres de la division : lecture de leurs fiches, rôles, noms, anniversaires.
+ *
+ * Les rôles sont ceux de notre organisation : agent, cheffe de bureau, chef de division, et
+ * l'administrateur de l'outil, qui est une casquette et non un rôle (on peut être agent et
+ * administrateur). Un agent peut être rattaché à plusieurs bureaux : c'est le cas des postes
+ * partagés entre le 1D et le 2D, et l'outil en tient compte partout.
+ */
 import { liste } from "../donnees/valeurs";
 import { Ligne, texte } from "./colonnes";
 
@@ -44,6 +55,7 @@ export function versAgent(l: Ligne): Agent {
 // ---------- Rôles ----------
 // Les deux graphies sont acceptées : la colonne Rôle peut contenir « Chef » ou « Cheffe ».
 
+/** §AGENTS-ROLES — Les questions de rôle : chef de division, cheffe de bureau, encadrant, administrateur. */
 export function estChefDivision(a: Agent | undefined): boolean {
   return a?.role === "Chef de division" || a?.role === "Cheffe de division";
 }
@@ -91,7 +103,11 @@ export function nomAgent(a: Agent | undefined): string {
   return `${a.prenom} ${a.nom}`.trim() || a.email;
 }
 
-/** Cherche l'agent correspondant à une adresse, sans tenir compte de la casse. */
+/**
+ * §AGENTS-TROUVER — La fiche d'une personne d'après son adresse (sans souci des majuscules).
+ *
+ * Cherche l'agent correspondant à une adresse, sans tenir compte de la casse.
+ */
 export function trouverAgent(agents: Agent[], email: string): Agent | undefined {
   const cible = normaliserEmail(email);
   if (!cible) return undefined;

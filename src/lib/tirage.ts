@@ -1,15 +1,18 @@
-/**
- * Tirage au sort sans répétition (messages d'accueil, blagues).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * - Chaque élément a un poids, 1 au départ.
- * - À chaque tirage, le poids de l'élément tiré est divisé par deux.
- * - Son poids revient à 1 dès que tous les autres éléments ont été tirés au moins une fois depuis
- *   son dernier tirage.
- * - En plus, les éléments tirés le plus récemment (un tiers de la liste, cinq au plus) sont exclus
- *   d'office : jamais deux fois de suite, ni à peu d'intervalle.
+ * §ACCUEIL-TIRAGE — Le tirage au sort sans répétition, pour les messages d'accueil et les blagues.
  *
- * L'état est un petit objet JSON, mémorisé dans les réglages de l'agent (il le suit d'un appareil
- * à l'autre).
+ * La recette, que j'ai mise au point pour que rien ne revienne trop vite sans que tout devienne
+ * prévisible :
+ *   - chaque élément a un poids, de 1 au départ ;
+ *   - à chaque tirage, le poids de l'élément tiré est divisé par deux ;
+ *   - son poids revient à 1 dès que tous les autres ont été tirés au moins une fois depuis ;
+ *   - en outre, les éléments tirés le plus récemment (un tiers de la liste, cinq au plus) sont
+ *     exclus d'office : jamais deux fois de suite, ni à peu d'intervalle.
+ * L'état est un petit objet JSON, gardé dans les réglages de l'agent ; il le suit donc d'un
+ * appareil à l'autre.
  */
 export interface EtatTirage {
   /** Poids des éléments déjà tirés (absent = 1). */

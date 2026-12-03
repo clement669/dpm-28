@@ -1,4 +1,13 @@
-/** Listes de valeurs partagées par le schéma Grist et l'interface. */
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §REFERENTIELS — Les listes de valeurs partagées par le schéma Grist et l'interface : rôles,
+ * bureaux, avancements, types de situation, de notification, d'étiquette…
+ *
+ * Elles deviennent des listes de choix dans Grist. Une valeur se peut ajouter sans dommage ; la
+ * renommer, en revanche, laisserait les anciennes lignes orphelines : abstenez-vous-en.
+ */
 
 /**
  * Rôles : ces valeurs sont des codes enregistrés dans Grist (on ne les change pas). L'affichage est

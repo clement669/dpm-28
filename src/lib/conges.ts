@@ -1,8 +1,18 @@
-/**
- * Congés de la division (lot 11), repris du tableau Excel « Congés DPM » : demi-journées,
- * jours fériés et fermetures grisés, indisponibilités longues, nombre minimum de présents,
- * phrase de décompte (« 3 jours à poser, du lundi 21 au mercredi 23 décembre »), validation
- * par le chef de division.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §CONGES-REGLES — Les congés de la division (lot 11), repris du tableau Excel « Congés DPM ».
+ *
+ * On y retrouve tout ce que faisait le fichier, et que l'équipe connaît par cœur : les
+ * demi-journées, les jours fériés calculés, les fermetures du service, les indisponibilités
+ * longues, le nombre minimum de présents, la phrase de décompte (« 3 jours à poser, du lundi 21 au
+ * mercredi 23 décembre ») et la validation par le chef de division.
+ *
+ * Une règle qui a son histoire (version 0.14.2) : pendant une fermeture du service, tout le monde
+ * est en congé, et ces jours se posent à la pointeuse ; ils COMPTENT donc dans le décompte de
+ * chacun, à la différence des jours fériés. Un premier jet les retirait du décompte, ce qui n'était
+ * pas la règle de la division ; on me l'a fait remarquer à juste titre.
  *
  * Les jours sont des dates Grist (secondes à minuit UTC).
  */
@@ -30,7 +40,11 @@ export const depuisIso = (iso: string) => {
 export const versIso = (j: number) => utc(j).toISOString().slice(0, 10);
 export const estWeekEnd = (j: number) => [0, 6].includes(utc(j).getUTCDay());
 
-/** Jours fériés légaux d'une année, avec leur nom. */
+/**
+ * §CONGES-FERIES — Les jours fériés d'une année, calculés (Pâques et ses suites comprises).
+ *
+ * Jours fériés légaux d'une année, avec leur nom.
+ */
 export function feriesNommes(annee: number): Map<number, string> {
   const p = paques(annee);
   const pq = (n: number) => jourDe(p.getFullYear(), p.getMonth(), p.getDate() + n);
@@ -68,6 +82,8 @@ export function jourFerme(j: number, fermetures: Fermeture[]): string | null {
 }
 
 /**
+ * §CONGES-FERMETURES — Un jour de fermeture du service est un congé imposé : compté, non modifiable.
+ *
  * Lot 13 : demi-journée de congé imposée par une fermeture du service. Tout le monde est en
  * congé, et chacun doit poser ces jours à la pointeuse : ils comptent dans le décompte (sauf
  * week-ends et jours fériés, qu'on ne pose pas), sans alerte de permanence.
@@ -137,7 +153,11 @@ export function texteJour(j: number, avecMois = true): string {
   return `${JOURS[d.getUTCDay()]} ${n === 1 ? "1er" : n}${avecMois ? ` ${MOIS[d.getUTCMonth()]}` : ""}`;
 }
 
-/** « 21 déc. – 1er janv. 2027 » (dates d'une période). */
+/**
+ * §CONGES-DECOMPTE — Les dates de la phrase de décompte, à la manière du fichier Excel.
+ *
+ * « 21 déc. – 1er janv. 2027 » (dates d'une période).
+ */
 export function texteDates(debut: number, fin: number): string {
   const court = (j: number, annee: boolean) => {
     const d = utc(j);

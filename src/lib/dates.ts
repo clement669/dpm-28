@@ -1,6 +1,12 @@
-/**
- * Dates d'échéance. Grist stocke une date comme le nombre de secondes à minuit UTC ce jour-là ;
- * on compare donc des « jours » entiers, sans heure, pour éviter les surprises de fuseau.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DATES-ECHEANCES — Les dates d'échéance.
+ *
+ * Grist stocke une date comme le nombre de secondes à minuit UTC ce jour-là ; on compare donc des
+ * « jours » entiers, sans heure, pour éviter les surprises de fuseau horaire (et elles sont
+ * nombreuses, surtout au passage à l'heure d'été).
  */
 const JOUR = 86400;
 

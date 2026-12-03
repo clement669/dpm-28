@@ -1,3 +1,10 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §SESSION-REGLES — Les règles des sessions : heure courante, clé unique, et connexions abandonnées
+ * (sans signal depuis douze heures) à nettoyer. Le procédé est expliqué en §SESSION-GRIST.
+ */
 import { Ligne } from "./colonnes";
 
 /** Durée au-delà de laquelle une connexion sans signal est considérée comme abandonnée. */

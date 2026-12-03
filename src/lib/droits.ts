@@ -1,11 +1,22 @@
-/**
- * Droits, gérés dans le widget (choix du cadrage : données non sensibles).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * - Agent : détail et modification de ses dossiers (responsable, contributeur, ou tâche confiée).
- * - Cheffe de bureau : en plus, tous les dossiers dont son bureau est pilote ; elle y affecte
- *   les agents rattachés à son bureau.
- * - Chef de division : tout ; il affecte n'importe qui.
- * - Administrateur de l'outil : gère l'équipe (fiches agents) et, plus tard, les référentiels.
+ * §DROITS-REGLES — Les droits : qui voit et qui modifie quoi.
+ *
+ * Ils sont gérés dans le widget, et non par les règles d'accès de Grist : c'est un choix du
+ * cadrage, justifié par des données peu sensibles, une équipe réduite et des collègues peu
+ * familiers de l'informatique. Le résumé :
+ *   - un agent voit et modifie le détail de ses dossiers (responsable, en appui, ou tâche confiée) ;
+ *     ailleurs, il ne voit que le titre, l'avancement et l'échéance ;
+ *   - une cheffe de bureau voit en plus tous les dossiers dont son bureau est pilote, et y affecte
+ *     les agents rattachés à son bureau ;
+ *   - le chef de division voit tout, et affecte qui il veut ;
+ *   - l'administrateur de l'outil gère l'équipe (fiches agents) et les réglages communs.
+ *
+ * Note à mon successeur : ces droits protègent de la maladresse, non de la malveillance ; une
+ * personne déterminée, éditrice du document, peut tout lire dans Grist. Si un jour des données
+ * sensibles entraient dans l'outil, il faudrait les doubler de règles d'accès Grist.
  */
 import { Dossier, Tache } from "../donnees/modele";
 import { Agent, estAdministrateur, estCheffeBureau, estChefDivision } from "./agents";
@@ -27,6 +38,7 @@ export function encadre(a: Agent | undefined, d: Dossier): boolean {
   return estCheffeBureau(a) && d.bureauPilote !== "Division" && a.bureaux.includes(d.bureauPilote);
 }
 
+/** §DROITS-VOIR-DETAIL — Peut-on voir (et donc modifier) le détail de ce dossier ? */
 export function peutVoirDetail(a: Agent | undefined, d: Dossier, taches: Tache[]): boolean {
   if (!a) return false;
   return encadre(a, d) || implication(d, taches, a.id) !== null;
@@ -38,7 +50,11 @@ export const peutModifier = peutVoirDetail;
 /** Changer le responsable ou les contributeurs : réservé à l'encadrement du dossier. */
 export const peutAffecter = encadre;
 
-/** Personnes à qui l'on peut confier un dossier (ou une tâche) de ce bureau pilote. */
+/**
+ * §DROITS-AFFECTER — Les personnes qu'on peut affecter à un dossier de tel bureau.
+ *
+ * Personnes à qui l'on peut confier un dossier (ou une tâche) de ce bureau pilote.
+ */
 export function agentsAffectables(a: Agent | undefined, bureauPilote: string, agents: Agent[]): Agent[] {
   if (!a) return [];
   const actifs = agents.filter((x) => x.actif);

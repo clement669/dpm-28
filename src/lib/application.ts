@@ -1,4 +1,10 @@
-/** Installation de l'outil comme application (Edge sous Windows, écran d'accueil sur mobile). */
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §INSTALLER-APPLICATION — L'installation de l'outil comme application : Edge sous Windows, écran
+ * d'accueil sur iPhone et Android. Ici, la détection de l'appareil et la vérification de l'adresse.
+ */
 
 export type Plateforme = "windows" | "ios" | "android";
 

@@ -1,9 +1,13 @@
-/**
- * Personnalisation visuelle (lot 10) : avatar, thème, couleur d'accent, tuiles de l'accueil,
- * raccourcis. Tout est rangé dans les réglages de l'agent (colonne Parametres, JSON).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * La couleur d'accent ne touche que le décoratif (fonds, icônes de titres, avatar) : boutons et
- * liens restent bleu France, comme le demandent les modalités du DSFR.
+ * §PERSONNALISATION-REGLES — La personnalisation visuelle (lot 10) : avatar, thème, couleur
+ * d'accent, tuiles de l'accueil, raccourcis. Tout est rangé dans les réglages de l'agent.
+ *
+ * La couleur d'accent ne touche que le décoratif (fonds, icônes des titres, avatar) : les boutons et
+ * les liens restent bleu France, comme le demandent les modalités du DSFR, et comme le veut le bon
+ * sens (principe 14 de la charte : chacun chez soi, mais l'action reste lisible).
  */
 
 /**

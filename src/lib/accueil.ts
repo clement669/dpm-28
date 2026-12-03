@@ -1,12 +1,23 @@
-/**
- * Accueil personnalisé : message du jour, ligne sur le dossier en cours, petites victoires et
- * résumé au retour d'absence (charte d'expérience : sincère, jamais culpabilisant).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * Syntaxe des textes :
- * - [tu|vous] : tutoiement ou vouvoiement, selon le réglage de l'agent ;
- * - {masculin|féminin|neutre} : accord selon le genre du profil (neutre s'il n'est pas renseigné) ;
- * - $nom : valeur calculée ($n, $dossier, $tache, $quand, $vacances, $jours, $equipe, $pct…).
- * Le tutoiement est traité d'abord : un accord peut contenir [tu|vous].
+ * §ACCUEIL-MESSAGES — L'accueil personnalisé : message du jour, ligne sur le dossier en cours,
+ * petites victoires, et résumé au retour d'une absence.
+ *
+ * C'est le cœur du lot 7, « l'humain d'abord ». Tout y obéit à la charte d'expérience : des mots
+ * sincères, ancrés dans des faits, et jamais culpabilisants. Un retard s'y dit comme une
+ * proposition, jamais comme un reproche ; une absence, comme un plaisir de retrouver la personne.
+ *
+ * La syntaxe des textes, à connaître avant d'en écrire de nouveaux :
+ *   - [tu|vous] : tutoiement ou vouvoiement, selon le réglage de la personne ;
+ *   - {masculin|féminin|neutre} : accord selon le genre du profil (neutre s'il n'est pas renseigné,
+ *     et jamais de point médian : on reformule) ;
+ *   - $nom : une valeur calculée ($n, $dossier, $tache, $quand, $vacances, $jours, $equipe, $pct…).
+ * Le tutoiement est traité en premier : un accord peut donc contenir [tu|vous].
+ *
+ * Le tirage évite les répétitions (§ACCUEIL-TIRAGE) et favorise les messages qui collent au contexte
+ * du jour : charge de la semaine, vacances qui approchent, rentrée, vendredi après-midi…
  */
 import { Dossier, EntreeHistorique, Message, Situation, Tache } from "../donnees/modele";
 import { Agent, estCheffeBureau, estChefDivision, normaliserEmail } from "./agents";
@@ -26,7 +37,11 @@ export function genreDe(a: Agent | undefined): Genre {
   return "n";
 }
 
-/** Rend un texte : tutoiement, accords, valeurs. */
+/**
+ * §ACCUEIL-RENDRE — Applique la syntaxe des textes : tutoiement, accords, valeurs.
+ *
+ * Rend un texte : tutoiement, accords, valeurs.
+ */
 export function rendre(texte: string, genre: Genre, tutoiement: boolean, valeurs: Record<string, string | number> = {}): string {
   const i = { m: 0, f: 1, n: 2 }[genre];
   return texte
@@ -139,6 +154,8 @@ export function valeursMessage(c: ContexteAccueil, tutoiement: boolean): Record<
 }
 
 /**
+ * §ACCUEIL-CANDIDATS — Les messages du jour possibles, avec leur poids selon le contexte et le ton choisi.
+ *
  * Candidats au tirage selon le moment, le ton choisi (1 à 3) et le contexte. Les messages
  * contextuels sont fortement favorisés (environ deux sur trois).
  */
@@ -206,6 +223,8 @@ export function bilanCloture(d: Dossier, closLe: number, taches: Tache[], situat
 }
 
 /**
+ * §ACCUEIL-DOSSIER-EN-COURS — La ligne sur le dossier en cours : félicitations nuancées après une clôture, sinon ce qui vient.
+ *
  * Félicitations si un de mes dossiers a été terminé ces 3 derniers jours ; sinon, ce qui est
  * prévu aujourd'hui ou au plus court terme.
  */
@@ -267,6 +286,7 @@ export interface Victoires {
   messages: number;
 }
 
+/** §ACCUEIL-VICTOIRES — Les petites victoires du jour, lues dans le journal. */
 export function victoiresDuJour(moi: Agent, historique: EntreeHistorique[], situations: Situation[], messages: Message[], debutJournee: number): Victoires {
   const e = normaliserEmail(moi.email);
   const miennes = historique.filter((h) => h.quand && h.quand >= debutJournee && normaliserEmail(h.par) === e && h.champ === "Avancement" && h.apres === "Terminé");

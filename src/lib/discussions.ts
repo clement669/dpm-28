@@ -1,7 +1,12 @@
-/**
- * Mini-tchat : un fil par dossier, tâche ou jalon.
- * Participants : l'encadrement du dossier, son responsable et ses personnes en appui, et pour une
- * tâche, son responsable et ses personnes en appui.
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §DISCUSSIONS-FILS — Le mini-tchat : un fil par dossier, par tâche et par jalon.
+ *
+ * Ont accès à un fil : l'encadrement du dossier, son responsable et ses personnes en appui et, pour
+ * une tâche, son responsable et ses personnes en appui. Un fil est désigné par une clé texte
+ * (« dossier:12 », « tache:34 »…) ; les messages et les lectures s'y rattachent.
  */
 import { Dossier, Jalon, Lecture, Message, Tache } from "../donnees/modele";
 import { Agent, normaliserEmail } from "./agents";
@@ -52,7 +57,11 @@ export function maLecture(fil: string, email: string, lectures: Lecture[]): Lect
   return lectures.filter((l) => l.fil === fil && normaliserEmail(l.lecteur) === e).sort((x, y) => y.dernierLu - x.dernierLu)[0];
 }
 
-/** Messages des autres arrivés après ma dernière lecture. */
+/**
+ * §DISCUSSIONS-NON-LUS — Le nombre de messages non lus d'un fil, pour une personne.
+ *
+ * Messages des autres arrivés après ma dernière lecture.
+ */
 export function nonLus(fil: string, email: string, messages: Message[], lectures: Lecture[]): number {
   const lu = derniereLecture(fil, email, lectures);
   const moi = normaliserEmail(email);

@@ -1,7 +1,13 @@
-/**
- * Bouton « Une pause ? » : blagues de la table Blagues, tirées sans répétition.
- * Les blagues de départ ont été choisies avec l'équipe (charte d'expérience, 2 décembre 2026) ;
- * les « remplaçantes » sont livrées masquées (à activer dans Grist en décochant « Masquee »).
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §PAUSE-BLAGUES — Le bouton « Une pause ? » : les blagues de la table Blagues, tirées sans répétition.
+ *
+ * Les blagues de départ ont été choisies avec l'équipe (charte d'expérience, 2 décembre 2026) ; les
+ * « remplaçantes » sont livrées masquées, à activer dans Grist en décochant « Masquee ». Règle
+ * intangible : l'humour s'exerce sur le système (budget, locaux, jargon, circulaires), jamais sur
+ * les personnes. Et l'usage de ce bouton n'est tracé nulle part.
  */
 import { Blague } from "../donnees/modele";
 import { Agent } from "./agents";
@@ -75,7 +81,11 @@ export const BLAGUES_INITIALES: BlagueInitiale[] = [
   { masquee: true, theme: "Carte scolaire", debut: "Pourquoi chaque tableau d'effectifs a-t-il une colonne « Observations » ?", chute: "Pour pouvoir y écrire « voir avec la mairie »." },
 ];
 
-/** Blagues à ajouter : toutes à la création de la table, sinon celles des lots plus récents. */
+/**
+ * §PAUSE-BLAGUES-INITIALES — Les blagues livrées avec l'outil, ajoutées une seule fois à un document.
+ *
+ * Blagues à ajouter : toutes à la création de la table, sinon celles des lots plus récents.
+ */
 export function actionsBlaguesInitiales(depuisLot = 0): unknown[][] {
   return BLAGUES_INITIALES.filter((b) => (b.lot ?? 1) > depuisLot).map((b) => [
     "AddRecord",

@@ -1,6 +1,13 @@
-/**
- * Lot 13 : « Envoyer par courriel ». L'outil prépare l'objet et le texte, puis ouvre la messagerie
- * de l'agent (lien mailto:) : rien ne part sans qu'il relise et clique sur « Envoyer ».
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §COURRIEL-PREPARER — Lot 13 : « Envoyer par courriel ».
+ *
+ * L'outil prépare l'objet et le texte, puis ouvre la messagerie de l'agent par un lien mailto: ;
+ * rien ne part sans que la personne ait relu et cliqué elle-même sur « Envoyer ». Je n'ai pas voulu
+ * d'un outil qui parle à la place des gens. Limite à connaître : au-delà d'environ 1 900 caractères,
+ * certains navigateurs tronquent les liens mailto ; l'écran propose alors de copier le texte.
  */
 import { Dossier, Evenement, Jalon, Tache } from "../donnees/modele";
 import { Agent, nomAgent } from "./agents";
