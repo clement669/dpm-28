@@ -4510,3 +4510,4 @@ a.document__titre { color: var(--text-action-high-blue-france); }
   margin-left: -0.125rem;
   margin-right: 0.5rem;
 }
+.lien-inactif { pointer-events: none; opacity: 0.5; }

@@ -20,7 +20,7 @@ import { actionsArchivage, contenuArchive, ContenuArchive, dossiersArchivables, 
 import { anneesConnues, feuillesExport, nomFichierExport } from "../technique/export";
 import { actionsRegroupement, carteDeChaleur, LigneUsage, lireHeures, totauxParOperation } from "../technique/usage";
 import { classeur, telecharger } from "../technique/xlsx";
-import { CLE_SAUVEGARDE, CLE_SAUVEGARDE_PAR, nomSauvegarde } from "../lib/sauvegarde";
+import { CLE_SAUVEGARDE, CLE_SAUVEGARDE_PAR } from "../lib/sauvegarde";
 
 const ONGLETS = [
   { id: "apercu", titre: "Aperçu", icone: "fr-icon-pulse-line" },
@@ -617,35 +617,29 @@ function VueArchive({ titre, contenu: c, onFermer }: { titre: string; contenu: C
 
 // ---------------------------------------------------------------------------
 
-/** Lot 13 : copie du document complet (et copie Excel) sur le poste de l'administrateur. */
+/**
+ * Lot 13 : copie du document complet (et copie Excel) sur le poste de l'administrateur.
+ * Le téléchargement passe par un lien ouvert dans un nouvel onglet, avec la session Grist de
+ * l'agent (le jeton du widget est refusé par grist.numerique.gouv.fr pour /download).
+ */
 function Sauvegarde() {
   const m = useMagasin();
-  const [occupe, setOccupe] = useState<"grist" | "xlsx" | null>(null);
-  const [message, setMessage] = useState<{ type: "ok" | "erreur"; texte: string } | null>(null);
+  const [adresse, setAdresse] = useState<string | null | undefined>(undefined);
+  const [lance, setLance] = useState<"grist" | "xlsx" | null>(null);
   const derniere = Number(m.configuration[CLE_SAUVEGARDE]) || 0;
   const par = m.configuration[CLE_SAUVEGARDE_PAR];
 
-  const sauvegarder = async (format: "grist" | "xlsx") => {
-    setOccupe(format);
-    setMessage(null);
-    try {
-      const blob = await transport.telechargerDocument(format);
-      telecharger(new Uint8Array(await blob.arrayBuffer()), nomSauvegarde(format), format === "grist" ? "application/octet-stream" : undefined);
+  useEffect(() => {
+    transport.adresseDocument().then(setAdresse).catch(() => setAdresse(null));
+  }, []);
+
+  const noter = (format: "grist" | "xlsx") => {
+    setLance(format);
+    if (format === "grist") {
       const quand = String(Math.floor(Date.now() / 1000));
-      if (format === "grist") {
-        await m.configurer(CLE_SAUVEGARDE, quand);
-        await m.configurer(CLE_SAUVEGARDE_PAR, nomAgent(m.moiReel));
-      }
-      void m.ecrire([trace("sauvegarde", format === "grist" ? "document complet" : "copie Excel")]).catch(() => undefined);
-      setMessage({ type: "ok", texte: `Le fichier « ${nomSauvegarde(format)} » est proposé au téléchargement. Rangez-le de préférence dans le dossier de la division sur le partage réseau.` });
-    } catch (e) {
-      setMessage({
-        type: "erreur",
-        texte: `${e instanceof Error ? e.message : String(e)} Vous pouvez aussi sauvegarder depuis Grist : menu du document (en haut à gauche), « Télécharger ».`,
-      });
-    } finally {
-      setOccupe(null);
+      void m.configurer(CLE_SAUVEGARDE, quand).then(() => m.configurer(CLE_SAUVEGARDE_PAR, nomAgent(m.moiReel))).catch(() => undefined);
     }
+    void m.ecrire([trace("sauvegarde", format === "grist" ? "document complet" : "copie Excel")]).catch(() => undefined);
   };
 
   return (
@@ -659,23 +653,44 @@ function Sauvegarde() {
         <li><strong>Document complet (.grist)</strong> : toutes les tables et tous les réglages ; il se réimporte tel quel dans Grist.</li>
         <li><strong>Copie Excel</strong> : toutes les tables, lisibles sans Grist (une feuille par table).</li>
       </ul>
-      <div className="boutons-recharge">
-        <button type="button" className="fr-btn fr-btn--icon-left fr-icon-save-line" disabled={occupe !== null} onClick={() => void sauvegarder("grist")}>
-          {occupe === "grist" ? "Préparation…" : "Télécharger le document complet"}
-        </button>
-        <button type="button" className="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-file-download-line" disabled={occupe !== null} onClick={() => void sauvegarder("xlsx")}>
-          {occupe === "xlsx" ? "Préparation…" : "Copie Excel de toutes les tables"}
-        </button>
-      </div>
+      {adresse === null ? (
+        <p className="fr-text--sm fr-error-text">
+          L'adresse du document n'a pas pu être lue. Sauvegardez depuis Grist : menu du document (en haut à gauche), « Télécharger ».
+        </p>
+      ) : (
+        <div className="boutons-recharge">
+          <a
+            className={`fr-btn fr-btn--icon-left fr-icon-save-line ${adresse ? "" : "lien-inactif"}`}
+            href={adresse ? `${adresse}/download` : undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-disabled={!adresse}
+            onClick={() => adresse && noter("grist")}
+          >
+            Télécharger le document complet
+          </a>
+          <a
+            className={`fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-file-download-line ${adresse ? "" : "lien-inactif"}`}
+            href={adresse ? `${adresse}/download/xlsx` : undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-disabled={!adresse}
+            onClick={() => adresse && noter("xlsx")}
+          >
+            Copie Excel de toutes les tables
+          </a>
+        </div>
+      )}
       <p className="fr-text--sm texte-discret fr-mt-2w fr-mb-0">
         {derniere
-          ? `Dernière sauvegarde complète : ${horodatage(derniere)}${par ? `, par ${par}` : ""}.`
-          : "Aucune sauvegarde complète n'a encore été faite depuis l'outil."}{" "}
+          ? `Dernière sauvegarde complète lancée : ${horodatage(derniere)}${par ? `, par ${par}` : ""}.`
+          : "Aucune sauvegarde complète n'a encore été lancée depuis l'outil."}{" "}
         Une fois par semaine suffit.
       </p>
-      {message && (
-        <p className={`fr-text--sm fr-mt-1w fr-mb-0 ${message.type === "ok" ? "texte-succes" : "fr-error-text"}`} role={message.type === "ok" ? "status" : "alert"}>
-          {message.texte}
+      {lance && (
+        <p className="fr-text--sm texte-succes fr-mt-1w fr-mb-0" role="status">
+          Le téléchargement s'ouvre dans un nouvel onglet, avec votre session Grist ; le fichier porte le nom du document. Rangez-le de préférence dans le dossier de la division sur le partage réseau.
+          Si un message « No view access » s'affiche, reconnectez-vous à Grist dans ce navigateur, ou passez par le menu du document, « Télécharger ».
         </p>
       )}
     </section>

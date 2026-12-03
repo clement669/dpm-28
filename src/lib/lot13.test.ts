@@ -7,7 +7,7 @@ import { anneesAOuvrir, jourDe, periodesSuggerees } from "./conges";
 import { courrielDossier, courrielEvenement, dateLongue, lienMailto, lireAdresses } from "./courriel";
 import { calendrierIcs, evenementVersIcs } from "./ics";
 import { VACANCES_ZONE_B } from "./moments";
-import { joursDepuisSauvegarde, nomSauvegarde, rappelSauvegarde } from "./sauvegarde";
+import { joursDepuisSauvegarde, rappelSauvegarde } from "./sauvegarde";
 import { fournisseurVisio, normaliserLienVisio } from "./visio";
 
 const J = (a: number, m: number, j: number) => jourDe(a, m - 1, j);
@@ -177,9 +177,6 @@ describe("sauvegarde locale", () => {
     expect(rappelSauvegarde({ DerniereSauvegarde: String(maintenant / 1000 - 3 * 86400) }, maintenant)).toBeNull();
     expect(rappelSauvegarde({ DerniereSauvegarde: String(maintenant / 1000 - 9 * 86400) }, maintenant)).toBe("Dernière sauvegarde il y a 9 jours");
     expect(joursDepuisSauvegarde({ DerniereSauvegarde: "x" }, maintenant)).toBeNull();
-  });
-  it("nomme les fichiers par date", () => {
-    expect(nomSauvegarde("grist", new Date(2026, 11, 3))).toBe("Pilotage DPM - sauvegarde 2026-12-03.grist");
   });
 });
 

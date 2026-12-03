@@ -42,10 +42,15 @@ export function Diagnostic() {
       );
     actualiserCalendrierScolaire(true).then((c) => setCalendrier(etatDuCalendrier(c)));
     transport
-      .testerSauvegarde()
-      .then(() => setSauvegarde({ statut: "ok", message: "Grist accepte le téléchargement du document depuis l'outil (Espace technicien › Export)." }))
+      .adresseDocument()
+      .then(() =>
+        setSauvegarde({
+          statut: "bloque",
+          message: "Le document se télécharge depuis l'espace technicien, dans un nouvel onglet, avec votre session Grist : l'outil ne peut pas le vérifier lui-même. En cas de souci, menu du document Grist, « Télécharger ».",
+        }),
+      )
       .catch((e: unknown) =>
-        setSauvegarde({ statut: "attention", message: `Le téléchargement du document depuis l'outil est refusé (${e instanceof Error ? e.message : String(e)}). La sauvegarde reste possible depuis Grist : menu du document, « Télécharger ».` }),
+        setSauvegarde({ statut: "attention", message: `L'adresse du document est inconnue (${e instanceof Error ? e.message : String(e)}). La sauvegarde reste possible depuis Grist : menu du document, « Télécharger ».` }),
       );
     transport
       .lireTable("Configuration")

@@ -26,10 +26,12 @@ export interface Transport {
   lireFichier(id: number): Promise<Blob>;
   /** Lot 12 : vérifie l'accès aux pièces jointes (jeton et API de Grist) ; renvoie leur nombre. */
   testerFichiers(): Promise<number>;
-  /** Lot 13 : télécharge tout le document (« grist » : fichier complet ; « xlsx » : copie Excel). */
-  telechargerDocument(format: "grist" | "xlsx"): Promise<Blob>;
-  /** Lot 13 : vérifie que l'API de téléchargement accepte le jeton du widget. */
-  testerSauvegarde(): Promise<void>;
+  /**
+   * Lot 13 : adresse de l'API du document (« …/api/docs/<id> »). Le téléchargement complet se fait
+   * par un lien ouvert dans un nouvel onglet, avec la session Grist de l'agent : sur
+   * grist.numerique.gouv.fr, le jeton du widget est refusé pour /download (403, constaté).
+   */
+  adresseDocument(): Promise<string>;
 }
 
 /** Jeton d'accès du document (API REST de Grist), pour les pièces jointes. */
@@ -87,16 +89,8 @@ export const transportWidget: Transport = {
     const corps = (await r.json()) as { records?: unknown[] };
     return corps.records?.length ?? 0;
   },
-  async telechargerDocument(format) {
-    const { token, baseUrl } = await jeton(true);
-    const r = await fetch(`${baseUrl}/download${format === "xlsx" ? "/xlsx" : ""}?auth=${encodeURIComponent(token)}`);
-    if (!r.ok) throw new Error(`Grist a refusé le téléchargement (${r.status}${r.statusText ? ` ${r.statusText}` : ""}).`);
-    return r.blob();
-  },
-  async testerSauvegarde() {
-    const { token, baseUrl } = await jeton(true);
-    const r = await fetch(`${baseUrl}/download/csv?tableId=Signal&auth=${encodeURIComponent(token)}`);
-    if (!r.ok) throw new Error(`Grist a répondu ${r.status}.`);
+  async adresseDocument() {
+    return (await jeton(true)).baseUrl.replace(/\/+$/, "");
   },
   async lireFichier(id) {
     const { token, baseUrl } = await jeton(true);

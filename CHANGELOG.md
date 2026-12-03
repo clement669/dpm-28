@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.14.1 — sauvegarde par la session Grist (3 décembre 2026)
+
+- Sauvegarde locale : grist.numerique.gouv.fr refuse le jeton du widget pour télécharger le
+  document (403). Les boutons ouvrent désormais le téléchargement dans un nouvel onglet, avec la
+  session Grist de l'administrateur. Le Diagnostic l'indique comme « non vérifié » (l'outil ne
+  peut pas le tester lui-même) au lieu d'un faux échec.
+
 ## 0.14.0 — lot 13 : calendrier officiel, visio, courriel, sauvegarde (3 décembre 2026)
 
 - Calendrier scolaire officiel : les vacances de la zone B (académie d'Orléans-Tours) sont lues

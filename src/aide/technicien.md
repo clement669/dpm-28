@@ -29,7 +29,9 @@ Grist garde déjà l'historique du document : on peut revenir à une version ant
 - **Télécharger le document complet** : un fichier .grist avec toutes les tables et tous les réglages. En cas de besoin, il se réimporte tel quel dans Grist (« Importer un document »).
 - **Copie Excel de toutes les tables** : lisible sans Grist.
 
-Rangez les fichiers dans le dossier de la division sur le partage réseau, en gardant les plus récents. Une fois par semaine suffit : au-delà, la tuile « Espace technicien » de l'accueil le rappelle discrètement. Si l'outil ne peut pas télécharger le document (voir la page Diagnostic), le menu du document Grist propose aussi « Télécharger ».
+Le téléchargement s'ouvre dans un nouvel onglet, avec votre session Grist ; le fichier porte le nom du document. Rangez-le dans le dossier de la division sur le partage réseau, en gardant les plus récents. Une fois par semaine suffit : au-delà, la tuile « Espace technicien » de l'accueil le rappelle discrètement.
+
+Si l'onglet affiche « No view access », vous n'êtes pas connecté à Grist dans ce navigateur : reconnectez-vous, ou passez par le menu du document Grist (en haut à gauche), « Télécharger ».
 
 ## Exporter {#export}
 
