@@ -111,7 +111,7 @@ describe("règles maison : la charte", () => {
   it("sigles de l'éducation : expliqués à la première apparition", () => {
     const r = de("La DSDEN écrit à la DSDEN et aux AESH. Le CDEN (conseil départemental de l'éducation nationale) se réunit.", "charte.sigles");
     expect(r.map((x) => x.extrait)).toEqual(["DSDEN", "AESH"]);
-    expect(r[0].suggestions[0]).toBe("DSDEN (direction des services départementaux de l'éducation nationale)");
+    expect(r[0].suggestions[0]).toBe("DSDEN (direction des services départementaux de l'Éducation nationale)");
   });
 
   it("point médian et féminisation (circulaire du 5 mai 2021)", () => {

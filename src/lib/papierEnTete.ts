@@ -35,7 +35,7 @@ export interface PapierEnTete {
   largeurBloc: number;
   /**
    * 0.21.1 : la mention à droite du bloc-marque, derrière un filet vertical (« Direction des services
-   * départementaux de l'éducation nationale d'Eure-et-Loir »), quand l'image ne la contient pas
+   * départementaux de l'Éducation nationale d'Eure-et-Loir »), quand l'image ne la contient pas
    * déjà : c'est le cas du bloc-marque d'origine de l'académie, en SVG. Vide : rien.
    */
   mentionBloc: string;

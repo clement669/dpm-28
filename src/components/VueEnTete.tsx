@@ -294,7 +294,7 @@ export function FenetrePapierEnTete({ onFermer }: { onFermer: () => void }) {
             Mention à droite du bloc-marque
             <span className="fr-hint-text">Si l'image ne la contient pas déjà (c'est le cas du bloc-marque d'origine de l'académie) : elle s'affiche derrière un filet vertical, une ligne par ligne. Laissez vide sinon.</span>
           </label>
-          <textarea id="papier-mention" className="fr-input" rows={3} placeholder={"Direction des services départementaux\nde l'éducation nationale\nd'Eure-et-Loir"} value={p.mentionBloc} onChange={(e) => setP({ ...p, mentionBloc: e.target.value })} />
+          <textarea id="papier-mention" className="fr-input" rows={3} placeholder={"Direction des services départementaux\nde l'Éducation nationale\nd'Eure-et-Loir"} value={p.mentionBloc} onChange={(e) => setP({ ...p, mentionBloc: e.target.value })} />
         </div>
         <div className="papier__grille">
           <div className="fr-input-group">

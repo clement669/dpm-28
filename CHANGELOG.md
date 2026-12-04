@@ -6,6 +6,13 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.21.5 — « Éducation nationale » (4 décembre 2026)
+
+- **Éducation nationale** avec une capitale à « Éducation » et une minuscule à « nationale »,
+  comme le veut la charte rédactionnelle de l'État pour une institution (et comme le correcteur le
+  demandait déjà) : expéditeur par défaut des courriers, exemple de mention du bloc-marque,
+  signification des sigles proposée par le correcteur (DSDEN, DASEN, IEN, CDEN, BOEN…).
+
 ## 0.21.4 — l'en-tête aux proportions de la charte graphique (4 décembre 2026)
 
 - Le **nom du service** (« Division de la Prospective et des Moyens ») suit lui aussi la largeur

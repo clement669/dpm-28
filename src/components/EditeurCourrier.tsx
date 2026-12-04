@@ -1023,7 +1023,7 @@ function PanneauAccord({ word, onInserer }: { word: boolean; onInserer: (f: stri
 /** §COURRIERS-REGLAGES — L'expéditeur et le lieu des courriers rédigés dans l'outil, communs à l'équipe. */
 export const CLE_EXPEDITEUR = "CourrierExpediteur";
 export const CLE_LIEU = "CourrierLieu";
-export const EXPEDITEUR_PAR_DEFAUT = "Direction des services départementaux de l'éducation nationale d'Eure-et-Loir\nDivision de la prospective et des moyens";
+export const EXPEDITEUR_PAR_DEFAUT = "Direction des services départementaux de l'Éducation nationale d'Eure-et-Loir\nDivision de la prospective et des moyens";
 export const LIEU_PAR_DEFAUT = "Chartres";
 
 export function FenetreEnTete({ expediteur, lieu, onEnregistrer, onFermer }: { expediteur: string; lieu: string; onEnregistrer: (expediteur: string, lieu: string) => Promise<void>; onFermer: () => void }) {
