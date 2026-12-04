@@ -62,6 +62,14 @@ Chaque outil suit le même chemin : déposer le fichier, régler, lancer, **Tél
 - **Fusionner des tableaux** : plusieurs fichiers Excel ou CSV en un seul tableau ; les colonnes de même titre sont alignées, même écrites autrement (« UAI », « uai »), et une colonne dit de quel fichier vient chaque ligne. L'outil signale les colonnes qui n'existent que dans un fichier : c'est souvent la même sous un autre nom.
 - **Archive ZIP** : plusieurs fichiers en une seule pièce jointe ; ou, en y déposant un ZIP reçu, la liste de ses fichiers, à télécharger un par un.
 
+## Outils de l'annuaire {#annuaire}
+
+Ils partent de l'[annuaire](aide:annuaire), tel que l'équipe l'a complété.
+
+- **Liste d'établissements** : les écoles, collèges, lycées ou mairies d'une circonscription, d'un secteur de collège, d'un bassin, publics ou privés, d'une nature donnée. **Télécharger en Excel** avec les colonnes choisies (jusqu'au bloc d'adresse et à la formule d'appel), ou **Copier les adresses électroniques**, à coller dans le champ « Cci » de votre messagerie.
+- **Compléter un tableau par l'annuaire** : déposez un tableau qui contient des UAI (une liste reçue, des réponses à une enquête) ; l'outil y ajoute les colonnes choisies : nom officiel, commune, courriel, circonscription, direction… Sans UAI, il cherche par le nom et la commune ; ces lignes sont marquées **à vérifier**, et une dernière colonne dit pour chaque ligne comment elle a été retrouvée (ou qu'elle ne l'a pas été).
+- **Collège de secteur** : d'une commune, son collège de secteur (plusieurs pour une ville partagée, où tout dépend de la rue), sa circonscription, son bassin, ses établissements et sa mairie ; d'un collège, ses communes et ses écoles, à copier ou à télécharger. Les secteurs sont ceux de la dernière rentrée importée dans la [carte](aide:carte).
+
 > Un fichier .xls (Excel 97-2003) ne se lit pas ici : ouvrez-le dans Excel, **Enregistrer sous** au format .xlsx, puis recommencez.
 
 > 💡 La lecture d'un scan se fait sur le poste : la première fois, environ 7 Mo sont chargés, puis gardés par le navigateur. Une page prend quelques secondes.

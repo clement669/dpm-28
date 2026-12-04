@@ -80,6 +80,9 @@ export const OUTILS: Outil[] = [
   { id: "dedoublonner", famille: "listes", titre: "Retirer les doublons d'un tableau", resume: "Les lignes en double d'un fichier Excel ou CSV, sur les colonnes choisies.", icone: "fr-icon-filter-line", accepte: ["tableau"] },
   { id: "fusionner", famille: "listes", titre: "Fusionner des tableaux", resume: "Plusieurs fichiers Excel ou CSV en un seul, colonnes alignées sur leurs en-têtes.", icone: "fr-icon-stack-line", accepte: ["tableau"], plusieurs: true },
   { id: "zip", famille: "listes", titre: "Archive ZIP", resume: "Plusieurs fichiers en une seule pièce jointe, ou le contenu d'un ZIP reçu.", icone: "fr-icon-archive-line", accepte: ["pdf", "image", "tableau", "autre"], plusieurs: true },
+  { id: "liste-etablissements", famille: "annuaire", titre: "Liste d'établissements", resume: "Les écoles d'une circonscription, les collèges d'un bassin… en Excel, ou leurs courriels à copier.", icone: "fr-icon-list-unordered", accepte: [] },
+  { id: "completer", famille: "annuaire", titre: "Compléter un tableau par l'annuaire", resume: "Une liste d'UAI ou de noms d'écoles, complétée : nom officiel, commune, courriel, circonscription…", icone: "fr-icon-table-line", accepte: ["tableau"] },
+  { id: "secteur", famille: "annuaire", titre: "Collège de secteur", resume: "Le collège d'une commune, ou les communes et les écoles d'un collège.", icone: "fr-icon-map-pin-2-line", accepte: [] },
   { id: "coordonnees", famille: "extraction", titre: "Relever les coordonnées", resume: "Les adresses électroniques, téléphones et UAI d'un document, en liste.", icone: "fr-icon-at-line", accepte: ["pdf", "image"] },
 ];
 
@@ -91,6 +94,7 @@ export const OUTILS_PRETS = new Set<string>([
   "relire", "adresse", "en-lettres", "sigles", "noms", "compter",
   "image-reduire", "signature", "image-masquer",
   "convertir-tableau", "comparer", "dedoublonner", "fusionner", "zip",
+  "liste-etablissements", "completer", "secteur",
 ]);
 
 export const outilsDisponibles = () => OUTILS.filter((o) => OUTILS_PRETS.has(o.id));

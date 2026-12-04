@@ -6,6 +6,17 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.24.1 — boîte à outils : annuaire (4 décembre 2026)
+
+- **Liste d'établissements** : écoles, collèges, lycées ou mairies filtrés comme dans les courriers
+  (circonscription, secteur de collège, bassin, statut, nature), en Excel avec les colonnes
+  choisies, ou leurs adresses électroniques à copier pour le champ « Cci ».
+- **Compléter un tableau par l'annuaire** : un tableau d'UAI (ou de noms et de communes, alors
+  marqués « à vérifier ») complété par le nom officiel, la commune, le courriel, la
+  circonscription, la direction… ; une colonne dit comment chaque ligne a été retrouvée.
+- **Collège de secteur** : le collège, la circonscription, le bassin, les établissements et la
+  mairie d'une commune ; les communes et les écoles d'un collège.
+
 ## 0.24.0 — boîte à outils : images, listes et fichiers (4 décembre 2026)
 
 - Famille **Images** : réduire et convertir des images (plusieurs à la fois, quart de tour,

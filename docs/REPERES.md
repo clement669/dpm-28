@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-531 repères, en 75 domaines.
+539 repères, en 75 domaines.
 
 ## ACCUEIL
 
@@ -121,6 +121,11 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§BOITE-ALLEGER` | Version 0.22.0 : un PDF trop lourd pour un courriel (§BOITE-PDF-ALLEGER). | `src/outils/Alleger.tsx` |
 | `§BOITE-ANNOTER` | Version 0.22.0 : un filigrane en diagonale (« Document de travail »…) et la | `src/outils/Annoter.tsx` |
+| `§BOITE-ANNUAIRE` | Version 0.24.1 : la logique de la famille « Annuaire » de la boîte à outils. | `src/lib/annuaireOutils.ts` |
+| `§BOITE-ANNUAIRE-CHAMPS` | Les colonnes qu'on peut tirer de l'annuaire, dans l'ordre d'un tableau. | `src/lib/annuaireOutils.ts` |
+| `§BOITE-ANNUAIRE-COLONNES` | La colonne qui contient le plus d'UAI (au moins un tiers des lignes), ou -1. | `src/lib/annuaireOutils.ts` |
+| `§BOITE-ANNUAIRE-COMMUN` | Version 0.24.1 : ce que partagent les outils de la famille « Annuaire » : | `src/outils/annuaire.tsx` |
+| `§BOITE-ANNUAIRE-RAPPROCHER` | L'établissement d'une ligne de tableau : par l'UAI d'abord (sûr), | `src/lib/annuaireOutils.ts` |
 | `§BOITE-ASSEMBLER` | Version 0.22.0 : plusieurs PDF ou images en un seul PDF (§BOITE-PDF-ASSEMBLER). | `src/outils/Assembler.tsx` |
 | `§BOITE-BARRE` | Version 0.22.0 : la boîte à outils, toujours à portée de main. | `src/components/BoiteAOutils.tsx` |
 | `§BOITE-CATALOGUE` | Version 0.22.0 : le catalogue de la boîte à outils (0.22.1 : dates et délais, | `src/lib/boiteOutils.ts` |
@@ -155,6 +160,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-OUTIL-ADRESSE` | Version 0.22.1 : le bloc d'adresse, la formule d'appel et la formule de | `src/outils/Adresse.tsx` |
 | `§BOITE-OUTIL-AGE` | Version 0.22.1 : l'âge à une date (au 31 décembre de l'année, pour la | `src/outils/AgeSemaine.tsx` |
 | `§BOITE-OUTIL-COMPARER` | Version 0.24.0 : deux listes collées (une colonne d'Excel, une liste de | `src/outils/Comparer.tsx` |
+| `§BOITE-OUTIL-COMPLETER` | Version 0.24.1 : un tableau d'établissements (une liste d'UAI reçue, des | `src/outils/CompleterTableau.tsx` |
 | `§BOITE-OUTIL-COMPTER` | Version 0.22.1 : mots, caractères, phrases d'un texte, et ce qu'il reste | `src/outils/Compter.tsx` |
 | `§BOITE-OUTIL-CONVERTIR` | Version 0.24.0 : un CSV en classeur Excel, ou une feuille d'un classeur | `src/outils/ConvertirTableau.tsx` |
 | `§BOITE-OUTIL-DEDOUBLONNER` | Version 0.24.0 : les lignes en double d'un tableau, repérées sur les | `src/outils/Dedoublonner.tsx` |
@@ -163,9 +169,11 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-OUTIL-IMAGE-MASQUER` | Version 0.24.0 : recouvrir pour de bon une zone d'une image (un nom | `src/outils/ImageMasquer.tsx` |
 | `§BOITE-OUTIL-IMAGE-REDUIRE` | Version 0.24.0 : des photos trop lourdes pour un courriel ou pour | `src/outils/ImageReduire.tsx` |
 | `§BOITE-OUTIL-LETTRES` | Version 0.22.1 : un nombre, un montant ou une date en toutes lettres, | `src/outils/EnLettres.tsx` |
+| `§BOITE-OUTIL-LISTE-ETAB` | Version 0.24.1 : une liste d'écoles, de collèges, de lycées ou de | `src/outils/ListeEtablissements.tsx` |
 | `§BOITE-OUTIL-NOMS` | Version 0.22.1 : une liste (une ligne par élément) mise au même format, triée | `src/outils/Noms.tsx` |
 | `§BOITE-OUTIL-OUVRES` | Version 0.22.1 : les jours ouvrés entre deux dates, bornes comprises, | `src/outils/JoursOuvres.tsx` |
 | `§BOITE-OUTIL-RELIRE` | Version 0.22.1 : relire un texte collé (un message, un paragraphe d'une | `src/outils/Relire.tsx` |
+| `§BOITE-OUTIL-SECTEUR` | Version 0.24.1 : la réponse rapide à deux questions fréquentes au | `src/outils/CollegeSecteur.tsx` |
 | `§BOITE-OUTIL-SIGLES` | Version 0.22.1 : les sigles de l'Éducation nationale, dans les deux sens | `src/outils/Sigles.tsx` |
 | `§BOITE-OUTIL-SIGNATURE` | Version 0.24.0 : une signature ou un tampon scanné (ou photographié), | `src/outils/Signature.tsx` |
 | `§BOITE-OUTIL-VACANCES` | Version 0.22.1 : les vacances scolaires des zones A, B et C et les jours | `src/outils/Vacances.tsx` |

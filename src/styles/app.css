@@ -6527,3 +6527,14 @@ button.palette-couleurs__pastille:hover { transform: scale(1.12); }
 .comparer-resultats__colonne { padding: 0.75rem; border: 1px solid var(--border-default-grey); border-radius: 0.5rem; }
 .comparer-resultats__liste { max-height: 14rem; overflow: auto; margin: 0 0 0.75rem; padding-left: 1.25rem; font-size: 0.875rem; }
 .dedoublonner-colonnes { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; padding: 0 0.75rem; }
+/* §BOITE-STYLE-ANNUAIRE (0.24.1) */
+.liste-etablissements { list-style: none; margin: 0 0 0.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--border-default-grey); border-radius: 0.5rem; font-size: 0.875rem; }
+.liste-etablissements li { padding: 0.125rem 0; }
+.liste-champs summary { cursor: pointer; color: var(--text-action-high-blue-france); }
+.completer-bilan { list-style: none; padding: 0; margin: 1rem 0 0.5rem; display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+.secteur-fiche { padding: 1rem; border: 1px solid var(--border-default-grey); border-radius: 0.5rem; margin-top: 0.5rem; }
+.secteur-fiche__liste { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: 0.5rem 1rem; margin: 0; font-size: 0.875rem; }
+.secteur-fiche__liste dt { font-weight: 700; color: var(--text-mention-grey); }
+.secteur-fiche__liste dd { margin: 0; display: flex; flex-direction: column; gap: 0.125rem; align-items: flex-start; }
+.secteur-fiche__ecoles { margin: 0; padding-left: 1rem; }
+@media (max-width: 36em) { .secteur-fiche__liste { grid-template-columns: 1fr; } .secteur-fiche__liste dd { margin-bottom: 0.5rem; } }

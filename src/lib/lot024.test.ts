@@ -85,8 +85,38 @@ describe("images", () => {
 describe("catalogue", () => {
   it("propose les outils des tableaux et de l'archive", () => {
     expect(genreFichier({ name: "liste.csv", type: "" })).toBe("tableau");
-    expect(outilsPourFichiers([{ name: "a.xlsx", type: "" }]).map((o) => o.id)).toEqual(["convertir-tableau", "dedoublonner", "fusionner", "zip"]);
+    expect(outilsPourFichiers([{ name: "a.xlsx", type: "" }]).map((o) => o.id)).toEqual(["convertir-tableau", "dedoublonner", "completer", "fusionner", "zip"]);
     expect(outilsPourFichiers([{ name: "a.docx", type: "" }]).map((o) => o.id)).toEqual(["zip"]);
     expect(outilsPourFichiers([{ name: "a.xlsx", type: "" }, { name: "b.csv", type: "" }]).map((o) => o.id)).toEqual(["fusionner", "zip"]);
+  });
+});
+
+describe("annuaire (0.24.1)", () => {
+  it("retrouve les établissements par l'UAI, puis par le nom", async () => {
+    const { assembler } = await import("./annuaire");
+    const { colonneUai, colonneParTitre, indexUai, rapprocher, communesDuSecteur, courrielsDe } = await import("./annuaireOutils");
+    const base = (x: Record<string, unknown>) => ({
+      cle: `uai:${x.uai}`, categorie: "ecole", nature: "École élémentaire", statut: "Public", codePostal: "28000", adresse: [], telephone: "", courriel: "", site: "", lat: null, lon: null, circonscription: "",
+      bassin: "", educationPrioritaire: "", options: [], horaires: [], lienOfficiel: "", responsable: null, note: "", corrections: {}, recherche: "", ...x,
+    });
+    const fiches = assembler(
+      [
+        base({ uai: "0289901A", nom: "École élémentaire des Tilleuls", commune: "Chartres", codeCommune: "28085", courriel: "ce.0289901a@exemple.fr" }),
+        base({ uai: "0289911K", nom: "École maternelle des Tilleuls", commune: "Lucé", codeCommune: "28218", nature: "École maternelle", courriel: "CE.0289901A@exemple.fr" }),
+        base({ uai: "0289906F", nom: "École élémentaire Jean de la Fontaine", commune: "Lucé", codeCommune: "28218" }),
+      ] as never,
+      [],
+      [],
+    );
+    const idx = indexUai(fiches);
+    expect(rapprocher(fiches, idx, { uai: "0289906f" })).toMatchObject({ mode: "uai", fiche: { nom: "École élémentaire Jean de la Fontaine" } });
+    expect(rapprocher(fiches, idx, { uai: "0289999Z", nom: "Tilleuls" }).mode).toBe("");
+    expect(rapprocher(fiches, idx, { nom: "Ecole des Tilleuls", commune: "Chartres" })).toMatchObject({ mode: "nom", fiche: { uai: "0289901A" } });
+    expect(rapprocher(fiches, idx, { nom: "Tilleuls" }).mode).toBe("");
+    expect(rapprocher(fiches, idx, { nom: "E.E. Jean de la Fontaine" })).toMatchObject({ mode: "nom", fiche: { uai: "0289906F" } });
+    expect(colonneUai([["Nom", "Code"], ["a", "0289901A"], ["b", "0289906F"]], true)).toBe(1);
+    expect(colonneParTitre(["UAI", "Nom de l'école", "Ville"], ["ecole", "nom"])).toBe(1);
+    expect(communesDuSecteur(new Map([["28085", [{ cle: "A", libelle: "", court: "" }]], ["28218", [{ cle: "B", libelle: "", court: "" }, { cle: "A", libelle: "", court: "" }]]]), "A")).toEqual(["28085", "28218"]);
+    expect(courrielsDe(fiches)).toEqual(["ce.0289901a@exemple.fr"]);
   });
 });

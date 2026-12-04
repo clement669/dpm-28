@@ -40,4 +40,7 @@ export const ECRANS: Record<string, LazyExoticComponent<ComponentType<Proprietes
   dedoublonner: lazy(() => import("./Dedoublonner")),
   fusionner: lazy(() => import("./Fusionner")),
   zip: lazy(() => import("./Zip")),
+  "liste-etablissements": lazy(() => import("./ListeEtablissements")),
+  completer: lazy(() => import("./CompleterTableau")),
+  secteur: lazy(() => import("./CollegeSecteur")),
 };
