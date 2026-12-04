@@ -197,8 +197,8 @@ if (etat !== "vide") {
   ajouterLigne(table("Agents"), { Email: "sophie.martin@ac-orleans-tours.fr", Prenom: "Sophie", Nom: "Martin", Role: "Cheffe de bureau", Bureau: ["L", "1D"], Actif: true });
   ajouterLigne(table("Agents"), { Email: "helene.morin@ac-orleans-tours.fr", Prenom: "Hélène", Nom: "Morin", Role: "Agent", Bureau: ["L", "1D", "2D"], Actif: true });
 }
-const avant = (lot: number) => ["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12", "lot13", "lot14", "lot15"].slice(0, lot).includes(etat);
-if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12", "lot13", "lot14", "lot15", "installe", "complet"].includes(etat)) {
+const avant = (lot: number) => ["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12", "lot13", "lot14", "lot15", "lot16"].slice(0, lot).includes(etat);
+if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12", "lot13", "lot14", "lot15", "lot16", "installe", "complet"].includes(etat)) {
   const ag = table("Agents");
   ajouterColonne(ag, "NomComplet", { type: "Text", isFormula: true, formula: '" ".join(...)  $Prenom $Nom' });
   if (etat !== "lot1") {
@@ -332,8 +332,23 @@ if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "
       ajouterLigne(table("Configuration"), { Cle: "CourrierLieu", Valeur: "Chartres" });
     }
   }
+  if (!avant(14)) {
+    // lot 18 et suivants : le dictionnaire de la division et les contestations du correcteur.
+    creerTableSimple("Dictionnaire", [["Mot", "Text"], ["AjoutePar", "Text", "user.Email"], ["AjouteLe", "DateTime:Europe/Paris"]]);
+    creerTableSimple("Contestations", [
+      ["Regle", "Text"], ["Titre", "Text"], ["Extrait", "Text"], ["Passage", "Text"], ["Motif", "Choice"], ["Commentaire", "Text"], ["Par", "Text", "user.Email"], ["Le", "DateTime:Europe/Paris"],
+      ["Decision", "Choice"], ["Reponse", "Text"], ["DecidePar", "Text"], ["DecideLe", "DateTime:Europe/Paris"],
+    ]);
+    if (etat === "complet") {
+      ajouterLigne(table("Dictionnaire"), { Mot: "Gaïa", AjoutePar: "julie.bernard@ac-orleans-tours.fr", AjouteLe: maintenant });
+      ajouterLigne(table("Contestations"), {
+        Regle: "charte.ponctuation", Titre: "Ponctuation", Extrait: " ;", Passage: "Les effectifs sont stables ; les ouvertures restent à l'étude.", Motif: "Règle inadaptée à la division",
+        Commentaire: "Le point-virgule est d'usage dans nos notes au comité.", Par: "julie.bernard@ac-orleans-tours.fr", Le: maintenant - 3600,
+      });
+    }
+  }
 }
-if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12", "lot13", "lot14", "lot15"].includes(etat)) {
+if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12", "lot13", "lot14", "lot15", "lot16"].includes(etat)) {
   const ag = table("Agents");
   ag.lignes.get(1)!.Genre = "Féminin";
   ajouterLigne(ag, { Email: "marc.durand@ac-orleans-tours.fr", Prenom: "Marc", Nom: "Durand", Role: "Chef de division", Bureau: ["L", "Division"], Actif: true, Genre: "Masculin" });
@@ -371,7 +386,7 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
   ajouterLigne(d, { Titre: "Ouvertures de classes 2D", Type: "Annuel", BureauPilote: "2D", Responsable: 2, Echeance: jour(20), Avancement: "En cours", CreeLe: maintenant - 86400 * 10 });
   const d7 = ajouterLigne(d, { Titre: "Dotations horaires", Type: "Annuel", BureauPilote: "2D", Responsable: paul, Echeance: jour(4), Avancement: "En cours", CreeLe: maintenant - 86400 * 15 });
   ajouterLigne(t, { Dossier: d7, Titre: "Tableau de répartition", Responsable: paul, Echeance: jour(4), Avancement: "À faire", Ordre: 1 });
-  if (["complet", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12", "lot13", "lot14", "lot15"].includes(etat)) {
+  if (["complet", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12", "lot13", "lot14", "lot15", "lot16"].includes(etat)) {
     const e = table("Etiquettes");
     const off = ajouterLigne(e, { Nom: "Carte scolaire", NomNormalise: "carte scolaire", Type: "Officielle", Portee: "2D", Couleur: "purple-glycine", Auteur: "julie.bernard@ac-orleans-tours.fr" });
     const eq = ajouterLigne(e, { Nom: "Relance mairie", NomNormalise: "relance mairie", Type: "Équipe", Couleur: "orange-terre-battue", Auteur: "helene.morin@ac-orleans-tours.fr" });

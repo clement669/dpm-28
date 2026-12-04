@@ -11,6 +11,7 @@ import { nomAgent, normaliserEmail, trouverAgent } from "../lib/agents";
 import { derniereLecture, luPar, maLecture, messagesDuFil, participants } from "../lib/discussions";
 import { decouperLiens, libelleJour } from "../lib/texte";
 import { Avatar } from "./Avatar";
+import { ZoneCorrigee } from "./Correcteur";
 
 interface Props {
   fil: string;
@@ -129,13 +130,14 @@ export function FilDiscussion({ fil, dossier, tache, compact = false }: Props) {
         })}
       </div>
       <div className="discussion__saisie">
-        <textarea
+        <ZoneCorrigee
+          profil="message"
           className="fr-input"
           rows={1}
           aria-label="Votre message"
           placeholder="Écrire un message…"
-          value={texte}
-          onChange={(e) => setTexte(e.target.value)}
+          valeur={texte}
+          onValeur={setTexte}
           onKeyDown={touche}
           disabled={envoi}
         />

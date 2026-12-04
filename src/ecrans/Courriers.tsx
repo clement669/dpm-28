@@ -25,6 +25,8 @@ import { Bloc, ContexteEditeur, ContexteFixe, CLE_EXPEDITEUR, CLE_LIEU, EditeurC
 import { ModeleWordInteractif } from "../components/ModeleWordInteractif";
 import { reconnaitre, remplacerDansTexte } from "../lib/reconnaissance";
 import { EnvoiCourriels } from "../components/EnvoiCourriels";
+import { resumeRemarques, useCorrecteur, useEtatCorrecteur } from "../components/Correcteur";
+import { Mention, Remarque, verifierMentions } from "../lib/redaction";
 import { Fenetre } from "../components/Fenetre";
 import { useMagasin } from "../donnees/magasin";
 import { ModeleCourrier } from "../donnees/modele";
@@ -590,6 +592,8 @@ function EtapeCourrier(p: PropsCourrier) {
   const [actif, setActif] = useState<Editor | null>(null);
   const [zone, setZone] = useState<"objet" | "corps" | "signature">("corps");
   const corps = useRef<Editor | null>(null);
+  const [remarques, setRemarques] = useState<Record<string, Remarque[]>>({});
+  const surRemarques = useCallback((z: string, r: Remarque[]) => setRemarques((x) => ({ ...x, [z]: r })), []);
 
   // §COURRIERS-CONTEXTE — Ce que les suggestions savent du courrier : ses destinataires, son texte, et
   // les autres modèles de l'équipe (celui qu'on modifie ne se compare pas à lui-même).
@@ -641,9 +645,10 @@ function EtapeCourrier(p: PropsCourrier) {
       {b.source === "Texte" ? (
         <div className="courriers-plan">
           <div>
-            <Feuille {...p} onActif={(e, z) => { setActif(e); setZone(z); }} corps={corps} contexte={contexte} />
+            <Feuille {...p} onActif={(e, z) => { setActif(e); setZone(z); }} corps={corps} contexte={contexte} onRemarques={surRemarques} />
             <ValeursEnDur {...p} />
             <BarreEtat texte={[b.objet, b.texte, b.signature].join("\n")} inconnus={p.inconnus} />
+            <PanneauRelecture b={b} maj={maj} expediteur={p.expediteur} remarques={[...(remarques.objet ?? []), ...(remarques.corps ?? []), ...(remarques.signature ?? [])]} />
           </div>
           <PaletteChamps editeur={actif} contexte={contexte} zone={zone} blocs={blocs} />
         </div>
@@ -655,11 +660,13 @@ function EtapeCourrier(p: PropsCourrier) {
 }
 
 /** La feuille A4 : ce qui sortira, tel qu'on l'écrit. */
-function Feuille({ b, maj, expediteur, lieu, date, destinataires, indice, valeurs, onEnTete, onActif, corps, contexte }: PropsCourrier & { onActif: (e: Editor, zone: "objet" | "corps" | "signature") => void; corps: React.MutableRefObject<Editor | null>; contexte: () => ContexteFixe }) {
+function Feuille({ b, maj, expediteur, lieu, date, destinataires, indice, valeurs, onEnTete, onActif, corps, contexte, onRemarques }: PropsCourrier & { onActif: (e: Editor, zone: "objet" | "corps" | "signature") => void; corps: React.MutableRefObject<Editor | null>; contexte: () => ContexteFixe; onRemarques: (zone: string, r: Remarque[]) => void }) {
   const feuille = useRef<HTMLDivElement>(null);
   const [repere, setRepere] = useState<number | null>(null);
   const d = destinataires[Math.min(indice, destinataires.length - 1)];
   const ctx = { maireAuMasculin: b.maireAuMasculin, date };
+  // Lot 18 : le correcteur relit les trois zones avec le profil « courrier » (§REDACTION).
+  const correction = useMemo(() => ({ profil: "courrier" as const, maireAuMasculin: b.maireAuMasculin }), [b.maireAuMasculin]);
 
   // Où tombe la fin de la première page ? Une estimation (la police de Word n'est pas tout à fait
   // celle de l'écran), mais qui suffit à voir venir une lettre trop longue.
@@ -697,6 +704,8 @@ function Feuille({ b, maj, expediteur, lieu, date, destinataires, indice, valeur
             onActif={(e) => onActif(e, "objet")}
             zone="objet"
             contexte={contexte}
+            correction={correction}
+            onRemarques={(r) => onRemarques("objet", r)}
             onEntree={() => corps.current?.commands.focus("start")}
           />
         </div>
@@ -709,6 +718,8 @@ function Feuille({ b, maj, expediteur, lieu, date, destinataires, indice, valeur
             onActif={(e) => onActif(e, "corps")}
             zone="corps"
             contexte={contexte}
+            correction={correction}
+            onRemarques={(r) => onRemarques("corps", r)}
             onPret={(e) => {
               corps.current = e;
               onActif(e, "corps");
@@ -716,7 +727,7 @@ function Feuille({ b, maj, expediteur, lieu, date, destinataires, indice, valeur
           />
         </div>
         <div className="feuille__droite feuille__signature">
-          <EditeurRiche etiquette="Signature" placeholder="Signature (par exemple : Pour le directeur académique, …)" valeur={b.signature} onChange={(v) => maj({ signature: v })} onActif={(e) => onActif(e, "signature")} zone="signature" contexte={contexte} />
+          <EditeurRiche etiquette="Signature" placeholder="Signature (par exemple : Pour le directeur académique, …)" valeur={b.signature} onChange={(v) => maj({ signature: v })} onActif={(e) => onActif(e, "signature")} zone="signature" contexte={contexte} correction={correction} onRemarques={(r) => onRemarques("signature", r)} />
         </div>
         {repere !== null && (
           <div className="feuille__repere" style={{ top: repere }} aria-hidden="true">
@@ -734,6 +745,103 @@ const datePourFeuille = (d: Date) => {
 };
 
 /** Sous la feuille : la légende des étiquettes, les champs inconnus, la longueur. */
+/**
+ * §COURRIERS-RELECTURE — Lot 18 : le bilan du correcteur et les mentions que le droit impose.
+ *
+ * Les soulignements restent dans la feuille ; ce panneau en fait le compte, et vérifie ce qui ne
+ * se voit pas au fil des mots : un refus sans voies de recours, une décision sans le nom de son
+ * signataire, un accusé de réception incomplet (§REDACTION-MENTIONS). Une mention qui ne
+ * s'applique pas se déclare « sans objet » d'un clic.
+ */
+function PanneauRelecture({ b, maj, expediteur, remarques }: { b: Brouillon; maj: (m: Partial<Brouillon>) => void; expediteur: string; remarques: Remarque[] }) {
+  const c = useCorrecteur();
+  const etat = useEtatCorrecteur();
+  const [sansObjet, setSansObjet] = useState<Set<string>>(new Set());
+  const mentions = useMemo(() => verifierMentions({ objet: b.objet, texte: b.texte, signature: b.signature, entete: expediteur }), [b.objet, b.texte, b.signature, expediteur]);
+  if (!c.reglages.actif) {
+    return (
+      <section className="relecture" aria-label="Relecture">
+        <p className="relecture__titre"><span className="fr-icon-quill-pen-line fr-icon--sm" aria-hidden="true" /> Relecture</p>
+        <p className="fr-text--xs texte-discret fr-mb-0">Le correcteur est désactivé. <a href="#/reglages">Le réactiver dans Mes réglages</a></p>
+      </section>
+    );
+  }
+  const n = resumeRemarques(remarques);
+  const visibles = mentions.filter((x) => !sansObjet.has(x.id));
+  const inserer = (bloc: string) => {
+    const lignes = b.texte.split("\n");
+    const i = lignes.findIndex((l) => /agréer|salutations|considération|«\s*Formule de politesse\s*»/iu.test(l));
+    if (i < 0) lignes.push(bloc);
+    else lignes.splice(i, 0, bloc);
+    maj({ texte: lignes.join("\n") });
+  };
+  const pluriel = (x: number, un: string, plusieurs: string) => `${x} ${x > 1 ? plusieurs : un}`;
+  return (
+    <section className="relecture" aria-label="Relecture">
+      <p className="relecture__titre">
+        <span className="fr-icon-quill-pen-line fr-icon--sm" aria-hidden="true" /> Relecture
+        <BoutonAide cible="correcteur" />
+      </p>
+      {etat === "chargement" ? (
+        <p className="fr-text--xs texte-discret fr-mb-0">Le correcteur se prépare : quelques secondes, la première fois seulement.</p>
+      ) : etat === "indisponible" ? (
+        <p className="fr-text--xs texte-discret fr-mb-0">Le correcteur de la langue n'a pas pu démarrer sur ce poste ; les règles de rédaction restent actives.</p>
+      ) : remarques.length === 0 ? (
+        <p className="fr-text--xs texte-discret fr-mb-0">Aucune remarque sur le texte.</p>
+      ) : (
+        <>
+          <ul className="relecture__compteurs">
+            {n.faute > 0 && <li><span className="bulle-cor__pastille bulle-cor__pastille--faute" aria-hidden="true" />{pluriel(n.faute, "faute", "fautes")}</li>}
+            {n.typo > 0 && <li><span className="bulle-cor__pastille bulle-cor__pastille--typo" aria-hidden="true" />{pluriel(n.typo, "détail de typographie", "détails de typographie")}</li>}
+            {n.style > 0 && <li><span className="bulle-cor__pastille bulle-cor__pastille--style" aria-hidden="true" />{pluriel(n.style, "remarque de style", "remarques de style")}</li>}
+          </ul>
+          <p className="fr-text--xs texte-discret fr-mb-0">Cliquez sur un mot souligné : la correction, et pourquoi.</p>
+        </>
+      )}
+      {visibles.length > 0 && (
+        <ul className="relecture__mentions">
+          {visibles.map((x) => <LigneMention key={x.id} m={x} onInserer={inserer} onSansObjet={() => setSansObjet(new Set([...sansObjet, x.id]))} />)}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function LigneMention({ m, onInserer, onSansObjet }: { m: Mention; onInserer: (bloc: string) => void; onSansObjet: () => void }) {
+  const [ouverte, setOuverte] = useState(false);
+  const classe = m.present ? "mention--ok" : m.obligatoire ? "mention--manque" : "mention--conseil";
+  const icone = m.present ? "fr-icon-checkbox-circle-line" : m.obligatoire ? "fr-icon-warning-line" : "fr-icon-info-line";
+  return (
+    <li className={`mention ${classe}`}>
+      <p className="mention__tete">
+        <span className={`${icone} fr-icon--sm`} aria-hidden="true" />
+        <span>
+          {m.titre}
+          <span className="fr-sr-only">{m.present ? " : présent" : m.obligatoire ? " : manquant" : " : conseillé"}</span>
+        </span>
+      </p>
+      {!m.present && (
+        <div className="mention__corps">
+          <p>{m.pourquoi} {m.obligatoire ? "Il manque" : "Il serait bon d'ajouter"} {m.manque.join(", ")}.</p>
+          {ouverte && (
+            <>
+              <p>{m.explication}</p>
+              <p className="mention__sources">
+                {m.sources.map((s) => <a key={s.url} className="fr-link fr-link--sm fr-mr-2w" href={s.url} target="_blank" rel="noopener noreferrer" title={`${s.libelle} — nouvelle fenêtre`}>{s.libelle}</a>)}
+              </p>
+            </>
+          )}
+          <div className="mention__actions">
+            {m.bloc && <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={() => onInserer(m.bloc!)} title={m.bloc}>Ajouter le paragraphe</button>}
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" aria-expanded={ouverte} onClick={() => setOuverte(!ouverte)}>Pourquoi ?</button>
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={onSansObjet}>Sans objet</button>
+          </div>
+        </div>
+      )}
+    </li>
+  );
+}
+
 function BarreEtat({ texte, inconnus }: { texte: string; inconnus: string[] }) {
   const jetons = jetonsDe(texte);
   const nbChamps = jetons.filter((j) => j.sorte === "champ" || j.sorte === "vide").length;
@@ -1136,6 +1244,7 @@ function EtapeEnvoi(p: PropsEnvoi) {
 
   const { sansCivilite, vides } = p.bilan;
   const alertes = sansCivilite.length + vides.length + p.inconnus.length;
+  const mentionsManquantes = b.source === "Texte" ? verifierMentions({ objet: b.objet, texte: b.texte, signature: b.signature, entete: p.expediteur }).filter((x) => x.obligatoire && !x.present) : [];
 
   return (
     <div className="courriers-envoi">
@@ -1153,6 +1262,13 @@ function EtapeEnvoi(p: PropsEnvoi) {
             <span className="courriers-resume__nombre">{destinataires.length}</span> courrier{destinataires.length > 1 ? "s" : ""}
           </p>
           {b.maireAuMasculin && <p className="fr-text--xs texte-discret">« Madame le Maire » partout.</p>}
+          {mentionsManquantes.length > 0 && (
+            <div className="fr-alert fr-alert--warning fr-alert--sm fr-mb-2w">
+              <p>
+                Mention{mentionsManquantes.length > 1 ? "s" : ""} à vérifier : {mentionsManquantes.map((x) => x.titre.toLowerCase()).join(", ")}. Voyez la relecture, à l'étape « Le courrier ».
+              </p>
+            </div>
+          )}
 
           {alertes > 0 ? (
             <div className="courriers-alertes">

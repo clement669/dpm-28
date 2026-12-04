@@ -26,6 +26,7 @@ import { Celebration } from "./components/Celebration";
 import { LimiteErreur } from "./components/Erreur";
 import { CentreNotifications, useNotifications, useRappels } from "./components/CentreNotifications";
 import { chargerDonnees, Donnees, FournisseurMagasin, useMagasin } from "./donnees/magasin";
+import { FournisseurCorrecteur } from "./components/Correcteur";
 import { actualiserCalendrierScolaire } from "./technique/calendrierScolaire";
 import { etatDocument, installer, mettreAJourContenus } from "./donnees/installation";
 import { transport } from "./donnees/transport";
@@ -49,6 +50,7 @@ import { Carte } from "./ecrans/Carte";
 import { AUTEUR, CONTACT_AUTEUR } from "./lib/auteur";
 import { Modeles } from "./ecrans/Modeles";
 import { Organigramme } from "./ecrans/Organigramme";
+import { Correcteur } from "./ecrans/Correcteur";
 // Lot 16 : la page des courriers (et son éditeur) se charge à part, à la première visite.
 // Si l'outil est resté ouvert pendant une mise à jour, l'ancien fichier de la page n'existe plus en
 // ligne : plutôt qu'une erreur, on propose de recharger (la nouvelle version s'ouvrira).
@@ -219,7 +221,9 @@ export function App() {
     case "pret":
       return (
         <FournisseurMagasin session={phase.session} initiales={phase.donnees}>
-          <Coquille onDeconnexion={() => void seDeconnecter()} />
+          <FournisseurCorrecteur>
+            <Coquille onDeconnexion={() => void seDeconnecter()} />
+          </FournisseurCorrecteur>
         </FournisseurMagasin>
       );
   }
@@ -307,6 +311,7 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         {route.page === "carte" && <Carte cible={route.cible} />}
         {route.page === "modeles" && <Modeles />}
         {route.page === "organigramme" && <Organigramme />}
+        {route.page === "correcteur" && <Correcteur />}
         {route.page === "courriers" && (
           <Suspense fallback={<p className="fr-text--sm texte-discret" role="status">Ouverture de l'éditeur de courriers…</p>}>
             <Courriers />

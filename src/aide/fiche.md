@@ -8,6 +8,8 @@ La fiche réunit tout ce qui touche à un dossier : son avancement, ses situatio
 
 Les textes (titre, description, tâches…) se modifient d'un clic : **Entrée** enregistre, **Échap** annule. Les listes et les dates s'enregistrent dès qu'on les change.
 
+Le titre, la description, les tâches et les jalons sont relus par le [correcteur](aide:correcteur) : un mot souligné se corrige d'un clic. La description suit aussi la charte rédactionnelle de l'État ; les titres, seulement la langue.
+
 > 💡 Si un collègue modifie le même texte pendant que vous l'écrivez, l'outil ne l'écrase plus en silence : les deux versions s'affichent côte à côte, et vous choisissez **Garder la mienne** ou **Prendre l'autre**.
 
 ## La météo du dossier {#meteo}

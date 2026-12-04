@@ -11,6 +11,8 @@
  * qu'il faut qu'il soit clair.
  */
 import { KeyboardEvent, useEffect, useRef, useState } from "react";
+import { Profil } from "../lib/redaction";
+import { ZoneCorrigee } from "./Correcteur";
 
 interface Props {
   valeur: string;
@@ -21,13 +23,15 @@ interface Props {
   className?: string;
   desactive?: boolean;
   obligatoire?: boolean;
+  /** Lot 18 : le correcteur, avec son profil (« message », « document »…) ; absent : pas de correction (noms propres). */
+  correction?: Profil;
 }
 
 /**
  * Texte modifiable sur place : un clic pour modifier, Entrée (ou clic ailleurs) pour enregistrer,
  * Échap pour annuler. Aucun bouton « Enregistrer » à chercher.
  */
-export function ChampTexte({ valeur, onEnregistrer, libelle, multiligne = false, placeholder, className = "", desactive = false, obligatoire = false }: Props) {
+export function ChampTexte({ valeur, onEnregistrer, libelle, multiligne = false, placeholder, className = "", desactive = false, obligatoire = false, correction }: Props) {
   const [edition, setEdition] = useState(false);
   const [brouillon, setBrouillon] = useState(valeur);
   const champ = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
@@ -73,10 +77,20 @@ export function ChampTexte({ valeur, onEnregistrer, libelle, multiligne = false,
       </button>
     );
   }
-  const saisie = multiligne ? (
-    <textarea ref={champ} className="fr-input" aria-label={libelle} value={brouillon} rows={4} onChange={(e) => setBrouillon(e.target.value)} onBlur={valider} onKeyDown={touche} placeholder={placeholder} />
-  ) : (
-    <input ref={champ} className="fr-input" aria-label={libelle} value={brouillon} onChange={(e) => setBrouillon(e.target.value)} onBlur={valider} onKeyDown={touche} placeholder={placeholder} />
+  const saisie = (
+    <ZoneCorrigee
+      champRef={champ}
+      multiligne={multiligne}
+      profil={correction ?? null}
+      className="fr-input"
+      aria-label={libelle}
+      valeur={brouillon}
+      rows={multiligne ? 4 : undefined}
+      onValeur={setBrouillon}
+      onBlur={valider}
+      onKeyDown={touche}
+      placeholder={placeholder}
+    />
   );
   if (conflit === null) return saisie;
   const garder = (v: string) => {

@@ -577,6 +577,41 @@ export const TABLE_COURRIERS: DefTable = {
   ],
 };
 
+/**
+ * §SCHEMA-CORRECTEUR — Lot 18 : le dictionnaire de la division et les contestations.
+ *
+ * Un mot ajouté au dictionnaire n'est plus signalé, pour personne. Une contestation garde la règle
+ * contestée, le passage, le motif et, une fois tranchée par le chef de division ou l'administrateur,
+ * la décision : une règle « écartée » ne s'applique plus à personne. Le passage cité est court
+ * (la phrase, 300 caractères au plus) : il sert à comprendre, non à archiver les courriers.
+ */
+export const TABLE_DICTIONNAIRE: DefTable = {
+  id: "Dictionnaire",
+  colonnes: [
+    { id: "Mot", type: "Text" },
+    { id: "AjoutePar", type: "Text", formuleCreation: "user.Email" },
+    { id: "AjouteLe", type: "DateTime:Europe/Paris" },
+  ],
+};
+
+export const TABLE_CONTESTATIONS: DefTable = {
+  id: "Contestations",
+  colonnes: [
+    { id: "Regle", type: "Text" },
+    { id: "Titre", type: "Text" },
+    { id: "Extrait", type: "Text" },
+    { id: "Passage", type: "Text" },
+    choix("Motif", ["Pas une faute ici", "Règle inadaptée à la division", "Autre"]),
+    { id: "Commentaire", type: "Text" },
+    { id: "Par", type: "Text", formuleCreation: "user.Email" },
+    { id: "Le", type: "DateTime:Europe/Paris" },
+    choix("Decision", ["Règle écartée", "Règle maintenue"]),
+    { id: "Reponse", type: "Text" },
+    { id: "DecidePar", type: "Text" },
+    { id: "DecideLe", type: "DateTime:Europe/Paris" },
+  ],
+};
+
 /** Ordre de création : une table est créée avant les colonnes qui y font référence. */
 /**
  * §SCHEMA-LISTE — Toutes les tables, dans l'ordre où l'installation les crée. Une nouvelle table s'ajoute
@@ -616,6 +651,8 @@ export const TABLES: DefTable[] = [
   TABLE_ANNUAIRE,
   TABLE_SECTEURS,
   TABLE_COURRIERS,
+  TABLE_DICTIONNAIRE,
+  TABLE_CONTESTATIONS,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

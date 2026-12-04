@@ -31,6 +31,7 @@ import { anneesConnues, feuillesExport, nomFichierExport } from "../technique/ex
 import { actionsRegroupement, carteDeChaleur, LigneUsage, lireHeures, totauxParOperation } from "../technique/usage";
 import { classeur, telecharger } from "../technique/xlsx";
 import { CLE_SAUVEGARDE, CLE_SAUVEGARDE_PAR } from "../lib/sauvegarde";
+import { ZoneCorrigee } from "../components/Correcteur";
 
 const ONGLETS = [
   { id: "apercu", titre: "Aperçu", icone: "fr-icon-pulse-line" },
@@ -211,7 +212,7 @@ function Retours() {
                 </details>
               )}
               <div className="retour__reponse">
-                <textarea className="fr-input" rows={2} aria-label={`Réponse à ${nomAgent(a) || r.auteur}`} placeholder="Répondre (la personne sera notifiée)…" value={brouillon} onChange={(e) => setReponses({ ...reponses, [r.id]: e.target.value })} />
+                <ZoneCorrigee profil="message" rows={2} className="fr-input" aria-label={`Réponse à ${nomAgent(a) || r.auteur}`} placeholder="Répondre (la personne sera notifiée)…" valeur={brouillon} onValeur={(v) => setReponses({ ...reponses, [r.id]: v })} />
                 <div className="retour__actions">
                   <select className="fr-select fr-select--sm" aria-label="Statut" defaultValue={r.statut} id={`statut-${r.id}`}>
                     {STATUTS_RETOUR.map((s) => <option key={s} value={s}>{s}</option>)}

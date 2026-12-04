@@ -89,6 +89,16 @@ disposé à étudier :
 - un **accompagnement** : installation, adaptation aux besoins du service, formation,
   maintenance.
 
+## Grammalecte
+
+Le correcteur (dossier `public/correcteur/vendor`) intègre Grammalecte, version 2.1.2, d'Olivier
+R. et de ses contributeurs, sous licence GNU GPL version 3 (texte dans
+`public/correcteur/LICENCE-GRAMMALECTE.txt` ; sources sur grammalecte.net). La version utilisée
+est celle, déjà construite pour le navigateur, que distribue le greffon libre de Grammalecte pour
+ONLYOFFICE ; une ligne y a été corrigée, décrite dans `public/correcteur/LISEZMOI.md`. La GPL v3
+et l'AGPL v3 sont compatibles : l'ensemble reste distribué sous AGPL v3, Grammalecte sous sa
+propre licence.
+
 ## Le Système de design de l'État
 
 L'interface utilise le Système de design de l'État (DSFR). Son code est libre, mais la marque de

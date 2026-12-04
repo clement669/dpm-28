@@ -5,6 +5,7 @@
  * §DOSSIERS-NOUVEAU — La création d'un dossier ; l'encadrement peut le confier d'emblée à quelqu'un.
  */
 import { FormEvent, useState } from "react";
+import { ZoneCorrigee } from "./Correcteur";
 import { useMagasin } from "../donnees/magasin";
 import { dateSaisieVersGrist } from "../donnees/valeurs";
 import { estEncadrant, nomAgent } from "../lib/agents";
@@ -35,6 +36,7 @@ export function NouveauDossier({ onFermer, responsableParDefaut }: Props) {
   const [responsable, setResponsable] = useState(responsableParDefaut ?? moi.id);
   const [occupe, setOccupe] = useState(false);
   const [erreur, setErreur] = useState("");
+  const [description, setDescription] = useState("");
   const responsableValide = affectables.some((a) => a.id === responsable) ? responsable : moi.id;
   // Lot 12 : partir d'un modèle (dossiers annuels).
   const modeles = m.modeles.filter((x) => peutCreerDepuis(moi, x.bureauPilote)).sort((a, b) => a.titre.localeCompare(b.titre, "fr"));
@@ -133,7 +135,7 @@ export function NouveauDossier({ onFermer, responsableParDefaut }: Props) {
           <label className="fr-label" htmlFor="description">
             Description <span className="fr-hint-text">Facultative : contexte, commanditaire, liens utiles…</span>
           </label>
-          <textarea className="fr-input" id="description" name="description" rows={3} />
+          <ZoneCorrigee profil="document" className="fr-input" id="description" name="description" rows={3} valeur={description} onValeur={setDescription} />
         </div>
         {erreur && <p className="fr-error-text">{erreur}</p>}
         <div className="fenetre__actions">

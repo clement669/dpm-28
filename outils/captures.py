@@ -148,6 +148,17 @@ async def main():
         await w.locator("#modele-equipe").select_option(label="EILE : information des maires")
         await page.wait_for_timeout(1500)
         await capturer("courriers")
+        # Lot 18 : le correcteur, une bulle ouverte sur une faute d'accord.
+        corps = w.locator(".feuille__corps .ProseMirror")
+        await corps.focus()
+        await page.keyboard.press("Control+End")
+        await page.keyboard.press("Enter")
+        await page.keyboard.type("Les dossier de demande de dérogation doivent nous parvenir avant le 15 Janvier ; merci de prévoir un RDV.")
+        await w.locator(".feuille__corps .cor", has_text="dossier").first.wait_for(timeout=20000)
+        await w.locator(".feuille__corps .cor", has_text="dossier").first.click()
+        await page.wait_for_timeout(600)
+        await capturer("correcteur")
+        await page.keyboard.press("Escape")
         # Version 0.18.1 : une vraie lettre (fictive) transformée en modèle, et l'organigramme.
         await w.locator("label[for=source-word]").click()
         await w.locator(".zone-word__depot input").set_input_files(str(Path(__file__).resolve().parent.parent / "banc-essai" / "courriers" / "lettre-exemple.docx"))

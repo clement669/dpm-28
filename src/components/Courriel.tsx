@@ -9,6 +9,7 @@ import { Agent, nomAgent } from "../lib/agents";
 import { Courriel, lienMailto, lireAdresses, LONGUEUR_MAX_MAILTO } from "../lib/courriel";
 import { Avatar } from "./Avatar";
 import { Fenetre } from "./Fenetre";
+import { ZoneCorrigee } from "./Correcteur";
 
 /**
  * Lot 13 : prépare un courriel (destinataires, objet, texte modifiables) puis ouvre la messagerie
@@ -95,11 +96,11 @@ export function FenetreCourriel({
       )}
       <div className="fr-input-group">
         <label className="fr-label" htmlFor="courriel-objet">Objet</label>
-        <input id="courriel-objet" className="fr-input" value={objet} onChange={(e) => setObjet(e.target.value)} />
+        <ZoneCorrigee multiligne={false} profil="document" id="courriel-objet" className="fr-input" valeur={objet} onValeur={setObjet} />
       </div>
       <div className="fr-input-group">
         <label className="fr-label" htmlFor="courriel-corps">Message <span className="fr-hint-text">Modifiable ici ou dans votre messagerie.</span></label>
-        <textarea id="courriel-corps" className="fr-input courriel__corps" rows={12} value={corps} onChange={(e) => setCorps(e.target.value)} />
+        <ZoneCorrigee profil="document" id="courriel-corps" className="fr-input courriel__corps" rows={12} valeur={corps} onValeur={setCorps} />
       </div>
       {tropLong && (
         <p className="fr-text--sm courriel__alerte">

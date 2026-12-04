@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-356 repères, en 59 domaines.
+375 repères, en 62 domaines.
 
 ## ACCUEIL
 
@@ -173,6 +173,20 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CONSTRUCTION` | La configuration de Vite (construction du widget) et de Vitest (tests). | `vite.config.ts` |
 | `§CONSTRUCTION-LANCEUR` | Le lanceur, qui charge toujours la dernière version publiée. | `vite.config.ts` |
 
+## CORRECTEUR
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§CORRECTEUR` | Le correcteur : Grammalecte et les règles maison, réunis. | `src/lib/correcteur.ts` |
+| `§CORRECTEUR-BULLE` | La bulle d'une remarque (ou de plusieurs au même endroit). | `src/components/Correcteur.tsx` |
+| `§CORRECTEUR-CONTEXTE` | Le correcteur dans l'interface : ce qui est commun à toutes les zones. | `src/components/Correcteur.tsx` |
+| `§CORRECTEUR-EDITEUR` | Le texte d'un éditeur riche, paragraphe par paragraphe, avec ses positions. | `src/lib/correcteur.ts` |
+| `§CORRECTEUR-ESSAIS` | Le travailleur du correcteur, lancé hors navigateur pour les essais. | `src/lib/correcteur-noeud.ts` |
+| `§CORRECTEUR-EXTENSION` | Les soulignements dans l'éditeur des courriers (ProseMirror). | `src/components/ExtensionCorrecteur.ts` |
+| `§CORRECTEUR-PAGE` | La page du correcteur : ses règles, le dictionnaire de la division, les contestations. | `src/ecrans/Correcteur.tsx` |
+| `§CORRECTEUR-RELECTURE` | Relecture, un instant après la dernière frappe. Le résultat n'est posé que | `src/components/EditeurCourrier.tsx` |
+| `§CORRECTEUR-ZONE` | Une zone de saisie ordinaire (textarea ou input), soulignée. | `src/components/Correcteur.tsx` |
+
 ## COURRIEL
 
 | Repère | De quoi il s'agit | Fichier |
@@ -207,6 +221,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§COURRIERS-RECONNAISSANCE` | Transformer une vraie lettre en modèle. | `src/lib/reconnaissance.ts` |
 | `§COURRIERS-REGLAGES` | L'expéditeur et le lieu des courriers rédigés dans l'outil, communs à l'équipe. | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-REGLES` | Lot 16 : le publipostage, côté règles (sans écran ni réseau). | `src/lib/publipostage.ts` |
+| `§COURRIERS-RELECTURE` | Lot 18 : le bilan du correcteur et les mentions que le droit impose. | `src/ecrans/Courriers.tsx` |
 | `§COURRIERS-RUBAN` | Le ruban d'outils, sur la zone active. | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-SUGGESTIONS` | Quels champs proposer d'abord, et pourquoi. | `src/lib/suggestions.ts` |
 | `§COURRIERS-TYPOGRAPHIE` | Les espaces insécables de la typographie française : avant « : », « ; », | `src/lib/publipostage.ts` |
@@ -386,6 +401,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MISE-A-JOUR` | Les mises à jour du widget. | `src/lib/miseAJour.ts` |
 | `§MISE-A-JOUR-BANDEAU` | Le bandeau discret « Une nouvelle version est disponible ». | `src/components/BandeauMiseAJour.tsx` |
 
+## MODELE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§MODELE-CORRECTEUR` | Lot 18 : un mot du dictionnaire de la division. | `src/donnees/modele.ts` |
+
 ## MODELES
 
 | Repère | De quoi il s'agit | Fichier |
@@ -474,6 +495,16 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§PUBLICATION` | La publication du widget sur GitHub Pages, à chaque envoi sur « main ». | `.github/workflows/publication.yml` |
 
+## REDACTION
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§REDACTION` | Les règles maison du correcteur : la manière d'écrire de l'administration. | `src/lib/redaction.ts` |
+| `§REDACTION-ACCENTS` | Les mots dont la majuscule porte un accent. La liste vise l'usage courant de la division. | `src/lib/redaction.ts` |
+| `§REDACTION-FONCTIONS` | Les fonctions, qui s'écrivent en minuscules. | `src/lib/redaction.ts` |
+| `§REDACTION-MENTIONS` | Ce que le droit impose à certains courriers. | `src/lib/redaction.ts` |
+| `§REDACTION-SIGLES` | Les sigles de l'éducation et leur signification. | `src/lib/redaction.ts` |
+
 ## REFERENTIELS
 
 | Repère | De quoi il s'agit | Fichier |
@@ -485,6 +516,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§REGLAGES-AFFICHAGE` | L'affichage d'une page (liste, calendrier, frise), selon les réglages de la personne. | `src/hooks/useAffichage.ts` |
+| `§REGLAGES-CORRECTEUR` | Lot 18 : le correcteur, pour soi (activé, niveau, ce qu'on a écarté). | `src/ecrans/Reglages.tsx` |
 | `§REGLAGES-LIRE` | Lit les réglages, en remplaçant prudemment tout ce qui manque ou paraît douteux. | `src/lib/parametres.ts` |
 | `§REGLAGES-PAGE` | Mes réglages : apparence, affichage, messages, notifications, appels téléphoniques. | `src/ecrans/Reglages.tsx` |
 | `§REGLAGES-PARAMETRES` | Les réglages personnels de l'agent, rangés en JSON dans la colonne | `src/lib/parametres.ts` |
@@ -510,6 +542,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§SCHEMA-AGENTS` | Les membres de la division : identité, rôle, bureaux, et leurs réglages personnels | `src/grist/schema.ts` |
 | `§SCHEMA-CONNEXIONS` | Une ligne par ouverture du widget ; voir §SESSION-GRIST pour le procédé. | `src/grist/schema.ts` |
+| `§SCHEMA-CORRECTEUR` | Lot 18 : le dictionnaire de la division et les contestations. | `src/grist/schema.ts` |
 | `§SCHEMA-COURRIERS` | Lot 16 : les modèles de courrier de l'équipe (publipostage). | `src/grist/schema.ts` |
 | `§SCHEMA-DOSSIERS` | Le cœur de l'outil : un dossier, son bureau pilote, son responsable, ses personnes en appui, | `src/grist/schema.ts` |
 | `§SCHEMA-ETIQUETTES` | Les étiquettes : personnelles, d'équipe ou officielles (voir §ETIQUETTES-TYPES). | `src/grist/schema.ts` |
@@ -572,6 +605,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-CELEBRATION-ERREURS` | Lot 7 : célébration et erreurs | `src/styles/app.css` |
 | `§STYLE-CONGES-CALENDRIER-DIVISION` | Lot 11 : congés et calendrier de la division | `src/styles/app.css` |
 | `§STYLE-CONTENU` | Contenu | `src/styles/app.css` |
+| `§STYLE-CORRECTEUR` | Lot 18 : soulignements, bulle de correction, zones corrigées, page du correcteur. | `src/styles/app.css` |
 | `§STYLE-COURRIERS` | Lot 16 : la page des courriers, sa feuille A4, son ruban et ses étiquettes | `src/styles/app.css` |
 | `§STYLE-COURRIERS-SUGGESTIONS` | Version 0.18.1 : la palette, le sélecteur de champ, le modèle Word au clic, les conflits | `src/styles/app.css` |
 | `§STYLE-CURSEUR-TON` | Lot 7 : curseur de ton | `src/styles/app.css` |

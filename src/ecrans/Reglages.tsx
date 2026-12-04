@@ -13,6 +13,7 @@ import { Affichage, Parametres } from "../lib/parametres";
 import { TypeNotification } from "../lib/referentiels";
 import { Nuancier } from "../components/Nuancier";
 import { NOMS_TEINTES, Theme } from "../lib/personnalisation";
+import { REGLES } from "../lib/redaction";
 
 const THEMES: { valeur: Theme; titre: string; texte: string; icone: string }[] = [
   { valeur: "clair", titre: "Clair", texte: "Fond blanc, l'affichage habituel.", icone: "fr-icon-sun-line" },
@@ -141,12 +142,74 @@ export function Reglages() {
         </ul>
       </section>
 
+      <SectionCorrecteur />
+
       <Telephone />
 
       <p className="fr-mt-3w">
         <a className="fr-link fr-icon-download-line fr-link--icon-left" href="#/installer">Installer l'outil comme une application (ordinateur, téléphone)</a>
       </p>
     </>
+  );
+}
+
+/** §REGLAGES-CORRECTEUR — Lot 18 : le correcteur, pour soi (activé, niveau, ce qu'on a écarté). */
+function SectionCorrecteur() {
+  const m = useMagasin();
+  const p = m.parametres;
+  const c = p.correcteur;
+  const changer = (x: Partial<typeof c>) => void m.enregistrerParametres({ ...p, correcteur: { ...c, ...x } });
+  const titre = (id: string) => REGLES.find((r) => r.id === id)?.titre ?? m.contestations.find((x) => x.regle === id)?.titre ?? id;
+  return (
+    <section className="bloc" id="correcteur">
+      <h2 className="bloc__titre"><span className="fr-icon-quill-pen-line" aria-hidden="true" /> Correcteur <BoutonAide cible="correcteur" /></h2>
+      <div className="fr-toggle fr-toggle--label-left">
+        <input type="checkbox" className="fr-toggle__input" id="correcteur-actif" aria-describedby="correcteur-actif-aide" checked={c.actif} onChange={(e) => changer({ actif: e.target.checked })} />
+        <label className="fr-toggle__label" htmlFor="correcteur-actif" data-fr-checked-label="Activé" data-fr-unchecked-label="Désactivé">
+          Souligner les fautes et les remarques de rédaction
+        </label>
+        <p className="fr-hint-text" id="correcteur-actif-aide">Dans les courriers, les descriptions, les discussions… Tout se passe sur votre poste : aucun texte n'est envoyé ailleurs.</p>
+      </div>
+      {c.actif && (
+        <div className="cartes-choix fr-mt-2w" role="radiogroup" aria-label="Ce que le correcteur signale">
+          {[
+            { valeur: "langue" as const, titre: "La langue", texte: "Orthographe et grammaire seulement.", icone: "fr-icon-font-size" },
+            { valeur: "complet" as const, titre: "La langue et la rédaction", texte: "Aussi la typographie et la charte rédactionnelle de l'État.", icone: "fr-icon-quill-pen-line" },
+          ].map((n) => (
+            <button key={n.valeur} type="button" role="radio" aria-checked={c.niveau === n.valeur} className="carte-choix" onClick={() => changer({ niveau: n.valeur })}>
+              <span className={`${n.icone} carte-choix__icone`} aria-hidden="true" />
+              <span className="carte-choix__titre">{n.titre}</span>
+              <span className="carte-choix__texte">{n.texte}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {(c.regles.length > 0 || c.ignores.length > 0) && (
+        <div className="fr-mt-2w">
+          {c.regles.length > 0 && (
+            <>
+              <p className="fr-text--sm fr-mb-1w">Règles que vous avez écartées pour vous :</p>
+              <ul className="mots-cor fr-mb-2w">
+                {c.regles.map((r) => (
+                  <li key={r}>
+                    <button type="button" className="fr-tag fr-tag--sm fr-tag--dismiss" aria-label={`Rétablir la règle « ${titre(r)} »`} onClick={() => changer({ regles: c.regles.filter((x) => x !== r) })}>{titre(r)}</button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {c.ignores.length > 0 && (
+            <p className="fr-text--sm fr-mb-0">
+              {c.ignores.length} remarque{c.ignores.length > 1 ? "s" : ""} ignorée{c.ignores.length > 1 ? "s" : ""}.{" "}
+              <button type="button" className="fr-link fr-link--sm" onClick={() => changer({ ignores: [] })}>Les signaler de nouveau</button>
+            </p>
+          )}
+        </div>
+      )}
+      <p className="fr-mt-2w fr-mb-0">
+        <a className="fr-link fr-icon-arrow-right-line fr-link--icon-right" href="#/correcteur">Les règles, le dictionnaire de la division et les contestations</a>
+      </p>
+    </section>
   );
 }
 

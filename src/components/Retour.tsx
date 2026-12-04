@@ -16,6 +16,7 @@ import { horodatage } from "../lib/dates";
 import { TYPES_RETOUR } from "../lib/referentiels";
 import { erreursRecentes, pageGenerique } from "../technique/journal";
 import { Fenetre } from "./Fenetre";
+import { ZoneCorrigee } from "./Correcteur";
 
 const EVENEMENT = "dpm:retour";
 
@@ -141,7 +142,7 @@ export function HoteRetour() {
           </div>
           <div className="fr-input-group fr-mt-2w">
             <label className="fr-label" htmlFor="retour-texte">Votre message</label>
-            <textarea id="retour-texte" className="fr-input" rows={4} value={message} onChange={(e) => setMessage(e.target.value)} />
+            <ZoneCorrigee profil="message" id="retour-texte" className="fr-input" rows={4} valeur={message} onValeur={setMessage} />
           </div>
           <div className="fr-checkbox-group fr-checkbox-group--sm">
             <input type="checkbox" id="retour-joindre" checked={joindre} onChange={(e) => setJoindre(e.target.checked)} />

@@ -92,6 +92,7 @@ export function Console() {
       { id: "carte", groupe: "Aller à", titre: "Carte", icone: "fr-icon-road-map-line", lancer: aller("#/carte") },
       { id: "organigramme", groupe: "Aller à", titre: "Organigramme", icone: "fr-icon-community-line", lancer: aller("#/organigramme") },
       { id: "courriers", groupe: "Aller à", titre: "Courriers (publipostage)", icone: "fr-icon-mail-line", lancer: aller("#/courriers") },
+      { id: "correcteur", groupe: "Aller à", titre: "Le correcteur (règles, dictionnaire, contestations)", icone: "fr-icon-quill-pen-line", lancer: aller("#/correcteur") },
       { id: "aide", groupe: "Aller à", titre: "Aide et documentation", icone: "fr-icon-book-2-line", lancer: aller("#/aide") },
       ...[
         ["retours", "Retours de l'équipe", "fr-icon-feedback-line"],

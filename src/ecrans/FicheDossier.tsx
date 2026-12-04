@@ -40,6 +40,7 @@ import { agentsAffectables, bureauxPilotesPossibles, peutAffecter, peutModifier,
 import { versListeGrist } from "../donnees/valeurs";
 import { destinatairesAide } from "../lib/notifications";
 import { estClos, TYPES_DOSSIER } from "../lib/referentiels";
+import { ZoneCorrigee } from "../components/Correcteur";
 
 const CHAMPS_LISIBLES: Record<string, string> = {
   Titre: "a renommé",
@@ -151,7 +152,7 @@ export function FicheDossier({ id }: { id: number }) {
         <div className="fiche__tete">
           <div className="fiche__ligne-titre">
             <h1 className="fiche__titre">
-              <ChampTexte valeur={d.titre} libelle="Titre du dossier" obligatoire desactive={!modifiable} onEnregistrer={(v) => modifierDossier({ Titre: v })} />
+              <ChampTexte valeur={d.titre} libelle="Titre du dossier" correction="message" obligatoire desactive={!modifiable} onEnregistrer={(v) => modifierDossier({ Titre: v })} />
             </h1>
             {voit && (
               <button type="button" className="bouton-rond fr-icon-mail-line" aria-label="Envoyer un point sur ce dossier par courriel" title="Envoyer par courriel" onClick={() => setCourriel(true)} />
@@ -270,7 +271,7 @@ export function FicheDossier({ id }: { id: number }) {
 
             <div className="fiche__description">
               <h2 className="fiche__sous-titre">Description</h2>
-              <ChampTexte valeur={d.description} libelle="Description du dossier" multiligne placeholder="Ajouter une description (contexte, commanditaire, liens utiles…)" desactive={!modifiable} onEnregistrer={(v) => modifierDossier({ Description: v })} />
+              <ChampTexte valeur={d.description} libelle="Description du dossier" multiligne correction="document" placeholder="Ajouter une description (contexte, commanditaire, liens utiles…)" desactive={!modifiable} onEnregistrer={(v) => modifierDossier({ Description: v })} />
             </div>
             <BlocEditions dossier={d} modifiable={modifiable} />
           </>
@@ -316,7 +317,7 @@ export function FicheDossier({ id }: { id: number }) {
                     onAnnuler={() => annuler(cle)}
                   />
                   <div className="tache__corps">
-                    <ChampTexte className="tache__titre" valeur={t.titre} libelle="Titre de la tâche" obligatoire desactive={!modifiable} onEnregistrer={(v) => modifierTache(t, { Titre: v })} />
+                    <ChampTexte className="tache__titre" valeur={t.titre} libelle="Titre de la tâche" correction="message" obligatoire desactive={!modifiable} onEnregistrer={(v) => modifierTache(t, { Titre: v })} />
                     <span className="tache__infos">
                       {affichee} ·{" "}
                       {affecte ? (
@@ -536,8 +537,8 @@ function Jalons({
                 )}
               </span>
               <div className="tache__corps">
-                <ChampTexte className="tache__titre" valeur={j.titre} libelle="Titre du jalon" obligatoire desactive={!modifiable} onEnregistrer={(v) => void modifier(j, { Titre: v })} />
-                <ChampTexte className="tache__infos" valeur={j.note} libelle="Note du jalon" placeholder={modifiable ? "Ajouter une note" : ""} desactive={!modifiable} onEnregistrer={(v) => void modifier(j, { Note: v })} />
+                <ChampTexte className="tache__titre" valeur={j.titre} libelle="Titre du jalon" correction="message" obligatoire desactive={!modifiable} onEnregistrer={(v) => void modifier(j, { Titre: v })} />
+                <ChampTexte className="tache__infos" valeur={j.note} libelle="Note du jalon" correction="message" placeholder={modifiable ? "Ajouter une note" : ""} desactive={!modifiable} onEnregistrer={(v) => void modifier(j, { Note: v })} />
               </div>
               <div className="tache__echeance">
                 {voitDiscussion && <BoutonDiscussion libelle={`Discussion du jalon « ${j.titre} »`} {...compter(cleFil("Jalons", j.id))} onClick={() => onDiscussion(j)} />}
@@ -618,7 +619,7 @@ function ProposerAide({ dossier: d }: { dossier: Dossier }) {
             <p className="fr-text--sm">Votre proposition sera envoyée à {noms}. Ils pourront vous ajouter en appui sur le dossier.</p>
             <div className="fr-input-group">
               <label className="fr-label" htmlFor="aide-message">Message (facultatif)<span className="fr-hint-text">Ce que vous pourriez faire, vos disponibilités…</span></label>
-              <textarea id="aide-message" className="fr-input" rows={3} value={message} onChange={(e) => setMessage(e.target.value)} />
+              <ZoneCorrigee profil="message" id="aide-message" className="fr-input" rows={3} valeur={message} onValeur={setMessage} />
             </div>
             <div className="fenetre__actions">
               <button type="button" className="fr-btn fr-btn--secondary" onClick={() => setOuverte(false)}>Annuler</button>

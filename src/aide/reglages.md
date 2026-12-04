@@ -24,6 +24,10 @@ L'affichage proposé à l'ouverture de « Mes dossiers » et des vues Bureau (li
 
 Un interrupteur par type de notification. Un type désactivé n'apparaît plus dans la cloche.
 
+## Correcteur {#correcteur}
+
+Activez ou désactivez le [correcteur](aide:correcteur), et choisissez ce qu'il signale : **la langue** (orthographe et grammaire), ou **la langue et la rédaction** (aussi la typographie et la charte de l'État). Les règles que vous avez écartées pour vous s'y rétablissent d'un clic, comme les remarques ignorées.
+
 ## Appels téléphoniques {#telephone}
 
 Les numéros de l'annuaire et de la carte se composent d'un clic. Pour la téléphonie du bureau (MiCollab), **Composer le 0 de sortie avant les numéros extérieurs** ajoute le 0 qui permet d'appeler l'extérieur. Il est activé d'office sur les ordinateurs et désactivé sur les téléphones (l'appel partirait à l'étranger) ; ce réglage vaut pour l'appareil sur lequel vous le changez. Voir [Appeler depuis le poste](aide:annuaire#appeler).

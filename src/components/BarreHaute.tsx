@@ -133,6 +133,11 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
                 </a>
               </li>
               <li>
+                <a className="fr-link fr-icon-quill-pen-line fr-link--icon-left" href="#/correcteur" onClick={() => setOuvert(null)}>
+                  Le correcteur
+                </a>
+              </li>
+              <li>
                 <a className="fr-link fr-icon-calendar-2-line fr-link--icon-left" href="#/calendrier" onClick={() => setOuvert(null)}>
                   Calendrier de la division
                 </a>

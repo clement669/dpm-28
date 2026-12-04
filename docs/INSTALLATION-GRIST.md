@@ -120,6 +120,12 @@ règlent depuis le ruban (bouton **En-tête**) et s'enregistrent dans Configurat
 MiCollab de chacun, quatre chiffres en général) et HorsOrganigramme (une case, pour retirer
 quelqu'un de l'organigramme sans toucher à sa fiche).
 
+**Lot 18 (version 0.19.0).** La mise à jour crée deux tables : Dictionnaire (les mots appris par
+l'équipe) et Contestations (les règles du correcteur contestées, et les décisions prises). Le
+correcteur lui-même ne demande rien : Grammalecte est publié avec l'outil (dossier
+`correcteur/`, environ 9 Mo, chargés au premier texte relu puis gardés par le navigateur) et
+travaille sur le poste, sans aucun appel extérieur.
+
 **Clés de la table Configuration écrites par l'outil lui-même.** « DerniereSauvegarde » et
 « DerniereSauvegardePar » retiennent la dernière sauvegarde complète ; « PeriodesEcartees » garde
 les vacances décochées lors de l'ouverture des tableaux d'une année, pour ne plus les reproposer ;

@@ -531,3 +531,53 @@ export function versSecteur(l: Ligne): Secteur {
     origine: texte(l.Origine) === "hors-secteur" ? "hors-secteur" : "secteur",
   };
 }
+
+/** §MODELE-CORRECTEUR — Lot 18 : un mot du dictionnaire de la division. */
+export interface MotDictionnaire {
+  id: number;
+  mot: string;
+  ajoutePar: string;
+  ajouteLe: number;
+}
+
+export function versMotDictionnaire(l: Ligne): MotDictionnaire {
+  return { id: l.id, mot: texte(l.Mot).trim(), ajoutePar: texte(l.AjoutePar), ajouteLe: nombre(l.AjouteLe) ?? 0 };
+}
+
+export type DecisionContestation = "" | "Règle écartée" | "Règle maintenue";
+
+/** Lot 18 : une règle du correcteur contestée par un agent. */
+export interface Contestation {
+  id: number;
+  regle: string;
+  titre: string;
+  extrait: string;
+  passage: string;
+  motif: string;
+  commentaire: string;
+  par: string;
+  le: number;
+  decision: DecisionContestation;
+  reponse: string;
+  decidePar: string;
+  decideLe: number;
+}
+
+export function versContestation(l: Ligne): Contestation {
+  const d = texte(l.Decision);
+  return {
+    id: l.id,
+    regle: texte(l.Regle),
+    titre: texte(l.Titre),
+    extrait: texte(l.Extrait),
+    passage: texte(l.Passage),
+    motif: texte(l.Motif),
+    commentaire: texte(l.Commentaire),
+    par: texte(l.Par),
+    le: nombre(l.Le) ?? 0,
+    decision: d === "Règle écartée" || d === "Règle maintenue" ? d : "",
+    reponse: texte(l.Reponse),
+    decidePar: texte(l.DecidePar),
+    decideLe: nombre(l.DecideLe) ?? 0,
+  };
+}

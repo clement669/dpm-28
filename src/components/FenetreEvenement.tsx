@@ -21,6 +21,7 @@ import { Avatar } from "./Avatar";
 import { FenetreCourriel } from "./Courriel";
 import { Fenetre } from "./Fenetre";
 import { MessageErreur } from "./Erreur";
+import { ZoneCorrigee } from "./Correcteur";
 
 const NOMS_BUREAUX: Record<string, string> = { Division: "Toute la division", "1D": "Bureau 1D", "2D": "Bureau 2D" };
 
@@ -305,7 +306,7 @@ export function FenetreEvenement({ evenement: e, jourPropose, dossierPropose, on
         )}
         <div className="fr-input-group">
           <label className="fr-label" htmlFor="evt-description">Précisions <span className="fr-hint-text">facultatives (ordre du jour, documents à prévoir…)</span></label>
-          <textarea id="evt-description" className="fr-input" rows={3} value={description} onChange={(x) => setDescription(x.target.value)} />
+          <ZoneCorrigee profil="message" id="evt-description" className="fr-input" rows={3} valeur={description} onValeur={setDescription} />
         </div>
         {probleme && <p className="fr-error-text" role="alert">{probleme}</p>}
         {erreur !== null && <MessageErreur erreur={erreur} onFermer={() => setErreur(null)} />}

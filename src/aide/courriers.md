@@ -89,9 +89,15 @@ Un ancien modèle de publipostage Word convient aussi : ses champs de fusion son
 
 > ⚠️ Les champs placés dans l'en-tête ou le pied de page ne peuvent pas changer d'une lettre à l'autre dans le fichier produit ici : placez-les dans le corps de la lettre, ou passez par le publipostage Word classique, qui sait les remplir.
 
+## La relecture {#relecture}
+
+Le [correcteur](aide:correcteur) relit l'objet, le corps et la signature au fil de la frappe : fautes, typographie, charte rédactionnelle de l'État. Rien n'est jamais souligné à l'intérieur d'un champ ; autour, la grammaire tient compte de sa valeur (« Madame la Directrice »).
+
+Sous la feuille, le panneau **Relecture** compte les remarques et vérifie les mentions que le droit impose : voies et délais de recours d'un refus ou de toute décision, nom et qualité du signataire, motivation, mentions d'un accusé de réception ou d'une demande de pièces. **Ajouter le paragraphe** insère les voies de recours, prêtes à l'emploi, avant la formule de politesse ; **Sans objet** écarte une mention qui ne s'applique pas. Voir [Les courriers : la relecture](aide:correcteur#relecture).
+
 ## Aperçu et envoi {#envoyer}
 
-La dernière étape montre chaque lettre remplie, une à une (flèches ou liste des destinataires), et signale ce qui mérite un regard : civilités inconnues, champs vides pour certains destinataires, champs inconnus. Chaque alerte se déplie et mène à la fiche de l'annuaire concernée.
+La dernière étape montre chaque lettre remplie, une à une (flèches ou liste des destinataires), et signale ce qui mérite un regard : civilités inconnues, champs vides pour certains destinataires, champs inconnus, mentions obligatoires encore absentes. Chaque alerte se déplie et mène à la fiche de l'annuaire concernée.
 
 - **Télécharger le fichier Word** : un seul fichier, une lettre par page. Chaque lettre est une section du document : votre papier à en-tête reparaît en tête de chacune, et les numéros de page repartent à 1. Relisez-le dans Word avant d'imprimer.
 - **Envoyer par courriel** (courriers rédigés ici) : chaque clic ouvre votre messagerie avec le message du destinataire suivant, objet et texte personnalisés. Relisez, envoyez, revenez pour le suivant ; la barre de progression garde le compte. Les destinataires sans adresse dans l'annuaire sont signalés.

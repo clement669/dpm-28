@@ -12,6 +12,7 @@
  */
 import { TYPES_NOTIFICATION, TypeNotification } from "./referentiels";
 import { EtatTirage, lireEtat } from "./tirage";
+import { REGLAGES_CORRECTEUR_PAR_DEFAUT, ReglagesCorrecteur } from "./correcteur";
 import { estTeinte, lireAvatar, lireRaccourcis, lireTheme, Raccourci, ReglageAvatar, ReglageTuiles, Teinte, Theme } from "./personnalisation";
 
 export type Affichage = "liste" | "calendrier" | "frise";
@@ -49,6 +50,8 @@ export interface Parametres {
   accent: Teinte;
   tuiles: ReglageTuiles;
   raccourcis: Raccourci[];
+  /** Lot 18 : le correcteur (activé, niveau, remarques ignorées, règles écartées pour soi). */
+  correcteur: ReglagesCorrecteur;
 }
 
 export const PARAMETRES_PAR_DEFAUT: Parametres = {
@@ -66,6 +69,7 @@ export const PARAMETRES_PAR_DEFAUT: Parametres = {
   accent: "blue-ecume",
   tuiles: { ordre: [], masquees: [] },
   raccourcis: [],
+  correcteur: REGLAGES_CORRECTEUR_PAR_DEFAUT,
 };
 
 const chaines = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
@@ -123,6 +127,16 @@ export function lireParametres(json: string): Parametres {
       masquees: chaines((brut.tuiles as Record<string, unknown> | undefined)?.masquees),
     },
     raccourcis: lireRaccourcis(brut.raccourcis),
+    correcteur: (() => {
+      const c = (brut.correcteur ?? {}) as Record<string, unknown>;
+      return {
+        actif: typeof c.actif === "boolean" ? c.actif : true,
+        niveau: c.niveau === "langue" ? "langue" : "complet",
+        // Bornes : ces listes vivent dans une cellule ; les plus anciennes s'effacent d'elles-mêmes.
+        ignores: chaines(c.ignores).slice(-400),
+        regles: chaines(c.regles),
+      } as ReglagesCorrecteur;
+    })(),
   } as Parametres;
 }
 

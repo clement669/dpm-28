@@ -33,7 +33,7 @@ import { actionCreation, actionHistorique, actionSignal, actionsModification, ac
 import {
   Blague, Conge, Dossier, EntreeHistorique, Etiquette, Evenement, Fermeture, Indisponibilite, Jalon, Lecture, Message, Notification, Periode, Situation, Tache,
   versConge, versEvenement, versFermeture, versIndisponibilite, versPeriode,
-  Lien, Modele, ModeleJalon, ModeleTache, PieceJointe, versCorrectionAnnuaire, ModeleCourrier, versModeleCourrier, versLien, versSecteur, versModele, versModeleJalon, versModeleTache, versPieceJointe,
+  Lien, Modele, ModeleJalon, ModeleTache, PieceJointe, versCorrectionAnnuaire, ModeleCourrier, versModeleCourrier, MotDictionnaire, versMotDictionnaire, Contestation, versContestation, versLien, versSecteur, versModele, versModeleJalon, versModeleTache, versPieceJointe,
   versBlague, versDossier, versEntreeHistorique, versEtiquette, versJalon, versLecture, versMessage, versNotification, versSituation, versTache,
 } from "./modele";
 import { Action, transport } from "./transport";
@@ -71,6 +71,9 @@ export interface Donnees {
   secteurs: Secteur[];
   /** Lot 16 : modèles de courrier de l'équipe. */
   courriers: ModeleCourrier[];
+  /** Lot 18 : dictionnaire de la division et contestations des règles du correcteur. */
+  dictionnaire: MotDictionnaire[];
+  contestations: Contestation[];
   /** Réglages communs (table Configuration) : clé → valeur. */
   configuration: Record<string, string>;
   signal: number;
@@ -142,7 +145,7 @@ const SILENCIEUSES = new Set(["Lectures", "Agents", "Notifications"]);
  * Pour une nouvelle table : la lire ici, la convertir (modele.ts), et l'ajouter à l'interface Donnees.
  */
 export async function chargerDonnees(): Promise<Donnees> {
-  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications, blagues, configuration, periodes, conges, indisponibilites, fermetures, evenements, modeles, modelesTaches, modelesJalons, liens, piecesJointes, annuaire, secteurs, courriers] = await Promise.all([
+  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications, blagues, configuration, periodes, conges, indisponibilites, fermetures, evenements, modeles, modelesTaches, modelesJalons, liens, piecesJointes, annuaire, secteurs, courriers, dictionnaire, contestations] = await Promise.all([
     transport.lireTable("Agents"),
     transport.lireTable("Dossiers"),
     transport.lireTable("Taches"),
@@ -168,6 +171,8 @@ export async function chargerDonnees(): Promise<Donnees> {
     transport.lireTable("Annuaire"),
     transport.lireTable("Secteurs"),
     transport.lireTable("Courriers"),
+    transport.lireTable("Dictionnaire"),
+    transport.lireTable("Contestations"),
   ]);
   let signalId = signal[0]?.id ?? 0;
   if (!signalId) {
@@ -198,6 +203,8 @@ export async function chargerDonnees(): Promise<Donnees> {
     annuaire: annuaire.map(versCorrectionAnnuaire),
     secteurs: secteurs.map(versSecteur),
     courriers: courriers.map(versModeleCourrier),
+    dictionnaire: dictionnaire.map(versMotDictionnaire).filter((m) => m.mot),
+    contestations: contestations.map(versContestation),
     configuration: Object.fromEntries(configuration.map((l) => [String(l.Cle ?? ""), String(l.Valeur ?? "")])),
     signal: signalId,
   };

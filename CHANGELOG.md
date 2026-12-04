@@ -6,6 +6,39 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.19.0 — le correcteur (4 décembre 2026)
+
+Lot 18 : un correcteur dans toutes les zones d'écriture, qui dit toujours pourquoi, et sur quel texte.
+
+- **La langue** avec Grammalecte 2.1.2, correcteur grammatical libre (GPL v3) : orthographe,
+  accords, conjugaison, typographie. Il travaille dans le navigateur, à part de la page : aucun
+  texte ne quitte le poste, et la saisie ne ralentit jamais.
+- **La manière d'écrire de l'État** : dix-neuf règles maison, chacune avec son explication et sa
+  source. La charte des grands principes rédactionnels de l'État (abréviations, anglicismes,
+  guillemets, dates et horaires, majuscules des fonctions et des institutions, majuscules
+  accentuées, texte tout en majuscules, négations, nombres, ponctuation, phrases longues, sigles
+  de l'éducation expliqués à leur première apparition), la circulaire du 21 février 2012
+  (« Madame » plutôt que « Mademoiselle ») et celle du 5 mai 2021 (pas de point médian,
+  féminisation des fonctions, sauf « Madame le Maire » quand la case est cochée).
+- **Trois soulignements** (la faute, la typographie, le style) et une **bulle** au clic : le
+  message, les corrections d'un clic, « Pourquoi ? » avec le lien vers le texte, et trois gestes :
+  **Ignorer**, **Ajouter au dictionnaire**, **Contester**.
+- **Les mentions des courriers** : un panneau « Relecture » sous la feuille repère un refus, une
+  décision, un accusé de réception, une demande de pièces, et vérifie ce que le droit impose
+  (voies et délais de recours, signataire, motivation, mentions de l'accusé de réception, pièces
+  et délai, agent chargé de l'affaire), d'après le code des relations entre le public et
+  l'administration et le code de justice administrative. Le paragraphe des voies de recours
+  s'insère d'un clic ; une mention qui ne s'applique pas se déclare « sans objet ».
+- **Partout où l'on écrit** : courriers, titres et descriptions des dossiers, tâches et jalons,
+  discussions, événements du calendrier, courriels préparés, retours. Les discussions et les titres
+  ne sont relus que pour la langue.
+- **La page du correcteur** (menu Paramètres) : toutes les règles et leur source, le dictionnaire
+  de la division, les contestations, que le chef de division ou l'administrateur tranche (règle
+  écartée pour tous, ou maintenue, avec une réponse).
+- **Mes réglages** : activer ou non, choisir « la langue » ou « la langue et la rédaction »,
+  rétablir ce qu'on a écarté pour soi.
+- Dans Grist : **Mettre à jour le document** (deux tables créées : Dictionnaire et Contestations).
+
 ## 0.18.1 — suggestions, modèles Word au clic, organigramme (3 décembre 2026)
 
 Des courriers plus intelligents, une équipe plus facile à joindre, et la fin des écrasements silencieux.

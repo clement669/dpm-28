@@ -43,7 +43,7 @@ et seulement d'une adresse, sans nom ni autre information.
 
 ## Où en est-on
 
-Nous en sommes au **lot 16 (courriers), version 0.18.1**. L'outil compte aujourd'hui :
+Nous en sommes au **lot 18 (correcteur), version 0.19.0**. L'outil compte aujourd'hui :
 
 - l'accueil, « Mes dossiers », la fiche d'un dossier avec ses tâches, ses jalons, ses situations
   d'attente et sa discussion ;
@@ -70,7 +70,11 @@ Nous en sommes au **lot 16 (courriers), version 0.18.1**. L'outil compte aujourd
   classique (document principal et base Excel) ; les suggestions de champs selon le contexte,
   les champs posés au clic dans un modèle Word et la lettre transformée en modèle ;
 - l'organigramme cliquable, avec les numéros de poste MiCollab ; la détection des modifications
-  simultanées d'un même champ.
+  simultanées d'un même champ ;
+- le correcteur, dans toutes les zones d'écriture : la langue avec Grammalecte, la charte
+  rédactionnelle de l'État et les mentions des courriers (code des relations entre le public et
+  l'administration), chaque remarque avec sa source ; dictionnaire de la division et
+  contestations.
 
 Le détail, lot par lot, est consigné dans le [journal des versions](CHANGELOG.md).
 

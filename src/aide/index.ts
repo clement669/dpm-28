@@ -37,6 +37,7 @@ import annuaire from "./annuaire.md?raw";
 import carte from "./carte.md?raw";
 import courriers from "./courriers.md?raw";
 import organigramme from "./organigramme.md?raw";
+import correcteur from "./correcteur.md?raw";
 import aPropos from "./a-propos.md?raw";
 
 export interface Article {
@@ -64,6 +65,7 @@ const SOURCES: [string, string, string, string][] = [
   ["carte", "fr-icon-road-map-line", "Travailler ensemble", carte],
   ["courriers", "fr-icon-mail-line", "Travailler ensemble", courriers],
   ["organigramme", "fr-icon-community-line", "Travailler ensemble", organigramme],
+  ["correcteur", "fr-icon-quill-pen-line", "Travailler ensemble", correcteur],
   ["pilotage", "fr-icon-team-line", "Piloter", pilotage],
   ["indicateurs", "fr-icon-line-chart-line", "Piloter", indicateurs],
   ["reglages", "fr-icon-equalizer-line", "Mon outil", reglages],

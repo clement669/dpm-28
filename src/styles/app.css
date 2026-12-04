@@ -5690,3 +5690,117 @@ html:has(.courriers-navigation) { scroll-padding-top: calc(var(--hauteur-barre, 
   .courriers-plan { grid-template-columns: 1fr; }
   .palette { position: static; max-height: none; }
 }
+
+/* §STYLE-CORRECTEUR — Lot 18 : soulignements, bulle de correction, zones corrigées, page du correcteur.
+ * Trois soulignements, que l'œil distingue sans légende : la faute (ondulé rouge), le détail
+ * typographique (pointillé bleu), la question de style ou de rédaction (tirets violets, discrets). */
+.cor {
+  background: transparent;
+  color: inherit;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1.5px;
+  border-radius: 1px;
+}
+.cor--faute { text-decoration: underline wavy var(--text-default-error); text-decoration-thickness: 1.5px; text-underline-offset: 0.22em; }
+.cor--typo { text-decoration: underline dotted var(--text-default-info); text-decoration-thickness: 2px; }
+.cor--style { text-decoration: underline dashed var(--text-label-purple-glycine, #6e445a); text-decoration-thickness: 1.5px; }
+.editeur-riche .cor { cursor: pointer; }
+.editeur-riche .cor:hover { background: var(--background-alt-grey); }
+
+/* La zone corrigée : le calque, posé exactement sur le champ, ne montre que les soulignements. */
+.zone-cor { position: relative; display: block; }
+.zone-cor > textarea, .zone-cor > input { position: relative; z-index: 0; }
+.zone-cor__calque {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  box-sizing: border-box;
+  border-style: solid;
+  border-color: transparent;
+  color: transparent;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+  overflow: hidden;
+  margin: 0;
+}
+.zone-cor__calque--ligne { white-space: pre; }
+.zone-cor__calque .cor { color: transparent; }
+.discussion__saisie .zone-cor { flex: 1; min-width: 0; }
+
+/* La bulle */
+.bulle-cor {
+  position: fixed;
+  z-index: 1000;
+  width: max-content;
+  max-width: min(24rem, calc(100vw - 1rem));
+  padding: 0.5rem 0;
+  background: var(--background-default-grey);
+  border: 1px solid var(--border-default-grey);
+  border-radius: 0.5rem;
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 18, 0.16), 0 0.125rem 0.25rem rgba(0, 0, 18, 0.08);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  animation: bulle-cor-entree 0.12s ease-out;
+}
+@keyframes bulle-cor-entree { from { opacity: 0; transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .bulle-cor { animation: none; } }
+.bulle-cor__remarque { padding: 0.25rem 1rem 0.5rem; }
+.bulle-cor__remarque + .bulle-cor__remarque { border-top: 1px solid var(--border-default-grey); padding-top: 0.625rem; }
+.bulle-cor__tete { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.25rem; }
+.bulle-cor__pastille { flex: none; width: 0.625rem; height: 0.625rem; border-radius: 50%; }
+.bulle-cor__pastille--faute { background: var(--text-default-error); }
+.bulle-cor__pastille--typo { background: var(--text-default-info); }
+.bulle-cor__pastille--style { background: var(--text-label-purple-glycine, #6e445a); }
+.bulle-cor__titre { font-weight: 700; }
+.bulle-cor__origine { margin-left: auto; padding-left: 0.75rem; font-size: 0.75rem; color: var(--text-mention-grey); white-space: nowrap; }
+.bulle-cor__message { margin: 0 0 0.5rem; color: var(--text-default-grey); }
+.bulle-cor__suggestions { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-bottom: 0.5rem; }
+.bulle-cor__suggestion {
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.25rem;
+  background: var(--background-action-low-blue-france);
+  color: var(--text-action-high-blue-france);
+  font-weight: 500;
+  text-align: left;
+}
+.bulle-cor__suggestion:hover { background: var(--background-action-low-blue-france-hover); }
+.bulle-cor__suggestion--premiere { background: var(--background-action-high-blue-france); color: var(--text-inverted-blue-france); }
+.bulle-cor__suggestion--premiere:hover { background: var(--background-action-high-blue-france-hover); }
+.bulle-cor__pourquoi { margin: 0 0 0.5rem; padding: 0.5rem 0.75rem; border-left: 3px solid var(--border-default-blue-france); background: var(--background-alt-grey); }
+.bulle-cor__pourquoi p { margin: 0 0 0.375rem; font-size: 0.8125rem; }
+.bulle-cor__actions { display: flex; flex-wrap: wrap; gap: 0.125rem 1rem; margin: 0; }
+.bulle-cor__action { padding: 0.125rem 0; color: var(--text-action-high-blue-france); font-size: 0.8125rem; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.2em; }
+.bulle-cor__action:hover { text-decoration-color: currentColor; }
+.contestation__rappel { padding: 0.75rem 1rem; background: var(--background-alt-grey); border-radius: 0.25rem; }
+
+/* Le panneau de relecture (courriers) */
+.relecture { margin-bottom: 1rem; padding: 0.75rem 1rem; border: 1px solid var(--border-default-grey); border-radius: 0.5rem; background: var(--background-default-grey); }
+.relecture__titre { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.5rem; font-weight: 700; font-size: 0.9375rem; }
+.relecture__compteurs { display: flex; flex-wrap: wrap; gap: 0.375rem 0.875rem; margin: 0 0 0.25rem; padding: 0; list-style: none; font-size: 0.8125rem; color: var(--text-mention-grey); }
+.relecture__compteurs li { display: flex; align-items: center; gap: 0.375rem; }
+.relecture__mentions { margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.mention { padding: 0.5rem 0; border-top: 1px solid var(--border-default-grey); font-size: 0.8125rem; }
+.mention__tete { display: flex; align-items: flex-start; gap: 0.5rem; margin: 0; font-weight: 700; }
+.mention__tete [class*="fr-icon-"] { flex: none; margin-top: 0.0625rem; }
+.mention--ok .mention__tete [class*="fr-icon-"] { color: var(--text-default-success); }
+.mention--manque .mention__tete [class*="fr-icon-"] { color: var(--text-default-warning); }
+.mention--conseil .mention__tete [class*="fr-icon-"] { color: var(--text-default-info); }
+.mention__corps { margin: 0.25rem 0 0 1.5rem; }
+.mention__corps p, .mention__corps ul { margin: 0 0 0.375rem; }
+.mention__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.375rem; }
+.mention__sources { font-size: 0.75rem; }
+
+/* La page du correcteur */
+.regles-cor { margin: 0; padding: 0; list-style: none; }
+.regle-cor { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1rem; padding: 0.875rem 0; border-top: 1px solid var(--border-default-grey); }
+.regle-cor__titre { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-weight: 700; }
+.regle-cor__texte { grid-column: 1; margin: 0; font-size: 0.875rem; color: var(--text-mention-grey); }
+.regle-cor__source { grid-column: 1; font-size: 0.8125rem; }
+.regle-cor__etat { grid-column: 2; grid-row: 1 / span 3; align-self: start; }
+.regle-cor--ecartee .regle-cor__titre, .regle-cor--ecartee .regle-cor__texte { opacity: 0.6; }
+.contestation-cor { padding: 1rem 0; border-top: 1px solid var(--border-default-grey); }
+.contestation-cor__passage { margin: 0.375rem 0; padding: 0.375rem 0.75rem; border-left: 3px solid var(--border-default-grey); font-size: 0.875rem; color: var(--text-mention-grey); }
+.mots-cor { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+.contestation-cor .fr-input { max-width: 40rem; }

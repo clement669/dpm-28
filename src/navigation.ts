@@ -46,7 +46,9 @@ export type Route =
   /** Lot 15 bis : la carte ; cible « fiche/<clé> », « commune/<code INSEE> » ou « zone/<couche>/<clé> ». */
   | { page: "carte"; cible?: string }
   | { page: "courriers" }
-  | { page: "organigramme" };
+  | { page: "organigramme" }
+  /** Lot 18 : le correcteur (règles, dictionnaire de la division, contestations). */
+  | { page: "correcteur" };
 
 /** §NAVIGATION-LIRE — Adresse → page. Les morceaux de l'adresse sont décodés ici, et ici seulement. */
 export function lireRoute(hash: string): Route {
@@ -74,6 +76,7 @@ export function lireRoute(hash: string): Route {
   if (morceaux[0] === "carte") return { page: "carte", cible: morceaux.length > 1 ? morceaux.slice(1).map(decodeURIComponent).join("/") : undefined };
   if (morceaux[0] === "courriers") return { page: "courriers" };
   if (morceaux[0] === "organigramme") return { page: "organigramme" };
+  if (morceaux[0] === "correcteur") return { page: "correcteur" };
   if (morceaux[0] === "aide") return { page: "aide", article: morceaux[1], ancre: morceaux[2] };
   return { page: "accueil" };
 }
@@ -128,6 +131,8 @@ export function lienVers(r: Route): string {
       return "#/courriers";
     case "organigramme":
       return "#/organigramme";
+    case "correcteur":
+      return "#/correcteur";
     case "aide":
       return `#/aide${r.article ? `/${r.article}` : ""}${r.ancre ? `/${r.ancre}` : ""}`;
     default:

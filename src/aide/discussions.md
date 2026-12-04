@@ -11,6 +11,7 @@ La liste **Visible de : …** s'affiche au-dessus de chaque fil : le responsable
 - **Entrée** envoie, **Maj + Entrée** va à la ligne.
 - Les adresses web deviennent des liens cliquables.
 - **Lu** s'affiche sous votre dernier message dès que le destinataire a ouvert le fil.
+- Le [correcteur](aide:correcteur) souligne les fautes d'orthographe et de grammaire, rien de plus : entre collègues, ni la charte de l'État ni les sigles ne comptent.
 
 ## Messages non lus {#non-lus}
 

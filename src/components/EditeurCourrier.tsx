@@ -38,6 +38,10 @@ import {
 } from "../lib/publipostage";
 import { ContexteSuggestion, lireUsage, noterUsage, suggerer } from "../lib/suggestions";
 import { Fenetre } from "./Fenetre";
+import { Ancre, BulleCorrection, useCorrecteur } from "./Correcteur";
+import { appliquerSoulignes, extensionCorrecteur, Souligne, texteDuDocument, versSoulignes } from "./ExtensionCorrecteur";
+import { corriger } from "../lib/correcteur";
+import { ContexteRedaction, Remarque } from "../lib/redaction";
 
 // ---------------------------------------------------------------------------
 // Le contexte partagé par les étiquettes
@@ -570,6 +574,8 @@ export function EditeurRiche({
   className,
   contexte,
   zone = "corps",
+  correction = null,
+  onRemarques,
 }: {
   valeur: string;
   onChange: (texte: string) => void;
@@ -587,7 +593,21 @@ export function EditeurRiche({
   /** Le contexte des suggestions (destinataires, modèles de l'équipe…). */
   contexte?: () => ContexteFixe;
   zone?: ContexteSuggestion["zone"];
+  /** Lot 18 : le profil du correcteur (null : pas de correction dans cette zone). */
+  correction?: ContexteRedaction | null;
+  /** Les remarques en cours, pour le panneau de relecture. */
+  onRemarques?: (r: Remarque[]) => void;
 }) {
+  const correcteur = useCorrecteur();
+  const corrige = Boolean(correction) && correcteur.reglages.actif;
+  const [bulle, setBulle] = useState<{ ici: Souligne[]; ancre: Ancre } | null>(null);
+  const surClic = useRef<((ici: Souligne[], view: import("@tiptap/pm/view").EditorView) => void) | null>(null);
+  surClic.current = (ici, view) => {
+    if (!ici.length) return setBulle(null);
+    const debut = view.coordsAtPos(ici[0].de);
+    const fin = view.coordsAtPos(ici[0].a);
+    setBulle({ ici, ancre: { gauche: debut.left, haut: debut.top, bas: Math.max(debut.bottom, fin.bottom) } });
+  };
   const contexteRef = useRef(contexte);
   contexteRef.current = contexte;
   const [sugg, setSugg] = useState<EtatSuggestion | null>(null);
@@ -662,6 +682,7 @@ export function EditeurRiche({
       Placeholder.configure({ placeholder }),
       NoeudChamp,
       extensionSuggestion(pont, contexteRef, zone),
+      extensionCorrecteur(surClic),
       Extension.create({
         name: "entreeUneLigne",
         addKeyboardShortcuts: (): Record<string, () => boolean> =>
@@ -689,7 +710,8 @@ export function EditeurRiche({
         "aria-label": etiquette,
         role: "textbox",
         "aria-multiline": uneLigne ? "false" : "true",
-        spellcheck: "true",
+        // Avec le correcteur de l'outil, celui du navigateur se tait : deux soulignements se brouilleraient.
+        spellcheck: corrige ? "false" : "true",
         lang: "fr",
       },
     },
@@ -697,9 +719,49 @@ export function EditeurRiche({
       const t = versTexte(e.getJSON());
       dernierTexte.current = t;
       changer.current(t);
+      setBulle(null);
+      setRelire((n) => n + 1);
     },
     onFocus: ({ editor: e }) => actif.current?.(e),
   });
+
+  // §CORRECTEUR-RELECTURE — Relecture, un instant après la dernière frappe. Le résultat n'est posé que
+  // si le texte n'a pas bougé entre-temps ; sinon, la relecture suivante s'en chargera.
+  const [relire, setRelire] = useState(0);
+  const remarquesRef = useRef(onRemarques);
+  remarquesRef.current = onRemarques;
+  const cleCorrection = correction ? JSON.stringify(correction) : "";
+  useEffect(() => {
+    if (!editor) return;
+    if (!corrige || !correction) {
+      appliquerSoulignes(editor.view, []);
+      remarquesRef.current?.([]);
+      return;
+    }
+    let vivant = true;
+    const t = window.setTimeout(() => {
+      const doc = editor.state.doc;
+      const texte = texteDuDocument(doc, exempleJeton);
+      void corriger(texte.texte, correction).then((brutes) => {
+        if (!vivant || editor.isDestroyed || !editor.state.doc.eq(doc)) return;
+        const r = correcteur.filtrer(brutes);
+        const soulignes = versSoulignes(texte, r);
+        appliquerSoulignes(editor.view, soulignes);
+        remarquesRef.current?.(soulignes.map((s) => s.r));
+      });
+    }, 400);
+    return () => {
+      vivant = false;
+      window.clearTimeout(t);
+    };
+  }, [editor, relire, corrige, cleCorrection, correcteur.version]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const appliquerSuggestion = (s: Souligne, par: string) => {
+    if (!editor) return;
+    editor.view.dispatch(editor.state.tr.insertText(par, s.de, s.a));
+    editor.view.focus();
+    setBulle(null);
+  };
 
   const pret = useRef(onPret);
   pret.current = onPret;
@@ -719,8 +781,29 @@ export function EditeurRiche({
     <div className="editeur-riche">
       <EditorContent editor={editor} />
       {sugg && <MenuSuggestion etat={sugg} indice={Math.min(indice, sugg.items.length - 1)} onIndice={setIndice} />}
+      {bulle && !sugg && (
+        <BulleCorrection
+          remarques={bulle.ici.map((x) => x.r)}
+          ancre={bulle.ancre}
+          texte={editor ? texteDuDocument(editor.state.doc, exempleJeton).texte : ""}
+          onAppliquer={(r, par) => {
+            const s = bulle.ici.find((x) => x.r === r);
+            if (s) appliquerSuggestion(s, par);
+          }}
+          onFermer={() => setBulle(null)}
+        />
+      )}
     </div>
   );
+}
+
+/** L'exemple d'un champ, pour que la grammaire autour reste juste (« Madame la Directrice »). */
+function exempleJeton(jeton: string): string {
+  const j = lireJeton(jeton);
+  if (j.sorte === "champ") return j.champ.exemple.split("\n")[0];
+  if (j.sorte === "accord") return j.feminin;
+  if (j.sorte === "texte") return jeton.trim();
+  return "Durand";
 }
 
 // ---------------------------------------------------------------------------
