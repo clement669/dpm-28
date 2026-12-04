@@ -207,7 +207,7 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
     // (et l'écart jusqu'au filet), puis la mention ; la colonne s'élargit pour tenir la mention.
     const lLogo = e.blocMarque?.largeur ?? 4;
     const pm = proportionsMention(lLogo);
-    const gauche = mention ? Math.min(Math.max(Math.round(total * 0.64), Math.round(lLogo * 2.35 * TWIPS_CM)), total - Math.round(4.5 * TWIPS_CM)) : Math.round(total * 0.58);
+    const gauche = mention ? Math.min(Math.round(lLogo * 2.35 * TWIPS_CM), total - Math.round(4.5 * TWIPS_CM)) : Math.round(total * 0.58);
     const droite = total - gauche;
     const colLogo = mention ? Math.round((lLogo + pm.ecart) * TWIPS_CM) : gauche;
     const colMention = gauche - colLogo;
@@ -228,9 +228,16 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
       const h = e.blocMarque.largeurPx ? (l * e.blocMarque.hauteurPx) / e.blocMarque.largeurPx : 3;
       if (rid) bloc = `<w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>${dessin(rid, l, h, "Bloc-marque", null, "")}</w:p>`;
     }
+    // §PAPIER-SERVICE-PROPORTIONS : avec une mention, le service suit le logo ; Word pose la ligne
+    // de base à (interligne − 0,3) corps du haut d'une ligne exacte.
+    const corpsServicePt = (pm.corpsService / 2.54) * 72;
     const service = e.service
       .split("\n")
-      .map((l) => `<w:p><w:pPr><w:spacing w:after="0" w:line="264" w:lineRule="auto"/><w:jc w:val="right"/></w:pPr><w:r><w:rPr>${rFonts("Marianne")}<w:b/><w:sz w:val="26"/><w:szCs w:val="26"/></w:rPr><w:t xml:space="preserve">${echapper(l)}</w:t></w:r></w:p>`)
+      .map((l, i) =>
+        mention
+          ? `<w:p><w:pPr><w:spacing w:before="${i === 0 ? Math.max(0, Math.round(((pm.baseService / 2.54) * 72 - (pm.interligneService - 0.3) * corpsServicePt) * 20)) : 0}" w:after="0" w:line="${Math.round(corpsServicePt * pm.interligneService * 20)}" w:lineRule="exact"/><w:jc w:val="right"/></w:pPr><w:r><w:rPr>${rFonts("Marianne")}<w:b/><w:sz w:val="${Math.round(corpsServicePt * 2)}"/><w:szCs w:val="${Math.round(corpsServicePt * 2)}"/></w:rPr><w:t xml:space="preserve">${echapper(l)}</w:t></w:r></w:p>`
+          : `<w:p><w:pPr><w:spacing w:after="0" w:line="264" w:lineRule="auto"/><w:jc w:val="right"/></w:pPr><w:r><w:rPr>${rFonts("Marianne")}<w:b/><w:sz w:val="26"/><w:szCs w:val="26"/></w:rPr><w:t xml:space="preserve">${echapper(l)}</w:t></w:r></w:p>`,
+      )
       .join("");
     const suivi = e.suivi
       .map((l, i) => `<w:p><w:pPr><w:spacing w:before="${i === 0 ? 800 : 0}" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:rPr>${rFonts("Arial")}${i === 0 ? "<w:b/>" : ""}<w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr><w:t xml:space="preserve">${echapper(l)}</w:t></w:r></w:p>`)
@@ -241,7 +248,7 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
       `<w:tbl><w:tblPr><w:tblW w:w="${total}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders>${sansBord}</w:tblBorders><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr>` +
         (mention
           ? `<w:tblGrid><w:gridCol w:w="${colLogo}"/><w:gridCol w:w="${colMention}"/><w:gridCol w:w="${droite}"/></w:tblGrid>` +
-            `<w:tr>${cellule(colLogo, bloc, "top")}${cellule(colMention, texteMention, "top", `<w:tcBorders><w:left w:val="single" w:sz="${filet}" w:space="0" w:color="000000"/></w:tcBorders>`)}${cellule(droite, service, "center")}</w:tr>` +
+            `<w:tr>${cellule(colLogo, bloc, "top")}${cellule(colMention, texteMention, "top", `<w:tcBorders><w:left w:val="single" w:sz="${filet}" w:space="0" w:color="000000"/></w:tcBorders>`)}${cellule(droite, service, "top")}</w:tr>` +
             `<w:tr>${cellule(gauche, suivi, "top", '<w:gridSpan w:val="2"/>')}${cellule(droite, date)}</w:tr>`
           : `<w:tblGrid><w:gridCol w:w="${gauche}"/><w:gridCol w:w="${droite}"/></w:tblGrid>` +
             `<w:tr>${cellule(gauche, bloc, "center")}${cellule(droite, service, "center")}</w:tr>` +

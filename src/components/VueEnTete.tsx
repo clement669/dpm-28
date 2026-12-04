@@ -21,7 +21,7 @@ import { useMagasin } from "../donnees/magasin";
 import { transport } from "../donnees/transport";
 import { Agent, nomAgent, normaliserEmail } from "../lib/agents";
 import { AttrsEnTete } from "../lib/editeurProcedure";
-import { aujourdhuiIso, BureauPapier, CLE_PAPIER, ligneDate, lignesSuivi, lirePapier, PapierEnTete, lignesMention, proportionsMention } from "../lib/papierEnTete";
+import { aujourdhuiIso, BureauPapier, CLE_PAPIER, ligneDate, lignesSuivi, lirePapier, PapierEnTete, LARGEUR_LOGO_CHARTE, lignesMention, proportionsMention } from "../lib/papierEnTete";
 import { BUREAUX } from "../lib/referentiels";
 import { preparerImage } from "../technique/images";
 import { BulleFlottante, MiniCalendrier } from "./BulleFlottante";
@@ -58,6 +58,22 @@ export function BlocMarque({ papier }: { papier: PapierEnTete }) {
   );
 }
 
+/**
+ * §PAPIER-SERVICE-PROPORTIONS — Version 0.21.4 : avec une mention, le nom du service suit lui
+ * aussi le logo (12 points pour un logo de 3,9 cm), le haut de ses capitales aligné sur celui de la
+ * mention. Le navigateur pose la ligne de base de Marianne à (interligne − 1) / 2 + 0,75 corps.
+ */
+function styleService(papier: PapierEnTete): React.CSSProperties | undefined {
+  if (!papier.mentionBloc.trim()) return undefined;
+  const p = proportionsMention(papier.largeurBloc);
+  return {
+    fontSize: `${p.corpsService}cm`,
+    lineHeight: p.interligneService,
+    paddingTop: `${Math.max(0, p.baseService - ((p.interligneService - 1) / 2 + 0.75) * p.corpsService)}cm`,
+    alignSelf: "flex-start",
+  };
+}
+
 function ImageBlocMarque({ papier }: { papier: PapierEnTete }) {
   const src = useAdresseImage(papier.blocMarque?.piece ?? 0);
   if (!papier.blocMarque) return <span className="en-tete__bloc-vide" style={{ width: `${papier.largeurBloc}cm` }}>Bloc-marque<br /><small>à déposer dans le papier à en-tête</small></span>;
@@ -89,7 +105,7 @@ export function VueEnTete({ node, updateAttributes, deleteNode, selected, editor
     <NodeViewWrapper as="div" className={`en-tete${selected ? " est-choisi" : ""}`} contentEditable={false}>
       <div className="en-tete__haut">
         <BlocMarque papier={papier} />
-        <p className="en-tete__service en-tete__modifiable" {...cliquable("service", "Modifier le nom du service")}>
+        <p className="en-tete__service en-tete__modifiable" style={styleService(papier)} {...cliquable("service", "Modifier le nom du service")}>
           {service.split("\n").map((l, i) => <span key={i}>{l}<br /></span>)}
         </p>
       </div>
@@ -267,8 +283,9 @@ export function FenetrePapierEnTete({ onFermer }: { onFermer: () => void }) {
             {envoi && <p className="fr-text--sm" aria-live="polite">{envoi}</p>}
             {erreur && <p className="fr-error-text">{erreur}</p>}
             <div className="fr-input-group fr-mt-1w">
-              <label className="fr-label" htmlFor="papier-largeur">Largeur sur la page (cm)</label>
-              <input id="papier-largeur" className="fr-input fr-input--sm papier__nombre" type="number" min={3} max={17} step={0.1} value={p.largeurBloc} onChange={(e) => setP({ ...p, largeurBloc: Number(e.target.value) || p.largeurBloc })} />
+              <label className="fr-label" htmlFor="papier-largeur">Largeur sur la page (cm)<span className="fr-hint-text">{p.mentionBloc.trim() ? `Celle du logo : ${String(LARGEUR_LOGO_CHARTE).replace(".", ",")} cm dans la charte graphique. La mention et le nom du service suivent.` : "Celle de toute l'image."}</span></label>
+              <input id="papier-largeur" className="fr-input fr-input--sm papier__nombre" type="number" min={2} max={17} step={0.1} value={p.largeurBloc} onChange={(e) => setP({ ...p, largeurBloc: Number(e.target.value) || p.largeurBloc })} />
+              {p.mentionBloc.trim() && p.largeurBloc !== LARGEUR_LOGO_CHARTE && <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-ml-1w" onClick={() => setP({ ...p, largeurBloc: LARGEUR_LOGO_CHARTE })}>Taille de la charte</button>}
             </div>
           </div>
         </div>

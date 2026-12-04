@@ -73,12 +73,27 @@ export interface ProportionsMention {
   interligne: number;
   /** Position de la première ligne de base sous le haut du logo (cm). */
   premiereBase: number;
+  /**
+   * 0.21.4 : le nom du service, à droite (« Division de la Prospective et des Moyens »), mesuré sur
+   * le modèle de courrier de la charte graphique (logo de 3,9 cm, service en 12 points gras) : son
+   * corps (cm), son interligne et sa première ligne de base, le haut de ses capitales étant aligné
+   * sur celui de la mention.
+   */
+  corpsService: number;
+  interligneService: number;
+  baseService: number;
 }
 export function proportionsMention(largeurLogo: number): ProportionsMention {
   const l = largeurLogo;
-  return { ecart: l * (34 / 339), filet: l * (3 / 339), retrait: l * (30 / 339), corps: l * (20 / 339), interligne: 1.2, premiereBase: l * (64 / 339) };
+  const corps = l * (20 / 339);
+  const premiereBase = l * (64 / 339);
+  // Marianne : capitales de 0,7 corps.
+  const corpsService = l * (0.4233 / 3.91);
+  return { ecart: l * (34 / 339), filet: l * (3 / 339), retrait: l * (30 / 339), corps, interligne: 1.2, premiereBase, corpsService, interligneService: 1.15, baseService: premiereBase - 0.7 * corps + 0.7 * corpsService };
 }
 /** La mention telle qu'imprimée : apostrophes typographiques (« d’Eure-et-Loir »). */
+/** La largeur du logo dans la charte graphique de la division (modèle de courrier 2025). */
+export const LARGEUR_LOGO_CHARTE = 3.9;
 export const lignesMention = (mention: string) => mention.trim().split("\n").map((l) => l.trim().replace(/'/g, "\u2019"));
 
 export const PAPIER_PAR_DEFAUT: PapierEnTete = {

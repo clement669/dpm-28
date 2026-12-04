@@ -6,6 +6,15 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.21.4 — l'en-tête aux proportions de la charte graphique (4 décembre 2026)
+
+- Le **nom du service** (« Division de la Prospective et des Moyens ») suit lui aussi la largeur
+  du logo : 12 points pour un logo de 3,9 cm, comme dans le modèle de courrier de la charte
+  graphique, le haut de ses capitales aligné sur celui de la mention. Même rendu dans Word.
+- **Taille de la charte** : un bouton du papier à en-tête règle le logo à 3,9 cm, sa largeur
+  dans la charte. La colonne de gauche de l'en-tête Word ne prend plus que la place du
+  bloc-marque : l'écart avec le nom du service est celui du modèle.
+
 ## 0.21.3 — un bloc-marque aux proportions officielles (4 décembre 2026)
 
 - La **mention à droite du bloc-marque** suit désormais la largeur du logo : écart, épaisseur et
