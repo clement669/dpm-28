@@ -534,6 +534,10 @@ export const TABLE_PIECES_JOINTES: DefTable = {
     { id: "TypeMime", type: "Text" },
     { id: "AjoutePar", type: "Text", formuleCreation: "user.Email" },
     { id: "AjouteLe", type: "DateTime:Europe/Paris" },
+    /** Version 0.20.1 : le texte du document (lu ou reconnu), pour la recherche. */
+    { id: "Texte", type: "Text" },
+    /** Ce que l'outil en a fait (« Texte reconnu · 8,4 Mo → 1,2 Mo »). */
+    { id: "Traitement", type: "Text" },
   ],
 };
 

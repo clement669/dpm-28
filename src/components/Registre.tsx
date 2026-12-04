@@ -64,10 +64,14 @@ export function useActionsRegistre() {
     }
   };
 
-  /** Joint le document signé (ou le courriel envoyé, en PDF). */
-  const joindre = async (e: EntreeRegistre, f: File) => {
-    const id = await transport.envoyerFichier(f);
+  /** Joint le document signé (souvent un scan : il devient cherchable et léger, §NUMERISATION-PREPARER). */
+  const joindre = async (e: EntreeRegistre, f: File, surAvance?: (message: string) => void) => {
+    const { preparerFichier } = await import("../technique/numerisation");
+    const p = await preparerFichier(f, surAvance);
+    surAvance?.("Envoi du document…");
+    const id = await transport.envoyerFichier(p.fichier);
     await m.ecrireAvecSignal([["UpdateRecord", "Registre", e.id, { Fichier: ["L", id] }]]);
+    return p.traitement;
   };
 
   return { avancer, joindre };

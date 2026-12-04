@@ -167,6 +167,15 @@ async def main():
         await capturer("courriers-word")
         await aller("#/organigramme", 1500)
         await capturer("organigramme")
+        # Version 0.20.1 : une note numérisée (fictive) jointe à un dossier, et ses dates.
+        await aller("#/dossiers/1", 1500)
+        await w.locator(".documents input[type=file]").set_input_files(str(Path(__file__).resolve().parent.parent / "banc-essai" / "ocr" / "note-numerisee.pdf"))
+        await w.locator(".document", has_text="note-numerisee").locator(".document__meta", has_text="Texte reconnu").wait_for(timeout=60000)
+        await w.get_by_role("button", name=re.compile("Placer les dates de « note")).click()
+        await w.locator(".dates-trouvees").wait_for(timeout=60000)
+        await page.wait_for_timeout(400)
+        await capturer("numerisation")
+        await page.keyboard.press("Escape")
         # Version 0.20.0 : le registre du courrier départ.
         await aller("#/registre", 1500)
         await capturer("registre")

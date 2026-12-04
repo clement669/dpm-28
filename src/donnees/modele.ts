@@ -420,6 +420,9 @@ export interface PieceJointe {
   typeMime: string;
   ajoutePar: string;
   ajouteLe: number | null;
+  /** Version 0.20.1 : le texte du document et ce que l'outil en a fait (§NUMERISATION-PREPARER). */
+  texte: string;
+  traitement: string;
 }
 
 export function versModele(l: Ligne): Modele {
@@ -460,6 +463,8 @@ export function versPieceJointe(l: Ligne): PieceJointe {
     typeMime: texte(l.TypeMime),
     ajoutePar: texte(l.AjoutePar),
     ajouteLe: nombre(l.AjouteLe),
+    texte: texte(l.Texte),
+    traitement: texte(l.Traitement),
   };
 }
 

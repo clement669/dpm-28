@@ -1,0 +1,225 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §NUMERISATION-FENETRES — Tirer d'un document un tableau (vers Excel) ou des dates (vers les
+ * jalons du dossier). Tout se lit sur le poste (§NUMERISATION) ; rien n'est créé sans qu'on l'ait
+ * relu et coché.
+ */
+import { useEffect, useState } from "react";
+import { useMagasin } from "../donnees/magasin";
+import { Dossier, PieceJointe } from "../donnees/modele";
+import { transport } from "../donnees/transport";
+import { dateSaisieVersGrist } from "../donnees/valeurs";
+import { Echeance, echeancesDuTexte, enTsv, nombreFrancais, tableauDepuisMots } from "../lib/extraction";
+import { classeur, telecharger } from "../technique/xlsx";
+import { Fenetre } from "./Fenetre";
+
+export const estPdf = (p: Pick<PieceJointe, "nom" | "typeMime">) => p.typeMime === "application/pdf" || /\.pdf$/i.test(p.nom);
+export const estImage = (p: Pick<PieceJointe, "nom" | "typeMime">) => p.typeMime.startsWith("image/") || /\.(png|jpe?g|tiff?|bmp|webp)$/i.test(p.nom);
+
+/** Le contenu d'une pièce jointe, prêt pour la lecture : les octets d'un PDF, ou l'image. */
+async function source(p: PieceJointe): Promise<Uint8Array | Blob> {
+  const b = await transport.lireFichier(p.fichier);
+  return estPdf(p) ? new Uint8Array(await b.arrayBuffer()) : b;
+}
+
+function Avance({ message, part }: { message: string; part?: number }) {
+  return (
+    <div className="lecture-avance" role="status">
+      <p className="fr-text--sm fr-mb-1w">{message}</p>
+      <div className="lecture-avance__barre" aria-hidden="true">
+        <span style={{ width: `${Math.round((part ?? 0.1) * 100)}%` }} />
+      </div>
+    </div>
+  );
+}
+
+/** §NUMERISATION-TABLEAU — Le tableau d'une page, à copier dans Excel ou à télécharger. */
+export function FenetreTableau({ piece, onFermer }: { piece: PieceJointe; onFermer: () => void }) {
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(1);
+  const [avance, setAvance] = useState<{ message: string; part?: number } | null>({ message: "Ouverture du document…" });
+  const [tableau, setTableau] = useState<string[][] | null>(null);
+  const [erreur, setErreur] = useState("");
+  const [copie, setCopie] = useState(false);
+
+  useEffect(() => {
+    let vivant = true;
+    setTableau(null);
+    setErreur("");
+    setAvance({ message: "Lecture de la page…" });
+    void (async () => {
+      try {
+        const n = await import("../technique/numerisation");
+        const r = await n.motsDePage(await source(piece), page, (message, part) => vivant && setAvance({ message, part }));
+        if (!vivant) return;
+        setPages(r.pages);
+        setTableau(tableauDepuisMots(r.mots));
+      } catch (e) {
+        if (vivant) setErreur(`La page n'a pas pu être lue : ${e instanceof Error ? e.message : String(e)}`);
+      } finally {
+        if (vivant) setAvance(null);
+      }
+    })();
+    return () => {
+      vivant = false;
+    };
+  }, [piece, page]);
+
+  const excel = () => {
+    if (!tableau?.length) return;
+    const [tete, ...lignes] = tableau;
+    const octets = classeur([{ nom: "Tableau", colonnes: tete, lignes: lignes.map((l) => l.map((c) => nombreFrancais(c) ?? c)) }]);
+    telecharger(octets, `${piece.nom.replace(/\.[^.]+$/, "")} - tableau page ${page}.xlsx`);
+  };
+
+  return (
+    <Fenetre titre="Extraire un tableau" onFermer={onFermer} large>
+      <p className="fr-text--sm texte-discret">
+        L'outil repère le plus grand tableau de la page et en range les cellules en colonnes. Relisez-le avant de vous en servir : sur un scan, un chiffre peut être mal lu.
+      </p>
+      {pages > 1 && (
+        <div className="fr-input-group fr-mb-2w" style={{ maxWidth: "12rem" }}>
+          <label className="fr-label" htmlFor="tableau-page">Page (sur {pages})</label>
+          <input id="tableau-page" className="fr-input" type="number" min={1} max={pages} value={page} onChange={(e) => setPage(Math.min(pages, Math.max(1, Number(e.target.value) || 1)))} />
+        </div>
+      )}
+      {avance && <Avance {...avance} />}
+      {erreur && <p className="fr-error-text">{erreur}</p>}
+      {tableau && !tableau.length && <p>Aucun tableau n'a été trouvé sur cette page.</p>}
+      {tableau && tableau.length > 0 && (
+        <>
+          <div className="fr-table fr-table--sm fr-table--no-caption tableau-extrait">
+            <div className="fr-table__wrapper">
+              <div className="fr-table__container">
+                <div className="fr-table__content">
+                  <table>
+                    <caption>Tableau extrait</caption>
+                    <thead>
+                      <tr>{tableau[0].map((c, i) => <th key={i} scope="col">{c}</th>)}</tr>
+                    </thead>
+                    <tbody>
+                      {tableau.slice(1).map((l, i) => (
+                        <tr key={i}>{l.map((c, k) => <td key={k} className={nombreFrancais(c) !== null ? "tableau-extrait__nombre" : ""}>{c}</td>)}</tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ul className="fr-btns-group fr-btns-group--inline fr-btns-group--right fr-btns-group--icon-left">
+            <li>
+              <button
+                type="button"
+                className="fr-btn fr-btn--secondary fr-icon-clipboard-line"
+                onClick={() => void navigator.clipboard?.writeText(enTsv(tableau)).then(() => { setCopie(true); window.setTimeout(() => setCopie(false), 2000); })}
+              >
+                {copie ? "Copié : collez dans Excel" : "Copier pour Excel"}
+              </button>
+            </li>
+            <li><button type="button" className="fr-btn fr-icon-download-line" onClick={excel}>Télécharger en Excel</button></li>
+          </ul>
+        </>
+      )}
+    </Fenetre>
+  );
+}
+
+interface Choix extends Echeance {
+  garder: boolean;
+}
+
+/** §NUMERISATION-DATES — Les dates d'une note, à placer en jalons du dossier. */
+export function FenetreDates({ piece, dossier, onFermer }: { piece: PieceJointe; dossier: Dossier; onFermer: () => void }) {
+  const m = useMagasin();
+  const [avance, setAvance] = useState<{ message: string; part?: number } | null>({ message: "Ouverture du document…" });
+  const [choix, setChoix] = useState<Choix[] | null>(null);
+  const [erreur, setErreur] = useState("");
+  const [fait, setFait] = useState(0);
+
+  useEffect(() => {
+    let vivant = true;
+    void (async () => {
+      try {
+        const n = await import("../technique/numerisation");
+        const texte = await n.texteDocument(await source(piece), (message, part) => vivant && setAvance({ message, part }));
+        if (!vivant) return;
+        // Les jalons du dossier (date Grist : secondes, minuit UTC), pour ne pas proposer deux fois le même.
+        const deja = new Set(m.jalons.filter((j) => j.dossier === dossier.id && j.date !== null).map((j) => `${new Date(j.date! * 1000).toISOString().slice(0, 10)}|${j.titre.toLowerCase()}`));
+        const aujourdhui = new Date().toISOString().slice(0, 10);
+        setChoix(echeancesDuTexte(texte).map((e) => ({ ...e, garder: e.date >= aujourdhui && !deja.has(`${e.date}|${e.titre.toLowerCase()}`) })));
+      } catch (e) {
+        if (vivant) setErreur(`Le document n'a pas pu être lu : ${e instanceof Error ? e.message : String(e)}`);
+      } finally {
+        if (vivant) setAvance(null);
+      }
+    })();
+    return () => {
+      vivant = false;
+    };
+  }, [piece]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const creer = async () => {
+    if (!choix) return;
+    const gardes = choix.filter((c) => c.garder && c.titre.trim());
+    const quand = Math.floor(Date.now() / 1000);
+    const note = (c: Choix) =>
+      [c.nature === "période" ? `Jusqu'au ${new Date(`${c.fin}T12:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.` : c.nature === "échéance" ? "Date limite." : c.nature === "début" ? "À partir de cette date." : "", `D'après « ${piece.nom} ».`]
+        .filter(Boolean)
+        .join(" ");
+    await m.ecrireAvecSignal(gardes.map((c) => ["AddRecord", "Jalons", null, { Dossier: dossier.id, Titre: c.titre.trim(), Date: dateSaisieVersGrist(c.date), Note: note(c), CreeLe: quand }]));
+    setFait(gardes.length);
+  };
+
+  const nb = choix?.filter((c) => c.garder).length ?? 0;
+  return (
+    <Fenetre titre="Placer les dates en jalons" onFermer={onFermer} large>
+      {fait > 0 ? (
+        <>
+          <p>{fait} jalon{fait > 1 ? "s ajoutés" : " ajouté"} au dossier « {dossier.titre} ».</p>
+          <ul className="fr-btns-group fr-btns-group--inline fr-btns-group--right">
+            <li><button type="button" className="fr-btn" onClick={onFermer}>Fermer</button></li>
+          </ul>
+        </>
+      ) : (
+        <>
+          <p className="fr-text--sm texte-discret">
+            Les dates trouvées dans « {piece.nom} », chacune avec un titre tiré de sa ligne. Cochez celles qui deviennent des jalons, et retouchez les titres si besoin. Les dates passées et celles déjà en jalon sont décochées.
+          </p>
+          {avance && <Avance {...avance} />}
+          {erreur && <p className="fr-error-text">{erreur}</p>}
+          {choix && !choix.length && <p>Aucune date n'a été trouvée dans ce document.</p>}
+          {choix && choix.length > 0 && (
+            <>
+              <ul className="dates-trouvees">
+                {choix.map((c, i) => (
+                  <li key={i} className={c.garder ? "" : "dates-trouvees--ecartee"}>
+                    <div className="fr-checkbox-group fr-checkbox-group--sm">
+                      <input type="checkbox" id={`date-${i}`} checked={c.garder} onChange={(e) => setChoix(choix.map((x, k) => (k === i ? { ...x, garder: e.target.checked } : x)))} />
+                      <label className="fr-label" htmlFor={`date-${i}`}>
+                        <span className="dates-trouvees__date">
+                          {new Date(`${c.date}T12:00`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long", year: "numeric" })}
+                        </span>
+                        {c.fin && <span className="fr-hint-text">jusqu'au {new Date(`${c.fin}T12:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</span>}
+                        {c.nature === "échéance" && <span className="fr-hint-text">date limite</span>}
+                        {c.nature === "début" && <span className="fr-hint-text">à partir de cette date</span>}
+                      </label>
+                    </div>
+                    <input className="fr-input dates-trouvees__titre" aria-label={`Titre du jalon du ${c.date}`} value={c.titre} onChange={(e) => setChoix(choix.map((x, k) => (k === i ? { ...x, titre: e.target.value } : x)))} />
+                    <span className="dates-trouvees__ligne" title="La ligne du document">« {c.ligne} »</span>
+                  </li>
+                ))}
+              </ul>
+              <ul className="fr-btns-group fr-btns-group--inline fr-btns-group--right">
+                <li><button type="button" className="fr-btn fr-btn--secondary" onClick={onFermer}>Annuler</button></li>
+                <li><button type="button" className="fr-btn" disabled={!nb} onClick={() => void creer()}>{nb > 1 ? `Créer ${nb} jalons` : nb === 1 ? "Créer 1 jalon" : "Aucun jalon coché"}</button></li>
+              </ul>
+            </>
+          )}
+        </>
+      )}
+    </Fenetre>
+  );
+}

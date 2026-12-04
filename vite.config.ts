@@ -21,11 +21,43 @@ const commit = (process.env.GITHUB_SHA ?? "local").slice(0, 7);
 const dateConstruction = new Date().toISOString();
 const dossierGrist = fileURLToPath(new URL("./vendor/grist-plugin-api/app/plugin/", import.meta.url));
 
+/**
+ * §CONSTRUCTION-OCR — Version 0.20.1 : la reconnaissance de texte (Tesseract.js) servie par l'outil
+ * lui-même, sans aucun appel extérieur. Ses fichiers (le travailleur, le moteur WebAssembly, les
+ * données du français) sont copiés depuis node_modules dans le dossier « ocr/ » de la publication,
+ * et servis tels quels en développement : rien à ranger à la main dans le dépôt.
+ */
+const FICHIERS_OCR: Record<string, string> = {
+  "ocr/worker.min.js": "node_modules/tesseract.js/dist/worker.min.js",
+  "ocr/core/tesseract-core-lstm.wasm.js": "node_modules/tesseract.js-core/tesseract-core-lstm.wasm.js",
+  "ocr/core/tesseract-core-simd-lstm.wasm.js": "node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm.js",
+  "ocr/core/tesseract-core-relaxedsimd-lstm.wasm.js": "node_modules/tesseract.js-core/tesseract-core-relaxedsimd-lstm.wasm.js",
+  "ocr/lang/fra.traineddata.gz": "node_modules/@tesseract.js-data/fra/4.0.0_best_int/fra.traineddata.gz",
+  "ocr/LICENCE-TESSERACT.txt": "node_modules/tesseract.js-core/LICENSE",
+};
+
 export default defineConfig({
   // Chemins relatifs : le widget fonctionne quelle que soit l'adresse de publication.
   base: "./",
   plugins: [
     react(),
+    {
+      name: "fichiers-ocr",
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          const chemin = (req.url ?? "").split("?")[0].replace(/^\//, "");
+          const source = FICHIERS_OCR[chemin];
+          if (!source) return next();
+          res.setHeader("Content-Type", chemin.endsWith(".js") ? "text/javascript" : "application/octet-stream");
+          res.end(readFileSync(new URL(`./${source}`, import.meta.url)));
+        });
+      },
+      generateBundle() {
+        for (const [nom, source] of Object.entries(FICHIERS_OCR)) {
+          this.emitFile({ type: "asset", fileName: nom, source: readFileSync(new URL(`./${source}`, import.meta.url)) });
+        }
+      },
+    },
     {
       // §BANC-PIECES-JOINTES — Les pièces jointes et le téléchargement simulés du banc d'essai.
       // Développement seulement : imite l'API des pièces jointes de Grist

@@ -6,6 +6,26 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.20.1 — les documents numérisés (4 décembre 2026)
+
+Lot 16, suite : un scan devient un vrai document, sans quitter le poste.
+
+- **À l'ajout d'un PDF** (dans un dossier, ou la version signée d'un courrier au registre) :
+  un PDF numérisé est relu page par page et devient **cherchable** (le texte se sélectionne, se
+  copie, se trouve avec Ctrl + F) ; il est aussi **allégé**, chaque page gardée à 200 points par
+  pouce, sans perte visible (une note de deux pages : 602 Ko → 178 Ko). Un PDF déjà numérique
+  n'est qu'allégé, s'il y gagne. La ligne du document dit ce qui a été fait ; en cas d'échec, le
+  fichier part tel quel.
+- **Rendre le texte cherchable** après coup, pour les PDF joints avant cette version.
+- **Extraire un tableau** d'un PDF ou d'une image : les cellules rangées en colonnes, à copier
+  pour Excel ou à télécharger en fichier Excel (les nombres y sont de vrais nombres).
+- **Placer les dates du document en jalons** : une note de cadrage ou un calendrier de campagne
+  donne ses dates, chacune avec un titre tiré de sa ligne ; les périodes, les dates limites et les
+  dates sans année sont comprises. On coche, on retouche, on crée.
+- Tout se fait **sur le poste** : Tesseract (reconnaissance de texte), pdf.js et pdf-lib sont
+  publiés avec l'outil (dossier `ocr/` ; environ 7 Mo chargés à la première lecture).
+- Dans Grist : **Mettre à jour le document** (colonnes Texte et Traitement de PiecesJointes).
+
 ## 0.20.0 — le registre du courrier départ (4 décembre 2026)
 
 Lot 16, suite : un numéro pour chaque courrier, et le chemin du parapheur, visible de tous.

@@ -133,6 +133,13 @@ l'outil, lui, ne supprime jamais, il annule. Ensuite, l'administrateur saisit le
 habituels et leur bloc de signature : registre, lien « Les signataires et leurs blocs de
 signature » en bas de page (clé « Signataires » de Configuration).
 
+**Version 0.20.1.** La mise à jour crée les colonnes Texte (le texte lu dans le document, pour
+la recherche) et Traitement (ce qui a été fait : texte reconnu, allègement) de la table
+PiecesJointes. La lecture des scans ne demande rien d'autre : Tesseract, pdf.js et pdf-lib sont
+publiés avec l'outil (dossier `ocr/` ; un poste en charge environ 7 Mo à la première lecture, gardés
+par le navigateur) et travaillent sur le poste, sans aucun appel extérieur. Si un pare-feu
+bloquait les fichiers WebAssembly (`.wasm.js`), les PDF partiraient simplement tels quels.
+
 **Clés de la table Configuration écrites par l'outil lui-même.** « DerniereSauvegarde » et
 « DerniereSauvegardePar » retiennent la dernière sauvegarde complète ; « PeriodesEcartees » garde
 les vacances décochées lors de l'ouverture des tableaux d'une année, pour ne plus les reproposer ;

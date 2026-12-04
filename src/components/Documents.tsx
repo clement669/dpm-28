@@ -15,13 +15,19 @@ import { genreFichier, genreLien, iconeFichier, tailleLisible, TAILLE_MAX } from
 import { adresseValide, domaine } from "../lib/personnalisation";
 import { BoutonAide } from "./Aide";
 import { MessageErreur } from "./Erreur";
+import { estImage, estPdf, FenetreDates, FenetreTableau } from "./Numerisation";
 
 type Element = { type: "lien"; lien: Lien; quand: number } | { type: "piece"; piece: PieceJointe; quand: number };
 
 interface EnCours {
   nom: string;
   erreur?: string;
+  /** Version 0.20.1 : où en est la lecture du texte (PDF numérisé). */
+  message?: string;
 }
+
+/** Au-delà, même un PDF numérisé ne se prépare pas sur le poste (mémoire du navigateur). */
+const TAILLE_MAX_PREPARATION = 200 * 1024 * 1024;
 
 /**
  * « Documents et liens » d'un dossier : liens vers Docs, Tchap, Grist ou d'autres sites, et
@@ -41,6 +47,8 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
   const [aRetirer, setARetirer] = useState<string | null>(null);
   const [erreur, setErreur] = useState<unknown>(null);
   const [ouverture, setOuverture] = useState<number | null>(null);
+  const [fenetre, setFenetre] = useState<{ quoi: "tableau" | "dates"; piece: PieceJointe } | null>(null);
+  const [relecture, setRelecture] = useState<{ id: number; message: string } | null>(null);
   const champFichier = useRef<HTMLInputElement>(null);
   const editable = modifiable && !m.enTantQue;
 
@@ -59,14 +67,25 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
     setEnvois(fichiers.map((f) => ({ nom: f.name })));
     for (const [i, f] of fichiers.entries()) {
       const marquer = (erreur?: string) => setEnvois((avant) => avant.map((e, k) => (k === i ? { ...e, erreur } : e)));
-      if (f.size > TAILLE_MAX) {
+      const annoncer = (message: string) => setEnvois((avant) => avant.map((e, k) => (k === i ? { ...e, message } : e)));
+      if (f.size > (/\.pdf$/i.test(f.name) ? TAILLE_MAX_PREPARATION : TAILLE_MAX)) {
         marquer(`trop lourd (${tailleLisible(f.size)}, ${tailleLisible(TAILLE_MAX)} au plus)`);
         continue;
       }
       try {
-        const id = await transport.envoyerFichier(f);
+        // §DOCUMENTS-PREPARER — Un PDF numérisé devient cherchable et léger avant l'envoi (§NUMERISATION-PREPARER).
+        const { preparerFichier } = await import("../technique/numerisation");
+        const p = await preparerFichier(f, (message) => annoncer(message));
+        if (p.fichier.size > TAILLE_MAX) {
+          marquer(`trop lourd (${tailleLisible(p.fichier.size)}, ${tailleLisible(TAILLE_MAX)} au plus)`);
+          continue;
+        }
+        annoncer("Envoi en cours…");
+        const id = await transport.envoyerFichier(p.fichier);
         const quand = Math.floor(Date.now() / 1000);
-        const r = await m.ecrireAvecSignal([["AddRecord", "PiecesJointes", null, { Dossier: d.id, Fichier: ["L", id], Nom: f.name, Taille: f.size, TypeMime: f.type, AjouteLe: quand }]]);
+        const r = await m.ecrireAvecSignal([
+          ["AddRecord", "PiecesJointes", null, { Dossier: d.id, Fichier: ["L", id], Nom: f.name, Taille: p.fichier.size, TypeMime: p.fichier.type || f.type, AjouteLe: quand, Texte: p.texte.slice(0, 100000), Traitement: p.traitement }],
+        ]);
         await tracer("PiecesJointes", Number(r[0]), "création", f.name, 0, `${nomAgent(m.moi)} a joint « ${f.name} » au dossier « ${d.titre} ».`);
         setEnvois((avant) => avant.map((e, k) => (k === i ? { ...e, erreur: "" } : e)));
       } catch (x) {
@@ -94,6 +113,26 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
       setErreur(x);
     } finally {
       setOuverture(null);
+    }
+  };
+
+  /** Un PDF joint avant la version 0.20.1 : on le relit, et on le remplace par sa version cherchable. */
+  const rendreCherchable = async (p: PieceJointe) => {
+    setRelecture({ id: p.id, message: "Ouverture…" });
+    try {
+      const blob = await transport.lireFichier(p.fichier);
+      const { preparerFichier } = await import("../technique/numerisation");
+      const r = await preparerFichier(new File([blob], p.nom, { type: "application/pdf" }), (message) => setRelecture({ id: p.id, message }));
+      const valeurs: Record<string, unknown> = { Texte: r.texte.slice(0, 100000), Traitement: r.traitement || "Texte lu" };
+      if (r.fichier.size !== blob.size) {
+        const id = await transport.envoyerFichier(r.fichier);
+        Object.assign(valeurs, { Fichier: ["L", id], Taille: r.fichier.size });
+      }
+      await m.ecrireAvecSignal([["UpdateRecord", "PiecesJointes", p.id, valeurs]]);
+    } catch (e) {
+      setErreur(e);
+    } finally {
+      setRelecture(null);
     }
   };
 
@@ -159,6 +198,7 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
             const auteur = nomAgent(trouverAgent(m.agents, x.type === "lien" ? x.lien.creePar : x.piece.ajoutePar));
             const meta = [
               x.type === "lien" ? genreLien(x.lien.adresse).nom : `${genreFichier(x.piece.nom)} · ${tailleLisible(x.piece.taille)}`,
+              x.type === "piece" && relecture?.id === x.piece.id ? relecture.message : x.type === "piece" ? x.piece.traitement : "",
               tache ? `tâche « ${tache.titre} »` : "",
               [auteur, x.quand ? `le ${dateCourte(Math.floor(x.quand / 86400) * 86400, jour)}` : ""].filter(Boolean).join(" "),
             ].filter(Boolean).join(" · ");
@@ -175,6 +215,17 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
                   )}
                   <span className="document__meta">{meta}</span>
                 </span>
+                {x.type === "piece" && (estPdf(x.piece) || estImage(x.piece)) && x.piece.fichier > 0 && (
+                  <span className="document__outils">
+                    {editable && estPdf(x.piece) && !x.piece.texte && !x.piece.traitement && relecture?.id !== x.piece.id && (
+                      <button type="button" className="bouton-icone fr-icon-scan-line" aria-label={`Rendre le texte de « ${x.piece.nom} » cherchable`} title="Rendre le texte cherchable (et alléger le fichier s'il est numérisé)" onClick={() => void rendreCherchable(x.piece)} />
+                    )}
+                    <button type="button" className="bouton-icone fr-icon-table-line" aria-label={`Extraire un tableau de « ${x.piece.nom} »`} title="Extraire un tableau (vers Excel)" onClick={() => setFenetre({ quoi: "tableau", piece: x.piece })} />
+                    {editable && (
+                      <button type="button" className="bouton-icone fr-icon-calendar-event-line" aria-label={`Placer les dates de « ${x.piece.nom} » en jalons`} title="Placer les dates du document en jalons" onClick={() => setFenetre({ quoi: "dates", piece: x.piece })} />
+                    )}
+                  </span>
+                )}
                 {editable &&
                   (aRetirer === cle ? (
                     <span className="document__confirmation">
@@ -192,7 +243,7 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
               <span className={`document__icone ${e.erreur ? "fr-icon-warning-line" : "fr-icon-upload-line"}`} aria-hidden="true" />
               <span className="document__texte">
                 <span className="document__titre">{e.nom}</span>
-                <span className="document__meta">{e.erreur ? `Non envoyé : ${e.erreur}.` : "Envoi en cours…"}</span>
+                <span className="document__meta">{e.erreur ? `Non envoyé : ${e.erreur}.` : e.message ?? "Envoi en cours…"}</span>
               </span>
               {e.erreur && <button type="button" className="bouton-icone fr-icon-close-line" aria-label="Fermer" title="Fermer" onClick={() => setEnvois((avant) => avant.filter((x) => x !== e))} />}
             </li>
@@ -200,6 +251,8 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
         </ul>
       )}
       {survol && <div className="documents__depot" aria-hidden="true"><span className="fr-icon-upload-line" /> Déposez les fichiers pour les joindre au dossier</div>}
+      {fenetre?.quoi === "tableau" && <FenetreTableau piece={fenetre.piece} onFermer={() => setFenetre(null)} />}
+      {fenetre?.quoi === "dates" && <FenetreDates piece={fenetre.piece} dossier={d} onFermer={() => setFenetre(null)} />}
     </section>
   );
 }

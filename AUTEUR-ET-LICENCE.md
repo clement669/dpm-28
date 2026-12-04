@@ -99,6 +99,21 @@ ONLYOFFICE ; une ligne y a été corrigée, décrite dans `public/correcteur/LIS
 et l'AGPL v3 sont compatibles : l'ensemble reste distribué sous AGPL v3, Grammalecte sous sa
 propre licence.
 
+## Tesseract, pdf.js et pdf-lib
+
+La lecture des documents numérisés (dossier `ocr/` de la publication, copié depuis les
+dépendances au moment de la construction) s'appuie sur :
+
+- **Tesseract.js** 7.0.0 et son moteur **tesseract.js-core** 7.0.0, portage pour le navigateur du
+  moteur de reconnaissance Tesseract, sous licence Apache 2.0 (texte dans
+  `ocr/LICENCE-TESSERACT.txt`) ;
+- les données du français **fra** (version « best_int » 4.0.0), issues du dépôt tessdata du
+  projet Tesseract (Apache 2.0), distribuées par le paquet `@tesseract.js-data/fra` ;
+- **pdf.js** 6.5 de la fondation Mozilla (paquet `pdfjs-dist`), sous licence Apache 2.0 ;
+- **pdf-lib** 1.17.1 d'Andrew Dillon, sous licence MIT.
+
+Ces licences sont compatibles avec l'AGPL v3 ; chaque bibliothèque reste sous sa propre licence.
+
 ## Le Système de design de l'État
 
 L'interface utilise le Système de design de l'État (DSFR). Son code est libre, mais la marque de

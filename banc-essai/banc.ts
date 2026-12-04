@@ -346,6 +346,9 @@ if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "
         Commentaire: "Le point-virgule est d'usage dans nos notes au comité.", Par: "julie.bernard@ac-orleans-tours.fr", Le: maintenant - 3600,
       });
     }
+    // 0.20.1 : le texte des pièces jointes.
+    ajouterColonne(table("PiecesJointes"), "Texte", { type: "Text", isFormula: false });
+    ajouterColonne(table("PiecesJointes"), "Traitement", { type: "Text", isFormula: false });
     // 0.20.0 : le registre du courrier départ, avec des signataires fictifs.
     creerTableSimple("Registre", [
       ["Numero", "Text"], ["Annee", "Int"], ["Objet", "Text"], ["Nature", "Choice"], ["Destinataires", "Text"], ["NbDestinataires", "Int"], ["Dossier", "Ref:Dossiers"],

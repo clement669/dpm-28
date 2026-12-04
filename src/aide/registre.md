@@ -40,7 +40,7 @@ Quand le courrier est rattaché à un dossier, le dossier le dit de lui-même : 
 Dans le détail d'un courrier (un clic sur son numéro) :
 
 - **Imprimer le papillon du parapheur** : numéro, objet, destinataires, rédacteur et son poste, signataire, avec les cases du visa et des observations ;
-- **Joindre la version signée** : le scan ou le PDF du courrier signé, rangé avec la ligne du registre ;
+- **Joindre la version signée** : le scan ou le PDF du courrier signé, rangé avec la ligne du registre ; un scan y est rendu cherchable et allégé (voir [Les documents numérisés](aide:numerisation)) ;
 - **Annuler ce courrier**, s'il ne part pas.
 
 ## Les signataires {#signataires}

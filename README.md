@@ -43,7 +43,7 @@ et seulement d'une adresse, sans nom ni autre information.
 
 ## Où en est-on
 
-Nous en sommes au **lot 16 (hub métier), version 0.20.0**. L'outil compte aujourd'hui :
+Nous en sommes au **lot 16 (hub métier), version 0.20.1**. L'outil compte aujourd'hui :
 
 - l'accueil, « Mes dossiers », la fiche d'un dossier avec ses tâches, ses jalons, ses situations
   d'attente et sa discussion ;
@@ -76,7 +76,9 @@ Nous en sommes au **lot 16 (hub métier), version 0.20.0**. L'outil compte aujou
   l'administration), chaque remarque avec sa source ; dictionnaire de la division et
   contestations ;
 - le registre du courrier départ : numéro sans collision possible, circuit du parapheur (visa,
-  cabinet, signature, envoi) relié aux situations des dossiers, papillon à imprimer, signataires.
+  cabinet, signature, envoi) relié aux situations des dossiers, papillon à imprimer, signataires ;
+- les documents numérisés : PDF rendus cherchables et allégés à l'ajout, tableaux extraits vers
+  Excel, dates d'une note placées en jalons, le tout sur le poste.
 
 Le détail, lot par lot, est consigné dans le [journal des versions](CHANGELOG.md).
 

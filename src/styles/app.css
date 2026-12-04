@@ -5877,3 +5877,19 @@ html:has(.courriers-navigation) { scroll-padding-top: calc(var(--hauteur-barre, 
 .registre-historique { margin-top: 1rem; font-size: 0.8125rem; }
 .registre-historique ul { margin: 0.5rem 0 0; padding-left: 1rem; }
 .registre-table .fr-badge, .registre-action .fr-btn { white-space: nowrap; }
+
+/* §STYLE-NUMERISATION — Version 0.20.1 : lecture des documents, tableaux et dates extraits. */
+.document__outils { display: inline-flex; gap: 0.125rem; margin-left: auto; }
+.lecture-avance { margin: 1rem 0; }
+.lecture-avance__barre { height: 0.375rem; border-radius: 1rem; background: var(--background-contrast-grey); overflow: hidden; }
+.lecture-avance__barre span { display: block; height: 100%; background: var(--background-action-high-blue-france); transition: width 0.3s ease; }
+@media (prefers-reduced-motion: reduce) { .lecture-avance__barre span { transition: none; } }
+.tableau-extrait { max-height: 50vh; overflow: auto; margin-bottom: 1rem; }
+.tableau-extrait__nombre { text-align: right; font-variant-numeric: tabular-nums; }
+.dates-trouvees { margin: 0 0 1rem; padding: 0; list-style: none; }
+.dates-trouvees li { display: grid; grid-template-columns: 13rem 1fr; gap: 0.25rem 1rem; align-items: center; padding: 0.625rem 0; border-top: 1px solid var(--border-default-grey); }
+.dates-trouvees__date { font-weight: 700; font-variant-numeric: tabular-nums; }
+.dates-trouvees__titre { margin: 0; }
+.dates-trouvees__ligne { grid-column: 2; font-size: 0.75rem; color: var(--text-mention-grey); }
+.dates-trouvees--ecartee .dates-trouvees__date, .dates-trouvees--ecartee .dates-trouvees__titre { opacity: 0.6; }
+@media (max-width: 40em) { .dates-trouvees li { grid-template-columns: 1fr; } .dates-trouvees__ligne { grid-column: 1; } }

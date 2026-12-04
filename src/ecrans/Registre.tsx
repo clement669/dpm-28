@@ -251,8 +251,8 @@ function DetailCourrier({ e, qui, onFermer }: { e: EntreeRegistre; qui: (email: 
         onChange={(x) => {
           const f = x.target.files?.[0];
           if (!f) return;
-          setEnvoi("Envoi du document…");
-          void joindre(e, f).then(() => setEnvoi("Document joint.")).catch((err) => setEnvoi(`Le document n'a pas pu être joint : ${err instanceof Error ? err.message : String(err)}`));
+          setEnvoi("Préparation du document…");
+          void joindre(e, f, setEnvoi).then((t) => setEnvoi(t ? `Document joint (${t.charAt(0).toLowerCase()}${t.slice(1)}).` : "Document joint.")).catch((err) => setEnvoi(`Le document n'a pas pu être joint : ${err instanceof Error ? err.message : String(err)}`));
         }}
       />
       <ul className="fr-btns-group fr-btns-group--sm fr-btns-group--icon-left fr-mt-2w">

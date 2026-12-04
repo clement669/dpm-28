@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-388 repères, en 64 domaines.
+404 repères, en 67 domaines.
 
 ## ACCUEIL
 
@@ -172,6 +172,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§CONSTRUCTION` | La configuration de Vite (construction du widget) et de Vitest (tests). | `vite.config.ts` |
 | `§CONSTRUCTION-LANCEUR` | Le lanceur, qui charge toujours la dernière version publiée. | `vite.config.ts` |
+| `§CONSTRUCTION-OCR` | Version 0.20.1 : la reconnaissance de texte (Tesseract.js) servie par l'outil | `vite.config.ts` |
 
 ## CORRECTEUR
 
@@ -280,6 +281,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§DOCUMENTS-BLOC` | Le bloc « Documents et liens » d'une fiche : liens, pièces jointes, glisser-déposer. | `src/components/Documents.tsx` |
 | `§DOCUMENTS-LIENS` | Les documents d'un dossier (lot 12) : liens (Docs, Tchap, Grist, sites…) et | `src/lib/documents.ts` |
+| `§DOCUMENTS-PREPARER` | Un PDF numérisé devient cherchable et léger avant l'envoi (§NUMERISATION-PREPARER). | `src/components/Documents.tsx` |
 
 ## DONNEES
 
@@ -358,6 +360,14 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§EXPORT-EXCEL` | L'export Excel des données de la division (lot 9). | `src/technique/export.ts` |
 | `§EXPORT-FEUILLES` | Les onglets du classeur, un par sujet. Pour exporter une nouvelle table, c'est ici. | `src/technique/export.ts` |
 | `§EXPORT-XLSX` | L'écriture d'un classeur Excel (.xlsx) dans le navigateur, sans service extérieur. | `src/technique/xlsx.ts` |
+
+## EXTRACTION
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§EXTRACTION` | Ce que l'on tire d'un document : un tableau, des dates. | `src/lib/extraction.ts` |
+| `§EXTRACTION-CALENDRIER` | Les dates d'un texte (une note, un calendrier de campagne), chacune | `src/lib/extraction.ts` |
+| `§EXTRACTION-TABLEAU` | Le plus grand tableau de la page : la plus longue suite de lignes à | `src/lib/extraction.ts` |
 
 ## FICHE
 
@@ -451,6 +461,20 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§NOTIFICATIONS-RAPPELS` | Les rappels d'échéance que mon widget doit créer pour moi (3 jours avant, et le dépassement). | `src/lib/notifications.ts` |
 | `§NOTIFICATIONS-REGLES` | Les notifications, affichées dans l'outil seulement (un courriel | `src/lib/notifications.ts` |
 
+## NUMERISATION
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§NUMERISATION` | Les documents numérisés, sur le poste : lire, reconnaître, alléger. | `src/technique/numerisation.ts` |
+| `§NUMERISATION-ANALYSER` | Le PDF a-t-il son texte ? Moins de 30 caractères par page en moyenne : c'est un scan. | `src/technique/numerisation.ts` |
+| `§NUMERISATION-CHERCHABLE` | Un PDF numérisé (ou une image) devient un PDF léger dont le texte | `src/technique/numerisation.ts` |
+| `§NUMERISATION-DATES` | Les dates d'une note, à placer en jalons du dossier. | `src/components/Numerisation.tsx` |
+| `§NUMERISATION-FENETRES` | Tirer d'un document un tableau (vers Excel) ou des dates (vers les | `src/components/Numerisation.tsx` |
+| `§NUMERISATION-MOTS` | Les mots d'une page, avec leur position : lus dans le PDF s'il est numérique, reconnus sinon. | `src/technique/numerisation.ts` |
+| `§NUMERISATION-PREPARER` | Ce que l'outil fait d'un fichier avant de le joindre : un PDF numérisé | `src/technique/numerisation.ts` |
+| `§NUMERISATION-TABLEAU` | Le tableau d'une page, à copier dans Excel ou à télécharger. | `src/components/Numerisation.tsx` |
+| `§NUMERISATION-TEXTE` | Le texte de tout le document (pour en tirer des dates). | `src/technique/numerisation.ts` |
+
 ## ORGANIGRAMME
 
 | Repère | De quoi il s'agit | Fichier |
@@ -477,6 +501,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PAUSE-BLAGUES` | Le bouton « Une pause ? » : les blagues de la table Blagues, tirées sans répétition. | `src/lib/blagues.ts` |
 | `§PAUSE-BLAGUES-INITIALES` | Les blagues livrées avec l'outil, ajoutées une seule fois à un document. | `src/lib/blagues.ts` |
 | `§PAUSE-BOUTON` | Le bouton « Une pause ? » : une blague racontée en trois temps. | `src/components/Pause.tsx` |
+
+## PDF
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§PDF-ASSEMBLER` | Un PDF numérisé, refait : plus léger, et dont le texte se sélectionne et se cherche. | `src/lib/pdfCherchable.ts` |
 
 ## PERSONNALISATION
 
@@ -653,6 +683,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-MINI-TCHAT` | Mini-tchat | `src/styles/app.css` |
 | `§STYLE-MISES-JOUR` | Mises à jour | `src/styles/app.css` |
 | `§STYLE-NOTIFICATIONS` | Lot 5 : notifications | `src/styles/app.css` |
+| `§STYLE-NUMERISATION` | Version 0.20.1 : lecture des documents, tableaux et dates extraits. | `src/styles/app.css` |
 | `§STYLE-ORGANIGRAMME` | L'organigramme : la tête, les bureaux, et les traits qui les relient | `src/styles/app.css` |
 | `§STYLE-PAGES-APPLICATION` | Lot 1 : pages de l'application | `src/styles/app.css` |
 | `§STYLE-PANNEAU-LATERAL` | Panneau latéral | `src/styles/app.css` |
