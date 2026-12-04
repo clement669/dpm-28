@@ -6,6 +6,15 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.24.2 — les écrits sur téléphone (4 décembre 2026)
+
+- **Ruban en une ligne** sur téléphone : annuler, rétablir, gras, italique, souligné, et trois
+  menus qui se déplient (Texte, Paragraphe, Insérer), à grandes cases pour le doigt ; un toucher
+  sur la feuille les referme. Le ruban complet occupait la moitié de l'écran.
+- **L'en-tête de courrier garde ses proportions** quand la feuille est plus étroite qu'une page
+  A4 (téléphone, fenêtre réduite) : il est réduit d'un bloc, au lieu de se recomposer en colonnes
+  écrasées. Sur téléphone, la feuille a des marges étroites : le texte se lit sans zoomer.
+
 ## 0.24.1 — boîte à outils : annuaire (4 décembre 2026)
 
 - **Liste d'établissements** : écoles, collèges, lycées ou mairies filtrés comme dans les courriers

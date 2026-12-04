@@ -31,6 +31,10 @@ Le ruban suit l'ordre dans lequel on s'en sert :
 
 **Mise en page**, au bout du ruban, règle tout le document, pour tous ceux qui l'écrivent : police, taille et interligne par défaut, et les **marges** (Normales, Étroites, Larges, ou au centimètre près). La feuille à l'écran est une vraie page A4 : ce que vous voyez est ce que Word et l'impression donneront.
 
+### Sur un téléphone {#mobile}
+
+Le ruban tient en une ligne : annuler, rétablir, gras, italique, souligné, puis trois menus qui se déplient d'un toucher : **Texte** (titre, sous-titre, couleur, police, taille), **Paragraphe** (alignement, listes, encadré, séparateur, interligne) et **Insérer** (lien, image, en-tête, mise en page). Touchez la feuille pour refermer un menu. La feuille garde des marges étroites, pour que le texte se lise sans zoomer ; l'en-tête de courrier, lui, est réduit d'un bloc à la largeur de l'écran et garde les proportions qu'il aura dans Word et à l'impression.
+
 ![Un en-tête de courrier, et le choix des agents qui suivent l'affaire](captures/redaction-entete.png)
 
 ## L'en-tête de courrier {#en-tete}

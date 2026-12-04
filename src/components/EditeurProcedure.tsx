@@ -157,11 +157,42 @@ export const PILES_POLICE: Record<string, string> = {
 
 export function styleFeuille(r: ReglagesDocument): CSSProperties {
   return {
+    // 0.24.2 : la largeur du texte sur la page A4, pour que l'en-tête garde ses proportions (§ECRITS-ECHELLE-EN-TETE).
+    ["--largeur-texte" as string]: `${Math.max(5, 21 - r.marges.gauche - r.marges.droite)}cm`,
     ["--police" as string]: PILES_POLICE[r.police],
     ["--taille" as string]: `${r.taille}pt`,
     ["--interligne" as string]: String(r.interligne),
     padding: `${r.marges.haut}cm ${r.marges.droite}cm ${r.marges.bas}cm ${r.marges.gauche}cm`,
   };
+}
+
+/**
+ * §ECRITS-ECHELLE-EN-TETE — Version 0.24.2 : l'en-tête de courrier est composé pour la largeur du
+ * texte sur une page A4 (bloc-marque, mention, « Affaire suivie par » et date côte à côte, comme
+ * dans Word). Quand la feuille est plus étroite (téléphone, fenêtre réduite), il est réduit d'un
+ * bloc à la largeur disponible, au lieu de se recomposer de travers : il garde ses proportions.
+ * Le texte du document, lui, garde sa taille et se lit sans zoomer.
+ */
+export function useEchelleEnTete(r: ReglagesDocument) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const cm = 96 / 2.54;
+    const nominal = Math.max(5, 21 - r.marges.gauche - r.marges.droite) * cm;
+    const mesurer = () => {
+      const s = getComputedStyle(el);
+      const dispo = el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+      // Moins de 1,5 % d'écart (la bordure de la feuille) : rien à réduire.
+      const e = dispo / nominal;
+      el.style.setProperty("--echelle-en-tete", e > 0.985 ? "1" : Math.max(0.3, e).toFixed(3));
+    };
+    mesurer();
+    const o = new ResizeObserver(mesurer);
+    o.observe(el);
+    return () => o.disconnect();
+  }, [r.marges.gauche, r.marges.droite]);
+  return ref;
 }
 
 /** Range une image dans Grist (pièce jointe, tenue par une ligne d'ImagesEcrits). */
@@ -608,8 +639,9 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
     };
   }, [editor, relire, corrige, correcteur.version]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const echelle = useEchelleEnTete(reglages);
   return (
-    <div className="procedure__editeur" style={styleFeuille(reglages)}>
+    <div ref={echelle} className="procedure__editeur" style={styleFeuille(reglages)}>
       <EditorContent editor={editor} />
       {bulle && editor && (
         <BulleCorrection

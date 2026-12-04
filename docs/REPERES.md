@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-539 repères, en 75 domaines.
+541 repères, en 76 domaines.
 
 ## ACCUEIL
 
@@ -435,10 +435,17 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DROITS-REGLES` | Les droits : qui voit et qui modifie quoi. | `src/lib/droits.ts` |
 | `§DROITS-VOIR-DETAIL` | Peut-on voir (et donc modifier) le détail de ce dossier ? | `src/lib/droits.ts` |
 
+## ECRAN
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§ECRAN-ETROIT` | Version 0.24.2 : l'écran est-il celui d'un téléphone (moins de 48 em de large) ? | `src/hooks/useEcranEtroit.ts` |
+
 ## ECRITS
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§ECRITS-ECHELLE-EN-TETE` | Version 0.24.2 : l'en-tête de courrier est composé pour la largeur du | `src/components/EditeurProcedure.tsx` |
 | `§ECRITS-ENTETE` | Le nœud en-tête (schéma). Ses valeurs vides se remplissent automatiquement à | `src/lib/editeurProcedure.ts` |
 | `§ECRITS-ENTETE-VUE` | Version 0.21.0 : l'en-tête d'un courrier, inséré d'un clic. | `src/components/VueEnTete.tsx` |
 | `§ECRITS-FEUILLE` | Les réglages du document, appliqués à la feuille : une page A4 (21 cm), les | `src/components/EditeurProcedure.tsx` |

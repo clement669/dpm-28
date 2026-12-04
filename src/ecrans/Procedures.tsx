@@ -23,7 +23,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { Avatar } from "../components/Avatar";
 import { ChampTexte } from "../components/ChampTexte";
-import { ActionsEcrit, EditeurProcedure, styleFeuille, SuiviEdition } from "../components/EditeurProcedure";
+import { ActionsEcrit, EditeurProcedure, styleFeuille, SuiviEdition, useEchelleEnTete } from "../components/EditeurProcedure";
 import { RubanProcedure } from "../components/RubanEcrit";
 import { Fenetre } from "../components/Fenetre";
 import { FilDiscussion } from "../components/FilDiscussion";
@@ -746,8 +746,10 @@ function FenetreVersion({ p, titre, sousTitre, version, peutRevenir, onRevenir, 
 function LecteurProcedure({ doc }: { doc: NoeudPM }) {
   const extensions = useMemo(() => extensionsProcedure({ image: ReactNodeViewRenderer(VueImage), enTete: ReactNodeViewRenderer(VueEnTete) }), []);
   const editor = useEditor({ extensions, content: doc.toJSON(), editable: false, editorProps: { attributes: { class: "procedure__texte", lang: "fr" } } }, [doc]);
+  const reglages = reglagesDe(doc.attrs);
+  const echelle = useEchelleEnTete(reglages);
   return (
-    <div className="procedure__editeur" style={styleFeuille(reglagesDe(doc.attrs))}>
+    <div ref={echelle} className="procedure__editeur" style={styleFeuille(reglages)}>
       <EditorContent editor={editor} />
     </div>
   );

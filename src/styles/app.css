@@ -6538,3 +6538,73 @@ button.palette-couleurs__pastille:hover { transform: scale(1.12); }
 .secteur-fiche__liste dd { margin: 0; display: flex; flex-direction: column; gap: 0.125rem; align-items: flex-start; }
 .secteur-fiche__ecoles { margin: 0; padding-left: 1rem; }
 @media (max-width: 36em) { .secteur-fiche__liste { grid-template-columns: 1fr; } .secteur-fiche__liste dd { margin-bottom: 0.5rem; } }
+
+/* ————————————————————————————————————————————— §STYLE-ECRITS-MOBILE (0.24.2) : les écrits sur téléphone */
+/* L'en-tête de courrier garde ses proportions : composé à la largeur du texte d'une page A4, réduit d'un bloc (§ECRITS-ECHELLE-EN-TETE). */
+.procedure__texte .en-tete { width: var(--largeur-texte, auto); max-width: none; zoom: var(--echelle-en-tete, 1); }
+.ruban--mobile { display: block; padding: 0.25rem; }
+.ruban-mobile__ligne { display: flex; align-items: center; justify-content: space-between; gap: 0.125rem; overflow-x: auto; scrollbar-width: none; }
+.ruban-mobile__ligne::-webkit-scrollbar { display: none; }
+.ruban--mobile .ruban__bouton { flex: none; min-width: 2.5rem; height: 2.5rem; }
+.ruban-mobile__menu { gap: 0.25rem; padding: 0 0.5rem; }
+.ruban-mobile__titre-menu { font-size: 0.8125rem; font-weight: 500; }
+.ruban-mobile__fleche { transition: transform 0.2s ease; }
+.ruban-mobile__menu[aria-expanded="true"] .ruban-mobile__fleche { transform: rotate(180deg); }
+.ruban-mobile__separation { flex: none; width: 1px; height: 1.5rem; margin: 0 0.125rem; background: var(--border-default-grey); }
+.ruban-mobile__panneau {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 0.375rem);
+  z-index: 8;
+  max-height: 60vh;
+  overflow: auto;
+  padding: 0.75rem;
+  border: 1px solid var(--border-default-grey);
+  border-radius: 0.75rem;
+  background: var(--background-default-grey);
+  box-shadow: 0 8px 28px rgba(0, 0, 18, 0.18);
+  animation: apparition-etiquette 0.18s var(--ressort);
+}
+.ruban-mobile__cases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.375rem; }
+.ruban-mobile__case {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 3.75rem;
+  padding: 0.5rem 0.25rem;
+  border-radius: 0.5rem;
+  background: var(--background-alt-grey);
+  color: var(--text-default-grey);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-align: center;
+  transition: background 0.15s, transform 0.15s var(--ressort);
+}
+.ruban-mobile__case:active:not(:disabled) { transform: scale(0.95); }
+.ruban-mobile__case.est-actif { background: var(--background-action-low-blue-france); color: var(--text-action-high-blue-france); font-weight: 700; }
+.ruban-mobile__case:disabled { opacity: 0.4; }
+.ruban-mobile__visuel { display: flex; align-items: center; justify-content: center; height: 1.5rem; font-size: 1.125rem; }
+.ruban-mobile__apercu-titre { font-weight: 700; font-size: 1.25rem; color: var(--text-action-high-blue-france); }
+.ruban-mobile__apercu-sous-titre { font-weight: 700; font-size: 1rem; }
+.ruban-mobile__intertitre { margin: 0.875rem 0 0.375rem; font-size: 0.75rem; color: var(--text-mention-grey); }
+.ruban--mobile .palette-couleurs { grid-template-columns: repeat(6, 2.25rem); gap: 0.5rem; }
+.ruban--mobile .palette-couleurs > .palette-couleurs__pastille { width: 2.25rem; height: 2.25rem; }
+.ruban-mobile__listes { display: flex; gap: 0.75rem; margin-top: 0.875rem; }
+.ruban-mobile__listes label { flex: 1; display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.75rem; color: var(--text-mention-grey); }
+.ruban-mobile__listes .ruban__liste { width: 100%; height: 2.5rem; border-color: var(--border-default-grey); font-size: 0.9375rem; color: var(--text-default-grey); }
+.ruban--mobile .ruban__lien { margin: 0.375rem 0 0; }
+.ruban--mobile .ruban__lien .fr-input { width: auto; flex: 1; }
+@media (max-width: 47.99em) {
+  /* Sur téléphone, la feuille garde des marges étroites : le texte se lit et s'écrit sans zoomer. */
+  .procedure__editeur { padding: 1.25rem 1rem 2rem !important; min-height: 60vh; }
+  .procedure__ruban { top: calc(var(--hauteur-barre, 4.5rem) + 0.25rem); }
+}
+/* Sur un téléphone, les trois menus se reconnaissent à leur icône : la ligne tient sans défiler. */
+@media (max-width: 29.99em) {
+  .ruban-mobile__titre-menu { display: none; }
+  .ruban--mobile .ruban__bouton { min-width: 2.25rem; }
+  .ruban-mobile__menu { padding: 0 0.375rem; gap: 0.125rem; }
+}

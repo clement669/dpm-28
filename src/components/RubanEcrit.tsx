@@ -17,11 +17,18 @@
  *
  * Les listes déroulantes affichent ce qui s'applique à l'endroit du curseur ; « Document » veut dire
  * « celle du document » (réglée dans Mise en page).
+ *
+ * Version 0.24.2 (§PROCEDURES-RUBAN-MOBILE) : sur un téléphone, le ruban complet occupait la moitié
+ * de l'écran. Il y devient une seule ligne : annuler, rétablir, gras, italique, souligné, puis trois
+ * menus qui se déplient sous la ligne (Texte, Paragraphe, Insérer), avec de grandes cibles pour le
+ * doigt. L'outil vit dans un cadre de Grist : il ne peut pas se coller au-dessus du clavier du
+ * téléphone de façon fiable ; la ligne reste donc en haut, comme le ruban sur un ordinateur.
  */
 import { Editor } from "@tiptap/core";
 import { useEditorState } from "@tiptap/react";
-import { Fragment, RefObject, useRef, useState } from "react";
+import { Fragment, RefObject, useEffect, useRef, useState } from "react";
 import { INTERLIGNES, MARGES_TYPES, Marges, POLICES, reglagesDe, ReglagesDocument, TAILLES } from "../lib/editeurProcedure";
+import { useEcranEtroit } from "../hooks/useEcranEtroit";
 import { BulleFlottante } from "./BulleFlottante";
 import type { ActionsEcrit } from "./EditeurProcedure";
 
@@ -75,6 +82,23 @@ export function RubanProcedure({ editeur, actionsRef, envoiImage }: { editeur: E
   const [lien, setLien] = useState<string | null>(null);
   const [couleur, setCouleur] = useState<HTMLElement | null>(null);
   const [page, setPage] = useState<HTMLElement | null>(null);
+  const [menu, setMenu] = useState<"" | "texte" | "paragraphe" | "inserer">("");
+  const etroit = useEcranEtroit();
+  const rubanMobile = useRef<HTMLDivElement>(null);
+  // Un menu ouvert se referme quand on touche ailleurs (la feuille, la page) ou qu'on appuie sur Échap.
+  useEffect(() => {
+    if (!menu) return;
+    const ailleurs = (e: Event) => {
+      if (!rubanMobile.current?.contains(e.target as Node)) setMenu("");
+    };
+    const echap = (e: KeyboardEvent) => e.key === "Escape" && setMenu("");
+    document.addEventListener("pointerdown", ailleurs);
+    document.addEventListener("keydown", echap);
+    return () => {
+      document.removeEventListener("pointerdown", ailleurs);
+      document.removeEventListener("keydown", echap);
+    };
+  }, [menu]);
   const fichier = useRef<HTMLInputElement>(null);
   const actif = Boolean(editeur?.isEditable);
   const ch = () => editeur!.chain().focus();
@@ -96,6 +120,190 @@ export function RubanProcedure({ editeur, actionsRef, envoiImage }: { editeur: E
   const icone = (c: string) => <span className={`${c} fr-icon--sm`} aria-hidden="true" />;
   const r = etat?.reglages;
 
+  /* Les pièces communes aux deux rubans : champ de fichier, saisie du lien, palette, mise en page. */
+  const champFichier = (
+    <input
+      ref={fichier}
+      type="file"
+      accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,.svg"
+      multiple
+      hidden
+      onChange={(e) => {
+        const f = [...(e.target.files ?? [])];
+        e.target.value = "";
+        if (f.length) actionsRef?.current?.insererImages(f);
+      }}
+    />
+  );
+  const saisieLien = lien !== null && (
+    <form
+      className="ruban__lien"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const href = lien.trim();
+        if (href) ch().extendMarkRange("link").setLink({ href: /^[a-z]+:/i.test(href) ? href : `https://${href}` }).run();
+        else ch().extendMarkRange("link").unsetLink().run();
+        setLien(null);
+      }}
+    >
+      <input className="fr-input fr-input--sm" autoFocus type="url" inputMode="url" aria-label="Adresse du lien" placeholder="https://… (vide : retirer le lien)" value={lien} onChange={(e) => setLien(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setLien(null)} />
+      <button type="submit" className="fr-btn fr-btn--sm">OK</button>
+    </form>
+  );
+  const palette = (fermer: () => void) => (
+    <div className="palette-couleurs">
+      <button type="button" className={`palette-couleurs__auto${!etat?.couleur ? " est-choisie" : ""}`} onMouseDown={(e) => e.preventDefault()} onClick={() => { ch().unsetColor().run(); fermer(); }}>
+        <span className="palette-couleurs__pastille" style={{ background: "#161616" }} aria-hidden="true" /> Automatique
+      </button>
+      {COULEURS_TEXTE.map((c) => (
+        <button
+          key={c.valeur}
+          type="button"
+          className={`palette-couleurs__pastille${etat?.couleur?.toLowerCase() === c.valeur ? " est-choisie" : ""}`}
+          style={{ background: c.valeur }}
+          title={c.nom}
+          aria-label={c.nom}
+          aria-pressed={etat?.couleur?.toLowerCase() === c.valeur}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => { ch().setColor(c.valeur).run(); fermer(); }}
+        />
+      ))}
+    </div>
+  );
+  const listePolice = (
+    <select className="ruban__liste ruban__liste--police" aria-label="Police" title="Police" disabled={!actif} value={etat?.police ?? ""} onChange={(e) => (e.target.value ? ch().setFontFamily(e.target.value).run() : ch().unsetFontFamily().run())}>
+      <option value="">{r ? `${r.police} (doc.)` : "Police"}</option>
+      {POLICES.map((p) => <option key={p} value={p}>{p}</option>)}
+    </select>
+  );
+  const listeTaille = (
+    <select className="ruban__liste ruban__liste--taille" aria-label="Taille" title="Taille, en points" disabled={!actif} value={etat?.taille ? String(etat.taille) : ""} onChange={(e) => (e.target.value ? ch().setFontSize(`${e.target.value}pt`).run() : ch().unsetFontSize().run())}>
+      <option value="">{r ? `${virgule(r.taille)} (doc.)` : "Taille"}</option>
+      {[...new Set([...TAILLES, ...(etat?.taille ? [etat.taille] : [])])].sort((a, b) => a - b).map((t) => <option key={t} value={t}>{virgule(t)}</option>)}
+    </select>
+  );
+  const listeInterligne = (
+    <select
+      className="ruban__liste ruban__liste--interligne"
+      aria-label="Interligne"
+      title="Interligne du paragraphe"
+      disabled={!actif}
+      value={etat?.interligne ? String(etat.interligne) : ""}
+      onChange={(e) => {
+        const v = e.target.value ? Number(e.target.value) : null;
+        ch().updateAttributes("paragraph", { interligne: v }).updateAttributes("heading", { interligne: v }).run();
+      }}
+    >
+      <option value="">{r ? `↕ ${virgule(r.interligne)} (doc.)` : "Interligne"}</option>
+      {INTERLIGNES.map((i) => <option key={i} value={i}>↕ {virgule(i)}</option>)}
+    </select>
+  );
+  const ALIGNEMENTS = [
+    ["left", "Aligner à gauche", "Ctrl Maj L", "fr-icon-align-left", "À gauche"],
+    ["center", "Centrer", "Ctrl Maj E", "fr-icon-align-center", "Centré"],
+    ["right", "Aligner à droite", "Ctrl Maj R", "fr-icon-align-right", "À droite"],
+    ["justify", "Justifier", "Ctrl Maj J", "fr-icon-align-justify", "Justifié"],
+  ] as const;
+  const aligner = (v: (typeof ALIGNEMENTS)[number][0]) => (v === "left" ? ch().unsetTextAlign().run() : ch().setTextAlign(v).run());
+
+  if (etroit) {
+    /** Une grande case de menu : icône (ou texte) et libellé ; le menu se referme après l'action. */
+    const caseMenu = (libelle: string, estActif: boolean | undefined, action: () => void, visuel: React.ReactNode, garder = false, desactive = false) => (
+      <button
+        type="button"
+        className={`ruban-mobile__case${estActif ? " est-actif" : ""}`}
+        aria-pressed={estActif}
+        disabled={!actif || desactive}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => {
+          action();
+          if (!garder) setMenu("");
+        }}
+      >
+        <span className="ruban-mobile__visuel" aria-hidden="true">{visuel}</span>
+        <span className="ruban-mobile__libelle">{libelle}</span>
+      </button>
+    );
+    const ouvrirMenu = (m: typeof menu, libelle: string, icone_: string) => (
+      <button
+        type="button"
+        className={`ruban__bouton ruban-mobile__menu${menu === m ? " est-actif" : ""}`}
+        aria-expanded={menu === m}
+        aria-label={libelle}
+        disabled={!actif}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => setMenu(menu === m ? "" : m)}
+      >
+        {icone(icone_)}
+        <span className="ruban-mobile__titre-menu">{libelle}</span>
+        <span className="fr-icon-arrow-down-s-line fr-icon--xs ruban-mobile__fleche" aria-hidden="true" />
+      </button>
+    );
+    return (
+      <div ref={rubanMobile} className="ruban ruban--mobile" role="toolbar" aria-label="Mise en forme">
+        <div className="ruban-mobile__ligne">
+          {bouton("Annuler", "", undefined, () => ch().undo().run(), icone("fr-icon-arrow-go-back-line"), !etat?.annuler)}
+          {bouton("Rétablir", "", undefined, () => ch().redo().run(), icone("fr-icon-arrow-go-forward-line"), !etat?.refaire)}
+          <span className="ruban-mobile__separation" aria-hidden="true" />
+          {bouton("Gras", "", etat?.gras, () => ch().toggleBold().run(), <strong>G</strong>)}
+          {bouton("Italique", "", etat?.italique, () => ch().toggleItalic().run(), <em>I</em>)}
+          {bouton("Souligné", "", etat?.souligne, () => ch().toggleUnderline().run(), <u>S</u>)}
+          <span className="ruban-mobile__separation" aria-hidden="true" />
+          {ouvrirMenu("texte", "Texte", "fr-icon-font-size")}
+          {ouvrirMenu("paragraphe", "Paragraphe", "fr-icon-align-left")}
+          {ouvrirMenu("inserer", "Insérer", "fr-icon-add-line")}
+        </div>
+        {menu === "texte" && (
+          <div className="ruban-mobile__panneau" role="group" aria-label="Texte">
+            <div className="ruban-mobile__cases">
+              {caseMenu("Titre", etat?.titre, () => ch().toggleHeading({ level: 2 }).run(), <span className="ruban-mobile__apercu-titre">T</span>)}
+              {caseMenu("Sous-titre", etat?.sousTitre, () => ch().toggleHeading({ level: 3 }).run(), <span className="ruban-mobile__apercu-sous-titre">T</span>)}
+              {caseMenu("Texte normal", !etat?.titre && !etat?.sousTitre, () => ch().setParagraph().run(), <span>¶</span>)}
+              {caseMenu("Effacer la mise en forme", undefined, () => ch().unsetAllMarks().run(), icone("fr-icon-eraser-line"))}
+            </div>
+            <p className="ruban-mobile__intertitre">Couleur</p>
+            {palette(() => setMenu(""))}
+            <div className="ruban-mobile__listes">
+              <label>Police {listePolice}</label>
+              <label>Taille {listeTaille}</label>
+            </div>
+          </div>
+        )}
+        {menu === "paragraphe" && (
+          <div className="ruban-mobile__panneau" role="group" aria-label="Paragraphe">
+            <div className="ruban-mobile__cases">
+              {ALIGNEMENTS.map(([v, , , i, court]) => <Fragment key={v}>{caseMenu(court, etat?.alignement === v, () => aligner(v), icone(i), true)}</Fragment>)}
+              {caseMenu("Liste à puces", etat?.puces, () => ch().toggleBulletList().run(), icone("fr-icon-list-unordered"))}
+              {caseMenu("Liste numérotée", etat?.numeros, () => ch().toggleOrderedList().run(), icone("fr-icon-list-ordered"))}
+              {caseMenu("À retenir", etat?.encadre, () => ch().toggleBlockquote().run(), icone("fr-icon-information-line"))}
+              {caseMenu("Séparateur", undefined, () => ch().setHorizontalRule().run(), icone("fr-icon-subtract-line"))}
+            </div>
+            <div className="ruban-mobile__listes">
+              <label>Interligne {listeInterligne}</label>
+            </div>
+          </div>
+        )}
+        {menu === "inserer" && (
+          <div className="ruban-mobile__panneau" role="group" aria-label="Insérer">
+            <div className="ruban-mobile__cases">
+              {caseMenu(etat?.lien ? "Modifier le lien" : "Lien", etat?.lien, () => setLien(editeur?.getAttributes("link").href ?? ""), icone("fr-icon-link"))}
+              {caseMenu("Image", undefined, () => fichier.current?.click(), icone("fr-icon-image-add-line"), false, !actionsRef)}
+              {caseMenu(etat?.enTete ? "Aller à l'en-tête" : "En-tête de courrier", etat?.enTete, () => actionsRef?.current?.insererEnTete(), icone("fr-icon-layout-top-line"), false, !actionsRef)}
+              <button type="button" className="ruban-mobile__case" disabled={!actif} onMouseDown={(e) => e.preventDefault()} onClick={(e) => { setPage(e.currentTarget); }}>
+                <span className="ruban-mobile__visuel" aria-hidden="true">{icone("fr-icon-layout-line")}</span>
+                <span className="ruban-mobile__libelle">Mise en page</span>
+              </button>
+            </div>
+          </div>
+        )}
+        {champFichier}
+        {envoiImage && <span className="ruban__envoi" role="status"><span className="fr-icon-refresh-line fr-icon--sm" aria-hidden="true" /> {envoiImage}</span>}
+        {saisieLien}
+        {page && editeur && r && <BulleMiseEnPage ancre={page} editeur={editeur} r={r} onFermer={() => { setPage(null); setMenu(""); }} />}
+      </div>
+    );
+  }
+
   return (
     <div className="ruban ruban--procedure" role="toolbar" aria-label="Mise en forme">
       <div className="ruban__groupe" aria-label="Historique">
@@ -107,28 +315,8 @@ export function RubanProcedure({ editeur, actionsRef, envoiImage }: { editeur: E
         {bouton("Sous-titre", "Ctrl Alt 3", etat?.sousTitre, () => ch().toggleHeading({ level: 3 }).run(), <span className="ruban__texte">Sous-titre</span>)}
       </div>
       <div className="ruban__groupe" aria-label="Police">
-        <select
-          className="ruban__liste ruban__liste--police"
-          aria-label="Police"
-          title="Police"
-          disabled={!actif}
-          value={etat?.police ?? ""}
-          onChange={(e) => (e.target.value ? ch().setFontFamily(e.target.value).run() : ch().unsetFontFamily().run())}
-        >
-          <option value="">{r ? `${r.police} (doc.)` : "Police"}</option>
-          {POLICES.map((p) => <option key={p} value={p}>{p}</option>)}
-        </select>
-        <select
-          className="ruban__liste ruban__liste--taille"
-          aria-label="Taille"
-          title="Taille, en points"
-          disabled={!actif}
-          value={etat?.taille ? String(etat.taille) : ""}
-          onChange={(e) => (e.target.value ? ch().setFontSize(`${e.target.value}pt`).run() : ch().unsetFontSize().run())}
-        >
-          <option value="">{r ? `${virgule(r.taille)} (doc.)` : "Taille"}</option>
-          {[...new Set([...TAILLES, ...(etat?.taille ? [etat.taille] : [])])].sort((a, b) => a - b).map((t) => <option key={t} value={t}>{virgule(t)}</option>)}
-        </select>
+        {listePolice}
+        {listeTaille}
       </div>
       <div className="ruban__groupe" aria-label="Mise en forme">
         {bouton("Gras", "Ctrl B", etat?.gras, () => ch().toggleBold().run(), <strong>G</strong>)}
@@ -149,28 +337,8 @@ export function RubanProcedure({ editeur, actionsRef, envoiImage }: { editeur: E
         </button>
       </div>
       <div className="ruban__groupe" aria-label="Alignement et interligne">
-        {(
-          [
-            ["left", "Aligner à gauche", "Ctrl Maj L", "fr-icon-align-left"],
-            ["center", "Centrer", "Ctrl Maj E", "fr-icon-align-center"],
-            ["right", "Aligner à droite", "Ctrl Maj R", "fr-icon-align-right"],
-            ["justify", "Justifier", "Ctrl Maj J", "fr-icon-align-justify"],
-          ] as const
-        ).map(([v, l, k, i]) => <Fragment key={v}>{bouton(l, k, etat?.alignement === v, () => (v === "left" ? ch().unsetTextAlign().run() : ch().setTextAlign(v).run()), icone(i))}</Fragment>)}
-        <select
-          className="ruban__liste ruban__liste--interligne"
-          aria-label="Interligne"
-          title="Interligne du paragraphe"
-          disabled={!actif}
-          value={etat?.interligne ? String(etat.interligne) : ""}
-          onChange={(e) => {
-            const v = e.target.value ? Number(e.target.value) : null;
-            ch().updateAttributes("paragraph", { interligne: v }).updateAttributes("heading", { interligne: v }).run();
-          }}
-        >
-          <option value="">{r ? `↕ ${virgule(r.interligne)} (doc.)` : "Interligne"}</option>
-          {INTERLIGNES.map((i) => <option key={i} value={i}>↕ {virgule(i)}</option>)}
-        </select>
+        {ALIGNEMENTS.map(([v, l, k, i]) => <Fragment key={v}>{bouton(l, k, etat?.alignement === v, () => aligner(v), icone(i))}</Fragment>)}
+        {listeInterligne}
       </div>
       <div className="ruban__groupe" aria-label="Listes et blocs">
         {bouton("Liste à puces", "Ctrl Maj 8", etat?.puces, () => ch().toggleBulletList().run(), icone("fr-icon-list-unordered"))}
@@ -182,18 +350,7 @@ export function RubanProcedure({ editeur, actionsRef, envoiImage }: { editeur: E
         {bouton(etat?.lien ? "Modifier le lien" : "Ajouter un lien", "Ctrl K", etat?.lien, () => setLien(editeur?.getAttributes("link").href ?? ""), icone("fr-icon-link"))}
         {bouton("Insérer une image (ou collez-la, ou glissez-la dans le texte)", "", undefined, () => fichier.current?.click(), icone("fr-icon-image-add-line"), !actionsRef)}
         {bouton(etat?.enTete ? "Aller à l'en-tête" : "Insérer l'en-tête de courrier (bloc-marque, date, suivi par)", "", etat?.enTete, () => actionsRef?.current?.insererEnTete(), <><span className="fr-icon-layout-top-line fr-icon--sm" aria-hidden="true" /><span className="ruban__texte">En-tête</span></>, !actionsRef)}
-        <input
-          ref={fichier}
-          type="file"
-          accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,.svg"
-          multiple
-          hidden
-          onChange={(e) => {
-            const f = [...(e.target.files ?? [])];
-            e.target.value = "";
-            if (f.length) actionsRef?.current?.insererImages(f);
-          }}
-        />
+        {champFichier}
       </div>
       <div className="ruban__groupe" aria-label="Mise en page">
         <button type="button" className="ruban__bouton ruban__bouton--texte" aria-haspopup="dialog" disabled={!actif} title="Police, taille et interligne par défaut, marges" onMouseDown={(e) => e.preventDefault()} onClick={(e) => setPage(page ? null : e.currentTarget)}>
@@ -203,40 +360,10 @@ export function RubanProcedure({ editeur, actionsRef, envoiImage }: { editeur: E
       </div>
       {envoiImage && <span className="ruban__envoi" role="status"><span className="fr-icon-refresh-line fr-icon--sm" aria-hidden="true" /> {envoiImage}</span>}
 
-      {lien !== null && (
-        <form
-          className="ruban__lien"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const href = lien.trim();
-            if (href) ch().extendMarkRange("link").setLink({ href: /^[a-z]+:/i.test(href) ? href : `https://${href}` }).run();
-            else ch().extendMarkRange("link").unsetLink().run();
-            setLien(null);
-          }}
-        >
-          <input className="fr-input fr-input--sm" autoFocus aria-label="Adresse du lien" placeholder="https://… (vide : retirer le lien)" value={lien} onChange={(e) => setLien(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setLien(null)} />
-          <button type="submit" className="fr-btn fr-btn--sm">OK</button>
-        </form>
-      )}
+      {saisieLien}
       {couleur && editeur && (
         <BulleFlottante ancre={couleur} titre="Couleur du texte" onFermer={() => setCouleur(null)} largeur={14.5}>
-          <div className="palette-couleurs">
-            <button type="button" className={`palette-couleurs__auto${!etat?.couleur ? " est-choisie" : ""}`} onClick={() => { ch().unsetColor().run(); setCouleur(null); }}>
-              <span className="palette-couleurs__pastille" style={{ background: "#161616" }} aria-hidden="true" /> Automatique
-            </button>
-            {COULEURS_TEXTE.map((c) => (
-              <button
-                key={c.valeur}
-                type="button"
-                className={`palette-couleurs__pastille${etat?.couleur?.toLowerCase() === c.valeur ? " est-choisie" : ""}`}
-                style={{ background: c.valeur }}
-                title={c.nom}
-                aria-label={c.nom}
-                aria-pressed={etat?.couleur?.toLowerCase() === c.valeur}
-                onClick={() => { ch().setColor(c.valeur).run(); setCouleur(null); }}
-              />
-            ))}
-          </div>
+          {palette(() => setCouleur(null))}
         </BulleFlottante>
       )}
       {page && editeur && r && <BulleMiseEnPage ancre={page} editeur={editeur} r={r} onFermer={() => setPage(null)} />}
