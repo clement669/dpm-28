@@ -6,6 +6,20 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.21.8 — des tableaux numérisés bien mieux lus (4 décembre 2026)
+
+- **Pages à l'envers ou couchées** : le copieur enregistre souvent une page dans le mauvais sens ;
+  lue telle quelle, elle ne donnait que des signes sans suite. L'outil essaie désormais les quatre
+  sens et garde le bon, puis corrige la légère inclinaison du scan. Le PDF rendu cherchable se lit
+  droit.
+- **Tableaux à filets** : les traits du tableau sont repérés sur l'image ; chaque case garde tout
+  son contenu, sur plusieurs lignes au besoin, et les titres fusionnés restent d'un seul tenant.
+  Sur un scan, chaque case est lue à part : les petits nombres imprimés sont bien mieux lus. Un
+  cadre accolé au tableau (coordonnées de l'agent) est écarté.
+- **Écriture manuscrite** : elle n'est pas lue par l'outil. Une case manuscrite, cochée ou tamponnée
+  est laissée vide (et comptée) plutôt que remplie de signes au hasard.
+- Copier pour Excel garde les cases sur plusieurs lignes.
+
 ## 0.21.7 — plus de curseur fantôme après un rechargement (4 décembre 2026)
 
 - Quand l'outil se rechargeait avec un écrit ouvert (bannière de mise à jour, F5), la page

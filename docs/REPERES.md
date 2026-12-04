@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-445 repères, en 73 domaines.
+449 repères, en 73 domaines.
 
 ## ACCUEIL
 
@@ -399,6 +399,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§EXTRACTION` | Ce que l'on tire d'un document : un tableau, des dates. | `src/lib/extraction.ts` |
 | `§EXTRACTION-CALENDRIER` | Les dates d'un texte (une note, un calendrier de campagne), chacune | `src/lib/extraction.ts` |
+| `§EXTRACTION-GRILLE` | Version 0.21.8 : un tableau à filets (traits de la grille repérés sur | `src/lib/extraction.ts` |
 | `§EXTRACTION-TABLEAU` | Le plus grand tableau de la page : la plus longue suite de lignes à | `src/lib/extraction.ts` |
 
 ## FICHE
@@ -506,11 +507,14 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§NUMERISATION` | Les documents numérisés, sur le poste : lire, reconnaître, alléger. | `src/technique/numerisation.ts` |
 | `§NUMERISATION-ANALYSER` | Le PDF a-t-il son texte ? Moins de 30 caractères par page en moyenne : c'est un scan. | `src/technique/numerisation.ts` |
+| `§NUMERISATION-CASES` | Version 0.21.8 : sur un scan, chaque case d'un tableau à filets est lue à | `src/technique/numerisation.ts` |
 | `§NUMERISATION-CHERCHABLE` | Un PDF numérisé (ou une image) devient un PDF léger dont le texte | `src/technique/numerisation.ts` |
 | `§NUMERISATION-DATES` | Les dates d'une note, à placer en jalons du dossier. | `src/components/Numerisation.tsx` |
 | `§NUMERISATION-FENETRES` | Tirer d'un document un tableau (vers Excel) ou des dates (vers les | `src/components/Numerisation.tsx` |
+| `§NUMERISATION-GRILLE` | Version 0.21.8 : les traits d'un tableau, repérés sur l'image d'une page. | `src/technique/grille.ts` |
 | `§NUMERISATION-MOTS` | Les mots d'une page, avec leur position : lus dans le PDF s'il est numérique, reconnus sinon. | `src/technique/numerisation.ts` |
 | `§NUMERISATION-PREPARER` | Ce que l'outil fait d'un fichier avant de le joindre : un PDF numérisé | `src/technique/numerisation.ts` |
+| `§NUMERISATION-REDRESSER` | Version 0.21.8 : une page numérisée de travers. | `src/technique/numerisation.ts` |
 | `§NUMERISATION-TABLEAU` | Le tableau d'une page, à copier dans Excel ou à télécharger. | `src/components/Numerisation.tsx` |
 | `§NUMERISATION-TEXTE` | Le texte de tout le document (pour en tirer des dates). | `src/technique/numerisation.ts` |
 

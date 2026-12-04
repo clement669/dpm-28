@@ -101,15 +101,100 @@ function chargerTesseract(surAvance?: SurAvance): Promise<Travailleur> {
 interface Lecture {
   texte: string;
   mots: Mot[];
+  /** L'image effectivement lue : remise à l'endroit et redressée (les mots s'y rapportent). */
+  toile: HTMLCanvasElement;
+  /** Quarts de tour appliqués (0 à 3, sens horaire) pour la remettre à l'endroit. */
+  quart: number;
 }
 
-async function lire(image: HTMLCanvasElement | Blob, surAvance?: SurAvance): Promise<Lecture> {
-  const w = await chargerTesseract(surAvance);
-  const r = await w.recognize(image, {}, { text: true, blocks: true });
-  const mots: Mot[] = (r.data.blocks ?? []).flatMap((b) =>
-    b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words.map((x) => ({ texte: x.text, x0: x.bbox.x0, y0: x.bbox.y0, x1: x.bbox.x1, y1: x.bbox.y1, ligneY0: l.bbox.y0, ligneY1: l.bbox.y1 })))),
+/** Les mots reconnus, avec leur confiance (0 à 100). */
+async function reconnaitre(w: Travailleur, c: HTMLCanvasElement) {
+  const r = await w.recognize(c, {}, { text: true, blocks: true });
+  const mots = (r.data.blocks ?? []).flatMap((b) =>
+    b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words.map((x) => ({ texte: x.text, x0: x.bbox.x0, y0: x.bbox.y0, x1: x.bbox.x1, y1: x.bbox.y1, ligneY0: l.bbox.y0, ligneY1: l.bbox.y1, confiance: x.confidence })))),
   );
   return { texte: r.data.text, mots };
+}
+
+/**
+ * §NUMERISATION-REDRESSER — Version 0.21.8 : une page numérisée de travers.
+ *
+ * Un copieur enregistre souvent une page à l'envers, ou couchée, et le PDF la fait pivoter à
+ * l'affichage (ou pas). Lue telle quelle, elle ne donne que des signes sans suite. On essaie
+ * donc, sur une image réduite, les quatre sens de lecture, et l'on garde celui qui donne le plus
+ * de vrais mots lus avec assurance (au moins trois lettres, confiance d'au moins 80 sur 100).
+ * L'essai s'arrête au premier sens net. Puis on corrige la légère inclinaison du scan (jusqu'à
+ * 3 degrés), qui gêne la lecture et le repérage des filets d'un tableau (§NUMERISATION-GRILLE).
+ */
+const COTE_ESSAI = 1600;
+const motsSurs = (mots: { texte: string; confiance: number }[]) => mots.filter((m) => m.confiance >= 80 && /^[\p{L}'’-]{3,}$/u.test(m.texte)).length;
+
+function tourner(c: HTMLCanvasElement, quart: number): HTMLCanvasElement {
+  if (!quart) return c;
+  const t = quart % 2 ? toile(c.height, c.width) : toile(c.width, c.height);
+  const ctx = t.getContext("2d")!;
+  ctx.translate(t.width / 2, t.height / 2);
+  ctx.rotate((quart * Math.PI) / 2);
+  ctx.drawImage(c, -c.width / 2, -c.height / 2);
+  return t;
+}
+
+function pivoter(c: HTMLCanvasElement, degres: number, relue = false): HTMLCanvasElement {
+  const t = toile(c.width, c.height);
+  const ctx = t.getContext("2d", { willReadFrequently: relue })!;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, t.width, t.height);
+  ctx.translate(t.width / 2, t.height / 2);
+  ctx.rotate((degres * Math.PI) / 180);
+  ctx.drawImage(c, -c.width / 2, -c.height / 2);
+  return t;
+}
+
+async function sensDeLecture(w: Travailleur, c: HTMLCanvasElement, prefere: number, surAvance?: SurAvance): Promise<number> {
+  const petite = reduire(c, Math.min(1, COTE_ESSAI / Math.max(c.width, c.height)));
+  const ordre = [prefere, ...[0, 2, 1, 3].filter((q) => q !== prefere)];
+  let meilleur = { quart: prefere, score: -1 };
+  for (const q of ordre) {
+    const { mots } = await reconnaitre(w, tourner(petite, q));
+    const score = motsSurs(mots);
+    const lisibles = mots.filter((m) => /\p{L}{3,}/u.test(m.texte)).length;
+    // Un sens net : beaucoup de mots sûrs, et la plupart des mots le sont.
+    if (score >= 15 && score >= 0.5 * lisibles) return q;
+    if (score > meilleur.score) meilleur = { quart: q, score };
+    surAvance?.("Recherche du sens de la page…");
+  }
+  return meilleur.quart;
+}
+
+/** L'inclinaison (en degrés) qui rend les lignes de la page les plus nettes. */
+function inclinaison(c: HTMLCanvasElement): number {
+  const petite = reduire(c, Math.min(1, 900 / Math.max(c.width, c.height)));
+  let meilleur = { angle: 0, v: -1 };
+  for (let k = -30; k <= 30; k++) {
+    const t = pivoter(petite, k / 10, true);
+    const d = t.getContext("2d", { willReadFrequently: true })!.getImageData(0, 0, t.width, t.height).data;
+    const sommes = new Float64Array(t.height);
+    for (let y = 0; y < t.height; y++) {
+      let s = 0;
+      for (let x = 0, p = y * t.width * 4; x < t.width; x++, p += 4) if (d[p] + d[p + 1] + d[p + 2] < 3 * 140) s++;
+      sommes[y] = s;
+    }
+    const moyenne = sommes.reduce((a, b) => a + b, 0) / sommes.length;
+    const v = sommes.reduce((a, b) => a + (b - moyenne) ** 2, 0);
+    if (v > meilleur.v) meilleur = { angle: k / 10, v };
+  }
+  return meilleur.angle;
+}
+
+async function lire(image: HTMLCanvasElement | Blob, surAvance?: SurAvance, quartPrefere = 0): Promise<Lecture> {
+  const w = await chargerTesseract(surAvance);
+  const c = image instanceof HTMLCanvasElement ? image : await imageEnToile(image);
+  const quart = await sensDeLecture(w, c, quartPrefere, surAvance);
+  let droite = tourner(c, quart);
+  const angle = inclinaison(droite);
+  if (Math.abs(angle) >= 0.15) droite = pivoter(droite, angle);
+  const r = await reconnaitre(w, droite);
+  return { texte: r.texte, mots: r.mots.map(({ confiance: _, ...m }) => m), toile: droite, quart };
 }
 
 // ————————————————————————————————————————————————————————————— Pages
@@ -183,17 +268,21 @@ export async function rendreCherchable(source: Uint8Array | Blob, titre: string,
   let texte = "";
   if (source instanceof Uint8Array) {
     const doc = await ouvrirPdf(source);
+    // Les pages d'un même scan ont presque toujours le même sens : on essaie d'abord le précédent.
+    let quart = 0;
     for (let n = 1; n <= doc.numPages; n++) {
       surAvance(`Lecture du texte : page ${n} sur ${doc.numPages}`, (n - 1) / doc.numPages);
       const page = await doc.getPage(n);
       const vue = page.getViewport({ scale: 1 });
-      const grande = await dessinerPage(page, RESOLUTION_LECTURE);
-      const lu = await lire(grande, surAvance);
+      const lu = await lire(await dessinerPage(page, RESOLUTION_LECTURE), surAvance, quart);
+      quart = lu.quart;
+      // La page gardée est remise à l'endroit : le PDF produit se lit droit.
+      const grande = lu.toile;
       const petite = reduire(grande, RESOLUTION_SORTIE / RESOLUTION_LECTURE);
       const f = petite.width / grande.width;
       pages.push({
-        largeurPt: vue.width,
-        hauteurPt: vue.height,
+        largeurPt: quart % 2 ? vue.height : vue.width,
+        hauteurPt: quart % 2 ? vue.width : vue.height,
         jpeg: await enJpeg(petite),
         largeurPx: petite.width,
         hauteurPx: petite.height,
@@ -205,8 +294,8 @@ export async function rendreCherchable(source: Uint8Array | Blob, titre: string,
     await doc.fermer();
   } else {
     surAvance("Lecture du texte de l'image", 0);
-    const grande = await imageEnToile(source);
-    const lu = await lire(grande, surAvance);
+    const lu = await lire(source, surAvance);
+    const grande = lu.toile;
     // Une image sans résolution connue : on la suppose à 300 points par pouce (scan courant).
     const largeurPt = (grande.width / RESOLUTION_LECTURE) * 72;
     const petite = reduire(grande, Math.min(1, RESOLUTION_SORTIE / RESOLUTION_LECTURE));
@@ -219,10 +308,11 @@ export async function rendreCherchable(source: Uint8Array | Blob, titre: string,
 }
 
 /** §NUMERISATION-MOTS — Les mots d'une page, avec leur position : lus dans le PDF s'il est numérique, reconnus sinon. */
-export async function motsDePage(source: Uint8Array | Blob, numero: number, surAvance: SurAvance = () => {}): Promise<{ mots: Mot[]; pages: number }> {
+export async function motsDePage(source: Uint8Array | Blob, numero: number, surAvance: SurAvance = () => {}): Promise<{ mots: Mot[]; pages: number; toile: HTMLCanvasElement; numerique: boolean }> {
   if (!(source instanceof Uint8Array)) {
     surAvance("Lecture de l'image");
-    return { mots: (await lire(await imageEnToile(source), surAvance)).mots, pages: 1 };
+    const lu = await lire(source, surAvance);
+    return { mots: lu.mots, pages: 1, toile: lu.toile, numerique: false };
   }
   const doc = await ouvrirPdf(source);
   const page = await doc.getPage(Math.min(Math.max(1, numero), doc.numPages));
@@ -245,14 +335,93 @@ export async function motsDePage(source: Uint8Array | Blob, numero: number, surA
       pos += p.length;
     }
   }
+  // L'image de la page sert aussi à repérer les filets d'un tableau (§NUMERISATION-GRILLE).
+  const image = await dessinerPage(page, RESOLUTION_LECTURE);
   if (mots.length >= 3) {
+    // Un scan déjà rendu cherchable par l'outil garde un texte reconnu, pas un texte d'origine :
+    // ses cases de tableau méritent d'être relues une à une (§NUMERISATION-CASES).
+    const info = ((await doc.getMetadata().catch(() => null))?.info ?? {}) as { Producer?: string };
     await doc.fermer();
-    return { mots, pages };
+    return { mots, pages, toile: image, numerique: !/Tesseract/i.test(info.Producer ?? "") };
   }
   surAvance(`Lecture du texte de la page ${numero}`);
-  const lu = await lire(await dessinerPage(page, RESOLUTION_LECTURE), surAvance);
+  const lu = await lire(image, surAvance);
   await doc.fermer();
-  return { mots: lu.mots, pages };
+  return { mots: lu.mots, pages, toile: lu.toile, numerique: false };
+}
+
+/**
+ * §NUMERISATION-CASES — Version 0.21.8 : sur un scan, chaque case d'un tableau à filets est lue à
+ * part, découpée à l'intérieur de ses traits. Lue avec toute la page, une case étroite (un
+ * effectif, un « 12 » imprimé) se perd souvent ou se colle au trait voisin. Une case sans encre
+ * n'est pas lue. Une case dont les mots sont lus sans assurance (écriture manuscrite, tampon)
+ * est rendue vide plutôt que remplie de signes au hasard : elle est comptée comme illisible.
+ */
+export async function lireCases(
+  c: HTMLCanvasElement,
+  g: import("../lib/extraction").Grille,
+  zones: import("../lib/extraction").Zone[],
+  surAvance: SurAvance = () => {},
+): Promise<{ textes: string[]; illisibles: number }> {
+  const w = await chargerTesseract(surAvance);
+  const textes: string[] = [];
+  let illisibles = 0;
+  // L'image entière est lue une fois ; chaque case en est recopiée.
+  const tout = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+  await w.setParameters({ tessedit_pageseg_mode: "6" as never });
+  try {
+    for (let k = 0; k < zones.length; k++) {
+      surAvance(`Lecture des cases : ${k + 1} sur ${zones.length}`, k / zones.length);
+      const z = zones[k];
+      const m = 7;
+      const x = g.v[z.j] + m;
+      const y = g.h[z.i] + m;
+      const l = g.v[z.j2 + 1] - m - x;
+      const h = g.h[z.i2 + 1] - m - y;
+      if (l < 8 || h < 8) {
+        textes.push("");
+        continue;
+      }
+      const d = new Uint8ClampedArray(l * h * 4);
+      for (let r = 0; r < h; r++) d.set(tout.subarray(((y + r) * c.width + x) * 4, ((y + r) * c.width + x + l) * 4), r * l * 4);
+      let noirs = 0;
+      for (let p = 0; p < d.length; p += 4) if (d[p] + d[p + 1] + d[p + 2] < 3 * 150) noirs++;
+      if (noirs < 0.004 * l * h) {
+        textes.push("");
+        continue;
+      }
+      const t = toile(l, h);
+      t.getContext("2d")!.putImageData(new ImageData(d, l, h), 0, 0);
+      const { mots } = await reconnaitre(w, t);
+      // Les nombres imprimés, souvent seuls dans leur case, sont lus avec moins d'assurance que
+      // les mots ; une ou deux lettres isolées, en revanche, viennent le plus souvent d'une coche
+      // ou d'un trait de stylo.
+      const sur = mots.filter((mt) => {
+        const t = mt.texte.trim();
+        if (!t) return false;
+        if (/^[\d\s.,:/hH-]+$/.test(t)) return mt.confiance >= 45;
+        if (t.length <= 2) return mt.confiance >= 88;
+        return mt.confiance >= 62;
+      });
+      const lettres = mots.filter((mt) => mt.texte.trim()).length;
+      // Une case réduite à une ou deux lettres (« A », « AL », « / ») : une coche ou un paraphe.
+      const brut = sur.map((mt) => mt.texte).join("");
+      if (!sur.length || sur.length < 0.5 * lettres || /^[^\d]{1,2}$/.test(brut)) {
+        illisibles++;
+        textes.push("");
+        continue;
+      }
+      const lignes = new Map<number, string[]>();
+      for (const mt of sur) {
+        const cle = mt.ligneY0 ?? mt.y0;
+        lignes.set(cle, [...(lignes.get(cle) ?? []), mt.texte]);
+      }
+      textes.push([...lignes.entries()].sort((a, b) => a[0] - b[0]).map(([, ms]) => ms.join(" ")).join("\n"));
+    }
+  } finally {
+    await w.setParameters({ tessedit_pageseg_mode: "3" as never });
+  }
+  return { textes, illisibles };
 }
 
 /** §NUMERISATION-TEXTE — Le texte de tout le document (pour en tirer des dates). */
@@ -262,9 +431,12 @@ export async function texteDocument(source: Uint8Array | Blob, surAvance: SurAva
   if (a.numerique) return a.texte;
   const doc = await ouvrirPdf(source);
   let texte = "";
+  let quart = 0;
   for (let n = 1; n <= doc.numPages; n++) {
     surAvance(`Lecture du texte : page ${n} sur ${doc.numPages}`, (n - 1) / doc.numPages);
-    texte += `${(await lire(await dessinerPage(await doc.getPage(n), RESOLUTION_LECTURE), surAvance)).texte}\n`;
+    const lu = await lire(await dessinerPage(await doc.getPage(n), RESOLUTION_LECTURE), surAvance, quart);
+    quart = lu.quart;
+    texte += `${lu.texte}\n`;
   }
   await doc.fermer();
   return texte;

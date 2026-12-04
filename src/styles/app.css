@@ -5885,6 +5885,7 @@ html:has(.courriers-navigation) { scroll-padding-top: calc(var(--hauteur-barre, 
 .lecture-avance__barre span { display: block; height: 100%; background: var(--background-action-high-blue-france); transition: width 0.3s ease; }
 @media (prefers-reduced-motion: reduce) { .lecture-avance__barre span { transition: none; } }
 .tableau-extrait { max-height: 50vh; overflow: auto; margin-bottom: 1rem; }
+.tableau-extrait td, .tableau-extrait th { white-space: pre-line; vertical-align: top; }
 .tableau-extrait__nombre { text-align: right; font-variant-numeric: tabular-nums; }
 .dates-trouvees { margin: 0 0 1rem; padding: 0; list-style: none; }
 .dates-trouvees li { display: grid; grid-template-columns: 13rem 1fr; gap: 0.25rem 1rem; align-items: center; padding: 0.625rem 0; border-top: 1px solid var(--border-default-grey); }

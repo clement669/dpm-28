@@ -11,7 +11,7 @@ Quand vous joignez un PDF à un dossier (ou la version signée d'un courrier au 
 - **un PDF numérisé** est relu page par page. Il devient un PDF dont le texte se **sélectionne**, se **copie** et se **cherche** (Ctrl + F), et il est **allégé** : chaque page est gardée à 200 points par pouce, bien nette à l'écran comme à l'impression. Un scan à 300 ou 600 points par pouce perd souvent les trois quarts de son poids ;
 - **un PDF « numérique »** (produit par Word, par exemple) a déjà son texte : il est seulement allégé, s'il y gagne nettement.
 
-La ligne du document dit ce qui a été fait, par exemple « Texte reconnu · 8,4 Mo → 1,9 Mo ». Si la lecture échoue, le fichier part tel quel : un envoi n'est jamais bloqué. La toute première fois, l'outil charge sa bibliothèque de lecture (quelques secondes) ; ensuite, une page se lit en une ou deux secondes.
+Une page numérisée **à l'envers ou couchée** est remise à l'endroit, et une page légèrement de travers est redressée : le PDF produit se lit droit. La ligne du document dit ce qui a été fait, par exemple « Texte reconnu · 8,4 Mo → 1,9 Mo ». Si la lecture échoue, le fichier part tel quel : un envoi n'est jamais bloqué. La toute première fois, l'outil charge sa bibliothèque de lecture (quelques secondes) ; ensuite, une page se lit en une ou deux secondes.
 
 > 💡 Pour un PDF joint avant cette version, le bouton **Rendre le texte cherchable** (icône de scanner, sur la ligne du document) fait la même chose après coup.
 
@@ -19,7 +19,11 @@ La ligne du document dit ce qui a été fait, par exemple « Texte reconnu · 8,
 
 Le bouton **Extraire un tableau** (icône de tableau, sur la ligne d'un PDF ou d'une image) repère le plus grand tableau de la page et en range les cellules en colonnes. Choisissez la page si le document en a plusieurs, relisez, puis **Copier pour Excel** (à coller dans une feuille) ou **Télécharger en Excel** (les nombres y sont de vrais nombres).
 
-Sur un scan, un chiffre peut être mal lu : un coup d'œil s'impose avant de s'en servir.
+- **Un tableau à filets** (le cas de la plupart de nos formulaires) est découpé selon ses traits : une case garde tout son contenu, sur plusieurs lignes au besoin (une école, son adresse et son téléphone), et les titres qui couvrent plusieurs colonnes restent d'un seul tenant. Sur un scan, chaque case est lue à part, ce qui rend bien mieux les petits nombres.
+- **Un tableau sans filets** est reconstitué à l'alignement des mots.
+- **L'écriture manuscrite n'est pas lue.** Une case écrite à la main, cochée ou tamponnée est laissée vide plutôt que remplie de signes au hasard ; leur nombre est indiqué au-dessus du tableau.
+
+Sur un scan, un chiffre imprimé peut encore être mal lu : un coup d'œil s'impose avant de s'en servir.
 
 ## Placer les dates en jalons {#dates}
 

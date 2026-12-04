@@ -105,6 +105,101 @@ export function tableauDepuisMots(mots: Mot[]): string[][] {
   });
 }
 
+/**
+ * §EXTRACTION-GRILLE — Version 0.21.8 : un tableau à filets (traits de la grille repérés sur
+ * l'image, §NUMERISATION-GRILLE). Les traits donnent les rangées et les colonnes ; un trait absent
+ * entre deux cases les fusionne (titres sur plusieurs colonnes ou plusieurs rangées). Chaque mot va
+ * dans la case qui contient son centre ; le texte d'une case garde ses retours à la ligne. C'est
+ * bien plus sûr que de deviner les colonnes à l'alignement des mots, dès que des cellules
+ * tiennent sur plusieurs lignes (une école, son adresse et son téléphone, par exemple).
+ */
+export interface Grille {
+  /** Les traits horizontaux (y), du haut vers le bas, bords compris. */
+  h: number[];
+  /** Les traits verticaux (x), de gauche à droite, bords compris. */
+  v: number[];
+  /** murV[i][j] : le trait vertical v[j] est-il tracé dans la rangée i (entre h[i] et h[i+1]) ? */
+  murV: boolean[][];
+  /** murH[i][j] : le trait horizontal h[i] est-il tracé dans la colonne j (entre v[j] et v[j+1]) ? */
+  murH: boolean[][];
+}
+
+/** Une case du tableau, éventuellement fusionnée : de la rangée i à i2, de la colonne j à j2 (incluses). */
+export interface Zone {
+  i: number;
+  j: number;
+  i2: number;
+  j2: number;
+}
+
+/** Les cases du tableau, cases fusionnées regroupées, de haut en bas puis de gauche à droite. */
+export function zonesDeGrille(g: Grille): Zone[] {
+  const R = g.h.length - 1;
+  const C = g.v.length - 1;
+  if (R < 1 || C < 1) return [];
+  const parent = Array.from({ length: R * C }, (_, k) => k);
+  const racine = (k: number): number => (parent[k] === k ? k : (parent[k] = racine(parent[k])));
+  const unir = (a: number, b: number) => {
+    const ra = racine(a);
+    const rb = racine(b);
+    if (ra !== rb) parent[Math.max(ra, rb)] = Math.min(ra, rb);
+  };
+  for (let i = 0; i < R; i++)
+    for (let j = 0; j < C; j++) {
+      if (j < C - 1 && !g.murV[i]?.[j + 1]) unir(i * C + j, i * C + j + 1);
+      if (i < R - 1 && !g.murH[i + 1]?.[j]) unir(i * C + j, (i + 1) * C + j);
+    }
+  const zones = new Map<number, Zone>();
+  for (let k = 0; k < R * C; k++) {
+    const r = racine(k);
+    const i = Math.floor(k / C);
+    const j = k % C;
+    const z = zones.get(r);
+    if (!z) zones.set(r, { i, j, i2: i, j2: j });
+    else {
+      z.i = Math.min(z.i, i);
+      z.j = Math.min(z.j, j);
+      z.i2 = Math.max(z.i2, i);
+      z.j2 = Math.max(z.j2, j);
+    }
+  }
+  return [...zones.values()].sort((a, b) => a.i - b.i || a.j - b.j);
+}
+
+/**
+ * Le tableau final : le texte de chaque case dans sa première case (en haut à gauche), comme
+ * Excel le fait d'une cellule fusionnée ; rangées et colonnes entièrement vides retirées.
+ */
+export function tableauDeZones(g: Grille, zones: Zone[], texte: (z: Zone, k: number) => string): string[][] {
+  const R = g.h.length - 1;
+  const C = g.v.length - 1;
+  const sortie = Array.from({ length: R }, () => Array.from({ length: C }, () => ""));
+  zones.forEach((z, k) => (sortie[z.i][z.j] = texte(z, k).trim()));
+  // Un cadre accolé au tableau (coordonnées de l'agent, titre) forme une rangée d'une ou deux
+  // grandes cases : en haut ou en bas d'un tableau d'au moins quatre colonnes, il est écarté.
+  const casesParRangee = Array.from({ length: R }, (_, i) => zones.filter((z) => z.i <= i && z.i2 >= i).length);
+  let debut = 0;
+  let fin = R - 1;
+  if (C >= 4) {
+    while (debut < fin && casesParRangee[debut] <= 2) debut++;
+    while (fin > debut && casesParRangee[fin] <= 2) fin--;
+  }
+  const lignes = sortie.slice(debut, fin + 1).filter((l) => l.some((c) => c));
+  const garder = Array.from({ length: C }, (_, j) => lignes.some((l) => l[j]));
+  return lignes.map((l) => l.filter((_, j) => garder[j]));
+}
+
+/** Pour un PDF « numérique » : chaque mot va dans la case qui contient son centre. */
+export function tableauDepuisGrille(mots: Mot[], g: Grille): string[][] {
+  const zones = zonesDeGrille(g);
+  const dans = (axes: number[], x: number, a: number, b: number) => x >= axes[a] && x < axes[b + 1];
+  return tableauDeZones(g, zones, (z) =>
+    lignesEtCellules(mots.filter((m) => m.texte.trim() && dans(g.h, (m.y0 + m.y1) / 2, z.i, z.i2) && dans(g.v, (m.x0 + m.x1) / 2, z.j, z.j2)))
+      .map((l) => l.map((c) => c.texte).join(" "))
+      .join("\n"),
+  );
+}
+
 /** « 1 874 », « 1 874,5 », « -12 » → nombre ; sinon null (le texte reste du texte). */
 export function nombreFrancais(s: string): number | null {
   const t = s.trim().replace(/[  ]/g, " ");
@@ -113,7 +208,9 @@ export function nombreFrancais(s: string): number | null {
 }
 
 /** Le tableau en texte tabulé, prêt à coller dans un tableur. */
-export const enTsv = (t: string[][]) => t.map((l) => l.map((c) => c.replace(/[\t\n]/g, " ")).join("\t")).join("\n");
+/** Pour coller dans Excel : une case sur plusieurs lignes est mise entre guillemets, comme Excel le fait. */
+export const enTsv = (t: string[][]) =>
+  t.map((l) => l.map((c) => (c.includes("\n") ? `"${c.replace(/\t/g, " ").replace(/"/g, '""')}"` : c.replace(/\t/g, " "))).join("\t")).join("\n");
 
 // ————————————————————————————————————————————————————————————— Les dates d'un texte
 

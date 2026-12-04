@@ -11,7 +11,7 @@ import { useMagasin } from "../donnees/magasin";
 import { Dossier, PieceJointe } from "../donnees/modele";
 import { transport } from "../donnees/transport";
 import { dateSaisieVersGrist } from "../donnees/valeurs";
-import { Echeance, echeancesDuTexte, enTsv, nombreFrancais, tableauDepuisMots } from "../lib/extraction";
+import { Echeance, echeancesDuTexte, enTsv, nombreFrancais, tableauDeZones, tableauDepuisGrille, tableauDepuisMots, zonesDeGrille } from "../lib/extraction";
 import { classeur, telecharger } from "../technique/xlsx";
 import { Fenetre } from "./Fenetre";
 
@@ -41,6 +41,7 @@ export function FenetreTableau({ piece, onFermer }: { piece: PieceJointe; onFerm
   const [pages, setPages] = useState(1);
   const [avance, setAvance] = useState<{ message: string; part?: number } | null>({ message: "Ouverture du document…" });
   const [tableau, setTableau] = useState<string[][] | null>(null);
+  const [illisibles, setIllisibles] = useState(0);
   const [erreur, setErreur] = useState("");
   const [copie, setCopie] = useState(false);
 
@@ -55,7 +56,23 @@ export function FenetreTableau({ piece, onFermer }: { piece: PieceJointe; onFerm
         const r = await n.motsDePage(await source(piece), page, (message, part) => vivant && setAvance({ message, part }));
         if (!vivant) return;
         setPages(r.pages);
-        setTableau(tableauDepuisMots(r.mots));
+        // Avec des filets, la grille fait foi ; sinon, l'alignement des mots.
+        const { detecterGrille } = await import("../technique/grille");
+        const grille = detecterGrille(r.toile);
+        let parGrille: string[][] = [];
+        let illisibles = 0;
+        if (grille) {
+          if (r.numerique) parGrille = tableauDepuisGrille(r.mots, grille);
+          else {
+            const zones = zonesDeGrille(grille);
+            const lu = await n.lireCases(r.toile, grille, zones, (message, part) => vivant && setAvance({ message, part }));
+            illisibles = lu.illisibles;
+            parGrille = tableauDeZones(grille, zones, (_, k) => lu.textes[k]);
+          }
+        }
+        if (!vivant) return;
+        setIllisibles(parGrille.length >= 2 ? illisibles : 0);
+        setTableau(parGrille.length >= 2 ? parGrille : tableauDepuisMots(r.mots));
       } catch (e) {
         if (vivant) setErreur(`La page n'a pas pu être lue : ${e instanceof Error ? e.message : String(e)}`);
       } finally {
@@ -77,7 +94,7 @@ export function FenetreTableau({ piece, onFermer }: { piece: PieceJointe; onFerm
   return (
     <Fenetre titre="Extraire un tableau" onFermer={onFermer} large>
       <p className="fr-text--sm texte-discret">
-        L'outil repère le plus grand tableau de la page et en range les cellules en colonnes. Relisez-le avant de vous en servir : sur un scan, un chiffre peut être mal lu.
+        L'outil remet la page à l'endroit, repère le plus grand tableau (ses filets s'il en a) et en range les cases en colonnes. Relisez-le avant de vous en servir : sur un scan, un chiffre peut être mal lu, et l'écriture manuscrite n'est pas lue.
       </p>
       {pages > 1 && (
         <div className="fr-input-group fr-mb-2w" style={{ maxWidth: "12rem" }}>
@@ -90,6 +107,11 @@ export function FenetreTableau({ piece, onFermer }: { piece: PieceJointe; onFerm
       {tableau && !tableau.length && <p>Aucun tableau n'a été trouvé sur cette page.</p>}
       {tableau && tableau.length > 0 && (
         <>
+          {illisibles > 0 && (
+            <p className="fr-text--sm texte-discret fr-mb-1w">
+              <span className="fr-icon-edit-line fr-icon--sm" aria-hidden="true" /> {illisibles} {illisibles > 1 ? "cases écrites à la main (ou illisibles) sont laissées vides" : "case écrite à la main (ou illisible) est laissée vide"} : à compléter en relisant le document.
+            </p>
+          )}
           <div className="fr-table fr-table--sm fr-table--no-caption tableau-extrait">
             <div className="fr-table__wrapper">
               <div className="fr-table__container">
