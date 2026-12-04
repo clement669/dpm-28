@@ -32,6 +32,14 @@ export const BUREAUX_PROCEDURE = ["1D", "2D", "Division"] as const;
 export type BureauProcedure = (typeof BUREAUX_PROCEDURE)[number];
 export const LIBELLES_BUREAU: Record<BureauProcedure, string> = { "1D": "Bureau 1D", "2D": "Bureau 2D", Division: "Toute la division" };
 
+/**
+ * §PROCEDURES-NATURES — Version 0.20.3 : la même table, le même éditeur, deux usages. Une procédure
+ * a un bureau et passe par la validation de la hiérarchie ; un document est un simple écrit de
+ * travail (compte rendu, note, ordre du jour…), rédigé à plusieurs, sans validation.
+ */
+export const NATURES_ECRIT = ["Procédure", "Document"] as const;
+export type NatureEcrit = (typeof NATURES_ECRIT)[number];
+
 export interface Validation {
   /** Secondes. */
   le: number;
@@ -41,6 +49,8 @@ export interface Validation {
 
 export interface Procedure {
   id: number;
+  /** « Procédure » (avec validation) ou « Document » (0.20.3). Les lignes d'avant la 0.20.3 sont des procédures. */
+  nature: NatureEcrit;
   titre: string;
   resume: string;
   bureau: BureauProcedure;
@@ -362,3 +372,60 @@ export const PLAN_PROCEDURE: NoeudJson = {
 };
 
 export const DOCUMENT_VIDE: NoeudJson = { type: "doc", content: [{ type: "paragraph" }] };
+
+/** Les modèles de départ d'un document (0.20.3) : de quoi ne pas commencer devant une page blanche. */
+export const MODELES_DOCUMENT: { id: string; titre: string; description: string; doc: NoeudJson }[] = [
+  { id: "vierge", titre: "Page blanche", description: "Rien que le texte.", doc: DOCUMENT_VIDE },
+  {
+    id: "compte-rendu",
+    titre: "Compte rendu de réunion",
+    description: "Présents, ordre du jour, ce qui a été dit, décisions, suites à donner.",
+    doc: {
+      type: "doc",
+      content: [
+        paraJson("Date, lieu :"),
+        paraJson("Présents :"),
+        paraJson("Excusés :"),
+        titreJson(2, "Ordre du jour"),
+        { type: "orderedList", attrs: { start: 1 }, content: [{ type: "listItem", content: [paraJson("")] }] },
+        titreJson(2, "Échanges"),
+        paraJson(""),
+        titreJson(2, "Décisions"),
+        { type: "bulletList", content: [{ type: "listItem", content: [paraJson("")] }] },
+        titreJson(2, "Suites à donner"),
+        { type: "bulletList", content: [{ type: "listItem", content: [paraJson("Qui, quoi, pour quand.")] }] },
+      ],
+    },
+  },
+  {
+    id: "ordre-du-jour",
+    titre: "Ordre du jour",
+    description: "Les points à aborder, dans l'ordre, avec qui les présente.",
+    doc: {
+      type: "doc",
+      content: [
+        paraJson("Date, heure, lieu :"),
+        { type: "orderedList", attrs: { start: 1 }, content: [{ type: "listItem", content: [paraJson("")] }] },
+        titreJson(2, "Documents à lire avant la réunion"),
+        paraJson(""),
+      ],
+    },
+  },
+  {
+    id: "note",
+    titre: "Note",
+    description: "Objet, contexte, analyse, propositions : pour éclairer une décision.",
+    doc: {
+      type: "doc",
+      content: [
+        paraJson("Objet :"),
+        titreJson(2, "Contexte"),
+        paraJson(""),
+        titreJson(2, "Analyse"),
+        paraJson(""),
+        titreJson(2, "Propositions"),
+        paraJson(""),
+      ],
+    },
+  },
+];

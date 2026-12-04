@@ -52,7 +52,9 @@ export type Route =
   /** Lot 16 (0.20.0) : le registre du courrier départ ; un courrier ouvert, ou son papillon. */
   | { page: "registre"; id?: number; papillon?: boolean }
   /** 0.20.2 : la bibliothèque de procédures ; une procédure ouverte. */
-  | { page: "procedures"; id?: number };
+  | { page: "procedures"; id?: number }
+  /** 0.20.3 : les documents rédigés à plusieurs ; un document ouvert. */
+  | { page: "documents"; id?: number };
 
 /** §NAVIGATION-LIRE — Adresse → page. Les morceaux de l'adresse sont décodés ici, et ici seulement. */
 export function lireRoute(hash: string): Route {
@@ -82,6 +84,7 @@ export function lireRoute(hash: string): Route {
   if (morceaux[0] === "organigramme") return { page: "organigramme" };
   if (morceaux[0] === "correcteur") return { page: "correcteur" };
   if (morceaux[0] === "registre") return { page: "registre", id: Number(morceaux[1]) > 0 ? Number(morceaux[1]) : undefined, papillon: morceaux[2] === "papillon" };
+  if (morceaux[0] === "documents") return { page: "documents", id: Number(morceaux[1]) > 0 ? Number(morceaux[1]) : undefined };
   if (morceaux[0] === "procedures") return { page: "procedures", id: Number(morceaux[1]) > 0 ? Number(morceaux[1]) : undefined };
   if (morceaux[0] === "aide") return { page: "aide", article: morceaux[1], ancre: morceaux[2] };
   return { page: "accueil" };
@@ -143,6 +146,8 @@ export function lienVers(r: Route): string {
       return `#/registre${r.id ? `/${r.id}${r.papillon ? "/papillon" : ""}` : ""}`;
     case "procedures":
       return `#/procedures${r.id ? `/${r.id}` : ""}`;
+    case "documents":
+      return `#/documents${r.id ? `/${r.id}` : ""}`;
     case "aide":
       return `#/aide${r.article ? `/${r.article}` : ""}${r.ancre ? `/${r.ancre}` : ""}`;
     default:

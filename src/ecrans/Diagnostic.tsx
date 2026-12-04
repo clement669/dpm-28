@@ -61,7 +61,7 @@ export function Diagnostic() {
       .then(() =>
         setDirect(
           lectureCibleeDisponible()
-            ? { statut: "ok", message: "Une procédure ouverte ne relit que les modifications nouvelles (API SQL de Grist) : l'édition à plusieurs reste fluide, quelle que soit la taille de la bibliothèque." }
+            ? { statut: "ok", message: "Un document ou une procédure ouverts ne relisent que les modifications nouvelles (API SQL de Grist) : l'édition à plusieurs reste fluide, quelle que soit la taille de la bibliothèque." }
             : { statut: "attention", message: "L'API SQL de Grist ne répond pas au widget : l'édition à plusieurs fonctionne, mais relit tout le journal des procédures à chaque modification. Sans gêne tant que la bibliothèque reste modeste ; signalez-le si l'écriture à plusieurs devient lente." },
         ),
       )
@@ -157,7 +157,7 @@ export function Diagnostic() {
           }
         />
         <Verification titre="Pièces jointes" etat={fichiers} />
-        <Verification titre="Procédures à plusieurs" etat={direct} />
+        <Verification titre="Rédaction à plusieurs" etat={direct} />
         <Verification titre="Sauvegarde du document" etat={sauvegarde} />
         <Verification titre="Calendrier scolaire officiel" etat={calendrier} />
         <Verification titre="Annuaire" etat={annuaire} />

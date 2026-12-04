@@ -150,6 +150,9 @@ seule. Ouvrez ensuite le **Diagnostic technique** : la carte « Procédures à p
 verte (l'outil lit le journal par l'API SQL de Grist). Orange, tout fonctionne quand même, en
 relisant plus de données à chaque modification.
 
+**Version 0.20.3.** La mise à jour crée la colonne Nature de la table Procedures : « Procédure »
+ou « Document ». Les lignes déjà présentes, sans nature, restent des procédures.
+
 **Clés de la table Configuration écrites par l'outil lui-même.** « DerniereSauvegarde » et
 « DerniereSauvegardePar » retiennent la dernière sauvegarde complète ; « PeriodesEcartees » garde
 les vacances décochées lors de l'ouverture des tableaux d'une année, pour ne plus les reproposer ;

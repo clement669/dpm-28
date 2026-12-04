@@ -6,6 +6,18 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.20.3 — rédiger à plusieurs (4 décembre 2026)
+
+- **Documents** : l'éditeur des procédures sert aussi aux écrits de tous les jours (comptes
+  rendus, notes, ordres du jour), rédigés à plusieurs en direct, sans bureau ni validation.
+  Tuile **Rédiger** sur l'accueil (à ranger comme les autres), entrée **Documents** dans le menu.
+- **Points de départ** : page blanche, compte rendu de réunion, ordre du jour, note.
+- **Word** : un document ou une procédure se télécharge en .docx, avec de vrais titres (volet de
+  navigation de Word), de vraies listes (une liste numérotée repart à 1), les liens et l'encadré
+  « À retenir ».
+- Dans Grist : **Mettre à jour le document** (colonne Nature de Procedures ; les lignes existantes
+  restent des procédures).
+
 ## 0.20.2 — la bibliothèque de procédures (4 décembre 2026)
 
 Lot 16, fin : ce que fait la division, écrit une fois, à plusieurs, en direct.

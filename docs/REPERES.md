@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-421 repères, en 69 domaines.
+424 repères, en 70 domaines.
 
 ## ACCUEIL
 
@@ -339,6 +339,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DROITS-REGLES` | Les droits : qui voit et qui modifie quoi. | `src/lib/droits.ts` |
 | `§DROITS-VOIR-DETAIL` | Peut-on voir (et donc modifier) le détail de ce dossier ? | `src/lib/droits.ts` |
 
+## ECRITS
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§ECRITS-WORD` | Version 0.20.3 : un document ou une procédure, téléchargé en Word (.docx). | `src/lib/exportWord.ts` |
+
 ## EQUIPE
 
 | Repère | De quoi il s'agit | Fichier |
@@ -545,7 +551,9 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PROCEDURES-EDITEUR` | L'éditeur d'une procédure, à plusieurs en direct. | `src/components/EditeurProcedure.tsx` |
 | `§PROCEDURES-HISTORIQUE` | Les séances de travail : qui a écrit, quand. | `src/lib/procedures.ts` |
 | `§PROCEDURES-JOURNAL` | L'édition à plusieurs en direct. Chaque modification d'un texte est une | `src/lib/procedures.ts` |
-| `§PROCEDURES-PAGE` | La bibliothèque de procédures : la liste et la recherche, une procédure ouverte, | `src/ecrans/Procedures.tsx` |
+| `§PROCEDURES-MOTS` | Ce qui change, dans les phrases, entre une procédure et un document. | `src/ecrans/Procedures.tsx` |
+| `§PROCEDURES-NATURES` | Version 0.20.3 : la même table, le même éditeur, deux usages. Une procédure | `src/lib/procedures.ts` |
+| `§PROCEDURES-PAGE` | La bibliothèque de procédures et les documents : la liste et la recherche, un | `src/ecrans/Procedures.tsx` |
 | `§PROCEDURES-PLIER` | La règle commune à tous les postes. | `src/lib/procedures.ts` |
 | `§PROCEDURES-PRESENCE` | Qui a la procédure ouverte, et où est son curseur. | `src/lib/procedures.ts` |
 | `§PROCEDURES-RUBAN` | Le ruban : peu de boutons, ceux d'une procédure. | `src/components/EditeurProcedure.tsx` |

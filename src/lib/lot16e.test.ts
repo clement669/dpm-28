@@ -38,7 +38,7 @@ describe("séances, statut, recherche", () => {
     const s = seancesDuJournal(p.retenues);
     expect(s.map((x) => [x.auteurs, x.envois, x.versionAvant, x.versionApres])).toEqual([[["b@x.fr", "a@x.fr"], 3, 0, 3], [["a@x.fr"], 1, 3, 4]]);
   });
-  const proc = (o: Partial<Procedure>): Procedure => ({ id: 1, titre: "", resume: "", bureau: "Division", contenu: "", texte: "", version: 0, marque: 0, validations: [], creePar: "", creeLe: 0, modifieePar: "", modifieeLe: 0, archivee: false, ...o });
+  const proc = (o: Partial<Procedure>): Procedure => ({ id: 1, nature: "Procédure", titre: "", resume: "", bureau: "Division", contenu: "", texte: "", version: 0, marque: 0, validations: [], creePar: "", creeLe: 0, modifieePar: "", modifieeLe: 0, archivee: false, ...o });
   it("statut : à valider, validée, modifiée depuis", () => {
     expect(statutProcedure(proc({}))).toBe("À valider");
     expect(statutProcedure(proc({ version: 4, validations: [{ le: 1, par: "x", version: 4 }] }))).toBe("Validée");
@@ -174,5 +174,49 @@ describe("édition à plusieurs", () => {
     // Une ligne abîmée est écartée, de la même façon partout.
     const abimee = [...lignes.slice(0, 1), { ...lignes[1], etapes: [{ stepType: "replace", from: 999, to: 1000 }] }];
     expect(rejouer(schema, initial, abimee).pliage.version).toBe(1);
+  });
+});
+
+/* -------------------------------------------------------------------------------------------- */
+/* 0.20.3 : l'export Word. */
+import { strFromU8, unzipSync } from "fflate";
+import { docxDepuisDocument, nomFichierWord } from "./exportWord";
+import { MODELES_DOCUMENT } from "./procedures";
+import { writeFileSync } from "node:fs";
+
+describe("export Word", () => {
+  it("de vrais titres, de vraies listes, des liens", () => {
+    const doc = {
+      type: "doc",
+      content: [
+        { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "Étapes" }] },
+        { type: "orderedList", attrs: { start: 1 }, content: [
+          { type: "listItem", content: [{ type: "paragraph", content: [{ type: "text", text: "Vérifier " }, { type: "text", text: "le dossier", marks: [{ type: "bold" }] }] },
+            { type: "bulletList", content: [{ type: "listItem", content: [{ type: "paragraph", content: [{ type: "text", text: "pièces <signées> & datées" }] }] }] }] },
+          { type: "listItem", content: [{ type: "paragraph", content: [{ type: "text", text: "Voir la note", marks: [{ type: "link", attrs: { href: "https://www.education.gouv.fr/" } }] }] }] },
+        ] },
+        { type: "blockquote", content: [{ type: "paragraph", content: [{ type: "text", text: "Délai : deux mois." }] }] },
+        { type: "horizontalRule" },
+        { type: "orderedList", attrs: { start: 1 }, content: [{ type: "listItem", content: [{ type: "paragraph", content: [{ type: "text", text: "Repart à 1" }] }] }] },
+      ],
+    };
+    const octets = docxDepuisDocument(doc, "Instruire une dérogation");
+    writeFileSync("/tmp/essai-export.docx", octets);
+    const z = unzipSync(octets);
+    const d = strFromU8(z["word/document.xml"]);
+    expect(d).toContain('<w:pStyle w:val="Title"/>');
+    expect(d).toContain('<w:pStyle w:val="Heading1"/>');
+    expect(d).toContain('<w:ilvl w:val="1"/><w:numId w:val="1"/>');
+    expect(d).toContain('<w:numId w:val="2"/>');
+    expect(d).toContain('<w:numId w:val="3"/>');
+    expect(d).toContain("pièces &lt;signées&gt; &amp; datées");
+    expect(d).toContain('<w:hyperlink r:id="rIdLien1">');
+    expect(d).toContain('<w:pStyle w:val="ARetenir"/>');
+    expect(strFromU8(z["word/_rels/document.xml.rels"])).toContain('Target="https://www.education.gouv.fr/" TargetMode="External"');
+    expect(strFromU8(z["word/numbering.xml"])).toContain('<w:num w:numId="3">');
+    expect(nomFichierWord('Compte rendu : CDEN "mars"')).toBe("Compte rendu CDEN mars.docx");
+  });
+  it("chaque modèle de document s'exporte", () => {
+    for (const m of MODELES_DOCUMENT) expect(unzipSync(docxDepuisDocument(m.doc, m.titre))["word/document.xml"].length).toBeGreaterThan(500);
   });
 });

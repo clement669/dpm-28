@@ -354,7 +354,7 @@ if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "
     ajouterColonne(table("Signal"), "Direct", { type: "Text", isFormula: false });
     creerTableSimple("Procedures", [
       ["Titre", "Text"], ["Resume", "Text"], ["Bureau", "Choice"], ["Contenu", "Text"], ["Texte", "Text"], ["Version", "Int"], ["Marque", "Int"], ["Initial", "Text"],
-      ["Validations", "Text"], ["CreePar", "Text", "user.Email"], ["CreeLe", "DateTime:Europe/Paris"], ["ModifieePar", "Text"], ["ModifieeLe", "DateTime:Europe/Paris"], ["Archivee", "Bool"],
+      ["Validations", "Text"], ["CreePar", "Text", "user.Email"], ["CreeLe", "DateTime:Europe/Paris"], ["ModifieePar", "Text"], ["ModifieeLe", "DateTime:Europe/Paris"], ["Archivee", "Bool"], ["Nature", "Choice"],
     ]);
     creerTableSimple("EtapesProcedures", [["Procedure", "Ref:Procedures"], ["Base", "Int"], ["Etapes", "Text"], ["Client", "Text"], ["Auteur", "Text", "user.Email"], ["Moment", "DateTime:Europe/Paris"]]);
     creerTableSimple("PresencesProcedures", [["Procedure", "Ref:Procedures"], ["Email", "Text", "user.Email"], ["Client", "Text"], ["Selection", "Text"], ["Moment", "DateTime:Europe/Paris"]]);
@@ -672,5 +672,20 @@ function procedures() {
     "À quoi sert cette procédure": "S'assurer que chaque bureau garde une présence en juillet et en août.",
     Quand: "Fin avril, une fois les demandes saisies.",
   }, true);
+  // 0.20.3 : deux documents de travail.
+  const docTexte = (blocs: [string, string][]) => ({
+    type: "doc",
+    content: blocs.map(([t, x]) => (t === "h" ? { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: x }] } : para(x))),
+  });
+  const document = (titre: string, par: string, jour: number, d: ReturnType<typeof docTexte>) => {
+    const json = JSON.stringify(d);
+    ajouterLigne(pr, { Nature: "Document", Titre: titre, Resume: "", Bureau: "Division", Contenu: json, Initial: json, Texte: texteDuDocument(d), Version: 0, Marque: 0, Validations: "[]", CreePar: par, CreeLe: jourS(jour, 9), ModifieePar: par, ModifieeLe: jourS(jour, 11, 20), Archivee: false });
+  };
+  document("Compte rendu de la réunion de division", "marc.durand@ac-orleans-tours.fr", -3, docTexte([
+    ["p", "Présents : toute la division."], ["h", "Carte scolaire"], ["p", "Les tableaux des mesures sont à rendre pour le 15 janvier."], ["h", "Congés de Noël"], ["p", "Le tableau est ouvert ; la permanence est assurée les 29 et 30 décembre."],
+  ]));
+  document("Note sur les effectifs de 6e à la rentrée 2027", "julie.bernard@ac-orleans-tours.fr", -6, docTexte([
+    ["p", "Objet : prévision des effectifs de 6e par collège."], ["h", "Contexte"], ["p", "La baisse démographique se poursuit dans le sud du département."],
+  ]));
   ajouterLigne(table("Messages"), { Fil: `Procedures:${procId}`, Dossier: 0, Auteur: helene, Texte: "J'ai repris les étapes d'après la note de service de cette année.", Quand: jourS(-10, 14, 30) });
 }

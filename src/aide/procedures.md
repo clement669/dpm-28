@@ -39,5 +39,6 @@ Un clic sur une séance montre le texte **tel qu'il était à la fin de celle-ci
 ## Discuter, imprimer, retirer {#autres}
 
 - **Discussion** : un fil propre à la procédure, visible de toute la division. Vous êtes prévenu des nouveaux messages si vous avez créé la procédure ou si vous avez déjà écrit dans ce fil.
+- **Word** : la procédure en .docx, avec ses titres, ses listes et ses liens.
 - **Imprimer** : le texte seul, sans les boutons.
 - **Retirer** : la procédure quitte la liste, mais rien n'est effacé. **Voir les procédures retirées de la bibliothèque**, en bas de la liste, permet de la retrouver et de la remettre en usage.

@@ -168,6 +168,11 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
                 </a>
               </li>
               <li>
+                <a className="fr-link fr-icon-article-line fr-link--icon-left" href="#/documents" onClick={() => setOuvert(null)}>
+                  Documents
+                </a>
+              </li>
+              <li>
                 <a className="fr-link fr-icon-survey-line fr-link--icon-left" href="#/procedures" onClick={() => setOuvert(null)}>
                   Procédures
                 </a>

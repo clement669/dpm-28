@@ -207,6 +207,15 @@ async def main():
         await capturer("procedures")
         await aller("#/procedures", 1500)
         await capturer("procedures-liste")
+        # Version 0.20.3 : un document nouveau, et le choix de son point de départ.
+        await aller("#/documents", 1200)
+        await w.get_by_role("button", name="Nouveau document").first.click()
+        await w.locator("#nd-titre").fill("Compte rendu de la réunion de division du 8 décembre")
+        await w.locator(".modele-document", has_text="Compte rendu de réunion").click()
+        await page.mouse.move(0, 0)
+        await page.wait_for_timeout(300)
+        await capturer("documents-nouveau")
+        await page.keyboard.press("Escape")
         # Version 0.20.0 : le registre du courrier départ.
         await aller("#/registre", 1500)
         await capturer("registre")

@@ -121,6 +121,15 @@ export function Accueil() {
       action: () => aller({ page: "conges" }),
       compteur: periodesOuvertes.length ? String(periodesOuvertes.length) : undefined,
     },
+    // 0.20.3 : l'outil de rédaction, à plusieurs en direct, sur la deuxième rangée (accès direct).
+    {
+      id: "rediger",
+      titre: "Rédiger",
+      description: "Comptes rendus, notes : des documents écrits à plusieurs",
+      icone: "fr-icon-article-line",
+      teinte: "pink-macaron",
+      action: () => aller({ page: "documents" }),
+    },
     { id: "annuaire", titre: "Annuaire", description: "Écoles, collèges, lycées et mairies : appeler, écrire, retrouver", icone: "fr-icon-booklet-line", teinte: "blue-ecume", action: () => aller({ page: "annuaire" }) },
     { id: "carte", titre: "Carte", description: "Secteurs de collège, circonscriptions, adresses", icone: "fr-icon-road-map-line", teinte: "green-emeraude", action: () => aller({ page: "carte" }) },
     { id: "division", titre: "État de la division", description: "Vue d'ensemble des dossiers ouverts", icone: "fr-icon-bar-chart-box-line", teinte: "orange-terre-battue", action: () => aller({ page: "division" }) },

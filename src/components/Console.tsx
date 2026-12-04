@@ -93,6 +93,7 @@ export function Console() {
       { id: "organigramme", groupe: "Aller à", titre: "Organigramme", icone: "fr-icon-community-line", lancer: aller("#/organigramme") },
       { id: "courriers", groupe: "Aller à", titre: "Courriers (publipostage)", icone: "fr-icon-mail-line", lancer: aller("#/courriers") },
       { id: "registre", groupe: "Aller à", titre: "Registre du courrier départ", icone: "fr-icon-draft-line", lancer: aller("#/registre") },
+      { id: "documents", groupe: "Aller à", titre: "Documents (rédaction à plusieurs)", icone: "fr-icon-article-line", lancer: aller("#/documents") },
       { id: "procedures", groupe: "Aller à", titre: "Procédures", icone: "fr-icon-survey-line", lancer: aller("#/procedures") },
       { id: "correcteur", groupe: "Aller à", titre: "Le correcteur (règles, dictionnaire, contestations)", icone: "fr-icon-quill-pen-line", lancer: aller("#/correcteur") },
       { id: "aide", groupe: "Aller à", titre: "Aide et documentation", icone: "fr-icon-book-2-line", lancer: aller("#/aide") },

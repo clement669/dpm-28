@@ -41,6 +41,7 @@ import correcteur from "./correcteur.md?raw";
 import registre from "./registre.md?raw";
 import numerisation from "./numerisation.md?raw";
 import procedures from "./procedures.md?raw";
+import documents from "./documents.md?raw";
 import aPropos from "./a-propos.md?raw";
 
 export interface Article {
@@ -69,6 +70,7 @@ const SOURCES: [string, string, string, string][] = [
   ["courriers", "fr-icon-mail-line", "Travailler ensemble", courriers],
   ["organigramme", "fr-icon-community-line", "Travailler ensemble", organigramme],
   ["registre", "fr-icon-draft-line", "Travailler ensemble", registre],
+  ["documents", "fr-icon-article-line", "Travailler ensemble", documents],
   ["procedures", "fr-icon-survey-line", "Travailler ensemble", procedures],
   ["numerisation", "fr-icon-scan-line", "Les dossiers", numerisation],
   ["correcteur", "fr-icon-quill-pen-line", "Travailler ensemble", correcteur],

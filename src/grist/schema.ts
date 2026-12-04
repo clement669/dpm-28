@@ -19,7 +19,7 @@
 import { METEOS } from "../lib/personnalisation";
 import { AVANCEMENTS, BUREAUX, BUREAUX_PILOTES, COULEURS_ETIQUETTES, GENRES, ROLES, SITUATIONS, MOMENTS_JOURNEE, STATUTS_PERIODE, STATUTS_RETOUR, THEMES_BLAGUES, TYPES_RETOUR, TYPES_DOSSIER, TYPES_ETIQUETTE, TYPES_NOTIFICATION } from "../lib/referentiels";
 import { ETATS, FORMULE_NUMERO, NATURES } from "../lib/registre";
-import { BUREAUX_PROCEDURE } from "../lib/procedures";
+import { BUREAUX_PROCEDURE, NATURES_ECRIT } from "../lib/procedures";
 
 /** La description d'une colonne, telle que l'installation saura la créer. */
 export interface DefColonne {
@@ -675,6 +675,8 @@ export const TABLE_PROCEDURES: DefTable = {
     { id: "ModifieePar", type: "Text" },
     { id: "ModifieeLe", type: "DateTime:Europe/Paris" },
     { id: "Archivee", type: "Bool" },
+    /** 0.20.3 : « Procédure » ou « Document » (vide : procédure, pour les lignes d'avant). */
+    choix("Nature", NATURES_ECRIT),
   ],
 };
 

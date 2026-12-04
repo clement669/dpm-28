@@ -595,6 +595,7 @@ export function versProcedure(l: Ligne): Procedure {
   const bureau = texte(l.Bureau);
   return {
     id: l.id,
+    nature: texte(l.Nature) === "Document" ? "Document" : "Procédure",
     titre: texte(l.Titre),
     resume: texte(l.Resume),
     bureau: (BUREAUX_PROCEDURE as readonly string[]).includes(bureau) ? (bureau as BureauProcedure) : "Division",

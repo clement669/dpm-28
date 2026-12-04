@@ -2,8 +2,12 @@
  * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
  * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * §PROCEDURES-PAGE — La bibliothèque de procédures : la liste et la recherche, une procédure ouverte,
- * son historique et sa discussion.
+ * §PROCEDURES-PAGE — La bibliothèque de procédures et les documents : la liste et la recherche, un
+ * écrit ouvert, son historique et sa discussion.
+ *
+ * Version 0.20.3 : les mêmes écrans servent aux documents (comptes rendus, notes…), rédigés à
+ * plusieurs de la même façon, mais sans bureau ni validation (§PROCEDURES-NATURES). Les mots qui
+ * changent d'un usage à l'autre sont réunis dans MOTS.
  *
  * La liste montre, pour chaque procédure, son bureau, son statut et qui l'écrit en ce moment. Une
  * procédure s'ouvre en pleine page : l'en-tête (titre, résumé, statut, validation), le ruban, puis
@@ -29,10 +33,39 @@ import { horodatage } from "../lib/dates";
 import { messagesDuFil, nonLus } from "../lib/discussions";
 import { extensionsProcedure, schemaProcedure } from "../lib/editeurProcedure";
 import {
-  BUREAUX_PROCEDURE, BureauProcedure, derniereValidation, destinatairesValidation, DOCUMENT_VIDE, LIBELLES_BUREAU, PLAN_PROCEDURE, Presence, presencesActives, Procedure,
+  BUREAUX_PROCEDURE, BureauProcedure, MODELES_DOCUMENT, NatureEcrit, derniereValidation, destinatairesValidation, DOCUMENT_VIDE, LIBELLES_BUREAU, PLAN_PROCEDURE, Presence, presencesActives, Procedure,
   rechercherProcedures, Seance, seancesDuJournal, statutProcedure, StatutProcedure, texteDuDocument, versLigneJournal, versPresence,
 } from "../lib/procedures";
 import { lienVers } from "../navigation";
+import { docxDepuisDocument, nomFichierWord } from "../lib/exportWord";
+
+/** Le texte tel qu'il est à l'écran, téléchargé en Word (§ECRITS-WORD). */
+function telechargerWord(editeur: Editor | null, titre: string) {
+  if (!editeur) return;
+  const octets = docxDepuisDocument(editeur.getJSON(), titre);
+  const url = URL.createObjectURL(new Blob([new Uint8Array(octets)], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nomFichierWord(titre);
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+/** §PROCEDURES-MOTS — Ce qui change, dans les phrases, entre une procédure et un document. */
+const MOTS = {
+  Procédure: {
+    pluriel: "Procédures", le: "la procédure", ce: "cette procédure", un: "une procédure", nouveau: "Nouvelle procédure", tous: "Toutes les procédures",
+    page: "procedures" as const, aide: "procedures", icone: "fr-icon-survey-line", retires: "procédures retirées", retire: "retirée", aucun: "Aucune procédure",
+    seul: "Vous êtes seul sur cette procédure", recherche: "Rechercher dans les procédures", exemple: "Un mot du titre ou du texte : dérogation, commission, CDEN…",
+  },
+  Document: {
+    pluriel: "Documents", le: "le document", ce: "ce document", un: "un document", nouveau: "Nouveau document", tous: "Tous les documents",
+    page: "documents" as const, aide: "documents", icone: "fr-icon-article-line", retires: "documents retirés", retire: "retiré", aucun: "Aucun document",
+    seul: "Vous êtes seul sur ce document", recherche: "Rechercher dans les documents", exemple: "Un mot du titre ou du texte : compte rendu, CDEN, rentrée…",
+  },
+} satisfies Record<NatureEcrit, Record<string, string>>;
 
 const CLASSE_STATUT: Record<StatutProcedure, string> = {
   "À valider": "fr-badge--new",
@@ -64,30 +97,33 @@ function usePresences(): Presence[] {
   return toutes;
 }
 
-export function Procedures({ id }: { id?: number }) {
+export function Procedures({ id, nature = "Procédure" }: { id?: number; nature?: NatureEcrit }) {
   const m = useMagasin();
+  const mots = MOTS[nature];
   if (id) {
     const p = m.procedures.find((x) => x.id === id);
     if (!p) {
       return (
         <div className="etat-vide etat-vide--grand">
-          <span className="fr-icon-survey-line etat-vide__icone" aria-hidden="true" />
-          <p>Cette procédure n'existe pas, ou plus.</p>
-          <a className="fr-link fr-icon-arrow-left-line fr-link--icon-left" href={lienVers({ page: "procedures" })}>Toutes les procédures</a>
+          <span className={`${mots.icone} etat-vide__icone`} aria-hidden="true" />
+          <p>{mots.ce.charAt(0).toUpperCase() + mots.ce.slice(1)} n'existe pas, ou plus.</p>
+          <a className="fr-link fr-icon-arrow-left-line fr-link--icon-left" href={lienVers({ page: mots.page })}>{mots.tous}</a>
         </div>
       );
     }
     return <PageProcedure key={p.id} p={p} />;
   }
-  return <ListeProcedures />;
+  return <ListeProcedures nature={nature} />;
 }
 
 /* ------------------------------------------------------------------------------------------------
  * La liste
  * --------------------------------------------------------------------------------------------- */
 
-function ListeProcedures() {
+function ListeProcedures({ nature }: { nature: NatureEcrit }) {
   const m = useMagasin();
+  const mots = MOTS[nature];
+  const procedure = nature === "Procédure";
   const [requete, setRequete] = useState("");
   const [bureau, setBureau] = useState<BureauProcedure | "">("");
   const [aValider, setAValider] = useState(false);
@@ -99,29 +135,32 @@ function ListeProcedures() {
   const trouvees = useMemo(
     () =>
       rechercherProcedures(
-        m.procedures.filter((p) => p.archivee === retirees && (!bureau || p.bureau === bureau) && (!aValider || statutProcedure(p) === "À valider")),
+        m.procedures.filter((p) => p.nature === nature && p.archivee === retirees && (!bureau || p.bureau === bureau) && (!aValider || statutProcedure(p) === "À valider")),
         requete,
       ).sort((a, b) => (requete ? 0 : b.procedure.modifieeLe - a.procedure.modifieeLe || b.procedure.creeLe - a.procedure.creeLe)),
-    [m.procedures, requete, bureau, aValider, retirees],
+    [m.procedures, requete, bureau, aValider, retirees, nature],
   );
-  const nbAValider = m.procedures.filter((p) => !p.archivee && statutProcedure(p) === "À valider").length;
+  const nbAValider = m.procedures.filter((p) => p.nature === nature && !p.archivee && statutProcedure(p) === "À valider").length;
+  const existants = m.procedures.filter((p) => p.nature === nature).length;
 
   return (
     <>
       <div className="titre-avec-actions">
-        <h1 className="titre-page fr-mb-1w">Procédures <BoutonAide cible="procedures" /></h1>
-        <button type="button" className="fr-btn fr-icon-add-line fr-btn--icon-left" onClick={() => setNouvelle(true)} disabled={Boolean(m.enTantQue)}>Nouvelle procédure</button>
+        <h1 className="titre-page fr-mb-1w">{mots.pluriel} <BoutonAide cible={mots.aide} /></h1>
+        <button type="button" className="fr-btn fr-icon-add-line fr-btn--icon-left" onClick={() => setNouvelle(true)} disabled={Boolean(m.enTantQue)}>{mots.nouveau}</button>
       </div>
       <p className="texte-intro texte-discret">
-        Ce que fait la division, écrit une fois et tenu à jour à plusieurs. Chacun peut modifier une procédure, en même temps que ses collègues ; une procédure nouvelle est soumise au chef de bureau et au chef de division.
+        {procedure
+          ? "Ce que fait la division, écrit une fois et tenu à jour à plusieurs. Chacun peut modifier une procédure, en même temps que ses collègues ; une procédure nouvelle est soumise au chef de bureau et au chef de division."
+          : "Comptes rendus, notes, ordres du jour : des documents écrits à plusieurs, en même temps, et visibles de toute la division. Chacun voit les autres écrire, rien n'est jamais écrasé, et tout se télécharge en Word."}
       </p>
 
       <div className="procedures-outils">
         <div className="fr-search-bar procedures-outils__recherche" role="search">
-          <label className="fr-label" htmlFor="procedures-recherche">Rechercher dans les procédures</label>
-          <input id="procedures-recherche" className="fr-input" type="search" placeholder="Un mot du titre ou du texte : dérogation, commission, CDEN…" value={requete} onChange={(e) => setRequete(e.target.value)} />
+          <label className="fr-label" htmlFor="procedures-recherche">{mots.recherche}</label>
+          <input id="procedures-recherche" className="fr-input" type="search" placeholder={mots.exemple} value={requete} onChange={(e) => setRequete(e.target.value)} />
         </div>
-        <div className="procedures-outils__filtres">
+        {procedure && <div className="procedures-outils__filtres">
           <ul className="fr-tags-group" aria-label="Bureau">
             {(["", ...BUREAUX_PROCEDURE] as const).map((b) => (
               <li key={b}>
@@ -132,19 +171,23 @@ function ListeProcedures() {
               <button type="button" className="fr-tag fr-tag--sm" aria-pressed={aValider} onClick={() => setAValider(!aValider)}>À valider{nbAValider ? ` (${nbAValider})` : ""}</button>
             </li>
           </ul>
-        </div>
+        </div>}
       </div>
 
       {trouvees.length === 0 ? (
         <div className="etat-vide etat-vide--grand">
-          <span className="fr-icon-survey-line etat-vide__icone" aria-hidden="true" />
-          {m.procedures.length === 0 ? (
+          <span className={`${mots.icone} etat-vide__icone`} aria-hidden="true" />
+          {existants === 0 ? (
             <>
-              <p>Aucune procédure pour l'instant. Écrivez la première : celle que l'on vous demande le plus souvent, ou celle qui ne revient qu'une fois l'an et que l'on oublie.</p>
-              <button type="button" className="fr-btn fr-btn--secondary fr-icon-add-line fr-btn--icon-left" onClick={() => setNouvelle(true)} disabled={Boolean(m.enTantQue)}>Nouvelle procédure</button>
+              <p>
+                {procedure
+                  ? "Aucune procédure pour l'instant. Écrivez la première : celle que l'on vous demande le plus souvent, ou celle qui ne revient qu'une fois l'an et que l'on oublie."
+                  : "Aucun document pour l'instant. Le prochain compte rendu de réunion pourrait être le premier : chacun complète sa partie, en même temps."}
+              </p>
+              <button type="button" className="fr-btn fr-btn--secondary fr-icon-add-line fr-btn--icon-left" onClick={() => setNouvelle(true)} disabled={Boolean(m.enTantQue)}>{mots.nouveau}</button>
             </>
           ) : (
-            <p>{retirees ? "Aucune procédure retirée." : "Aucune procédure ne correspond."}</p>
+            <p>{retirees ? `${mots.aucun} ${mots.retire}.` : `${mots.aucun} ne correspond.`}</p>
           )}
         </div>
       ) : (
@@ -153,12 +196,14 @@ function ListeProcedures() {
             const ici = presencesActives(presences, p.id, "", maintenant);
             return (
               <li key={p.id} className="procedure-carte">
-                <div className="procedure-carte__tete">
-                  <span className="fr-badge fr-badge--sm fr-badge--no-icon procedure-carte__bureau">{LIBELLES_BUREAU[p.bureau]}</span>
-                  <BadgeStatut p={p} />
-                </div>
+                {procedure && (
+                  <div className="procedure-carte__tete">
+                    <span className="fr-badge fr-badge--sm fr-badge--no-icon procedure-carte__bureau">{LIBELLES_BUREAU[p.bureau]}</span>
+                    <BadgeStatut p={p} />
+                  </div>
+                )}
                 <h2 className="procedure-carte__titre">
-                  <a href={lienVers({ page: "procedures", id: p.id })}>{p.titre || "Sans titre"}</a>
+                  <a href={lienVers({ page: mots.page, id: p.id })}>{p.titre || "Sans titre"}</a>
                 </h2>
                 {(extrait || p.resume) && <p className="procedure-carte__resume">{extrait || p.resume}</p>}
                 <div className="procedure-carte__pied">
@@ -166,7 +211,7 @@ function ListeProcedures() {
                     {p.modifieeLe ? `Modifiée ${horodatage(p.modifieeLe)}${p.modifieePar ? ` par ${qui(p.modifieePar)}` : ""}` : `Créée ${horodatage(p.creeLe)}${p.creePar ? ` par ${qui(p.creePar)}` : ""}`}
                   </span>
                   {ici.length > 0 && (
-                    <span className="procedure-carte__presents" title={`Sur cette procédure en ce moment : ${ici.map((x) => qui(x.email)).join(", ")}`}>
+                    <span className="procedure-carte__presents" title={`Sur ${mots.ce} en ce moment : ${ici.map((x) => qui(x.email)).join(", ")}`}>
                       <span className="presents">{ici.slice(0, 3).map((x) => <Avatar key={x.id} nom={qui(x.email)} email={x.email} taille="sm" />)}</span>
                       <span className="fr-text--xs">en cours</span>
                     </span>
@@ -180,11 +225,11 @@ function ListeProcedures() {
 
       <p className="fr-mt-3w">
         <button type="button" className="fr-link fr-icon-archive-line fr-link--icon-left" onClick={() => setRetirees(!retirees)}>
-          {retirees ? "Revenir aux procédures en usage" : "Voir les procédures retirées de la bibliothèque"}
+          {retirees ? `Revenir ${procedure ? "aux procédures en usage" : "aux documents en usage"}` : `Voir les ${mots.retires}`}
         </button>
       </p>
 
-      {nouvelle && <FenetreNouvelleProcedure onFermer={() => setNouvelle(false)} />}
+      {nouvelle && (procedure ? <FenetreNouvelleProcedure onFermer={() => setNouvelle(false)} /> : <FenetreNouveauDocument onFermer={() => setNouvelle(false)} />)}
     </>
   );
 }
@@ -272,6 +317,65 @@ function FenetreNouvelleProcedure({ onFermer }: { onFermer: () => void }) {
 }
 
 /* ------------------------------------------------------------------------------------------------
+ * Un document nouveau (0.20.3) : un titre, un modèle, et l'on écrit.
+ * --------------------------------------------------------------------------------------------- */
+
+export function FenetreNouveauDocument({ onFermer }: { onFermer: () => void }) {
+  const m = useMagasin();
+  const [titre, setTitre] = useState("");
+  const [modele, setModele] = useState(MODELES_DOCUMENT[0].id);
+  const [envoi, setEnvoi] = useState(false);
+  const [erreur, setErreur] = useState("");
+  const creer = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!titre.trim() || envoi) return;
+    setEnvoi(true);
+    try {
+      const depart = JSON.stringify((MODELES_DOCUMENT.find((x) => x.id === modele) ?? MODELES_DOCUMENT[0]).doc);
+      const quand = Math.floor(Date.now() / 1000);
+      const id = await m.creer(
+        "Procedures",
+        { Nature: "Document", Titre: titre.trim(), Resume: "", Bureau: "Division", Contenu: depart, Initial: depart, Texte: texteDuDocument(depart), Version: 0, Marque: 0, Validations: "[]", CreeLe: quand, ModifieeLe: quand, ModifieePar: m.session.email },
+        titre.trim(),
+      );
+      onFermer();
+      window.location.hash = lienVers({ page: "documents", id });
+    } catch (x) {
+      setErreur(x instanceof Error ? x.message : String(x));
+      setEnvoi(false);
+    }
+  };
+  return (
+    <Fenetre titre="Nouveau document" onFermer={onFermer}>
+      <form onSubmit={(e) => void creer(e)}>
+        <div className="fr-input-group">
+          <label className="fr-label" htmlFor="nd-titre">Titre<span className="fr-hint-text">Par exemple : « Compte rendu de la réunion de division du 8 décembre ».</span></label>
+          <input id="nd-titre" className="fr-input" value={titre} onChange={(e) => setTitre(e.target.value)} required />
+        </div>
+        <fieldset className="fr-fieldset" aria-label="Pour commencer">
+          <legend className="fr-fieldset__legend fr-text--regular">Pour commencer</legend>
+          <div className="modeles-document">
+            {MODELES_DOCUMENT.map((x) => (
+              <label key={x.id} className={`modele-document${modele === x.id ? " modele-document--choisi" : ""}`}>
+                <input type="radio" name="nd-modele" className="fr-sr-only" checked={modele === x.id} onChange={() => setModele(x.id)} />
+                <span className="modele-document__titre">{x.titre}</span>
+                <span className="modele-document__texte">{x.description}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <p className="fr-text--sm texte-discret">Le document sera visible de toute la division. Vos collègues pourront l'écrire avec vous, en même temps.</p>
+        {erreur && <p className="fr-error-text">{erreur}</p>}
+        <div className="fenetre__actions">
+          <button type="button" className="fr-btn fr-btn--secondary" onClick={onFermer}>Annuler</button>
+          <button type="submit" className="fr-btn" disabled={!titre.trim() || envoi}>Créer et commencer à écrire</button>
+        </div>
+      </form>
+    </Fenetre>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------
  * Une procédure ouverte
  * --------------------------------------------------------------------------------------------- */
 
@@ -284,6 +388,8 @@ const LIBELLES_ETAT: Record<SuiviEdition["etat"], { texte: string; icone: string
 
 function PageProcedure({ p }: { p: Procedure }) {
   const m = useMagasin();
+  const mots = MOTS[p.nature];
+  const procedure = p.nature === "Procédure";
   const editeurRef = useRef<Editor | null>(null);
   const [editeur, setEditeur] = useState<Editor | null>(null);
   const [suivi, setSuivi] = useState<SuiviEdition>({ etat: "à jour", presents: [], partage: null, chargement: true });
@@ -308,14 +414,14 @@ function PageProcedure({ p }: { p: Procedure }) {
   return (
     <div className="procedure">
       <p className="fr-mb-1w">
-        <a className="fr-link fr-icon-arrow-left-line fr-link--icon-left fr-text--sm" href={lienVers({ page: "procedures" })}>Toutes les procédures</a>
+        <a className="fr-link fr-icon-arrow-left-line fr-link--icon-left fr-text--sm" href={lienVers({ page: mots.page })}>{mots.tous}</a>
       </p>
 
       {p.archivee && (
         <div className="fr-notice fr-notice--info fr-mb-2w">
           <div className="fr-container--fluid"><div className="fr-notice__body">
             <p className="fr-notice__title">
-              Cette procédure a été retirée de la bibliothèque : elle se lit, mais ne se modifie plus.{" "}
+              {procedure ? "Cette procédure a été retirée de la bibliothèque : elle se lit, mais ne se modifie plus." : "Ce document a été retiré : il se lit, mais ne se modifie plus."}{" "}
               {!m.enTantQue && <button type="button" className="fr-link" onClick={() => modifier("Archivee", true, false)}>La remettre en usage</button>}
             </p>
           </div></div>
@@ -323,41 +429,42 @@ function PageProcedure({ p }: { p: Procedure }) {
       )}
 
       <header className="procedure__tete">
-        <div className="procedure__badges">
+        {procedure && <div className="procedure__badges">
           <select className="procedure__bureau" aria-label="Bureau concerné" value={p.bureau} disabled={lectureSeule} onChange={(e) => modifier("Bureau", p.bureau, e.target.value)}>
             {BUREAUX_PROCEDURE.map((b) => <option key={b} value={b}>{LIBELLES_BUREAU[b]}</option>)}
           </select>
           <BadgeStatut p={p} />
-        </div>
-        <ChampTexte valeur={p.titre} libelle="Titre de la procédure" className="procedure__titre" obligatoire desactive={lectureSeule} onEnregistrer={(t) => modifier("Titre", p.titre, t)} correction="document" />
+        </div>}
+        <ChampTexte valeur={p.titre} libelle={`Titre de ${mots.le}`} className="procedure__titre" obligatoire desactive={lectureSeule} onEnregistrer={(t) => modifier("Titre", p.titre, t)} correction="document" />
         <ChampTexte valeur={p.resume} libelle="Résumé" placeholder="Ajouter une phrase de résumé…" className="procedure__resume" desactive={lectureSeule} onEnregistrer={(t) => modifier("Resume", p.resume, t)} correction="document" />
 
         <p className="procedure__statut fr-text--sm">
-          {statut === "À valider" && <>Soumise à la validation du chef de bureau et du chef de division.</>}
-          {statut === "Validée" && v && <>Validée par la hiérarchie, confirmé par {qui(v.par)} {horodatage(v.le)}.</>}
-          {statut === "Modifiée depuis sa validation" && v && (
+          {procedure && statut === "À valider" && <>Soumise à la validation du chef de bureau et du chef de division.</>}
+          {procedure && statut === "Validée" && v && <>Validée par la hiérarchie, confirmé par {qui(v.par)} {horodatage(v.le)}.</>}
+          {procedure && statut === "Modifiée depuis sa validation" && v && (
             <>
               Modifiée depuis sa validation ({horodatage(v.le)}).{" "}
               <button type="button" className="fr-link fr-text--sm" onClick={() => setVoir({ titre: "La version validée", version: v.version, sousTitre: `Validée ${horodatage(v.le)}, confirmé par ${qui(v.par)}.` })}>Voir la version validée</button>
             </>
           )}
-          {p.modifieeLe > 0 && <span className="texte-discret"> · Dernière modification {horodatage(p.modifieeLe)}{p.modifieePar ? ` par ${qui(p.modifieePar)}` : ""}</span>}
+          {p.modifieeLe > 0 && <span className="texte-discret">{procedure ? " · " : ""}Dernière modification {horodatage(p.modifieeLe)}{p.modifieePar ? ` par ${qui(p.modifieePar)}` : ""}</span>}
         </p>
 
         <div className="procedure__actions">
-          {statut !== "Validée" && !lectureSeule && (
+          {procedure && statut !== "Validée" && !lectureSeule && (
             <button type="button" className="fr-btn fr-btn--sm fr-icon-checkbox-circle-line fr-btn--icon-left" onClick={() => setValider(true)}>Procédure validée par la hiérarchie</button>
           )}
           <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-icon-time-line fr-btn--icon-left" onClick={() => setPanneau("historique")}>Historique</button>
           <button
             type="button"
             className="fr-btn fr-btn--sm fr-btn--secondary fr-icon-chat-3-line fr-btn--icon-left"
-            aria-label={`Discussion de la procédure${nonLu ? ` : ${nonLu} message(s) non lu(s)` : messages ? ` : ${messages} message(s)` : ""}`}
+            aria-label={`Discussion de ${mots.le}${nonLu ? ` : ${nonLu} message(s) non lu(s)` : messages ? ` : ${messages} message(s)` : ""}`}
             onClick={() => setPanneau("discussion")}
           >
             Discussion
             {(nonLu > 0 || messages > 0) && <span className={`pastille-nombre${nonLu ? " pastille-nombre--nouveau" : ""}`} aria-hidden="true">{nonLu || messages}</span>}
           </button>
+          <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-file-download-line fr-btn--icon-left" title="Télécharger en Word (.docx)" onClick={() => telechargerWord(editeurRef.current, p.titre)}>Word</button>
           <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-printer-line fr-btn--icon-left" onClick={() => window.print()}>Imprimer</button>
           {!lectureSeule && (
             <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-archive-line fr-btn--icon-left" onClick={() => setRetirer(true)}>Retirer</button>
@@ -371,17 +478,17 @@ function PageProcedure({ p }: { p: Procedure }) {
             <>
               <span className="presents">
                 {suivi.presents.map((x) => (
-                  <span key={x.id} className="presents__qui" title={`${qui(x.email)} est sur cette procédure`}>
+                  <span key={x.id} className="presents__qui" title={`${qui(x.email)} est sur ${mots.ce}`}>
                     <Avatar nom={qui(x.email)} email={x.email} taille="sm" />
                   </span>
                 ))}
               </span>
               <span className="fr-text--sm">
-                {suivi.presents.length === 1 ? `${prenom(suivi.presents[0].email)} est aussi sur cette procédure` : `${suivi.presents.map((x) => prenom(x.email)).join(", ")} sont aussi sur cette procédure`}
+                {suivi.presents.length === 1 ? `${prenom(suivi.presents[0].email)} est aussi sur ${mots.ce}` : `${suivi.presents.map((x) => prenom(x.email)).join(", ")} sont aussi sur ${mots.ce}`}
               </span>
             </>
           ) : (
-            <span className="fr-text--sm texte-discret">{lectureSeule ? "Lecture seule." : "Vous êtes seul sur cette procédure. Si un collègue l'ouvre, vous verrez son curseur."}</span>
+            <span className="fr-text--sm texte-discret">{lectureSeule ? "Lecture seule." : `${mots.seul}. Si un collègue l'ouvre, vous verrez son curseur.`}</span>
           )}
         </div>
         {!lectureSeule && (
@@ -447,8 +554,12 @@ function PageProcedure({ p }: { p: Procedure }) {
         />
       )}
       {retirer && (
-        <Fenetre titre="Retirer la procédure de la bibliothèque ?" onFermer={() => setRetirer(false)}>
-          <p>Elle n'apparaîtra plus dans la liste, mais rien n'est effacé : on la retrouve parmi les procédures retirées, et on peut la remettre en usage à tout moment.</p>
+        <Fenetre titre={procedure ? "Retirer la procédure de la bibliothèque ?" : "Retirer le document ?"} onFermer={() => setRetirer(false)}>
+          <p>
+            {procedure
+              ? "Elle n'apparaîtra plus dans la liste, mais rien n'est effacé : on la retrouve parmi les procédures retirées, et on peut la remettre en usage à tout moment."
+              : "Il n'apparaîtra plus dans la liste, mais rien n'est effacé : on le retrouve parmi les documents retirés, et on peut le remettre en usage à tout moment."}
+          </p>
           <div className="fenetre__actions">
             <button type="button" className="fr-btn fr-btn--secondary" onClick={() => setRetirer(false)}>Annuler</button>
             <button type="button" className="fr-btn" onClick={() => { modifier("Archivee", false, true); setRetirer(false); }}>Retirer</button>
