@@ -9,7 +9,7 @@ Une situation dit où en est une tâche ou un dossier, au-delà de son avancemen
 - **À envoyer** : c'est prêt, il ne reste qu'à l'envoyer.
 - **En attente de réponse** : vous attendez un interlocuteur extérieur (mairie, rectorat, établissement…). Les noms déjà saisis vous sont proposés.
 - **En attente de validation** : l'outil propose la cheffe du bureau pilote (ou le chef de division).
-- **En attente de signature** : l'outil propose le chef de division.
+- **En attente de signature** : l'outil propose le chef de division. Pour un courrier inscrit au [registre](aide:registre#circuit), elle s'ouvre et se lève d'elle-même avec le parapheur.
 - **Demande à un collègue** : une relecture, des chiffres, un avis.
 
 ## Ajouter et terminer {#ajouter}

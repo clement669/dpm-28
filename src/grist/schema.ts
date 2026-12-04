@@ -18,6 +18,7 @@
  */
 import { METEOS } from "../lib/personnalisation";
 import { AVANCEMENTS, BUREAUX, BUREAUX_PILOTES, COULEURS_ETIQUETTES, GENRES, ROLES, SITUATIONS, MOMENTS_JOURNEE, STATUTS_PERIODE, STATUTS_RETOUR, THEMES_BLAGUES, TYPES_RETOUR, TYPES_DOSSIER, TYPES_ETIQUETTE, TYPES_NOTIFICATION } from "../lib/referentiels";
+import { ETATS, FORMULE_NUMERO, NATURES } from "../lib/registre";
 
 /** La description d'une colonne, telle que l'installation saura la créer. */
 export interface DefColonne {
@@ -612,6 +613,32 @@ export const TABLE_CONTESTATIONS: DefTable = {
   ],
 };
 
+/**
+ * §SCHEMA-REGISTRE — Lot 16 (version 0.20.0) : le registre du courrier départ (§REGISTRE).
+ * Une ligne ne se supprime jamais (le numéro est son rang dans l'année) ; le circuit de signature
+ * est gardé en JSON (état, moment, auteur de chaque passage).
+ */
+export const TABLE_REGISTRE: DefTable = {
+  id: "Registre",
+  colonnes: [
+    { id: "Numero", type: "Text", formule: FORMULE_NUMERO },
+    { id: "Annee", type: "Int" },
+    { id: "Objet", type: "Text" },
+    choix("Nature", NATURES),
+    { id: "Destinataires", type: "Text" },
+    { id: "NbDestinataires", type: "Int" },
+    { id: "Dossier", type: "Ref:Dossiers", affichage: "Titre" },
+    { id: "Redacteur", type: "Text", formuleCreation: "user.Email" },
+    { id: "Le", type: "DateTime:Europe/Paris" },
+    { id: "Signataire", type: "Text" },
+    choix("Etat", ETATS),
+    { id: "Circuit", type: "Text" },
+    { id: "Fichier", type: "Attachments" },
+    { id: "Courrier", type: "Ref:Courriers", affichage: "Titre" },
+    { id: "Note", type: "Text" },
+  ],
+};
+
 /** Ordre de création : une table est créée avant les colonnes qui y font référence. */
 /**
  * §SCHEMA-LISTE — Toutes les tables, dans l'ordre où l'installation les crée. Une nouvelle table s'ajoute
@@ -653,6 +680,7 @@ export const TABLES: DefTable[] = [
   TABLE_COURRIERS,
   TABLE_DICTIONNAIRE,
   TABLE_CONTESTATIONS,
+  TABLE_REGISTRE,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

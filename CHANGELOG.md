@@ -6,6 +6,33 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.20.0 — le registre du courrier départ (4 décembre 2026)
+
+Lot 16, suite : un numéro pour chaque courrier, et le chemin du parapheur, visible de tous.
+
+- **Registre du courrier départ** (menu Paramètres) : chaque courrier reçoit un numéro
+  **DPM-2026-0042** (division, année, rang dans l'année). Le numéro est le rang de la ligne :
+  deux enregistrements simultanés ne peuvent jamais recevoir le même, et un numéro n'est jamais
+  réattribué (un courrier abandonné reste, « Annulé »).
+- **Le circuit du parapheur** : en préparation, au visa du chef de division, au cabinet, signé,
+  envoyé ; un courriel, signé par son auteur, part directement. Chacun fait avancer le circuit
+  d'un bouton ; l'outil note qui et quand. En haut du registre, ce qui attend (au visa, au
+  cabinet, signé à envoyer), d'un clic.
+- **Dans le dossier** : une situation « En attente de signature » s'ouvre au visa et au dépôt au
+  cabinet, et se lève au retour signé ; sans dossier, le chef de division est prévenu au moment
+  du visa. La fiche du dossier liste ses courriers départ.
+- **Papillon du parapheur** à imprimer (numéro, objet, destinataires, rédacteur et son poste,
+  signataire, cases du visa et des observations) ; **version signée** jointe à la ligne du registre.
+- **Signataires** : l'administrateur saisit les signataires habituels et leur bloc de signature
+  (ces noms ne vivent que dans le document Grist) ; le bouton **Signataire** du ruban des
+  courriers pose le bloc d'un clic.
+- **Courriers** : « Enregistrer au registre » à l'étape d'envoi, avec l'objet, les destinataires
+  et le signataire repris ; nouveau champ **«Référence»** (le numéro, le même pour toutes les
+  lettres).
+- **Correcteur** : dans le bloc de signature, les titres gardent les majuscules de l'usage.
+- Dans Grist : **Mettre à jour le document** (table Registre créée). L'administrateur saisit les
+  signataires depuis le registre (lien en bas de page).
+
 ## 0.19.0 — le correcteur (4 décembre 2026)
 
 Lot 18 : un correcteur dans toutes les zones d'écriture, qui dit toujours pourquoi, et sur quel texte.

@@ -49,6 +49,11 @@ export interface ContexteRedaction {
   profil: Profil;
   /** Lot 16 : « Madame le Maire » choisi pour ce courrier (§COURRIERS-RUBAN). */
   maireAuMasculin?: boolean;
+  /**
+   * Version 0.20.0 : la zone du courrier. Dans la signature, les titres gardent les majuscules
+   * de l'usage (« L'Inspecteur d'académie, Directeur académique… ») et le nom peut être en capitales.
+   */
+  zone?: "objet" | "corps" | "signature";
 }
 
 interface Trouvaille {
@@ -492,10 +497,11 @@ export const REGLES: RegleMaison[] = [
     famille: "typographie",
     profils: ["courrier", "document"],
     explication:
-      "Les fonctions et les titres s'écrivent en minuscules (« le président de la République a reçu le Premier ministre et le ministre de l'Éducation nationale »), les institutions avec une majuscule (le Gouvernement, le Sénat, l'Assemblée nationale). Dans la formule d'appel, « Madame la Directrice » garde ses majuscules : c'est l'usage de la correspondance.",
+      "Les fonctions et les titres s'écrivent en minuscules (« le président de la République a reçu le Premier ministre et le ministre de l'Éducation nationale »), les institutions avec une majuscule (le Gouvernement, le Sénat, l'Assemblée nationale). Dans la formule d'appel (« Madame la Directrice ») et dans le bloc de signature, les titres gardent leurs majuscules : c'est l'usage de la correspondance.",
     source: charte("Majuscules, fonctions et ministères"),
-    chercher(texte) {
+    chercher(texte, ctx) {
       const res: Trouvaille[] = [];
+      if (ctx.zone === "signature") return res;
       const det = `(?:${casse(["le", "la", "l['’]", "du", "de la", "de l['’]", "au", "à la", "à l['’]", "les", "des", "aux", "ce", "cette", "ces", "notre", "votre", "son", "sa", "leur", "un", "une"])})\\s*`;
       const re = motif(`${G}${det}(${FONCTIONS.join("|")}|Préfet(?=\\s+(?:de|d['’]|du|des)\\s)|Préfète(?=\\s+(?:de|d['’]|du|des)\\s))${D}`, "gdu");
       for (const m of correspondances(texte, re)) {
@@ -560,8 +566,9 @@ export const REGLES: RegleMaison[] = [
     explication:
       "Sauf exception, n'écrivez jamais un texte tout en majuscules. Pour mettre un titre ou un paragraphe en valeur, augmentez la taille du texte ou passez-le en gras.",
     source: charte("Majuscules, fonctions et ministères"),
-    chercher(texte) {
+    chercher(texte, ctx) {
       const res: Trouvaille[] = [];
+      if (ctx.zone === "signature") return res;
       const mot = "\\p{Lu}[\\p{Lu}'’-]+";
       for (const m of correspondances(texte, motif(`${G}${mot}(?:[\\s,]+${mot}){2,}${D}`))) {
         const mots = m[0].split(/[\s,]+/);

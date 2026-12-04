@@ -819,6 +819,8 @@ export function Ruban({
   onValeurs,
   navigation,
   onEnTete,
+  signataires = [],
+  onSignataire,
 }: {
   editeur: Editor | null;
   /** Avec un modèle Word : on copie les champs au lieu de les insérer. */
@@ -830,6 +832,9 @@ export function Ruban({
   /** Le sélecteur de destinataire (aperçu des valeurs). */
   navigation?: React.ReactNode;
   onEnTete?: () => void;
+  /** Version 0.20.0 : les signataires habituels (§REGISTRE-SIGNATAIRES) ; un clic pose leur bloc dans la signature. */
+  signataires?: { id: string; libelle: string; bloc: string }[];
+  onSignataire?: (bloc: string) => void;
 }) {
   const etat = useEditorState({
     editor: editeur,
@@ -846,7 +851,7 @@ export function Ruban({
           }
         : null,
   });
-  const [menu, setMenu] = useState<"" | "champs" | "accord">("");
+  const [menu, setMenu] = useState<"" | "champs" | "accord" | "signataire">("");
   const [message, setMessage] = useState("");
   const boite = useRef<HTMLDivElement>(null);
   useFermeture(boite, () => setMenu(""));
@@ -953,6 +958,27 @@ export function Ruban({
 
       {onEnTete && (
         <div className="ruban__groupe ruban__groupe--fin">
+          {onSignataire && (
+            <div className="ruban__menu">
+              <button type="button" className="ruban__bouton ruban__bouton--texte" aria-expanded={menu === "signataire"} onMouseDown={(e) => e.preventDefault()} onClick={() => setMenu(menu === "signataire" ? "" : "signataire")}>
+                <span className="fr-icon-ball-pen-line fr-icon--sm" aria-hidden="true" /> Signataire <span className="fr-icon-arrow-down-s-line fr-icon--sm" aria-hidden="true" />
+              </button>
+              {menu === "signataire" && (
+                <div className="ruban__panneau ruban__panneau--signataire" role="menu">
+                  {signataires.length === 0 ? (
+                    <p className="ruban__astuce">Aucun signataire n'est réglé. L'administrateur les saisit dans le <a href="#/registre">registre du courrier départ</a>.</p>
+                  ) : (
+                    signataires.map((s) => (
+                      <button key={s.id} type="button" role="menuitem" className="ruban__champ" onMouseDown={(e) => e.preventDefault()} onClick={() => { onSignataire(s.bloc); setMenu(""); }}>
+                        <span className="ruban__nom">{s.libelle}</span>
+                        <span className="ruban__exemple">{s.bloc.split("\n").filter(Boolean).slice(-1)[0] ?? ""}</span>
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+          )}
           <button type="button" className="ruban__bouton ruban__bouton--texte" onClick={onEnTete}>
             <span className="fr-icon-file-text-line fr-icon--sm" aria-hidden="true" /> En-tête
           </button>

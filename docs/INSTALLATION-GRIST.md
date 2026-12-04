@@ -126,6 +126,13 @@ correcteur lui-même ne demande rien : Grammalecte est publié avec l'outil (dos
 `correcteur/`, environ 9 Mo, chargés au premier texte relu puis gardés par le navigateur) et
 travaille sur le poste, sans aucun appel extérieur.
 
+**Version 0.20.0.** La mise à jour crée la table Registre (le registre du courrier départ). Sa
+colonne Numero est une formule : Grist y calcule le même numéro que l'outil (le rang de la ligne
+dans son année). Ne supprimez pas de ligne de cette table : les numéros suivants changeraient ;
+l'outil, lui, ne supprime jamais, il annule. Ensuite, l'administrateur saisit les signataires
+habituels et leur bloc de signature : registre, lien « Les signataires et leurs blocs de
+signature » en bas de page (clé « Signataires » de Configuration).
+
 **Clés de la table Configuration écrites par l'outil lui-même.** « DerniereSauvegarde » et
 « DerniereSauvegardePar » retiennent la dernière sauvegarde complète ; « PeriodesEcartees » garde
 les vacances décochées lors de l'ouverture des tableaux d'une année, pour ne plus les reproposer ;

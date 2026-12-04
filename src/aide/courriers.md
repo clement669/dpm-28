@@ -46,7 +46,10 @@ Quelques exemples de ce qu'ils donnent :
 - **Formule d'appel** : Madame la Directrice, Monsieur le Principal, Madame la Maire ;
 - **Fonction** : Directrice, Principal, Maire déléguée ;
 - **Adresse postale** : le bloc complet, prêt pour l'enveloppe à fenêtre ;
-- **de + commune** : de Chartres, d'Anet, du Thieulin.
+- **de + commune** : de Chartres, d'Anet, du Thieulin ;
+- **Référence** : le numéro du courrier au [registre du courrier départ](aide:registre), le même pour toutes les lettres, une fois le courrier enregistré.
+
+Le bouton **Signataire** du ruban pose d'un clic le bloc de signature de l'IA-DASEN ou d'un autre signataire habituel (voir [Les signataires](aide:registre#signataires)).
 
 ## Les suggestions et la palette {#suggestions}
 
@@ -98,6 +101,8 @@ Sous la feuille, le panneau **Relecture** compte les remarques et vérifie les m
 ## Aperçu et envoi {#envoyer}
 
 La dernière étape montre chaque lettre remplie, une à une (flèches ou liste des destinataires), et signale ce qui mérite un regard : civilités inconnues, champs vides pour certains destinataires, champs inconnus, mentions obligatoires encore absentes. Chaque alerte se déplie et mène à la fiche de l'annuaire concernée.
+
+**Enregistrer au registre** donne son numéro au courrier (un seul pour tout le publipostage) et le fait entrer dans le circuit du parapheur : voir [Le registre du courrier départ](aide:registre).
 
 - **Télécharger le fichier Word** : un seul fichier, une lettre par page. Chaque lettre est une section du document : votre papier à en-tête reparaît en tête de chacune, et les numéros de page repartent à 1. Relisez-le dans Word avant d'imprimer.
 - **Envoyer par courriel** (courriers rédigés ici) : chaque clic ouvre votre messagerie avec le message du destinataire suivant, objet et texte personnalisés. Relisez, envoyez, revenez pour le suivant ; la barre de progression garde le compte. Les destinataires sans adresse dans l'annuaire sont signalés.

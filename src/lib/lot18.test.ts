@@ -205,3 +205,11 @@ describe("Grammalecte et la fusion des remarques", () => {
     expect(t.versPosition(t.texte.indexOf("Merci"))).toBe(14);
   });
 });
+
+describe("version 0.20.0 : la signature garde ses majuscules", () => {
+  it("dans le bloc de signature, les titres ne sont pas signalés", () => {
+    const bloc = "L'Inspecteur d'académie,\nDirecteur académique des services\nde l'Éducation nationale d'Eure-et-Loir\n\nPierre LAMBERT DE SAINT-ANDRÉ";
+    expect(relire(bloc, { profil: "courrier", zone: "signature" }).filter((r) => r.regle === "charte.fonctions" || r.regle === "charte.tout-majuscules")).toEqual([]);
+    expect(relire("Je remercie le Directeur académique.", { profil: "courrier", zone: "corps" }).some((r) => r.regle === "charte.fonctions")).toBe(true);
+  });
+});

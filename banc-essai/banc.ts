@@ -346,6 +346,26 @@ if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "
         Commentaire: "Le point-virgule est d'usage dans nos notes au comité.", Par: "julie.bernard@ac-orleans-tours.fr", Le: maintenant - 3600,
       });
     }
+    // 0.20.0 : le registre du courrier départ, avec des signataires fictifs.
+    creerTableSimple("Registre", [
+      ["Numero", "Text"], ["Annee", "Int"], ["Objet", "Text"], ["Nature", "Choice"], ["Destinataires", "Text"], ["NbDestinataires", "Int"], ["Dossier", "Ref:Dossiers"],
+      ["Redacteur", "Text", "user.Email"], ["Le", "DateTime:Europe/Paris"], ["Signataire", "Text"], ["Etat", "Choice"], ["Circuit", "Text"], ["Fichier", "Attachments"],
+      ["Courrier", "Ref:Courriers"], ["Note", "Text"],
+    ]);
+    if (etat === "complet") {
+      ajouterLigne(table("Configuration"), {
+        Cle: "Signataires",
+        Valeur: JSON.stringify([
+          { id: "dasen", libelle: "L'IA-DASEN", bloc: "L'Inspecteur d'académie,\nDirecteur académique des services\nde l'Éducation nationale d'Eure-et-Loir\n\nPierre Lambert" },
+          { id: "sg", libelle: "La secrétaire générale", bloc: "Pour l'Inspecteur d'académie et par délégation,\nLa Secrétaire générale\n\nAnne Fontaine" },
+        ]),
+      });
+      const an = new Date().getFullYear();
+      const pas = (etats: string[], par: string) => JSON.stringify(etats.map((e, i) => ({ etat: e, le: maintenant - (etats.length - i) * 86400, par })));
+      ajouterLigne(table("Registre"), { Annee: an, Objet: "Mesures de carte scolaire : information des maires", Nature: "Courrier", Destinataires: "Mairie de Chartres, Mairie de Lucé et 3 autres", NbDestinataires: 5, Dossier: 1, Redacteur: "helene.morin@ac-orleans-tours.fr", Le: maintenant - 5 * 86400, Signataire: "dasen", Etat: "Envoyé", Circuit: pas(["En préparation", "Au visa", "Au cabinet", "Signé", "Envoyé"], "helene.morin@ac-orleans-tours.fr") });
+      ajouterLigne(table("Registre"), { Annee: an, Objet: "Enquête de rentrée : relance", Nature: "Courriel", Destinataires: "École élémentaire des Tilleuls", NbDestinataires: 1, Redacteur: utilisateur.Email, Le: maintenant - 3 * 86400, Signataire: "redacteur", Etat: "Envoyé", Circuit: pas(["En préparation", "Envoyé"], utilisateur.Email) });
+      ajouterLigne(table("Registre"), { Annee: an, Objet: "Demande de dérogation : réponse", Nature: "Courrier", Destinataires: "Madame Durand", NbDestinataires: 1, Dossier: 1, Redacteur: utilisateur.Email, Le: maintenant - 86400, Signataire: "dasen", Etat: "Au cabinet", Circuit: pas(["En préparation", "Au visa", "Au cabinet"], utilisateur.Email) });
+    }
   }
 }
 if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "lot12", "lot13", "lot14", "lot15", "lot16"].includes(etat)) {

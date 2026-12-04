@@ -37,6 +37,10 @@ Les personnes du dossier sont prévenues, et le journal garde la trace des ajout
 
 ![Documents et liens](captures/documents.png)
 
+## Courriers départ {#courriers}
+
+Les courriers du dossier inscrits au [registre du courrier départ](aide:registre) s'y affichent avec leur numéro et leur état (au visa, au cabinet, signé, envoyé). Un clic sur le numéro ouvre le courrier dans le registre.
+
 ## L'édition suivante et les modèles {#editions}
 
 Pour un dossier **annuel**, le bouton **Préparer l'édition suivante** crée le dossier de l'an prochain : mêmes tâches, mêmes jalons, mêmes étiquettes d'équipe et officielles, et les dates de cette année décalées d'un an (un jour non travaillé est avancé au jour ouvré précédent). Vous vérifiez, décochez ce qui ne sert plus, corrigez une date, puis **Créer le dossier**. Les deux éditions sont reliées : « Édition précédente » et « Édition suivante » apparaissent en bas de la fiche. L'an prochain, vous me remercierez.

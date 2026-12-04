@@ -5804,3 +5804,76 @@ html:has(.courriers-navigation) { scroll-padding-top: calc(var(--hauteur-barre, 
 .contestation-cor__passage { margin: 0.375rem 0; padding: 0.375rem 0.75rem; border-left: 3px solid var(--border-default-grey); font-size: 0.875rem; color: var(--text-mention-grey); }
 .mots-cor { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
 .contestation-cor .fr-input { max-width: 40rem; }
+
+/* §STYLE-REGISTRE — Version 0.20.0 : le registre du courrier départ, son circuit, le papillon. */
+.titre-avec-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
+.grille-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0 1.5rem; }
+.registre-attente { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; margin: 1.5rem 0; }
+.registre-attente__case {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; gap: 0 0.75rem;
+  padding: 0.875rem 1rem; text-align: left; border: 1px solid var(--border-default-grey); border-radius: 0.5rem; background: var(--background-default-grey);
+}
+.registre-attente__case:hover { background: var(--background-default-grey-hover); }
+.registre-attente__case--choisie { border-color: var(--border-action-high-blue-france); box-shadow: inset 0 0 0 1px var(--border-action-high-blue-france); background: var(--background-action-low-blue-france); }
+.registre-attente__icone { grid-row: 1 / span 2; color: var(--text-action-high-blue-france); }
+.registre-attente__nombre { font-size: 1.5rem; font-weight: 700; line-height: 1.1; }
+.registre-attente__titre { font-size: 0.8125rem; color: var(--text-mention-grey); }
+.registre-outils { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1.5rem; margin-bottom: 1rem; }
+.registre-outils .fr-search-bar { flex: 1 1 18rem; max-width: 28rem; }
+.registre-outils .fr-select-group, .registre-outils .fr-checkbox-group { margin: 0; }
+.registre-table table { width: 100%; table-layout: auto; }
+.registre-table td, .registre-table th { white-space: normal; vertical-align: top; }
+.registre-table td:first-child { white-space: nowrap; }
+.registre-numero { font-variant-numeric: tabular-nums; letter-spacing: 0.01em; font-weight: 700; color: var(--text-action-high-blue-france); white-space: nowrap; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.2em; }
+.registre-numero:hover { text-decoration-color: currentColor; }
+.registre-date, .registre-sous { display: block; font-size: 0.75rem; color: var(--text-mention-grey); }
+.registre-objet { font-weight: 500; }
+.registre-dest { min-width: 10rem; max-width: 18rem; font-size: 0.875rem; overflow-wrap: anywhere; }
+.registre-action { text-align: right; white-space: nowrap; }
+.registre-fiche { display: grid; grid-template-columns: max-content 1fr; gap: 0.375rem 1rem; margin: 1.5rem 0 0; font-size: 0.875rem; }
+.registre-fiche dt { color: var(--text-mention-grey); }
+.registre-fiche dd { margin: 0; }
+
+.circuit { display: flex; margin: 0; padding: 0; list-style: none; counter-reset: none; }
+.circuit__etape { position: relative; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0 0.25rem; text-align: center; font-size: 0.75rem; }
+.circuit__etape::before { content: ""; position: absolute; top: 0.75rem; left: -50%; width: 100%; height: 2px; background: var(--border-default-grey); z-index: 0; }
+.circuit__etape:first-child::before { display: none; }
+.circuit__etape--fait::before, .circuit__etape--courant::before { background: var(--border-action-high-blue-france); }
+.circuit__puce { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; font-weight: 700; background: var(--background-default-grey); border: 2px solid var(--border-default-grey); color: var(--text-mention-grey); }
+.circuit__etape--fait .circuit__puce { background: var(--background-action-high-blue-france); border-color: var(--border-action-high-blue-france); color: var(--text-inverted-blue-france); }
+.circuit__etape--courant .circuit__puce { border-color: var(--border-action-high-blue-france); color: var(--text-action-high-blue-france); box-shadow: 0 0 0 3px var(--background-action-low-blue-france); }
+.circuit__nom { font-weight: 500; }
+.circuit__etape--avenir .circuit__nom { color: var(--text-mention-grey); }
+.circuit__quand { color: var(--text-mention-grey); font-size: 0.6875rem; }
+
+.signataires { margin: 0; padding: 0; list-style: none; }
+.signataires li { padding: 0.75rem 0; border-top: 1px solid var(--border-default-grey); }
+.signataires__bloc { margin: 0.375rem 0 0; font-family: inherit; white-space: pre-wrap; font-size: 0.875rem; color: var(--text-mention-grey); }
+.signataires__saisie { padding: 1rem; border: 1px solid var(--border-default-grey); border-radius: 0.5rem; margin-bottom: 1rem; }
+
+.papillon { max-width: 148mm; margin: 0 auto; padding: 1.5rem 1.75rem; border: 1px solid var(--border-default-grey); background: var(--background-default-grey); color: var(--text-default-grey); }
+.papillon__tete { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; border-bottom: 2px solid var(--border-plain-blue-france); padding-bottom: 0.5rem; margin-bottom: 1rem; }
+.papillon__service { margin: 0; font-size: 0.75rem; color: var(--text-mention-grey); }
+.papillon__numero { margin: 0; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.papillon__objet { font-size: 1.125rem; line-height: 1.35; margin: 0 0 1rem; }
+.papillon__infos { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0 0 1.25rem; font-size: 0.875rem; }
+.papillon__infos dt { color: var(--text-mention-grey); }
+.papillon__infos dd { margin: 0; }
+.papillon__cases { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.papillon__case { min-height: 5.5rem; padding: 0.5rem 0.75rem; border: 1px solid var(--border-default-grey); }
+.papillon__case-titre { margin: 0 0 0.5rem; font-size: 0.75rem; font-weight: 700; text-transform: none; }
+.papillon__case-ligne { margin: 0; font-size: 0.75rem; color: var(--text-mention-grey); }
+@media print {
+  .papillon { border: none; padding: 0; max-width: 148mm; margin: 0; background: #fff; color: #000; }
+  .papillon__case { border-color: #000; }
+}
+.courriers-dossier { margin: 0; padding: 0; list-style: none; }
+.courriers-dossier li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; padding: 0.5rem 0; border-top: 1px solid var(--border-default-grey); }
+.courriers-dossier li:first-child { border-top: none; }
+.courriers-dossier__objet { flex: 1 1 12rem; }
+.courriers-registre { margin: 0.75rem 0 1rem; padding: 0.75rem; border-radius: 0.5rem; background: var(--background-alt-grey); }
+.courriers-registre p { margin: 0; }
+.ruban__panneau--signataire { right: 0; left: auto; min-width: 18rem; display: grid; gap: 0.25rem; }
+.registre-historique { margin-top: 1rem; font-size: 0.8125rem; }
+.registre-historique ul { margin: 0.5rem 0 0; padding-left: 1rem; }
+.registre-table .fr-badge, .registre-action .fr-btn { white-space: nowrap; }

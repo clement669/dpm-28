@@ -13,6 +13,7 @@ import type { CorrectionAnnuaire } from "../lib/annuaire";
 import type { Secteur } from "../lib/secteurs";
 import { Ligne, texte } from "../lib/colonnes";
 import { booleen, liste, nombre, ref, refs } from "./valeurs";
+import { EntreeRegistre, EtatRegistre, ETATS, lireCircuit, Nature, NATURES } from "../lib/registre";
 
 export interface Dossier {
   id: number;
@@ -579,5 +580,28 @@ export function versContestation(l: Ligne): Contestation {
     reponse: texte(l.Reponse),
     decidePar: texte(l.DecidePar),
     decideLe: nombre(l.DecideLe) ?? 0,
+  };
+}
+
+/** §MODELE-REGISTRE — Lot 16 (0.20.0) : une ligne du registre du courrier départ. */
+export function versEntreeRegistre(l: Ligne): EntreeRegistre {
+  const nature = texte(l.Nature);
+  const etat = texte(l.Etat);
+  return {
+    id: l.id,
+    annee: nombre(l.Annee) ?? new Date().getFullYear(),
+    objet: texte(l.Objet),
+    nature: (NATURES as readonly string[]).includes(nature) ? (nature as Nature) : "Courrier",
+    destinataires: texte(l.Destinataires),
+    nbDestinataires: nombre(l.NbDestinataires) ?? 0,
+    dossier: ref(l.Dossier),
+    redacteur: texte(l.Redacteur),
+    le: nombre(l.Le) ?? 0,
+    signataire: texte(l.Signataire),
+    etat: (ETATS as readonly string[]).includes(etat) ? (etat as EtatRegistre) : "En préparation",
+    circuit: lireCircuit(texte(l.Circuit)),
+    fichier: refs(l.Fichier)[0] ?? 0,
+    courrier: ref(l.Courrier),
+    note: texte(l.Note),
   };
 }

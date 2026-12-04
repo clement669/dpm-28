@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-375 repères, en 62 domaines.
+388 repères, en 64 domaines.
 
 ## ACCUEIL
 
@@ -219,6 +219,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§COURRIERS-PAR-COMMUNE` | Un courrier par commune : au maire, avec la liste des établissements choisis. | `src/lib/publipostage.ts` |
 | `§COURRIERS-POLITESSE` | La formule de politesse, selon à qui l'on écrit. Aux élus, la « considération | `src/lib/publipostage.ts` |
 | `§COURRIERS-RECONNAISSANCE` | Transformer une vraie lettre en modèle. | `src/lib/reconnaissance.ts` |
+| `§COURRIERS-REGISTRE` | Version 0.20.0 : enregistrer le courrier au registre du courrier départ. | `src/ecrans/Courriers.tsx` |
 | `§COURRIERS-REGLAGES` | L'expéditeur et le lieu des courriers rédigés dans l'outil, communs à l'équipe. | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-REGLES` | Lot 16 : le publipostage, côté règles (sans écran ni réseau). | `src/lib/publipostage.ts` |
 | `§COURRIERS-RELECTURE` | Lot 18 : le bilan du correcteur et les mentions que le droit impose. | `src/ecrans/Courriers.tsx` |
@@ -358,6 +359,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§EXPORT-FEUILLES` | Les onglets du classeur, un par sujet. Pour exporter une nouvelle table, c'est ici. | `src/technique/export.ts` |
 | `§EXPORT-XLSX` | L'écriture d'un classeur Excel (.xlsx) dans le navigateur, sans service extérieur. | `src/technique/xlsx.ts` |
 
+## FICHE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§FICHE-COURRIERS` | Version 0.20.0 : les courriers du dossier au registre du courrier départ, | `src/ecrans/FicheDossier.tsx` |
+
 ## FILTRES
 
 | Repère | De quoi il s'agit | Fichier |
@@ -406,6 +413,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§MODELE-CORRECTEUR` | Lot 18 : un mot du dictionnaire de la division. | `src/donnees/modele.ts` |
+| `§MODELE-REGISTRE` | Lot 16 (0.20.0) : une ligne du registre du courrier départ. | `src/donnees/modele.ts` |
 
 ## MODELES
 
@@ -511,6 +519,19 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§REFERENTIELS` | Les listes de valeurs partagées par le schéma Grist et l'interface : rôles, | `src/lib/referentiels.ts` |
 
+## REGISTRE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§REGISTRE` | Le registre du courrier départ : un numéro par courrier, et son circuit de signature. | `src/lib/registre.ts` |
+| `§REGISTRE-ENREGISTRER` | La fenêtre qui enregistre un courrier au registre et donne son numéro. | `src/components/Registre.tsx` |
+| `§REGISTRE-GESTES` | Ce que l'on fait du registre, où qu'on soit : enregistrer un courrier, faire | `src/components/Registre.tsx` |
+| `§REGISTRE-NUMERO` | Les numéros de tout le registre : le rang de chaque ligne dans son année. | `src/lib/registre.ts` |
+| `§REGISTRE-PAGE` | Le registre du courrier départ : la liste, le détail d'un courrier, les signataires. | `src/ecrans/Registre.tsx` |
+| `§REGISTRE-PAPILLON` | Le papillon du parapheur, à imprimer : ce que le chef vise avant le dépôt | `src/ecrans/Registre.tsx` |
+| `§REGISTRE-SIGNATAIRES` | Les signataires habituels, réglés par l'administrateur dans | `src/lib/registre.ts` |
+| `§REGISTRE-SIGNATAIRES-PAGE` | La liste des signataires : lue par tous, modifiée par l'administrateur. | `src/ecrans/Registre.tsx` |
+
 ## REGLAGES
 
 | Repère | De quoi il s'agit | Fichier |
@@ -551,6 +572,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§SCHEMA-INSTALLATION` | Les actions Grist qui créent ce qui manque. Une table absente est créée vide, puis | `src/grist/schema.ts` |
 | `§SCHEMA-LISTE` | Toutes les tables, dans l'ordre où l'installation les crée. Une nouvelle table s'ajoute | `src/grist/schema.ts` |
 | `§SCHEMA-MANQUANTS` | La liste de ce qui manque, en français lisible, pour l'écran d'installation. | `src/grist/schema.ts` |
+| `§SCHEMA-REGISTRE` | Lot 16 (version 0.20.0) : le registre du courrier départ (§REGISTRE). | `src/grist/schema.ts` |
 | `§SCHEMA-REGLE` | La structure des tables que l'outil attend dans le document Grist. | `src/grist/schema.ts` |
 | `§SCHEMA-TACHES` | Les étapes d'un dossier, chacune avec son responsable, son échéance et son avancement. | `src/grist/schema.ts` |
 
@@ -640,6 +662,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-PILOTAGE` | Pilotage | `src/styles/app.css` |
 | `§STYLE-PROFIL-PANNEAUX` | Profil et panneaux | `src/styles/app.css` |
 | `§STYLE-PROGRESSION` | Progression | `src/styles/app.css` |
+| `§STYLE-REGISTRE` | Version 0.20.0 : le registre du courrier départ, son circuit, le papillon. | `src/styles/app.css` |
 | `§STYLE-SITUATIONS` | Lot 5 : situations | `src/styles/app.css` |
 | `§STYLE-TACHES` | Tâches | `src/styles/app.css` |
 | `§STYLE-TUILES-ACCUEIL` | Tuiles de l'accueil | `src/styles/app.css` |

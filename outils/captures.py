@@ -167,6 +167,9 @@ async def main():
         await capturer("courriers-word")
         await aller("#/organigramme", 1500)
         await capturer("organigramme")
+        # Version 0.20.0 : le registre du courrier départ.
+        await aller("#/registre", 1500)
+        await capturer("registre")
         await ouvrir("&theme=sombre")
         await capturer("theme-sombre")
         await ouvrir("&role=Chef%20de%20division&bureau=Division")

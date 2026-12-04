@@ -45,6 +45,8 @@ export interface OptionsFusion {
   maireAuMasculin: boolean;
   /** Date du courrier (le jour même, en général). */
   date: Date;
+  /** Version 0.20.0 : le numéro du registre du courrier départ (vide tant qu'il n'est pas enregistré). */
+  reference?: string;
 }
 
 const civiliteDe = (d: Destinataire): Civilite => d.fiche.responsable?.civilite ?? "";
@@ -168,6 +170,13 @@ export const CHAMPS: Champ[] = [
     valeur: (d) => (d.etablissements.length ? String(d.etablissements.length) : ""),
   },
   { nom: "Date", groupe: "Divers", aide: "La date du jour, en toutes lettres.", exemple: "3 décembre 2026", valeur: (_d, o) => dateEnLettres(o.date) },
+  {
+    nom: "Référence",
+    groupe: "Divers",
+    aide: "Le numéro du courrier au registre du courrier départ (le même pour tous les destinataires). Il se remplit une fois le courrier enregistré, à l'étape d'envoi.",
+    exemple: "DPM-2026-0042",
+    valeur: (_d, o) => o.reference ?? "",
+  },
 ];
 
 /** Quelques autres noms reconnus d'emblée (anciens modèles, fautes courantes). */

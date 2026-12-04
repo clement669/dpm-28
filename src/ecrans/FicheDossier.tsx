@@ -41,6 +41,7 @@ import { versListeGrist } from "../donnees/valeurs";
 import { destinatairesAide } from "../lib/notifications";
 import { estClos, TYPES_DOSSIER } from "../lib/referentiels";
 import { ZoneCorrigee } from "../components/Correcteur";
+import { BadgeEtat, useRegistre } from "../components/Registre";
 
 const CHAMPS_LISIBLES: Record<string, string> = {
   Titre: "a renommé",
@@ -291,6 +292,7 @@ export function FicheDossier({ id }: { id: number }) {
       })()}
 
       {voit && <Documents dossier={d} modifiable={modifiable} />}
+      {voit && <CourriersDuDossier dossier={d.id} />}
 
       {voit && (
         <section className="bloc">
@@ -629,5 +631,30 @@ function ProposerAide({ dossier: d }: { dossier: Dossier }) {
         </Fenetre>
       )}
     </div>
+  );
+}
+
+/**
+ * §FICHE-COURRIERS — Version 0.20.0 : les courriers du dossier au registre du courrier départ,
+ * avec leur état. Le bloc n'apparaît que si le dossier en compte.
+ */
+function CourriersDuDossier({ dossier }: { dossier: number }) {
+  const m = useMagasin();
+  const { numero } = useRegistre();
+  const liste = m.registre.filter((e) => e.dossier === dossier).sort((a, b) => b.id - a.id);
+  if (!liste.length) return null;
+  return (
+    <section className="bloc">
+      <h2 className="bloc__titre"><span className="fr-icon-draft-line" aria-hidden="true" /> Courriers départ <BoutonAide cible="registre" /></h2>
+      <ul className="courriers-dossier">
+        {liste.map((e) => (
+          <li key={e.id}>
+            <a className="registre-numero" href={`#/registre/${e.id}`}>{numero(e)}</a>
+            <span className="courriers-dossier__objet">{e.objet}</span>
+            <BadgeEtat etat={e.etat} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

@@ -25,6 +25,8 @@ import { Bloc, ContexteEditeur, ContexteFixe, CLE_EXPEDITEUR, CLE_LIEU, EditeurC
 import { ModeleWordInteractif } from "../components/ModeleWordInteractif";
 import { reconnaitre, remplacerDansTexte } from "../lib/reconnaissance";
 import { EnvoiCourriels } from "../components/EnvoiCourriels";
+import { BadgeEtat, FenetreEnregistrer, useRegistre } from "../components/Registre";
+import { resumeDestinataires } from "../lib/registre";
 import { resumeRemarques, useCorrecteur, useEtatCorrecteur } from "../components/Correcteur";
 import { Mention, Remarque, verifierMentions } from "../lib/redaction";
 import { Fenetre } from "../components/Fenetre";
@@ -67,6 +69,8 @@ interface Brouillon {
   correspondances: Correspondances;
   /** Courriels déjà ouverts (envoi un par un). */
   ouverts: string[];
+  /** Version 0.20.0 : la ligne du registre du courrier départ (0 : pas encore enregistré). */
+  registre: number;
 }
 
 // Une ligne vide entre l'appel et la formule de politesse : c'est là qu'on écrit.
@@ -86,6 +90,7 @@ const NEUF: Brouillon = {
   maireAuMasculin: false,
   correspondances: {},
   ouverts: [],
+  registre: 0,
 };
 
 function lireBrouillon(cle: string): Brouillon {
@@ -131,7 +136,9 @@ export default function Courriers() {
   const fiches = useFichesAnnuaire();
   const [b, maj, garde, remettre] = useBrouillon(`dpm.courriers.${m.moiReel?.email ?? "?"}`);
   const date = useMemo(() => new Date(), []);
-  const options: OptionsFusion = useMemo(() => ({ maireAuMasculin: b.maireAuMasculin, date }), [b.maireAuMasculin, date]);
+  const { numeros, signataires } = useRegistre();
+  const reference = b.registre ? (numeros.get(b.registre) ?? "") : "";
+  const options: OptionsFusion = useMemo(() => ({ maireAuMasculin: b.maireAuMasculin, date, reference }), [b.maireAuMasculin, date, reference]);
 
   // Le modèle Word chargé (jamais gardé dans le brouillon : il peut peser lourd).
   const [word, setWord] = useState<{ nom: string; octets: Uint8Array; modele: ModeleWord; nouveau: boolean } | null>(null);
@@ -589,6 +596,7 @@ interface PropsCourrier {
 function EtapeCourrier(p: PropsCourrier) {
   const { b, maj } = p;
   const m = useMagasin();
+  const { signataires } = useRegistre();
   const [actif, setActif] = useState<Editor | null>(null);
   const [zone, setZone] = useState<"objet" | "corps" | "signature">("corps");
   const corps = useRef<Editor | null>(null);
@@ -639,6 +647,8 @@ function EtapeCourrier(p: PropsCourrier) {
           onValeurs={p.setValeurs}
           navigation={<NavigationDestinataires destinataires={p.destinataires} indice={p.indice} setIndice={p.setIndice} />}
           onEnTete={b.source === "Texte" ? p.onEnTete : undefined}
+          signataires={signataires}
+          onSignataire={b.source === "Texte" ? (bloc) => maj({ signature: bloc.split("\n").map((l) => l.replace(/\s+$/, "")).join("\n") }) : undefined}
         />
       </div>
 
@@ -667,6 +677,7 @@ function Feuille({ b, maj, expediteur, lieu, date, destinataires, indice, valeur
   const ctx = { maireAuMasculin: b.maireAuMasculin, date };
   // Lot 18 : le correcteur relit les trois zones avec le profil « courrier » (§REDACTION).
   const correction = useMemo(() => ({ profil: "courrier" as const, maireAuMasculin: b.maireAuMasculin }), [b.maireAuMasculin]);
+  const correctionSignature = useMemo(() => ({ ...correction, zone: "signature" as const }), [correction]);
 
   // Où tombe la fin de la première page ? Une estimation (la police de Word n'est pas tout à fait
   // celle de l'écran), mais qui suffit à voir venir une lettre trop longue.
@@ -727,7 +738,7 @@ function Feuille({ b, maj, expediteur, lieu, date, destinataires, indice, valeur
           />
         </div>
         <div className="feuille__droite feuille__signature">
-          <EditeurRiche etiquette="Signature" placeholder="Signature (par exemple : Pour le directeur académique, …)" valeur={b.signature} onChange={(v) => maj({ signature: v })} onActif={(e) => onActif(e, "signature")} zone="signature" contexte={contexte} correction={correction} onRemarques={(r) => onRemarques("signature", r)} />
+          <EditeurRiche etiquette="Signature" placeholder="Signature (par exemple : Pour le directeur académique, …)" valeur={b.signature} onChange={(v) => maj({ signature: v })} onActif={(e) => onActif(e, "signature")} zone="signature" contexte={contexte} correction={correctionSignature} onRemarques={(r) => onRemarques("signature", r)} />
         </div>
         {repere !== null && (
           <div className="feuille__repere" style={{ top: repere }} aria-hidden="true">
@@ -1199,6 +1210,51 @@ interface PropsEnvoi {
   inconnus: string[];
 }
 
+/**
+ * §COURRIERS-REGISTRE — Version 0.20.0 : enregistrer le courrier au registre du courrier départ.
+ * Un numéro pour tout le publipostage ; le champ «Référence» le reprend dans chaque lettre.
+ */
+function BlocRegistre({ b, maj, destinataires }: { b: Brouillon; maj: (x: Partial<Brouillon>) => void; destinataires: Destinataire[] }) {
+  const m = useMagasin();
+  const { numeros, signataires } = useRegistre();
+  const [ouvrir, setOuvrir] = useState(false);
+  const entree = b.registre ? m.registre.find((e) => e.id === b.registre) : undefined;
+  const utiliseReference = /«\s*Référence\s*»/u.test(`${b.objet}\n${b.texte}\n${b.signature}`);
+  if (entree) {
+    return (
+      <div className="courriers-registre">
+        <p className="fr-text--sm fr-mb-1v">
+          <span className="fr-icon-draft-line fr-icon--sm" aria-hidden="true" /> Registre : <a href={`#/registre/${entree.id}`}><strong>{numeros.get(entree.id) ?? "numéro en cours"}</strong></a> <BadgeEtat etat={entree.etat} />
+        </p>
+        {!utiliseReference && <p className="fr-text--xs texte-discret fr-mb-0">Pour faire figurer ce numéro dans les lettres, ajoutez le champ «Référence» (par exemple « Réf. : «Référence» » sous l'objet).</p>}
+      </div>
+    );
+  }
+  const objet = sansMiseEnForme(b.objet).replace(/«[^»]*»/g, "").replace(/\s+/g, " ").trim();
+  return (
+    <div className="courriers-registre">
+      <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-icon-draft-line fr-btn--icon-left" onClick={() => setOuvrir(true)}>Enregistrer au registre</button>
+      {utiliseReference && <p className="fr-text--xs texte-discret fr-mt-1v fr-mb-0">Le champ «Référence» restera vide tant que le courrier n'est pas enregistré.</p>}
+      {ouvrir && (
+        <FenetreEnregistrer
+          initial={{
+            objet,
+            destinataires: resumeDestinataires(destinataires.map((d) => d.fiche.nom)),
+            nbDestinataires: destinataires.length,
+            signataire: signataires.find((s) => b.signature.trim() && s.bloc.trim() === b.signature.trim())?.id,
+            courrier: b.modeleId || undefined,
+          }}
+          onFermer={() => setOuvrir(false)}
+          onEnregistre={(id) => {
+            maj({ registre: id });
+            setOuvrir(false);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
 /** §COURRIERS-ETAPE-ENVOI */
 function EtapeEnvoi(p: PropsEnvoi) {
   const { b, maj, destinataires, options, date } = p;
@@ -1262,6 +1318,7 @@ function EtapeEnvoi(p: PropsEnvoi) {
             <span className="courriers-resume__nombre">{destinataires.length}</span> courrier{destinataires.length > 1 ? "s" : ""}
           </p>
           {b.maireAuMasculin && <p className="fr-text--xs texte-discret">« Madame le Maire » partout.</p>}
+          <BlocRegistre b={b} maj={maj} destinataires={destinataires} />
           {mentionsManquantes.length > 0 && (
             <div className="fr-alert fr-alert--warning fr-alert--sm fr-mb-2w">
               <p>
