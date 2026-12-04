@@ -6,6 +6,18 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.21.1 — le bloc-marque d'origine, en SVG (4 décembre 2026)
+
+- **Images SVG** acceptées, dans les écrits comme pour le bloc-marque : l'outil les dessine une
+  fois en très haute définition (2 400 pixels de large) et garde une image PNG, que Word et
+  l'impression rendent sans difficulté.
+- **Bloc-marque** : ses marges blanches sont rognées à l'import, pour qu'il s'aligne sur la marge
+  de la page comme sur nos courriers.
+- **Mention à droite du bloc-marque** (papier à en-tête) : « Direction des services
+  départementaux de l'éducation nationale d'Eure-et-Loir », derrière un filet vertical, quand
+  l'image ne la contient pas, ce qui est le cas du bloc-marque d'origine de l'académie. Reprise
+  dans Word.
+
 ## 0.21.0 — mettre en page, images, en-tête de courrier (4 décembre 2026)
 
 Pour les documents comme pour les procédures :

@@ -44,6 +44,8 @@ export interface EnTeteResolu {
   date: string;
   /** Le bloc-marque : numéro de pièce jointe et largeur sur la page (cm), s'il y en a un. */
   blocMarque: { piece: number; largeur: number; largeurPx: number; hauteurPx: number } | null;
+  /** 0.21.1 : la mention à droite du bloc-marque, derrière un filet (vide : aucune). */
+  mention?: string;
 }
 
 export interface Ressources {
@@ -199,13 +201,17 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
     const e = ressources.enTete?.(n.attrs as unknown as AttrsEnTete);
     if (!e) return;
     const total = Math.round(largeurTexte * TWIPS_CM);
-    const gauche = Math.round(total * 0.58);
+    const mention = (e.mention ?? "").trim();
+    const gauche = Math.round(total * (mention ? 0.64 : 0.58));
     const droite = total - gauche;
-    const cellule = (largeur: number, contenu: string, vAlign = "top") => `<w:tc><w:tcPr><w:tcW w:w="${largeur}" w:type="dxa"/><w:vAlign w:val="${vAlign}"/></w:tcPr>${contenu || "<w:p/>"}</w:tc>`;
+    // Avec une mention, la colonne de gauche se partage : le logo, puis la mention derrière son filet.
+    const colLogo = mention ? Math.min(Math.round(((e.blocMarque?.largeur ?? 4) + 0.4) * TWIPS_CM), Math.round(gauche * 0.55)) : gauche;
+    const colMention = gauche - colLogo;
+    const cellule = (largeur: number, contenu: string, vAlign = "top", plus = "") => `<w:tc><w:tcPr><w:tcW w:w="${largeur}" w:type="dxa"/>${plus}<w:vAlign w:val="${vAlign}"/></w:tcPr>${contenu || "<w:p/>"}</w:tc>`;
     let bloc = "";
     if (e.blocMarque) {
       const rid = media(e.blocMarque.piece);
-      const l = Math.min(e.blocMarque.largeur, gauche / TWIPS_CM);
+      const l = Math.min(e.blocMarque.largeur, colLogo / TWIPS_CM - (mention ? 0.4 : 0));
       const h = e.blocMarque.largeurPx ? (l * e.blocMarque.hauteurPx) / e.blocMarque.largeurPx : 3;
       if (rid) bloc = `<w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>${dessin(rid, l, h, "Bloc-marque", null, "")}</w:p>`;
     }
@@ -220,9 +226,13 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
     const sansBord = ["top", "left", "bottom", "right", "insideH", "insideV"].map((c) => `<w:${c} w:val="nil"/>`).join("");
     corps.push(
       `<w:tbl><w:tblPr><w:tblW w:w="${total}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders>${sansBord}</w:tblBorders><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr>` +
-        `<w:tblGrid><w:gridCol w:w="${gauche}"/><w:gridCol w:w="${droite}"/></w:tblGrid>` +
-        `<w:tr>${cellule(gauche, bloc, "center")}${cellule(droite, service, "center")}</w:tr>` +
-        `<w:tr>${cellule(gauche, suivi)}${cellule(droite, date)}</w:tr>` +
+        (mention
+          ? `<w:tblGrid><w:gridCol w:w="${colLogo}"/><w:gridCol w:w="${colMention}"/><w:gridCol w:w="${droite}"/></w:tblGrid>` +
+            `<w:tr>${cellule(colLogo, bloc, "center")}${cellule(colMention, mention.split("\n").map((l, i) => `<w:p><w:pPr><w:spacing w:before="${i === 0 ? 280 : 0}" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="170"/></w:pPr><w:r><w:rPr>${rFonts("Marianne")}<w:b/><w:sz w:val="14"/><w:szCs w:val="14"/></w:rPr><w:t xml:space="preserve">${echapper(l)}</w:t></w:r></w:p>`).join(""), "top", '<w:tcBorders><w:left w:val="single" w:sz="6" w:space="0" w:color="000000"/></w:tcBorders>')}${cellule(droite, service, "center")}</w:tr>` +
+            `<w:tr>${cellule(gauche, suivi, "top", '<w:gridSpan w:val="2"/>')}${cellule(droite, date)}</w:tr>`
+          : `<w:tblGrid><w:gridCol w:w="${gauche}"/><w:gridCol w:w="${droite}"/></w:tblGrid>` +
+            `<w:tr>${cellule(gauche, bloc, "center")}${cellule(droite, service, "center")}</w:tr>` +
+            `<w:tr>${cellule(gauche, suivi)}${cellule(droite, date)}</w:tr>`) +
         `</w:tbl><w:p><w:pPr><w:spacing w:after="240"/></w:pPr></w:p>`,
     );
   };

@@ -212,3 +212,27 @@ describe("édition à plusieurs, avec le nouveau schéma", () => {
     });
   }
 });
+
+describe("0.21.1 : la mention à droite du bloc-marque", () => {
+  const png = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="), (c) => c.charCodeAt(0));
+  const doc = { type: "doc", content: [{ type: "enTete", attrs: { date: "2026-11-04", ville: "", suivis: [], suiviTexte: "Bureau fictif", service: null } }] };
+  const d = (mention: string) =>
+    strFromU8(unzipSync(docxDepuisDocument(doc, "x", {
+      images: new Map([[9, { octets: png, type: "image/png" }]]),
+      enTete: () => ({ service: "Division fictive", suivi: ["Bureau fictif"], date: "Chartres, le 4 novembre 2026", blocMarque: { piece: 9, largeur: 4, largeurPx: 400, hauteurPx: 250 }, mention }),
+    }))["word/document.xml"]);
+  it("avec une mention : trois colonnes, un filet, le « suivi par » sur deux colonnes", () => {
+    const x = d("Direction fictive\nde l'essai");
+    expect((x.match(/<w:gridCol /g) ?? []).length).toBe(3);
+    expect(x).toContain('<w:left w:val="single" w:sz="6"');
+    expect(x).toContain('<w:gridSpan w:val="2"/>');
+    expect(x).toContain("de l'essai");
+  });
+  it("sans mention : deux colonnes, comme avant", () => {
+    expect((d("").match(/<w:gridCol /g) ?? []).length).toBe(2);
+  });
+  it("le papier à en-tête lit la mention", () => {
+    expect(lirePapier(JSON.stringify({ mentionBloc: "A\nB" })).mentionBloc).toBe("A\nB");
+    expect(lirePapier("{}").mentionBloc).toBe("");
+  });
+});

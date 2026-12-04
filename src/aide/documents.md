@@ -43,13 +43,13 @@ Le bouton **En-tête** place en haut du document l'en-tête de nos courriers : l
 
 Le reste (signataire, destinataire, objet) s'écrit comme du texte : alignez-le à droite d'un clic.
 
-> 💡 Le bloc-marque, l'adresse, l'intitulé, le téléphone et les adresses fonctionnelles de chaque bureau forment le **papier à en-tête** de la division. L'administrateur le règle une fois (bouton **Papier à en-tête…** sur l'en-tête sélectionné) ; le numéro direct d'un agent se compose de l'indicatif réglé ici et de son poste, saisi sur sa fiche.
+> 💡 Le bloc-marque, l'adresse, l'intitulé, le téléphone et les adresses fonctionnelles de chaque bureau forment le **papier à en-tête** de la division. L'administrateur le règle une fois (bouton **Papier à en-tête…** sur l'en-tête sélectionné) ; le numéro direct d'un agent se compose de l'indicatif réglé ici et de son poste, saisi sur sa fiche. Le bloc-marque peut être le **fichier d'origine en SVG** : l'outil le dessine en très haute définition et rogne ses marges blanches. S'il ne contient que le logo de l'académie, la **mention à droite du bloc-marque** (« Direction des services départementaux… ») s'ajoute derrière un filet vertical, comme sur nos courriers.
 
 ## Les images {#images}
 
 ![Une image sélectionnée : poignées, alignement, habillage, recadrage](captures/redaction-image.png)
 
-**Image**, dans le ruban, insère une ou plusieurs images ; vous pouvez aussi en **coller** une ou la **glisser** depuis l'ordinateur. Elle est réduite au besoin (2 000 pixels au plus, bien assez pour l'impression) et rangée dans le document Grist de la division.
+**Image**, dans le ruban, insère une ou plusieurs images (photos, captures, logos, y compris en SVG) ; vous pouvez aussi en **coller** une ou la **glisser** depuis l'ordinateur. Elle est réduite au besoin (2 000 pixels au plus, bien assez pour l'impression) et rangée dans le document Grist de la division.
 
 Cliquez sur une image pour la régler :
 

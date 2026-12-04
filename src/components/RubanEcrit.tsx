@@ -185,7 +185,7 @@ export function RubanProcedure({ editeur, actionsRef, envoiImage }: { editeur: E
         <input
           ref={fichier}
           type="file"
-          accept="image/png,image/jpeg,image/gif,image/webp"
+          accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,.svg"
           multiple
           hidden
           onChange={(e) => {

@@ -36,6 +36,16 @@ export function lignesDuSuivi(a: AttrsEnTete, papier: PapierEnTete, agents: Agen
 }
 
 export function BlocMarque({ papier }: { papier: PapierEnTete }) {
+  const mention = papier.mentionBloc.trim();
+  return (
+    <span className="en-tete__marque">
+      <ImageBlocMarque papier={papier} />
+      {mention && <span className="en-tete__mention">{mention.split("\n").map((l, i) => <span key={i}>{l}<br /></span>)}</span>}
+    </span>
+  );
+}
+
+function ImageBlocMarque({ papier }: { papier: PapierEnTete }) {
   const src = useAdresseImage(papier.blocMarque?.piece ?? 0);
   if (!papier.blocMarque) return <span className="en-tete__bloc-vide" style={{ width: `${papier.largeurBloc}cm` }}>Bloc-marque<br /><small>à déposer dans le papier à en-tête</small></span>;
   const h = papier.blocMarque.largeurPx ? (papier.largeurBloc * papier.blocMarque.hauteurPx) / papier.blocMarque.largeurPx : 3;
@@ -211,7 +221,8 @@ export function FenetrePapierEnTete({ onFermer }: { onFermer: () => void }) {
     setErreur("");
     setEnvoi("Préparation de l'image…");
     try {
-      const img = await preparerImage(f);
+      // Les marges blanches du fichier sont rognées : le logo s'aligne sur la marge de la page.
+      const img = await preparerImage(f, { rogner: true });
       setEnvoi("Envoi…");
       const piece = await transport.envoyerFichier(img.fichier);
       const r = await transport.appliquerDirect([["AddRecord", "ImagesEcrits", null, { Procedure: 0, Fichier: ["L", piece], Nom: "Bloc-marque", LargeurPx: img.largeurPx, HauteurPx: img.hauteurPx, AjouteLe: Math.floor(Date.now() / 1000) }]]);
@@ -238,8 +249,8 @@ export function FenetrePapierEnTete({ onFermer }: { onFermer: () => void }) {
         <div className="papier__apercu">
           <BlocMarque papier={p} />
           <div>
-            <label className="fr-label" htmlFor="papier-bloc">Bloc-marque<span className="fr-hint-text">L'image de l'en-tête de vos courriers (PNG ou JPEG), prise par exemple dans votre modèle Word.</span></label>
-            <input id="papier-bloc" type="file" accept="image/png,image/jpeg" className="fr-upload" onChange={(e) => void deposer(e.target.files?.[0])} />
+            <label className="fr-label" htmlFor="papier-bloc">Bloc-marque<span className="fr-hint-text">Le fichier d'origine (SVG) ou l'image de l'en-tête de vos courriers (PNG, JPEG). Ses marges blanches sont rognées.</span></label>
+            <input id="papier-bloc" type="file" accept="image/svg+xml,.svg,image/png,image/jpeg" className="fr-upload" onChange={(e) => void deposer(e.target.files?.[0])} />
             {envoi && <p className="fr-text--sm" aria-live="polite">{envoi}</p>}
             {erreur && <p className="fr-error-text">{erreur}</p>}
             <div className="fr-input-group fr-mt-1w">
@@ -247,6 +258,13 @@ export function FenetrePapierEnTete({ onFermer }: { onFermer: () => void }) {
               <input id="papier-largeur" className="fr-input fr-input--sm papier__nombre" type="number" min={3} max={17} step={0.1} value={p.largeurBloc} onChange={(e) => setP({ ...p, largeurBloc: Number(e.target.value) || p.largeurBloc })} />
             </div>
           </div>
+        </div>
+        <div className="fr-input-group">
+          <label className="fr-label" htmlFor="papier-mention">
+            Mention à droite du bloc-marque
+            <span className="fr-hint-text">Si l'image ne la contient pas déjà (c'est le cas du bloc-marque d'origine de l'académie) : elle s'affiche derrière un filet vertical, une ligne par ligne. Laissez vide sinon.</span>
+          </label>
+          <textarea id="papier-mention" className="fr-input" rows={3} placeholder={"Direction des services départementaux\nde l'éducation nationale\nd'Eure-et-Loir"} value={p.mentionBloc} onChange={(e) => setP({ ...p, mentionBloc: e.target.value })} />
         </div>
         <div className="papier__grille">
           <div className="fr-input-group">

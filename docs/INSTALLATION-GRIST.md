@@ -156,8 +156,10 @@ ou « Document ». Les lignes déjà présentes, sans nature, restent des procé
 **Version 0.21.0.** La mise à jour crée la table ImagesEcrits : elle tient les images des
 documents (et le bloc-marque) dans une colonne « Pièces jointes », sans quoi Grist les effacerait
 un jour comme inutilisées. Ne la videz pas. Réglez ensuite le **papier à en-tête** : ouvrez un
-document, insérez l'en-tête, sélectionnez-le, puis **Papier à en-tête…** (bloc-marque à prendre
-dans votre modèle Word, service, adresse, indicatif des lignes directes, bureaux). Il est rangé
+document, insérez l'en-tête, sélectionnez-le, puis **Papier à en-tête…** (bloc-marque : le fichier
+SVG d'origine de l'académie, ou l'image de votre modèle Word ; la mention « Direction des services
+départementaux… » si l'image ne la contient pas ; service, adresse, indicatif des lignes
+directes, bureaux). Il est rangé
 dans Configuration, clé « PapierEnTete ». Après la mise à jour, chacun recharge l'outil une fois
 avant d'écrire dans un document partagé : un outil resté ouvert sur l'ancienne version ne
 reconnaîtrait pas les nouvelles mises en forme de ses collègues.

@@ -61,6 +61,7 @@ async function telechargerWord(editeur: Editor | null, titre: string, papier: Pa
       suivi: lignesDuSuivi(a, papier, agents),
       date: ligneDate(a.ville || papier.ville, a.date || aujourdhuiIso()),
       blocMarque: papier.blocMarque ? { ...papier.blocMarque, largeur: papier.largeurBloc } : null,
+      mention: papier.mentionBloc,
     }),
   });
   const url = URL.createObjectURL(new Blob([new Uint8Array(octets)], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));

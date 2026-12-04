@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-439 repères, en 73 domaines.
+440 repères, en 73 domaines.
 
 ## ACCUEIL
 
@@ -354,6 +354,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ECRITS-FEUILLE` | Les réglages du document, appliqués à la feuille : une page A4 (21 cm), les | `src/components/EditeurProcedure.tsx` |
 | `§ECRITS-IMAGES` | Le nœud image (schéma). | `src/lib/editeurProcedure.ts` |
 | `§ECRITS-IMAGES-FICHIERS` | Version 0.21.0 : préparer une image avant de la ranger, et la relire. | `src/technique/images.ts` |
+| `§ECRITS-IMAGES-SVG` | Version 0.21.1 : un SVG (le bloc-marque d'origine, par exemple) est un dessin | `src/technique/images.ts` |
 | `§ECRITS-IMAGES-VUE` | Version 0.21.0 : une image dans un écrit. | `src/components/VueImage.tsx` |
 | `§ECRITS-MISE-EN-PAGE` | Les réglages du document : partagés en direct, comme le texte. | `src/components/RubanEcrit.tsx` |
 | `§ECRITS-RECADRAGE` | La fenêtre de recadrage. | `src/components/VueImage.tsx` |

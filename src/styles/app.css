@@ -6263,3 +6263,6 @@ button.palette-couleurs__pastille:hover { transform: scale(1.12); }
 .image-ecrit__outils .ruban__bouton--texte, .en-tete__outils .ruban__bouton--texte { width: auto; }
 .choix-agents .fr-text--xs { margin: 0; }
 .choix-agents__agent input { margin: 0; }
+/* 0.21.1 : le bloc-marque et sa mention, derrière un filet vertical (comme dans nos courriers). */
+.en-tete__marque { display: inline-flex; align-items: stretch; gap: 0.35cm; }
+.procedure__texte .en-tete__mention, .papier .en-tete__mention { display: block; padding: 0.5cm 0 0.1cm 0.35cm; border-left: 1px solid #161616; font-family: Marianne, Arial, sans-serif; font-size: 7pt; font-weight: 700; line-height: 1.25; color: #161616; }

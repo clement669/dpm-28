@@ -33,6 +33,12 @@ export interface PapierEnTete {
   blocMarque: { image: number; piece: number; largeurPx: number; hauteurPx: number } | null;
   /** Largeur du bloc-marque sur la page, en centimètres. */
   largeurBloc: number;
+  /**
+   * 0.21.1 : la mention à droite du bloc-marque, derrière un filet vertical (« Direction des services
+   * départementaux de l'éducation nationale d'Eure-et-Loir »), quand l'image ne la contient pas
+   * déjà : c'est le cas du bloc-marque d'origine de l'académie, en SVG. Vide : rien.
+   */
+  mentionBloc: string;
   /** Le nom du service, à droite du bloc-marque (un retour à la ligne possible). */
   service: string;
   ville: string;
@@ -46,6 +52,7 @@ export interface PapierEnTete {
 export const PAPIER_PAR_DEFAUT: PapierEnTete = {
   blocMarque: null,
   largeurBloc: 9.5,
+  mentionBloc: "",
   service: "Division de la Prospective\net des Moyens",
   ville: "Chartres",
   adresse: "",
@@ -60,6 +67,7 @@ export function lirePapier(json: string | undefined): PapierEnTete {
     return {
       blocMarque: b && Number(b.piece) > 0 ? { image: Number(b.image) || 0, piece: Number(b.piece), largeurPx: Number(b.largeurPx) || 0, hauteurPx: Number(b.hauteurPx) || 0 } : null,
       largeurBloc: Number(v.largeurBloc) > 0 ? Number(v.largeurBloc) : PAPIER_PAR_DEFAUT.largeurBloc,
+      mentionBloc: typeof v.mentionBloc === "string" ? v.mentionBloc : "",
       service: typeof v.service === "string" ? v.service : PAPIER_PAR_DEFAUT.service,
       ville: typeof v.ville === "string" && v.ville.trim() ? v.ville : PAPIER_PAR_DEFAUT.ville,
       adresse: typeof v.adresse === "string" ? v.adresse : "",
