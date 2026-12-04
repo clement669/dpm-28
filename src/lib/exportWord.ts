@@ -20,6 +20,7 @@
  * des images, papier à en-tête, agents) : l'appelant les lui fournit (Ressources), ce qui garde
  * cette fonction testable sans navigateur.
  */
+import { lignesMention, proportionsMention } from "./papierEnTete";
 import { strToU8, zipSync } from "fflate";
 import { echapper } from "./word";
 import { reglagesDe, type AttrsEnTete, type AttrsImage } from "./editeurProcedure";
@@ -202,16 +203,28 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
     if (!e) return;
     const total = Math.round(largeurTexte * TWIPS_CM);
     const mention = (e.mention ?? "").trim();
-    const gauche = Math.round(total * (mention ? 0.64 : 0.58));
+    // §PAPIER-MENTION-PROPORTIONS : avec une mention, la colonne de gauche se partage entre le logo
+    // (et l'écart jusqu'au filet), puis la mention ; la colonne s'élargit pour tenir la mention.
+    const lLogo = e.blocMarque?.largeur ?? 4;
+    const pm = proportionsMention(lLogo);
+    const gauche = mention ? Math.min(Math.max(Math.round(total * 0.64), Math.round(lLogo * 2.35 * TWIPS_CM)), total - Math.round(4.5 * TWIPS_CM)) : Math.round(total * 0.58);
     const droite = total - gauche;
-    // Avec une mention, la colonne de gauche se partage : le logo, puis la mention derrière son filet.
-    const colLogo = mention ? Math.min(Math.round(((e.blocMarque?.largeur ?? 4) + 0.4) * TWIPS_CM), Math.round(gauche * 0.55)) : gauche;
+    const colLogo = mention ? Math.round((lLogo + pm.ecart) * TWIPS_CM) : gauche;
     const colMention = gauche - colLogo;
+    // Corps en demi-points ; interligne exact. Word pose la ligne de base à 0,9 corps environ du haut d'une
+    // ligne exacte de 1,2 corps (mesuré sur le rendu ; Marianne garde 0,4 corps sous la ligne de base).
+    const corpsPt = (pm.corps / 2.54) * 72;
+    const texteMention = mention
+      ? lignesMention(mention)
+          .map((l, i) => `<w:p><w:pPr><w:spacing w:before="${i === 0 ? Math.max(0, Math.round(((pm.premiereBase / 2.54) * 72 - 0.9 * corpsPt) * 20)) : 0}" w:after="0" w:line="${Math.round(corpsPt * pm.interligne * 20)}" w:lineRule="exact"/><w:ind w:left="${Math.round(pm.retrait * TWIPS_CM)}"/></w:pPr><w:r><w:rPr>${rFonts("Marianne")}<w:b/><w:sz w:val="${Math.max(8, Math.round(corpsPt * 2))}"/><w:szCs w:val="${Math.max(8, Math.round(corpsPt * 2))}"/></w:rPr><w:t xml:space="preserve">${echapper(l)}</w:t></w:r></w:p>`)
+          .join("")
+      : "";
+    const filet = Math.min(24, Math.max(4, Math.round(((pm.filet / 2.54) * 72) * 8)));
     const cellule = (largeur: number, contenu: string, vAlign = "top", plus = "") => `<w:tc><w:tcPr><w:tcW w:w="${largeur}" w:type="dxa"/>${plus}<w:vAlign w:val="${vAlign}"/></w:tcPr>${contenu || "<w:p/>"}</w:tc>`;
     let bloc = "";
     if (e.blocMarque) {
       const rid = media(e.blocMarque.piece);
-      const l = Math.min(e.blocMarque.largeur, colLogo / TWIPS_CM - (mention ? 0.4 : 0));
+      const l = mention ? e.blocMarque.largeur : Math.min(e.blocMarque.largeur, colLogo / TWIPS_CM);
       const h = e.blocMarque.largeurPx ? (l * e.blocMarque.hauteurPx) / e.blocMarque.largeurPx : 3;
       if (rid) bloc = `<w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>${dessin(rid, l, h, "Bloc-marque", null, "")}</w:p>`;
     }
@@ -228,7 +241,7 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
       `<w:tbl><w:tblPr><w:tblW w:w="${total}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders>${sansBord}</w:tblBorders><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr>` +
         (mention
           ? `<w:tblGrid><w:gridCol w:w="${colLogo}"/><w:gridCol w:w="${colMention}"/><w:gridCol w:w="${droite}"/></w:tblGrid>` +
-            `<w:tr>${cellule(colLogo, bloc, "center")}${cellule(colMention, mention.split("\n").map((l, i) => `<w:p><w:pPr><w:spacing w:before="${i === 0 ? 280 : 0}" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="170"/></w:pPr><w:r><w:rPr>${rFonts("Marianne")}<w:b/><w:sz w:val="14"/><w:szCs w:val="14"/></w:rPr><w:t xml:space="preserve">${echapper(l)}</w:t></w:r></w:p>`).join(""), "top", '<w:tcBorders><w:left w:val="single" w:sz="6" w:space="0" w:color="000000"/></w:tcBorders>')}${cellule(droite, service, "center")}</w:tr>` +
+            `<w:tr>${cellule(colLogo, bloc, "top")}${cellule(colMention, texteMention, "top", `<w:tcBorders><w:left w:val="single" w:sz="${filet}" w:space="0" w:color="000000"/></w:tcBorders>`)}${cellule(droite, service, "center")}</w:tr>` +
             `<w:tr>${cellule(gauche, suivi, "top", '<w:gridSpan w:val="2"/>')}${cellule(droite, date)}</w:tr>`
           : `<w:tblGrid><w:gridCol w:w="${gauche}"/><w:gridCol w:w="${droite}"/></w:tblGrid>` +
             `<w:tr>${cellule(gauche, bloc, "center")}${cellule(droite, service, "center")}</w:tr>` +

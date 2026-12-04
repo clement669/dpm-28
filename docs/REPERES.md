@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-441 repères, en 73 domaines.
+442 repères, en 73 domaines.
 
 ## ACCUEIL
 
@@ -539,6 +539,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§PAPIER-ENTETE` | Version 0.21.0 : le papier à en-tête de la division, et l'en-tête qu'on en tire. | `src/lib/papierEnTete.ts` |
 | `§PAPIER-ENTETE-REGLAGES` | Le papier à en-tête de la division (l'administrateur le règle). | `src/components/VueEnTete.tsx` |
+| `§PAPIER-MENTION-PROPORTIONS` | Version 0.21.3 : la mention suit le logo, quelle que soit sa taille. | `src/lib/papierEnTete.ts` |
 
 ## PAUSE
 

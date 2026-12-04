@@ -6,6 +6,14 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.21.3 — un bloc-marque aux proportions officielles (4 décembre 2026)
+
+- La **mention à droite du bloc-marque** suit désormais la largeur du logo : écart, épaisseur et
+  hauteur du filet, taille et interligne du texte (Marianne grasse) sont calculés d'après le
+  bloc-marque officiel de la DSDEN. Le haut des capitales de la mention s'aligne sur celui
+  d'« ACADÉMIE », sa dernière ligne sur celle d'« ORLÉANS-TOURS ». Même rendu dans Word.
+- Apostrophes typographiques dans la mention (« d’Eure-et-Loir »).
+
 ## 0.21.2 — les fichiers partent bien vers Grist (4 décembre 2026)
 
 - **Envoi des fichiers réparé** : sur grist.numerique.gouv.fr, tout dépôt de fichier échouait

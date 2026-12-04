@@ -224,9 +224,9 @@ describe("0.21.1 : la mention à droite du bloc-marque", () => {
   it("avec une mention : trois colonnes, un filet, le « suivi par » sur deux colonnes", () => {
     const x = d("Direction fictive\nde l'essai");
     expect((x.match(/<w:gridCol /g) ?? []).length).toBe(3);
-    expect(x).toContain('<w:left w:val="single" w:sz="6"');
+    expect(x).toMatch(/<w:left w:val="single" w:sz="\d+"/);
     expect(x).toContain('<w:gridSpan w:val="2"/>');
-    expect(x).toContain("de l'essai");
+    expect(x).toContain("de l’essai");
   });
   it("sans mention : deux colonnes, comme avant", () => {
     expect((d("").match(/<w:gridCol /g) ?? []).length).toBe(2);

@@ -21,7 +21,7 @@ import { useMagasin } from "../donnees/magasin";
 import { transport } from "../donnees/transport";
 import { Agent, nomAgent, normaliserEmail } from "../lib/agents";
 import { AttrsEnTete } from "../lib/editeurProcedure";
-import { aujourdhuiIso, BureauPapier, CLE_PAPIER, ligneDate, lignesSuivi, lirePapier, PapierEnTete } from "../lib/papierEnTete";
+import { aujourdhuiIso, BureauPapier, CLE_PAPIER, ligneDate, lignesSuivi, lirePapier, PapierEnTete, lignesMention, proportionsMention } from "../lib/papierEnTete";
 import { BUREAUX } from "../lib/referentiels";
 import { preparerImage } from "../technique/images";
 import { BulleFlottante, MiniCalendrier } from "./BulleFlottante";
@@ -37,10 +37,23 @@ export function lignesDuSuivi(a: AttrsEnTete, papier: PapierEnTete, agents: Agen
 
 export function BlocMarque({ papier }: { papier: PapierEnTete }) {
   const mention = papier.mentionBloc.trim();
+  // §PAPIER-MENTION-PROPORTIONS : tout est calculé d'après la largeur du logo. Le navigateur pose
+  // la ligne de base de Marianne à 0,85 corps du haut d'une ligne de 1,2 corps (mesuré).
+  const p = proportionsMention(papier.largeurBloc);
+  // Le filet est un élément à part, pas une bordure : le navigateur arrondit l'épaisseur d'une
+  // bordure au pixel près, ce qui le rendait trop fin.
+  const filet: React.CSSProperties = { marginLeft: `${p.ecart}cm`, width: `${Math.max(p.filet, 0.02)}cm` };
+  const style: React.CSSProperties = {
+    paddingLeft: `${p.retrait}cm`,
+    paddingTop: `${Math.max(0, p.premiereBase - 0.85 * p.corps)}cm`,
+    fontSize: `${p.corps}cm`,
+    lineHeight: p.interligne,
+  };
   return (
     <span className="en-tete__marque">
       <ImageBlocMarque papier={papier} />
-      {mention && <span className="en-tete__mention">{mention.split("\n").map((l, i) => <span key={i}>{l}<br /></span>)}</span>}
+      {mention && <span className="en-tete__filet" style={filet} aria-hidden="true" />}
+      {mention && <span className="en-tete__mention" style={style}>{lignesMention(mention).map((l, i) => <span key={i}>{l}<br /></span>)}</span>}
     </span>
   );
 }

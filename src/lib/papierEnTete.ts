@@ -49,6 +49,38 @@ export interface PapierEnTete {
   bureaux: Record<string, BureauPapier>;
 }
 
+/**
+ * §PAPIER-MENTION-PROPORTIONS — Version 0.21.3 : la mention suit le logo, quelle que soit sa taille.
+ *
+ * Les proportions sont relevées sur le bloc-marque officiel de la DSDEN (logo de l'académie, filet,
+ * mention en Marianne grasse) et rapportées à la largeur du logo : changer la largeur agrandit ou
+ * réduit le tout, sans rien déformer. Mesures sur le modèle (logo de 339 pixels de large) :
+ * filet à 34 pixels du logo, épais de 3 ; texte à 30 pixels du filet ; corps de 20 pixels,
+ * interligne de 24 ; première ligne de base à 64 pixels du haut du logo (le haut des capitales
+ * s'aligne sur celui d'« ACADÉMIE », la dernière ligne de base sur celle d'« ORLÉANS-TOURS ») ;
+ * le filet a la hauteur du logo.
+ */
+export interface ProportionsMention {
+  /** Écart entre le logo et le filet (cm). */
+  ecart: number;
+  /** Épaisseur du filet (cm). */
+  filet: number;
+  /** Écart entre le filet et le texte (cm). */
+  retrait: number;
+  /** Corps du texte (cm). */
+  corps: number;
+  /** Interligne, en multiple du corps. */
+  interligne: number;
+  /** Position de la première ligne de base sous le haut du logo (cm). */
+  premiereBase: number;
+}
+export function proportionsMention(largeurLogo: number): ProportionsMention {
+  const l = largeurLogo;
+  return { ecart: l * (34 / 339), filet: l * (3 / 339), retrait: l * (30 / 339), corps: l * (20 / 339), interligne: 1.2, premiereBase: l * (64 / 339) };
+}
+/** La mention telle qu'imprimée : apostrophes typographiques (« d’Eure-et-Loir »). */
+export const lignesMention = (mention: string) => mention.trim().split("\n").map((l) => l.trim().replace(/'/g, "\u2019"));
+
 export const PAPIER_PAR_DEFAUT: PapierEnTete = {
   blocMarque: null,
   largeurBloc: 9.5,
