@@ -337,12 +337,12 @@ export async function motsDePage(source: Uint8Array | Blob, numero: number, surA
   }
   // L'image de la page sert aussi à repérer les filets d'un tableau (§NUMERISATION-GRILLE).
   const image = await dessinerPage(page, RESOLUTION_LECTURE);
-  if (mots.length >= 3) {
-    // Un scan déjà rendu cherchable par l'outil garde un texte reconnu, pas un texte d'origine :
-    // ses cases de tableau méritent d'être relues une à une (§NUMERISATION-CASES).
-    const info = ((await doc.getMetadata().catch(() => null))?.info ?? {}) as { Producer?: string };
+  // Un scan déjà rendu cherchable par l'outil n'a qu'un texte reconnu, peut-être par une version
+  // plus ancienne (page couchée, par exemple) : il est relu comme un scan (§NUMERISATION-REDRESSER).
+  const info = ((await doc.getMetadata().catch(() => null))?.info ?? {}) as { Producer?: string };
+  if (mots.length >= 3 && !/Tesseract/i.test(info.Producer ?? "")) {
     await doc.fermer();
-    return { mots, pages, toile: image, numerique: !/Tesseract/i.test(info.Producer ?? "") };
+    return { mots, pages, toile: image, numerique: true };
   }
   surAvance(`Lecture du texte de la page ${numero}`);
   const lu = await lire(image, surAvance);

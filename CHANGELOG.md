@@ -19,6 +19,8 @@ intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 - **Écriture manuscrite** : elle n'est pas lue par l'outil. Une case manuscrite, cochée ou tamponnée
   est laissée vide (et comptée) plutôt que remplie de signes au hasard.
 - Copier pour Excel garde les cases sur plusieurs lignes.
+- Un scan déjà joint (rendu cherchable par une version précédente) est relu comme un scan quand on
+  en extrait un tableau : inutile de le joindre à nouveau.
 
 ## 0.21.7 — plus de curseur fantôme après un rechargement (4 décembre 2026)
 
