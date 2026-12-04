@@ -10,6 +10,7 @@
  */
 import { useEffect, useState } from "react";
 import { BoutonAide } from "../components/Aide";
+import { lancerParticules } from "../components/Particules";
 import { EtatVerification, Verification } from "../components/Verification";
 import { useMagasin } from "../donnees/magasin";
 import { libelleRole, nomAgent } from "../lib/agents";
@@ -105,6 +106,7 @@ export function Diagnostic() {
         ? { statut: "attention", message: `Version chargée : ${__VERSION__} (${__COMMIT__}). Une version plus récente est en ligne : ${enLigne!.version} (${enLigne!.commit}). Rechargez.` }
         : { statut: "ok", message: `Version ${__VERSION__} (${__COMMIT__}), construite le ${new Date(__DATE_CONSTRUCTION__).toLocaleString("fr-FR")}.${enLigne ? " C'est la dernière version en ligne." : ""}` };
 
+  const reduitAnimations = typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   return (
     <>
       <h1 className="titre-page">Diagnostic technique <BoutonAide cible="problemes" /></h1>
@@ -138,6 +140,17 @@ export function Diagnostic() {
           </button>
         </div>
         {recharge && <p className="fr-error-text">{recharge}</p>}
+      </section>
+
+      <section className="bloc fr-mb-3w">
+        <h2 className="bloc__titre"><span className="fr-icon-sparkling-2-line" aria-hidden="true" /> Animations</h2>
+        <p className="fr-text--sm">
+          À chaque niveau d'expérience, une gerbe de particules entoure votre avatar. Ce bouton la lance pour vérifier qu'elle s'affiche bien sur ce poste
+          {reduitAnimations ? " ; ce poste demande moins d'animations : un simple halo la remplace" : ""}. Il ne rapporte aucun point.
+        </p>
+        <button type="button" className="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-star-line" onClick={() => lancerParticules(document.querySelector(".rond--avatar"))}>
+          Tester les particules
+        </button>
       </section>
 
       <div className="grille-verifs">

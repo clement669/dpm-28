@@ -36,6 +36,14 @@ Les numéros de l'annuaire et de la carte se composent d'un clic. Pour la télé
 
 Menu du **profil** (votre avatar, en haut à droite) → **Mon profil** : prénom, nom, accord des titres (« Cheffe de bureau », « Chef de bureau »…), numéro de poste et anniversaire, le tout facultatif. Le numéro de poste (quatre chiffres en général) permet à vos collègues de vous appeler par MiCollab d'un clic, depuis l'[organigramme](aide:organigramme). L'anniversaire ne comporte pas l'année, et n'est visible que de vous : l'outil se contente de vous le souhaiter.
 
+## Mon niveau {#niveau}
+
+Chaque geste dans l'outil vous rapporte un peu d'expérience, en silence : un clic presque rien, ouvrir une page un peu plus, terminer une tâche, envoyer un message ou rendre service davantage, boucler un dossier ou produire un publipostage beaucoup. La même action répétée dans la journée rapporte de moins en moins : inutile de cliquer en boucle, une journée ordinaire suffit.
+
+Un clic sur votre **avatar** montre votre **niveau** et une petite barre vers le suivant. À chaque nouveau niveau, une gerbe de particules entoure votre avatar (un simple halo si votre poste demande moins d'animations ; le bouton **Tester les particules** du [diagnostic](aide:problemes#diagnostic) la lance à la demande).
+
+C'est un petit jeu, rien de plus. Votre niveau n'est visible que de vous : ni classement, ni statistique d'équipe. Il est rangé avec vos réglages, et vous suit donc d'un poste à l'autre. Il ne mesure pas votre travail : on travaille aussi, et beaucoup, sans l'outil.
+
 ## Mon avatar {#avatar}
 
 À votre arrivée, un avatar vous est attribué au hasard, une fois pour toutes : vos initiales, un emoji ou une icône, sur une couleur. Dans **Mon profil**, vous pouvez le changer à tout moment :

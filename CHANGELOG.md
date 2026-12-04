@@ -6,6 +6,18 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.25.0 — les niveaux d'expérience (5 décembre 2026)
+
+- Chaque geste dans l'outil rapporte, en silence, un peu d'expérience : un clic presque rien,
+  une page un peu plus, une tâche terminée, un message, un coup de main, un dossier bouclé ou un
+  publipostage davantage. Une même action répétée dans la journée rapporte de moins en moins.
+- Un clic sur l'avatar montre le **niveau** et une barre sobre vers le suivant. Visible du seul
+  agent, sans classement ; rangé avec ses réglages (il le suit d'un poste à l'autre).
+- À chaque niveau, une **gerbe de particules** autour de l'avatar et une petite bulle « Niveau N »
+  (un halo si le poste demande moins d'animations). Bouton **Tester les particules** dans le
+  diagnostic technique, et une petite surprise cachée quelque part.
+- Banc d'essai : paramètre `xp=…` pour partir d'une expérience donnée.
+
 ## 0.24.2 — les écrits sur téléphone (4 décembre 2026)
 
 - **Ruban en une ligne** sur téléphone : annuler, rétablir, gras, italique, souligné, et trois

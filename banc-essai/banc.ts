@@ -9,7 +9,7 @@
  * vide, lot0 à lot15, installe ou complet (un document de démonstration bien garni). Paramètres
  * facultatifs, à combiner librement :
  *   email=…, nom=…, role=…, bureau=1D,2D, admin=oui, rattache=non, absence=oui, ton=0..3,
- *   vous=oui, theme=…, visite=oui, fermeture=oui, secteurs=oui (secteurs fictifs déjà importés),
+ *   vous=oui, theme=…, visite=oui, fermeture=oui, secteurs=oui (secteurs fictifs déjà importés), xp=…,
  *   lot7=oui, et deux=oui pour afficher côte à côte un second widget, connecté au nom d'une
  *   collègue fictive (Hélène Morin) : c'est ainsi qu'on éprouve les notifications et le tchat.
  *
@@ -465,6 +465,8 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
     if (params.get("ton")) reglages.ton = Number(params.get("ton"));
     if (params.get("vous") === "oui") reglages.tutoiement = false;
     if (params.get("theme")) reglages.theme = params.get("theme");
+    // 0.25.0 : ?xp=59 pour partir d'une expérience donnée (un clic de plus passe au niveau 2).
+    if (params.get("xp")) reglages.experience = { xp: Number(params.get("xp")), jour: "", compteurs: {} };
     table("Agents").lignes.get(moi)!.Parametres = JSON.stringify(reglages);
     // Lot 11 : tableaux de congés, une indisponibilité, une fermeture, des événements (fictifs).
     const date = (a: number, mo: number, j: number) => Date.UTC(a, mo - 1, j) / 1000;

@@ -19,6 +19,7 @@
  * n'y a aucune raison de le faire payer à qui ouvre l'outil pour poser un congé.
  */
 import type { Editor } from "@tiptap/core";
+import { gagnerXp } from "../technique/experience";
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { Bloc, ContexteEditeur, ContexteFixe, CLE_EXPEDITEUR, CLE_LIEU, EditeurContexte, EditeurRiche, EXPEDITEUR_PAR_DEFAUT, FenetreEnTete, LIEU_PAR_DEFAUT, PaletteChamps, Ruban } from "../components/EditeurCourrier";
@@ -1275,10 +1276,12 @@ function EtapeEnvoi(p: PropsEnvoi) {
       try {
         if (quoi === "lettres") {
           telecharger(assembler(modele(), destinataires.map((x) => (j: string) => fusionner(j, x, options, b.correspondances))), nomFichier(titre, date), TYPE_DOCX);
+          gagnerXp("publipostage");
           setMessage(`Le fichier Word est prêt : ${destinataires.length} courrier${destinataires.length > 1 ? "s" : ""}, un par page. Relisez-le dans Word avant d'imprimer.`);
         } else if (quoi === "fusion") {
           const r = documentDeFusion(modele(), b.correspondances);
           telecharger(r.octets, nomFichier(titre, date, "Publipostage"), TYPE_DOCX);
+          gagnerXp("publipostage");
           setMessage(r.inconnus.length ? `Document principal prêt. Restés en texte, faute de correspondance : ${r.inconnus.join(", ")}.` : "Document principal prêt : il ne reste qu'à le relier à la base Excel dans Word.");
         } else {
           const t = tableBase(destinataires, options);

@@ -25,6 +25,8 @@
  * les écritures y sont refusées, à l'exception de quelques-unes sans conséquence.
  */
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { gestesDesEcritures } from "../lib/experience";
+import { experienceCourante, gagnerXp } from "../technique/experience";
 import { Session } from "../grist/session";
 import type { CorrectionAnnuaire } from "../lib/annuaire";
 import type { Secteur } from "../lib/secteurs";
@@ -351,6 +353,8 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
     async (actions: Action[]) => {
       if (actions.length === 0) return [];
       const r = await appliquer(actions);
+      // 0.25.0 : les gestes de l'agent rapportent de l'expérience (§EXPERIENCE-ECRITURES).
+      for (const g of gestesDesEcritures(actions as unknown[][])) gagnerXp(g);
       await recharger();
       return r.retValues;
     },
@@ -507,7 +511,9 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
   const enregistrerParametres = useCallback(
     async (p: Parametres) => {
       if (!moi || enTantQueRef.current) return;
-      await ecrire([["UpdateRecord", "Agents", moi.id, { Parametres: ecrireParametres(p) }]]);
+      // 0.25.0 : l'expérience part toujours à jour, quel que soit le réglage enregistré (§EXPERIENCE-SUIVI).
+      const xp = experienceCourante();
+      await ecrire([["UpdateRecord", "Agents", moi.id, { Parametres: ecrireParametres(xp ? { ...p, experience: xp } : p) }]]);
     },
     [moi, ecrire],
   );

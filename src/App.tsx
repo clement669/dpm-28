@@ -19,6 +19,7 @@
  * là qu'on l'ajoute, et nulle part ailleurs.
  */
 import { BoiteAOutils } from "./components/BoiteAOutils";
+import { BlocNiveau, SuiviExperience } from "./components/Experience";
 import { Outils } from "./ecrans/Outils";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { BandeauMiseAJour } from "./components/BandeauMiseAJour";
@@ -279,7 +280,9 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         nonLues={nonLues}
         notifications={(fermer) => <CentreNotifications onFermer={fermer} />}
         avant={<BoutonPause />}
+        profil={<BlocNiveau />}
       />
+      <SuiviExperience />
       <BandeauMiseAJour />
       {m.enTantQue && (
         <div className="bandeau-en-tant-que" role="status">

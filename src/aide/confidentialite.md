@@ -37,7 +37,7 @@ Les liens et les pièces jointes d'un dossier s'affichent pour les personnes qui
 
 ## Ce qui reste personnel {#personnel}
 
-- Vos **réglages**, vos **étiquettes personnelles** et votre **anniversaire** ne sont visibles que de vous.
+- Vos **réglages**, vos **étiquettes personnelles**, votre **anniversaire** et votre **niveau d'expérience** ne sont visibles que de vous.
 - Le **message du jour**, les **félicitations** et les **blagues** ne sont ni tracés ni visibles de la hiérarchie.
 - Les **indicateurs par personne** ne sont visibles que de la personne et de sa hiérarchie.
 

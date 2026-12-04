@@ -28,13 +28,15 @@ interface Props {
   notifications?: (fermer: () => void) => ReactNode;
   /** Bouton placé avant la cloche (« Une pause ? »). */
   avant?: ReactNode;
+  /** 0.25.0 : ce qui s'ajoute au panneau du profil (le niveau d'expérience). */
+  profil?: ReactNode;
 }
 
 /**
  * Barre du haut : nom de l'outil (retour à l'accueil) ; à droite, centre de notifications,
  * paramètres et profil. Chaque bouton ouvre un petit panneau ; un clic ailleurs ou Échap le ferme.
  */
-export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administrateur, onDeconnexion, nonLues = 0, notifications, avant }: Props) {
+export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administrateur, onDeconnexion, nonLues = 0, notifications, avant, profil }: Props) {
   const [ouvert, setOuvert] = useState<Panneau>(null);
   const zone = useRef<HTMLDivElement>(null);
 
@@ -260,6 +262,7 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
                 )}
               </div>
             </div>
+            {profil}
             <div className="panneau__boutons">
               <a className="fr-btn fr-btn--secondary fr-btn--sm fr-btn--icon-left fr-icon-user-line" href="#/profil" onClick={() => setOuvert(null)}>
                 Mon profil

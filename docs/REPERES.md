@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-541 repères, en 76 domaines.
+551 repères, en 78 domaines.
 
 ## ACCUEIL
 
@@ -481,6 +481,19 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ETIQUETTES-TYPES` | Les étiquettes, en trois sortes : | `src/lib/etiquettes.ts` |
 | `§ETIQUETTES-VISIBLE` | Telle étiquette est-elle visible de telle personne ? | `src/lib/etiquettes.ts` |
 
+## EXPERIENCE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§EXPERIENCE` | Version 0.25.0 : les niveaux d'expérience (décisions du 4 décembre 2026). | `src/lib/experience.ts` |
+| `§EXPERIENCE-BAREME` | Ce que rapporte la première action du jour, et tous les combien elle vaut moitié moins. | `src/lib/experience.ts` |
+| `§EXPERIENCE-ECRAN` | Version 0.25.0 : ce que l'agent voit de son expérience. | `src/components/Experience.tsx` |
+| `§EXPERIENCE-ECRITURES` | Les écritures de l'agent, traduites en gestes : une tâche passée à | `src/lib/experience.ts` |
+| `§EXPERIENCE-GAGNER` | Un geste de l'agent. | `src/technique/experience.ts` |
+| `§EXPERIENCE-NIVEAUX` | Les points qu'il faut pour atteindre un niveau (niveau 1 : zéro). | `src/lib/experience.ts` |
+| `§EXPERIENCE-PROFIL` | Le niveau, dans le panneau du profil. | `src/components/Experience.tsx` |
+| `§EXPERIENCE-SUIVI` | Version 0.25.0 : l'expérience de l'agent pendant qu'il travaille. | `src/technique/experience.ts` |
+
 ## EXPORT
 
 | Repère | De quoi il s'agit | Fichier |
@@ -642,6 +655,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PAPIER-LARGEUR-UTILE` | Version 0.21.6 : avec une mention, la première rangée de l'en-tête tient | `src/lib/papierEnTete.ts` |
 | `§PAPIER-MENTION-PROPORTIONS` | Version 0.21.3 : la mention suit le logo, quelle que soit sa taille. | `src/lib/papierEnTete.ts` |
 | `§PAPIER-SERVICE-PROPORTIONS` | Version 0.21.4 : avec une mention, le nom du service suit lui | `src/components/VueEnTete.tsx` |
+
+## PARTICULES
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§PARTICULES` | Version 0.25.0 : la gerbe de particules autour de l'avatar, quand on monte d'un | `src/components/Particules.tsx` |
+| `§PARTICULES-LANCER` | Une gerbe autour d'un élément (l'avatar). `intensite` multiplie le nombre de | `src/components/Particules.tsx` |
 
 ## PAUSE
 

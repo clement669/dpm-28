@@ -11,6 +11,7 @@
  * lecture prudente dans lireParametres. Rien d'autre.
  */
 import { lireWidgets, ReglagesWidgets, WIDGETS_PAR_DEFAUT } from "./widgets";
+import { EXPERIENCE_VIDE, Experience, lireExperience } from "./experience";
 import { TYPES_NOTIFICATION, TypeNotification } from "./referentiels";
 import { EtatTirage, lireEtat } from "./tirage";
 import { REGLAGES_CORRECTEUR_PAR_DEFAUT, ReglagesCorrecteur } from "./correcteur";
@@ -55,6 +56,8 @@ export interface Parametres {
   correcteur: ReglagesCorrecteur;
   /** 0.23.0 : les widgets de l'accueil (horloge, date, compteurs, calendrier). */
   widgets: ReglagesWidgets;
+  /** 0.25.0 : l'expérience (points, compteurs du jour), visible du seul agent. */
+  experience: Experience;
 }
 
 export const PARAMETRES_PAR_DEFAUT: Parametres = {
@@ -74,6 +77,7 @@ export const PARAMETRES_PAR_DEFAUT: Parametres = {
   raccourcis: [],
   correcteur: REGLAGES_CORRECTEUR_PAR_DEFAUT,
   widgets: WIDGETS_PAR_DEFAUT,
+  experience: EXPERIENCE_VIDE,
 };
 
 const chaines = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
@@ -142,6 +146,7 @@ export function lireParametres(json: string): Parametres {
       } as ReglagesCorrecteur;
     })(),
     widgets: lireWidgets(brut.widgets),
+    experience: lireExperience(brut.experience),
   } as Parametres;
 }
 

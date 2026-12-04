@@ -8,6 +8,7 @@
  * fflate les met en archive. Le résultat s'ouvre dans Excel comme dans LibreOffice. Les dates
  * deviennent des « numéros de série » Excel (jours depuis le 30 décembre 1899, merci à Lotus 1-2-3).
  */
+import { gagnerXp } from "./experience";
 import { strToU8, zipSync } from "fflate";
 
 export type Cellule = string | number | boolean | null | undefined | { date: number } | { dateHeure: number };
@@ -88,6 +89,7 @@ export function classeur(feuilles: Feuille[]): Uint8Array {
 
 /** Propose le fichier au téléchargement. */
 export function telecharger(octets: Uint8Array, nom: string, type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") {
+  gagnerXp("fichier");
   const url = URL.createObjectURL(new Blob([octets as BlobPart], { type }));
   const a = document.createElement("a");
   a.href = url;
