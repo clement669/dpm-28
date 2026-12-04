@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-440 repères, en 73 domaines.
+441 repères, en 73 domaines.
 
 ## ACCUEIL
 
@@ -314,6 +314,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DONNEES-MODELE` | Les objets manipulés par l'interface, et leur lecture depuis les lignes Grist. | `src/donnees/modele.ts` |
 | `§DONNEES-MODIFIER` | La modification ordinaire d'une ligne, et sa trace champ par champ. | `src/donnees/actions.ts` |
 | `§DONNEES-NUMEROS-PROVISOIRES` | Numéros provisoires : négatifs et très grands, impossibles à confondre avec une vraie ligne. | `src/donnees/resilience.ts` |
+| `§DONNEES-PIECES-ENVOI` | Version 0.21.2 : Grist protège ses écritures contre les requêtes | `src/donnees/transport.ts` |
 | `§DONNEES-RESILIENT` | La classe elle-même : même interface que le transport du widget, plus la file. | `src/donnees/transportResilient.ts` |
 | `§DONNEES-SQL` | Version 0.20.2 : la lecture ciblée passe par l'API SQL de Grist (lecture seule), | `src/donnees/transport.ts` |
 | `§DONNEES-TRANSPORT` | Le transport : la seule porte d'entrée vers les données du document Grist. | `src/donnees/transport.ts` |

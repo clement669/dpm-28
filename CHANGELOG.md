@@ -6,6 +6,15 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.21.2 — les fichiers partent bien vers Grist (4 décembre 2026)
+
+- **Envoi des fichiers réparé** : sur grist.numerique.gouv.fr, tout dépôt de fichier échouait
+  avec « Failed to fetch » (bloc-marque, images des écrits, pièces jointes des dossiers, documents
+  numérisés, lettres du registre). Grist exige un en-tête particulier pour accepter un envoi
+  depuis un widget ; il est désormais joint. Le banc d'essai, qui simule Grist, ne pouvait pas le
+  montrer.
+- En cas d'échec réseau, un message clair remplace « Failed to fetch ».
+
 ## 0.21.1 — le bloc-marque d'origine, en SVG (4 décembre 2026)
 
 - **Images SVG** acceptées, dans les écrits comme pour le bloc-marque : l'outil les dessine une

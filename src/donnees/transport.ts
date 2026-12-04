@@ -127,11 +127,27 @@ export const transportWidget: Transport = {
     });
   },
   tableRattachee: () => grist.getSelectedTableIdSync(),
+  /*
+   * §DONNEES-PIECES-ENVOI — Version 0.21.2 : Grist protège ses écritures contre les requêtes
+   * forgées (CSRF) en exigeant, pour un POST, l'en-tête « X-Requested-With » (ou un corps JSON).
+   * Sans lui, l'envoi d'un fichier est refusé, et le refus, parti sans en-têtes CORS, n'arrive au
+   * widget que sous la forme d'un « Failed to fetch » : aucune pièce jointe ne pouvait être déposée
+   * sur grist.numerique.gouv.fr. L'API SQL, elle, envoie du JSON : elle n'était pas touchée.
+   */
   async envoyerFichier(fichier) {
     const { token, baseUrl } = await jeton(false);
     const corps = new FormData();
     corps.append("upload", fichier, fichier.name);
-    const r = await fetch(`${baseUrl}/attachments?auth=${encodeURIComponent(token)}`, { method: "POST", body: corps });
+    let r: Response;
+    try {
+      r = await fetch(`${baseUrl}/attachments?auth=${encodeURIComponent(token)}`, {
+        method: "POST",
+        headers: { "X-Requested-With": "XMLHttpRequest" },
+        body: corps,
+      });
+    } catch {
+      throw new Error("Le fichier n'a pas pu être envoyé à Grist (réseau coupé, ou envoi refusé par le serveur). Réessayez dans un instant ; si cela recommence, signalez-le avec « Un avis, un souci ? ».");
+    }
     if (!r.ok) throw new Error(`Grist a refusé le fichier (${r.status}${r.statusText ? ` ${r.statusText}` : ""}).`);
     const ids = (await r.json()) as number[];
     if (!Array.isArray(ids) || !Number(ids[0])) throw new Error("Grist n'a pas renvoyé de numéro de pièce jointe.");
