@@ -52,6 +52,7 @@ import { Modeles } from "./ecrans/Modeles";
 import { Organigramme } from "./ecrans/Organigramme";
 import { Correcteur } from "./ecrans/Correcteur";
 import { Papillon, Registre } from "./ecrans/Registre";
+import { Procedures } from "./ecrans/Procedures";
 // Lot 16 : la page des courriers (et son éditeur) se charge à part, à la première visite.
 // Si l'outil est resté ouvert pendant une mise à jour, l'ancien fichier de la page n'existe plus en
 // ligne : plutôt qu'une erreur, on propose de recharger (la nouvelle version s'ouvrira).
@@ -313,6 +314,7 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         {route.page === "modeles" && <Modeles />}
         {route.page === "organigramme" && <Organigramme />}
         {route.page === "correcteur" && <Correcteur />}
+        {route.page === "procedures" && <Procedures key={route.id ?? 0} id={route.id} />}
         {route.page === "registre" && (route.papillon && route.id ? <Papillon id={route.id} /> : <Registre key={route.id ?? 0} id={route.id} />)}
         {route.page === "courriers" && (
           <Suspense fallback={<p className="fr-text--sm texte-discret" role="status">Ouverture de l'éditeur de courriers…</p>}>

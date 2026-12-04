@@ -15,7 +15,8 @@
  */
 import { Action } from "../donnees/actions";
 import { Dossier, Jalon, Lecture, Message, Notification, Tache } from "../donnees/modele";
-import { Agent, nomAgent } from "./agents";
+import { Agent, nomAgent, normaliserEmail } from "./agents";
+import type { Procedure } from "./procedures";
 import { dateCourte, joursEntre } from "./dates";
 import { cleFil, nonLus, peutVoirFil } from "./discussions";
 import { dossierClos, encadrement } from "./dossiers";
@@ -275,13 +276,31 @@ export interface ElementNotification {
 export const peutRemercier = (e: ElementNotification) => Boolean(e.id && e.auteur && (e.type === "demandeTraitee" || e.type === "aide"));
 
 /** Messages non lus : un élément par fil de discussion que la personne peut voir. */
-export function elementsMessages(moi: Agent | undefined, dossiers: Dossier[], taches: Tache[], jalons: Jalon[], agents: Agent[], messages: Message[], lectures: Lecture[]): ElementNotification[] {
+export function elementsMessages(moi: Agent | undefined, dossiers: Dossier[], taches: Tache[], jalons: Jalon[], agents: Agent[], messages: Message[], lectures: Lecture[], procedures: Procedure[] = []): ElementNotification[] {
   if (!moi) return [];
   const resultat: ElementNotification[] = [];
   const fils = new Set(messages.map((m) => m.fil));
   for (const fil of fils) {
     const [type, idTexte] = fil.split(":");
     const id = Number(idTexte);
+    // 0.20.2 : la discussion d'une procédure concerne son auteur et ceux qui y ont déjà écrit.
+    if (type === "Procedures") {
+      const p = procedures.find((x) => x.id === id);
+      const concerne = p && (normaliserEmail(p.creePar) === normaliserEmail(moi.email) || messages.some((x) => x.fil === fil && normaliserEmail(x.auteur) === normaliserEmail(moi.email)));
+      const n = concerne ? nonLus(fil, moi.email, messages, lectures) : 0;
+      if (!p || !n) continue;
+      resultat.push({
+        cle: `message:${fil}`,
+        type: "message",
+        titre: `${n} nouveau${n > 1 ? "x" : ""} message${n > 1 ? "s" : ""}`,
+        texte: `Procédure « ${p.titre} »`,
+        lien: `#/procedures/${p.id}`,
+        quand: messages.filter((x) => x.fil === fil).reduce((max, x) => Math.max(max, x.quand), 0),
+        lue: false,
+        nombre: 1,
+      });
+      continue;
+    }
     const t = type === "Taches" ? taches.find((x) => x.id === id) : undefined;
     const j = type === "Jalons" ? jalons.find((x) => x.id === id) : undefined;
     const d = dossiers.find((x) => x.id === (type === "Dossiers" ? id : t?.dossier ?? j?.dossier));

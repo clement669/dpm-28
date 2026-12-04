@@ -17,7 +17,7 @@ import { verifierIcones, verifierPolice, verifierRessources } from "../lib/navig
 import { texte } from "../lib/colonnes";
 import { adresseApplication } from "../lib/application";
 import { estPlusRecente, lireVersionEnLigne, rechargerPage, rechargerWidget, VersionEnLigne } from "../lib/miseAJour";
-import { transport } from "../donnees/transport";
+import { lectureCibleeDisponible, transport } from "../donnees/transport";
 import { useReseau } from "../components/IndicateurReseau";
 import { actualiserCalendrierScolaire, EtatCalendrier } from "../technique/calendrierScolaire";
 import { actualiserAnnuaire } from "../technique/annuaire";
@@ -41,6 +41,7 @@ export function Diagnostic() {
   const [annuaire, setAnnuaire] = useState(ATTENTE);
   const [carte, setCarte] = useState(ATTENTE);
   const [sauvegarde, setSauvegarde] = useState(ATTENTE);
+  const [direct, setDirect] = useState(ATTENTE);
   const reseau = useReseau();
 
   useEffect(() => {
@@ -54,6 +55,17 @@ export function Diagnostic() {
       .catch((e: unknown) =>
         setFichiers({ statut: "attention", message: `Les pièces jointes ne sont pas accessibles depuis l'outil (${e instanceof Error ? e.message : String(e)}). Les liens fonctionnent ; les fichiers peuvent être ajoutés directement dans Grist, table « PiecesJointes ».` }),
       );
+    // 0.20.2 : l'édition à plusieurs relit le journal d'une procédure par l'API SQL de Grist (§DONNEES-SQL).
+    transport
+      .lireDepuis("EtapesProcedures", "Procedure", 0, 0)
+      .then(() =>
+        setDirect(
+          lectureCibleeDisponible()
+            ? { statut: "ok", message: "Une procédure ouverte ne relit que les modifications nouvelles (API SQL de Grist) : l'édition à plusieurs reste fluide, quelle que soit la taille de la bibliothèque." }
+            : { statut: "attention", message: "L'API SQL de Grist ne répond pas au widget : l'édition à plusieurs fonctionne, mais relit tout le journal des procédures à chaque modification. Sans gêne tant que la bibliothèque reste modeste ; signalez-le si l'écriture à plusieurs devient lente." },
+        ),
+      )
+      .catch((e: unknown) => setDirect({ statut: "attention", message: `Le journal des procédures n'a pas pu être lu (${e instanceof Error ? e.message : String(e)}). Si la table EtapesProcedures manque, mettez le document à jour.` }));
     actualiserCalendrierScolaire(true).then((c) => setCalendrier(etatDuCalendrier(c)));
     actualiserAnnuaire(true).then((a) =>
       setAnnuaire(
@@ -145,6 +157,7 @@ export function Diagnostic() {
           }
         />
         <Verification titre="Pièces jointes" etat={fichiers} />
+        <Verification titre="Procédures à plusieurs" etat={direct} />
         <Verification titre="Sauvegarde du document" etat={sauvegarde} />
         <Verification titre="Calendrier scolaire officiel" etat={calendrier} />
         <Verification titre="Annuaire" etat={annuaire} />

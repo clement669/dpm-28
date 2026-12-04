@@ -43,6 +43,12 @@ export interface Transport {
    * grist.numerique.gouv.fr, le jeton du widget est refusé pour /download (403, constaté).
    */
   adresseDocument(): Promise<string>;
+  /**
+   * 0.20.2 : les lignes d'une table rattachées à une ligne donnée (colonne = valeur), au-delà d'un
+   * numéro de ligne, dans l'ordre. Sert au journal de l'édition à plusieurs : on ne relit que le
+   * nouveau, et pour la seule procédure ouverte.
+   */
+  lireDepuis(table: string, colonne: string, valeur: number, apresId: number): Promise<Ligne[]>;
 }
 
 /**
@@ -53,6 +59,34 @@ async function jeton(lectureSeule: boolean): Promise<{ token: string; baseUrl: s
   const t = await grist.docApi.getAccessToken({ readOnly: lectureSeule });
   return { token: t.token, baseUrl: t.baseUrl };
 }
+
+/**
+ * §DONNEES-SQL — Version 0.20.2 : la lecture ciblée passe par l'API SQL de Grist (lecture seule),
+ * avec le jeton du document. Si elle est refusée (instance qui l'interdit, jeton sans droit), on
+ * se rabat une fois pour toutes sur la lecture de toute la table, filtrée sur le poste.
+ */
+let sqlRefuse = false;
+async function lireParSql(table: string, colonne: string, valeur: number, apresId: number): Promise<Ligne[] | null> {
+  if (sqlRefuse) return null;
+  try {
+    const { token, baseUrl } = await jeton(true);
+    const r = await fetch(`${baseUrl}/sql?auth=${encodeURIComponent(token)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sql: `SELECT * FROM ${table} WHERE ${colonne} = ? AND id > ? ORDER BY id`, args: [valeur, apresId] }),
+    });
+    if (!r.ok) throw new Error(String(r.status));
+    const corps = (await r.json()) as { records?: { fields?: Record<string, unknown> }[] };
+    if (!Array.isArray(corps.records)) throw new Error("réponse inattendue");
+    return corps.records.map((x) => ({ ...(x.fields ?? {}), id: Number(x.fields?.id) }) as Ligne);
+  } catch {
+    sqlRefuse = true;
+    return null;
+  }
+}
+
+/** Indique si la lecture ciblée passe par l'API SQL (pour le diagnostic). */
+export const lectureCibleeDisponible = () => !sqlRefuse;
 
 /** Au-delà de huit secondes sans réponse de Grist, on considère que l'accès du widget est mal réglé. */
 const DELAI_CONNEXION_MS = 8000;
@@ -112,6 +146,12 @@ export const transportWidget: Transport = {
   },
   async adresseDocument() {
     return (await jeton(true)).baseUrl.replace(/\/+$/, "");
+  },
+  async lireDepuis(table, colonne, valeur, apresId) {
+    const parSql = await lireParSql(table, colonne, valeur, apresId);
+    if (parSql) return parSql;
+    const toutes = enLignes((await grist.docApi.fetchTable(table)) as TableEnColonnes);
+    return toutes.filter((l) => Number(l[colonne]) === valeur && l.id > apresId).sort((a, b) => a.id - b.id);
   },
   async lireFichier(id) {
     const { token, baseUrl } = await jeton(true);

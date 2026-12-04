@@ -7,7 +7,7 @@
 import { Fragment, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { Dossier, Tache } from "../donnees/modele";
-import { nomAgent, normaliserEmail, trouverAgent } from "../lib/agents";
+import { Agent, nomAgent, normaliserEmail, trouverAgent } from "../lib/agents";
 import { derniereLecture, luPar, maLecture, messagesDuFil, participants } from "../lib/discussions";
 import { decouperLiens, libelleJour } from "../lib/texte";
 import { Avatar } from "./Avatar";
@@ -15,8 +15,13 @@ import { ZoneCorrigee } from "./Correcteur";
 
 interface Props {
   fil: string;
-  dossier: Dossier;
+  /** Le dossier du fil ; absent pour une procédure (0.20.2), ouverte à toute la division. */
+  dossier?: Dossier;
   tache?: Tache;
+  /** 0.20.2 : qui voit le fil, quand il n'est pas celui d'un dossier. */
+  personnes?: Agent[];
+  /** 0.20.2 : un début de message proposé (« À propos du paragraphe… »). */
+  brouillon?: string;
   /** Hauteur limitée (discussion du dossier dans la fiche) ou pleine (panneau latéral). */
   compact?: boolean;
 }
@@ -29,15 +34,18 @@ function heure(secondes: number): string {
  * Mini-tchat d'un dossier, d'une tâche ou d'un jalon. Messages horodatés, auteur identifié par Grist,
  * mention « Lu » sous mon dernier message. Ouvrir le fil le marque comme lu.
  */
-export function FilDiscussion({ fil, dossier, tache, compact = false }: Props) {
+export function FilDiscussion({ fil, dossier, tache, personnes: visibles, brouillon = "", compact = false }: Props) {
   const m = useMagasin();
   const moi = m.moi!;
-  const [texte, setTexte] = useState("");
+  const [texte, setTexte] = useState(brouillon);
+  useEffect(() => {
+    if (brouillon) setTexte(brouillon);
+  }, [brouillon]);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState("");
   const liste = useRef<HTMLDivElement>(null);
   const messages = useMemo(() => messagesDuFil(fil, m.messages), [fil, m.messages]);
-  const personnes = participants(dossier, m.agents, tache);
+  const personnes = visibles ?? (dossier ? participants(dossier, m.agents, tache) : []);
   const monEmail = normaliserEmail(moi.email);
   const dernierDeMoi = [...messages].reverse().find((x) => normaliserEmail(x.auteur) === monEmail);
   const dernier = messages[messages.length - 1];
@@ -66,7 +74,7 @@ export function FilDiscussion({ fil, dossier, tache, compact = false }: Props) {
       const quand = Math.floor(Date.now() / 1000);
       const existante = maLecture(fil, moi.email, m.lectures);
       await m.ecrireAvecSignal([
-        ["AddRecord", "Messages", null, { Fil: fil, Dossier: dossier.id, Texte: propre, Quand: quand }],
+        ["AddRecord", "Messages", null, { Fil: fil, Dossier: dossier?.id ?? 0, Texte: propre, Quand: quand }],
         existante ? ["UpdateRecord", "Lectures", existante.id, { DernierLu: quand }] : ["AddRecord", "Lectures", null, { Fil: fil, DernierLu: quand }],
       ]);
       setTexte("");
@@ -91,7 +99,7 @@ export function FilDiscussion({ fil, dossier, tache, compact = false }: Props) {
   return (
     <div className={`discussion ${compact ? "discussion--compacte" : ""}`}>
       <p className="discussion__participants texte-discret fr-text--xs">
-        Visible de : {personnes.map((p) => (p.id === moi.id ? "vous" : nomAgent(p))).join(", ")}
+        {visibles && !dossier ? "Visible de toute la division." : <>Visible de : {personnes.map((p) => (p.id === moi.id ? "vous" : nomAgent(p))).join(", ")}</>}
       </p>
       <div className="discussion__messages" ref={liste} aria-live="polite">
         {messages.length === 0 && <p className="etat-vide discussion__vide">Aucun message. Écrivez le premier : les personnes ci-dessus le verront aussitôt.</p>}

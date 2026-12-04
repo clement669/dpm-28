@@ -114,6 +114,12 @@ dépendances au moment de la construction) s'appuie sur :
 
 Ces licences sont compatibles avec l'AGPL v3 ; chaque bibliothèque reste sous sa propre licence.
 
+## prosemirror-collab
+
+L'édition à plusieurs des procédures s'appuie sur **prosemirror-collab** 1.3.1 de Marijn
+Haverbeke, sous licence MIT, comme le reste de l'éditeur (ProseMirror, par l'intermédiaire de
+TipTap). La règle qui départage les envois simultanés (§PROCEDURES-JOURNAL) est propre à l'outil.
+
 ## Le Système de design de l'État
 
 L'interface utilise le Système de design de l'État (DSFR). Son code est libre, mais la marque de

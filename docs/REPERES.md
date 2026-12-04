@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-404 repères, en 67 domaines.
+421 repères, en 69 domaines.
 
 ## ACCUEIL
 
@@ -107,6 +107,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BANC-ESSAI` | Le banc d'essai : un faux document Grist, dans le navigateur, pour essayer le | `banc-essai/banc.ts` |
 | `§BANC-ETATS` | Les états de départ, du document vide au document « complet » de démonstration. | `banc-essai/banc.ts` |
 | `§BANC-PIECES-JOINTES` | Les pièces jointes et le téléchargement simulés du banc d'essai. | `vite.config.ts` |
+| `§BANC-PROCEDURES` | Trois procédures fictives. La première a un vrai journal (trois personnes, trois | `banc-essai/banc.ts` |
 
 ## BARRE
 
@@ -148,6 +149,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CARTE-SIMPLIFIER` | La simplification de Douglas-Peucker, sans récursion : un contour allégé de ses points superflus. | `src/lib/geo.ts` |
 | `§CARTE-SOURCES` | Lot 15 : les communes d'Eure-et-Loir et la recherche d'adresses. | `src/technique/geo.ts` |
 | `§CARTE-VOISINAGES` | Les communes voisines, à 150 m près, pour que deux zones contiguës n'aient pas la même couleur. | `src/lib/geo.ts` |
+
+## COLLABORATION
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§COLLABORATION` | Le moteur de l'édition à plusieurs (règle commune : §PROCEDURES-JOURNAL). | `src/lib/collaboration.ts` |
 
 ## CONGES
 
@@ -291,6 +298,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DONNEES-APPLIQUER` | Une écriture : envoyée tout de suite si possible, sinon mise en file sur le poste. | `src/donnees/transportResilient.ts` |
 | `§DONNEES-CHARGER` | Lit toutes les tables d'un coup. Une table absente revient vide, sans erreur. | `src/donnees/magasin.tsx` |
 | `§DONNEES-COLONNES` | Grist renvoie les tables « en colonnes » : { id: [1, 2], Email: ["a", "b"] }. | `src/lib/colonnes.ts` |
+| `§DONNEES-DIRECT` | Version 0.20.2 : l'édition à plusieurs en direct écrit une frappe par seconde | `src/donnees/magasin.tsx` |
 | `§DONNEES-FILE-ATTENTE` | Le transport résilient (lot 12) : la mécanique de la résilience hors ligne. | `src/donnees/transportResilient.ts` |
 | `§DONNEES-FOURNISSEUR` | Le composant qui porte le magasin et le met à disposition de tous les écrans. | `src/donnees/magasin.tsx` |
 | `§DONNEES-HORS-LIGNE` | La résilience hors ligne (lot 12) : le principe. | `src/donnees/resilience.ts` |
@@ -301,6 +309,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DONNEES-MODIFIER` | La modification ordinaire d'une ligne, et sa trace champ par champ. | `src/donnees/actions.ts` |
 | `§DONNEES-NUMEROS-PROVISOIRES` | Numéros provisoires : négatifs et très grands, impossibles à confondre avec une vraie ligne. | `src/donnees/resilience.ts` |
 | `§DONNEES-RESILIENT` | La classe elle-même : même interface que le transport du widget, plus la file. | `src/donnees/transportResilient.ts` |
+| `§DONNEES-SQL` | Version 0.20.2 : la lecture ciblée passe par l'API SQL de Grist (lecture seule), | `src/donnees/transport.ts` |
 | `§DONNEES-TRANSPORT` | Le transport : la seule porte d'entrée vers les données du document Grist. | `src/donnees/transport.ts` |
 | `§DONNEES-TRANSPORT-WIDGET` | L'implémentation par le widget Grist. | `src/donnees/transport.ts` |
 | `§DONNEES-VALEURS` | La conversion des valeurs entre Grist et le widget. | `src/donnees/valeurs.ts` |
@@ -423,6 +432,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§MODELE-CORRECTEUR` | Lot 18 : un mot du dictionnaire de la division. | `src/donnees/modele.ts` |
+| `§MODELE-PROCEDURE` | Version 0.20.2 : une procédure de la bibliothèque. | `src/donnees/modele.ts` |
 | `§MODELE-REGISTRE` | Lot 16 (0.20.0) : une ligne du registre du courrier départ. | `src/donnees/modele.ts` |
 
 ## MODELES
@@ -527,6 +537,21 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PILOTAGE-ETAT-DIVISION` | L'état de la division, ouvert à tous : chiffres par bureau et dossiers en retard, en résumé. | `src/ecrans/EtatDivision.tsx` |
 | `§PILOTAGE-PAGE` | La tour de contrôle de l'encadrement : une carte par personne, sa charge, ses alertes, ses coups de main. | `src/ecrans/Pilotage.tsx` |
 
+## PROCEDURES
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§PROCEDURES` | La bibliothèque de procédures : ce que fait la division, écrit une fois, à plusieurs. | `src/lib/procedures.ts` |
+| `§PROCEDURES-EDITEUR` | L'éditeur d'une procédure, à plusieurs en direct. | `src/components/EditeurProcedure.tsx` |
+| `§PROCEDURES-HISTORIQUE` | Les séances de travail : qui a écrit, quand. | `src/lib/procedures.ts` |
+| `§PROCEDURES-JOURNAL` | L'édition à plusieurs en direct. Chaque modification d'un texte est une | `src/lib/procedures.ts` |
+| `§PROCEDURES-PAGE` | La bibliothèque de procédures : la liste et la recherche, une procédure ouverte, | `src/ecrans/Procedures.tsx` |
+| `§PROCEDURES-PLIER` | La règle commune à tous les postes. | `src/lib/procedures.ts` |
+| `§PROCEDURES-PRESENCE` | Qui a la procédure ouverte, et où est son curseur. | `src/lib/procedures.ts` |
+| `§PROCEDURES-RUBAN` | Le ruban : peu de boutons, ceux d'une procédure. | `src/components/EditeurProcedure.tsx` |
+| `§PROCEDURES-SCHEMA` | Ce qu'un texte de procédure peut contenir : titres (deux niveaux), | `src/lib/editeurProcedure.ts` |
+| `§PROCEDURES-TEXTE` | Le texte brut d'une procédure, sa recherche, et le modèle de départ. | `src/lib/procedures.ts` |
+
 ## PUBLICATION
 
 | Repère | De quoi il s'agit | Fichier |
@@ -602,6 +627,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§SCHEMA-INSTALLATION` | Les actions Grist qui créent ce qui manque. Une table absente est créée vide, puis | `src/grist/schema.ts` |
 | `§SCHEMA-LISTE` | Toutes les tables, dans l'ordre où l'installation les crée. Une nouvelle table s'ajoute | `src/grist/schema.ts` |
 | `§SCHEMA-MANQUANTS` | La liste de ce qui manque, en français lisible, pour l'écran d'installation. | `src/grist/schema.ts` |
+| `§SCHEMA-PROCEDURES` | Version 0.20.2 : la bibliothèque de procédures (§PROCEDURES). La ligne | `src/grist/schema.ts` |
 | `§SCHEMA-REGISTRE` | Lot 16 (version 0.20.0) : le registre du courrier départ (§REGISTRE). | `src/grist/schema.ts` |
 | `§SCHEMA-REGLE` | La structure des tables que l'outil attend dans le document Grist. | `src/grist/schema.ts` |
 | `§SCHEMA-TACHES` | Les étapes d'un dossier, chacune avec son responsable, son échéance et son avancement. | `src/grist/schema.ts` |
@@ -691,6 +717,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-PERSONNALISATION-VISUELLE` | Lot 10 : personnalisation visuelle | `src/styles/app.css` |
 | `§STYLE-PETITE-PAUSE` | Lot 7 : une petite pause | `src/styles/app.css` |
 | `§STYLE-PILOTAGE` | Pilotage | `src/styles/app.css` |
+| `§STYLE-PROCEDURES` | Version 0.20.2 : la bibliothèque de procédures, et l'édition à plusieurs. | `src/styles/app.css` |
 | `§STYLE-PROFIL-PANNEAUX` | Profil et panneaux | `src/styles/app.css` |
 | `§STYLE-PROGRESSION` | Progression | `src/styles/app.css` |
 | `§STYLE-REGISTRE` | Version 0.20.0 : le registre du courrier départ, son circuit, le papillon. | `src/styles/app.css` |

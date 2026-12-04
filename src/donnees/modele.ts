@@ -14,6 +14,7 @@ import type { Secteur } from "../lib/secteurs";
 import { Ligne, texte } from "../lib/colonnes";
 import { booleen, liste, nombre, ref, refs } from "./valeurs";
 import { EntreeRegistre, EtatRegistre, ETATS, lireCircuit, Nature, NATURES } from "../lib/registre";
+import { BUREAUX_PROCEDURE, BureauProcedure, lireValidations, Procedure } from "../lib/procedures";
 
 export interface Dossier {
   id: number;
@@ -589,6 +590,27 @@ export function versContestation(l: Ligne): Contestation {
 }
 
 /** §MODELE-REGISTRE — Lot 16 (0.20.0) : une ligne du registre du courrier départ. */
+/** §MODELE-PROCEDURE — Version 0.20.2 : une procédure de la bibliothèque. */
+export function versProcedure(l: Ligne): Procedure {
+  const bureau = texte(l.Bureau);
+  return {
+    id: l.id,
+    titre: texte(l.Titre),
+    resume: texte(l.Resume),
+    bureau: (BUREAUX_PROCEDURE as readonly string[]).includes(bureau) ? (bureau as BureauProcedure) : "Division",
+    contenu: texte(l.Contenu),
+    texte: texte(l.Texte),
+    version: nombre(l.Version) ?? 0,
+    marque: nombre(l.Marque) ?? 0,
+    validations: lireValidations(texte(l.Validations)),
+    creePar: texte(l.CreePar),
+    creeLe: nombre(l.CreeLe) ?? 0,
+    modifieePar: texte(l.ModifieePar),
+    modifieeLe: nombre(l.ModifieeLe) ?? 0,
+    archivee: Boolean(l.Archivee),
+  };
+}
+
 export function versEntreeRegistre(l: Ligne): EntreeRegistre {
   const nature = texte(l.Nature);
   const etat = texte(l.Etat);

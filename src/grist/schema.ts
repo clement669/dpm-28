@@ -19,6 +19,7 @@
 import { METEOS } from "../lib/personnalisation";
 import { AVANCEMENTS, BUREAUX, BUREAUX_PILOTES, COULEURS_ETIQUETTES, GENRES, ROLES, SITUATIONS, MOMENTS_JOURNEE, STATUTS_PERIODE, STATUTS_RETOUR, THEMES_BLAGUES, TYPES_RETOUR, TYPES_DOSSIER, TYPES_ETIQUETTE, TYPES_NOTIFICATION } from "../lib/referentiels";
 import { ETATS, FORMULE_NUMERO, NATURES } from "../lib/registre";
+import { BUREAUX_PROCEDURE } from "../lib/procedures";
 
 /** La description d'une colonne, telle que l'installation saura la créer. */
 export interface DefColonne {
@@ -183,7 +184,7 @@ export const TABLE_JALONS: DefTable = {
 export const TABLE_MESSAGES: DefTable = {
   id: "Messages",
   colonnes: [
-    /** Fil de discussion : « Dossiers:12 », « Taches:5 » ou « Jalons:3 ». */
+    /** Fil de discussion : « Dossiers:12 », « Taches:5 », « Jalons:3 » ou « Procedures:4 » (0.20.2). */
     { id: "Fil", type: "Text" },
     { id: "Dossier", type: "Ref:Dossiers", affichage: "Titre" },
     { id: "Auteur", type: "Text", formuleCreation: "user.Email" },
@@ -208,7 +209,15 @@ export const TABLE_LECTURES: DefTable = {
  */
 export const TABLE_SIGNAL: DefTable = {
   id: "Signal",
-  colonnes: [{ id: "Quand", type: "DateTime:Europe/Paris" }],
+  colonnes: [
+    { id: "Quand", type: "DateTime:Europe/Paris" },
+    /**
+     * Version 0.20.2 : le canal « direct » de l'édition à plusieurs. Une frappe dans une procédure
+     * touche cette colonne, pas Quand : les postes ne relisent alors que le journal de la
+     * procédure, et non toutes les tables (§DONNEES-DIRECT).
+     */
+    { id: "Direct", type: "Text" },
+  ],
 };
 
 /** Réglages communs à toute la division (adresse de l'application…), gérés par l'administrateur. */
@@ -643,6 +652,61 @@ export const TABLE_REGISTRE: DefTable = {
   ],
 };
 
+/**
+ * §SCHEMA-PROCEDURES — Version 0.20.2 : la bibliothèque de procédures (§PROCEDURES). La ligne
+ * d'une procédure garde une photo du texte (Contenu, à la version Version, jusqu'à la ligne Marque
+ * du journal) ; le texte de départ (Initial) permet de rejouer tout l'historique. Les validations
+ * sont gardées en JSON (moment, auteur, version validée).
+ */
+export const TABLE_PROCEDURES: DefTable = {
+  id: "Procedures",
+  colonnes: [
+    { id: "Titre", type: "Text" },
+    { id: "Resume", type: "Text" },
+    choix("Bureau", BUREAUX_PROCEDURE),
+    { id: "Contenu", type: "Text" },
+    { id: "Texte", type: "Text" },
+    { id: "Version", type: "Int" },
+    { id: "Marque", type: "Int" },
+    { id: "Initial", type: "Text" },
+    { id: "Validations", type: "Text" },
+    { id: "CreePar", type: "Text", formuleCreation: "user.Email" },
+    { id: "CreeLe", type: "DateTime:Europe/Paris" },
+    { id: "ModifieePar", type: "Text" },
+    { id: "ModifieeLe", type: "DateTime:Europe/Paris" },
+    { id: "Archivee", type: "Bool" },
+  ],
+};
+
+/**
+ * Le journal de l'édition à plusieurs : une ligne par envoi d'un poste, avec la version sur
+ * laquelle ses étapes ont été faites (§PROCEDURES-JOURNAL). Ne supprimez aucune ligne : le texte
+ * se reconstruit à partir d'elles.
+ */
+export const TABLE_ETAPES_PROCEDURES: DefTable = {
+  id: "EtapesProcedures",
+  colonnes: [
+    { id: "Procedure", type: "Ref:Procedures", affichage: "Titre" },
+    { id: "Base", type: "Int" },
+    { id: "Etapes", type: "Text" },
+    { id: "Client", type: "Text" },
+    { id: "Auteur", type: "Text", formuleCreation: "user.Email" },
+    { id: "Moment", type: "DateTime:Europe/Paris" },
+  ],
+};
+
+/** Qui a une procédure ouverte, et où est son curseur. Lignes éphémères : l'outil les efface. */
+export const TABLE_PRESENCES_PROCEDURES: DefTable = {
+  id: "PresencesProcedures",
+  colonnes: [
+    { id: "Procedure", type: "Ref:Procedures", affichage: "Titre" },
+    { id: "Email", type: "Text", formuleCreation: "user.Email" },
+    { id: "Client", type: "Text" },
+    { id: "Selection", type: "Text" },
+    { id: "Moment", type: "DateTime:Europe/Paris" },
+  ],
+};
+
 /** Ordre de création : une table est créée avant les colonnes qui y font référence. */
 /**
  * §SCHEMA-LISTE — Toutes les tables, dans l'ordre où l'installation les crée. Une nouvelle table s'ajoute
@@ -685,6 +749,9 @@ export const TABLES: DefTable[] = [
   TABLE_DICTIONNAIRE,
   TABLE_CONTESTATIONS,
   TABLE_REGISTRE,
+  TABLE_PROCEDURES,
+  TABLE_ETAPES_PROCEDURES,
+  TABLE_PRESENCES_PROCEDURES,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

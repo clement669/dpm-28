@@ -13,13 +13,13 @@ import { Agent, normaliserEmail } from "./agents";
 import { encadrement } from "./dossiers";
 import { encadre } from "./droits";
 
-export type TypeFil = "Dossiers" | "Taches" | "Jalons";
+export type TypeFil = "Dossiers" | "Taches" | "Jalons" | "Procedures";
 
 export const cleFil = (type: TypeFil, id: number) => `${type}:${id}`;
 
 export function lireCleFil(fil: string): { type: TypeFil; id: number } | null {
   const [type, id] = fil.split(":");
-  if ((type === "Dossiers" || type === "Taches" || type === "Jalons") && Number(id) > 0) return { type, id: Number(id) };
+  if ((type === "Dossiers" || type === "Taches" || type === "Jalons" || type === "Procedures") && Number(id) > 0) return { type, id: Number(id) };
   return null;
 }
 

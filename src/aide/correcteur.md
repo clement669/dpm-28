@@ -52,7 +52,7 @@ Dans [Mes réglages](aide:reglages), rubrique **Correcteur** :
 - choisir ce qu'il signale : **la langue** seulement (orthographe et grammaire), ou **la langue et la rédaction** (aussi la typographie et la charte de l'État) ;
 - rétablir les règles que vous avez écartées pour vous, et les remarques que vous avez ignorées.
 
-Les discussions et les titres ne sont relus que pour la langue : la charte de l'État vise les courriers et les documents, pas les échanges entre collègues.
+Les [procédures](aide:procedures) sont relues comme des documents, langue et rédaction. Les discussions et les titres ne sont relus que pour la langue : la charte de l'État vise les courriers et les documents, pas les échanges entre collègues.
 
 ## La page du correcteur {#page}
 

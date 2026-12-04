@@ -182,6 +182,22 @@ export class TransportResilient implements Transport {
     return r;
   }
 
+  /** 0.20.2 : lecture ciblée (journal d'une procédure), sans cache : elle n'a de sens qu'en ligne. */
+  lireDepuis(table: string, colonne: string, valeur: number, apresId: number): Promise<Ligne[]> {
+    if (!enLigne()) return Promise.reject(new Error("Hors ligne."));
+    return this.base.lireDepuis(table, colonne, valeur, apresId);
+  }
+
+  /**
+   * 0.20.2 : écriture immédiate, sans file d'attente. L'édition à plusieurs ne peut pas différer
+   * ses envois : une étape mise en file serait calée sur un texte périmé. Hors ligne, l'envoi
+   * échoue, et l'éditeur garde les étapes jusqu'au retour du réseau.
+   */
+  appliquerDirect(actions: Action[]): Promise<{ retValues: unknown[] }> {
+    if (!enLigne()) return Promise.reject(new Error("Hors ligne."));
+    return this.base.appliquer(actions);
+  }
+
   // ---------------------------------------------------------------- écriture
 
   /** §DONNEES-APPLIQUER — Une écriture : envoyée tout de suite si possible, sinon mise en file sur le poste. */

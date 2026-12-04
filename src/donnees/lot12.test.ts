@@ -26,6 +26,7 @@ class FauxGrist implements Transport {
   tableRattachee = () => "Signal";
   envoyerFichier = async () => 1;
   lireFichier = async () => new Blob();
+  lireDepuis = async (t: string, c: string, v: number, apres: number): Promise<Ligne[]> => (await this.lireTable(t)).filter((l) => Number(l[c]) === v && l.id > apres);
   testerFichiers = async () => 0;
   adresseDocument = async () => "https://grist.exemple/api/docs/banc";
   async appliquer(actions: Action[]) {

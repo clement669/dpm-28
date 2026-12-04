@@ -176,6 +176,37 @@ async def main():
         await page.wait_for_timeout(400)
         await capturer("numerisation")
         await page.keyboard.press("Escape")
+        # Version 0.20.2 : une procédure, avec une collègue (fictive) qui écrit dans le même paragraphe.
+        await aller("#/procedures/1", 2000)
+        collegue = """([titre, texte, presence]) => {
+          const t = window.banc.tables;
+          const taille = (n) => n.text !== undefined ? n.text.length : 2 + (n.content || []).reduce((s, x) => s + taille(x), 0);
+          const etapes = [...t.get('EtapesProcedures').lignes.entries()].filter(([, l]) => l.Procedure === 1).sort((a, b) => a[0] - b[0]);
+          let v = 0;
+          for (const [, l] of etapes) { const n = JSON.parse(l.Etapes).length; if (l.Base === v) v += n; }
+          const doc = JSON.parse(t.get('Procedures').lignes.get(1).Contenu);
+          let pos = 0;
+          for (const n of doc.content) { pos += taille(n); if (n.type === 'heading' && n.content[0].text === titre) break; }
+          pos += 1;
+          const signal = [...t.get('Signal').lignes.keys()][0];
+          const quand = Math.floor(Date.now() / 1000);
+          window.banc.appliquer([
+            presence
+              ? ['AddRecord', 'PresencesProcedures', null, { Procedure: 1, Email: 'helene.morin@ac-orleans-tours.fr', Client: 'capture', Selection: JSON.stringify({ ancre: pos + texte.length, tete: pos + texte.length, version: v }), Moment: quand }]
+              : ['AddRecord', 'EtapesProcedures', null, { Procedure: 1, Base: v, Etapes: JSON.stringify([{ stepType: 'replace', from: pos, to: pos, slice: { content: [{ type: 'text', text: texte }] } }]), Client: 'capture', Auteur: 'helene.morin@ac-orleans-tours.fr', Moment: quand }],
+            ['UpdateRecord', 'Signal', signal, { Direct: 'Procedures:1:' + Math.random() }],
+          ]);
+        }"""
+        quand = w.locator(".procedure__texte h2", has_text="Quand").locator("xpath=following-sibling::p[1]")
+        await quand.evaluate("p => { p.closest('.procedure__texte').focus(); const r = document.createRange(); r.selectNodeContents(p); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }")
+        await page.keyboard.type(" Le calendrier précis figure dans la note de service.", delay=8)
+        await page.wait_for_timeout(600)
+        await page.evaluate(collegue, ["Quand", "Dès réception de la note de service. ", False])
+        await page.evaluate(collegue, ["Quand", "Dès réception de la note de service. ", True])
+        await page.wait_for_timeout(1500)
+        await capturer("procedures")
+        await aller("#/procedures", 1500)
+        await capturer("procedures-liste")
         # Version 0.20.0 : le registre du courrier départ.
         await aller("#/registre", 1500)
         await capturer("registre")

@@ -140,6 +140,16 @@ publiés avec l'outil (dossier `ocr/` ; un poste en charge environ 7 Mo à la pr
 par le navigateur) et travaillent sur le poste, sans aucun appel extérieur. Si un pare-feu
 bloquait les fichiers WebAssembly (`.wasm.js`), les PDF partiraient simplement tels quels.
 
+**Version 0.20.2.** La mise à jour crée les tables Procedures (la bibliothèque), EtapesProcedures
+(le journal de l'édition à plusieurs) et PresencesProcedures (qui a une procédure ouverte), et
+la colonne Direct de la table Signal. Le widget doit rester rattaché à « Signal » : c'est par
+cette colonne que les collègues voient les frappes des autres dans la seconde, sans que tout
+l'outil se relise. **Ne supprimez aucune ligne d'EtapesProcedures** : le texte des procédures et
+leur historique se reconstruisent à partir d'elles. PresencesProcedures, elle, se vide toute
+seule. Ouvrez ensuite le **Diagnostic technique** : la carte « Procédures à plusieurs » doit être
+verte (l'outil lit le journal par l'API SQL de Grist). Orange, tout fonctionne quand même, en
+relisant plus de données à chaque modification.
+
 **Clés de la table Configuration écrites par l'outil lui-même.** « DerniereSauvegarde » et
 « DerniereSauvegardePar » retiennent la dernière sauvegarde complète ; « PeriodesEcartees » garde
 les vacances décochées lors de l'ouverture des tableaux d'une année, pour ne plus les reproposer ;

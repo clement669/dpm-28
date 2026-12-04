@@ -1,10 +1,10 @@
 # Discussions
 
-Chaque dossier, chaque tâche et chaque jalon a sa propre discussion. L'idée est d'échanger au bon endroit, plutôt que dans un courriel qui se perdra entre deux circulaires.
+Chaque dossier, chaque tâche, chaque jalon et chaque [procédure](aide:procedures#autres) a sa propre discussion. L'idée est d'échanger au bon endroit, plutôt que dans un courriel qui se perdra entre deux circulaires.
 
 ## Qui voit la discussion {#participants}
 
-La liste **Visible de : …** s'affiche au-dessus de chaque fil : le responsable, les personnes en appui et l'encadrement (et, pour une tâche, son responsable et ses personnes en appui). Vous savez donc toujours à qui vous parlez.
+La liste **Visible de : …** s'affiche au-dessus de chaque fil : le responsable, les personnes en appui et l'encadrement (et, pour une tâche, son responsable et ses personnes en appui). Vous savez donc toujours à qui vous parlez. La discussion d'une procédure, elle, est visible de toute la division.
 
 ## Écrire {#ecrire}
 

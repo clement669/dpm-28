@@ -11,7 +11,8 @@ La cloche, en haut à droite, vous prévient de ce qui vous concerne, et de cela
 - Un collègue propose son aide, ou vous remercie.
 - Une échéance arrive dans 3 jours ou moins, ou elle est dépassée.
 - Quelqu'un modifie un dossier où vous êtes affecté (les modifications d'un même dossier sont regroupées, pour ne pas vous ensevelir).
-- De nouveaux messages vous attendent dans une discussion.
+- De nouveaux messages vous attendent dans une discussion (pour une procédure : si vous l'avez créée, ou si vous avez déjà écrit dans sa discussion).
+- Une procédure nouvelle attend votre validation (chef de bureau, chef de division), ou votre procédure a été validée.
 - Un tableau de congés s'ouvre ou est validé, ou quelqu'un pose un congé pour vous.
 - On vous invite à un événement du calendrier de la division, ou cet événement change.
 

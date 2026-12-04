@@ -6,6 +6,36 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.20.2 — la bibliothèque de procédures (4 décembre 2026)
+
+Lot 16, fin : ce que fait la division, écrit une fois, à plusieurs, en direct.
+
+- **Procédures** (menu Paramètres) : recherche dans les titres et les textes, sans souci des
+  accents ; filtres par bureau et « à valider » ; sur chaque carte, qui l'écrit en ce moment.
+- **Écrire à plusieurs en même temps** : chaque mot part au fur et à mesure, sans rien à
+  enregistrer. Les curseurs des collègues s'affichent, de leur couleur, avec leur prénom. Deux
+  personnes peuvent écrire dans le même paragraphe : rien n'est jamais écrasé. Quand cela
+  arrive, le paragraphe s'entoure chez l'une comme chez l'autre, avec **En parler**, qui ouvre la
+  discussion de la procédure en citant le paragraphe. Ctrl + Z ne défait que ses propres
+  modifications ; hors ligne, on continue d'écrire, et tout part au retour du réseau.
+- **Validation** : une procédure nouvelle est soumise au chef de bureau et au chef de division,
+  prévenus à sa création. Le bouton **Procédure validée par la hiérarchie**, ouvert à toute
+  l'équipe, constate l'accord : qui, quand, quelle version. Une modification ultérieure est
+  signalée, et la version validée reste consultable.
+- **Historique** : les séances de travail (qui, quand, à plusieurs le cas échéant) ; le texte à
+  la fin de chacune, et **Revenir à ce texte**, sans rien perdre.
+- Un plan de départ (à quoi elle sert, quand, qui fait quoi, étapes, textes de référence,
+  contacts), un ruban simple (titres, listes numérotées, encadré « À retenir », liens), le
+  correcteur, l'impression, et le retrait de la bibliothèque, réversible.
+- **Sous le capot** : un journal des modifications (table EtapesProcedures), où l'emporte
+  toujours la première arrivée sur une version donnée ; les suivantes sont recalées et renvoyées
+  par leur auteur. Tous les postes appliquent la même règle aux mêmes lignes : tous voient le
+  même texte. Les écritures de l'édition passent par un canal léger (colonne Direct de
+  « Signal ») : les autres pages ne se relisent pas à chaque frappe.
+- **Diagnostic** : nouvelle carte « Procédures à plusieurs ».
+- Dans Grist : **Mettre à jour le document** (tables Procedures, EtapesProcedures,
+  PresencesProcedures ; colonne Direct de Signal).
+
 ## 0.20.1 — les documents numérisés (4 décembre 2026)
 
 Lot 16, suite : un scan devient un vrai document, sans quitter le poste.

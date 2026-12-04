@@ -126,7 +126,7 @@ function RetourAbsence({ historique, depuis, jours, onFermer }: { historique: En
     if (mesDossiers.has(id)) parDossier.set(id, (parDossier.get(id) ?? 0) + 1);
   }
   const bouges = [...parDossier].sort((a, b) => b[1] - a[1]);
-  const messages = elementsMessages(moi, m.dossiers, m.taches, m.jalons, m.agents, m.messages, m.lectures).length;
+  const messages = elementsMessages(moi, m.dossiers, m.taches, m.jalons, m.agents, m.messages, m.lectures, m.procedures).length;
   const demandes = demandesPour(moi.id, m.situations).length;
 
   return (

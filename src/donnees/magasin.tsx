@@ -15,6 +15,12 @@
  * que des requêtes au coup par coup ne lui donneraient pas. Si un jour le volume explosait (un
  * outil départemental, par exemple), c'est ici qu'il faudrait revoir la stratégie.
  *
+ * §DONNEES-DIRECT — Version 0.20.2 : l'édition à plusieurs en direct écrit une frappe par seconde
+ * ou presque ; relire toutes les tables à chaque fois serait déraisonnable. Ces écritures-là
+ * touchent la colonne Direct de « Signal », et non Quand. Quand Grist prévient, le magasin relit
+ * la seule ligne de « Signal » : si seul Direct a bougé, il prévient les procédures ouvertes
+ * (surDirect), qui relisent leur journal ; sinon, il relit tout, comme avant.
+ *
  * Le mode « en tant que » (vue d'une autre personne, pour l'administrateur) passe aussi par ici :
  * les écritures y sont refusées, à l'exception de quelques-unes sans conséquence.
  */
@@ -33,11 +39,12 @@ import { actionCreation, actionHistorique, actionSignal, actionsModification, ac
 import {
   Blague, Conge, Dossier, EntreeHistorique, Etiquette, Evenement, Fermeture, Indisponibilite, Jalon, Lecture, Message, Notification, Periode, Situation, Tache,
   versConge, versEvenement, versFermeture, versIndisponibilite, versPeriode,
-  Lien, Modele, ModeleJalon, ModeleTache, PieceJointe, versCorrectionAnnuaire, ModeleCourrier, versModeleCourrier, MotDictionnaire, versMotDictionnaire, Contestation, versContestation, versEntreeRegistre, versLien, versSecteur, versModele, versModeleJalon, versModeleTache, versPieceJointe,
+  Lien, Modele, ModeleJalon, ModeleTache, PieceJointe, versCorrectionAnnuaire, ModeleCourrier, versModeleCourrier, MotDictionnaire, versMotDictionnaire, Contestation, versContestation, versEntreeRegistre, versProcedure, versLien, versSecteur, versModele, versModeleJalon, versModeleTache, versPieceJointe,
   versBlague, versDossier, versEntreeHistorique, versEtiquette, versJalon, versLecture, versMessage, versNotification, versSituation, versTache,
 } from "./modele";
 import { Action, transport } from "./transport";
 import { EntreeRegistre } from "../lib/registre";
+import type { Procedure } from "../lib/procedures";
 
 /** Actualisation de secours si le widget n'est pas rattaché à « Signal ». */
 const ACTUALISATION_SECOURS_MS = 30_000;
@@ -77,9 +84,14 @@ export interface Donnees {
   contestations: Contestation[];
   /** Lot 16 (0.20.0) : le registre du courrier départ. */
   registre: EntreeRegistre[];
+  /** 0.20.2 : la bibliothèque de procédures. */
+  procedures: Procedure[];
   /** Réglages communs (table Configuration) : clé → valeur. */
   configuration: Record<string, string>;
   signal: number;
+  /** 0.20.2 : valeurs de la ligne « Signal » à la lecture (voir §DONNEES-DIRECT). */
+  signalQuand: number;
+  signalDirect: string;
 }
 
 /** Nouvelle situation : sur une tâche (tache > 0) ou sur le dossier lui-même. */
@@ -130,6 +142,10 @@ export interface Magasin extends Donnees {
   /** La personne réellement connectée (identique à « moi » hors mode « en tant que »). */
   moiReel: Agent | undefined;
   voirEnTantQue(id: number | null): void;
+  /** 0.20.2 : être prévenu des écritures « directes » (édition à plusieurs) ; renvoie de quoi se désabonner. */
+  surDirect(rappel: (cle: string) => void): () => void;
+  /** 0.20.2 : la valeur à écrire dans Signal.Direct pour prévenir les postes (« Procedures:4:… »). */
+  actionDirect(cle: string): Action;
 }
 
 /** Écriture refusée en mode « en tant que ». */
@@ -148,7 +164,7 @@ const SILENCIEUSES = new Set(["Lectures", "Agents", "Notifications"]);
  * Pour une nouvelle table : la lire ici, la convertir (modele.ts), et l'ajouter à l'interface Donnees.
  */
 export async function chargerDonnees(): Promise<Donnees> {
-  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications, blagues, configuration, periodes, conges, indisponibilites, fermetures, evenements, modeles, modelesTaches, modelesJalons, liens, piecesJointes, annuaire, secteurs, courriers, dictionnaire, contestations, registre] = await Promise.all([
+  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications, blagues, configuration, periodes, conges, indisponibilites, fermetures, evenements, modeles, modelesTaches, modelesJalons, liens, piecesJointes, annuaire, secteurs, courriers, dictionnaire, contestations, registre, procedures] = await Promise.all([
     transport.lireTable("Agents"),
     transport.lireTable("Dossiers"),
     transport.lireTable("Taches"),
@@ -177,6 +193,7 @@ export async function chargerDonnees(): Promise<Donnees> {
     transport.lireTable("Dictionnaire"),
     transport.lireTable("Contestations"),
     transport.lireTable("Registre"),
+    transport.lireTable("Procedures"),
   ]);
   let signalId = signal[0]?.id ?? 0;
   if (!signalId) {
@@ -210,8 +227,11 @@ export async function chargerDonnees(): Promise<Donnees> {
     dictionnaire: dictionnaire.map(versMotDictionnaire).filter((m) => m.mot),
     contestations: contestations.map(versContestation),
     registre: registre.map(versEntreeRegistre),
+    procedures: procedures.map(versProcedure),
     configuration: Object.fromEntries(configuration.map((l) => [String(l.Cle ?? ""), String(l.Valeur ?? "")])),
     signal: signalId,
+    signalQuand: Number(signal[0]?.Quand) || 0,
+    signalDirect: String(signal[0]?.Direct ?? ""),
   };
 }
 
@@ -252,11 +272,42 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
     return transport.surSynchronise(() => void recharger());
   }, [session.email, session.nom, recharger]);
 
+  // §DONNEES-DIRECT : une écriture « directe » (seul Signal.Direct a bougé) ne relit pas tout.
+  const dernierSignal = useRef({ quand: initiales.signalQuand, direct: initiales.signalDirect });
+  useEffect(() => {
+    dernierSignal.current = { quand: donnees.signalQuand, direct: donnees.signalDirect };
+  }, [donnees.signalQuand, donnees.signalDirect]);
+  const abonnesDirect = useRef(new Set<(cle: string) => void>());
+  const trierChangement = useCallback(async () => {
+    try {
+      const ligne = (await transport.lireTable("Signal"))[0];
+      const quand = Number(ligne?.Quand) || 0;
+      const direct = String(ligne?.Direct ?? "");
+      const avant = dernierSignal.current;
+      if (quand === avant.quand && direct !== avant.direct) {
+        dernierSignal.current = { quand, direct };
+        for (const r of abonnesDirect.current) r(direct);
+        return;
+      }
+    } catch {
+      /* lecture impossible : on relit tout */
+    }
+    await recharger();
+  }, [recharger]);
+  const surDirect = useCallback((rappel: (cle: string) => void) => {
+    abonnesDirect.current.add(rappel);
+    return () => void abonnesDirect.current.delete(rappel);
+  }, []);
+  const actionDirect = useCallback(
+    (cle: string): Action => ["UpdateRecord", "Signal", donnees.signal, { Direct: `${cle}:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` }],
+    [donnees.signal],
+  );
+
   // Mise à jour en direct : Grist prévient quand la table rattachée (« Signal ») change.
   useEffect(() => {
     transport.surChangement(() => {
       window.clearTimeout(minuteur.current);
-      minuteur.current = window.setTimeout(() => void recharger(), REGROUPEMENT_MS);
+      minuteur.current = window.setTimeout(() => void trierChangement(), REGROUPEMENT_MS);
     });
     const verifier = () => setEnDirect(transport.tableRattachee() === "Signal");
     const premier = window.setTimeout(verifier, 1500);
@@ -272,7 +323,7 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
       window.clearInterval(secours);
       document.removeEventListener("visibilitychange", auRetour);
     };
-  }, [recharger]);
+  }, [trierChangement, recharger]);
 
   const contexte = useCallback(
     (quandMs = Date.now(), dossier?: number): Contexte => ({ signal: donnees.signal, quand: Math.floor(quandMs / 1000), dossier }),
@@ -498,8 +549,10 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
       notifier,
       marquerLues,
       configurer,
+      surDirect,
+      actionDirect,
     }),
-    [donnees, sessionEffective, moi, moiReel, enTantQue, voirEnTantQue, enDirect, derniereLecture, recharger, ecrire, ecrireAvecSignal, creer, modifier, supprimer, lireHistorique, parametres, parametresReels, avatars, enregistrerParametres, ajouterSituation, leverSituation, notifier, marquerLues, configurer],
+    [surDirect, actionDirect, donnees, sessionEffective, moi, moiReel, enTantQue, voirEnTantQue, enDirect, derniereLecture, recharger, ecrire, ecrireAvecSignal, creer, modifier, supprimer, lireHistorique, parametres, parametresReels, avatars, enregistrerParametres, ajouterSituation, leverSituation, notifier, marquerLues, configurer],
   );
 
   return <ContexteMagasin.Provider value={valeur}>{children}</ContexteMagasin.Provider>;

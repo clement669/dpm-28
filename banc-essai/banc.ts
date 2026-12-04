@@ -19,6 +19,10 @@
  */
 import { Rpc } from "grain-rpc";
 import { BLAGUES_INITIALES, LOT_BLAGUES } from "../src/lib/blagues";
+import { EditorState, Transaction } from "@tiptap/pm/state";
+import { Node as NoeudPM } from "@tiptap/pm/model";
+import { schemaProcedure } from "../src/lib/editeurProcedure";
+import { PLAN_PROCEDURE, texteDuDocument } from "../src/lib/procedures";
 
 type Valeur = unknown;
 interface Colonne { id: string; ref: number; type: string; formule?: string; estFormule: boolean; visibleCol: number }
@@ -346,6 +350,15 @@ if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "
         Commentaire: "Le point-virgule est d'usage dans nos notes au comité.", Par: "julie.bernard@ac-orleans-tours.fr", Le: maintenant - 3600,
       });
     }
+    // 0.20.2 : la bibliothèque de procédures (textes fictifs), avec leur journal.
+    ajouterColonne(table("Signal"), "Direct", { type: "Text", isFormula: false });
+    creerTableSimple("Procedures", [
+      ["Titre", "Text"], ["Resume", "Text"], ["Bureau", "Choice"], ["Contenu", "Text"], ["Texte", "Text"], ["Version", "Int"], ["Marque", "Int"], ["Initial", "Text"],
+      ["Validations", "Text"], ["CreePar", "Text", "user.Email"], ["CreeLe", "DateTime:Europe/Paris"], ["ModifieePar", "Text"], ["ModifieeLe", "DateTime:Europe/Paris"], ["Archivee", "Bool"],
+    ]);
+    creerTableSimple("EtapesProcedures", [["Procedure", "Ref:Procedures"], ["Base", "Int"], ["Etapes", "Text"], ["Client", "Text"], ["Auteur", "Text", "user.Email"], ["Moment", "DateTime:Europe/Paris"]]);
+    creerTableSimple("PresencesProcedures", [["Procedure", "Ref:Procedures"], ["Email", "Text", "user.Email"], ["Client", "Text"], ["Selection", "Text"], ["Moment", "DateTime:Europe/Paris"]]);
+    if (etat === "complet") procedures();
     // 0.20.1 : le texte des pièces jointes.
     ajouterColonne(table("PiecesJointes"), "Texte", { type: "Text", isFormula: false });
     ajouterColonne(table("PiecesJointes"), "Traitement", { type: "Text", isFormula: false });
@@ -568,4 +581,96 @@ if (params.get("deux") === "oui") {
   second.src = "../";
   document.getElementById("cadres")!.appendChild(second);
   brancher(second, helene);
+}
+
+/**
+ * §BANC-PROCEDURES — Trois procédures fictives. La première a un vrai journal (trois personnes, trois
+ * séances), une validation, puis une modification : de quoi éprouver l'historique, la version
+ * validée et la mention « modifiée depuis sa validation ».
+ */
+function procedures() {
+  const schema = schemaProcedure();
+  const ep = table("EtapesProcedures");
+  const pr = table("Procedures");
+  const jourS = (j: number, h = 10, mn = 0) => Math.floor(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() + j, h, mn).getTime() / 1000);
+  const depart = JSON.stringify(PLAN_PROCEDURE);
+
+  /** Le bloc qui suit un titre donné (position de début). */
+  const apresTitre = (doc: NoeudPM, titre: string) => {
+    let pos = 0;
+    for (let i = 0; i < doc.childCount; i++) {
+      const n = doc.child(i);
+      if (n.type.name === "heading" && n.textContent === titre) return { pos: pos + n.nodeSize, bloc: doc.child(i + 1) };
+      pos += n.nodeSize;
+    }
+    throw new Error(`Titre introuvable : ${titre}`);
+  };
+  const para = (t: string) => ({ type: "paragraph", content: [{ type: "text", text: t }] });
+  const liste = (type: "bulletList" | "orderedList", items: string[]) => NoeudPM.fromJSON(schema, { type, content: items.map((t) => ({ type: "listItem", content: [para(t)] })) });
+
+  let etat = EditorState.create({ doc: NoeudPM.fromJSON(schema, PLAN_PROCEDURE) });
+  let version = 0;
+  const procId = ajouterLigne(pr, { Titre: "Instruire une demande de dérogation", Resume: "De la demande de la famille à la notification de la décision.", Bureau: "2D", Contenu: depart, Initial: depart, Version: 0, Marque: 0, Validations: "[]", CreePar: "julie.bernard@ac-orleans-tours.fr", CreeLe: jourS(-12, 9, 30), Archivee: false });
+  const ecrire = (auteur: string, moment: number, f: (s: EditorState) => Transaction) => {
+    const tr = f(etat);
+    ajouterLigne(ep, { Procedure: procId, Base: version, Etapes: JSON.stringify(tr.steps.map((x) => x.toJSON())), Client: `banc-${auteur}`, Auteur: auteur, Moment: moment });
+    version += tr.steps.length;
+    etat = etat.apply(tr);
+  };
+  const remplir = (titre: string, texte: string) => (s: EditorState) => {
+    const { pos } = apresTitre(s.doc, titre);
+    return s.tr.insertText(texte, pos + 1);
+  };
+  const remplacerListe = (titre: string, type: "bulletList" | "orderedList", items: string[]) => (s: EditorState) => {
+    const { pos, bloc } = apresTitre(s.doc, titre);
+    return s.tr.replaceWith(pos, pos + bloc.nodeSize, liste(type, items));
+  };
+  const julie = "julie.bernard@ac-orleans-tours.fr", helene = "helene.morin@ac-orleans-tours.fr", paul = "paul.petit@ac-orleans-tours.fr";
+  ecrire(julie, jourS(-12, 9, 41), remplir("À quoi sert cette procédure", "Répondre aux familles qui demandent un collège hors de leur secteur, selon les critères nationaux et dans la limite des places."));
+  ecrire(julie, jourS(-12, 9, 48), remplir("Quand", "De mars à juin, après la saisie des vœux de 6e ; les demandes tardives sont étudiées en septembre."));
+  ecrire(helene, jourS(-10, 14, 5), remplacerListe("Qui fait quoi", "bulletList", [
+    "Le bureau 2D vérifie les dossiers et prépare les tableaux.",
+    "La commission départementale examine les demandes et propose.",
+    "L'IA-DASEN décide ; le bureau notifie la décision aux familles.",
+  ]));
+  ecrire(helene, jourS(-10, 14, 22), remplacerListe("Étapes", "orderedList", [
+    "Vérifier que le dossier est complet (formulaire signé, justificatifs).",
+    "Classer les demandes par critère, dans l'ordre national des priorités.",
+    "Préparer la commission : tableau par collège, places disponibles.",
+    "Après la commission, préparer les notifications pour la signature.",
+  ]));
+  const validee = version;
+  ecrire(paul, jourS(-2, 11, 15), remplir("Textes de référence et documents utiles", "Code de l'éducation, article D. 211-11 ; note de service annuelle sur l'affectation en 6e ; modèle de notification dans les courriers."));
+  ecrire(paul, jourS(-2, 11, 18), remplir("Contacts", "Julie Bernard, cheffe du bureau 2D (poste 4520)."));
+  const derniere = ep.prochainId - 1;
+  const contenu = etat.doc.toJSON();
+  const l = pr.lignes.get(procId)!;
+  Object.assign(l, {
+    Contenu: JSON.stringify(contenu), Texte: texteDuDocument(contenu), Version: version, Marque: derniere,
+    Validations: JSON.stringify([{ le: jourS(-9, 16, 40), par: "marc.durand@ac-orleans-tours.fr", version: validee }]),
+    ModifieeLe: jourS(-2, 11, 18), ModifieePar: paul,
+  });
+
+  const simple = (titre: string, resume: string, bureau: string, par: string, jour: number, textes: Record<string, string>, validee: boolean) => {
+    const d = { ...PLAN_PROCEDURE, content: PLAN_PROCEDURE.content!.map((n, i, tout) => {
+      const precedent = tout[i - 1];
+      const t = precedent?.type === "heading" ? textes[precedent.content?.[0]?.text ?? ""] : undefined;
+      return t && n.type === "paragraph" ? para(t) : n;
+    }) };
+    const json = JSON.stringify(d);
+    ajouterLigne(pr, {
+      Titre: titre, Resume: resume, Bureau: bureau, Contenu: json, Initial: json, Texte: texteDuDocument(d), Version: 0, Marque: 0,
+      Validations: JSON.stringify(validee ? [{ le: jourS(jour + 1, 15), par: "sophie.martin@ac-orleans-tours.fr", version: 0 }] : []),
+      CreePar: par, CreeLe: jourS(jour, 10), ModifieePar: par, ModifieeLe: jourS(jour, 10), Archivee: false,
+    });
+  };
+  simple("Préparer le CDEN", "Ordre du jour, documents, convocations : le calendrier à rebours.", "Division", "sophie.martin@ac-orleans-tours.fr", -1, {
+    "À quoi sert cette procédure": "Réunir le conseil départemental de l'Éducation nationale avec des documents envoyés à temps.",
+    Quand: "Trois semaines avant la séance pour les convocations ; huit jours avant pour les documents.",
+  }, false);
+  simple("Clôturer la campagne des congés d'été", "Vérifier les tableaux, relancer, transmettre au chef de division.", "Division", "helene.morin@ac-orleans-tours.fr", -30, {
+    "À quoi sert cette procédure": "S'assurer que chaque bureau garde une présence en juillet et en août.",
+    Quand: "Fin avril, une fois les demandes saisies.",
+  }, true);
+  ajouterLigne(table("Messages"), { Fil: `Procedures:${procId}`, Dossier: 0, Auteur: helene, Texte: "J'ai repris les étapes d'après la note de service de cette année.", Quand: jourS(-10, 14, 30) });
 }
