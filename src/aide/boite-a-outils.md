@@ -1,6 +1,6 @@
 # Boîte à outils
 
-Des outils pour vos fichiers de tous les jours : alléger un PDF, en assembler plusieurs, tirer un tableau d'un scan… Ils servent hors de tout dossier. **Tout se fait sur votre poste : aucun fichier n'est envoyé**, ni à Grist, ni ailleurs.
+Des outils pour vos fichiers de tous les jours : alléger un PDF, en assembler plusieurs, tirer un tableau d'un scan, réduire une photo, comparer deux listes… Ils servent hors de tout dossier. **Tout se fait sur votre poste : aucun fichier n'est envoyé**, ni à Grist, ni ailleurs.
 
 ![La boîte à outils, ouverte depuis la barre du bord droit](captures/boite-a-outils.png)
 
@@ -47,5 +47,21 @@ Chaque outil suit le même chemin : déposer le fichier, régler, lancer, **Tél
   - **Des noms de personnes** : « Marie DUPONT », « DUPONT Marie »… Le nom de famille est reconnu à ses capitales ; sinon, dites dans quel ordre est la liste. Une civilité reste devant.
   - **Autre chose** (communes, écoles, adresses) : initiale à chaque mot, à la manière des noms de lieux (« Saint-Georges-sur-Eure »), tout en capitales, tout en minuscules, initiale à la ligne seulement, ou sans changement.
 - **Compter mots et caractères** : la longueur d'un texte, et ce qu'il reste avant la limite d'un formulaire.
+
+## Outils d'images {#images}
+
+- **Réduire et convertir des images** : des photos trop lourdes pour un courriel, réduites à la taille choisie (1 600 pixels de grand côté suffisent pour un courriel ou un document), pivotées d'un quart de tour au besoin, converties en JPEG, PNG ou WebP. Plusieurs images à la fois ; **Tout télécharger** les réunit en une archive ZIP. Les photos de téléphone sont remises à l'endroit, et leurs métadonnées (lieu de la prise de vue, appareil) ne sont pas recopiées.
+- **Détourer une signature** : une signature ou un tampon, signé au feutre sur une feuille blanche puis photographié ou numérisé, devient une image sur fond transparent, rognée au plus près, en encre d'origine, bleue ou noire. Le curseur **Traits gardés** retire les taches du papier (vers la gauche) ou rattrape les traits fins (vers la droite). L'aperçu sur damier montre ce qui est transparent.
+- **Masquer une zone d'image** : tracez un rectangle sur un nom, un visage, une plaque ; il est recouvert d'un aplat noir ou de gros pixels, pour de bon. Regardez l'image produite avant de l'envoyer.
+
+## Outils de listes et de fichiers {#listes}
+
+- **Convertir un tableau** : un CSV en classeur Excel, ou une feuille d'un classeur en CSV. L'encodage (UTF-8 ou ANSI) et le séparateur du CSV sont reconnus à la lecture : fini les « Ã© » à la place des « é ». À l'écriture, l'UTF-8 convient aux Excel récents ; l'ANSI aux anciens logiciels et aux macros. Les valeurs restent du texte : les zéros en tête des codes postaux et des UAI ne se perdent pas.
+- **Comparer deux listes** : collez deux listes (une colonne copiée depuis Excel convient) ; l'outil donne ce qui n'est que dans la première, que dans la seconde, et dans les deux, sans tenir compte des accents ni des majuscules. Par exemple : toutes les écoles d'un côté, celles qui ont répondu de l'autre. Chaque colonne se copie ; l'ensemble se télécharge en Excel.
+- **Retirer les doublons d'un tableau** : cochez les colonnes qui font un doublon (l'UAI ; le nom et le prénom), ou aucune pour comparer des lignes entières. La première ligne de chaque série est gardée. Le classeur produit a deux feuilles : le tableau sans doublons, et les lignes retirées, avec le numéro de la ligne gardée à leur place.
+- **Fusionner des tableaux** : plusieurs fichiers Excel ou CSV en un seul tableau ; les colonnes de même titre sont alignées, même écrites autrement (« UAI », « uai »), et une colonne dit de quel fichier vient chaque ligne. L'outil signale les colonnes qui n'existent que dans un fichier : c'est souvent la même sous un autre nom.
+- **Archive ZIP** : plusieurs fichiers en une seule pièce jointe ; ou, en y déposant un ZIP reçu, la liste de ses fichiers, à télécharger un par un.
+
+> Un fichier .xls (Excel 97-2003) ne se lit pas ici : ouvrez-le dans Excel, **Enregistrer sous** au format .xlsx, puis recommencez.
 
 > 💡 La lecture d'un scan se fait sur le poste : la première fois, environ 7 Mo sont chargés, puis gardés par le navigateur. Une page prend quelques secondes.

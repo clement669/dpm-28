@@ -285,7 +285,7 @@ export function WidgetsAccueil({ edition, onPersonnaliser }: { edition: boolean;
         {edition && <ReglagesWidgetsEdition r={r} onChanger={changer} />}
         {!edition && !r.supplements.length && onPersonnaliser && (
           <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-add-line fr-btn--icon-left widgets__ajouter" onClick={onPersonnaliser}>
-            Ajouter un compteur ou un calendrier
+            Ajouter un compteur
           </button>
         )}
       </div>

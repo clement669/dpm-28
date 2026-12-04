@@ -23,9 +23,9 @@ export interface ImagePreparee {
 }
 
 export const estImageAcceptee = (f: File) => /^image\/(png|jpe?g|gif|webp|bmp|svg\+xml)$/i.test(f.type) || /\.svg$/i.test(f.name);
-const estSvg = (f: File) => /svg/i.test(f.type) || /\.svg$/i.test(f.name);
+export const estSvg = (f: File) => /svg/i.test(f.type) || /\.svg$/i.test(f.name);
 
-async function charger(f: Blob): Promise<HTMLImageElement> {
+export async function charger(f: Blob): Promise<HTMLImageElement> {
   const url = URL.createObjectURL(f);
   try {
     const img = new Image();
@@ -47,7 +47,7 @@ async function charger(f: Blob): Promise<HTMLImageElement> {
  * éventuels scripts d'un SVG n'y sont jamais exécutés.
  */
 const COTE_SVG = 2400;
-async function chargerSvg(f: File): Promise<{ img: HTMLImageElement; l: number; h: number }> {
+export async function chargerSvg(f: File): Promise<{ img: HTMLImageElement; l: number; h: number }> {
   const texte = await f.text();
   const svg = new DOMParser().parseFromString(texte, "image/svg+xml").documentElement;
   if (svg.nodeName.toLowerCase() !== "svg") throw new Error("Ce fichier SVG est illisible.");

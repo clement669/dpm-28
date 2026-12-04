@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-507 repères, en 75 domaines.
+531 repères, en 75 domaines.
 
 ## ACCUEIL
 
@@ -123,33 +123,53 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-ANNOTER` | Version 0.22.0 : un filigrane en diagonale (« Document de travail »…) et la | `src/outils/Annoter.tsx` |
 | `§BOITE-ASSEMBLER` | Version 0.22.0 : plusieurs PDF ou images en un seul PDF (§BOITE-PDF-ASSEMBLER). | `src/outils/Assembler.tsx` |
 | `§BOITE-BARRE` | Version 0.22.0 : la boîte à outils, toujours à portée de main. | `src/components/BoiteAOutils.tsx` |
-| `§BOITE-CATALOGUE` | Version 0.22.0 : le catalogue de la boîte à outils (0.22.1 : dates et délais, rédaction). | `src/lib/boiteOutils.ts` |
+| `§BOITE-CATALOGUE` | Version 0.22.0 : le catalogue de la boîte à outils (0.22.1 : dates et délais, | `src/lib/boiteOutils.ts` |
 | `§BOITE-CHERCHABLE` | Version 0.22.0 : rendre un PDF (ou une image) cherchable, hors de tout dossier. | `src/outils/Cherchable.tsx` |
 | `§BOITE-COMMUN` | Version 0.22.0 : les pièces communes aux écrans de la boîte à outils. | `src/outils/commun.tsx` |
+| `§BOITE-COMPARER` | Ce qui n'est que dans la première liste, que dans la seconde, dans les deux. | `src/lib/listes.ts` |
 | `§BOITE-CONTENU` | Le contenu de la boîte, dans le panneau comme sur la page. | `src/components/BoiteAOutils.tsx` |
 | `§BOITE-COORDONNEES` | Version 0.22.0 : les adresses électroniques, numéros de téléphone et UAI | `src/lib/coordonnees.ts` |
 | `§BOITE-COPIER` | Version 0.22.1 : un bouton « Copier » qui dit « Copié » deux secondes. | `src/outils/Copier.tsx` |
+| `§BOITE-CSV-DECODER` | Les octets d'un fichier texte, en texte : UTF-8 s'il en est (avec ou sans | `src/lib/listes.ts` |
+| `§BOITE-CSV-ECRIRE` | Des lignes en CSV, au séparateur voulu (point-virgule par défaut, comme Excel en France). | `src/lib/listes.ts` |
+| `§BOITE-CSV-LIRE` | Un CSV en lignes de cellules (guillemets doublés, retours à la ligne entre guillemets). | `src/lib/listes.ts` |
 | `§BOITE-DATES` | Version 0.22.0 : les dates d'une note (calendrier DGESCO, circulaire…), relevées | `src/outils/Dates.tsx` |
 | `§BOITE-DECOUPER` | Version 0.22.0 : extraire des pages, ou faire un fichier par page ou par lot | `src/outils/Decouper.tsx` |
+| `§BOITE-DEDOUBLONNER` | Les lignes d'un tableau, sans les doublons sur les colonnes choisies | `src/lib/listes.ts` |
 | `§BOITE-DELAIS` | Version 0.22.1 : les calculs de dates de la boîte à outils (jours ouvrés, | `src/lib/delais.ts` |
 | `§BOITE-DEPOT` | La zone où l'on dépose (ou choisit) les fichiers à traiter. | `src/outils/commun.tsx` |
 | `§BOITE-ECHEANCE` | Une date à N jours, jours ouvrés, semaines ou mois d'une autre, après ou | `src/lib/delais.ts` |
 | `§BOITE-ECRITURE` | Version 0.22.1 : les petits outils de rédaction (nombres et dates en toutes | `src/lib/ecriture.ts` |
+| `§BOITE-FUSIONNER` | Plusieurs tableaux (première ligne = en-têtes) mis bout à bout : les colonnes | `src/lib/listes.ts` |
+| `§BOITE-IMAGE-MASQUER` | Des zones d'une image recouvertes pour de bon : en noir, ou floutées par | `src/technique/retouche.ts` |
+| `§BOITE-IMAGE-REDUIRE` | Réduire, convertir, pivoter. | `src/technique/retouche.ts` |
+| `§BOITE-IMAGES` | Version 0.24.0 : réduire, convertir, pivoter, détourer une signature, masquer une | `src/technique/retouche.ts` |
+| `§BOITE-IMAGES-CALCULS` | Version 0.24.0 : les calculs de la famille « Images » de la boîte à | `src/lib/retouche.ts` |
 | `§BOITE-JOURS-OUVRES` | Les jours entre deux dates, bornes comprises, détaillés. | `src/lib/delais.ts` |
 | `§BOITE-LETTRES` | Un nombre entier en toutes lettres, selon l'orthographe traditionnelle (traits | `src/lib/ecriture.ts` |
 | `§BOITE-LISTE` | Version 0.22.2 : une liste quelconque (communes, écoles, adresses) mise au même | `src/lib/ecriture.ts` |
+| `§BOITE-LISTES` | Version 0.24.0 : la logique de la famille « Listes et fichiers » de la boîte à | `src/lib/listes.ts` |
+| `§BOITE-LISTES-CLE` | La forme de comparaison d'une valeur. | `src/lib/listes.ts` |
 | `§BOITE-MASQUER` | Version 0.22.0 : effacer pour de bon des données avant un envoi | `src/outils/Masquer.tsx` |
 | `§BOITE-NOMS` | Une liste de noms mise au même format. Le nom de famille est reconnu à ses | `src/lib/ecriture.ts` |
 | `§BOITE-OUTIL-ADRESSE` | Version 0.22.1 : le bloc d'adresse, la formule d'appel et la formule de | `src/outils/Adresse.tsx` |
 | `§BOITE-OUTIL-AGE` | Version 0.22.1 : l'âge à une date (au 31 décembre de l'année, pour la | `src/outils/AgeSemaine.tsx` |
+| `§BOITE-OUTIL-COMPARER` | Version 0.24.0 : deux listes collées (une colonne d'Excel, une liste de | `src/outils/Comparer.tsx` |
 | `§BOITE-OUTIL-COMPTER` | Version 0.22.1 : mots, caractères, phrases d'un texte, et ce qu'il reste | `src/outils/Compter.tsx` |
+| `§BOITE-OUTIL-CONVERTIR` | Version 0.24.0 : un CSV en classeur Excel, ou une feuille d'un classeur | `src/outils/ConvertirTableau.tsx` |
+| `§BOITE-OUTIL-DEDOUBLONNER` | Version 0.24.0 : les lignes en double d'un tableau, repérées sur les | `src/outils/Dedoublonner.tsx` |
 | `§BOITE-OUTIL-ECHEANCE` | Version 0.22.1 : une échéance (« deux mois à compter de la | `src/outils/Echeance.tsx` |
+| `§BOITE-OUTIL-FUSIONNER` | Version 0.24.0 : plusieurs fichiers de même nature (les réponses de | `src/outils/Fusionner.tsx` |
+| `§BOITE-OUTIL-IMAGE-MASQUER` | Version 0.24.0 : recouvrir pour de bon une zone d'une image (un nom | `src/outils/ImageMasquer.tsx` |
+| `§BOITE-OUTIL-IMAGE-REDUIRE` | Version 0.24.0 : des photos trop lourdes pour un courriel ou pour | `src/outils/ImageReduire.tsx` |
 | `§BOITE-OUTIL-LETTRES` | Version 0.22.1 : un nombre, un montant ou une date en toutes lettres, | `src/outils/EnLettres.tsx` |
 | `§BOITE-OUTIL-NOMS` | Version 0.22.1 : une liste (une ligne par élément) mise au même format, triée | `src/outils/Noms.tsx` |
 | `§BOITE-OUTIL-OUVRES` | Version 0.22.1 : les jours ouvrés entre deux dates, bornes comprises, | `src/outils/JoursOuvres.tsx` |
 | `§BOITE-OUTIL-RELIRE` | Version 0.22.1 : relire un texte collé (un message, un paragraphe d'une | `src/outils/Relire.tsx` |
 | `§BOITE-OUTIL-SIGLES` | Version 0.22.1 : les sigles de l'Éducation nationale, dans les deux sens | `src/outils/Sigles.tsx` |
+| `§BOITE-OUTIL-SIGNATURE` | Version 0.24.0 : une signature ou un tampon scanné (ou photographié), | `src/outils/Signature.tsx` |
 | `§BOITE-OUTIL-VACANCES` | Version 0.22.1 : les vacances scolaires des zones A, B et C et les jours | `src/outils/Vacances.tsx` |
+| `§BOITE-OUTIL-ZIP` | Version 0.24.0 : plusieurs fichiers en une seule archive ZIP (une pièce jointe | `src/outils/Zip.tsx` |
 | `§BOITE-OUTILS` | Version 0.22.0 : les écrans des outils, chargés seulement quand on les ouvre | `src/outils/index.tsx` |
 | `§BOITE-PAGE` | Version 0.22.0 : la boîte à outils en page (#/outils), pour les écrans étroits, le | `src/ecrans/Outils.tsx` |
 | `§BOITE-PAGES` | Version 0.22.0 : les numéros de pages tels qu'on les tape (« 1-3, 5, 8- »). | `src/lib/pages.ts` |
@@ -168,7 +188,11 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-RELEVE` | Version 0.22.0 : les adresses électroniques, téléphones et UAI d'un document, | `src/outils/Coordonnees.tsx` |
 | `§BOITE-REORGANISER` | Version 0.22.0 : les pages en vignettes, à déplacer (en les glissant, ou avec | `src/outils/Reorganiser.tsx` |
 | `§BOITE-RESULTAT` | Le fichier produit : son nom, son poids, le bouton pour le télécharger. | `src/outils/commun.tsx` |
+| `§BOITE-SIGNATURE` | Une signature ou un tampon scanné sur fond transparent, rogné au plus près, | `src/technique/retouche.ts` |
+| `§BOITE-SIGNATURE-ALPHA` | L'opacité d'un pixel de signature ou de tampon scanné, d'après sa | `src/lib/retouche.ts` |
 | `§BOITE-TABLEAU` | Version 0.22.0 : le tableau d'une page, hors de tout dossier. Même lecture que | `src/outils/Tableau.tsx` |
+| `§BOITE-TABLEAUX-COMMUN` | Version 0.24.0 : les pièces communes aux outils qui partent d'un | `src/outils/tableaux.tsx` |
+| `§BOITE-TABLEURS` | Version 0.24.0 : lire un tableau déposé dans la boîte à outils, qu'il soit un | `src/technique/tableurs.ts` |
 | `§BOITE-TEXTE` | Version 0.22.0 : le texte d'un scan, d'une photo ou d'un PDF, à copier ou à | `src/outils/Texte.tsx` |
 
 ## BULLE

@@ -2,7 +2,8 @@
  * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
  * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * §BOITE-CATALOGUE — Version 0.22.0 : le catalogue de la boîte à outils (0.22.1 : dates et délais, rédaction).
+ * §BOITE-CATALOGUE — Version 0.22.0 : le catalogue de la boîte à outils (0.22.1 : dates et délais,
+ * rédaction ; 0.24.0 : images, listes et fichiers ; 0.24.1 : annuaire).
  *
  * Les outils dont la logique sert déjà dans l'outil (lecture des scans, tableaux, dates…) rendent
  * aussi service seuls, hors de tout dossier : la boîte à outils les rassemble, par familles. Tout se
@@ -14,7 +15,7 @@
  * l'aide (boite-a-outils.md).
  */
 
-export type FamilleId = "pdf" | "extraction" | "dates" | "redaction";
+export type FamilleId = "pdf" | "extraction" | "dates" | "redaction" | "images" | "listes" | "annuaire";
 
 export interface Famille {
   id: FamilleId;
@@ -24,7 +25,7 @@ export interface Famille {
 }
 
 /** La nature d'un fichier, telle que les outils la comprennent. */
-export type Genre = "pdf" | "image" | "autre";
+export type Genre = "pdf" | "image" | "tableau" | "autre";
 
 export interface Outil {
   id: string;
@@ -44,6 +45,9 @@ export const FAMILLES: Famille[] = [
   { id: "extraction", titre: "Extraction", icone: "fr-icon-magic-line", resume: "Tirer d'un document un tableau, des dates, du texte, des coordonnées" },
   { id: "dates", titre: "Dates et délais", icone: "fr-icon-calendar-2-line", resume: "Jours ouvrés, échéances, vacances scolaires, âge et semaine" },
   { id: "redaction", titre: "Rédaction", icone: "fr-icon-quill-pen-line", resume: "Relire, adresser, écrire en toutes lettres, sigles, noms, longueur d'un texte" },
+  { id: "images", titre: "Images", icone: "fr-icon-image-line", resume: "Réduire, convertir, pivoter, détourer une signature, masquer une zone" },
+  { id: "listes", titre: "Listes et fichiers", icone: "fr-icon-table-line", resume: "Convertir un CSV, comparer deux listes, retirer les doublons, fusionner des tableaux, archive ZIP" },
+  { id: "annuaire", titre: "Annuaire", icone: "fr-icon-building-line", resume: "Listes d'établissements, tableau complété par l'annuaire, collège de secteur" },
 ];
 
 export const OUTILS: Outil[] = [
@@ -68,6 +72,14 @@ export const OUTILS: Outil[] = [
   { id: "sigles", famille: "redaction", titre: "Sigles", resume: "Le sens d'un sigle de l'Éducation nationale, ou le sigle d'un nom.", icone: "fr-icon-book-2-line", accepte: [] },
   { id: "noms", famille: "redaction", titre: "Uniformiser une liste", resume: "Des noms (« Marie DUPONT »), des communes, des écoles… au même format, triés, sans doublons.", icone: "fr-icon-list-unordered", accepte: [] },
   { id: "compter", famille: "redaction", titre: "Compter mots et caractères", resume: "La longueur d'un texte, et ce qu'il reste avant la limite d'un formulaire.", icone: "fr-icon-hashtag", accepte: [] },
+  { id: "image-reduire", famille: "images", titre: "Réduire et convertir des images", resume: "Des photos trop lourdes réduites, pivotées, converties en JPEG, PNG ou WebP.", icone: "fr-icon-image-line", accepte: ["image"], plusieurs: true },
+  { id: "signature", famille: "images", titre: "Détourer une signature", resume: "Une signature ou un tampon scanné, sur fond transparent, prêt à poser sur un courrier.", icone: "fr-icon-ball-pen-line", accepte: ["image"] },
+  { id: "image-masquer", famille: "images", titre: "Masquer une zone d'image", resume: "Un nom, un visage, une plaque recouverts pour de bon avant un envoi.", icone: "fr-icon-eye-off-line", accepte: ["image"] },
+  { id: "convertir-tableau", famille: "listes", titre: "Convertir un tableau", resume: "Un CSV en Excel, un Excel en CSV, sans accents abîmés.", icone: "fr-icon-refresh-line", accepte: ["tableau"] },
+  { id: "comparer", famille: "listes", titre: "Comparer deux listes", resume: "Ce qui n'est que dans l'une, que dans l'autre, dans les deux.", icone: "fr-icon-scales-3-line", accepte: [] },
+  { id: "dedoublonner", famille: "listes", titre: "Retirer les doublons d'un tableau", resume: "Les lignes en double d'un fichier Excel ou CSV, sur les colonnes choisies.", icone: "fr-icon-filter-line", accepte: ["tableau"] },
+  { id: "fusionner", famille: "listes", titre: "Fusionner des tableaux", resume: "Plusieurs fichiers Excel ou CSV en un seul, colonnes alignées sur leurs en-têtes.", icone: "fr-icon-stack-line", accepte: ["tableau"], plusieurs: true },
+  { id: "zip", famille: "listes", titre: "Archive ZIP", resume: "Plusieurs fichiers en une seule pièce jointe, ou le contenu d'un ZIP reçu.", icone: "fr-icon-archive-line", accepte: ["pdf", "image", "tableau", "autre"], plusieurs: true },
   { id: "coordonnees", famille: "extraction", titre: "Relever les coordonnées", resume: "Les adresses électroniques, téléphones et UAI d'un document, en liste.", icone: "fr-icon-at-line", accepte: ["pdf", "image"] },
 ];
 
@@ -77,6 +89,8 @@ export const OUTILS_PRETS = new Set<string>([
   "tableau", "dates", "texte", "coordonnees",
   "jours-ouvres", "echeance", "vacances", "age-semaine",
   "relire", "adresse", "en-lettres", "sigles", "noms", "compter",
+  "image-reduire", "signature", "image-masquer",
+  "convertir-tableau", "comparer", "dedoublonner", "fusionner", "zip",
 ]);
 
 export const outilsDisponibles = () => OUTILS.filter((o) => OUTILS_PRETS.has(o.id));
@@ -86,6 +100,7 @@ export const outil = (id: string | undefined) => OUTILS.find((o) => o.id === id 
 export function genreFichier(f: { name: string; type: string }): Genre {
   if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) return "pdf";
   if (f.type.startsWith("image/") || /\.(png|jpe?g|webp|bmp|gif|tiff?|svg)$/i.test(f.name)) return "image";
+  if (/\.(xlsx|xlsm|csv|tsv)$/i.test(f.name) || /spreadsheetml|text\/csv/i.test(f.type)) return "tableau";
   return "autre";
 }
 
@@ -97,7 +112,6 @@ export function genreFichier(f: { name: string; type: string }): Genre {
 export function outilsPourFichiers(fichiers: { name: string; type: string }[]): Outil[] {
   if (!fichiers.length) return [];
   const genres = new Set(fichiers.map(genreFichier));
-  if (genres.has("autre")) return [];
   const ok = outilsDisponibles().filter((o) => [...genres].every((g) => o.accepte.includes(g)) && (fichiers.length === 1 || o.plusieurs));
   return fichiers.length > 1 ? ok : [...ok.filter((o) => !o.plusieurs), ...ok.filter((o) => o.plusieurs)];
 }

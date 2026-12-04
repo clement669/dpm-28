@@ -8,7 +8,7 @@
  * Les pièces de ce fichier donnent à tous les outils la même allure et les mêmes réflexes : zone
  * de dépôt, barre d'avancement, message d'erreur clair, résultat avec son poids.
  */
-import { ReactNode, useCallback, useRef, useState } from "react";
+import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { tailleLisible } from "../lib/documents";
 import { Genre, genreFichier } from "../lib/boiteOutils";
 import { telecharger } from "../technique/xlsx";
@@ -18,8 +18,10 @@ export interface ProprietesOutil {
   fichiers: File[];
 }
 
-const TYPES: Record<Genre, string> = { pdf: "application/pdf,.pdf", image: "image/*,.svg", autre: "" };
-const LIBELLES: Record<Genre, string> = { pdf: "PDF", image: "image", autre: "" };
+const TYPES: Record<Genre, string> = { pdf: "application/pdf,.pdf", image: "image/*,.svg", tableau: ".xlsx,.xlsm,.csv,.tsv", autre: "" };
+const LIBELLES: Record<Genre, string> = { pdf: "PDF", image: "image", tableau: "Excel ou CSV", autre: "" };
+/** Ce que la zone de dépôt dit accepter : « PDF ou image », ou « tout type de fichier ». */
+const libelleGenres = (accepte: Genre[]) => (accepte.includes("autre") ? "tout type de fichier" : accepte.map((g) => LIBELLES[g]).join(" ou "));
 
 /** §BOITE-DEPOT — La zone où l'on dépose (ou choisit) les fichiers à traiter. */
 export function Depot({ accepte, plusieurs = false, onFichiers, compact = false }: { accepte: Genre[]; plusieurs?: boolean; onFichiers: (f: File[]) => void; compact?: boolean }) {
@@ -29,7 +31,8 @@ export function Depot({ accepte, plusieurs = false, onFichiers, compact = false 
   const recevoir = (liste: FileList | null) => {
     const tous = [...(liste ?? [])];
     const ok = tous.filter((f) => accepte.includes(genreFichier(f)));
-    setRefus(ok.length < tous.length ? `${tous.length - ok.length > 1 ? "Des fichiers ont été écartés" : "Un fichier a été écarté"} : cet outil prend ${accepte.map((g) => LIBELLES[g]).join(" ou ")}.` : "");
+    const xls = tous.some((f) => /\.xls$/i.test(f.name)) && accepte.includes("tableau");
+    setRefus(ok.length < tous.length ? (xls ? "Un fichier .xls (Excel 97-2003) ne se lit pas ici : ouvrez-le dans Excel, « Enregistrer sous » au format .xlsx, puis recommencez." : `${tous.length - ok.length > 1 ? "Des fichiers ont été écartés" : "Un fichier a été écarté"} : cet outil prend ${libelleGenres(accepte)}.`) : "");
     if (ok.length) onFichiers(plusieurs ? ok : ok.slice(0, 1));
   };
   return (
@@ -49,7 +52,7 @@ export function Depot({ accepte, plusieurs = false, onFichiers, compact = false 
     >
       <span className="fr-icon-upload-2-line depot__icone" aria-hidden="true" />
       <p className="fr-mb-1w">
-        {plusieurs ? "Glissez ici vos fichiers" : "Glissez ici votre fichier"} ({accepte.map((g) => LIBELLES[g]).join(" ou ")}), ou
+        {plusieurs ? "Glissez ici vos fichiers" : "Glissez ici votre fichier"} ({libelleGenres(accepte)}), ou
       </p>
       <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={() => entree.current?.click()}>
         {plusieurs ? "Choisir des fichiers" : "Choisir un fichier"}
@@ -59,7 +62,7 @@ export function Depot({ accepte, plusieurs = false, onFichiers, compact = false 
         type="file"
         hidden
         multiple={plusieurs}
-        accept={accepte.map((g) => TYPES[g]).join(",")}
+        accept={accepte.includes("autre") ? undefined : accepte.map((g) => TYPES[g]).join(",")}
         onChange={(e) => {
           recevoir(e.target.files);
           e.target.value = "";
@@ -131,7 +134,7 @@ export function Resultat({ octets, nom, type = "application/pdf", avant, childre
         </p>
         {children}
       </div>
-      <ul className="fr-btns-group fr-btns-group--inline-sm fr-btns-group--sm fr-mb-0">
+      <ul className="fr-btns-group fr-btns-group--inline-sm fr-btns-group--sm fr-btns-group--icon-left fr-mb-0">
         <li>
           <button type="button" className="fr-btn fr-btn--sm fr-icon-download-line fr-btn--icon-left" onClick={() => telecharger(octets, nom, type)}>
             Télécharger
@@ -150,10 +153,12 @@ export function Resultat({ octets, nom, type = "application/pdf", avant, childre
 }
 
 /** Le fichier en cours de traitement, avec de quoi en changer. */
+const ICONES_GENRE: Record<Genre, string> = { pdf: "fr-icon-file-pdf-line", image: "fr-icon-image-line", tableau: "fr-icon-table-line", autre: "fr-icon-file-line" };
+
 export function FichierChoisi({ fichier, onChanger, details }: { fichier: File; onChanger: () => void; details?: string }) {
   return (
     <div className="fichier-choisi">
-      <span className={`${genreFichier(fichier) === "pdf" ? "fr-icon-file-pdf-line" : "fr-icon-image-line"} fichier-choisi__icone`} aria-hidden="true" />
+      <span className={`${ICONES_GENRE[genreFichier(fichier)]} fichier-choisi__icone`} aria-hidden="true" />
       <span className="fichier-choisi__nom">
         {fichier.name}
         <span className="fr-hint-text">
@@ -166,4 +171,19 @@ export function FichierChoisi({ fichier, onChanger, details }: { fichier: File; 
       </button>
     </div>
   );
+}
+
+/**
+ * L'adresse locale (blob:) d'un fichier, pour l'afficher ; libérée quand le fichier change ou que
+ * l'écran se ferme. Créée dans un effet, et non au rendu, pour rester valable en mode strict.
+ */
+export function useAdresseFichier(fichier: Blob | null): string {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    if (!fichier) return setUrl("");
+    const u = URL.createObjectURL(fichier);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [fichier]);
+  return url;
 }

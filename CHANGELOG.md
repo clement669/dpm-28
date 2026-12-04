@@ -6,6 +6,20 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.24.0 — boîte à outils : images, listes et fichiers (4 décembre 2026)
+
+- Famille **Images** : réduire et convertir des images (plusieurs à la fois, quart de tour,
+  JPEG, PNG ou WebP, archive ZIP ; photos de téléphone remises à l'endroit, métadonnées non
+  recopiées) ; détourer une signature ou un tampon (fond transparent, encre bleue ou noire) ;
+  masquer une zone d'image (aplat noir ou gros pixels).
+- Famille **Listes et fichiers** : convertir un CSV en Excel et inversement (encodage UTF-8 ou
+  ANSI reconnu, zéros en tête gardés) ; comparer deux listes ; retirer les doublons d'un tableau
+  (lignes retirées listées à part) ; fusionner plusieurs tableaux en alignant les colonnes ;
+  créer une archive ZIP ou ouvrir celle qu'on a reçue.
+- Les tableaux Excel et CSV, et tout autre fichier pour l'archive, se déposent sur la barre de
+  la boîte à outils.
+- Le bouton « Télécharger » des résultats retrouve son libellé (il n'en montrait que l'icône).
+
 ## 0.23.0 — les widgets de l'accueil (4 décembre 2026)
 
 - **Widgets** à droite du bandeau d'accueil et des tuiles (sur téléphone : une rangée sous le

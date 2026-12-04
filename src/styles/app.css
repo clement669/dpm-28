@@ -6492,5 +6492,38 @@ button.palette-couleurs__pastille:hover { transform: scale(1.12); }
   .widgets--replies .widgets__contenu { display: none; }
   .widget__heure { font-size: 2rem; }
 }
-.widgets__ajouter { align-self: flex-start; }
+.widgets__ajouter { align-self: flex-start; text-align: left; }
 @media (max-width: 61.99em) { .widgets__ajouter { display: none; } }
+
+/* ————————————————————————————————————————————— §BOITE-STYLE-024 (0.24.0) : images, listes et fichiers */
+.image-liste { list-style: none; margin: 0 0 0.75rem; padding: 0; display: flex; flex-direction: column; gap: 0.375rem; }
+.image-liste li { display: flex; align-items: center; gap: 0.5rem; padding: 0.375rem 0.5rem; border: 1px solid var(--border-default-grey); border-radius: 0.5rem; }
+.image-liste__vignette { width: 2.75rem; height: 2.75rem; object-fit: cover; border-radius: 0.25rem; flex: none; transition: transform 0.2s ease; background: var(--background-alt-grey); }
+.image-liste__icone { flex: none; width: 2.75rem; text-align: center; color: var(--text-action-high-blue-france); }
+.image-liste__nom { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; font-size: 0.875rem; }
+.outil-reglages { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: flex-end; margin: 1rem 0 0.5rem; }
+.outil-reglages > .fr-select-group { flex: 1 1 14rem; margin-bottom: 0; }
+.outil-curseur { flex: 1 1 16rem; }
+.outil-curseur input[type="range"] { width: 100%; accent-color: var(--background-action-high-blue-france); }
+.resultat-outil--liste { align-items: flex-start; }
+.resultat-fichiers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; max-height: 16rem; overflow: auto; }
+.resultat-fichiers li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; }
+.resultat-fichiers .fr-link { font-size: 0.875rem; text-align: left; }
+/* Le damier montre ce qui est transparent (convention des logiciels d'image). */
+.signature-apercu { display: flex; justify-content: center; padding: 1rem; margin: 1rem 0 0; border-radius: 0.5rem; background: repeating-conic-gradient(#e5e5e5 0% 25%, #fff 0% 50%) 50% / 1rem 1rem; }
+.signature-apercu img { max-width: 100%; max-height: 14rem; }
+.masquer-page--image { max-width: 100%; }
+.masquer-zone--pixels { background: repeating-conic-gradient(#555 0% 25%, #888 0% 50%) 0 0 / 0.75rem 0.75rem; opacity: 0.95; }
+.apercu-tableau { margin: 0.75rem 0; }
+.apercu-tableau__defile { overflow: auto; max-height: 16rem; border: 1px solid var(--border-default-grey); border-radius: 0.375rem; }
+.apercu-tableau table { border-collapse: collapse; font-size: 0.8125rem; width: max-content; min-width: 100%; }
+.apercu-tableau th, .apercu-tableau td { padding: 0.25rem 0.5rem; border-bottom: 1px solid var(--border-default-grey); text-align: left; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.apercu-tableau th { position: sticky; top: 0; background: var(--background-alt-blue-france); font-weight: 700; }
+.comparer-listes { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+.comparer-listes .fr-input-group { margin-bottom: 0; }
+.comparer-listes__nom { display: block; width: 100%; margin-bottom: 0.375rem; padding: 0.125rem 0.25rem; border: 0; border-bottom: 1px dashed var(--border-default-grey); background: none; color: inherit; font-weight: 700; }
+.comparer-listes__nom:focus { outline: 2px solid var(--border-active-blue-france); }
+.comparer-resultats { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; margin: 1.5rem 0 1rem; }
+.comparer-resultats__colonne { padding: 0.75rem; border: 1px solid var(--border-default-grey); border-radius: 0.5rem; }
+.comparer-resultats__liste { max-height: 14rem; overflow: auto; margin: 0 0 0.75rem; padding-left: 1.25rem; font-size: 0.875rem; }
+.dedoublonner-colonnes { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; padding: 0 0.75rem; }
