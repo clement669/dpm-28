@@ -43,7 +43,7 @@ et seulement d'une adresse, sans nom ni autre information.
 
 ## Où en est-on
 
-Nous en sommes au **lot 16 (hub métier), version 0.20.3**. L'outil compte aujourd'hui :
+Nous en sommes au **lot 16 (hub métier), version 0.21.0**. L'outil compte aujourd'hui :
 
 - l'accueil, « Mes dossiers », la fiche d'un dossier avec ses tâches, ses jalons, ses situations
   d'attente et sa discussion ;
@@ -81,7 +81,8 @@ Nous en sommes au **lot 16 (hub métier), version 0.20.3**. L'outil compte aujou
   Excel, dates d'une note placées en jalons, le tout sur le poste ;
 - la bibliothèque de procédures, écrites à plusieurs en direct (curseurs des collègues,
   paragraphe partagé signalé, historique des séances, validation constatée par la hiérarchie) ;
-- la rédaction à plusieurs de documents de travail (comptes rendus, notes), avec export Word.
+- la rédaction à plusieurs de documents de travail (comptes rendus, notes), avec mise en page,
+  images, en-tête de courrier automatique (bloc-marque, date, « suivi par ») et export Word fidèle.
 
 Le détail, lot par lot, est consigné dans le [journal des versions](CHANGELOG.md).
 

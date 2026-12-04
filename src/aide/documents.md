@@ -19,8 +19,48 @@ Le document est visible de toute la division ; la recherche porte sur les titres
 
 Tout fonctionne comme pour les procédures ([le détail](aide:procedures#ensemble)) : rien à enregistrer, les curseurs des collègues avec leur prénom, aucune saisie écrasée, un bandeau quand deux personnes écrivent dans le même paragraphe, avec **En parler**. L'**Historique** permet de relire le texte à chaque séance de travail et d'y revenir.
 
+## Mettre en forme {#mise-en-forme}
+
+Le ruban suit l'ordre dans lequel on s'en sert :
+
+- **Titre** et **Sous-titre**, les mises en forme rapides ;
+- la **police** (Arial ou Marianne) et la **taille** d'un passage. « (doc.) » désigne celles du document ;
+- **gras**, *italique*, souligné, et la **couleur** du texte (une palette de couleurs lisibles, ou Automatique) ;
+- l'**alignement** du paragraphe (à gauche, centré, à droite, justifié) et son **interligne** ;
+- les listes, l'encadré « À retenir », le séparateur, les liens.
+
+**Mise en page**, au bout du ruban, règle tout le document, pour tous ceux qui l'écrivent : police, taille et interligne par défaut, et les **marges** (Normales, Étroites, Larges, ou au centimètre près). La feuille à l'écran est une vraie page A4 : ce que vous voyez est ce que Word et l'impression donneront.
+
+![Un en-tête de courrier, et le choix des agents qui suivent l'affaire](captures/redaction-entete.png)
+
+## L'en-tête de courrier {#en-tete}
+
+Le bouton **En-tête** place en haut du document l'en-tête de nos courriers : le bloc-marque, le nom de la division, le bloc « suivi par » et la date. Tout se remplit seul ; tout se modifie d'un clic sur la partie voulue :
+
+- **la date** : un petit calendrier s'ouvre (les flèches du clavier y marchent aussi), avec la ville et le bouton **Aujourd'hui**. À l'insertion, c'est la date du jour ;
+- **le bloc « suivi par »** : cochez un ou plusieurs agents, dans l'ordre voulu. Le bureau, les noms, le téléphone (« 02 36 15 11 91/93 » quand les lignes se suivent) et les adresses du bureau s'y reportent. **Retoucher le texte du bloc** permet d'écrire autre chose ; **Revenir au texte automatique** efface la retouche ;
+- **le nom du service**, à droite du bloc-marque.
+
+Le reste (signataire, destinataire, objet) s'écrit comme du texte : alignez-le à droite d'un clic.
+
+> 💡 Le bloc-marque, l'adresse, l'intitulé, le téléphone et les adresses fonctionnelles de chaque bureau forment le **papier à en-tête** de la division. L'administrateur le règle une fois (bouton **Papier à en-tête…** sur l'en-tête sélectionné) ; le numéro direct d'un agent se compose de l'indicatif réglé ici et de son poste, saisi sur sa fiche.
+
+## Les images {#images}
+
+![Une image sélectionnée : poignées, alignement, habillage, recadrage](captures/redaction-image.png)
+
+**Image**, dans le ruban, insère une ou plusieurs images ; vous pouvez aussi en **coller** une ou la **glisser** depuis l'ordinateur. Elle est réduite au besoin (2 000 pixels au plus, bien assez pour l'impression) et rangée dans le document Grist de la division.
+
+Cliquez sur une image pour la régler :
+
+- **déplacer** : attrapez-la et glissez-la ailleurs dans le texte ;
+- **redimensionner** : tirez une des quatre poignées d'angle ; les proportions sont gardées, la largeur s'affiche pendant le geste ;
+- **placer** : à gauche, au centre, à droite, ou **dans le texte** (« Texte à droite », « Texte à gauche » : le texte coule à côté de l'image) ;
+- **recadrer** : la fenêtre montre l'image entière et le cadre gardé ; tirez ses bords ou déplacez-le, ou choisissez des proportions (carré, 4:3, 16:9). **Image entière** annule le recadrage : l'image d'origine n'est jamais coupée pour de bon ;
+- **Alt** : une phrase qui décrit l'image, lue par les lecteurs d'écran et reprise dans Word (en orange tant qu'elle manque).
+
 ## En sortir {#word}
 
-- **Word** télécharge le document en .docx : les titres y gardent les styles « Titre 1 » et « Titre 2 » (le volet de navigation de Word les reconnaît), les listes restent de vraies listes, les liens restent cliquables. Pratique pour l'envoyer, ou le mettre sur papier à en-tête.
+- **Word** télécharge le document en .docx, fidèle à l'écran : police, tailles, couleurs, alignements, interlignes et marges ; les titres gardent les styles « Titre 1 » et « Titre 2 » (le volet de navigation de Word les reconnaît) ; les listes restent de vraies listes, les liens restent cliquables ; les images gardent leur taille, leur recadrage et leur habillage ; l'en-tête devient un tableau sans bordure, facile à retoucher. Pour la police Marianne, elle doit être installée sur le poste (elle l'est sur les postes de l'administration).
 - **Imprimer** : le texte seul, sans les boutons.
 - **Retirer** : le document quitte la liste, sans être effacé ; **Voir les documents retirés**, en bas de la liste, permet de le remettre en usage.

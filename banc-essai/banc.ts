@@ -357,6 +357,7 @@ if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "
       ["Validations", "Text"], ["CreePar", "Text", "user.Email"], ["CreeLe", "DateTime:Europe/Paris"], ["ModifieePar", "Text"], ["ModifieeLe", "DateTime:Europe/Paris"], ["Archivee", "Bool"], ["Nature", "Choice"],
     ]);
     creerTableSimple("EtapesProcedures", [["Procedure", "Ref:Procedures"], ["Base", "Int"], ["Etapes", "Text"], ["Client", "Text"], ["Auteur", "Text", "user.Email"], ["Moment", "DateTime:Europe/Paris"]]);
+    creerTableSimple("ImagesEcrits", [["Procedure", "Ref:Procedures"], ["Fichier", "Attachments"], ["Nom", "Text"], ["LargeurPx", "Int"], ["HauteurPx", "Int"], ["AjoutePar", "Text", "user.Email"], ["AjouteLe", "DateTime:Europe/Paris"]]);
     creerTableSimple("PresencesProcedures", [["Procedure", "Ref:Procedures"], ["Email", "Text", "user.Email"], ["Client", "Text"], ["Selection", "Text"], ["Moment", "DateTime:Europe/Paris"]]);
     if (etat === "complet") procedures();
     // 0.20.1 : le texte des pièces jointes.
@@ -672,6 +673,21 @@ function procedures() {
     "À quoi sert cette procédure": "S'assurer que chaque bureau garde une présence en juillet et en août.",
     Quand: "Fin avril, une fois les demandes saisies.",
   }, true);
+  // 0.21.0 : un papier à en-tête fictif (adresses et numéros factices ; pas de bloc-marque réel).
+  ajouterLigne(table("Configuration"), {
+    Cle: "PapierEnTete",
+    Valeur: JSON.stringify({
+      service: "Division de la Prospective\net des Moyens",
+      ville: "Chartres",
+      adresse: "1 rue de l'Exemple\n28000 Chartres",
+      indicatif: "02 00 00",
+      largeurBloc: 9.5,
+      bureaux: {
+        "1D": { libelle: "Bureau des moyens du 1er degré", telephone: "02 00 00 00 10", mels: "ce.moyens1d@exemple.fr" },
+        "2D": { libelle: "Bureau des moyens du 2nd degré", telephone: "02 00 00 00 20", mels: "ce.moyens2d@exemple.fr" },
+      },
+    }),
+  });
   // 0.20.3 : deux documents de travail.
   const docTexte = (blocs: [string, string][]) => ({
     type: "doc",

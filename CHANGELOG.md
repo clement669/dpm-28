@@ -6,6 +6,31 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.21.0 — mettre en page, images, en-tête de courrier (4 décembre 2026)
+
+Pour les documents comme pour les procédures :
+
+- **Mise en forme** : police (Arial ou Marianne), taille au point près, couleur du texte,
+  alignements (dont justifié), interligne par paragraphe. Les mises en forme rapides « Titre » et
+  « Sous-titre » restent en tête du ruban.
+- **Mise en page** du document, partagée en direct : police, taille et interligne par défaut,
+  marges (Normales, Étroites, Larges, ou au centimètre). La feuille est une vraie page A4.
+- **Images** : insérer (bouton, coller, glisser), déplacer, redimensionner par les poignées,
+  aligner ou faire couler le texte à côté, recadrer (proportions libres, carré, 4:3, 16:9,
+  toujours réversible), texte de remplacement. Les images sont réduites à 2 000 pixels et rangées
+  dans Grist (table ImagesEcrits, qui les garde en vie).
+- **En-tête de courrier** en un clic : bloc-marque, nom du service, bloc « suivi par » et
+  « Chartres, le … ». Tout se remplit seul et reste modifiable : un calendrier pour la date, la
+  liste des agents pour le « suivi par » (bureau, noms, lignes directes « 11 91/93 », adresses
+  fonctionnelles, adresse), une retouche libre si besoin.
+- **Papier à en-tête** de la division, réglé une fois par l'administrateur : bloc-marque,
+  service, adresse, ville, indicatif des lignes directes, et pour chaque bureau son intitulé, son
+  téléphone et ses adresses fonctionnelles. Rien de tout cela n'est dans le code public.
+- **Word** : tout est repris (styles du document, marges, mises en forme, images avec recadrage
+  et habillage, en-tête en tableau sans bordure).
+- Dans Grist : **Mettre à jour le document** (table ImagesEcrits). Les collègues dont l'outil
+  était ouvert pendant la mise à jour doivent le recharger avant d'écrire dans un document.
+
 ## 0.20.3 — rédiger à plusieurs (4 décembre 2026)
 
 - **Documents** : l'éditeur des procédures sert aussi aux écrits de tous les jours (comptes

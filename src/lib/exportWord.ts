@@ -2,16 +2,27 @@
  * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
  * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * §ECRITS-WORD — Version 0.20.3 : un document ou une procédure, téléchargé en Word (.docx).
+ * §ECRITS-WORD — Un document ou une procédure, téléchargé en Word (.docx).
  *
  * Le fichier est fabriqué sur le poste, à partir du texte de l'éditeur (format JSON de ProseMirror).
- * J'ai voulu un vrai document Word, pas une imitation : les titres portent les styles « Titre 1 » et
- * « Titre 2 » (le volet de navigation de Word les reconnaît), les listes sont de vraies listes Word
- * (une liste numérotée repart à 1, une sous-liste se décale), les liens restent cliquables, et
- * l'encadré « À retenir » devient un paragraphe ombré, bordé de bleu France.
+ * J'ai voulu un vrai document Word, pas une imitation :
+ *  - 0.20.3 : les titres portent les styles « Titre 1 » et « Titre 2 » (le volet de navigation de
+ *    Word les reconnaît), les listes sont de vraies listes Word (une liste numérotée repart à 1, une
+ *    sous-liste se décale), les liens restent cliquables, l'encadré « À retenir » devient un
+ *    paragraphe ombré, bordé de bleu France ;
+ *  - 0.21.0 : la police, la taille et l'interligne du document deviennent ceux du style « Normal » ;
+ *    les marges, celles de la page ; police, taille et couleur d'un passage, alignement et
+ *    interligne d'un paragraphe sont repris ; les images sont de vraies images Word (taille,
+ *    recadrage, alignement ou habillage du texte) ; l'en-tête devient un tableau sans bordure,
+ *    bloc-marque et nom du service en haut, bloc « suivi par » et date en dessous.
+ *
+ * Les images et l'en-tête demandent des données que l'export ne va pas chercher lui-même (octets
+ * des images, papier à en-tête, agents) : l'appelant les lui fournit (Ressources), ce qui garde
+ * cette fonction testable sans navigateur.
  */
 import { strToU8, zipSync } from "fflate";
 import { echapper } from "./word";
+import { reglagesDe, type AttrsEnTete, type AttrsImage } from "./editeurProcedure";
 
 interface Noeud {
   type?: string;
@@ -21,22 +32,55 @@ interface Noeud {
   marks?: { type: string; attrs?: Record<string, unknown> }[];
 }
 
-const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+export interface ImageWord {
+  octets: Uint8Array;
+  /** « image/png » ou « image/jpeg ». */
+  type: string;
+}
+
+export interface EnTeteResolu {
+  service: string;
+  suivi: string[];
+  date: string;
+  /** Le bloc-marque : numéro de pièce jointe et largeur sur la page (cm), s'il y en a un. */
+  blocMarque: { piece: number; largeur: number; largeurPx: number; hauteurPx: number } | null;
+}
+
+export interface Ressources {
+  images?: Map<number, ImageWord>;
+  enTete?: (a: AttrsEnTete) => EnTeteResolu;
+}
+
+const W =
+  'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
+  'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
+  'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
 const ENTETE = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const BLEU = "000091";
+/** 1 cm = 567 vingtièmes de point (twips) = 360 000 EMU. */
+const TWIPS_CM = 566.93;
+const EMU_CM = 360000;
 
-/** Les styles : Normal, Titre (le nom du document), Titre 1 et 2, encadré, lien. */
-const STYLES =
-  `${ENTETE}<w:styles ${W}>` +
-  '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="fr-FR"/></w:rPr></w:rPrDefault>' +
-  '<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
-  '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
-  `<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="240"/></w:pPr><w:rPr><w:b/><w:color w:val="161616"/><w:sz w:val="40"/><w:szCs w:val="40"/></w:rPr></w:style>` +
-  `<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="360" w:after="120"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:color w:val="${BLEU}"/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style>` +
-  '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="80"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:style>' +
-  `<w:style w:type="paragraph" w:styleId="ARetenir"><w:name w:val="À retenir"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:pBdr><w:left w:val="single" w:sz="24" w:space="8" w:color="${BLEU}"/></w:pBdr><w:shd w:val="clear" w:color="auto" w:fill="F5F5FE"/><w:spacing w:before="60" w:after="60"/><w:ind w:left="227" w:right="113"/></w:pPr></w:style>` +
-  `<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:rPr><w:color w:val="${BLEU}"/><w:u w:val="single"/></w:rPr></w:style>` +
-  "</w:styles>";
+const rFonts = (police: string) => `<w:rFonts w:ascii="${echapper(police)}" w:hAnsi="${echapper(police)}" w:cs="${echapper(police)}" w:eastAsia="${echapper(police)}"/>`;
+const demiPoints = (pt: number) => Math.round(pt * 2);
+
+/** Les styles, construits sur les réglages du document. */
+function styles(police: string, taille: number, interligne: number): string {
+  const sz = demiPoints(taille);
+  const t = (x: number) => `<w:sz w:val="${demiPoints(taille * x)}"/><w:szCs w:val="${demiPoints(taille * x)}"/>`;
+  return (
+    `${ENTETE}<w:styles ${W}>` +
+    `<w:docDefaults><w:rPrDefault><w:rPr>${rFonts(police)}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/><w:lang w:val="fr-FR"/></w:rPr></w:rPrDefault>` +
+    `<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="${Math.round(240 * interligne)}" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>` +
+    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
+    `<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="240"/></w:pPr><w:rPr><w:b/><w:color w:val="161616"/>${t(1.8)}</w:rPr></w:style>` +
+    `<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="360" w:after="120"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:color w:val="${BLEU}"/>${t(1.3)}</w:rPr></w:style>` +
+    `<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="80"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/>${t(1.1)}</w:rPr></w:style>` +
+    `<w:style w:type="paragraph" w:styleId="ARetenir"><w:name w:val="À retenir"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:pBdr><w:left w:val="single" w:sz="24" w:space="8" w:color="${BLEU}"/></w:pBdr><w:shd w:val="clear" w:color="auto" w:fill="F5F5FE"/><w:spacing w:before="60" w:after="60"/><w:ind w:left="227" w:right="113"/></w:pPr></w:style>` +
+    `<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:rPr><w:color w:val="${BLEU}"/><w:u w:val="single"/></w:rPr></w:style>` +
+    "</w:styles>"
+  );
+}
 
 /** Un niveau de liste : tiret, puce, rond… ou numéro « 1. », « a. », « i. ». */
 function niveaux(numerote: boolean): string {
@@ -51,21 +95,70 @@ function niveaux(numerote: boolean): string {
     .join("");
 }
 
+const JC: Record<string, string> = { center: "center", right: "right", justify: "both" };
+
 /** Le document Word d'un texte de l'éditeur, avec son titre. */
-export function docxDepuisDocument(doc: Noeud, titre: string): Uint8Array {
+export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressources = {}): Uint8Array {
+  const reglages = reglagesDe(doc.attrs);
   const liens: string[] = [];
+  const medias: { nom: string; octets: Uint8Array }[] = [];
+  const mediaParPiece = new Map<number, string>();
+  let dessins = 0;
   // Une liste numérotée = une numérotation propre (elle repart à son premier numéro) ; les puces se partagent la n° 1.
   const numerotations: number[] = [];
   const corps: string[] = [];
+  /** Image habillée en attente : ancrée au début du paragraphe suivant, pour que le texte l'entoure. */
+  let ancreEnAttente = "";
+  const largeurTexte = 21 - reglages.marges.gauche - reglages.marges.droite;
+
+  /** Le fichier d'une image, rangé une seule fois dans le .docx ; son identifiant de relation. */
+  const media = (piece: number): string | null => {
+    const deja = mediaParPiece.get(piece);
+    if (deja) return deja;
+    const img = ressources.images?.get(piece);
+    if (!img) return null;
+    const rid = `rIdImg${medias.length + 1}`;
+    medias.push({ nom: `image${medias.length + 1}.${/png/i.test(img.type) ? "png" : "jpeg"}`, octets: img.octets });
+    mediaParPiece.set(piece, rid);
+    return rid;
+  };
+
+  /** Le dessin d'une image : en ligne, ou flottant (habillage carré) à gauche ou à droite. */
+  const dessin = (rid: string, largeur: number, hauteur: number, alt: string, recadrage: AttrsImage["recadrage"], flottant: "" | "left" | "right") => {
+    dessins += 1;
+    const cx = Math.round(largeur * EMU_CM);
+    const cy = Math.round(hauteur * EMU_CM);
+    const r = recadrage;
+    const rect = r ? `<a:srcRect l="${Math.round(r.x * 100000)}" t="${Math.round(r.y * 100000)}" r="${Math.round((1 - r.x - r.l) * 100000)}" b="${Math.round((1 - r.y - r.h) * 100000)}"/>` : "";
+    const graphique =
+      `<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic>` +
+      `<pic:nvPicPr><pic:cNvPr id="${dessins}" name="Image ${dessins}" descr="${echapper(alt)}"/><pic:cNvPicPr/></pic:nvPicPr>` +
+      `<pic:blipFill><a:blip r:embed="${rid}"/>${rect}<a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+      `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>` +
+      `</pic:pic></a:graphicData></a:graphic>`;
+    const docPr = `<wp:docPr id="${dessins}" name="Image ${dessins}" descr="${echapper(alt)}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>`;
+    if (!flottant) return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/>${docPr}${graphique}</wp:inline></w:drawing></w:r>`;
+    return (
+      `<w:r><w:drawing><wp:anchor distT="45720" distB="45720" distL="${flottant === "right" ? 180000 : 0}" distR="${flottant === "left" ? 180000 : 0}" simplePos="0" relativeHeight="${251659264 + dessins}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">` +
+      `<wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="column"><wp:align>${flottant}</wp:align></wp:positionH><wp:positionV relativeFrom="paragraph"><wp:posOffset>0</wp:posOffset></wp:positionV>` +
+      `<wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapSquare wrapText="bothSides"/>${docPr}${graphique}</wp:anchor></w:drawing></w:r>`
+    );
+  };
 
   const runs = (noeuds: Noeud[] | undefined): string =>
     (noeuds ?? [])
       .map((n) => {
         if (n.type === "hardBreak") return "<w:r><w:br/></w:r>";
         if (n.type !== "text" || !n.text) return "";
-        const m = new Set((n.marks ?? []).map((x) => x.type));
-        const lien = (n.marks ?? []).find((x) => x.type === "link")?.attrs?.href;
-        const rPr = `<w:rPr>${lien ? '<w:rStyle w:val="Hyperlink"/>' : ""}${m.has("bold") ? "<w:b/>" : ""}${m.has("italic") ? "<w:i/>" : ""}${m.has("underline") && !lien ? '<w:u w:val="single"/>' : ""}</w:rPr>`;
+        const m = new Map((n.marks ?? []).map((x) => [x.type, x.attrs ?? {}]));
+        const lien = m.get("link")?.href;
+        const style = m.get("textStyle") ?? {};
+        const police = typeof style.fontFamily === "string" ? style.fontFamily.split(",")[0].replace(/["']/g, "").trim() : "";
+        const taille = typeof style.fontSize === "string" ? parseFloat(style.fontSize) : 0;
+        const couleur = typeof style.color === "string" && /^#[0-9a-f]{6}$/i.test(style.color) ? style.color.slice(1) : "";
+        const rPr =
+          `<w:rPr>${lien ? '<w:rStyle w:val="Hyperlink"/>' : ""}${police ? rFonts(police) : ""}${m.has("bold") ? "<w:b/>" : ""}${m.has("italic") ? "<w:i/>" : ""}` +
+          `${couleur && !lien ? `<w:color w:val="${couleur}"/>` : ""}${taille ? `<w:sz w:val="${demiPoints(taille)}"/><w:szCs w:val="${demiPoints(taille)}"/>` : ""}${m.has("underline") && !lien ? '<w:u w:val="single"/>' : ""}</w:rPr>`;
         const r = `<w:r>${rPr}<w:t xml:space="preserve">${echapper(n.text)}</w:t></w:r>`;
         if (typeof lien !== "string" || !/^(https?:|mailto:|tel:)/i.test(lien)) return r;
         liens.push(lien);
@@ -73,13 +166,74 @@ export function docxDepuisDocument(doc: Noeud, titre: string): Uint8Array {
       })
       .join("");
 
-  const paragraphe = (n: Noeud, pPr = "") => corps.push(`<w:p>${pPr ? `<w:pPr>${pPr}</w:pPr>` : ""}${runs(n.content)}</w:p>`);
+  /** Ce qu'un paragraphe ou un titre porte lui-même : alignement, interligne. */
+  const proprietes = (n: Noeud) => {
+    const jc = JC[String(n.attrs?.textAlign ?? "")];
+    const i = Number(n.attrs?.interligne);
+    return `${i > 0 ? `<w:spacing w:line="${Math.round(240 * i)}" w:lineRule="auto"/>` : ""}${jc ? `<w:jc w:val="${jc}"/>` : ""}`;
+  };
+  const paragraphe = (n: Noeud, pPr = "") => {
+    const pp = `${pPr}${proprietes(n)}`;
+    corps.push(`<w:p>${pp ? `<w:pPr>${pp}</w:pPr>` : ""}${ancreEnAttente}${runs(n.content)}</w:p>`);
+    ancreEnAttente = "";
+  };
+
+  const image = (n: Noeud) => {
+    const a = n.attrs as unknown as AttrsImage;
+    const rid = media(Number(a.piece));
+    if (!rid) return;
+    const r = a.recadrage ?? { x: 0, y: 0, l: 1, h: 1 };
+    const largeur = Math.min(Number(a.largeur) || 8, largeurTexte);
+    const hauteur = a.largeurPx && a.hauteurPx ? (largeur * (r.h * a.hauteurPx)) / (r.l * a.largeurPx) : largeur * 0.66;
+    if (a.position === "habillage-gauche" || a.position === "habillage-droite") {
+      ancreEnAttente += dessin(rid, largeur, hauteur, a.alt ?? "", a.recadrage ?? null, a.position === "habillage-gauche" ? "left" : "right");
+      return;
+    }
+    const jc = a.position === "gauche" ? "left" : a.position === "droite" ? "right" : "center";
+    corps.push(`<w:p><w:pPr><w:spacing w:before="60" w:after="120" w:line="240" w:lineRule="auto"/><w:jc w:val="${jc}"/></w:pPr>${ancreEnAttente}${dessin(rid, largeur, hauteur, a.alt ?? "", a.recadrage ?? null, "")}</w:p>`);
+    ancreEnAttente = "";
+  };
+
+  /** L'en-tête : un tableau sans bordure, deux colonnes, deux rangées. */
+  const enTete = (n: Noeud) => {
+    const e = ressources.enTete?.(n.attrs as unknown as AttrsEnTete);
+    if (!e) return;
+    const total = Math.round(largeurTexte * TWIPS_CM);
+    const gauche = Math.round(total * 0.58);
+    const droite = total - gauche;
+    const cellule = (largeur: number, contenu: string, vAlign = "top") => `<w:tc><w:tcPr><w:tcW w:w="${largeur}" w:type="dxa"/><w:vAlign w:val="${vAlign}"/></w:tcPr>${contenu || "<w:p/>"}</w:tc>`;
+    let bloc = "";
+    if (e.blocMarque) {
+      const rid = media(e.blocMarque.piece);
+      const l = Math.min(e.blocMarque.largeur, gauche / TWIPS_CM);
+      const h = e.blocMarque.largeurPx ? (l * e.blocMarque.hauteurPx) / e.blocMarque.largeurPx : 3;
+      if (rid) bloc = `<w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>${dessin(rid, l, h, "Bloc-marque", null, "")}</w:p>`;
+    }
+    const service = e.service
+      .split("\n")
+      .map((l) => `<w:p><w:pPr><w:spacing w:after="0" w:line="264" w:lineRule="auto"/><w:jc w:val="right"/></w:pPr><w:r><w:rPr>${rFonts("Marianne")}<w:b/><w:sz w:val="26"/><w:szCs w:val="26"/></w:rPr><w:t xml:space="preserve">${echapper(l)}</w:t></w:r></w:p>`)
+      .join("");
+    const suivi = e.suivi
+      .map((l, i) => `<w:p><w:pPr><w:spacing w:before="${i === 0 ? 800 : 0}" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:rPr>${rFonts("Arial")}${i === 0 ? "<w:b/>" : ""}<w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr><w:t xml:space="preserve">${echapper(l)}</w:t></w:r></w:p>`)
+      .join("");
+    const date = `<w:p><w:pPr><w:spacing w:before="800" w:after="0"/><w:jc w:val="right"/></w:pPr><w:r><w:t xml:space="preserve">${echapper(e.date)}</w:t></w:r></w:p>`;
+    const sansBord = ["top", "left", "bottom", "right", "insideH", "insideV"].map((c) => `<w:${c} w:val="nil"/>`).join("");
+    corps.push(
+      `<w:tbl><w:tblPr><w:tblW w:w="${total}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders>${sansBord}</w:tblBorders><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr>` +
+        `<w:tblGrid><w:gridCol w:w="${gauche}"/><w:gridCol w:w="${droite}"/></w:tblGrid>` +
+        `<w:tr>${cellule(gauche, bloc, "center")}${cellule(droite, service, "center")}</w:tr>` +
+        `<w:tr>${cellule(gauche, suivi)}${cellule(droite, date)}</w:tr>` +
+        `</w:tbl><w:p><w:pPr><w:spacing w:after="240"/></w:pPr></w:p>`,
+    );
+  };
 
   const blocs = (noeuds: Noeud[] | undefined, contexte: { style?: string; niveau?: number } = {}) => {
     for (const n of noeuds ?? []) {
       const style = contexte.style ? `<w:pStyle w:val="${contexte.style}"/>` : "";
       if (n.type === "paragraph") paragraphe(n, style);
       else if (n.type === "heading") paragraphe(n, `<w:pStyle w:val="${Number(n.attrs?.level) >= 3 ? "Heading2" : "Heading1"}"/>`);
+      else if (n.type === "image") image(n);
+      else if (n.type === "enTete") enTete(n);
       else if (n.type === "horizontalRule") corps.push(`<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="DDDDDD"/></w:pBdr></w:pPr></w:p>`);
       else if (n.type === "blockquote") blocs(n.content, { ...contexte, style: "ARetenir" });
       else if (n.type === "bulletList" || n.type === "orderedList") {
@@ -102,8 +256,10 @@ export function docxDepuisDocument(doc: Noeud, titre: string): Uint8Array {
     }
   };
 
-  corps.push(`<w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr><w:r><w:t xml:space="preserve">${echapper(titre)}</w:t></w:r></w:p>`);
+  // Le titre du document n'est repris en tête que s'il n'y a pas d'en-tête de courrier.
+  if (doc.content?.[0]?.type !== "enTete") corps.push(`<w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr><w:r><w:t xml:space="preserve">${echapper(titre)}</w:t></w:r></w:p>`);
   blocs(doc.content);
+  if (ancreEnAttente) corps.push(`<w:p>${ancreEnAttente}</w:p>`);
 
   const numbering =
     `${ENTETE}<w:numbering ${W}>` +
@@ -112,28 +268,40 @@ export function docxDepuisDocument(doc: Noeud, titre: string): Uint8Array {
     '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>' +
     numerotations.map((debut, i) => `<w:num w:numId="${i + 2}"><w:abstractNumId w:val="1"/><w:lvlOverride w:ilvl="0"><w:startOverride w:val="${debut}"/></w:lvlOverride></w:num>`).join("") +
     "</w:numbering>";
+  const m = reglages.marges;
   const document =
     `${ENTETE}<w:document ${W}><w:body>${corps.join("")}` +
-    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    `<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${Math.round(m.haut * TWIPS_CM)}" w:right="${Math.round(m.droite * TWIPS_CM)}" w:bottom="${Math.round(m.bas * TWIPS_CM)}" w:left="${Math.round(m.gauche * TWIPS_CM)}" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const rels =
     `${ENTETE}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
     '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
     '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>' +
     liens.map((l, i) => `<Relationship Id="rIdLien${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${echapper(l)}" TargetMode="External"/>`).join("") +
+    medias.map((x, i) => `<Relationship Id="rIdImg${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${x.nom}"/>`).join("") +
     "</Relationships>";
-  return zipSync(
-    {
-      "[Content_Types].xml": strToU8(
-        `${ENTETE}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>`,
-      ),
-      "_rels/.rels": strToU8(`${ENTETE}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`),
-      "word/_rels/document.xml.rels": strToU8(rels),
-      "word/styles.xml": strToU8(STYLES),
-      "word/numbering.xml": strToU8(numbering),
-      "word/document.xml": strToU8(document),
-    },
-    { level: 6 },
-  );
+  const fichiers: Record<string, Uint8Array> = {
+    "[Content_Types].xml": strToU8(
+      `${ENTETE}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>`,
+    ),
+    "_rels/.rels": strToU8(`${ENTETE}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`),
+    "word/_rels/document.xml.rels": strToU8(rels),
+    "word/styles.xml": strToU8(styles(reglages.police, reglages.taille, reglages.interligne)),
+    "word/numbering.xml": strToU8(numbering),
+    "word/document.xml": strToU8(document),
+  };
+  for (const x of medias) fichiers[`word/media/${x.nom}`] = x.octets;
+  return zipSync(fichiers, { level: 6 });
+}
+
+/** Les pièces jointes images d'un texte (à aller chercher avant l'export). */
+export function piecesDuDocument(doc: Noeud): number[] {
+  const pieces = new Set<number>();
+  const parcourir = (n: Noeud) => {
+    if (n.type === "image" && Number(n.attrs?.piece) > 0) pieces.add(Number(n.attrs!.piece));
+    for (const e of n.content ?? []) parcourir(e);
+  };
+  parcourir(doc);
+  return [...pieces];
 }
 
 /** Le nom du fichier : le titre, sans les caractères que Windows refuse. */

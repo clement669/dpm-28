@@ -118,7 +118,7 @@ Ces licences sont compatibles avec l'AGPL v3 ; chaque bibliothèque reste sous s
 
 L'édition à plusieurs des procédures s'appuie sur **prosemirror-collab** 1.3.1 de Marijn
 Haverbeke, sous licence MIT, comme le reste de l'éditeur (ProseMirror, par l'intermédiaire de
-TipTap). La règle qui départage les envois simultanés (§PROCEDURES-JOURNAL) est propre à l'outil.
+TipTap, dont les modules de style de texte et d'alignement, sous licence MIT). La règle qui départage les envois simultanés (§PROCEDURES-JOURNAL) est propre à l'outil.
 
 ## Le Système de design de l'État
 

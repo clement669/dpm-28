@@ -1,0 +1,291 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §ECRITS-ENTETE-VUE — Version 0.21.0 : l'en-tête d'un courrier, inséré d'un clic.
+ *
+ * Tout s'y remplit seul (§PAPIER-ENTETE) et tout reste modifiable, d'un clic sur la partie voulue :
+ *  - la date : un petit calendrier (et la ville) ; à l'insertion, c'est la date du jour ;
+ *  - le bloc « suivi par » : la liste des agents, à cocher (un ou plusieurs, dans l'ordre où on les
+ *    coche) ; leurs noms, leur ligne directe et les adresses du bureau s'y reportent. Le texte peut
+ *    aussi être retouché à la main ; « Revenir au texte automatique » efface la retouche ;
+ *  - le nom du service, à droite du bloc-marque.
+ *
+ * Le bloc-marque et les données fixes viennent du papier à en-tête de la division, réglé par
+ * l'administrateur (fenêtre « Papier à en-tête », ouverte d'ici).
+ */
+import { NodeViewProps, NodeViewWrapper } from "@tiptap/react";
+import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { useMagasin } from "../donnees/magasin";
+import { transport } from "../donnees/transport";
+import { Agent, nomAgent, normaliserEmail } from "../lib/agents";
+import { AttrsEnTete } from "../lib/editeurProcedure";
+import { aujourdhuiIso, BureauPapier, CLE_PAPIER, ligneDate, lignesSuivi, lirePapier, PapierEnTete } from "../lib/papierEnTete";
+import { BUREAUX } from "../lib/referentiels";
+import { preparerImage } from "../technique/images";
+import { BulleFlottante, MiniCalendrier } from "./BulleFlottante";
+import { Fenetre } from "./Fenetre";
+import { useAdresseImage } from "./VueImage";
+
+const sansAccents = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/** Le bloc « suivi par » en lignes : retouché à la main, ou composé à partir des agents. */
+export function lignesDuSuivi(a: AttrsEnTete, papier: PapierEnTete, agents: Agent[]): string[] {
+  return a.suiviTexte !== null && a.suiviTexte !== undefined ? a.suiviTexte.split("\n") : lignesSuivi(papier, agents, a.suivis ?? []);
+}
+
+export function BlocMarque({ papier }: { papier: PapierEnTete }) {
+  const src = useAdresseImage(papier.blocMarque?.piece ?? 0);
+  if (!papier.blocMarque) return <span className="en-tete__bloc-vide" style={{ width: `${papier.largeurBloc}cm` }}>Bloc-marque<br /><small>à déposer dans le papier à en-tête</small></span>;
+  const h = papier.blocMarque.largeurPx ? (papier.largeurBloc * papier.blocMarque.hauteurPx) / papier.blocMarque.largeurPx : 3;
+  return src ? <img className="en-tete__bloc" src={src} alt="Bloc-marque" style={{ width: `${papier.largeurBloc}cm`, height: `${h}cm` }} /> : <span className="en-tete__bloc-vide" style={{ width: `${papier.largeurBloc}cm`, height: `${h}cm` }} aria-busy="true" />;
+}
+
+export function VueEnTete({ node, updateAttributes, deleteNode, selected, editor }: NodeViewProps) {
+  const m = useMagasin();
+  const a = node.attrs as AttrsEnTete;
+  const papier = useMemo(() => lirePapier(m.configuration[CLE_PAPIER]), [m.configuration]);
+  const [bulle, setBulle] = useState<{ quoi: "date" | "suivi" | "service"; ancre: HTMLElement } | null>(null);
+  const [reglages, setReglages] = useState(false);
+  const modifiable = editor.isEditable;
+  const date = a.date || aujourdhuiIso();
+  const suivi = lignesDuSuivi(a, papier, m.agents);
+  const service = a.service ?? papier.service;
+  const ouvrir = (quoi: "date" | "suivi" | "service") => (e: React.MouseEvent<HTMLElement>) => {
+    if (!modifiable) return;
+    e.preventDefault();
+    setBulle({ quoi, ancre: e.currentTarget });
+  };
+  const cliquable = (quoi: "date" | "suivi" | "service", libelle: string) =>
+    modifiable
+      ? { role: "button", tabIndex: 0, "aria-label": libelle, title: libelle, onClick: ouvrir(quoi), onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setBulle({ quoi, ancre: e.currentTarget })) }
+      : {};
+
+  return (
+    <NodeViewWrapper as="div" className={`en-tete${selected ? " est-choisi" : ""}`} contentEditable={false}>
+      <div className="en-tete__haut">
+        <BlocMarque papier={papier} />
+        <p className="en-tete__service en-tete__modifiable" {...cliquable("service", "Modifier le nom du service")}>
+          {service.split("\n").map((l, i) => <span key={i}>{l}<br /></span>)}
+        </p>
+      </div>
+      <div className="en-tete__bas">
+        <p className="en-tete__suivi en-tete__modifiable" {...cliquable("suivi", "Choisir les agents qui suivent l'affaire")}>
+          {suivi.some((l) => l.trim()) ? (
+            suivi.map((l, i) => (i === 0 ? <strong key={i}>{l}<br /></strong> : <span key={i}>{l || " "}<br /></span>))
+          ) : (
+            <span className="en-tete__a-remplir">Affaire suivie par : cliquez pour choisir</span>
+          )}
+        </p>
+        <p className="en-tete__date en-tete__modifiable" {...cliquable("date", "Changer la date ou la ville")}>{ligneDate(a.ville || papier.ville, date)}</p>
+      </div>
+      {selected && modifiable && (
+        <span className="en-tete__outils" role="toolbar" aria-label="Réglages de l'en-tête" onMouseDown={(e) => e.preventDefault()}>
+          <button type="button" className="ruban__bouton ruban__bouton--texte" onClick={() => setReglages(true)}>Papier à en-tête…</button>
+          <button type="button" className="ruban__bouton" title="Retirer l'en-tête" aria-label="Retirer l'en-tête" onClick={() => deleteNode()}>
+            <span className="fr-icon-delete-line fr-icon--sm" aria-hidden="true" />
+          </button>
+        </span>
+      )}
+
+      {bulle?.quoi === "date" && (
+        <BulleFlottante ancre={bulle.ancre} titre="Date de la lettre" onFermer={() => setBulle(null)} largeur={18} alignement="droite">
+          <MiniCalendrier valeur={date} onChoisir={(d) => { updateAttributes({ date: d }); setBulle(null); }} />
+          <div className="bulle-flottante__ligne">
+            <label className="fr-label fr-text--sm" htmlFor="en-tete-ville">Ville</label>
+            <input id="en-tete-ville" className="fr-input fr-input--sm" defaultValue={a.ville || papier.ville} onBlur={(e) => updateAttributes({ ville: e.target.value.trim() === papier.ville ? "" : e.target.value.trim() })} />
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary" onClick={() => { updateAttributes({ date: aujourdhuiIso() }); setBulle(null); }}>Aujourd'hui</button>
+          </div>
+        </BulleFlottante>
+      )}
+      {bulle?.quoi === "suivi" && (
+        <BulleSuivi
+          ancre={bulle.ancre}
+          a={a}
+          papier={papier}
+          onFermer={() => setBulle(null)}
+          onChanger={(x) => updateAttributes(x)}
+          onReglages={() => { setBulle(null); setReglages(true); }}
+        />
+      )}
+      {bulle?.quoi === "service" && (
+        <BulleFlottante ancre={bulle.ancre} titre="Nom du service" onFermer={() => setBulle(null)} largeur={20} alignement="droite">
+          <form onSubmit={(e) => { e.preventDefault(); const v = String(new FormData(e.currentTarget).get("service") ?? ""); updateAttributes({ service: v === papier.service ? null : v }); setBulle(null); }}>
+            <label className="fr-label fr-text--sm" htmlFor="en-tete-service">Nom du service<span className="fr-hint-text">Un retour à la ligne est gardé.</span></label>
+            <textarea id="en-tete-service" name="service" className="fr-input fr-input--sm" rows={2} defaultValue={service} />
+            <div className="bulle-flottante__actions">
+              {a.service !== null && <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary" onClick={() => { updateAttributes({ service: null }); setBulle(null); }}>Celui du papier à en-tête</button>}
+              <button type="submit" className="fr-btn fr-btn--sm">Enregistrer</button>
+            </div>
+          </form>
+        </BulleFlottante>
+      )}
+      {reglages && createPortal(<FenetrePapierEnTete onFermer={() => setReglages(false)} />, document.body)}
+    </NodeViewWrapper>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * Le choix des agents qui suivent l'affaire.
+ * --------------------------------------------------------------------------------------------- */
+
+function BulleSuivi({ ancre, a, papier, onFermer, onChanger, onReglages }: {
+  ancre: HTMLElement;
+  a: AttrsEnTete;
+  papier: PapierEnTete;
+  onFermer: () => void;
+  onChanger: (x: Partial<AttrsEnTete>) => void;
+  onReglages: () => void;
+}) {
+  const m = useMagasin();
+  const [cherche, setCherche] = useState("");
+  const [texte, setTexte] = useState<string | null>(a.suiviTexte ?? null);
+  const suivis = a.suivis ?? [];
+  const actifs = m.agents.filter((x) => x.actif);
+  const trouves = actifs
+    .filter((x) => !cherche || sansAccents(`${x.prenom} ${x.nom}`).includes(sansAccents(cherche)))
+    .sort((x, y) => (x.bureaux[0] ?? "").localeCompare(y.bureaux[0] ?? "") || x.nom.localeCompare(y.nom, "fr"));
+  const basculer = (x: Agent) => {
+    const e = normaliserEmail(x.email);
+    const n = suivis.some((s) => normaliserEmail(s) === e) ? suivis.filter((s) => normaliserEmail(s) !== e) : [...suivis, x.email];
+    onChanger({ suivis: n });
+  };
+  const auto = lignesSuivi(papier, m.agents, suivis).join("\n");
+  return (
+    <BulleFlottante ancre={ancre} titre="Affaire suivie par" onFermer={onFermer} largeur={24}>
+      <p className="bulle-flottante__titre">Affaire suivie par</p>
+      <input className="fr-input fr-input--sm" type="search" placeholder="Chercher un agent…" aria-label="Chercher un agent" value={cherche} onChange={(e) => setCherche(e.target.value)} data-focus-initial="" />
+      <ul className="choix-agents" aria-label="Agents">
+        {trouves.map((x) => {
+          const rang = suivis.findIndex((s) => normaliserEmail(s) === normaliserEmail(x.email));
+          return (
+            <li key={x.id}>
+              <label className={`choix-agents__agent${rang >= 0 ? " est-choisi" : ""}`}>
+                <input type="checkbox" checked={rang >= 0} onChange={() => basculer(x)} />
+                <span className="choix-agents__nom">{nomAgent(x)}</span>
+                <span className="fr-text--xs texte-discret">{x.bureaux.join(", ")}</span>
+                {rang >= 0 && suivis.length > 1 && <span className="choix-agents__rang" aria-label={`${rang + 1}e`}>{rang + 1}</span>}
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+      <details className="bulle-flottante__details" open={texte !== null}>
+        <summary className="fr-text--sm">Retoucher le texte du bloc</summary>
+        <textarea
+          className="fr-input fr-input--sm"
+          rows={7}
+          value={texte ?? auto}
+          aria-label="Texte du bloc « suivi par »"
+          onChange={(e) => setTexte(e.target.value)}
+          onBlur={() => texte !== null && onChanger({ suiviTexte: texte === auto ? null : texte })}
+        />
+        <p className="fr-hint-text">La première ligne s'affiche en gras. Une retouche ne suit plus les agents cochés.</p>
+        {a.suiviTexte !== null && a.suiviTexte !== undefined && (
+          <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary" onClick={() => { setTexte(null); onChanger({ suiviTexte: null }); }}>Revenir au texte automatique</button>
+        )}
+      </details>
+      <p className="fr-text--xs texte-discret fr-mt-1w fr-mb-0">
+        Bureau, téléphone et adresses : <button type="button" className="fr-link fr-text--xs" onClick={onReglages}>papier à en-tête de la division</button>.
+      </p>
+    </BulleFlottante>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * §PAPIER-ENTETE-REGLAGES — Le papier à en-tête de la division (l'administrateur le règle).
+ * --------------------------------------------------------------------------------------------- */
+
+export function FenetrePapierEnTete({ onFermer }: { onFermer: () => void }) {
+  const m = useMagasin();
+  const admin = Boolean(m.moi?.administrateur) && !m.enTantQue;
+  const [p, setP] = useState<PapierEnTete>(() => lirePapier(m.configuration[CLE_PAPIER]));
+  const [envoi, setEnvoi] = useState("");
+  const [erreur, setErreur] = useState("");
+  const bureau = (b: string): BureauPapier => p.bureaux[b] ?? { libelle: "", telephone: "", mels: "" };
+  const changerBureau = (b: string, x: Partial<BureauPapier>) => setP({ ...p, bureaux: { ...p.bureaux, [b]: { ...bureau(b), ...x } } });
+
+  const deposer = async (f: File | undefined) => {
+    if (!f) return;
+    setErreur("");
+    setEnvoi("Préparation de l'image…");
+    try {
+      const img = await preparerImage(f);
+      setEnvoi("Envoi…");
+      const piece = await transport.envoyerFichier(img.fichier);
+      const r = await transport.appliquerDirect([["AddRecord", "ImagesEcrits", null, { Procedure: 0, Fichier: ["L", piece], Nom: "Bloc-marque", LargeurPx: img.largeurPx, HauteurPx: img.hauteurPx, AjouteLe: Math.floor(Date.now() / 1000) }]]);
+      setP({ ...p, blocMarque: { image: Number(r.retValues[0]) || 0, piece, largeurPx: img.largeurPx, hauteurPx: img.hauteurPx } });
+    } catch (x) {
+      setErreur(x instanceof Error ? x.message : String(x));
+    } finally {
+      setEnvoi("");
+    }
+  };
+
+  const enregistrer = async () => {
+    await m.configurer(CLE_PAPIER, JSON.stringify(p));
+    onFermer();
+  };
+
+  return (
+    <Fenetre titre="Papier à en-tête de la division" onFermer={onFermer} large>
+      <p className="fr-text--sm texte-discret">
+        Ce qui ne change jamais d'un courrier à l'autre. Les en-têtes des documents s'en servent aussitôt ; ce qu'un agent y a retouché à la main est gardé.
+        {!admin && " Seul l'administrateur de l'outil peut le modifier."}
+      </p>
+      <fieldset className="papier" disabled={!admin}>
+        <div className="papier__apercu">
+          <BlocMarque papier={p} />
+          <div>
+            <label className="fr-label" htmlFor="papier-bloc">Bloc-marque<span className="fr-hint-text">L'image de l'en-tête de vos courriers (PNG ou JPEG), prise par exemple dans votre modèle Word.</span></label>
+            <input id="papier-bloc" type="file" accept="image/png,image/jpeg" className="fr-upload" onChange={(e) => void deposer(e.target.files?.[0])} />
+            {envoi && <p className="fr-text--sm" aria-live="polite">{envoi}</p>}
+            {erreur && <p className="fr-error-text">{erreur}</p>}
+            <div className="fr-input-group fr-mt-1w">
+              <label className="fr-label" htmlFor="papier-largeur">Largeur sur la page (cm)</label>
+              <input id="papier-largeur" className="fr-input fr-input--sm papier__nombre" type="number" min={3} max={17} step={0.1} value={p.largeurBloc} onChange={(e) => setP({ ...p, largeurBloc: Number(e.target.value) || p.largeurBloc })} />
+            </div>
+          </div>
+        </div>
+        <div className="papier__grille">
+          <div className="fr-input-group">
+            <label className="fr-label" htmlFor="papier-service">Nom du service, à droite du bloc-marque</label>
+            <textarea id="papier-service" className="fr-input" rows={2} value={p.service} onChange={(e) => setP({ ...p, service: e.target.value })} />
+          </div>
+          <div className="fr-input-group">
+            <label className="fr-label" htmlFor="papier-adresse">Adresse postale<span className="fr-hint-text">Au bas du bloc « suivi par ».</span></label>
+            <textarea id="papier-adresse" className="fr-input" rows={3} value={p.adresse} onChange={(e) => setP({ ...p, adresse: e.target.value })} />
+          </div>
+          <div className="fr-input-group">
+            <label className="fr-label" htmlFor="papier-ville">Ville de la date</label>
+            <input id="papier-ville" className="fr-input" value={p.ville} onChange={(e) => setP({ ...p, ville: e.target.value })} />
+          </div>
+          <div className="fr-input-group">
+            <label className="fr-label" htmlFor="papier-indicatif">Début des lignes directes<span className="fr-hint-text">Suivi du poste d'un agent (fiche agent), il donne sa ligne directe : « 02 36 15 » + « 1191 ».</span></label>
+            <input id="papier-indicatif" className="fr-input" placeholder="02 36 15" value={p.indicatif} onChange={(e) => setP({ ...p, indicatif: e.target.value })} />
+          </div>
+        </div>
+        <h3 className="fr-h6 fr-mt-2w fr-mb-1w">Les bureaux</h3>
+        <p className="fr-text--sm texte-discret">L'intitulé s'affiche en gras en tête du bloc « suivi par ». Le téléphone sert quand les postes des agents ne sont pas connus ; les adresses fonctionnelles remplacent celles des agents.</p>
+        <div className="papier__bureaux">
+          {BUREAUX.map((b) => (
+            <div key={b} className="papier__bureau">
+              <p className="fr-text--bold fr-mb-1w">{b === "Division" ? "Division (sans bureau)" : `Bureau ${b}`}</p>
+              <label className="fr-label fr-text--sm" htmlFor={`pb-${b}-l`}>Intitulé</label>
+              <input id={`pb-${b}-l`} className="fr-input fr-input--sm" value={bureau(b).libelle} onChange={(e) => changerBureau(b, { libelle: e.target.value })} />
+              <label className="fr-label fr-text--sm fr-mt-1w" htmlFor={`pb-${b}-t`}>Téléphone</label>
+              <input id={`pb-${b}-t`} className="fr-input fr-input--sm" value={bureau(b).telephone} onChange={(e) => changerBureau(b, { telephone: e.target.value })} />
+              <label className="fr-label fr-text--sm fr-mt-1w" htmlFor={`pb-${b}-m`}>Adresses fonctionnelles (une par ligne)</label>
+              <textarea id={`pb-${b}-m`} className="fr-input fr-input--sm" rows={2} value={bureau(b).mels} onChange={(e) => changerBureau(b, { mels: e.target.value })} />
+            </div>
+          ))}
+        </div>
+      </fieldset>
+      <div className="fenetre__actions">
+        <button type="button" className="fr-btn fr-btn--secondary" onClick={onFermer}>{admin ? "Annuler" : "Fermer"}</button>
+        {admin && <button type="button" className="fr-btn" disabled={Boolean(envoi)} onClick={() => void enregistrer()}>Enregistrer</button>}
+      </div>
+    </Fenetre>
+  );
+}

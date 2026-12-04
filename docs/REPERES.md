@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-424 repères, en 70 domaines.
+439 repères, en 73 domaines.
 
 ## ACCUEIL
 
@@ -114,6 +114,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§BARRE-HAUTE` | La barre du haut : le nom de l'outil, puis la pause, la cloche, les paramètres et le profil. | `src/components/BarreHaute.tsx` |
+
+## BULLE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§BULLE-FLOTTANTE` | Version 0.21.0 : une petite fenêtre accrochée à un élément (le calendrier de la | `src/components/BulleFlottante.tsx` |
 
 ## CALENDRIER
 
@@ -343,7 +349,16 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
-| `§ECRITS-WORD` | Version 0.20.3 : un document ou une procédure, téléchargé en Word (.docx). | `src/lib/exportWord.ts` |
+| `§ECRITS-ENTETE` | Le nœud en-tête (schéma). Ses valeurs vides se remplissent automatiquement à | `src/lib/editeurProcedure.ts` |
+| `§ECRITS-ENTETE-VUE` | Version 0.21.0 : l'en-tête d'un courrier, inséré d'un clic. | `src/components/VueEnTete.tsx` |
+| `§ECRITS-FEUILLE` | Les réglages du document, appliqués à la feuille : une page A4 (21 cm), les | `src/components/EditeurProcedure.tsx` |
+| `§ECRITS-IMAGES` | Le nœud image (schéma). | `src/lib/editeurProcedure.ts` |
+| `§ECRITS-IMAGES-FICHIERS` | Version 0.21.0 : préparer une image avant de la ranger, et la relire. | `src/technique/images.ts` |
+| `§ECRITS-IMAGES-VUE` | Version 0.21.0 : une image dans un écrit. | `src/components/VueImage.tsx` |
+| `§ECRITS-MISE-EN-PAGE` | Les réglages du document : partagés en direct, comme le texte. | `src/components/RubanEcrit.tsx` |
+| `§ECRITS-RECADRAGE` | La fenêtre de recadrage. | `src/components/VueImage.tsx` |
+| `§ECRITS-REGLAGES` | Les réglages du document. | `src/lib/editeurProcedure.ts` |
+| `§ECRITS-WORD` | Un document ou une procédure, téléchargé en Word (.docx). | `src/lib/exportWord.ts` |
 
 ## EQUIPE
 
@@ -425,6 +440,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§INTERFACE-FENETRE` | La fenêtre de dialogue de l'outil : Échap ou un clic sur le fond la referment. | `src/components/Fenetre.tsx` |
 | `§INTERFACE-PANNEAU` | Le panneau qui glisse depuis la droite (discussions, fiches de l'annuaire). | `src/components/PanneauLateral.tsx` |
+
+## MINI
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§MINI-CALENDRIER` | Un mois, du lundi au dimanche ; flèches du clavier, Entrée pour choisir. | `src/components/BulleFlottante.tsx` |
 
 ## MISE
 
@@ -510,6 +531,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§PAGE-HOTE` | La page qui accueille le widget dans Grist. | `index.html` |
 
+## PAPIER
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§PAPIER-ENTETE` | Version 0.21.0 : le papier à en-tête de la division, et l'en-tête qu'on en tire. | `src/lib/papierEnTete.ts` |
+| `§PAPIER-ENTETE-REGLAGES` | Le papier à en-tête de la division (l'administrateur le règle). | `src/components/VueEnTete.tsx` |
+
 ## PAUSE
 
 | Repère | De quoi il s'agit | Fichier |
@@ -556,8 +584,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PROCEDURES-PAGE` | La bibliothèque de procédures et les documents : la liste et la recherche, un | `src/ecrans/Procedures.tsx` |
 | `§PROCEDURES-PLIER` | La règle commune à tous les postes. | `src/lib/procedures.ts` |
 | `§PROCEDURES-PRESENCE` | Qui a la procédure ouverte, et où est son curseur. | `src/lib/procedures.ts` |
-| `§PROCEDURES-RUBAN` | Le ruban : peu de boutons, ceux d'une procédure. | `src/components/EditeurProcedure.tsx` |
-| `§PROCEDURES-SCHEMA` | Ce qu'un texte de procédure peut contenir : titres (deux niveaux), | `src/lib/editeurProcedure.ts` |
+| `§PROCEDURES-RUBAN` | Le ruban des écrits (procédures et documents). | `src/components/RubanEcrit.tsx` |
+| `§PROCEDURES-SCHEMA` | Ce qu'un écrit (procédure ou document) peut contenir. Tous les postes doivent | `src/lib/editeurProcedure.ts` |
 | `§PROCEDURES-TEXTE` | Le texte brut d'une procédure, sa recherche, et le modèle de départ. | `src/lib/procedures.ts` |
 
 ## PUBLICATION
@@ -632,6 +660,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§SCHEMA-ETIQUETTES` | Les étiquettes : personnelles, d'équipe ou officielles (voir §ETIQUETTES-TYPES). | `src/grist/schema.ts` |
 | `§SCHEMA-FINITIONS` | Finitions d'affichage dans Grist : une colonne de référence affiche un nom | `src/grist/schema.ts` |
 | `§SCHEMA-HISTORIQUE` | Le journal : une ligne par modification (qui, quand, avant, après). La mémoire des | `src/grist/schema.ts` |
+| `§SCHEMA-IMAGES` | Version 0.21.0 : les images des écrits (et le bloc-marque du papier à en-tête, | `src/grist/schema.ts` |
 | `§SCHEMA-INSTALLATION` | Les actions Grist qui créent ce qui manque. Une table absente est créée vide, puis | `src/grist/schema.ts` |
 | `§SCHEMA-LISTE` | Toutes les tables, dans l'ordre où l'installation les crée. Une nouvelle table s'ajoute | `src/grist/schema.ts` |
 | `§SCHEMA-MANQUANTS` | La liste de ce qui manque, en français lisible, pour l'écran d'installation. | `src/grist/schema.ts` |
@@ -696,6 +725,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-COURRIERS-SUGGESTIONS` | Version 0.18.1 : la palette, le sélecteur de champ, le modèle Word au clic, les conflits | `src/styles/app.css` |
 | `§STYLE-CURSEUR-TON` | Lot 7 : curseur de ton | `src/styles/app.css` |
 | `§STYLE-DOCUMENTATION` | Lot 8 : documentation | `src/styles/app.css` |
+| `§STYLE-ECRITS-021` | Version 0.21.0 : ruban enrichi, images, en-tête, bulles. | `src/styles/app.css` |
 | `§STYLE-ELEMENTS-DATES` | Éléments datés | `src/styles/app.css` |
 | `§STYLE-EQUIPE` | Équipe | `src/styles/app.css` |
 | `§STYLE-ESPACE-TECHNICIEN` | Lot 9 : espace technicien | `src/styles/app.css` |

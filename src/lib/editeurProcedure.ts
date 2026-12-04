@@ -2,18 +2,217 @@
  * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
  * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * §PROCEDURES-SCHEMA — Ce qu'un texte de procédure peut contenir : titres (deux niveaux),
- * paragraphes, listes à puces et numérotées, gras, italique, souligné, liens, encadrés « À retenir »
- * et séparateurs. Tous les postes doivent partager exactement ce schéma : une étape de l'un
- * s'applique sur le texte de l'autre. Il ne change donc qu'avec une nouvelle version de l'outil, et
- * seulement par ajout.
+ * §PROCEDURES-SCHEMA — Ce qu'un écrit (procédure ou document) peut contenir. Tous les postes doivent
+ * partager exactement ce schéma : une étape de l'un s'applique sur le texte de l'autre. Il ne change
+ * donc qu'avec une nouvelle version de l'outil, et seulement par ajout.
+ *
+ *  - 0.20.2 : titres (deux niveaux), paragraphes, listes, gras, italique, souligné, liens, encadrés
+ *    « À retenir », séparateurs ;
+ *  - 0.21.0 : police (Arial ou Marianne), taille, couleur, alignement et interligne des paragraphes ;
+ *    réglages du document lui-même (police, taille et interligne par défaut, marges), portés par le
+ *    nœud racine et modifiés par des étapes comme le reste, donc partagés en direct ; images
+ *    (§ECRITS-IMAGES) et en-tête automatique (§ECRITS-ENTETE).
+ *
+ * Les nœuds « image » et « enTete » sont décrits ici pour le schéma ; leur affichage interactif
+ * (poignées, calendrier, liste des agents) est branché par l'éditeur (vues).
  */
-import { getSchema, type AnyExtension } from "@tiptap/core";
+import { getSchema, mergeAttributes, Node, type AnyExtension, type NodeViewRenderer } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
+import TextAlign from "@tiptap/extension-text-align";
+import { Color, FontFamily, FontSize, TextStyle } from "@tiptap/extension-text-style";
+import { Extension } from "@tiptap/core";
 
-export function extensionsProcedure(): AnyExtension[] {
+/* ------------------------------------------------------------------------------------------------
+ * §ECRITS-REGLAGES — Les réglages du document.
+ * --------------------------------------------------------------------------------------------- */
+
+export const POLICES = ["Arial", "Marianne"] as const;
+export type Police = (typeof POLICES)[number];
+/** Tailles proposées, en points. */
+export const TAILLES = [8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 24, 28];
+export const INTERLIGNES = [1, 1.15, 1.5, 2];
+
+export interface Marges {
+  haut: number;
+  bas: number;
+  gauche: number;
+  droite: number;
+}
+
+export interface ReglagesDocument {
+  police: Police;
+  /** Points. */
+  taille: number;
+  interligne: number;
+  /** Centimètres. */
+  marges: Marges;
+}
+
+export const REGLAGES_PAR_DEFAUT: ReglagesDocument = { police: "Arial", taille: 11, interligne: 1.15, marges: { haut: 2, bas: 2, gauche: 2, droite: 2 } };
+
+/** Les marges proposées en un clic, comme dans Word. */
+export const MARGES_TYPES: { nom: string; marges: Marges }[] = [
+  { nom: "Normales", marges: { haut: 2, bas: 2, gauche: 2, droite: 2 } },
+  { nom: "Étroites", marges: { haut: 1.27, bas: 1.27, gauche: 1.27, droite: 1.27 } },
+  { nom: "Larges", marges: { haut: 2.5, bas: 2.5, gauche: 3, droite: 3 } },
+];
+
+/** Les réglages lus sur le nœud racine (les écrits d'avant la 0.21.0 n'en ont pas : valeurs par défaut). */
+export function reglagesDe(attrs: Record<string, unknown> | undefined): ReglagesDocument {
+  const a = attrs ?? {};
+  const m = (a.marges ?? {}) as Partial<Marges>;
+  const nombre = (v: unknown, d: number, min: number, max: number) => (typeof v === "number" && v >= min && v <= max ? v : d);
+  const d = REGLAGES_PAR_DEFAUT;
+  return {
+    police: (POLICES as readonly string[]).includes(String(a.police)) ? (a.police as Police) : d.police,
+    taille: nombre(a.taille, d.taille, 6, 72),
+    interligne: nombre(a.interligne, d.interligne, 0.8, 3),
+    marges: {
+      haut: nombre(m.haut, d.marges.haut, 0, 6),
+      bas: nombre(m.bas, d.marges.bas, 0, 6),
+      gauche: nombre(m.gauche, d.marges.gauche, 0, 6),
+      droite: nombre(m.droite, d.marges.droite, 0, 6),
+    },
+  };
+}
+
+/** Le nœud racine, porteur des réglages (modifiés par tr.setDocAttribute : une étape comme une autre). */
+const Racine = Node.create({
+  name: "doc",
+  topNode: true,
+  content: "block+",
+  addAttributes() {
+    return {
+      police: { default: null, rendered: false },
+      taille: { default: null, rendered: false },
+      interligne: { default: null, rendered: false },
+      marges: { default: null, rendered: false },
+    };
+  },
+});
+
+/** L'interligne d'un paragraphe ou d'un titre (null : celui du document). */
+const Interligne = Extension.create({
+  name: "interligne",
+  addGlobalAttributes() {
+    return [
+      {
+        types: ["paragraph", "heading"],
+        attributes: {
+          interligne: {
+            default: null,
+            parseHTML: (el) => (el.style.lineHeight ? Number(el.style.lineHeight) || null : null),
+            renderHTML: (a) => (a.interligne ? { style: `line-height: ${a.interligne}` } : {}),
+          },
+        },
+      },
+    ];
+  },
+});
+
+/* ------------------------------------------------------------------------------------------------
+ * §ECRITS-IMAGES — Le nœud image (schéma).
+ * --------------------------------------------------------------------------------------------- */
+
+export const POSITIONS_IMAGE = ["gauche", "centre", "droite", "habillage-gauche", "habillage-droite"] as const;
+export type PositionImage = (typeof POSITIONS_IMAGE)[number];
+
+export interface Recadrage {
+  /** Fractions de l'image d'origine (0 à 1). */
+  x: number;
+  y: number;
+  l: number;
+  h: number;
+}
+
+export interface AttrsImage {
+  /** Ligne de la table ImagesEcrits (qui garde la pièce jointe en vie dans Grist). */
+  image: number;
+  /** Numéro de la pièce jointe Grist. */
+  piece: number;
+  /** Taille d'origine, en pixels. */
+  largeurPx: number;
+  hauteurPx: number;
+  /** Largeur affichée, en centimètres. */
+  largeur: number;
+  recadrage: Recadrage | null;
+  position: PositionImage;
+  alt: string;
+}
+
+export function extensionImage(vue?: NodeViewRenderer) {
+  return Node.create({
+    name: "image",
+    group: "block",
+    atom: true,
+    draggable: true,
+    selectable: true,
+    addAttributes() {
+      return {
+        image: { default: 0 },
+        piece: { default: 0 },
+        largeurPx: { default: 0 },
+        hauteurPx: { default: 0 },
+        largeur: { default: 8 },
+        recadrage: { default: null },
+        position: { default: "centre" },
+        alt: { default: "" },
+      };
+    },
+    parseHTML: () => [{ tag: "figure[data-image]" }],
+    renderHTML: ({ HTMLAttributes }) => ["figure", mergeAttributes({ "data-image": "" }, { "data-piece": HTMLAttributes.piece })],
+    ...(vue ? { addNodeView: () => vue } : {}),
+  });
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * §ECRITS-ENTETE — Le nœud en-tête (schéma). Ses valeurs vides se remplissent automatiquement à
+ * l'affichage (date du jour, agents choisis, papier à en-tête de la division) ; ce qui a été
+ * modifié à la main y est gardé tel quel.
+ * --------------------------------------------------------------------------------------------- */
+
+export interface AttrsEnTete {
+  /** Date de la lettre (AAAA-MM-JJ). */
+  date: string;
+  ville: string;
+  /** Adresses des agents qui suivent l'affaire, dans l'ordre. */
+  suivis: string[];
+  /** Texte du bloc « suivi par », s'il a été modifié à la main (sinon, rempli automatiquement). */
+  suiviTexte: string | null;
+  /** Nom du service, à droite du bloc-marque, s'il a été modifié à la main. */
+  service: string | null;
+}
+
+export function extensionEnTete(vue?: NodeViewRenderer) {
+  return Node.create({
+    name: "enTete",
+    group: "block",
+    atom: true,
+    draggable: false,
+    selectable: true,
+    addAttributes() {
+      return {
+        date: { default: "" },
+        ville: { default: "" },
+        suivis: { default: [] },
+        suiviTexte: { default: null },
+        service: { default: null },
+      };
+    },
+    parseHTML: () => [{ tag: "header[data-en-tete]" }],
+    renderHTML: () => ["header", { "data-en-tete": "" }],
+    ...(vue ? { addNodeView: () => vue } : {}),
+  });
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * L'ensemble.
+ * --------------------------------------------------------------------------------------------- */
+
+export function extensionsProcedure(vues: { image?: NodeViewRenderer; enTete?: NodeViewRenderer } = {}): AnyExtension[] {
   return [
     StarterKit.configure({
+      document: false,
       heading: { levels: [2, 3] },
       code: false,
       codeBlock: false,
@@ -23,11 +222,20 @@ export function extensionsProcedure(): AnyExtension[] {
       link: { openOnClick: false, autolink: true, defaultProtocol: "https" },
       trailingNode: false,
     }),
+    Racine,
+    TextStyle,
+    FontFamily,
+    FontSize,
+    Color,
+    TextAlign.configure({ types: ["heading", "paragraph"], alignments: ["left", "center", "right", "justify"] }),
+    Interligne,
+    extensionImage(vues.image),
+    extensionEnTete(vues.enTete),
   ];
 }
 
 let schema: ReturnType<typeof getSchema> | null = null;
-/** Le schéma ProseMirror des procédures (le même sur tous les postes). */
+/** Le schéma ProseMirror des écrits (le même sur tous les postes). */
 export function schemaProcedure() {
   return (schema ??= getSchema(extensionsProcedure()));
 }

@@ -15,34 +15,54 @@
  */
 import { Editor } from "@tiptap/core";
 import { Node as NoeudPM } from "@tiptap/pm/model";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, ReactNodeViewRenderer, useEditor } from "@tiptap/react";
+import { VueImage } from "../components/VueImage";
+import { VueEnTete } from "../components/VueEnTete";
 import { getVersion } from "prosemirror-collab";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { Avatar } from "../components/Avatar";
 import { ChampTexte } from "../components/ChampTexte";
-import { EditeurProcedure, RubanProcedure, SuiviEdition } from "../components/EditeurProcedure";
+import { ActionsEcrit, EditeurProcedure, styleFeuille, SuiviEdition } from "../components/EditeurProcedure";
+import { RubanProcedure } from "../components/RubanEcrit";
 import { Fenetre } from "../components/Fenetre";
 import { FilDiscussion } from "../components/FilDiscussion";
 import { PanneauLateral } from "../components/PanneauLateral";
 import { useMagasin } from "../donnees/magasin";
 import { transport } from "../donnees/transport";
-import { nomAgent, normaliserEmail, trouverAgent } from "../lib/agents";
+import { Agent, nomAgent, normaliserEmail, trouverAgent } from "../lib/agents";
 import { rejouer } from "../lib/collaboration";
 import { horodatage } from "../lib/dates";
 import { messagesDuFil, nonLus } from "../lib/discussions";
-import { extensionsProcedure, schemaProcedure } from "../lib/editeurProcedure";
+import { extensionsProcedure, reglagesDe, schemaProcedure } from "../lib/editeurProcedure";
 import {
   BUREAUX_PROCEDURE, BureauProcedure, MODELES_DOCUMENT, NatureEcrit, derniereValidation, destinatairesValidation, DOCUMENT_VIDE, LIBELLES_BUREAU, PLAN_PROCEDURE, Presence, presencesActives, Procedure,
   rechercherProcedures, Seance, seancesDuJournal, statutProcedure, StatutProcedure, texteDuDocument, versLigneJournal, versPresence,
 } from "../lib/procedures";
 import { lienVers } from "../navigation";
-import { docxDepuisDocument, nomFichierWord } from "../lib/exportWord";
+import { docxDepuisDocument, ImageWord, nomFichierWord, piecesDuDocument } from "../lib/exportWord";
+import { aujourdhuiIso, CLE_PAPIER, ligneDate, lirePapier, PapierEnTete } from "../lib/papierEnTete";
+import { octetsImage } from "../technique/images";
+import { lignesDuSuivi } from "../components/VueEnTete";
 
 /** Le texte tel qu'il est à l'écran, téléchargé en Word (§ECRITS-WORD). */
-function telechargerWord(editeur: Editor | null, titre: string) {
+async function telechargerWord(editeur: Editor | null, titre: string, papier: PapierEnTete, agents: Agent[]) {
   if (!editeur) return;
-  const octets = docxDepuisDocument(editeur.getJSON(), titre);
+  const json = editeur.getJSON();
+  // Les images (et le bloc-marque, s'il y a un en-tête) sont relues avant l'export.
+  const pieces = piecesDuDocument(json);
+  if (json.content?.some((n) => n.type === "enTete") && papier.blocMarque) pieces.push(papier.blocMarque.piece);
+  const images = new Map<number, ImageWord>();
+  await Promise.all(pieces.map(async (p) => images.set(p, await octetsImage(p)).size).map((x) => x.catch(() => 0)));
+  const octets = docxDepuisDocument(json, titre, {
+    images,
+    enTete: (a) => ({
+      service: a.service ?? papier.service,
+      suivi: lignesDuSuivi(a, papier, agents),
+      date: ligneDate(a.ville || papier.ville, a.date || aujourdhuiIso()),
+      blocMarque: papier.blocMarque ? { ...papier.blocMarque, largeur: papier.largeurBloc } : null,
+    }),
+  });
   const url = URL.createObjectURL(new Blob([new Uint8Array(octets)], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
   const a = document.createElement("a");
   a.href = url;
@@ -391,6 +411,7 @@ function PageProcedure({ p }: { p: Procedure }) {
   const mots = MOTS[p.nature];
   const procedure = p.nature === "Procédure";
   const editeurRef = useRef<Editor | null>(null);
+  const actionsRef = useRef<ActionsEcrit | null>(null);
   const [editeur, setEditeur] = useState<Editor | null>(null);
   const [suivi, setSuivi] = useState<SuiviEdition>({ etat: "à jour", presents: [], partage: null, chargement: true });
   const [panneau, setPanneau] = useState<"" | "historique" | "discussion">("");
@@ -464,7 +485,7 @@ function PageProcedure({ p }: { p: Procedure }) {
             Discussion
             {(nonLu > 0 || messages > 0) && <span className={`pastille-nombre${nonLu ? " pastille-nombre--nouveau" : ""}`} aria-hidden="true">{nonLu || messages}</span>}
           </button>
-          <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-file-download-line fr-btn--icon-left" title="Télécharger en Word (.docx)" onClick={() => telechargerWord(editeurRef.current, p.titre)}>Word</button>
+          <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-file-download-line fr-btn--icon-left" title="Télécharger en Word (.docx)" onClick={() => void telechargerWord(editeurRef.current, p.titre, lirePapier(m.configuration[CLE_PAPIER]), m.agents)}>Word</button>
           <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-printer-line fr-btn--icon-left" onClick={() => window.print()}>Imprimer</button>
           {!lectureSeule && (
             <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-archive-line fr-btn--icon-left" onClick={() => setRetirer(true)}>Retirer</button>
@@ -517,9 +538,9 @@ function PageProcedure({ p }: { p: Procedure }) {
         </div>
       )}
 
-      {!lectureSeule && <div className="procedure__ruban"><RubanProcedure editeur={editeur} /></div>}
+      {!lectureSeule && <div className="procedure__ruban"><RubanProcedure editeur={editeur} actionsRef={actionsRef} envoiImage={suivi.envoiImage} /></div>}
       <article className="procedure__feuille">
-        <EditeurProcedure procedure={p} lectureSeule={lectureSeule} onSuivi={setSuivi} editeurRef={editeurRef} onEditeur={setEditeur} />
+        <EditeurProcedure procedure={p} lectureSeule={lectureSeule} onSuivi={setSuivi} editeurRef={editeurRef} onEditeur={setEditeur} actionsRef={actionsRef} />
       </article>
 
       {panneau === "historique" && (
@@ -722,7 +743,11 @@ function FenetreVersion({ p, titre, sousTitre, version, peutRevenir, onRevenir, 
 }
 
 function LecteurProcedure({ doc }: { doc: NoeudPM }) {
-  const extensions = useMemo(() => extensionsProcedure(), []);
+  const extensions = useMemo(() => extensionsProcedure({ image: ReactNodeViewRenderer(VueImage), enTete: ReactNodeViewRenderer(VueEnTete) }), []);
   const editor = useEditor({ extensions, content: doc.toJSON(), editable: false, editorProps: { attributes: { class: "procedure__texte", lang: "fr" } } }, [doc]);
-  return <EditorContent editor={editor} />;
+  return (
+    <div className="procedure__editeur" style={styleFeuille(reglagesDe(doc.attrs))}>
+      <EditorContent editor={editor} />
+    </div>
+  );
 }

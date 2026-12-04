@@ -21,14 +21,19 @@ import { Placeholder } from "@tiptap/extensions";
 import { Node as NoeudPM } from "@tiptap/pm/model";
 import { EditorState, Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
-import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
+import { EditorContent, ReactNodeViewRenderer, useEditor, useEditorState } from "@tiptap/react";
+import type { CSSProperties } from "react";
 import { RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { transport } from "../donnees/transport";
 import { nomAgent, trouverAgent } from "../lib/agents";
 import { Collaboration, EtatCollaboration, greffonCollaboration, Reception } from "../lib/collaboration";
 import { corriger } from "../lib/correcteur";
-import { extensionsProcedure } from "../lib/editeurProcedure";
+import { extensionsProcedure, reglagesDe, ReglagesDocument } from "../lib/editeurProcedure";
+import { aujourdhuiIso } from "../lib/papierEnTete";
+import { estImageAcceptee, preparerImage } from "../technique/images";
+import { VueImage } from "./VueImage";
+import { VueEnTete } from "./VueEnTete";
 import { couleurCurseur, DOCUMENT_VIDE, Presence, presencesActives, Procedure, texteDuDocument, versLigneJournal, versPresence } from "../lib/procedures";
 import { Remarque } from "../lib/redaction";
 import { Ancre, BulleCorrection, useCorrecteur } from "./Correcteur";
@@ -43,6 +48,11 @@ export interface Partage {
   le: number;
 }
 
+export interface ActionsEcrit {
+  insererImages(fichiers: File[]): void;
+  insererEnTete(): void;
+}
+
 export interface SuiviEdition {
   etat: EtatCollaboration;
   detail?: string;
@@ -50,6 +60,8 @@ export interface SuiviEdition {
   partage: Partage | null;
   /** Le texte n'est pas encore chargé. */
   chargement: boolean;
+  /** 0.21.0 : une image en cours d'envoi (« Envoi de « photo.jpg »… »), sinon vide. */
+  envoiImage?: string;
 }
 
 /** Délai pendant lequel deux écritures dans le même paragraphe sont signalées. */
@@ -133,6 +145,37 @@ function greffonPresence(): Plugin<EtatPresence> {
 }
 
 /* ------------------------------------------------------------------------------------------------
+ * §ECRITS-FEUILLE — Les réglages du document, appliqués à la feuille : une page A4 (21 cm), les
+ * marges en centimètres, la police, la taille et l'interligne par défaut. Ce qu'on voit est ce que
+ * Word et l'impression donneront.
+ * --------------------------------------------------------------------------------------------- */
+
+export const PILES_POLICE: Record<string, string> = {
+  Arial: "Arial, 'Liberation Sans', Helvetica, sans-serif",
+  Marianne: "Marianne, Arial, sans-serif",
+};
+
+export function styleFeuille(r: ReglagesDocument): CSSProperties {
+  return {
+    ["--police" as string]: PILES_POLICE[r.police],
+    ["--taille" as string]: `${r.taille}pt`,
+    ["--interligne" as string]: String(r.interligne),
+    padding: `${r.marges.haut}cm ${r.marges.droite}cm ${r.marges.bas}cm ${r.marges.gauche}cm`,
+  };
+}
+
+/** Range une image dans Grist (pièce jointe, tenue par une ligne d'ImagesEcrits). */
+export async function enregistrerImage(f: File, procedure: number, direct?: unknown[]): Promise<{ image: number; piece: number; largeurPx: number; hauteurPx: number }> {
+  const img = await preparerImage(f);
+  const piece = await transport.envoyerFichier(img.fichier);
+  const r = await transport.appliquerDirect([
+    ["AddRecord", "ImagesEcrits", null, { Procedure: procedure, Fichier: ["L", piece], Nom: img.fichier.name, LargeurPx: img.largeurPx, HauteurPx: img.hauteurPx, AjouteLe: Math.floor(Date.now() / 1000) }],
+    ...(direct ? [direct] : []),
+  ]);
+  return { image: Number(r.retValues[0]) || 0, piece, largeurPx: img.largeurPx, hauteurPx: img.hauteurPx };
+}
+
+/* ------------------------------------------------------------------------------------------------
  * Le chargement : la photo la plus récente, lue dans Grist (et non dans le magasin, qui peut dater).
  * --------------------------------------------------------------------------------------------- */
 
@@ -148,6 +191,8 @@ export function EditeurProcedure(props: {
   onSuivi: (s: SuiviEdition) => void;
   editeurRef: RefObject<Editor | null>;
   onEditeur?: (e: Editor) => void;
+  /** 0.21.0 : de quoi insérer une image ou l'en-tête depuis le ruban. */
+  actionsRef: RefObject<ActionsEcrit | null>;
 }) {
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [erreur, setErreur] = useState("");
@@ -180,7 +225,7 @@ export function EditeurProcedure(props: {
  * L'éditeur lui-même.
  * --------------------------------------------------------------------------------------------- */
 
-function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur, photo }: Parameters<typeof EditeurProcedure>[0] & { photo: Photo }) {
+function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur, actionsRef, photo }: Parameters<typeof EditeurProcedure>[0] & { photo: Photo }) {
   const m = useMagasin();
   const id = procedure.id;
   const client = useMemo(() => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, []);
@@ -209,7 +254,7 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
 
   const extensions = useMemo(
     () => [
-      ...extensionsProcedure(),
+      ...extensionsProcedure({ image: ReactNodeViewRenderer(VueImage), enTete: ReactNodeViewRenderer(VueEnTete) }),
       Placeholder.configure({ placeholder: "Écrivez ici…", showOnlyCurrent: true }),
       extensionCorrecteur(surClic),
       Extension.create({
@@ -219,6 +264,45 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
     ],
     [photo.version, client],
   );
+
+  // Les images : préparées (réduites), rangées dans Grist, puis insérées là où l'on était.
+  const insererImages = async (pos: number, fichiers: File[]) => {
+    const e = editeurRef.current;
+    if (!e) return;
+    for (const f of fichiers) {
+      publier({ envoiImage: `Envoi de « ${f.name || "l'image"} »…` });
+      try {
+        const n = await enregistrerImage(f, id, m.actionDirect(`Procedures:${id}`));
+        const marges = reglagesDe(e.state.doc.attrs).marges;
+        const largeurMax = 21 - marges.gauche - marges.droite;
+        // Taille de départ : la taille « naturelle » à 150 points par pouce, sans dépasser 60 % de la largeur du texte.
+        const largeur = Math.round(Math.min(largeurMax * 0.6, Math.max(2, (n.largeurPx / 150) * 2.54)) * 10) / 10;
+        // Jamais au milieu d'un mot : après le paragraphe où l'on est (avant, si l'on est à son tout début).
+        const $p = e.state.doc.resolve(Math.min(pos, e.state.doc.content.size));
+        const ici = $p.parent.isTextblock && $p.depth > 0 ? ($p.parentOffset === 0 ? $p.before($p.depth) : $p.after($p.depth)) : $p.pos;
+        e.chain().focus().insertContentAt(ici, { type: "image", attrs: { image: n.image, piece: n.piece, largeurPx: n.largeurPx, hauteurPx: n.hauteurPx, largeur, position: "centre", alt: "" } }).run();
+        publier({ envoiImage: "" });
+      } catch (x) {
+        publier({ envoiImage: "", etat: "erreur", detail: `L'image n'a pas pu être envoyée : ${x instanceof Error ? x.message : String(x)}` });
+      }
+    }
+  };
+  actionsRef.current = {
+    insererImages: (f) => void insererImages(editeurRef.current?.state.selection.from ?? 0, f),
+    insererEnTete: () => {
+      const e = editeurRef.current;
+      if (!e) return;
+      let deja = -1;
+      e.state.doc.forEach((n, pos) => {
+        if (deja < 0 && n.type.name === "enTete") deja = pos;
+      });
+      if (deja >= 0) {
+        e.chain().focus().setNodeSelection(deja).scrollIntoView().run();
+        return;
+      }
+      e.chain().focus().insertContentAt(0, [{ type: "enTete", attrs: { date: aujourdhuiIso(), ville: "", suivis: m.moi ? [m.moi.email] : [], suiviTexte: null, service: null } }, { type: "paragraph" }]).run();
+    },
+  };
 
   const editor = useEditor({
     extensions,
@@ -233,6 +317,21 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
         "aria-multiline": "true",
         spellcheck: corrige ? "false" : "true",
         lang: "fr",
+      },
+      // §ECRITS-IMAGES : une image collée ou glissée depuis l'ordinateur est rangée puis insérée.
+      handlePaste: (vue, e) => {
+        const fichiers = [...(e.clipboardData?.files ?? [])].filter(estImageAcceptee);
+        if (!fichiers.length || lectureSeule) return false;
+        void insererImages(vue.state.selection.from, fichiers);
+        return true;
+      },
+      handleDrop: (vue, e, _tranche, interne) => {
+        const fichiers = [...((e as DragEvent).dataTransfer?.files ?? [])].filter(estImageAcceptee);
+        if (interne || !fichiers.length || lectureSeule) return false;
+        e.preventDefault();
+        const ici = vue.posAtCoords({ left: (e as DragEvent).clientX, top: (e as DragEvent).clientY });
+        void insererImages(ici?.pos ?? vue.state.selection.from, fichiers);
+        return true;
       },
     },
     onTransaction: ({ transaction, editor: e }) => {
@@ -459,6 +558,9 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
     return () => window.clearTimeout(t);
   }, [suivi.current.partage?.le]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Les réglages du document (police, taille, interligne, marges), partagés comme le texte.
+  const reglages = useEditorState({ editor, selector: ({ editor: e }) => reglagesDe(e?.state.doc.attrs) }) ?? reglagesDe(undefined);
+
   // ------------------------------------------------------------------ le correcteur
   useEffect(() => {
     if (!editor) return;
@@ -482,7 +584,7 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
   }, [editor, relire, corrige, correcteur.version]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="procedure__editeur">
+    <div className="procedure__editeur" style={styleFeuille(reglages)}>
       <EditorContent editor={editor} />
       {bulle && editor && (
         <BulleCorrection
@@ -500,90 +602,6 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
           onFermer={() => setBulle(null)}
         />
       )}
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------------------------------------
- * §PROCEDURES-RUBAN — Le ruban : peu de boutons, ceux d'une procédure.
- * --------------------------------------------------------------------------------------------- */
-
-export function RubanProcedure({ editeur }: { editeur: Editor | null }) {
-  const etat = useEditorState({
-    editor: editeur,
-    selector: ({ editor: e }) =>
-      e
-        ? {
-            titre: e.isActive("heading", { level: 2 }),
-            sousTitre: e.isActive("heading", { level: 3 }),
-            gras: e.isActive("bold"),
-            italique: e.isActive("italic"),
-            souligne: e.isActive("underline"),
-            puces: e.isActive("bulletList"),
-            numeros: e.isActive("orderedList"),
-            encadre: e.isActive("blockquote"),
-            lien: e.isActive("link"),
-            annuler: e.can().undo(),
-            refaire: e.can().redo(),
-          }
-        : null,
-  });
-  const [lien, setLien] = useState<string | null>(null);
-  const bouton = (libelle: string, raccourci: string, actif: boolean | undefined, action: () => void, contenu: React.ReactNode, desactive = false) => (
-    <button
-      type="button"
-      className={`ruban__bouton${actif ? " est-actif" : ""}`}
-      aria-pressed={actif}
-      aria-label={raccourci ? `${libelle} (${raccourci})` : libelle}
-      title={raccourci ? `${libelle} (${raccourci})` : libelle}
-      disabled={!editeur || !editeur.isEditable || desactive}
-      onMouseDown={(e) => e.preventDefault()}
-      onClick={action}
-    >
-      {contenu}
-    </button>
-  );
-  const icone = (c: string) => <span className={`${c} fr-icon--sm`} aria-hidden="true" />;
-  const ch = () => editeur!.chain().focus();
-  return (
-    <div className="ruban ruban--procedure" role="toolbar" aria-label="Mise en forme de la procédure">
-      <div className="ruban__groupe" aria-label="Historique">
-        {bouton("Annuler ma dernière modification", "Ctrl Z", undefined, () => ch().undo().run(), icone("fr-icon-arrow-go-back-line"), !etat?.annuler)}
-        {bouton("Rétablir", "Ctrl Y", undefined, () => ch().redo().run(), icone("fr-icon-arrow-go-forward-line"), !etat?.refaire)}
-      </div>
-      <div className="ruban__groupe" aria-label="Titres">
-        {bouton("Titre de rubrique", "Ctrl Alt 2", etat?.titre, () => ch().toggleHeading({ level: 2 }).run(), <span className="ruban__texte">Titre</span>)}
-        {bouton("Sous-titre", "Ctrl Alt 3", etat?.sousTitre, () => ch().toggleHeading({ level: 3 }).run(), <span className="ruban__texte">Sous-titre</span>)}
-      </div>
-      <div className="ruban__groupe" aria-label="Mise en forme">
-        {bouton("Gras", "Ctrl B", etat?.gras, () => ch().toggleBold().run(), <strong>G</strong>)}
-        {bouton("Italique", "Ctrl I", etat?.italique, () => ch().toggleItalic().run(), <em>I</em>)}
-        {bouton("Souligné", "Ctrl U", etat?.souligne, () => ch().toggleUnderline().run(), <u>S</u>)}
-      </div>
-      <div className="ruban__groupe" aria-label="Listes et blocs">
-        {bouton("Liste à puces", "Ctrl Maj 8", etat?.puces, () => ch().toggleBulletList().run(), icone("fr-icon-list-unordered"))}
-        {bouton("Liste numérotée (étapes)", "Ctrl Maj 7", etat?.numeros, () => ch().toggleOrderedList().run(), icone("fr-icon-list-ordered"))}
-        {bouton("Encadré « À retenir »", "Ctrl Maj B", etat?.encadre, () => ch().toggleBlockquote().run(), icone("fr-icon-information-line"))}
-        {bouton("Séparateur", "", undefined, () => ch().setHorizontalRule().run(), icone("fr-icon-subtract-line"))}
-      </div>
-      <div className="ruban__groupe" aria-label="Lien">
-        {bouton(etat?.lien ? "Modifier le lien" : "Ajouter un lien", "Ctrl K", etat?.lien, () => setLien(editeur?.getAttributes("link").href ?? ""), icone("fr-icon-link"))}
-        {lien !== null && (
-          <form
-            className="ruban__lien"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const href = lien.trim();
-              if (href) ch().extendMarkRange("link").setLink({ href: /^[a-z]+:/i.test(href) ? href : `https://${href}` }).run();
-              else ch().extendMarkRange("link").unsetLink().run();
-              setLien(null);
-            }}
-          >
-            <input className="fr-input fr-input--sm" autoFocus aria-label="Adresse du lien" placeholder="https://… (vide : retirer le lien)" value={lien} onChange={(e) => setLien(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setLien(null)} />
-            <button type="submit" className="fr-btn fr-btn--sm">OK</button>
-          </form>
-        )}
-      </div>
     </div>
   );
 }

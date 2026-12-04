@@ -709,6 +709,25 @@ export const TABLE_PRESENCES_PROCEDURES: DefTable = {
   ],
 };
 
+/**
+ * §SCHEMA-IMAGES — Version 0.21.0 : les images des écrits (et le bloc-marque du papier à en-tête,
+ * rattaché à aucune procédure). Le texte ne garde que le numéro de la pièce jointe ; cette table la
+ * tient dans une colonne « Pièces jointes », sans quoi Grist effacerait un jour un fichier qu'aucune
+ * ligne n'utilise.
+ */
+export const TABLE_IMAGES_ECRITS: DefTable = {
+  id: "ImagesEcrits",
+  colonnes: [
+    { id: "Procedure", type: "Ref:Procedures", affichage: "Titre" },
+    { id: "Fichier", type: "Attachments" },
+    { id: "Nom", type: "Text" },
+    { id: "LargeurPx", type: "Int" },
+    { id: "HauteurPx", type: "Int" },
+    { id: "AjoutePar", type: "Text", formuleCreation: "user.Email" },
+    { id: "AjouteLe", type: "DateTime:Europe/Paris" },
+  ],
+};
+
 /** Ordre de création : une table est créée avant les colonnes qui y font référence. */
 /**
  * §SCHEMA-LISTE — Toutes les tables, dans l'ordre où l'installation les crée. Une nouvelle table s'ajoute
@@ -754,6 +773,7 @@ export const TABLES: DefTable[] = [
   TABLE_PROCEDURES,
   TABLE_ETAPES_PROCEDURES,
   TABLE_PRESENCES_PROCEDURES,
+  TABLE_IMAGES_ECRITS,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

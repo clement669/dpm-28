@@ -153,11 +153,21 @@ relisant plus de données à chaque modification.
 **Version 0.20.3.** La mise à jour crée la colonne Nature de la table Procedures : « Procédure »
 ou « Document ». Les lignes déjà présentes, sans nature, restent des procédures.
 
+**Version 0.21.0.** La mise à jour crée la table ImagesEcrits : elle tient les images des
+documents (et le bloc-marque) dans une colonne « Pièces jointes », sans quoi Grist les effacerait
+un jour comme inutilisées. Ne la videz pas. Réglez ensuite le **papier à en-tête** : ouvrez un
+document, insérez l'en-tête, sélectionnez-le, puis **Papier à en-tête…** (bloc-marque à prendre
+dans votre modèle Word, service, adresse, indicatif des lignes directes, bureaux). Il est rangé
+dans Configuration, clé « PapierEnTete ». Après la mise à jour, chacun recharge l'outil une fois
+avant d'écrire dans un document partagé : un outil resté ouvert sur l'ancienne version ne
+reconnaîtrait pas les nouvelles mises en forme de ses collègues.
+
 **Clés de la table Configuration écrites par l'outil lui-même.** « DerniereSauvegarde » et
 « DerniereSauvegardePar » retiennent la dernière sauvegarde complète ; « PeriodesEcartees » garde
 les vacances décochées lors de l'ouverture des tableaux d'une année, pour ne plus les reproposer ;
-« CourrierExpediteur » et « CourrierLieu » portent l'en-tête des courriers rédigés dans l'outil.
-Inutile d'y toucher.
+« CourrierExpediteur » et « CourrierLieu » portent l'en-tête des courriers rédigés dans l'outil ;
+« Signataires » et « PapierEnTete » (0.21.0) se règlent depuis l'outil, par l'administrateur.
+Inutile d'y toucher dans Grist.
 
 ## 3. En faire une application (je le recommande)
 

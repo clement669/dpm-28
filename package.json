@@ -1,7 +1,7 @@
 {
   "name": "pilotage-dpm",
   "private": true,
-  "version": "0.20.3",
+  "version": "0.21.0",
   "description": "Outil de pilotage des dossiers de la division DPM (widget Grist, DSFR)",
   "type": "module",
   "scripts": {
@@ -25,6 +25,8 @@
     "@gouvfr/dsfr": "^1.15.4",
     "@tesseract.js-data/fra": "^1.0.0",
     "@tiptap/core": "3.35.1",
+    "@tiptap/extension-text-align": "^3.35.1",
+    "@tiptap/extension-text-style": "^3.35.1",
     "@tiptap/extensions": "3.35.1",
     "@tiptap/pm": "3.35.1",
     "@tiptap/react": "3.35.1",
