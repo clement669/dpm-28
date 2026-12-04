@@ -6,6 +6,13 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.21.6 — un en-tête qui tient toujours dans la page (4 décembre 2026)
+
+- Avec une mention, si le logo réglé est trop large pour la largeur du texte, **tout l'en-tête
+  est réduit d'autant** (logo, mention, nom du service) : le nom du service ne passe plus sur
+  trois lignes ni ne grossit au-delà de la place disponible. Les retours à la ligne saisis dans
+  le nom du service sont seuls gardés.
+
 ## 0.21.5 — « Éducation nationale » (4 décembre 2026)
 
 - **Éducation nationale** avec une capitale à « Éducation » et une minuscule à « nationale »,

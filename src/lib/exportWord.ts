@@ -20,7 +20,7 @@
  * des images, papier à en-tête, agents) : l'appelant les lui fournit (Ressources), ce qui garde
  * cette fonction testable sans navigateur.
  */
-import { lignesMention, proportionsMention } from "./papierEnTete";
+import { largeurLogoUtile, lignesMention, proportionsMention } from "./papierEnTete";
 import { strToU8, zipSync } from "fflate";
 import { echapper } from "./word";
 import { reglagesDe, type AttrsEnTete, type AttrsImage } from "./editeurProcedure";
@@ -205,7 +205,8 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
     const mention = (e.mention ?? "").trim();
     // §PAPIER-MENTION-PROPORTIONS : avec une mention, la colonne de gauche se partage entre le logo
     // (et l'écart jusqu'au filet), puis la mention ; la colonne s'élargit pour tenir la mention.
-    const lLogo = e.blocMarque?.largeur ?? 4;
+    // §PAPIER-LARGEUR-UTILE : réduit si l'en-tête ne tient pas dans la largeur du texte.
+    const lLogo = mention ? largeurLogoUtile({ largeurBloc: e.blocMarque?.largeur ?? 4, mentionBloc: mention }, largeurTexte) : (e.blocMarque?.largeur ?? 4);
     const pm = proportionsMention(lLogo);
     const gauche = mention ? Math.min(Math.round(lLogo * 2.35 * TWIPS_CM), total - Math.round(4.5 * TWIPS_CM)) : Math.round(total * 0.58);
     const droite = total - gauche;
@@ -224,7 +225,7 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
     let bloc = "";
     if (e.blocMarque) {
       const rid = media(e.blocMarque.piece);
-      const l = mention ? e.blocMarque.largeur : Math.min(e.blocMarque.largeur, colLogo / TWIPS_CM);
+      const l = mention ? lLogo : Math.min(e.blocMarque.largeur, colLogo / TWIPS_CM);
       const h = e.blocMarque.largeurPx ? (l * e.blocMarque.hauteurPx) / e.blocMarque.largeurPx : 3;
       if (rid) bloc = `<w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>${dessin(rid, l, h, "Bloc-marque", null, "")}</w:p>`;
     }

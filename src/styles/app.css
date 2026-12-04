@@ -6267,4 +6267,5 @@ button.palette-couleurs__pastille:hover { transform: scale(1.12); }
 /* §PAPIER-MENTION-PROPORTIONS : marges, filet et corps sont posés par le code, d'après le logo. */
 .en-tete__marque { display: inline-flex; align-items: stretch; }
 .en-tete__filet { display: block; flex: none; background: #000; }
+.en-tete__marque + .en-tete__service[style] { white-space: nowrap; }
 .procedure__texte .en-tete__mention, .papier .en-tete__mention { display: block; font-family: Marianne, Arial, sans-serif; font-weight: 700; color: #000; white-space: nowrap; }

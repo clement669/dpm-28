@@ -21,9 +21,10 @@ import { useMagasin } from "../donnees/magasin";
 import { transport } from "../donnees/transport";
 import { Agent, nomAgent, normaliserEmail } from "../lib/agents";
 import { AttrsEnTete } from "../lib/editeurProcedure";
-import { aujourdhuiIso, BureauPapier, CLE_PAPIER, ligneDate, lignesSuivi, lirePapier, PapierEnTete, LARGEUR_LOGO_CHARTE, lignesMention, proportionsMention } from "../lib/papierEnTete";
+import { aujourdhuiIso, BureauPapier, CLE_PAPIER, ligneDate, lignesSuivi, lirePapier, PapierEnTete, LARGEUR_LOGO_CHARTE, largeurLogoUtile, lignesMention, proportionsMention } from "../lib/papierEnTete";
 import { BUREAUX } from "../lib/referentiels";
 import { preparerImage } from "../technique/images";
+import { reglagesDe } from "../lib/editeurProcedure";
 import { BulleFlottante, MiniCalendrier } from "./BulleFlottante";
 import { Fenetre } from "./Fenetre";
 import { useAdresseImage } from "./VueImage";
@@ -84,7 +85,13 @@ function ImageBlocMarque({ papier }: { papier: PapierEnTete }) {
 export function VueEnTete({ node, updateAttributes, deleteNode, selected, editor }: NodeViewProps) {
   const m = useMagasin();
   const a = node.attrs as AttrsEnTete;
-  const papier = useMemo(() => lirePapier(m.configuration[CLE_PAPIER]), [m.configuration]);
+  // §PAPIER-LARGEUR-UTILE : le logo est réduit si l'en-tête ne tient pas dans la largeur du texte.
+  const reglagesDoc = reglagesDe(editor.state.doc.attrs);
+  const largeurTexte = 21 - reglagesDoc.marges.gauche - reglagesDoc.marges.droite;
+  const papier = useMemo(() => {
+    const p = lirePapier(m.configuration[CLE_PAPIER]);
+    return { ...p, largeurBloc: largeurLogoUtile(p, largeurTexte) };
+  }, [m.configuration, largeurTexte]);
   const [bulle, setBulle] = useState<{ quoi: "date" | "suivi" | "service"; ancre: HTMLElement } | null>(null);
   const [reglages, setReglages] = useState(false);
   const modifiable = editor.isEditable;
@@ -276,7 +283,7 @@ export function FenetrePapierEnTete({ onFermer }: { onFermer: () => void }) {
       </p>
       <fieldset className="papier" disabled={!admin}>
         <div className="papier__apercu">
-          <BlocMarque papier={p} />
+          <BlocMarque papier={{ ...p, largeurBloc: largeurLogoUtile(p, 17) }} />
           <div>
             <label className="fr-label" htmlFor="papier-bloc">Bloc-marque<span className="fr-hint-text">Le fichier d'origine (SVG) ou l'image de l'en-tête de vos courriers (PNG, JPEG). Ses marges blanches sont rognées.</span></label>
             <input id="papier-bloc" type="file" accept="image/svg+xml,.svg,image/png,image/jpeg" className="fr-upload" onChange={(e) => void deposer(e.target.files?.[0])} />

@@ -92,6 +92,16 @@ export function proportionsMention(largeurLogo: number): ProportionsMention {
   return { ecart: l * (34 / 339), filet: l * (3 / 339), retrait: l * (30 / 339), corps, interligne: 1.2, premiereBase, corpsService, interligneService: 1.15, baseService: premiereBase - 0.7 * corps + 0.7 * corpsService };
 }
 /** La mention telle qu'imprimée : apostrophes typographiques (« d’Eure-et-Loir »). */
+/**
+ * §PAPIER-LARGEUR-UTILE — Version 0.21.6 : avec une mention, la première rangée de l'en-tête tient
+ * environ 3,95 largeurs de logo (logo, filet et mention : 2,3 ; nom du service sur une ligne :
+ * 1,35 ; un écart d'au moins 0,3). Si le logo réglé est trop grand pour la largeur du texte, tout
+ * est réduit d'autant, pour que rien ne passe à la ligne ni ne déborde.
+ */
+export function largeurLogoUtile(papier: Pick<PapierEnTete, "largeurBloc" | "mentionBloc">, largeurTexte: number): number {
+  return papier.mentionBloc.trim() ? Math.min(papier.largeurBloc, largeurTexte / 3.95) : papier.largeurBloc;
+}
+
 /** La largeur du logo dans la charte graphique de la division (modèle de courrier 2025). */
 export const LARGEUR_LOGO_CHARTE = 3.9;
 export const lignesMention = (mention: string) => mention.trim().split("\n").map((l) => l.trim().replace(/'/g, "\u2019"));
