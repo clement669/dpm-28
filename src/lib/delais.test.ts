@@ -81,3 +81,14 @@ describe("noms et comptage", () => {
     expect(c).toMatchObject({ mots: 8, phrases: 3, paragraphes: 2 });
   });
 });
+
+describe("listes quelconques", () => {
+  it("met en forme", async () => {
+    const { mettreEnForme } = await import("./ecriture");
+    expect(mettreEnForme("  SAINT-GEORGES-SUR-EURE ", "mots")).toBe("Saint-Georges-sur-Eure");
+    expect(mettreEnForme("saint-jean-de-la-ruelle", "mots")).toBe("Saint-Jean-de-la-Ruelle");
+    expect(mettreEnForme("l'aigle", "mots")).toBe("L'Aigle");
+    expect(mettreEnForme("lucé", "majuscules")).toBe("LUCÉ");
+    expect(mettreEnForme("ÉCOLE DES  TILLEULS", "phrase")).toBe("École des tilleuls");
+  });
+});

@@ -6,6 +6,13 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.22.2 — uniformiser n'importe quelle liste (4 décembre 2026)
+
+- **Uniformiser une liste** (anciennement « Uniformiser des noms ») : en plus des noms de
+  personnes, un mode **Autre chose** pour les communes, écoles ou adresses : initiale à chaque mot
+  à la manière des noms de lieux (« Saint-Georges-sur-Eure »), capitales, minuscules, initiale à la
+  ligne, ou sans changement. Doublons repérés malgré les accents et les majuscules, et comptés.
+
 ## 0.22.1 — boîte à outils : dates et délais, rédaction (4 décembre 2026)
 
 - **Dates et délais** : compter les jours ouvrés entre deux dates (fériés nommés, jours en

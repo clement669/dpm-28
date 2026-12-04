@@ -43,7 +43,9 @@ Chaque outil suit le même chemin : déposer le fichier, régler, lancer, **Tél
 - **Adresse et formules** : cherchez une école, un établissement ou une mairie ; l'outil donne le bloc d'adresse, la formule d'appel accordée (« Madame la Directrice », « Monsieur le Principal ») et la formule de politesse, d'après l'annuaire complété par l'équipe. « Madame le Maire » sur demande de l'élue.
 - **En toutes lettres** : un montant (« mille deux cent cinquante euros et cinquante centimes »), un nombre ou une date, en orthographe traditionnelle ou rectifiée de 1990, pour un arrêté ou une convention.
 - **Sigles** : le sens d'un sigle de l'Éducation nationale, ou le sigle d'un nom ; **Copier** donne « signification (SIGLE) », comme le demande la charte à la première apparition.
-- **Uniformiser des noms** : une liste collée (une personne par ligne) mise au même format (« Marie DUPONT », « DUPONT Marie »…), triée et sans doublons au besoin. Le nom de famille est reconnu à ses capitales ; sinon, dites dans quel ordre est la liste.
+- **Uniformiser une liste** : une liste collée (une ligne par élément) mise au même format, triée et sans doublons au besoin ; les doublons sont repérés sans tenir compte des accents ni des majuscules (« Lucé » et « LUCE » n'en font qu'un), et l'outil dit combien il en a retiré.
+  - **Des noms de personnes** : « Marie DUPONT », « DUPONT Marie »… Le nom de famille est reconnu à ses capitales ; sinon, dites dans quel ordre est la liste. Une civilité reste devant.
+  - **Autre chose** (communes, écoles, adresses) : initiale à chaque mot, à la manière des noms de lieux (« Saint-Georges-sur-Eure »), tout en capitales, tout en minuscules, initiale à la ligne seulement, ou sans changement.
 - **Compter mots et caractères** : la longueur d'un texte, et ce qu'il reste avant la limite d'un formulaire.
 
 > 💡 La lecture d'un scan se fait sur le poste : la première fois, environ 7 Mo sont chargés, puis gardés par le navigateur. Une page prend quelques secondes.

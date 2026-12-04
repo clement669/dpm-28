@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-500 repères, en 74 domaines.
+501 repères, en 74 domaines.
 
 ## ACCUEIL
 
@@ -137,6 +137,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-ECRITURE` | Version 0.22.1 : les petits outils de rédaction (nombres et dates en toutes | `src/lib/ecriture.ts` |
 | `§BOITE-JOURS-OUVRES` | Les jours entre deux dates, bornes comprises, détaillés. | `src/lib/delais.ts` |
 | `§BOITE-LETTRES` | Un nombre entier en toutes lettres, selon l'orthographe traditionnelle (traits | `src/lib/ecriture.ts` |
+| `§BOITE-LISTE` | Version 0.22.2 : une liste quelconque (communes, écoles, adresses) mise au même | `src/lib/ecriture.ts` |
 | `§BOITE-MASQUER` | Version 0.22.0 : effacer pour de bon des données avant un envoi | `src/outils/Masquer.tsx` |
 | `§BOITE-NOMS` | Une liste de noms mise au même format. Le nom de famille est reconnu à ses | `src/lib/ecriture.ts` |
 | `§BOITE-OUTIL-ADRESSE` | Version 0.22.1 : le bloc d'adresse, la formule d'appel et la formule de | `src/outils/Adresse.tsx` |
@@ -144,7 +145,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-OUTIL-COMPTER` | Version 0.22.1 : mots, caractères, phrases d'un texte, et ce qu'il reste | `src/outils/Compter.tsx` |
 | `§BOITE-OUTIL-ECHEANCE` | Version 0.22.1 : une échéance (« deux mois à compter de la | `src/outils/Echeance.tsx` |
 | `§BOITE-OUTIL-LETTRES` | Version 0.22.1 : un nombre, un montant ou une date en toutes lettres, | `src/outils/EnLettres.tsx` |
-| `§BOITE-OUTIL-NOMS` | Version 0.22.1 : une liste de noms (une personne par ligne) mise au même | `src/outils/Noms.tsx` |
+| `§BOITE-OUTIL-NOMS` | Version 0.22.1 : une liste (une ligne par élément) mise au même format, triée | `src/outils/Noms.tsx` |
 | `§BOITE-OUTIL-OUVRES` | Version 0.22.1 : les jours ouvrés entre deux dates, bornes comprises, | `src/outils/JoursOuvres.tsx` |
 | `§BOITE-OUTIL-RELIRE` | Version 0.22.1 : relire un texte collé (un message, un paragraphe d'une | `src/outils/Relire.tsx` |
 | `§BOITE-OUTIL-SIGLES` | Version 0.22.1 : les sigles de l'Éducation nationale, dans les deux sens | `src/outils/Sigles.tsx` |

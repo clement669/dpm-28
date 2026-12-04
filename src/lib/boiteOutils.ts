@@ -66,7 +66,7 @@ export const OUTILS: Outil[] = [
   { id: "adresse", famille: "redaction", titre: "Adresse et formules", resume: "Bloc d'adresse, formule d'appel et de politesse d'une école, d'un établissement, d'une mairie.", icone: "fr-icon-mail-line", accepte: [] },
   { id: "en-lettres", famille: "redaction", titre: "En toutes lettres", resume: "Un montant, un nombre ou une date en toutes lettres, pour un arrêté.", icone: "fr-icon-font-size", accepte: [] },
   { id: "sigles", famille: "redaction", titre: "Sigles", resume: "Le sens d'un sigle de l'Éducation nationale, ou le sigle d'un nom.", icone: "fr-icon-book-2-line", accepte: [] },
-  { id: "noms", famille: "redaction", titre: "Uniformiser des noms", resume: "Une liste de noms mise au même format (« Marie DUPONT »), triée, sans doublons.", icone: "fr-icon-user-line", accepte: [] },
+  { id: "noms", famille: "redaction", titre: "Uniformiser une liste", resume: "Des noms (« Marie DUPONT »), des communes, des écoles… au même format, triés, sans doublons.", icone: "fr-icon-list-unordered", accepte: [] },
   { id: "compter", famille: "redaction", titre: "Compter mots et caractères", resume: "La longueur d'un texte, et ce qu'il reste avant la limite d'un formulaire.", icone: "fr-icon-hashtag", accepte: [] },
   { id: "coordonnees", famille: "extraction", titre: "Relever les coordonnées", resume: "Les adresses électroniques, téléphones et UAI d'un document, en liste.", icone: "fr-icon-at-line", accepte: ["pdf", "image"] },
 ];

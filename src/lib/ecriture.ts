@@ -166,6 +166,43 @@ export function uniformiserNom(ligne: string, format: FormatNom, ordre: "nom-pre
   return `${civ ? `${civ[1]} ` : ""}${t.filter(Boolean).join(" ")}`;
 }
 
+/**
+ * §BOITE-LISTE — Version 0.22.2 : une liste quelconque (communes, écoles, adresses) mise au même
+ * format. « Initiale à chaque mot » suit l'usage des noms de lieux : les petits mots restent en
+ * minuscules à l'intérieur (« Saint-Georges-sur-Eure », « Saint-Jean-de-la-Ruelle »).
+ */
+export type Casse = "majuscules" | "minuscules" | "mots" | "phrase" | "telle";
+const PETITS_MOTS = new Set(["de", "du", "des", "la", "le", "les", "l", "d", "sur", "sous", "lès", "les", "en", "et", "aux", "au", "à"]);
+
+export function mettreEnForme(ligne: string, casse: Casse): string {
+  const t = ligne.trim().replace(/\s+/g, " ");
+  switch (casse) {
+    case "majuscules":
+      return majuscule(t);
+    case "minuscules":
+      return t.toLocaleLowerCase("fr-FR");
+    case "phrase": {
+      const m = t.toLocaleLowerCase("fr-FR");
+      return m.replace(/^\p{L}/u, (l) => majuscule(l));
+    }
+    case "mots": {
+      // Mots et séparateurs (espace, trait d'union, apostrophe) alternent.
+      const morceaux = t.toLocaleLowerCase("fr-FR").split(/([\s'’-]+)/);
+      let premier = true;
+      return morceaux
+        .map((m) => {
+          if (!/\p{L}/u.test(m)) return m;
+          const garder = !premier && PETITS_MOTS.has(m);
+          premier = false;
+          return garder ? m : m.replace(/^\p{L}/u, (l) => majuscule(l));
+        })
+        .join("");
+    }
+    default:
+      return t;
+  }
+}
+
 // ————————————————————————————————————————————————————————————— Comptage
 
 export interface Comptage {
