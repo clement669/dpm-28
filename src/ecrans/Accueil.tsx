@@ -9,6 +9,7 @@
  * général sa tuile : ajoutez-la à la liste, avec un identifiant stable, car c'est lui que retiennent
  * les réglages des uns et des autres.
  */
+import { WidgetsAccueil } from "../components/WidgetsAccueil";
 import { AFairePourMoi } from "../components/AFairePourMoi";
 import { EnTeteAccueil } from "../components/EnTeteAccueil";
 import { BoutonAide } from "../components/Aide";
@@ -158,9 +159,14 @@ export function Accueil() {
 
   return (
     <>
-      <EnTeteAccueil resume={ouverts.length ? `${resume.join(" · ")}.` : "Aucun dossier en cours pour l'instant : tout commence par « Mes dossiers »."} />
-
-      <TuilesAccueil tuiles={tuiles} edition={edition} onEdition={setEdition} />
+      {/* §WIDGETS-ACCUEIL : sur grand écran, les widgets à droite du bandeau et des tuiles. */}
+      <div className="accueil-grille">
+        <div className="accueil-grille__principal">
+          <EnTeteAccueil resume={ouverts.length ? `${resume.join(" · ")}.` : "Aucun dossier en cours pour l'instant : tout commence par « Mes dossiers »."} />
+          <TuilesAccueil tuiles={tuiles} edition={edition} onEdition={setEdition} />
+        </div>
+        <WidgetsAccueil edition={edition} onPersonnaliser={() => setEdition(true)} />
+      </div>
       <MesRaccourcis edition={edition} />
 
       <AFairePourMoi />

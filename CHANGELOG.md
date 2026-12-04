@@ -6,6 +6,17 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.23.0 — les widgets de l'accueil (4 décembre 2026)
+
+- **Widgets** à droite du bandeau d'accueil et des tuiles (sur téléphone : une rangée sous le
+  bandeau, qui défile du doigt et se replie). Par défaut, le combo **horloge et date du jour**.
+- Réglages dans **Personnaliser l'accueil** : horloge numérique ou à aiguilles, avec ou sans
+  secondes ; date longue ou courte, numéro de semaine ; l'une ou l'autre peut être retirée.
+- Jusqu'à quatre **suppléments** : jours avant les prochaines vacances (zone B), temps avant le
+  week-end (compté jusqu'à l'heure de sortie du vendredi) ou avant l'heure de sortie, compte à
+  rebours vers une date choisie, petit calendrier du mois (fériés, vacances). Les réglages suivent
+  l'agent d'un poste à l'autre.
+
 ## 0.22.2 — uniformiser n'importe quelle liste (4 décembre 2026)
 
 - **Uniformiser une liste** (anciennement « Uniformiser des noms ») : en plus des noms de

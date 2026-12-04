@@ -92,3 +92,26 @@ describe("listes quelconques", () => {
     expect(mettreEnForme("ÉCOLE DES  TILLEULS", "phrase")).toBe("École des tilleuls");
   });
 });
+
+describe("widgets de l'accueil", () => {
+  it("compteurs", async () => {
+    const w = await import("./widgets");
+    const h = { sortie: 17 * 60, sortieVendredi: 16 * 60 + 30 };
+    const vac = [{ nom: "de Noël", debut: "2026-12-19", reprise: "2027-01-04" }];
+    expect(w.compteurVacances(new Date(2026, 11, 4, 10), vac)).toEqual({ valeur: "15", texte: "jours avant les vacances de Noël" });
+    expect(w.compteurVacances(new Date(2026, 11, 24, 10), vac).arrive).toBe(true);
+    expect(w.compteurWeekend(new Date(2026, 11, 4, 15, 0), h)).toEqual({ valeur: "1 h 30", texte: "avant le week-end" });
+    expect(w.compteurWeekend(new Date(2026, 11, 4, 16, 45), h).arrive).toBe(true);
+    expect(w.compteurWeekend(new Date(2026, 11, 2, 9), h)).toEqual({ valeur: "2", texte: "jours avant le week-end" });
+    expect(w.compteurSortie(new Date(2026, 11, 3, 16, 10), h, false)).toEqual({ valeur: "50 min", texte: "avant l'heure de sortie" });
+    expect(w.compteurDate(new Date(2026, 11, 4), { id: "x", type: "date", titre: "Commission", date: "2026-12-16" })).toEqual({ valeur: "J-12", texte: "Commission" });
+  });
+  it("lit prudemment les réglages", async () => {
+    const w = await import("./widgets");
+    const r = w.lireWidgets({ horloge: { style: "analogique" }, supplements: [{ type: "inconnu" }, { type: "date", date: "pas une date" }, ...Array(6).fill({ type: "vacances" })] });
+    expect(r.horloge).toEqual({ visible: true, style: "analogique", secondes: false });
+    expect(r.supplements[0]).toMatchObject({ type: "date", date: "" });
+    expect(r.supplements).toHaveLength(4);
+    expect(w.grilleMois(2026, 11)[0]).toEqual(["", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06"]);
+  });
+});

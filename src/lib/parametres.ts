@@ -10,6 +10,7 @@
  * anciens. Pour ajouter un réglage : un champ dans le type Parametres, sa valeur par défaut, et sa
  * lecture prudente dans lireParametres. Rien d'autre.
  */
+import { lireWidgets, ReglagesWidgets, WIDGETS_PAR_DEFAUT } from "./widgets";
 import { TYPES_NOTIFICATION, TypeNotification } from "./referentiels";
 import { EtatTirage, lireEtat } from "./tirage";
 import { REGLAGES_CORRECTEUR_PAR_DEFAUT, ReglagesCorrecteur } from "./correcteur";
@@ -52,6 +53,8 @@ export interface Parametres {
   raccourcis: Raccourci[];
   /** Lot 18 : le correcteur (activé, niveau, remarques ignorées, règles écartées pour soi). */
   correcteur: ReglagesCorrecteur;
+  /** 0.23.0 : les widgets de l'accueil (horloge, date, compteurs, calendrier). */
+  widgets: ReglagesWidgets;
 }
 
 export const PARAMETRES_PAR_DEFAUT: Parametres = {
@@ -70,6 +73,7 @@ export const PARAMETRES_PAR_DEFAUT: Parametres = {
   tuiles: { ordre: [], masquees: [] },
   raccourcis: [],
   correcteur: REGLAGES_CORRECTEUR_PAR_DEFAUT,
+  widgets: WIDGETS_PAR_DEFAUT,
 };
 
 const chaines = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
@@ -137,6 +141,7 @@ export function lireParametres(json: string): Parametres {
         regles: chaines(c.regles),
       } as ReglagesCorrecteur;
     })(),
+    widgets: lireWidgets(brut.widgets),
   } as Parametres;
 }
 

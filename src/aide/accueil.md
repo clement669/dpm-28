@@ -18,6 +18,22 @@ Juste en dessous, une ligne rappelle ce qui est prévu aujourd'hui ou au plus co
 
 Les petites victoires du jour s'affichent dès la première : tâches terminées, dossiers bouclés, demandes traitées pour l'équipe, messages envoyés. Il n'y a pas de petite victoire qui ne mérite d'être vue.
 
+## Les widgets {#widgets}
+
+À droite du bandeau d'accueil (sur un téléphone, juste en dessous, en une rangée qui défile du doigt et se replie), l'heure et la date du jour vous accompagnent. **Personnaliser l'accueil** les règle :
+
+- **Horloge** numérique ou à aiguilles, avec ou sans les secondes ;
+- **Date du jour** en entier (« Vendredi 4 décembre 2026 ») ou en court, avec ou sans le numéro de semaine ;
+- l'une ou l'autre peut être retirée ;
+- jusqu'à quatre **suppléments**, rangés dans l'ordre voulu :
+  - les jours **avant les prochaines vacances** (zone B), ou la date de reprise pendant les vacances ;
+  - le temps **avant le week-end**, compté jusqu'à l'heure de sortie du vendredi (le week-end ne commence qu'après, comme il se doit) ;
+  - le temps **avant l'heure de sortie**, réglée pour la division dans « Gérer l'équipe » ;
+  - une **date choisie**, avec son titre (« J-12 · Commission ») ;
+  - le **calendrier du mois**, jours fériés et vacances scolaires en couleur.
+
+Vos réglages vous suivent d'un poste à l'autre.
+
 ## Les tuiles {#tuiles}
 
 - **Mes dossiers** : ce que vous pilotez, ou ce sur quoi vous prêtez main-forte.

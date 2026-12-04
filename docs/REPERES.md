@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-501 repères, en 74 domaines.
+507 repères, en 75 domaines.
 
 ## ACCUEIL
 
@@ -879,3 +879,14 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§VISIO-LIENS` | Lot 13 : les liens de visioconférence des événements (Visio de l'État, Webconférence, | `src/lib/visio.ts` |
+
+## WIDGETS
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§WIDGETS` | Version 0.23.0 : les widgets de l'accueil (réglages et calculs). | `src/lib/widgets.ts` |
+| `§WIDGETS-ACCUEIL` | Version 0.23.0 : les widgets, à droite du bandeau d'accueil (§WIDGETS). | `src/components/WidgetsAccueil.tsx` |
+| `§WIDGETS-DATE` | Jours avant une date choisie (« J-12 »). | `src/lib/widgets.ts` |
+| `§WIDGETS-SORTIE` | Le temps avant l'heure de sortie de la division (réglée dans « Gérer l'équipe »). | `src/lib/widgets.ts` |
+| `§WIDGETS-VACANCES` | Jours avant les prochaines vacances (ou la reprise, pendant). | `src/lib/widgets.ts` |
+| `§WIDGETS-WEEKEND` | Le temps avant le week-end, compté jusqu'à l'heure de sortie du vendredi. | `src/lib/widgets.ts` |
