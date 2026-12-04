@@ -6,6 +6,14 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.21.7 — plus de curseur fantôme après un rechargement (4 décembre 2026)
+
+- Quand l'outil se rechargeait avec un écrit ouvert (bannière de mise à jour, F5), la page
+  partante n'avait pas le temps d'effacer sa présence : un curseur à votre propre nom restait
+  figé, jusqu'à 45 secondes. La présence est désormais rattachée à l'onglet : la page rechargée
+  reconnaît l'ancienne comme la sienne, l'ignore et l'efface. Les curseurs des collègues ne
+  changent pas.
+
 ## 0.21.6 — un en-tête qui tient toujours dans la page (4 décembre 2026)
 
 - Avec une mention, si le logo réglé est trop large pour la largeur du texte, **tout l'en-tête

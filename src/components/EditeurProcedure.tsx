@@ -225,10 +225,34 @@ export function EditeurProcedure(props: {
  * L'éditeur lui-même.
  * --------------------------------------------------------------------------------------------- */
 
+/**
+ * §PROCEDURES-PRESENCE-ONGLET — Version 0.21.7 : la présence est rattachée à l'onglet, pas à la
+ * page. Quand l'outil se recharge (bannière de mise à jour, F5), la page partante n'a pas le temps
+ * d'effacer sa ligne de présence : son curseur restait affiché, au nom de l'agent lui-même, jusqu'à
+ * son expiration (45 secondes). L'identifiant gardé par l'onglet (sessionStorage) permet à la page
+ * rechargée de reconnaître cette ligne comme la sienne : elle l'ignore, puis l'efface.
+ * L'identifiant de l'édition à plusieurs, lui, reste propre à chaque page : le réutiliser ferait
+ * prendre pour siennes des modifications de la page précédente.
+ */
+function identifiantDuPoste(secours: string): string {
+  try {
+    const cle = "dpm.presence.onglet";
+    let v = sessionStorage.getItem(cle);
+    if (!v) {
+      v = `o-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+      sessionStorage.setItem(cle, v);
+    }
+    return v;
+  } catch {
+    return secours;
+  }
+}
+
 function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur, actionsRef, photo }: Parameters<typeof EditeurProcedure>[0] & { photo: Photo }) {
   const m = useMagasin();
   const id = procedure.id;
   const client = useMemo(() => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, []);
+  const posteActuel = useMemo(() => identifiantDuPoste(client), [client]);
   const correcteur = useCorrecteur();
   const corrige = correcteur.reglages.actif && !lectureSeule;
   const [bulle, setBulle] = useState<{ ici: Souligne[]; ancre: Ancre } | null>(null);
@@ -469,7 +493,7 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
     const lirePresences = async () => {
       try {
         const toutes = (await transport.lireDepuis("PresencesProcedures", "Procedure", id, 0)).map(versPresence);
-        const presents = presencesActives(toutes, id, client, secondes());
+        const presents = presencesActives(toutes, id, posteActuel, secondes()).filter((p) => p.client !== client);
         publier({ presents });
         if (!editor.isDestroyed) {
           const curseurs = presents.map((p) => ({ ancre: p.ancre, tete: p.tete, nom: nomDe(p.email), couleur: couleurCurseur(p.email) }));
@@ -497,11 +521,12 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
     if (!m.enTantQue) {
       void (async () => {
         const toutes = await lirePresences();
-        // Ménage : les présences de plus d'un jour (poste éteint sans prévenir).
-        const vieilles = toutes.filter((p) => secondes() - p.moment > 86400).map((p) => p.id);
+        // Ménage : les présences de plus d'un jour (poste éteint sans prévenir), et celle que cet
+        // onglet avait avant d'être rechargé.
+        const vieilles = toutes.filter((p) => secondes() - p.moment > 86400 || p.client === posteActuel).map((p) => p.id);
         try {
           const r = await transport.appliquerDirect([
-            ["AddRecord", "PresencesProcedures", null, { Procedure: id, Client: client, Selection: selection(), Moment: secondes() }],
+            ["AddRecord", "PresencesProcedures", null, { Procedure: id, Client: posteActuel, Selection: selection(), Moment: secondes() }],
             ...(vieilles.length ? [["BulkRemoveRecord", "PresencesProcedures", vieilles]] : []),
             m.actionDirect(`Procedures:${id}`),
           ]);

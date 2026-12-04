@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-444 repères, en 73 domaines.
+445 repères, en 73 domaines.
 
 ## ACCUEIL
 
@@ -589,6 +589,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PROCEDURES-PAGE` | La bibliothèque de procédures et les documents : la liste et la recherche, un | `src/ecrans/Procedures.tsx` |
 | `§PROCEDURES-PLIER` | La règle commune à tous les postes. | `src/lib/procedures.ts` |
 | `§PROCEDURES-PRESENCE` | Qui a la procédure ouverte, et où est son curseur. | `src/lib/procedures.ts` |
+| `§PROCEDURES-PRESENCE-ONGLET` | Version 0.21.7 : la présence est rattachée à l'onglet, pas à la | `src/components/EditeurProcedure.tsx` |
 | `§PROCEDURES-RUBAN` | Le ruban des écrits (procédures et documents). | `src/components/RubanEcrit.tsx` |
 | `§PROCEDURES-SCHEMA` | Ce qu'un écrit (procédure ou document) peut contenir. Tous les postes doivent | `src/lib/editeurProcedure.ts` |
 | `§PROCEDURES-TEXTE` | Le texte brut d'une procédure, sa recherche, et le modèle de départ. | `src/lib/procedures.ts` |
