@@ -30,4 +30,20 @@ Chaque outil suit le même chemin : déposer le fichier, régler, lancer, **Tél
 - **Extraire le texte** : le texte d'un scan, d'une photo ou d'un PDF, à retoucher, copier ou télécharger.
 - **Relever les coordonnées** : les adresses électroniques, téléphones et UAI d'un document, dédoublonnés. Un UAI connu de l'annuaire est nommé. **Copier pour un message** met les adresses à la suite, séparées par des points-virgules, prêtes pour le champ « À » de votre messagerie.
 
+## Outils de dates et délais {#dates}
+
+- **Compter les jours ouvrés** entre deux dates, bornes comprises : jours calendaires, week-ends, jours fériés en semaine (nommés), et jours ouvrés pendant les vacances scolaires de la zone B.
+- **Calculer une échéance** : une date à N jours, jours ouvrés, semaines ou mois d'une autre, **après** (un délai qui court : « deux mois à compter de la notification ») ou **avant** (« au plus tard 15 jours avant la commission »). Les jours se comptent à partir du lendemain ; les mois de date à date (un 31 devient le dernier jour d'un mois plus court). Une échéance qui tombe un samedi, un dimanche ou un jour férié est reportée au jour ouvré suivant (ou ramenée au précédent, à rebours) : l'outil dit pourquoi. C'est un calcul d'usage : pour un délai de recours, le texte qui le fixe fait foi. **Mettre dans mon agenda** en fait un fichier .ics.
+- **Vacances et jours fériés** : les vacances des zones A, B et C d'une année scolaire, lues sur le site du ministère, et les jours fériés, en un fichier .ics pour votre agenda.
+- **Âge et semaine** : l'âge à une date (au 31 décembre, pour l'âge d'entrée à l'école) en années, mois et jours ; le jour et le numéro de semaine d'une date.
+
+## Outils de rédaction {#redaction}
+
+- **Relire un texte** collé : orthographe, grammaire, typographie, et, pour une note ou un courrier, la charte rédactionnelle de l'État (voir [le correcteur](aide:correcteur)). Un clic sur un mot souligné propose la correction.
+- **Adresse et formules** : cherchez une école, un établissement ou une mairie ; l'outil donne le bloc d'adresse, la formule d'appel accordée (« Madame la Directrice », « Monsieur le Principal ») et la formule de politesse, d'après l'annuaire complété par l'équipe. « Madame le Maire » sur demande de l'élue.
+- **En toutes lettres** : un montant (« mille deux cent cinquante euros et cinquante centimes »), un nombre ou une date, en orthographe traditionnelle ou rectifiée de 1990, pour un arrêté ou une convention.
+- **Sigles** : le sens d'un sigle de l'Éducation nationale, ou le sigle d'un nom ; **Copier** donne « signification (SIGLE) », comme le demande la charte à la première apparition.
+- **Uniformiser des noms** : une liste collée (une personne par ligne) mise au même format (« Marie DUPONT », « DUPONT Marie »…), triée et sans doublons au besoin. Le nom de famille est reconnu à ses capitales ; sinon, dites dans quel ordre est la liste.
+- **Compter mots et caractères** : la longueur d'un texte, et ce qu'il reste avant la limite d'un formulaire.
+
 > 💡 La lecture d'un scan se fait sur le poste : la première fois, environ 7 Mo sont chargés, puis gardés par le navigateur. Une page prend quelques secondes.

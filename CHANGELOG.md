@@ -6,6 +6,18 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.22.1 — boîte à outils : dates et délais, rédaction (4 décembre 2026)
+
+- **Dates et délais** : compter les jours ouvrés entre deux dates (fériés nommés, jours en
+  vacances de la zone B) ; calculer une échéance (jours, jours ouvrés, semaines, mois ; après ou
+  avant ; report au jour ouvré expliqué ; fichier .ics) ; vacances des zones A, B et C et jours
+  fériés d'une année scolaire, en .ics ; âge à une date et numéro de semaine.
+- **Rédaction** : relire un texte collé avec le correcteur ; bloc d'adresse, formule d'appel et
+  formule de politesse d'un établissement ou d'une mairie, d'après l'annuaire ; montants, nombres
+  et dates en toutes lettres (orthographe traditionnelle ou rectifiée) ; sigles de l'Éducation
+  nationale dans les deux sens ; liste de noms uniformisée, triée, sans doublons ; mots et
+  caractères comptés, avec une limite.
+
 ## 0.22.0 — la boîte à outils : PDF et extraction (4 décembre 2026)
 
 - **Boîte à outils** : des outils pour les fichiers de tous les jours, hors de tout dossier. Tout

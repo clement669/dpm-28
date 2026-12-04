@@ -6396,3 +6396,25 @@ button.palette-couleurs__pastille:hover { transform: scale(1.12); }
 .releve__valeur { font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .releve__nom { font-size: 0.875rem; }
 .releve__ligne { grid-column: 1 / -1; font-size: 0.75rem; color: var(--text-mention-grey); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.resultat-calcul { padding: 1rem 1.25rem; margin: 1rem 0; border-radius: 0.5rem; background: var(--background-alt-blue-france); animation: fondu 0.2s ease; }
+.resultat-calcul__chiffre { margin: 0 0 0.5rem; font-size: 2rem; line-height: 1.2; font-weight: 700; color: var(--text-title-blue-france); }
+.resultat-calcul__chiffre span { font-size: 1.125rem; font-weight: 500; }
+.resultat-calcul__details { margin: 0 0 0.75rem; padding-left: 1.25rem; font-size: 0.875rem; }
+.resultat-calcul__note { font-size: 0.8125rem; color: var(--text-mention-grey); margin: 0 0 0.75rem; }
+.outil-titre-agenda { max-width: 14rem; }
+.adresse-resultats { list-style: none; margin: 0 0 1rem; padding: 0; border: 1px solid var(--border-default-grey); border-radius: 0.5rem; overflow: hidden; }
+.adresse-resultats li { padding: 0; border-bottom: 1px solid var(--border-default-grey); }
+.adresse-resultats li:last-child { border-bottom: 0; }
+.adresse-resultats button { display: flex; flex-direction: column; width: 100%; padding: 0.5rem 0.75rem; text-align: left; }
+.adresse-resultats button:hover { background: var(--background-default-grey-hover); }
+.bloc-a-copier { margin-bottom: 1rem; padding: 0.75rem 1rem; border: 1px solid var(--border-default-grey); border-radius: 0.5rem; }
+.bloc-a-copier__tete { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; }
+.bloc-a-copier__texte { margin: 0; font-family: inherit; font-size: 0.9375rem; white-space: pre-wrap; }
+.resultat-lettres { margin: 0 0 0.75rem; font-size: 1.25rem; line-height: 1.5; font-weight: 500; color: var(--text-title-blue-france); }
+.sigles-liste li { grid-template-columns: 7rem 1fr; align-items: center; }
+.sigles-liste__sens { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.outil-colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 40em) { .outil-colonnes { grid-template-columns: 1fr; } }
+.compteurs { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1rem; padding: 0; }
+.compteurs li { padding: 0.375rem 0.75rem; border-radius: 1rem; background: var(--background-alt-blue-france); font-size: 0.875rem; }
+.compteurs strong { color: var(--text-title-blue-france); }

@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-482 repères, en 74 domaines.
+500 repères, en 74 domaines.
 
 ## ACCUEIL
 
@@ -123,15 +123,32 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-ANNOTER` | Version 0.22.0 : un filigrane en diagonale (« Document de travail »…) et la | `src/outils/Annoter.tsx` |
 | `§BOITE-ASSEMBLER` | Version 0.22.0 : plusieurs PDF ou images en un seul PDF (§BOITE-PDF-ASSEMBLER). | `src/outils/Assembler.tsx` |
 | `§BOITE-BARRE` | Version 0.22.0 : la boîte à outils, toujours à portée de main. | `src/components/BoiteAOutils.tsx` |
-| `§BOITE-CATALOGUE` | Version 0.22.0 : le catalogue de la boîte à outils. | `src/lib/boiteOutils.ts` |
+| `§BOITE-CATALOGUE` | Version 0.22.0 : le catalogue de la boîte à outils (0.22.1 : dates et délais, rédaction). | `src/lib/boiteOutils.ts` |
 | `§BOITE-CHERCHABLE` | Version 0.22.0 : rendre un PDF (ou une image) cherchable, hors de tout dossier. | `src/outils/Cherchable.tsx` |
 | `§BOITE-COMMUN` | Version 0.22.0 : les pièces communes aux écrans de la boîte à outils. | `src/outils/commun.tsx` |
 | `§BOITE-CONTENU` | Le contenu de la boîte, dans le panneau comme sur la page. | `src/components/BoiteAOutils.tsx` |
 | `§BOITE-COORDONNEES` | Version 0.22.0 : les adresses électroniques, numéros de téléphone et UAI | `src/lib/coordonnees.ts` |
+| `§BOITE-COPIER` | Version 0.22.1 : un bouton « Copier » qui dit « Copié » deux secondes. | `src/outils/Copier.tsx` |
 | `§BOITE-DATES` | Version 0.22.0 : les dates d'une note (calendrier DGESCO, circulaire…), relevées | `src/outils/Dates.tsx` |
 | `§BOITE-DECOUPER` | Version 0.22.0 : extraire des pages, ou faire un fichier par page ou par lot | `src/outils/Decouper.tsx` |
+| `§BOITE-DELAIS` | Version 0.22.1 : les calculs de dates de la boîte à outils (jours ouvrés, | `src/lib/delais.ts` |
 | `§BOITE-DEPOT` | La zone où l'on dépose (ou choisit) les fichiers à traiter. | `src/outils/commun.tsx` |
+| `§BOITE-ECHEANCE` | Une date à N jours, jours ouvrés, semaines ou mois d'une autre, après ou | `src/lib/delais.ts` |
+| `§BOITE-ECRITURE` | Version 0.22.1 : les petits outils de rédaction (nombres et dates en toutes | `src/lib/ecriture.ts` |
+| `§BOITE-JOURS-OUVRES` | Les jours entre deux dates, bornes comprises, détaillés. | `src/lib/delais.ts` |
+| `§BOITE-LETTRES` | Un nombre entier en toutes lettres, selon l'orthographe traditionnelle (traits | `src/lib/ecriture.ts` |
 | `§BOITE-MASQUER` | Version 0.22.0 : effacer pour de bon des données avant un envoi | `src/outils/Masquer.tsx` |
+| `§BOITE-NOMS` | Une liste de noms mise au même format. Le nom de famille est reconnu à ses | `src/lib/ecriture.ts` |
+| `§BOITE-OUTIL-ADRESSE` | Version 0.22.1 : le bloc d'adresse, la formule d'appel et la formule de | `src/outils/Adresse.tsx` |
+| `§BOITE-OUTIL-AGE` | Version 0.22.1 : l'âge à une date (au 31 décembre de l'année, pour la | `src/outils/AgeSemaine.tsx` |
+| `§BOITE-OUTIL-COMPTER` | Version 0.22.1 : mots, caractères, phrases d'un texte, et ce qu'il reste | `src/outils/Compter.tsx` |
+| `§BOITE-OUTIL-ECHEANCE` | Version 0.22.1 : une échéance (« deux mois à compter de la | `src/outils/Echeance.tsx` |
+| `§BOITE-OUTIL-LETTRES` | Version 0.22.1 : un nombre, un montant ou une date en toutes lettres, | `src/outils/EnLettres.tsx` |
+| `§BOITE-OUTIL-NOMS` | Version 0.22.1 : une liste de noms (une personne par ligne) mise au même | `src/outils/Noms.tsx` |
+| `§BOITE-OUTIL-OUVRES` | Version 0.22.1 : les jours ouvrés entre deux dates, bornes comprises, | `src/outils/JoursOuvres.tsx` |
+| `§BOITE-OUTIL-RELIRE` | Version 0.22.1 : relire un texte collé (un message, un paragraphe d'une | `src/outils/Relire.tsx` |
+| `§BOITE-OUTIL-SIGLES` | Version 0.22.1 : les sigles de l'Éducation nationale, dans les deux sens | `src/outils/Sigles.tsx` |
+| `§BOITE-OUTIL-VACANCES` | Version 0.22.1 : les vacances scolaires des zones A, B et C et les jours | `src/outils/Vacances.tsx` |
 | `§BOITE-OUTILS` | Version 0.22.0 : les écrans des outils, chargés seulement quand on les ouvre | `src/outils/index.tsx` |
 | `§BOITE-PAGE` | Version 0.22.0 : la boîte à outils en page (#/outils), pour les écrans étroits, le | `src/ecrans/Outils.tsx` |
 | `§BOITE-PAGES` | Version 0.22.0 : les numéros de pages tels qu'on les tape (« 1-3, 5, 8- »). | `src/lib/pages.ts` |
@@ -168,6 +185,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CALENDRIER-JEU-DE-DONNEES` | Lot 13 : la conversion du calendrier scolaire officiel en vacances de l'outil. | `src/lib/calendrierScolaire.ts` |
 | `§CALENDRIER-OFFICIEL` | Lot 13 : le calendrier scolaire officiel, lu sur data.education.gouv.fr. | `src/technique/calendrierScolaire.ts` |
 | `§CALENDRIER-PAGE` | Le calendrier de la division : événements, absences, échéances, fériés et vacances. | `src/ecrans/Calendrier.tsx` |
+| `§CALENDRIER-ZONES` | Version 0.22.1 : les vacances d'une zone (A, B ou C) pour une année scolaire, | `src/lib/calendrierScolaire.ts` |
 
 ## CAPTURES
 

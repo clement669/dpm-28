@@ -2,7 +2,7 @@
  * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
  * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * §BOITE-CATALOGUE — Version 0.22.0 : le catalogue de la boîte à outils.
+ * §BOITE-CATALOGUE — Version 0.22.0 : le catalogue de la boîte à outils (0.22.1 : dates et délais, rédaction).
  *
  * Les outils dont la logique sert déjà dans l'outil (lecture des scans, tableaux, dates…) rendent
  * aussi service seuls, hors de tout dossier : la boîte à outils les rassemble, par familles. Tout se
@@ -14,7 +14,7 @@
  * l'aide (boite-a-outils.md).
  */
 
-export type FamilleId = "pdf" | "extraction";
+export type FamilleId = "pdf" | "extraction" | "dates" | "redaction";
 
 export interface Famille {
   id: FamilleId;
@@ -42,6 +42,8 @@ export interface Outil {
 export const FAMILLES: Famille[] = [
   { id: "pdf", titre: "PDF", icone: "fr-icon-file-pdf-line", resume: "Alléger, rendre cherchable, assembler, découper, réorganiser, masquer, annoter" },
   { id: "extraction", titre: "Extraction", icone: "fr-icon-magic-line", resume: "Tirer d'un document un tableau, des dates, du texte, des coordonnées" },
+  { id: "dates", titre: "Dates et délais", icone: "fr-icon-calendar-2-line", resume: "Jours ouvrés, échéances, vacances scolaires, âge et semaine" },
+  { id: "redaction", titre: "Rédaction", icone: "fr-icon-quill-pen-line", resume: "Relire, adresser, écrire en toutes lettres, sigles, noms, longueur d'un texte" },
 ];
 
 export const OUTILS: Outil[] = [
@@ -56,11 +58,26 @@ export const OUTILS: Outil[] = [
   { id: "tableau", famille: "extraction", titre: "Extraire un tableau", resume: "Le tableau d'une page, vers Excel, même sur un scan.", icone: "fr-icon-table-line", accepte: ["pdf", "image"] },
   { id: "dates", famille: "extraction", titre: "Extraire les dates", resume: "Les dates d'une note, en liste à copier ou dans votre agenda (.ics).", icone: "fr-icon-calendar-event-line", accepte: ["pdf", "image"] },
   { id: "texte", famille: "extraction", titre: "Extraire le texte", resume: "Le texte d'un scan, d'une photo ou d'un PDF, prêt à copier.", icone: "fr-icon-file-text-line", accepte: ["pdf", "image"] },
+  { id: "jours-ouvres", famille: "dates", titre: "Compter les jours ouvrés", resume: "Entre deux dates, jours fériés et vacances scolaires de la zone B compris.", icone: "fr-icon-calendar-line", accepte: [] },
+  { id: "echeance", famille: "dates", titre: "Calculer une échéance", resume: "Une date à N jours, jours ouvrés ou mois d'une autre, reportée au jour ouvré.", icone: "fr-icon-timer-line", accepte: [] },
+  { id: "vacances", famille: "dates", titre: "Vacances et jours fériés", resume: "Les vacances des zones A, B et C et les jours fériés d'une année, pour l'agenda.", icone: "fr-icon-sun-line", accepte: [] },
+  { id: "age-semaine", famille: "dates", titre: "Âge et semaine", resume: "L'âge à une date (au 31 décembre…), le jour et le numéro de semaine.", icone: "fr-icon-user-star-line", accepte: [] },
+  { id: "relire", famille: "redaction", titre: "Relire un texte", resume: "Orthographe, grammaire et charte rédactionnelle de l'État, sur un texte collé.", icone: "fr-icon-quill-pen-line", accepte: [] },
+  { id: "adresse", famille: "redaction", titre: "Adresse et formules", resume: "Bloc d'adresse, formule d'appel et de politesse d'une école, d'un établissement, d'une mairie.", icone: "fr-icon-mail-line", accepte: [] },
+  { id: "en-lettres", famille: "redaction", titre: "En toutes lettres", resume: "Un montant, un nombre ou une date en toutes lettres, pour un arrêté.", icone: "fr-icon-font-size", accepte: [] },
+  { id: "sigles", famille: "redaction", titre: "Sigles", resume: "Le sens d'un sigle de l'Éducation nationale, ou le sigle d'un nom.", icone: "fr-icon-book-2-line", accepte: [] },
+  { id: "noms", famille: "redaction", titre: "Uniformiser des noms", resume: "Une liste de noms mise au même format (« Marie DUPONT »), triée, sans doublons.", icone: "fr-icon-user-line", accepte: [] },
+  { id: "compter", famille: "redaction", titre: "Compter mots et caractères", resume: "La longueur d'un texte, et ce qu'il reste avant la limite d'un formulaire.", icone: "fr-icon-hashtag", accepte: [] },
   { id: "coordonnees", famille: "extraction", titre: "Relever les coordonnées", resume: "Les adresses électroniques, téléphones et UAI d'un document, en liste.", icone: "fr-icon-at-line", accepte: ["pdf", "image"] },
 ];
 
 /** Les outils déjà disponibles (les autres viennent avec les versions suivantes). */
-export const OUTILS_PRETS = new Set<string>(["cherchable", "alleger", "assembler", "decouper", "reorganiser", "photos", "masquer", "annoter", "tableau", "dates", "texte", "coordonnees"]);
+export const OUTILS_PRETS = new Set<string>([
+  "cherchable", "alleger", "assembler", "decouper", "reorganiser", "photos", "masquer", "annoter",
+  "tableau", "dates", "texte", "coordonnees",
+  "jours-ouvres", "echeance", "vacances", "age-semaine",
+  "relire", "adresse", "en-lettres", "sigles", "noms", "compter",
+]);
 
 export const outilsDisponibles = () => OUTILS.filter((o) => OUTILS_PRETS.has(o.id));
 export const familleDe = (id: FamilleId) => FAMILLES.find((f) => f.id === id)!;

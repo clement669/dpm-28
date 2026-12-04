@@ -100,3 +100,15 @@ export function adresseCalendrier(depuis: string): string {
   const requete = Object.entries(p).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
   return `https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire/records?${requete}`;
 }
+
+/**
+ * §CALENDRIER-ZONES — Version 0.22.1 : les vacances d'une zone (A, B ou C) pour une année scolaire,
+ * pour la boîte à outils. Les académies d'une même zone ont les mêmes dates : on en lit une seule.
+ */
+export const ACADEMIE_DE_ZONE: Record<"A" | "B" | "C", string> = { A: "Lyon", B: "Orléans-Tours", C: "Paris" };
+export function adresseCalendrierZone(zone: "A" | "B" | "C", anneeScolaire: string): string {
+  const where = `zones="Zone ${zone}" and location="${ACADEMIE_DE_ZONE[zone]}" and annee_scolaire="${anneeScolaire}"`;
+  const p = { select: "description,population,start_date,end_date,annee_scolaire", where, order_by: "start_date", limit: "50" };
+  const requete = Object.entries(p).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
+  return `https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire/records?${requete}`;
+}
