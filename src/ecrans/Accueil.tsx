@@ -135,6 +135,8 @@ export function Accueil() {
     { id: "division", titre: "État de la division", description: "Vue d'ensemble des dossiers ouverts", icone: "fr-icon-bar-chart-box-line", teinte: "orange-terre-battue", action: () => aller({ page: "division" }) },
     { id: "indicateurs", titre: "Indicateurs", description: "Échéances tenues, temps d'attente, charge", icone: "fr-icon-line-chart-line", teinte: "blue-cumulus", action: () => aller({ page: "indicateurs" }) },
     // Lot 16 : l'ancienne tuile « Outils (bientôt) » devient « Courriers », à la même place chez chacun.
+    // 0.22.0 : la boîte à outils (PDF, scans, tableaux, dates…), aussi en barre sur grand écran.
+    { id: "boite", titre: "Boîte à outils", description: "PDF, scans, tableaux, dates : des outils pour vos fichiers", icone: "fr-icon-tools-line", teinte: "purple-glycine", action: () => aller({ page: "outils" }) },
     { id: "outils", titre: "Courriers", description: "Un courrier personnalisé pour chaque école, établissement ou mairie", icone: "fr-icon-mail-line", teinte: "yellow-tournesol", action: () => aller({ page: "courriers" }) },
     ...(estAdministrateur(m.moiReel) && !m.enTantQue
       ? [

@@ -18,6 +18,8 @@
  * du démarrage. Si un jour il faut une étape de plus (une charte à accepter, par exemple), c'est
  * là qu'on l'ajoute, et nulle part ailleurs.
  */
+import { BoiteAOutils } from "./components/BoiteAOutils";
+import { Outils } from "./ecrans/Outils";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { BandeauMiseAJour } from "./components/BandeauMiseAJour";
 import { BarreHaute } from "./components/BarreHaute";
@@ -316,6 +318,7 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         {route.page === "correcteur" && <Correcteur />}
         {route.page === "procedures" && <Procedures key={route.id ?? 0} id={route.id} />}
         {route.page === "documents" && <Procedures key={`d${route.id ?? 0}`} id={route.id} nature="Document" />}
+        {route.page === "outils" && <Outils famille={route.famille} outil={route.outil} />}
         {route.page === "registre" && (route.papillon && route.id ? <Papillon id={route.id} /> : <Registre key={route.id ?? 0} id={route.id} />)}
         {route.page === "courriers" && (
           <Suspense fallback={<p className="fr-text--sm texte-discret" role="status">Ouverture de l'éditeur de courriers…</p>}>
@@ -324,6 +327,7 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         )}
         </LimiteErreur>
       </main>
+      <BoiteAOutils />
       <IndicateurReseau />
       <Celebration />
       <Visite />

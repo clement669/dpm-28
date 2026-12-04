@@ -40,7 +40,7 @@ function chargerPdfJs(): Promise<PdfJs> {
   return pdfjs;
 }
 
-async function ouvrirPdf(octets: Uint8Array) {
+export async function ouvrirPdf(octets: Uint8Array) {
   const lib = await chargerPdfJs();
   const tache = lib.getDocument({ data: octets.slice() });
   const doc = await tache.promise;
@@ -139,7 +139,7 @@ function tourner(c: HTMLCanvasElement, quart: number): HTMLCanvasElement {
   return t;
 }
 
-function pivoter(c: HTMLCanvasElement, degres: number, relue = false): HTMLCanvasElement {
+export function pivoter(c: HTMLCanvasElement, degres: number, relue = false): HTMLCanvasElement {
   const t = toile(c.width, c.height);
   const ctx = t.getContext("2d", { willReadFrequently: relue })!;
   ctx.fillStyle = "#fff";
@@ -167,7 +167,7 @@ async function sensDeLecture(w: Travailleur, c: HTMLCanvasElement, prefere: numb
 }
 
 /** L'inclinaison (en degrés) qui rend les lignes de la page les plus nettes. */
-function inclinaison(c: HTMLCanvasElement): number {
+export function inclinaison(c: HTMLCanvasElement): number {
   const petite = reduire(c, Math.min(1, 900 / Math.max(c.width, c.height)));
   let meilleur = { angle: 0, v: -1 };
   for (let k = -30; k <= 30; k++) {
@@ -199,14 +199,14 @@ async function lire(image: HTMLCanvasElement | Blob, surAvance?: SurAvance, quar
 
 // ————————————————————————————————————————————————————————————— Pages
 
-function toile(l: number, h: number): HTMLCanvasElement {
+export function toile(l: number, h: number): HTMLCanvasElement {
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(l));
   c.height = Math.max(1, Math.round(h));
   return c;
 }
 
-async function dessinerPage(page: import("pdfjs-dist").PDFPageProxy, dpi: number): Promise<HTMLCanvasElement> {
+export async function dessinerPage(page: import("pdfjs-dist").PDFPageProxy, dpi: number): Promise<HTMLCanvasElement> {
   const vue = page.getViewport({ scale: dpi / 72 });
   const c = toile(vue.width, vue.height);
   const ctx = c.getContext("2d")!;
@@ -216,7 +216,7 @@ async function dessinerPage(page: import("pdfjs-dist").PDFPageProxy, dpi: number
   return c;
 }
 
-function reduire(source: HTMLCanvasElement, facteur: number): HTMLCanvasElement {
+export function reduire(source: HTMLCanvasElement, facteur: number): HTMLCanvasElement {
   if (facteur >= 1) return source;
   const c = toile(source.width * facteur, source.height * facteur);
   const ctx = c.getContext("2d")!;
@@ -225,12 +225,12 @@ function reduire(source: HTMLCanvasElement, facteur: number): HTMLCanvasElement 
   return c;
 }
 
-async function enJpeg(c: HTMLCanvasElement): Promise<Uint8Array> {
-  const blob = await new Promise<Blob>((ok, ko) => c.toBlob((b) => (b ? ok(b) : ko(new Error("Image impossible à produire"))), "image/jpeg", QUALITE_JPEG));
+export async function enJpeg(c: HTMLCanvasElement, qualite = QUALITE_JPEG): Promise<Uint8Array> {
+  const blob = await new Promise<Blob>((ok, ko) => c.toBlob((b) => (b ? ok(b) : ko(new Error("Image impossible à produire"))), "image/jpeg", qualite));
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-async function imageEnToile(f: Blob): Promise<HTMLCanvasElement> {
+export async function imageEnToile(f: Blob): Promise<HTMLCanvasElement> {
   const bmp = await createImageBitmap(f);
   const c = toile(bmp.width, bmp.height);
   const ctx = c.getContext("2d")!;

@@ -30,6 +30,7 @@ Les petites victoires du jour s'affichent dès la première : tâches terminées
 - **État de la division** et **Indicateurs** : la vue d'ensemble.
 - **Rédiger** : des documents écrits à plusieurs, en direct, comptes rendus, notes, ordres du jour ([en savoir plus](aide:documents)).
 - **Courriers** : un même courrier, personnalisé pour chaque école, établissement ou mairie, en Word ou par courriel ([en savoir plus](aide:courriers)).
+- **Boîte à outils** : alléger, assembler, découper un PDF, rendre un scan cherchable, tirer d'un document un tableau, des dates ou des coordonnées, sans rien envoyer ([en savoir plus](aide:boite-a-outils)). Sur grand écran, elle est aussi dans la barre du bord droit.
 - **Espace technicien** (administrateur) : retours, erreurs, usage, archives, export et sauvegarde ([en savoir plus](aide:technicien)).
 
 ### Ranger ses tuiles

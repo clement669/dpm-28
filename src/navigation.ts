@@ -54,7 +54,9 @@ export type Route =
   /** 0.20.2 : la bibliothèque de procédures ; une procédure ouverte. */
   | { page: "procedures"; id?: number }
   /** 0.20.3 : les documents rédigés à plusieurs ; un document ouvert. */
-  | { page: "documents"; id?: number };
+  | { page: "documents"; id?: number }
+  /** 0.22.0 : la boîte à outils ; une famille (« pdf ») ou un outil (« assembler ») ouvert. */
+  | { page: "outils"; famille?: string; outil?: string };
 
 /** §NAVIGATION-LIRE — Adresse → page. Les morceaux de l'adresse sont décodés ici, et ici seulement. */
 export function lireRoute(hash: string): Route {
@@ -86,6 +88,7 @@ export function lireRoute(hash: string): Route {
   if (morceaux[0] === "registre") return { page: "registre", id: Number(morceaux[1]) > 0 ? Number(morceaux[1]) : undefined, papillon: morceaux[2] === "papillon" };
   if (morceaux[0] === "documents") return { page: "documents", id: Number(morceaux[1]) > 0 ? Number(morceaux[1]) : undefined };
   if (morceaux[0] === "procedures") return { page: "procedures", id: Number(morceaux[1]) > 0 ? Number(morceaux[1]) : undefined };
+  if (morceaux[0] === "outils") return morceaux[1] === "famille" ? { page: "outils", famille: morceaux[2] } : { page: "outils", outil: morceaux[1] };
   if (morceaux[0] === "aide") return { page: "aide", article: morceaux[1], ancre: morceaux[2] };
   return { page: "accueil" };
 }
@@ -148,6 +151,8 @@ export function lienVers(r: Route): string {
       return `#/procedures${r.id ? `/${r.id}` : ""}`;
     case "documents":
       return `#/documents${r.id ? `/${r.id}` : ""}`;
+    case "outils":
+      return r.famille ? `#/outils/famille/${r.famille}` : `#/outils${r.outil ? `/${r.outil}` : ""}`;
     case "aide":
       return `#/aide${r.article ? `/${r.article}` : ""}${r.ancre ? `/${r.ancre}` : ""}`;
     default:

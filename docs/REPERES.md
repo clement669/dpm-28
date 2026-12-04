@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-449 repères, en 73 domaines.
+482 repères, en 74 domaines.
 
 ## ACCUEIL
 
@@ -114,6 +114,44 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§BARRE-HAUTE` | La barre du haut : le nom de l'outil, puis la pause, la cloche, les paramètres et le profil. | `src/components/BarreHaute.tsx` |
+
+## BOITE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§BOITE-ALLEGER` | Version 0.22.0 : un PDF trop lourd pour un courriel (§BOITE-PDF-ALLEGER). | `src/outils/Alleger.tsx` |
+| `§BOITE-ANNOTER` | Version 0.22.0 : un filigrane en diagonale (« Document de travail »…) et la | `src/outils/Annoter.tsx` |
+| `§BOITE-ASSEMBLER` | Version 0.22.0 : plusieurs PDF ou images en un seul PDF (§BOITE-PDF-ASSEMBLER). | `src/outils/Assembler.tsx` |
+| `§BOITE-BARRE` | Version 0.22.0 : la boîte à outils, toujours à portée de main. | `src/components/BoiteAOutils.tsx` |
+| `§BOITE-CATALOGUE` | Version 0.22.0 : le catalogue de la boîte à outils. | `src/lib/boiteOutils.ts` |
+| `§BOITE-CHERCHABLE` | Version 0.22.0 : rendre un PDF (ou une image) cherchable, hors de tout dossier. | `src/outils/Cherchable.tsx` |
+| `§BOITE-COMMUN` | Version 0.22.0 : les pièces communes aux écrans de la boîte à outils. | `src/outils/commun.tsx` |
+| `§BOITE-CONTENU` | Le contenu de la boîte, dans le panneau comme sur la page. | `src/components/BoiteAOutils.tsx` |
+| `§BOITE-COORDONNEES` | Version 0.22.0 : les adresses électroniques, numéros de téléphone et UAI | `src/lib/coordonnees.ts` |
+| `§BOITE-DATES` | Version 0.22.0 : les dates d'une note (calendrier DGESCO, circulaire…), relevées | `src/outils/Dates.tsx` |
+| `§BOITE-DECOUPER` | Version 0.22.0 : extraire des pages, ou faire un fichier par page ou par lot | `src/outils/Decouper.tsx` |
+| `§BOITE-DEPOT` | La zone où l'on dépose (ou choisit) les fichiers à traiter. | `src/outils/commun.tsx` |
+| `§BOITE-MASQUER` | Version 0.22.0 : effacer pour de bon des données avant un envoi | `src/outils/Masquer.tsx` |
+| `§BOITE-OUTILS` | Version 0.22.0 : les écrans des outils, chargés seulement quand on les ouvre | `src/outils/index.tsx` |
+| `§BOITE-PAGE` | Version 0.22.0 : la boîte à outils en page (#/outils), pour les écrans étroits, le | `src/ecrans/Outils.tsx` |
+| `§BOITE-PAGES` | Version 0.22.0 : les numéros de pages tels qu'on les tape (« 1-3, 5, 8- »). | `src/lib/pages.ts` |
+| `§BOITE-PDF` | Version 0.22.0 : les travaux sur les PDF de la boîte à outils. | `src/technique/pdfOutils.ts` |
+| `§BOITE-PDF-ALLEGER` | Un PDF « numérique » est réenregistré, sans perte (le texte reste du texte). | `src/technique/pdfOutils.ts` |
+| `§BOITE-PDF-ANNOTER` | Un filigrane en diagonale, et la numérotation des pages. | `src/technique/pdfOutils.ts` |
+| `§BOITE-PDF-ASSEMBLER` | Des PDF et des images, dans l'ordre donné, en un seul PDF. | `src/technique/pdfOutils.ts` |
+| `§BOITE-PDF-EXTRAIRE` | Les pages choisies (numérotées à partir de 1), dans l'ordre donné. | `src/technique/pdfOutils.ts` |
+| `§BOITE-PDF-MASQUER` | Un masquage qui efface pour de bon. Poser un rectangle noir sur un PDF ne | `src/technique/pdfOutils.ts` |
+| `§BOITE-PDF-PHOTOS` | Une photo de feuille, remise à plat d'après ses quatre coins (haut gauche, | `src/technique/pdfOutils.ts` |
+| `§BOITE-PDF-REORGANISER` | Un nouvel ordre de pages, chacune avec un quart de tour éventuel. | `src/technique/pdfOutils.ts` |
+| `§BOITE-PDF-VIGNETTES` | Les pages en petites images, pour les choisir, les ranger, les masquer. | `src/technique/pdfOutils.ts` |
+| `§BOITE-PERSPECTIVE` | Version 0.22.0 : une feuille photographiée de biais, remise à plat. | `src/lib/perspective.ts` |
+| `§BOITE-PHOTOS` | Version 0.22.0 : des photos de documents prises au téléphone, en un PDF propre | `src/outils/Photos.tsx` |
+| `§BOITE-PROPOSER` | Les outils qui conviennent à des fichiers déposés sur la boîte : chacun doit | `src/lib/boiteOutils.ts` |
+| `§BOITE-RELEVE` | Version 0.22.0 : les adresses électroniques, téléphones et UAI d'un document, | `src/outils/Coordonnees.tsx` |
+| `§BOITE-REORGANISER` | Version 0.22.0 : les pages en vignettes, à déplacer (en les glissant, ou avec | `src/outils/Reorganiser.tsx` |
+| `§BOITE-RESULTAT` | Le fichier produit : son nom, son poids, le bouton pour le télécharger. | `src/outils/commun.tsx` |
+| `§BOITE-TABLEAU` | Version 0.22.0 : le tableau d'une page, hors de tout dossier. Même lecture que | `src/outils/Tableau.tsx` |
+| `§BOITE-TEXTE` | Version 0.22.0 : le texte d'un scan, d'une photo ou d'un PDF, à copier ou à | `src/outils/Texte.tsx` |
 
 ## BULLE
 

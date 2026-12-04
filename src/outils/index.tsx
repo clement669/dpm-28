@@ -1,0 +1,25 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §BOITE-OUTILS — Version 0.22.0 : les écrans des outils, chargés seulement quand on les ouvre
+ * (pdf.js, la lecture des scans et pdf-lib pèsent lourd ; le reste de l'outil n'en est pas alourdi).
+ * Chaque outil reçoit les fichiers déposés sur la boîte avant son ouverture (§BOITE-COMMUN).
+ */
+import { ComponentType, lazy, LazyExoticComponent } from "react";
+import type { ProprietesOutil } from "./commun";
+
+export const ECRANS: Record<string, LazyExoticComponent<ComponentType<ProprietesOutil>>> = {
+  cherchable: lazy(() => import("./Cherchable")),
+  alleger: lazy(() => import("./Alleger")),
+  assembler: lazy(() => import("./Assembler")),
+  decouper: lazy(() => import("./Decouper")),
+  reorganiser: lazy(() => import("./Reorganiser")),
+  photos: lazy(() => import("./Photos")),
+  masquer: lazy(() => import("./Masquer")),
+  annoter: lazy(() => import("./Annoter")),
+  tableau: lazy(() => import("./Tableau")),
+  dates: lazy(() => import("./Dates")),
+  texte: lazy(() => import("./Texte")),
+  coordonnees: lazy(() => import("./Coordonnees")),
+};

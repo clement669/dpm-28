@@ -37,6 +37,15 @@ function Avance({ message, part }: { message: string; part?: number }) {
 
 /** §NUMERISATION-TABLEAU — Le tableau d'une page, à copier dans Excel ou à télécharger. */
 export function FenetreTableau({ piece, onFermer }: { piece: PieceJointe; onFermer: () => void }) {
+  return (
+    <Fenetre titre="Extraire un tableau" onFermer={onFermer} large>
+      <TableauExtrait nom={piece.nom} charger={() => source(piece)} />
+    </Fenetre>
+  );
+}
+
+/** Le contenu : dans la fenêtre d'une pièce jointe comme dans la boîte à outils (0.22.0). */
+export function TableauExtrait({ nom, charger }: { nom: string; charger: () => Promise<Uint8Array | Blob> }) {
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
   const [avance, setAvance] = useState<{ message: string; part?: number } | null>({ message: "Ouverture du document…" });
@@ -53,7 +62,7 @@ export function FenetreTableau({ piece, onFermer }: { piece: PieceJointe; onFerm
     void (async () => {
       try {
         const n = await import("../technique/numerisation");
-        const r = await n.motsDePage(await source(piece), page, (message, part) => vivant && setAvance({ message, part }));
+        const r = await n.motsDePage(await charger(), page, (message, part) => vivant && setAvance({ message, part }));
         if (!vivant) return;
         setPages(r.pages);
         // Avec des filets, la grille fait foi ; sinon, l'alignement des mots.
@@ -82,17 +91,17 @@ export function FenetreTableau({ piece, onFermer }: { piece: PieceJointe; onFerm
     return () => {
       vivant = false;
     };
-  }, [piece, page]);
+  }, [nom, page]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const excel = () => {
     if (!tableau?.length) return;
     const [tete, ...lignes] = tableau;
     const octets = classeur([{ nom: "Tableau", colonnes: tete, lignes: lignes.map((l) => l.map((c) => nombreFrancais(c) ?? c)) }]);
-    telecharger(octets, `${piece.nom.replace(/\.[^.]+$/, "")} - tableau page ${page}.xlsx`);
+    telecharger(octets, `${nom.replace(/\.[^.]+$/, "")} - tableau page ${page}.xlsx`);
   };
 
   return (
-    <Fenetre titre="Extraire un tableau" onFermer={onFermer} large>
+    <>
       <p className="fr-text--sm texte-discret">
         L'outil remet la page à l'endroit, repère le plus grand tableau (ses filets s'il en a) et en range les cases en colonnes. Relisez-le avant de vous en servir : sur un scan, un chiffre peut être mal lu, et l'écriture manuscrite n'est pas lue.
       </p>
@@ -145,7 +154,7 @@ export function FenetreTableau({ piece, onFermer }: { piece: PieceJointe; onFerm
           </ul>
         </>
       )}
-    </Fenetre>
+    </>
   );
 }
 

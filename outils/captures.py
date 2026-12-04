@@ -244,6 +244,14 @@ async def main():
         # Version 0.20.0 : le registre du courrier départ.
         await aller("#/registre", 1500)
         await capturer("registre")
+        # Version 0.22.0 : la boîte à outils, ouverte depuis la barre du bord droit.
+        await aller("#/", 1200)
+        await w.locator('.boite-barre__bouton[aria-label="Boîte à outils : tous les outils"]').click()
+        await w.locator(".lateral .boite-carte").first.wait_for()
+        await page.mouse.move(0, 0)
+        await page.wait_for_timeout(600)
+        await capturer("boite-a-outils")
+        await page.keyboard.press("Escape")
         await ouvrir("&theme=sombre")
         await capturer("theme-sombre")
         await ouvrir("&role=Chef%20de%20division&bureau=Division")

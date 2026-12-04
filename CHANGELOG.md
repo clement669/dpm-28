@@ -6,6 +6,28 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.22.0 — la boîte à outils : PDF et extraction (4 décembre 2026)
+
+- **Boîte à outils** : des outils pour les fichiers de tous les jours, hors de tout dossier. Tout
+  se fait sur le poste : aucun fichier n'est envoyé.
+  - Sur grand écran, une **barre fine le long du bord droit** (une icône par famille, le nom au
+    survol ou au clavier), qui décale la page au lieu de la recouvrir et se replie en onglet. Un
+    clic ouvre un **panneau** par-dessus la page en cours. Un **fichier glissé sur la barre** ouvre
+    les outils qui lui conviennent.
+  - Sur un écran étroit, une **page** (#/outils), ouverte depuis le menu ou la nouvelle tuile de
+    l'accueil ; chaque outil a son adresse.
+- **Outils PDF** : rendre un PDF cherchable ; alléger (sans perte pour un PDF numérique, pages
+  refaites à 150 ou 100 points par pouce pour un scan) ; assembler des PDF et des images, dans
+  l'ordre voulu ; découper (pages choisies, une page par fichier, lots de N pages, en ZIP) ;
+  réorganiser les pages sur leurs vignettes (déplacer, pivoter, retirer) ; **photos de documents
+  en PDF** (coins de la feuille repérés, ajustables, page remise à plat, niveaux de gris ou noir et
+  blanc) ; **masquer des données pour de bon** (pages masquées refaites en image : rien ne reste
+  dessous) ; filigrane en diagonale et numérotation des pages.
+- **Outils d'extraction** : tableau vers Excel, dates d'une note (liste à copier ou fichier .ics
+  pour l'agenda), texte d'un scan ou d'une photo, relevé des adresses électroniques, téléphones et
+  UAI d'un document (UAI nommés d'après l'annuaire, courriels prêts pour le champ « À »).
+- Aide : nouvel article « Boîte à outils », tuile ajoutée à l'article de l'accueil.
+
 ## 0.21.8 — des tableaux numérisés bien mieux lus (4 décembre 2026)
 
 - **Pages à l'envers ou couchées** : le copieur enregistre souvent une page dans le mauvais sens ;
