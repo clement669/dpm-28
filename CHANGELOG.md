@@ -6,6 +6,18 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.29.3 — ouverture plus rapide (5 décembre 2026)
+
+- Les pages lourdes ou rares se chargent à part, à leur première visite : carte (et sa
+  bibliothèque de cartographie), procédures et documents (et leur éditeur), registre, congés,
+  calendrier, indicateurs, pilotage, modèles, organigramme, correcteur, étiquettes, profil,
+  installation, diagnostic, gestion de l'équipe, espace technicien. Le fichier principal passe de
+  2,17 Mo à 1,15 Mo (de 655 à 351 Ko compressé) : l'outil s'ouvre environ deux fois plus vite sur
+  une connexion lente.
+- Le temps d'arriver, une page chargée à part affiche « Ouverture… » ; après une mise à jour en
+  cours de visite, un bouton **Recharger** (aide : Un souci ?).
+- Une bibliothèque de l'interface de Grist n'est plus embarquée en entier.
+
 ## 0.29.2 — correcteur et mise en forme dans la messagerie (5 décembre 2026)
 
 - Le **correcteur** souligne les fautes dans la saisie de la messagerie (la langue seulement).

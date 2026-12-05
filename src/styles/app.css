@@ -7301,3 +7301,9 @@ a.mention:hover { background: var(--background-action-low-blue-france-hover); }
 .tchat-mise-en-forme > button:hover { background: var(--background-action-low-blue-france); color: var(--text-action-high-blue-france); }
 .tchat-mise-en-forme > button::before { --icon-size: 1rem; }
 .bulle-tchat__texte strong { font-weight: 700; }
+
+/* §STYLE-CHARGEMENT-PAGE — Version 0.29.3 : une page chargée à part, le temps d'arriver. */
+.chargement-page { display: flex; align-items: center; justify-content: center; gap: 0.75rem; min-height: 40vh; color: var(--text-mention-grey); animation: fondu 0.3s 0.15s ease both; }
+.chargement-page__roue { width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 3px solid var(--background-action-low-blue-france); border-top-color: var(--background-action-high-blue-france); animation: roue 0.8s linear infinite; }
+@keyframes roue { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .chargement-page__roue { animation-duration: 2.4s; } }

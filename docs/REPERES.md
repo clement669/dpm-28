@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-627 repères, en 87 domaines.
+629 repères, en 87 domaines.
 
 ## ACCUEIL
 
@@ -378,6 +378,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DEMARRAGE-COQUILLE` | Le cadre commun de toutes les pages : barre du haut, bandeaux, contenu et pied. | `src/App.tsx` |
 | `§DEMARRAGE-ECRAN-INSTALLATION` | L'écran affiché quand le document ne contient pas encore tout ce qu'attend cette version. | `src/ecrans/Installation.tsx` |
 | `§DEMARRAGE-INSTALLATION` | L'administrateur a accepté la mise à jour du document : on crée ce qui manque, | `src/App.tsx` |
+| `§DEMARRAGE-PAGES-A-PART` | Lot 16, puis 0.29.3 (lot 19) : les pages lourdes ou rares se chargent à | `src/App.tsx` |
 | `§DEMARRAGE-PHASES` | Les états possibles de l'application, du chargement à l'outil prêt. | `src/App.tsx` |
 | `§DEMARRAGE-POINT-ENTREE` | Le tout premier fichier exécuté : il monte l'application dans la page. | `src/main.tsx` |
 | `§DEMARRAGE-SEQUENCE` | Les étapes 1 à 6 décrites en tête de fichier. Rappelée après une installation, | `src/App.tsx` |
@@ -943,6 +944,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-CARTE` | Lot 15 : l'outil Carte, ses zones colorées et leurs étiquettes | `src/styles/app.css` |
 | `§STYLE-CARTES-DOSSIERS` | Cartes de dossiers | `src/styles/app.css` |
 | `§STYLE-CELEBRATION-ERREURS` | Lot 7 : célébration et erreurs | `src/styles/app.css` |
+| `§STYLE-CHARGEMENT-PAGE` | Version 0.29.3 : une page chargée à part, le temps d'arriver. | `src/styles/app.css` |
 | `§STYLE-CONGES-CALENDRIER-DIVISION` | Lot 11 : congés et calendrier de la division | `src/styles/app.css` |
 | `§STYLE-CONTENU` | Contenu | `src/styles/app.css` |
 | `§STYLE-CORRECTEUR` | Lot 18 : soulignements, bulle de correction, zones corrigées, page du correcteur. | `src/styles/app.css` |

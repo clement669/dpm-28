@@ -41,51 +41,62 @@ import { etatDocument, installer, mettreAJourContenus } from "./donnees/installa
 import { transport } from "./donnees/transport";
 import { Accueil } from "./ecrans/Accueil";
 import { Bienvenue } from "./ecrans/Bienvenue";
-import { Diagnostic } from "./ecrans/Diagnostic";
-import { Equipe } from "./ecrans/Equipe";
 import { EtatDivision } from "./ecrans/EtatDivision";
-import { Indicateurs } from "./ecrans/Indicateurs";
 import { Aide } from "./ecrans/Aide";
-import { Impression, Technicien } from "./ecrans/Technicien";
 import { Console } from "./components/Console";
 import { HoteRetour } from "./components/Retour";
 import { installerJournal } from "./technique/journal";
 import { Apparence } from "./components/Apparence";
 import { IndicateurReseau } from "./components/IndicateurReseau";
-import { Conges } from "./ecrans/Conges";
-import { Calendrier } from "./ecrans/Calendrier";
 import { Annuaire } from "./ecrans/Annuaire";
-import { Carte } from "./ecrans/Carte";
 import { AUTEUR, CONTACT_AUTEUR } from "./lib/auteur";
-import { Modeles } from "./ecrans/Modeles";
-import { Organigramme } from "./ecrans/Organigramme";
-import { Correcteur } from "./ecrans/Correcteur";
-import { Papillon, Registre } from "./ecrans/Registre";
-import { Procedures } from "./ecrans/Procedures";
-// Lot 16 : la page des courriers (et son éditeur) se charge à part, à la première visite.
-// Si l'outil est resté ouvert pendant une mise à jour, l'ancien fichier de la page n'existe plus en
-// ligne : plutôt qu'une erreur, on propose de recharger (la nouvelle version s'ouvrira).
-const Courriers = lazy(() =>
-  import("./ecrans/Courriers").catch(() => ({
-    default: () => (
-      <section className="bloc etat-vide-illustre">
-        <span className="etat-vide-illustre__icone fr-icon-refresh-line" aria-hidden="true" />
-        <p className="fr-mb-1w"><strong>Une nouvelle version de l'outil est en ligne.</strong></p>
-        <p className="texte-discret fr-mb-2w">Rechargez la page pour ouvrir les courriers ; votre brouillon est gardé sur ce poste.</p>
-        <button type="button" className="fr-btn" onClick={() => location.reload()}>Recharger</button>
-      </section>
-    ),
-  })),
-);
+// §DEMARRAGE-PAGES-A-PART — Lot 16, puis 0.29.3 (lot 19) : les pages lourdes ou rares se chargent à
+// part, à leur première visite (la carte et sa bibliothèque, l'éditeur des écrits, l'espace
+// technicien…) : l'outil s'ouvre plus vite. Si l'outil est resté ouvert pendant une mise à jour,
+// l'ancien fichier de la page n'existe plus en ligne : plutôt qu'une erreur, on propose de recharger
+// (la nouvelle version s'ouvrira).
+function aPart<T extends Record<string, unknown>, K extends keyof T>(charger: () => Promise<T>, nom: K) {
+  return lazy(() =>
+    charger()
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      .then((m) => ({ default: m[nom] as React.ComponentType<any> }))
+      .catch(() => ({
+        default: () => (
+          <section className="bloc etat-vide-illustre">
+            <span className="etat-vide-illustre__icone fr-icon-refresh-line" aria-hidden="true" />
+            <p className="fr-mb-1w"><strong>Une nouvelle version de l'outil est en ligne.</strong></p>
+            <p className="texte-discret fr-mb-2w">Rechargez la page pour ouvrir celle-ci ; ce que vous étiez en train d'écrire est gardé sur ce poste.</p>
+            <button type="button" className="fr-btn" onClick={() => location.reload()}>Recharger</button>
+          </section>
+        ),
+      })),
+  ) as unknown as T[K];
+}
+const Courriers = aPart(() => import("./ecrans/Courriers"), "default");
+const Carte = aPart(() => import("./ecrans/Carte"), "Carte");
+const Procedures = aPart(() => import("./ecrans/Procedures"), "Procedures");
+const Technicien = aPart(() => import("./ecrans/Technicien"), "Technicien");
+const Impression = aPart(() => import("./ecrans/Technicien"), "Impression");
+const Registre = aPart(() => import("./ecrans/Registre"), "Registre");
+const Papillon = aPart(() => import("./ecrans/Registre"), "Papillon");
+const Pilotage = aPart(() => import("./ecrans/Pilotage"), "Pilotage");
+const PilotageAgent = aPart(() => import("./ecrans/Pilotage"), "PilotageAgent");
+const Indicateurs = aPart(() => import("./ecrans/Indicateurs"), "Indicateurs");
+const Conges = aPart(() => import("./ecrans/Conges"), "Conges");
+const Calendrier = aPart(() => import("./ecrans/Calendrier"), "Calendrier");
+const Modeles = aPart(() => import("./ecrans/Modeles"), "Modeles");
+const Organigramme = aPart(() => import("./ecrans/Organigramme"), "Organigramme");
+const Correcteur = aPart(() => import("./ecrans/Correcteur"), "Correcteur");
+const Etiquettes = aPart(() => import("./ecrans/Etiquettes"), "Etiquettes");
+const Profil = aPart(() => import("./ecrans/Profil"), "Profil");
+const Installer = aPart(() => import("./ecrans/Installer"), "Installer");
+const Diagnostic = aPart(() => import("./ecrans/Diagnostic"), "Diagnostic");
+const Equipe = aPart(() => import("./ecrans/Equipe"), "Equipe");
 import { compter, demarrerUsage } from "./technique/usage";
 import { Visite } from "./components/Visite";
-import { Etiquettes } from "./ecrans/Etiquettes";
-import { Pilotage, PilotageAgent } from "./ecrans/Pilotage";
-import { Profil } from "./ecrans/Profil";
 import { VueBureau } from "./ecrans/VueBureau";
 import { FicheDossier } from "./ecrans/FicheDossier";
 import { Installation } from "./ecrans/Installation";
-import { Installer } from "./ecrans/Installer";
 import { Reglages } from "./ecrans/Reglages";
 import { MesDossiers } from "./ecrans/MesDossiers";
 import { elementsManquants, EtatDocument } from "./grist/schema";
@@ -93,6 +104,16 @@ import { entretenirSession, fermerSession, ouvrirSession, Session } from "./gris
 import { libelleRole, nomAgent, trouverAgent } from "./lib/agents";
 import { peutGererEquipe } from "./lib/droits";
 import { useRoute } from "./navigation";
+
+/** Le temps qu'une page chargée à part arrive (une fraction de seconde, une fois par visite). */
+function ChargementPage() {
+  return (
+    <div className="chargement-page" role="status">
+      <span className="chargement-page__roue" aria-hidden="true" />
+      <span>Ouverture…</span>
+    </div>
+  );
+}
 
 /** §DEMARRAGE-PHASES — Les états possibles de l'application, du chargement à l'outil prêt. */
 type Phase =
@@ -316,6 +337,8 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
       )}
       <main className="contenu" key={window.location.hash}>
         <LimiteErreur cle={window.location.hash}>
+        {/* 0.29.3 : une page chargée à part s'annonce discrètement le temps d'arriver. */}
+        <Suspense fallback={<ChargementPage />}>
         {route.page === "accueil" && <Accueil />}
         {route.page === "mes-dossiers" && <MesDossiers />}
         {route.page === "dossier" && <FicheDossier id={route.id} />}
@@ -345,11 +368,8 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         {route.page === "outils" && <Outils famille={route.famille} outil={route.outil} />}
         {route.page === "listes" && <Listes id={route.id} />}
         {route.page === "registre" && (route.papillon && route.id ? <Papillon id={route.id} /> : <Registre key={route.id ?? 0} id={route.id} />)}
-        {route.page === "courriers" && (
-          <Suspense fallback={<p className="fr-text--sm texte-discret" role="status">Ouverture de l'éditeur de courriers…</p>}>
-            <Courriers />
-          </Suspense>
-        )}
+        {route.page === "courriers" && <Courriers />}
+        </Suspense>
         </LimiteErreur>
       </main>
       <BoiteAOutils />

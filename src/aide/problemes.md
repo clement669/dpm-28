@@ -18,6 +18,10 @@ L'outil explique ce qui s'est passé et vous rassure : vos données sont dans Gr
 
 Menu **Paramètres** → **Diagnostic technique** → **Recharger l'outil (dernière version)**. Sur iPhone, vous pouvez aussi fermer complètement l'application (balayer vers le haut dans le sélecteur d'apps), puis la rouvrir.
 
+## « Une nouvelle version de l'outil est en ligne » {#nouvelle-version}
+
+Pour s'ouvrir plus vite, l'outil ne charge certaines pages qu'à leur première visite : la carte, les procédures et documents, les courriers, le registre, les congés, le calendrier, l'espace technicien… Si une mise à jour est arrivée pendant que l'outil était ouvert, l'ancienne version de la page n'existe plus en ligne : l'outil vous le dit et propose **Recharger**. Ce que vous étiez en train d'écrire est gardé sur votre poste.
+
 ## Le diagnostic technique {#diagnostic}
 
 La page **Diagnostic technique** permet aussi de **tester les particules** qui fêtent un nouveau niveau ([Mon niveau](aide:reglages#niveau)). Elle vérifie la liaison avec Grist, l'accès aux pièces jointes, la sauvegarde du document, la lecture du calendrier scolaire officiel, les sources de l'annuaire, les contours des communes de la carte, l'état du réseau, la police, les icônes et la version. En cas de carte orange ou rouge, faites-en une capture d'écran et envoyez-la-moi : c'est souvent tout ce qu'il me faut pour comprendre.

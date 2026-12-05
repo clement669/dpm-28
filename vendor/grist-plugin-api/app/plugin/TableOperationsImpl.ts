@@ -4,7 +4,8 @@ import { BulkColValues } from "app/plugin/GristData";
 import { arrayRepeat } from "app/plugin/gutil";
 import { OpOptions, TableOperations, UpsertOptions } from "app/plugin/TableOperations";
 
-import { sortBy } from "lodash";
+// Pilotage DPM (0.29.3) : import ciblé, pour ne pas embarquer toute la bibliothèque lodash.
+import sortBy from "lodash/sortBy";
 import flatMap from "lodash/flatMap";
 import isEqual from "lodash/isEqual";
 import isUndefined from "lodash/isUndefined";
