@@ -265,7 +265,8 @@ function LigneAnnuaire({ fiche: f, onOuvrir }: { fiche: Fiche; onOuvrir: () => v
   const prefixe = usePrefixeSortie();
   return (
     <li className={`ligne-annuaire ligne-annuaire--${f.categorie}`}>
-      <button type="button" className="ligne-annuaire__principal" onClick={onOuvrir} aria-label={`${f.nom}, ${f.commune} : ouvrir la fiche`}>
+      {/* 0.29.4 : plus d'aria-label, qui masquait le texte visible ; « ouvrir la fiche » est dit en fin de ligne. */}
+      <button type="button" className="ligne-annuaire__principal" onClick={onOuvrir}>
         <span className={`ligne-annuaire__icone ${icone(f.categorie)}`} aria-hidden="true" />
         <span className="ligne-annuaire__texte">
           <span className="ligne-annuaire__nom">{f.nom}</span>
@@ -280,6 +281,7 @@ function LigneAnnuaire({ fiche: f, onOuvrir }: { fiche: Fiche; onOuvrir: () => v
             <span className="ligne-annuaire__responsable ligne-annuaire__responsable--vide">Direction à compléter</span>
           ) : null}
         </span>
+      <span className="fr-sr-only"> : ouvrir la fiche</span>
       </button>
       <span className="ligne-annuaire__actions">
         {f.telephone && (

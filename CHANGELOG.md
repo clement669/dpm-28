@@ -6,6 +6,19 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.29.4 — accessibilité (5 décembre 2026)
+
+- Toutes les pages ont été contrôlées avec axe-core, en thème clair et en thème sombre (34 pages,
+  référentiel RGAA 4.1) ; il ne relève plus aucune anomalie.
+- **Contrastes** : les jalons passés, les filtres inactifs, les jours hors du mois du calendrier
+  et les postes vacants de l'organigramme sont écrits dans un gris plus foncé ; la recherche
+  partout est lisible en thème sombre.
+- **Lecteurs d'écran** : le nom des boutons reprend le texte affiché (avatar, fiches de
+  l'annuaire, bouton Discussion des procédures) ; les résultats de la recherche partout ne
+  contiennent plus de bouton dans l'option.
+- Une section **Accessibilité** dans l'aide (À propos) dit ce que l'on peut attendre de l'outil et
+  comment signaler une page qui résiste.
+
 ## 0.29.3 — ouverture plus rapide (5 décembre 2026)
 
 - Les pages lourdes ou rares se chargent à part, à leur première visite : carte (et sa

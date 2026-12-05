@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-629 repères, en 87 domaines.
+630 repères, en 87 domaines.
 
 ## ACCUEIL
 
@@ -930,6 +930,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§STYLE-ACCESSIBILITE` | Version 0.29.4 (lot 19) : corrections de l'audit d'accessibilité (RGAA 4.1). | `src/styles/app.css` |
 | `§STYLE-ACCUEIL-PERSONNALISE` | Lot 7 : accueil personnalisé | `src/styles/app.css` |
 | `§STYLE-AFFECTATION-DANS-FICHE` | Affectation dans la fiche | `src/styles/app.css` |
 | `§STYLE-AIDE-CONTEXTUELLE` | Lot 8 : aide contextuelle | `src/styles/app.css` |

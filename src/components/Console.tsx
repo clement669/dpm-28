@@ -256,15 +256,16 @@ function Palette({
         {resultat && <p className="console__resultat" role="status">{resultat}</p>}
         <ul className="console__liste" id="console-liste" role="listbox" aria-label="Résultats">
           {filtrees.map((c, i) => (
+            // 0.29.4 : l'option elle-même reçoit le clic (pas de bouton dans une option, RGAA 7.1).
             <li key={c.id} id={`console-${c.id}`} role="option" aria-selected={i === choix} className={i === 0 || filtrees[i - 1].groupe !== c.groupe ? "console__debut-groupe" : undefined} data-groupe={i === 0 || filtrees[i - 1].groupe !== c.groupe ? c.groupe : undefined}>
-              <button type="button" tabIndex={-1} className="console__commande" onMouseEnter={() => setChoix(i)} onClick={() => void executer(c)}>
+              <div className="console__commande" onMouseEnter={() => setChoix(i)} onClick={() => void executer(c)}>
                 <span className={`${c.icone} fr-icon--sm console__icone`} aria-hidden="true" />
                 <span className="console__textes">
                   <span className="console__titre">{c.titre}</span>
                   {c.detail && <span className="console__detail">{c.detail}</span>}
                 </span>
                 {i === choix && <kbd className="touche console__entree" aria-hidden="true">Entrée</kbd>}
-              </button>
+              </div>
             </li>
           ))}
           {filtrees.length === 0 && <li className="console__vide">{requete.trim() ? "Rien trouvé. Essayez un autre mot, ou une partie du nom." : "Tapez quelques lettres."}</li>}

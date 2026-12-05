@@ -41,7 +41,9 @@ function AvatarSeul({ nom, email, taille, reglage, avatars }: { nom: string; ema
       ) : a.type === "icone" ? (
         <span className={`avatar__icone ${a.valeur}`} />
       ) : (
-        initiales(nom, email)
+        // 0.29.4 : les initiales sont dessinées par la feuille de style, pas écrites : un bouton qui porte
+        // un avatar garde ainsi un nom accessible cohérent avec ce qu'on voit (« Mon profil »).
+        <span className="avatar__initiales" data-initiales={initiales(nom, email)} />
       )}
     </span>
   );

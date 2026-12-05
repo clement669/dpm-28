@@ -482,10 +482,11 @@ function PageProcedure({ p }: { p: Procedure }) {
           <button
             type="button"
             className="fr-btn fr-btn--sm fr-btn--secondary fr-icon-chat-3-line fr-btn--icon-left"
-            aria-label={`Discussion de ${mots.le}${nonLu ? ` : ${nonLu} message(s) non lu(s)` : messages ? ` : ${messages} message(s)` : ""}`}
             onClick={() => setPanneau("discussion")}
           >
+            {/* 0.29.4 (RGAA 6.1) : pas d'aria-label ; le nombre est dit par un texte réservé aux lecteurs d'écran. */}
             Discussion
+            {(nonLu > 0 || messages > 0) && <span className="fr-sr-only">{nonLu ? ` : ${nonLu} message(s) non lu(s)` : ` : ${messages} message(s)`}</span>}
             {(nonLu > 0 || messages > 0) && <span className={`pastille-nombre${nonLu ? " pastille-nombre--nouveau" : ""}`} aria-hidden="true">{nonLu || messages}</span>}
           </button>
           <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-file-download-line fr-btn--icon-left" title="Télécharger en Word (.docx)" onClick={() => void telechargerWord(editeurRef.current, p.titre, lirePapier(m.configuration[CLE_PAPIER]), m.agents)}>Word</button>

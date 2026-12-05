@@ -18,6 +18,19 @@ Le texte complet se trouve dans les fichiers LICENSE et AUTEUR-ET-LICENCE.md du 
 
 Une administration que l'outil intéresserait peut s'adresser à moi : je serais heureux d'en parler, et de l'accompagner dans son installation ou son adaptation, dans le respect des règles qui s'imposent aux agents publics.
 
+## Accessibilité {#accessibilite}
+
+L'outil suit le Référentiel général d'amélioration de l'accessibilité (RGAA 4.1), sans avoir fait l'objet d'un audit officiel : il n'a donc pas de déclaration de conformité. À chaque version, je passe toutes ses pages au crible d'un outil de contrôle automatique (axe-core), en thème clair et en thème sombre ; la version 0.29.4 a corrigé tout ce qu'il relevait (contrastes, noms des boutons, listes de choix).
+
+Ce que vous pouvez attendre :
+
+- tout se fait **au clavier** : Tab pour avancer, Entrée ou Espace pour agir, Échap pour fermer ; **Ctrl K** ouvre la recherche partout ;
+- les boutons et les champs ont un nom lu par les **lecteurs d'écran**, et les nouveautés (enregistrement, message reçu) sont annoncées ;
+- le **thème sombre** se choisit dans Réglages (ou suit votre ordinateur), et les **animations** s'effacent si votre ordinateur demande de les réduire ;
+- un texte agrandi par le navigateur (Ctrl +) reste lisible jusqu'à 200 %.
+
+Un contrôle automatique ne voit pas tout. Si une page vous résiste, au clavier, à la loupe ou au lecteur d'écran, dites-le-moi : c'est une anomalie à corriger, comme une autre.
+
 ## Ce qu'il doit aux autres {#credits}
 
 L'outil repose sur des briques libres et publiques, que je remercie : le Système de design de l'État (DSFR), Grist et son instance de l'État, React, Leaflet, le Plan IGN, et les données ouvertes du ministère de l'Éducation nationale, de Service-Public, du ministère de l'Intérieur, de geo.api.gouv.fr et de la Base Adresse Nationale.

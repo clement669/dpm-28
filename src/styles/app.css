@@ -3747,8 +3747,10 @@ button.notification__merci:hover { transform: scale(1.04); }
   border: 0;
   font-size: 1.0625rem;
   background: transparent;
+  color: var(--text-default-grey); /* 0.29.4 : lisible en thème sombre (RGAA 3.2). */
   outline: none;
 }
+.console__saisie input::placeholder { color: var(--text-mention-grey); opacity: 1; }
 
 .console__liste { flex: 1; margin: 0; padding: 0.375rem; overflow-y: auto; list-style: none; }
 
@@ -7307,3 +7309,16 @@ a.mention:hover { background: var(--background-action-low-blue-france-hover); }
 .chargement-page__roue { width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 3px solid var(--background-action-low-blue-france); border-top-color: var(--background-action-high-blue-france); animation: roue 0.8s linear infinite; }
 @keyframes roue { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .chargement-page__roue { animation-duration: 2.4s; } }
+
+/* §STYLE-ACCESSIBILITE — Version 0.29.4 (lot 19) : corrections de l'audit d'accessibilité (RGAA 4.1). */
+.avatar__initiales::before { content: attr(data-initiales); }
+/* Contrastes (RGAA 3.2) : plus d'opacité sur du texte ; des gris assez foncés pour être lus. */
+.jalon--passe { opacity: 1; }
+.jalon--passe .tache__titre, .jalon--passe .jalon__date, .jalon--passe .jalon__date strong, .jalon--passe .texte-discret { color: var(--text-mention-grey); }
+.jalon--passe .jalon__date, .jalon--passe .tache__titre { text-decoration-color: var(--text-mention-grey); }
+.etiquette--filtre { opacity: 1; filter: saturate(0.35); }
+.etiquette--filtre:hover { opacity: 1; filter: saturate(0.8); }
+.etiquette--filtre[aria-pressed="true"] { filter: none; }
+.calendrier__jour--hors .calendrier__numero { color: var(--text-mention-grey); }
+.carte-organigramme__poste--vide { color: var(--text-mention-grey); }
+.console__commande { cursor: pointer; }
