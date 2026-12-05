@@ -24,6 +24,10 @@ L'affichage proposé à l'ouverture de « Mes dossiers » et des vues Bureau (li
 
 Un interrupteur par type de notification. Un type désactivé n'apparaît plus dans la cloche.
 
+## Messagerie {#messagerie}
+
+Comment la [messagerie](aide:messagerie#prevenu) vous prévient d'un nouveau message, en plus de l'encadré et du compteur : **un son** (deux notes discrètes, **Écouter** pour l'entendre) et **une notification de l'ordinateur** quand l'outil est en arrière-plan. Ces deux réglages valent pour l'appareil sur lequel vous les faites : laissez le son coupé sur un portable qui vous suit en réunion.
+
 ## Correcteur {#correcteur}
 
 Activez ou désactivez le [correcteur](aide:correcteur), et choisissez ce qu'il signale : **la langue** (orthographe et grammaire), ou **la langue et la rédaction** (aussi la typographie et la charte de l'État). Les règles que vous avez écartées pour vous s'y rétablissent d'un clic, comme les remarques ignorées.

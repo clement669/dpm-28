@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-613 repères, en 85 domaines.
+617 repères, en 85 domaines.
 
 ## ACCUEIL
 
@@ -594,6 +594,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§MESSAGERIE-ALERTE` | Les postes déjà connus de ce navigateur ; un nouveau venu est signalé. | `src/hooks/useMessagerie.tsx` |
+| `§MESSAGERIE-ANNONCES` | Version 0.28.4 : prévenir de l'arrivée d'un message. | `src/components/messagerie/Annonces.tsx` |
 | `§MESSAGERIE-AUTOCOLLANTS` | Version 0.28.3 (lot 17c) : les autocollants maison. | `src/components/messagerie/Autocollants.tsx` |
 | `§MESSAGERIE-BANDEAU-DIRECT` | Version 0.28.1 (lot 17c) : le bandeau d'un partage en direct. | `src/components/messagerie/Direct.tsx` |
 | `§MESSAGERIE-COMPLETER` | Remettre les clés que je tiens aux postes fiables qui ne les ont pas. | `src/hooks/useMessagerie.tsx` |
@@ -817,6 +818,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§REGLAGES-AFFICHAGE` | L'affichage d'une page (liste, calendrier, frise), selon les réglages de la personne. | `src/hooks/useAffichage.ts` |
 | `§REGLAGES-CORRECTEUR` | Lot 18 : le correcteur, pour soi (activé, niveau, ce qu'on a écarté). | `src/ecrans/Reglages.tsx` |
 | `§REGLAGES-LIRE` | Lit les réglages, en remplaçant prudemment tout ce qui manque ou paraît douteux. | `src/lib/parametres.ts` |
+| `§REGLAGES-MESSAGERIE` | 0.28.4 : comment la messagerie vous prévient (§TCHAT-ALERTES). Réglages | `src/ecrans/Reglages.tsx` |
 | `§REGLAGES-PAGE` | Mes réglages : apparence, affichage, messages, notifications, appels téléphoniques. | `src/ecrans/Reglages.tsx` |
 | `§REGLAGES-PARAMETRES` | Les réglages personnels de l'agent, rangés en JSON dans la colonne | `src/lib/parametres.ts` |
 | `§REGLAGES-PROFIL` | Mon profil : prénom, nom, accord des titres, anniversaire, avatar. | `src/ecrans/Profil.tsx` |
@@ -951,6 +953,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-JOURNAL` | Journal | `src/styles/app.css` |
 | `§STYLE-MES-REGLAGES` | Mes réglages | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE` | Version 0.27.0 (lot 17b) : la messagerie flottante. | `src/styles/app.css` |
+| `§STYLE-MESSAGERIE-ANNONCES` | Version 0.28.4 : l'arrivée d'un message. | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE-DIRECT` | Version 0.28.1 : partage en direct et suivi. | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE-MENTIONS` | Version 0.28.2 : mentions, épingles, recherche, tâche. | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE-OBJET` | Version 0.28.0 (lot 17c) : le repère partagé, un objet « intelligent ». | `src/styles/app.css` |
@@ -982,6 +985,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§TCHAT` | Version 0.27.0 (lot 17b) : les règles de la messagerie, sans interface ni chiffrement | `src/lib/tchat.ts` |
 | `§TCHAT-ACCUSES` | Qui a lu un message (les membres, hors son auteur, dont la lecture va jusqu'à | `src/lib/tchat.ts` |
+| `§TCHAT-ALERTES` | Version 0.28.4 : le son et les notifications du système, pour la messagerie. | `src/technique/alertesTchat.ts` |
 | `§TCHAT-ENVELOPPES-MANQUANTES` | Pour une conversation et une version de clé, les postes fiables des | `src/lib/tchat.ts` |
 | `§TCHAT-HORAIRES` | L'envoi différé suggéré (décision du 5 décembre 2026) : le week-end, un jour | `src/lib/tchat.ts` |
 | `§TCHAT-MENTIONS` | 0.28.2 : « @ » et « # » dans un message | `src/lib/tchat.ts` |

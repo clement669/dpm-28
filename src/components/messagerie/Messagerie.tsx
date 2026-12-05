@@ -30,6 +30,7 @@ import { ConversationTchat } from "./ConversationTchat";
 import { MesPostes, PosteEnAttente } from "./Postes";
 import { REDUIRE_MESSAGERIE } from "./ObjetRepere";
 import { BandeauDirect } from "./Direct";
+import { Annonces } from "./Annonces";
 import { glissePortable, repereGlisse } from "../../lib/ici";
 import { Repere } from "../../lib/reperes";
 
@@ -127,6 +128,8 @@ export function Messagerie() {
   });
   // §MESSAGERIE-DEPOT — 0.28.0 : un repère lâché sur la liste attend qu'on choisisse sa conversation.
   const [aEnvoyer, setAEnvoyer] = useState<Repere | null>(null);
+  const totalAvant = useRef(0);
+  const rebond = useRef(0);
   const [survolDepot, setSurvolDepot] = useState(false);
 
   // Les discussions des dossiers que je peux voir, par dernier message.
@@ -226,6 +229,9 @@ export function Messagerie() {
   const alertes = enAttente.length + nouveauxPostes.length;
   const filsNonLus = fils.reduce((s, f) => s + f.nonLus, 0);
   const total = t.nonLus;
+  // Le nombre « rebondit » quand un message arrive (pas quand on en lit).
+  if (total > totalAvant.current) rebond.current += 1;
+  totalAvant.current = total;
 
   const bouton = (
     <button
@@ -238,14 +244,29 @@ export function Messagerie() {
       aria-label={`Messagerie${total ? ` : ${total} message(s) non lu(s)` : ""}`}
       title="Messagerie"
     >
-      <span className="fr-icon-question-answer-line" aria-hidden="true" />
-      {total > 0 ? <span className="tchat-bouton__badge">{total > 99 ? "99+" : total}</span> : alertes || filsNonLus ? <span className="tchat-bouton__point" aria-hidden="true" /> : null}
+      <span key={`icone-${rebond.current}`} className="fr-icon-question-answer-line" aria-hidden="true" />
+      {total > 0 ? (
+        <span key={`nombre-${rebond.current}`} className="tchat-bouton__badge">
+          {total > 99 ? "99+" : total}
+        </span>
+      ) : alertes || filsNonLus ? <span className="tchat-bouton__point" aria-hidden="true" /> : null}
     </button>
+  );
+  const annonces = (place: string, enCours: number | null) => (
+    <Annonces
+      ouverte={enCours}
+      place={place}
+      onOuvrir={(id) => {
+        setPlein(false);
+        ouvrir({ v: "conv", id });
+      }}
+    />
   );
   if (!ouverte)
     return (
       <>
         <BandeauDirect />
+        {annonces("bouton", null)}
         {bouton}
       </>
     );
@@ -499,6 +520,7 @@ export function Messagerie() {
   return (
     <>
       <BandeauDirect />
+      {annonces(plein_ ? "haut" : coin, vue.v === "conv" ? vue.id : null)}
       <div
         ref={fenetre}
         className={`tchat-fenetre tchat-fenetre--${coin}${plein_ ? " tchat-fenetre--plein" : ""}`}

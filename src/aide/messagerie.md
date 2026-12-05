@@ -6,11 +6,22 @@ La messagerie sert aux échanges entre collègues qui ne concernent pas un dossi
 
 ## Ouvrir la messagerie {#ouvrir}
 
-Le bouton rond en bas à droite de l'écran ouvre la messagerie ; le nombre en rouge compte vos messages non lus. Un point rouge signale autre chose à voir (un poste à confirmer, une discussion de dossier non lue).
+Le bouton rond en bas à droite de l'écran ouvre la messagerie ; le nombre en rouge compte vos messages non lus (voir aussi [Être prévenu](aide:messagerie#prevenu)). Un point rouge signale autre chose à voir (un poste à confirmer, une discussion de dossier non lue).
 
 Sur ordinateur, la fenêtre se **déplace** par son bandeau : lâchez-la, elle se range dans le coin le plus proche et y restera à votre prochaine visite. Le bouton à quatre coins l'agrandit en **plein écran**, le trait la **réduit**. Sur un téléphone, elle occupe tout l'écran.
 
 Pour écrire à quelqu'un : le bouton **Nouvelle conversation** (la bulle avec un plus), ou **Message** sur sa fiche dans l'[organigramme](aide:organigramme). Choisissez plusieurs personnes pour créer un **groupe**, et donnez-lui un nom si vous voulez.
+
+## Être prévenu {#prevenu}
+
+Quand un message arrive dans une conversation que vous n'avez pas sous les yeux :
+
+- un **encadré** apparaît quelques secondes près du bouton de la messagerie : qui vous écrit (et dans quel groupe), et le début du message. Un clic ouvre la conversation, le survol le retient, la croix le ferme. Une mention de vous y est signalée en violet ;
+- le **nombre** du bouton rond rebondit, et la **cloche** compte aussi vos messages non lus, avec une ligne « Messagerie » en tête de sa liste ;
+- si vous l'avez activé dans [Mes réglages](aide:reglages#messagerie), un **son** discret ;
+- si vous l'avez activé et que l'outil est en arrière-plan (un autre onglet, une autre application), une **notification de l'ordinateur**. Comme l'outil vit dans un cadre de Grist, le navigateur ne le laisse pas demander lui-même cette permission : **Autoriser** ouvre un onglet de l'outil où la donner, puis **Essayer** vérifie que tout fonctionne. Certains navigateurs refusent malgré tout les notifications venant d'un cadre ; l'essai le dit, et l'encadré, le compteur et la cloche restent là.
+
+Tout cela se passe sur votre poste, à partir des messages déchiffrés : rien n'est enregistré dans le document Grist. Les messages déjà là quand vous ouvrez l'outil ne sont pas annoncés : le compteur suffit.
 
 ## Écrire et répondre {#ecrire}
 
@@ -95,7 +106,7 @@ Sur un nouveau poste, saisissez-la dans l'encadré **Ce poste attend d'être con
 
 - Le **texte** des messages (mentions comprises), les **repères partagés**, les **sondages et les votes**, les **autocollants**, les **réactions**, les **épingles** et le **nom des groupes** sont chiffrés sur votre poste avant de partir ; le document Grist ne contient que des suites de caractères illisibles.
 - Restent lisibles dans Grist, parce que l'outil en a besoin pour fonctionner : **qui** est membre de quelle conversation, **quand** un message a été envoyé et par qui, et jusqu'où chacun a lu. Pendant un partage en direct, Grist voit aussi que le message est réécrit (environ toutes les 45 secondes, et à chaque déplacement), jamais où vous êtes.
-- La messagerie ne crée **aucune notification** : un aperçu y serait lisible. Le compteur du bouton rond suffit.
+- La messagerie ne crée **aucune notification enregistrée** : un aperçu y serait lisible. Les encadrés, le compteur, la ligne de la cloche, le son et les notifications de l'ordinateur sont produits sur votre poste.
 - La vue **« en tant que »** de l'administrateur n'ouvre pas la messagerie.
 - La confiance repose sur la table des postes : seuls les postes créés par vous-même, et confirmés par vous, reçoivent vos clés. Quelqu'un qui pourrait modifier le document Grist ne pourrait donc pas s'y glisser sans laisser de trace : l'alerte de nouveau poste vous préviendrait. Vérifiez donc toujours l'empreinte avant de confirmer un poste.
 - Le navigateur garde la clé du poste dans son propre stockage. **Effacer les données du site** (ou une navigation privée) la fait disparaître : le poste devra être confirmé de nouveau.

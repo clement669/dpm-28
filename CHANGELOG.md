@@ -6,6 +6,19 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.28.4 — être prévenu d'un message (5 décembre 2026)
+
+- **Encadré** à l'arrivée d'un message dans une conversation qui n'est pas ouverte : qui écrit, le
+  début du message, mention signalée ; un clic ouvre la conversation, il s'efface seul après
+  quelques secondes (le survol le retient).
+- Le **nombre** du bouton de la messagerie rebondit à chaque arrivée.
+- La **cloche** compte les messages non lus de la messagerie, avec une ligne en tête de sa liste
+  (calculée sur le poste, rien n'est enregistré).
+- **Mes réglages › Messagerie**, propre à chaque appareil : un **son** discret (désactivé par
+  défaut) et les **notifications de l'ordinateur** quand l'outil est en arrière-plan. La permission
+  se donne dans un onglet de l'outil (autorisation-notifications.html), le cadre de Grist ne
+  pouvant pas la demander ; **Essayer** vérifie que le navigateur les laisse passer.
+
 ## 0.28.3 — sondages, événements et autocollants (5 décembre 2026)
 
 Fin du lot 17 (repères et messagerie).

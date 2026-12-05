@@ -31,7 +31,7 @@ import { LimiteErreur } from "./components/Erreur";
 import { CentreNotifications, useNotifications, useRappels } from "./components/CentreNotifications";
 import { chargerDonnees, Donnees, FournisseurMagasin, useMagasin } from "./donnees/magasin";
 import { FournisseurCorrecteur } from "./components/Correcteur";
-import { FournisseurMessagerie } from "./hooks/useMessagerie";
+import { FournisseurMessagerie, useMessagerie } from "./hooks/useMessagerie";
 import { Messagerie } from "./components/messagerie/Messagerie";
 import { actualiserCalendrierScolaire } from "./technique/calendrierScolaire";
 import { etatDocument, installer, mettreAJourContenus } from "./donnees/installation";
@@ -251,6 +251,8 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
   const m = useMagasin();
   const route = useRoute();
   const { nonLues } = useNotifications();
+  // 0.28.4 : les messages non lus de la messagerie comptent aussi dans la cloche (rappel en tête de liste).
+  const tchat = useMessagerie();
   useRappels();
   // Lot 9 : journal des erreurs et statistiques d'usage, anonymes.
   useEffect(() => {
@@ -282,7 +284,7 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         enDirect={m.enDirect}
         administrateur={peutGererEquipe(m.moi)}
         onDeconnexion={onDeconnexion}
-        nonLues={nonLues}
+        nonLues={nonLues + (tchat?.nonLus ?? 0)}
         notifications={(fermer) => <CentreNotifications onFermer={fermer} />}
         avant={<BoutonPause />}
         profil={<BlocNiveau />}

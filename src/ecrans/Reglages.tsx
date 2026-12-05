@@ -14,6 +14,8 @@ import { TypeNotification } from "../lib/referentiels";
 import { Nuancier } from "../components/Nuancier";
 import { NOMS_TEINTES, Theme } from "../lib/personnalisation";
 import { REGLES } from "../lib/redaction";
+import { useEffect, useState } from "react";
+import { demanderPermission, ecrireAlertes, EtatPermission, etatPermission, jouerCarillon, notifierSysteme, useAlertesTchat } from "../technique/alertesTchat";
 
 const THEMES: { valeur: Theme; titre: string; texte: string; icone: string }[] = [
   { valeur: "clair", titre: "Clair", texte: "Fond blanc, l'affichage habituel.", icone: "fr-icon-sun-line" },
@@ -142,6 +144,8 @@ export function Reglages() {
         </ul>
       </section>
 
+      <SectionMessagerie />
+
       <SectionCorrecteur />
 
       <Telephone />
@@ -229,6 +233,89 @@ function Telephone() {
           laissez-le désactivé sur un téléphone mobile, où ce 0 en trop ferait un appel vers l'étranger.
         </p>
       </div>
+    </section>
+  );
+}
+
+/**
+ * §REGLAGES-MESSAGERIE — 0.28.4 : comment la messagerie vous prévient (§TCHAT-ALERTES). Réglages
+ * propres à cet appareil : un poste de bureau peut sonner, un portable en réunion non.
+ */
+function SectionMessagerie() {
+  const a = useAlertesTchat();
+  const [permission, setPermission] = useState<EtatPermission>(etatPermission);
+  const [note, setNote] = useState("");
+  // De retour de l'onglet d'autorisation : la permission a peut-être changé.
+  useEffect(() => {
+    const f = () => setPermission(etatPermission());
+    window.addEventListener("focus", f);
+    document.addEventListener("visibilitychange", f);
+    return () => {
+      window.removeEventListener("focus", f);
+      document.removeEventListener("visibilitychange", f);
+    };
+  }, []);
+  const activerSysteme = async (oui: boolean) => {
+    ecrireAlertes({ systeme: oui });
+    setNote("");
+    if (!oui || permission === "granted") return;
+    const r = await demanderPermission();
+    if (r === "onglet") setNote("Un onglet s'est ouvert : autorisez-y les notifications, puis revenez ici et cliquez sur « Essayer ».");
+    else setPermission(r);
+  };
+  const essayer = () => {
+    const ok = notifierSysteme("Pilotage DPM", "Les notifications de la messagerie fonctionnent sur cet appareil.");
+    setNote(
+      ok
+        ? "Une notification vient de partir. Si elle ne s'est pas affichée, vérifiez le mode « Ne pas déranger » ou « Concentration » de l'ordinateur."
+        : "Le navigateur refuse les notifications à l'outil ici (dans le cadre de Grist, certains navigateurs les interdisent). Les encadrés et le compteur de la messagerie, eux, fonctionnent toujours.",
+    );
+  };
+  const etats: Record<EtatPermission, string> = {
+    granted: "Autorisées par le navigateur.",
+    default: "Pas encore autorisées par le navigateur.",
+    denied: "Refusées par le navigateur (pour changer d'avis : le cadenas à gauche de l'adresse, puis Notifications).",
+    indisponible: "Ce navigateur ne propose pas de notifications.",
+  };
+  return (
+    <section className="bloc" id="messagerie">
+      <h2 className="bloc__titre"><span className="fr-icon-question-answer-line" aria-hidden="true" /> Messagerie <BoutonAide cible="messagerie#prevenu" /></h2>
+      <p className="fr-text--sm texte-discret">
+        À l'arrivée d'un message, un encadré apparaît toujours près du bouton de la messagerie, et le compteur s'allume. En plus, sur cet appareil :
+      </p>
+      <div className="fr-toggle fr-toggle--label-left fr-mb-2w">
+        <input type="checkbox" className="fr-toggle__input" id="tchat-son" aria-describedby="tchat-son-aide" checked={a.son} onChange={(e) => { ecrireAlertes({ son: e.target.checked }); if (e.target.checked) jouerCarillon(); }} />
+        <label className="fr-toggle__label" htmlFor="tchat-son" data-fr-checked-label="Activé" data-fr-unchecked-label="Désactivé">
+          Un son à l'arrivée d'un message
+        </label>
+        <p className="fr-hint-text" id="tchat-son-aide">
+          Deux notes discrètes.{" "}
+          <button type="button" className="fr-link fr-text--xs" onClick={jouerCarillon}>Écouter</button>
+        </p>
+      </div>
+      <div className="fr-toggle fr-toggle--label-left">
+        <input type="checkbox" className="fr-toggle__input" id="tchat-systeme" aria-describedby="tchat-systeme-aide" checked={a.systeme} disabled={permission === "indisponible"} onChange={(e) => void activerSysteme(e.target.checked)} />
+        <label className="fr-toggle__label" htmlFor="tchat-systeme" data-fr-checked-label="Activé" data-fr-unchecked-label="Désactivé">
+          Une notification de l'ordinateur quand l'outil est en arrière-plan
+        </label>
+        <p className="fr-hint-text" id="tchat-systeme-aide">
+          {etats[permission]}{" "}
+          {a.systeme && permission !== "indisponible" && (
+            <button type="button" className="fr-link fr-text--xs" onClick={essayer}>Essayer</button>
+          )}
+          {a.systeme && permission === "default" && (
+            <>
+              {" · "}
+              <button type="button" className="fr-link fr-text--xs" onClick={() => void activerSysteme(true)}>Autoriser</button>
+            </>
+          )}
+        </p>
+      </div>
+      {note && (
+        <p className="fr-text--sm fr-mt-1w" role="status">
+          {note}
+        </p>
+      )}
     </section>
   );
 }

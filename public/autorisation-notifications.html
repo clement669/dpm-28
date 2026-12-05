@@ -1,0 +1,64 @@
+<!doctype html>
+<!--
+  Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+  Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+
+  §TCHAT-AUTORISATION — Version 0.28.4 : autoriser les notifications du système pour la messagerie.
+
+  L'outil vit dans un cadre de Grist, d'où le navigateur interdit de demander cette permission.
+  Cette petite page, ouverte dans un onglet à part, appartient à l'outil lui-même : elle peut la
+  demander. Elle ne fait rien d'autre, ne lit aucune donnée et ne garde rien.
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pilotage DPM — notifications de la messagerie</title>
+    <link rel="icon" href="icone-messagerie.png" />
+    <style>
+      :root { color-scheme: light dark; --bleu: #000091; --fond: #f6f6f6; --carte: #fff; --texte: #3a3a3a; --discret: #666; }
+      @media (prefers-color-scheme: dark) { :root { --bleu: #8585f6; --fond: #161616; --carte: #1e1e1e; --texte: #cecece; --discret: #929292; } }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: Marianne, "Segoe UI", Arial, sans-serif; background: var(--fond); color: var(--texte); }
+      main { max-width: 32rem; margin: 1.5rem; padding: 2rem; border-radius: 1rem; background: var(--carte); box-shadow: 0 8px 28px rgba(0, 0, 18, 0.12); text-align: center; }
+      img { width: 4rem; height: 4rem; }
+      h1 { margin: 1rem 0 0.5rem; font-size: 1.375rem; color: var(--texte); }
+      p { line-height: 1.5; }
+      .discret { font-size: 0.875rem; color: var(--discret); }
+      button { margin-top: 0.5rem; padding: 0.625rem 1.25rem; border: 0; border-radius: 0.25rem; font: inherit; font-weight: 500; color: #fff; background: #000091; cursor: pointer; }
+      button:hover { background: #1212ff; }
+      button:focus-visible { outline: 2px solid #0a76f6; outline-offset: 2px; }
+      #etat { min-height: 3rem; font-weight: 700; }
+      .ok { color: #18753c; } .non { color: #ce0500; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="icone-messagerie.png" alt="" />
+      <h1>Notifications de la messagerie</h1>
+      <p>Pour être prévenu d'un nouveau message quand l'outil est en arrière-plan, votre navigateur doit vous demander la permission ici, sur la page de l'outil.</p>
+      <button type="button" id="autoriser">Autoriser les notifications</button>
+      <p id="etat" role="status"></p>
+      <p class="discret">Une notification montre qui vous écrit et le début du message, sur votre écran seulement. Vous pourrez la retirer à tout moment dans les réglages du navigateur (le cadenas à gauche de l'adresse), ou dans « Mes réglages » de l'outil.</p>
+    </main>
+    <script>
+      const etat = document.getElementById("etat");
+      const bouton = document.getElementById("autoriser");
+      const montrer = (p) => {
+        if (p === "granted") {
+          etat.className = "ok";
+          etat.textContent = "C'est autorisé. Fermez cet onglet, revenez à l'outil et cliquez sur « Essayer » dans Mes réglages.";
+          bouton.hidden = true;
+        } else if (p === "denied") {
+          etat.className = "non";
+          etat.textContent = "Le navigateur a refusé. Pour changer d'avis : le cadenas à gauche de l'adresse, puis Notifications.";
+        } else etat.textContent = "";
+      };
+      if (!("Notification" in window)) {
+        etat.className = "non";
+        etat.textContent = "Ce navigateur ne propose pas de notifications.";
+        bouton.hidden = true;
+      } else montrer(Notification.permission);
+      bouton.addEventListener("click", async () => montrer(await Notification.requestPermission()));
+    </script>
+  </body>
+</html>

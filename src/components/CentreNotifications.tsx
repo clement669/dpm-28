@@ -4,6 +4,9 @@
  *
  * §NOTIFICATIONS-CENTRE — Le centre de notifications (la cloche) et la création des rappels d'échéance à l'ouverture.
  */
+import { useMessagerie } from "../hooks/useMessagerie";
+import { ouvrirMessagerie } from "./messagerie/Messagerie";
+import { titreConversation } from "../lib/tchat";
 import { useEffect, useMemo, useRef } from "react";
 import { BoutonAide } from "./Aide";
 import { useMagasin } from "../donnees/magasin";
@@ -72,6 +75,39 @@ export function CentreNotifications({ onFermer }: { onFermer: () => void }) {
     window.location.hash = e.lien.replace(/^#/, "");
   };
 
+  // 0.28.4 : la messagerie, rappelée en tête de la cloche. Calculé sur le poste, rien n'est
+  // enregistré dans Notifications (un aperçu y serait lisible) : la ligne disparaît quand on a lu.
+  const tchat = useMessagerie();
+  const convsNonLues = tchat ? tchat.mesConversations.filter((c) => tchat.nonLusDe(c) > 0) : [];
+  const ligneTchat =
+    tchat && tchat.nonLus > 0 ? (
+      <li className="notifications__element">
+        <button
+          type="button"
+          className="notification notification--nouvelle notification--messagerie"
+          onClick={() => {
+            onFermer();
+            ouvrirMessagerie();
+          }}
+        >
+          <span className="notification__icone fr-icon-question-answer-line" aria-hidden="true" />
+          <span className="notification__corps">
+            <span className="notification__titre">
+              Messagerie : {tchat.nonLus} message{tchat.nonLus > 1 ? "s" : ""} non lu{tchat.nonLus > 1 ? "s" : ""}
+            </span>
+            <span className="notification__texte">
+              {convsNonLues
+                .slice(0, 3)
+                .map((c) => titreConversation(c, m.agents, m.moi!.id, tchat.noms.get(c.id)))
+                .join(", ")}
+              {convsNonLues.length > 3 ? "…" : ""}
+            </span>
+          </span>
+          <span className="notification__point" aria-hidden="true" />
+        </button>
+      </li>
+    ) : null;
+
   return (
     <>
       <div className="panneau__entete">
@@ -82,12 +118,14 @@ export function CentreNotifications({ onFermer }: { onFermer: () => void }) {
           </button>
         )}
       </div>
-      {elements.length === 0 ? (
+      {elements.length === 0 && ligneTchat && <ul className="notifications">{ligneTchat}</ul>}
+      {elements.length === 0 && ligneTchat ? null : elements.length === 0 ? (
         <p className="panneau__vide">
           <span className="fr-icon-notification-3-line" aria-hidden="true" /> Aucune notification. Vous serez prévenu ici des affectations, demandes, échéances et messages.
         </p>
       ) : (
         <ul className="notifications">
+          {ligneTchat}
           {elements.slice(0, 40).map((e) => (
             <li key={e.cle} className="notifications__element">
               <button type="button" className={`notification ${e.lue ? "" : "notification--nouvelle"}`} onClick={() => ouvrir(e)}>

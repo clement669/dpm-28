@@ -16,6 +16,8 @@ La cloche, en haut à droite, vous prévient de ce qui vous concerne, et de cela
 - Un tableau de congés s'ouvre ou est validé, ou quelqu'un pose un congé pour vous.
 - On vous invite à un événement du calendrier de la division, ou cet événement change.
 
+Les messages de la [messagerie](aide:messagerie#prevenu) ne deviennent pas des notifications (leur aperçu serait lisible dans le document Grist) : une ligne **Messagerie : n messages non lus**, calculée sur votre poste, se place en tête de la cloche et compte dans son nombre ; elle disparaît quand vous les avez lus.
+
 Vous n'êtes jamais notifié de vos propres actions : vous savez déjà ce que vous avez fait. Chaque type s'active ou se désactive dans [Mes réglages](aide:reglages#notifications).
 
 ## Lire et ranger {#lire}
