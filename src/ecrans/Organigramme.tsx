@@ -12,6 +12,7 @@ import { useMemo, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { Avatar } from "../components/Avatar";
 import { PanneauLateral } from "../components/PanneauLateral";
+import { ouvrirMessagerie } from "../components/messagerie/Messagerie";
 import { useMagasin } from "../donnees/magasin";
 import { Agent, estEncadrant, libelleRole, lienPoste, nomAgent } from "../lib/agents";
 import { absencesDuJour, ensembleConges } from "../lib/conges";
@@ -106,6 +107,10 @@ function FichePersonne({ agent: a, absent }: { agent: Agent; absent: boolean }) 
       </div>
       <div className="fiche-personne__contacts">
         {a.poste && <a className="fr-btn fr-icon-phone-line fr-btn--icon-left" href={lienPoste(a.poste)}>Appeler le {a.poste}</a>}
+        {/* 0.27.0 : la messagerie chiffrée, en un clic. */}
+        {a.id !== m.moi?.id && !m.enTantQue && (
+          <button type="button" className="fr-btn fr-btn--secondary fr-icon-question-answer-line fr-btn--icon-left" onClick={() => ouvrirMessagerie({ agent: a.id })}>Message</button>
+        )}
         <a className="fr-btn fr-btn--secondary fr-icon-mail-line fr-btn--icon-left" href={`mailto:${a.email}`}>Écrire un courriel</a>
       </div>
       <h3 className="fr-h6 fr-mt-3w fr-mb-1w">Dossiers en cours</h3>

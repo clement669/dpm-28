@@ -1,0 +1,233 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §TCHAT — Version 0.27.0 (lot 17b) : les règles de la messagerie, sans interface ni chiffrement
+ * (celui-ci est dans src/technique/chiffrement.ts). Testées dans lot027.test.ts.
+ *
+ * Tables Grist (§SCHEMA-TCHAT) :
+ *  - ClesPostes : les postes de chaque agent (clé publique), et sa clé de secours ;
+ *  - Conversations : directes (deux personnes) ou de groupe ; membres, version de la clé ;
+ *  - Enveloppes : la clé d'une conversation (à une version), scellée pour un poste ;
+ *  - MessagesTchat : les messages chiffrés (texte, réaction), avec leur date de visibilité ;
+ *  - LecturesTchat : jusqu'où chacun a lu (les accusés de lecture, décision du 5 décembre 2026).
+ */
+import { Agent, nomAgent } from "./agents";
+import { feriesDe } from "./delais";
+
+export type EtatPoste = "attente" | "confirme" | "retire";
+
+export interface Poste {
+  id: number;
+  agent: number;
+  /** Qui a créé la ligne (formule de déclenchement user.Email) : un poste n'est fiable que créé par son agent. */
+  email: string;
+  nature: "poste" | "secours";
+  nom: string;
+  publique: JsonWebKey | null;
+  priveeChiffree: string;
+  etat: EtatPoste;
+  creeLe: number;
+  /** « premier » (premier poste de l'agent), « secours », ou « poste:12 » (confirmé par son poste 12). */
+  confirmePar: string;
+  confirmeLe: number;
+}
+
+export interface Conversation {
+  id: number;
+  nature: "directe" | "groupe";
+  /** Nom d'un groupe, chiffré avec la clé de la conversation (version 1). */
+  nomChiffre: string;
+  membres: number[];
+  version: number;
+  creePar: string;
+  creeLe: number;
+  dernierMessage: number;
+}
+
+export interface Enveloppe {
+  id: number;
+  conversation: number;
+  version: number;
+  poste: number;
+  contenu: string;
+}
+
+export interface MessageTchat {
+  id: number;
+  conversation: number;
+  version: number;
+  auteur: string;
+  quand: number;
+  /** Envoi différé : le message n'apparaît qu'à partir de cet instant (0 : tout de suite). */
+  visibleLe: number;
+  contenu: string;
+  supprime: boolean;
+}
+
+export interface LectureTchat {
+  id: number;
+  conversation: number;
+  agent: number;
+  dernierLu: number;
+  quand: number;
+}
+
+/** Ce que contient un message, une fois déchiffré. */
+export type Contenu =
+  | { t: "texte"; texte: string; reponse?: number }
+  | { t: "reaction"; cible: number; emoji: string; retire?: boolean }
+  | { t: "nom"; nom: string };
+
+export const REACTIONS = ["👍", "❤️", "😄", "🎉", "👀", "✅"];
+
+/** Le contexte lié au chiffrement d'une conversation à une version (§CHIFFREMENT-ENVELOPPE). */
+export const contexteCle = (conversation: number, version: number) => `${conversation}:${version}`;
+
+/**
+ * §TCHAT-POSTES-FIABLES — Les postes (et la clé de secours) auxquels on peut remettre les clés d'un
+ * agent : confirmés, créés par l'agent lui-même, et confirmés par une voie qui se vérifie : premier
+ * poste de l'agent, clé de secours, ou un autre de ses postes fiables, créé avant lui. Une ligne
+ * glissée dans la table par quelqu'un d'autre ne reçoit donc rien.
+ */
+export function postesFiables(postes: Poste[], agent: Agent): Poste[] {
+  const siens = postes.filter((p) => p.agent === agent.id && p.email.toLowerCase() === agent.email.toLowerCase() && p.etat === "confirme" && p.publique);
+  const fiables = new Map<number, Poste>();
+  const tries = [...siens].sort((a, b) => a.creeLe - b.creeLe || a.id - b.id);
+  const premier = tries.find((p) => p.nature === "poste" && p.confirmePar === "premier");
+  let change = true;
+  while (change) {
+    change = false;
+    for (const p of tries) {
+      if (fiables.has(p.id)) continue;
+      const par = p.confirmePar;
+      const ok =
+        (p === premier) ||
+        (p.nature === "poste" && par === "secours" && tries.some((s) => s.nature === "secours" && fiables.has(s.id))) ||
+        (par.startsWith("poste:") && fiables.has(Number(par.slice(6))) && fiables.get(Number(par.slice(6)))!.creeLe <= p.creeLe && fiables.get(Number(par.slice(6)))!.nature === "poste");
+      if (ok) {
+        fiables.set(p.id, p);
+        change = true;
+      }
+    }
+  }
+  return tries.filter((p) => fiables.has(p.id));
+}
+
+/** Les postes d'un agent en attente de confirmation (créés par lui). */
+export const postesEnAttente = (postes: Poste[], agent: Agent) =>
+  postes.filter((p) => p.agent === agent.id && p.nature === "poste" && p.etat === "attente" && p.email.toLowerCase() === agent.email.toLowerCase());
+
+/** La clé de secours active d'un agent. */
+export const secoursDe = (postes: Poste[], agent: Agent) => postesFiables(postes, agent).find((p) => p.nature === "secours");
+
+/**
+ * §TCHAT-ENVELOPPES-MANQUANTES — Pour une conversation et une version de clé, les postes fiables des
+ * membres qui n'ont pas encore leur enveloppe.
+ */
+export function enveloppesManquantes(c: Conversation, version: number, membres: Agent[], postes: Poste[], enveloppes: Enveloppe[]): Poste[] {
+  const deja = new Set(enveloppes.filter((e) => e.conversation === c.id && e.version === version).map((e) => e.poste));
+  return membres.filter((a) => c.membres.includes(a.id)).flatMap((a) => postesFiables(postes, a)).filter((p) => !deja.has(p.id));
+}
+
+/** La conversation directe entre deux personnes, si elle existe. */
+export function conversationDirecte(convs: Conversation[], a: number, b: number): Conversation | undefined {
+  return convs.find((c) => c.nature === "directe" && c.membres.length === 2 && c.membres.includes(a) && c.membres.includes(b));
+}
+
+/** Le nom d'une conversation vue par un agent : l'autre personne, ou le nom du groupe (ou ses membres). */
+export function titreConversation(c: Conversation, agents: Agent[], moi: number, nomGroupe?: string): string {
+  const autres = c.membres.filter((id) => id !== moi).map((id) => agents.find((a) => a.id === id)).filter((a): a is Agent => Boolean(a));
+  if (c.nature === "directe") return autres[0] ? nomAgent(autres[0]) : "Conversation";
+  if (nomGroupe?.trim()) return nomGroupe.trim();
+  return autres.map((a) => a.prenom || nomAgent(a)).join(", ") || "Groupe";
+}
+
+export const estVisible = (m: MessageTchat, maintenant: number) => !m.visibleLe || m.visibleLe <= maintenant;
+
+/** Les messages d'une conversation, dans l'ordre ; un message différé n'est vu que de son auteur avant l'heure. */
+export function messagesDe(messages: MessageTchat[], conversation: number, moi: string, maintenant: number): MessageTchat[] {
+  return messages.filter((m) => m.conversation === conversation && (estVisible(m, maintenant) || m.auteur.toLowerCase() === moi.toLowerCase())).sort((a, b) => a.id - b.id);
+}
+
+/** Jusqu'où un agent a lu une conversation. */
+export const dernierLu = (lectures: LectureTchat[], conversation: number, agent: number) =>
+  Math.max(0, ...lectures.filter((l) => l.conversation === conversation && l.agent === agent).map((l) => l.dernierLu));
+
+/** Les messages des autres, visibles et non lus (les réactions et les renommages ne comptent pas). */
+export function nonLusTchat(messages: MessageTchat[], lectures: LectureTchat[], c: Conversation, moi: Agent, maintenant: number, contenus?: Map<number, Contenu | null>): number {
+  const lu = dernierLu(lectures, c.id, moi.id);
+  return messages.filter(
+    (m) => m.conversation === c.id && m.id > lu && !m.supprime && estVisible(m, maintenant) && m.auteur.toLowerCase() !== moi.email.toLowerCase() && (!contenus || contenus.get(m.id)?.t !== "reaction"),
+  ).length;
+}
+
+/**
+ * §TCHAT-ACCUSES — Qui a lu un message (les membres, hors son auteur, dont la lecture va jusqu'à
+ * lui). En tête-à-tête, l'interface dit « Vu » ; en groupe, les petites pastilles des avatars.
+ */
+export function lecteurs(m: MessageTchat, c: Conversation, lectures: LectureTchat[], agents: Agent[]): Agent[] {
+  return c.membres
+    .map((id) => agents.find((a) => a.id === id))
+    .filter((a): a is Agent => Boolean(a) && a!.email.toLowerCase() !== m.auteur.toLowerCase())
+    .filter((a) => dernierLu(lectures, c.id, a.id) >= m.id);
+}
+
+/** Pour chaque lecteur, le dernier de mes messages qu'il a lu : les pastilles ne s'affichent qu'une fois, sous celui-là. */
+export function dernieresLectures(liste: MessageTchat[], c: Conversation, lectures: LectureTchat[], agents: Agent[]): Map<number, Agent[]> {
+  const r = new Map<number, Agent[]>();
+  for (const a of agents.filter((x) => c.membres.includes(x.id))) {
+    const lu = dernierLu(lectures, c.id, a.id);
+    const cible = [...liste].reverse().find((m) => m.id <= lu && m.auteur.toLowerCase() !== a.email.toLowerCase());
+    if (cible) r.set(cible.id, [...(r.get(cible.id) ?? []), a]);
+  }
+  return r;
+}
+
+/** Les réactions à un message : emoji → auteurs (la dernière réaction de chacun fait foi). */
+export function reactionsDe(cible: number, liste: MessageTchat[], contenus: Map<number, Contenu | null>): Map<string, string[]> {
+  const parAuteur = new Map<string, Map<string, boolean>>();
+  for (const m of liste) {
+    const c = contenus.get(m.id);
+    if (c?.t !== "reaction" || c.cible !== cible) continue;
+    const a = m.auteur.toLowerCase();
+    const x = parAuteur.get(a) ?? new Map<string, boolean>();
+    x.set(c.emoji, !c.retire);
+    parAuteur.set(a, x);
+  }
+  const r = new Map<string, string[]>();
+  for (const [a, x] of parAuteur) for (const [e, oui] of x) if (oui) r.set(e, [...(r.get(e) ?? []), a]);
+  return r;
+}
+
+/**
+ * §TCHAT-HORAIRES — L'envoi différé suggéré (décision du 5 décembre 2026) : le week-end, un jour
+ * férié, ou hors de 7 h 30 à 17 h 30, l'outil propose d'envoyer le message au prochain jour ouvré à
+ * 8 h 30. Une simple suggestion : rien n'empêche d'envoyer tout de suite.
+ */
+export function envoiDiffereSuggere(d: Date): Date | null {
+  const ouvre = (x: Date) => x.getDay() !== 0 && x.getDay() !== 6 && !feriesDe(x.getFullYear()).has(cleJour(x));
+  const minutes = d.getHours() * 60 + d.getMinutes();
+  if (ouvre(d) && minutes >= 7 * 60 + 30 && minutes < 17 * 60 + 30) return null;
+  const s = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 8, 30);
+  if (!(ouvre(d) && minutes < 7 * 60 + 30)) s.setDate(s.getDate() + 1);
+  while (!ouvre(s)) s.setDate(s.getDate() + 1);
+  return s;
+}
+const cleJour = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+
+/** « demain à 8 h 30 », « lundi à 8 h 30 », « le 2 janvier à 8 h 30 ». */
+export function quandLisible(cible: Date, maintenant: Date): string {
+  const j0 = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate()).getTime();
+  const j1 = new Date(cible.getFullYear(), cible.getMonth(), cible.getDate()).getTime();
+  const ecart = Math.round((j1 - j0) / 86400000);
+  const heure = `${cible.getHours()} h ${String(cible.getMinutes()).padStart(2, "0")}`.replace(" h 00", " h");
+  if (ecart === 0) return `aujourd'hui à ${heure}`;
+  if (ecart === 1) return `demain à ${heure}`;
+  if (ecart < 7) return `${cible.toLocaleDateString("fr-FR", { weekday: "long" })} à ${heure}`;
+  return `le ${cible.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} à ${heure}`;
+}
+
+/** Deux messages se suivent (même auteur, moins de 5 minutes d'écart) : le second ne répète pas l'avatar. */
+export const suite = (a: MessageTchat | undefined, b: MessageTchat) => Boolean(a && a.auteur.toLowerCase() === b.auteur.toLowerCase() && b.quand - a.quand < 300 && sameDay(a.quand, b.quand));
+export const sameDay = (a: number, b: number) => new Date(a * 1000).toDateString() === new Date(b * 1000).toDateString();

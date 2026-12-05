@@ -164,6 +164,12 @@ dans Configuration, clé « PapierEnTete ». Après la mise à jour, chacun rech
 avant d'écrire dans un document partagé : un outil resté ouvert sur l'ancienne version ne
 reconnaîtrait pas les nouvelles mises en forme de ses collègues.
 
+**Version 0.27.0.** La mise à jour crée les tables de la messagerie : ClesPostes, Conversations,
+Enveloppes, MessagesTchat et LecturesTchat. Leur contenu est chiffré : n'y touchez pas à la main
+(une ligne de ClesPostes modifiée ou supprimée empêcherait un collègue de lire ses conversations).
+Si vous posez des règles d'accès dans Grist, laissez chacun lire et ajouter des lignes dans ces
+cinq tables : la confidentialité tient au chiffrement, pas aux droits.
+
 **Clés de la table Configuration écrites par l'outil lui-même.** « DerniereSauvegarde » et
 « DerniereSauvegardePar » retiennent la dernière sauvegarde complète ; « PeriodesEcartees » garde
 les vacances décochées lors de l'ouverture des tableaux d'une année, pour ne plus les reproposer ;

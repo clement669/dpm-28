@@ -1,0 +1,53 @@
+# Messagerie
+
+La messagerie sert aux échanges entre collègues qui ne concernent pas un dossier précis : une question rapide, un point à caler, un mot à un petit groupe. Elle est **chiffrée de bout en bout** : seuls les membres d'une conversation peuvent la lire. Ni l'administrateur de l'outil, ni Grist, ni personne d'autre.
+
+![Une conversation dans la messagerie](captures/messagerie.png)
+
+## Ouvrir la messagerie {#ouvrir}
+
+Le bouton rond en bas à droite de l'écran ouvre la messagerie ; le nombre en rouge compte vos messages non lus. Un point rouge signale autre chose à voir (un poste à confirmer, une discussion de dossier non lue).
+
+Sur ordinateur, la fenêtre se **déplace** par son bandeau : lâchez-la, elle se range dans le coin le plus proche et y restera à votre prochaine visite. Le bouton à quatre coins l'agrandit en **plein écran**, le trait la **réduit**. Sur un téléphone, elle occupe tout l'écran.
+
+Pour écrire à quelqu'un : le bouton **Nouvelle conversation** (la bulle avec un plus), ou **Message** sur sa fiche dans l'[organigramme](aide:organigramme). Choisissez plusieurs personnes pour créer un **groupe**, et donnez-lui un nom si vous voulez.
+
+## Écrire et répondre {#ecrire}
+
+- **Entrée** envoie, **Maj+Entrée** va à la ligne.
+- Au survol d'un message : **Répondre** (le message cité apparaît au-dessus du vôtre), **Réagir** (👍, ❤️, 😄…), et **Retirer** pour vos propres messages : il devient « Message retiré » chez tout le monde.
+- **Vu** s'affiche sous votre dernier message quand votre interlocuteur l'a lu. Dans un groupe, la petite pastille de chaque personne se place sous le dernier message qu'elle a lu ; son nom s'affiche au survol.
+
+## Envoyer plus tard {#plus-tard}
+
+Le week-end, un jour férié, avant 7 h 30 ou après 17 h 30, une petite pastille propose en haut de la conversation d'envoyer votre message au **prochain jour ouvré à 8 h 30**. Ce n'est qu'une suggestion : ignorez-la, fermez-la d'une croix, ou cliquez dessus pour l'accepter (le bouton d'envoi devient un chronomètre). Un message programmé reste visible de vous seul, hachuré, avec **Envoyer maintenant** si vous changez d'avis.
+
+## Discussions des dossiers {#dossiers}
+
+Sous vos conversations, la zone **Discussions des dossiers** rassemble les [discussions](aide:discussions) des dossiers, des tâches et des jalons auxquels vous participez, la plus récente en haut. On y lit et on y répond sans quitter la page en cours ; le dossier s'ouvre d'un clic sur le classeur, dans le bandeau de la discussion ou au survol de la ligne.
+
+Ces discussions-là ne sont **pas chiffrées** : elles appartiennent au dossier et restent visibles de son encadrement, comme le dossier lui-même. La fenêtre le rappelle en tête de chaque fil.
+
+## Vos postes {#postes}
+
+Le chiffrement repose sur une clé propre à chaque navigateur où vous ouvrez l'outil (votre « poste »). Elle naît la première fois que la messagerie s'ouvre et ne quitte jamais ce navigateur.
+
+- Votre **premier poste** est reconnu d'office.
+- Un **nouveau poste** (un autre ordinateur, votre téléphone, un navigateur réinstallé) doit être confirmé : ouvrez l'outil sur un poste déjà reconnu, la messagerie vous signale le nouveau venu ; comparez l'**empreinte** affichée des deux côtés (huit caractères), puis **C'est moi**. Les conversations y arrivent aussitôt, historique compris.
+- Quand un poste est confirmé pour vous ailleurs, vos autres postes vous le signalent : **Un nouveau poste a été confirmé pour vous**. Si ce n'était pas vous, retirez-le.
+- **Retirer** un poste (perdu, rendu, réinstallé) : bouton **Mes postes** (l'écran), puis la corbeille. Vos conversations changent alors de clé : le poste retiré ne lira rien de ce qui suit.
+
+## La clé de secours {#secours}
+
+Si vous perdiez tous vos postes d'un coup, la **clé de secours** vous rendrait vos conversations. Créez-la une fois depuis **Mes postes** : 40 caractères, affichés une seule fois. Notez-la hors de l'outil (sur papier, ou dans le fichier téléchargé, rangé dans votre espace personnel), comme le code d'une carte bancaire.
+
+Sur un nouveau poste, saisissez-la dans l'encadré **Ce poste attend d'être confirmé** : les tirets, les espaces et les majuscules ne comptent pas, et l'outil ne confond ni O et 0, ni I, L et 1. Une nouvelle clé de secours rend l'ancienne inutilisable.
+
+## Ce qui est protégé, et ce qui ne l'est pas {#confidentialite}
+
+- Le **texte** des messages, les **réactions** et le **nom des groupes** sont chiffrés sur votre poste avant de partir ; le document Grist ne contient que des suites de caractères illisibles.
+- Restent lisibles dans Grist, parce que l'outil en a besoin pour fonctionner : **qui** est membre de quelle conversation, **quand** un message a été envoyé et par qui, et jusqu'où chacun a lu.
+- La messagerie ne crée **aucune notification** : un aperçu y serait lisible. Le compteur du bouton rond suffit.
+- La vue **« en tant que »** de l'administrateur n'ouvre pas la messagerie.
+- La confiance repose sur la table des postes : seuls les postes créés par vous-même, et confirmés par vous, reçoivent vos clés. Quelqu'un qui pourrait modifier le document Grist ne pourrait donc pas s'y glisser sans laisser de trace : l'alerte de nouveau poste vous préviendrait. Vérifiez donc toujours l'empreinte avant de confirmer un poste.
+- Le navigateur garde la clé du poste dans son propre stockage. **Effacer les données du site** (ou une navigation privée) la fait disparaître : le poste devra être confirmé de nouveau.

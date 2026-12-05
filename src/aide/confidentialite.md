@@ -21,6 +21,11 @@ Les liens et les pièces jointes d'un dossier s'affichent pour les personnes qui
 - Les **indisponibilités longues** n'ont pas de motif : il n'est ni demandé ni enregistré.
 - On ne pose des congés que pour soi, ou pour les personnes qu'on encadre (elles en sont alors prévenues).
 
+## La messagerie {#messagerie}
+
+- Les **conversations** de la messagerie sont chiffrées de bout en bout : seuls leurs membres les lisent. Le document Grist ne contient du texte, des réactions et des noms de groupe que des suites de caractères illisibles ; personne d'autre, l'administrateur compris, ne peut les lire. Restent visibles dans Grist les membres de chaque conversation, l'heure des messages et l'avancée de la lecture (voir [la messagerie](aide:messagerie#confidentialite)).
+- Les **discussions des dossiers**, regroupées dans la même fenêtre, ne sont pas chiffrées : elles sont visibles des personnes du dossier et de leur encadrement, comme le dossier.
+
 ## L'annuaire et la carte {#annuaire}
 
 - Les établissements, mairies et maires viennent des sources officielles publiques ; l'outil les lit sans rien leur envoyer.
@@ -47,7 +52,7 @@ Je suis, à ce jour, cet administrateur ; voici donc ce que je vois, et ce que j
 
 - Les **statistiques d'usage** et le **journal des erreurs** sont anonymes : personne n'y figure.
 - Les **retours** que vous envoyez (« Un avis, un souci ? ») me parviennent avec votre nom ; le contexte technique n'est joint que si vous le laissez coché.
-- La vue **« en tant que »**, qui sert à vérifier l'affichage de chaque rôle, est en lecture seule et masque vos données personnelles (notifications, lectures, étiquettes personnelles, réglages).
+- La vue **« en tant que »**, qui sert à vérifier l'affichage de chaque rôle, est en lecture seule et masque vos données personnelles (notifications, lectures, étiquettes personnelles, réglages). Elle n'ouvre pas la messagerie.
 
 ## Ce qui est tracé {#trace}
 

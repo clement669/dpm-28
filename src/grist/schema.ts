@@ -782,6 +782,74 @@ export const TABLE_PLACEMENTS: DefTable = {
   ],
 };
 
+/**
+ * §SCHEMA-TCHAT — Version 0.27.0 (lot 17b) : la messagerie chiffrée de bout en bout (§CHIFFREMENT,
+ * §TCHAT). Rien ici ne se lit en clair : clés publiques, enveloppes et messages chiffrés. Restent
+ * lisibles, comme dans toute messagerie : qui est membre de quelle conversation, qui a écrit et
+ * quand, jusqu'où chacun a lu.
+ */
+export const TABLE_CLES_POSTES: DefTable = {
+  id: "ClesPostes",
+  colonnes: [
+    { id: "Agent", type: "Ref:Agents", affichage: "Nom" },
+    { id: "Email", type: "Text", formuleCreation: "user.Email" },
+    { id: "Nature", type: "Text" },
+    { id: "Nom", type: "Text" },
+    { id: "Publique", type: "Text" },
+    { id: "PriveeChiffree", type: "Text" },
+    { id: "Etat", type: "Text" },
+    { id: "CreeLe", type: "DateTime:Europe/Paris" },
+    { id: "ConfirmePar", type: "Text" },
+    { id: "ConfirmeLe", type: "DateTime:Europe/Paris" },
+  ],
+};
+
+export const TABLE_CONVERSATIONS: DefTable = {
+  id: "Conversations",
+  colonnes: [
+    { id: "Nature", type: "Text" },
+    { id: "NomChiffre", type: "Text" },
+    { id: "Membres", type: "RefList:Agents" },
+    { id: "Version", type: "Int" },
+    { id: "CreePar", type: "Text", formuleCreation: "user.Email" },
+    { id: "CreeLe", type: "DateTime:Europe/Paris" },
+    { id: "DernierMessage", type: "DateTime:Europe/Paris" },
+  ],
+};
+
+export const TABLE_ENVELOPPES: DefTable = {
+  id: "Enveloppes",
+  colonnes: [
+    { id: "Conversation", type: "Ref:Conversations" },
+    { id: "Version", type: "Int" },
+    { id: "Poste", type: "Ref:ClesPostes" },
+    { id: "Contenu", type: "Text" },
+  ],
+};
+
+export const TABLE_MESSAGES_TCHAT: DefTable = {
+  id: "MessagesTchat",
+  colonnes: [
+    { id: "Conversation", type: "Ref:Conversations" },
+    { id: "Version", type: "Int" },
+    { id: "Auteur", type: "Text", formuleCreation: "user.Email" },
+    { id: "Quand", type: "DateTime:Europe/Paris" },
+    { id: "VisibleLe", type: "DateTime:Europe/Paris" },
+    { id: "Contenu", type: "Text" },
+    { id: "Supprime", type: "Bool" },
+  ],
+};
+
+export const TABLE_LECTURES_TCHAT: DefTable = {
+  id: "LecturesTchat",
+  colonnes: [
+    { id: "Conversation", type: "Ref:Conversations" },
+    { id: "Agent", type: "Ref:Agents", affichage: "Nom" },
+    { id: "DernierLu", type: "Int" },
+    { id: "Quand", type: "DateTime:Europe/Paris" },
+  ],
+};
+
 /** Ordre de création : une table est créée avant les colonnes qui y font référence. */
 /**
  * §SCHEMA-LISTE — Toutes les tables, dans l'ordre où l'installation les crée. Une nouvelle table s'ajoute
@@ -831,6 +899,11 @@ export const TABLES: DefTable[] = [
   TABLE_LISTES,
   TABLE_REPERES,
   TABLE_PLACEMENTS,
+  TABLE_CLES_POSTES,
+  TABLE_CONVERSATIONS,
+  TABLE_ENVELOPPES,
+  TABLE_MESSAGES_TCHAT,
+  TABLE_LECTURES_TCHAT,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

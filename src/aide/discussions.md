@@ -16,3 +16,7 @@ La liste **Visible de : …** s'affiche au-dessus de chaque fil : le responsable
 ## Messages non lus {#non-lus}
 
 Leur nombre apparaît sur les cartes de dossiers, sur les boutons de discussion et dans la cloche, jusqu'à ce que vous ouvriez le fil.
+
+## Depuis la messagerie {#messagerie}
+
+Toutes vos discussions de dossiers se retrouvent aussi dans la [messagerie](aide:messagerie#dossiers) (le bouton rond en bas à droite), sous vos conversations : vous y répondez sans quitter la page en cours, et le classeur ouvre le dossier. Ces discussions ne sont pas chiffrées, à la différence des conversations privées de la messagerie : elles appartiennent au dossier.

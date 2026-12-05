@@ -368,6 +368,15 @@ if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "
       ["Note", "Text"], ["Ordre", "Numeric"], ["AjoutePar", "Text", "user.Email"], ["AjouteLe", "DateTime:Europe/Paris"],
     ]);
     if (etat === "complet") reperesFictifs();
+    // 0.27.0 (lot 17b) : la messagerie chiffrée (vide : les clés naissent dans chaque navigateur).
+    creerTableSimple("ClesPostes", [
+      ["Agent", "Ref:Agents"], ["Email", "Text", "user.Email"], ["Nature", "Text"], ["Nom", "Text"], ["Publique", "Text"], ["PriveeChiffree", "Text"], ["Etat", "Text"],
+      ["CreeLe", "DateTime:Europe/Paris"], ["ConfirmePar", "Text"], ["ConfirmeLe", "DateTime:Europe/Paris"],
+    ]);
+    creerTableSimple("Conversations", [["Nature", "Text"], ["NomChiffre", "Text"], ["Membres", "RefList:Agents"], ["Version", "Int"], ["CreePar", "Text", "user.Email"], ["CreeLe", "DateTime:Europe/Paris"], ["DernierMessage", "DateTime:Europe/Paris"]]);
+    creerTableSimple("Enveloppes", [["Conversation", "Ref:Conversations"], ["Version", "Int"], ["Poste", "Ref:ClesPostes"], ["Contenu", "Text"]]);
+    creerTableSimple("MessagesTchat", [["Conversation", "Ref:Conversations"], ["Version", "Int"], ["Auteur", "Text", "user.Email"], ["Quand", "DateTime:Europe/Paris"], ["VisibleLe", "DateTime:Europe/Paris"], ["Contenu", "Text"], ["Supprime", "Bool"]]);
+    creerTableSimple("LecturesTchat", [["Conversation", "Ref:Conversations"], ["Agent", "Ref:Agents"], ["DernierLu", "Int"], ["Quand", "DateTime:Europe/Paris"]]);
     // 0.20.1 : le texte des pièces jointes.
     ajouterColonne(table("PiecesJointes"), "Texte", { type: "Text", isFormula: false });
     ajouterColonne(table("PiecesJointes"), "Traitement", { type: "Text", isFormula: false });

@@ -31,6 +31,8 @@ import { LimiteErreur } from "./components/Erreur";
 import { CentreNotifications, useNotifications, useRappels } from "./components/CentreNotifications";
 import { chargerDonnees, Donnees, FournisseurMagasin, useMagasin } from "./donnees/magasin";
 import { FournisseurCorrecteur } from "./components/Correcteur";
+import { FournisseurMessagerie } from "./hooks/useMessagerie";
+import { Messagerie } from "./components/messagerie/Messagerie";
 import { actualiserCalendrierScolaire } from "./technique/calendrierScolaire";
 import { etatDocument, installer, mettreAJourContenus } from "./donnees/installation";
 import { transport } from "./donnees/transport";
@@ -228,7 +230,9 @@ export function App() {
       return (
         <FournisseurMagasin session={phase.session} initiales={phase.donnees}>
           <FournisseurCorrecteur>
-            <Coquille onDeconnexion={() => void seDeconnecter()} />
+            <FournisseurMessagerie>
+              <Coquille onDeconnexion={() => void seDeconnecter()} />
+            </FournisseurMessagerie>
           </FournisseurCorrecteur>
         </FournisseurMagasin>
       );
@@ -333,6 +337,7 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         </LimiteErreur>
       </main>
       <BoiteAOutils />
+      <Messagerie />
       <IndicateurReseau />
       <Celebration />
       <Visite />

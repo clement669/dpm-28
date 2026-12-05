@@ -41,11 +41,12 @@ import { actionCreation, actionHistorique, actionSignal, actionsModification, ac
 import {
   Blague, Conge, Dossier, EntreeHistorique, Etiquette, Evenement, Fermeture, Indisponibilite, Jalon, Lecture, Message, Notification, Periode, Situation, Tache,
   versConge, versEvenement, versFermeture, versIndisponibilite, versPeriode,
-  Lien, Modele, ModeleJalon, ModeleTache, PieceJointe, versCorrectionAnnuaire, ModeleCourrier, versModeleCourrier, MotDictionnaire, versMotDictionnaire, Contestation, versContestation, versEntreeRegistre, versProcedure, versListe, versRepere, versPlacement, versLien, versSecteur, versModele, versModeleJalon, versModeleTache, versPieceJointe,
+  Lien, Modele, ModeleJalon, ModeleTache, PieceJointe, versCorrectionAnnuaire, ModeleCourrier, versModeleCourrier, MotDictionnaire, versMotDictionnaire, Contestation, versContestation, versEntreeRegistre, versProcedure, versListe, versRepere, versPlacement, versPoste, versConversation, versEnveloppe, versMessageTchat, versLectureTchat, versLien, versSecteur, versModele, versModeleJalon, versModeleTache, versPieceJointe,
   versBlague, versDossier, versEntreeHistorique, versEtiquette, versJalon, versLecture, versMessage, versNotification, versSituation, versTache,
 } from "./modele";
 import { Action, transport } from "./transport";
 import type { LigneRepere, Liste, Placement } from "../lib/reperes";
+import type { Conversation, Enveloppe, LectureTchat, MessageTchat, Poste } from "../lib/tchat";
 import { EntreeRegistre } from "../lib/registre";
 import type { Procedure } from "../lib/procedures";
 
@@ -91,6 +92,12 @@ export interface Donnees {
   listes: Liste[];
   reperes: LigneRepere[];
   placements: Placement[];
+  /** 0.27.0 (lot 17b) : la messagerie chiffrée (§TCHAT). */
+  postes: Poste[];
+  conversations: Conversation[];
+  enveloppes: Enveloppe[];
+  messagesTchat: MessageTchat[];
+  lecturesTchat: LectureTchat[];
   /** 0.20.2 : la bibliothèque de procédures. */
   procedures: Procedure[];
   /** Réglages communs (table Configuration) : clé → valeur. */
@@ -171,7 +178,7 @@ const SILENCIEUSES = new Set(["Lectures", "Agents", "Notifications"]);
  * Pour une nouvelle table : la lire ici, la convertir (modele.ts), et l'ajouter à l'interface Donnees.
  */
 export async function chargerDonnees(): Promise<Donnees> {
-  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications, blagues, configuration, periodes, conges, indisponibilites, fermetures, evenements, modeles, modelesTaches, modelesJalons, liens, piecesJointes, annuaire, secteurs, courriers, dictionnaire, contestations, registre, procedures, listes, reperes, placements] = await Promise.all([
+  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications, blagues, configuration, periodes, conges, indisponibilites, fermetures, evenements, modeles, modelesTaches, modelesJalons, liens, piecesJointes, annuaire, secteurs, courriers, dictionnaire, contestations, registre, procedures, listes, reperes, placements, postes, conversations, enveloppes, messagesTchat, lecturesTchat] = await Promise.all([
     transport.lireTable("Agents"),
     transport.lireTable("Dossiers"),
     transport.lireTable("Taches"),
@@ -204,6 +211,11 @@ export async function chargerDonnees(): Promise<Donnees> {
     transport.lireTable("Listes"),
     transport.lireTable("Reperes"),
     transport.lireTable("Placements"),
+    transport.lireTable("ClesPostes"),
+    transport.lireTable("Conversations"),
+    transport.lireTable("Enveloppes"),
+    transport.lireTable("MessagesTchat"),
+    transport.lireTable("LecturesTchat"),
   ]);
   let signalId = signal[0]?.id ?? 0;
   if (!signalId) {
@@ -241,6 +253,11 @@ export async function chargerDonnees(): Promise<Donnees> {
     listes: listes.map(versListe),
     reperes: reperes.map(versRepere),
     placements: placements.map(versPlacement),
+    postes: postes.map(versPoste),
+    conversations: conversations.map(versConversation),
+    enveloppes: enveloppes.map(versEnveloppe),
+    messagesTchat: messagesTchat.map(versMessageTchat),
+    lecturesTchat: lecturesTchat.map(versLectureTchat),
     configuration: Object.fromEntries(configuration.map((l) => [String(l.Cle ?? ""), String(l.Valeur ?? "")])),
     signal: signalId,
     signalQuand: Number(signal[0]?.Quand) || 0,

@@ -16,6 +16,7 @@ import { booleen, liste, nombre, ref, refs } from "./valeurs";
 import { EntreeRegistre, EtatRegistre, ETATS, lireCircuit, Nature, NATURES } from "../lib/registre";
 import { BUREAUX_PROCEDURE, BureauProcedure, lireValidations, Procedure } from "../lib/procedures";
 import { ICONES_REPERE, LigneRepere, Liste, Placement, TypeRepere } from "../lib/reperes";
+import type { Conversation, Enveloppe, LectureTchat, MessageTchat, Poste } from "../lib/tchat";
 
 export interface Dossier {
   id: number;
@@ -675,4 +676,60 @@ export function versPlacement(l: Ligne): Placement {
     ajoutePar: texte(l.AjoutePar),
     ajouteLe: nombre(l.AjouteLe),
   };
+}
+
+/** §DONNEES-TCHAT — Version 0.27.0 : la messagerie chiffrée (§TCHAT). */
+function jwk(v: unknown): JsonWebKey | null {
+  try {
+    const o = JSON.parse(texte(v) || "null");
+    return o && typeof o === "object" && o.kty === "EC" ? (o as JsonWebKey) : null;
+  } catch {
+    return null;
+  }
+}
+export function versPoste(l: Ligne): Poste {
+  const etat = texte(l.Etat);
+  return {
+    id: l.id,
+    agent: ref(l.Agent),
+    email: texte(l.Email),
+    nature: texte(l.Nature) === "secours" ? "secours" : "poste",
+    nom: texte(l.Nom),
+    publique: jwk(l.Publique),
+    priveeChiffree: texte(l.PriveeChiffree),
+    etat: etat === "confirme" || etat === "retire" ? etat : "attente",
+    creeLe: nombre(l.CreeLe) ?? 0,
+    confirmePar: texte(l.ConfirmePar),
+    confirmeLe: nombre(l.ConfirmeLe) ?? 0,
+  };
+}
+export function versConversation(l: Ligne): Conversation {
+  return {
+    id: l.id,
+    nature: texte(l.Nature) === "groupe" ? "groupe" : "directe",
+    nomChiffre: texte(l.NomChiffre),
+    membres: refs(l.Membres),
+    version: nombre(l.Version) || 1,
+    creePar: texte(l.CreePar),
+    creeLe: nombre(l.CreeLe) ?? 0,
+    dernierMessage: nombre(l.DernierMessage) ?? 0,
+  };
+}
+export function versEnveloppe(l: Ligne): Enveloppe {
+  return { id: l.id, conversation: ref(l.Conversation), version: nombre(l.Version) || 1, poste: ref(l.Poste), contenu: texte(l.Contenu) };
+}
+export function versMessageTchat(l: Ligne): MessageTchat {
+  return {
+    id: l.id,
+    conversation: ref(l.Conversation),
+    version: nombre(l.Version) || 1,
+    auteur: texte(l.Auteur),
+    quand: nombre(l.Quand) ?? 0,
+    visibleLe: nombre(l.VisibleLe) ?? 0,
+    contenu: texte(l.Contenu),
+    supprime: booleen(l.Supprime),
+  };
+}
+export function versLectureTchat(l: Ligne): LectureTchat {
+  return { id: l.id, conversation: ref(l.Conversation), agent: ref(l.Agent), dernierLu: nombre(l.DernierLu) ?? 0, quand: nombre(l.Quand) ?? 0 };
 }

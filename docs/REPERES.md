@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-573 repères, en 81 domaines.
+593 repères, en 84 domaines.
 
 ## ACCUEIL
 
@@ -247,6 +247,15 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CARTE-SOURCES` | Lot 15 : les communes d'Eure-et-Loir et la recherche d'adresses. | `src/technique/geo.ts` |
 | `§CARTE-VOISINAGES` | Les communes voisines, à 150 m près, pour que deux zones contiguës n'aient pas la même couleur. | `src/lib/geo.ts` |
 
+## CHIFFREMENT
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§CHIFFREMENT` | Version 0.27.0 (lot 17b) : le chiffrement de bout en bout de la messagerie. | `src/technique/chiffrement.ts` |
+| `§CHIFFREMENT-ENVELOPPE` | La clé d'une conversation, scellée pour un poste. Format (base64 de | `src/technique/chiffrement.ts` |
+| `§CHIFFREMENT-MESSAGE` | Un contenu (objet JSON) chiffré : « vecteur.texte », en base64. | `src/technique/chiffrement.ts` |
+| `§CHIFFREMENT-PAIRE` | Une paire de clés de poste ; `exportable` seulement pour la clé de secours. | `src/technique/chiffrement.ts` |
+
 ## COLLABORATION
 
 | Repère | De quoi il s'agit | Fichier |
@@ -420,6 +429,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DONNEES-REPERES` | Version 0.26.0 : listes, repères et placements (§REPERES). | `src/donnees/modele.ts` |
 | `§DONNEES-RESILIENT` | La classe elle-même : même interface que le transport du widget, plus la file. | `src/donnees/transportResilient.ts` |
 | `§DONNEES-SQL` | Version 0.20.2 : la lecture ciblée passe par l'API SQL de Grist (lecture seule), | `src/donnees/transport.ts` |
+| `§DONNEES-TCHAT` | Version 0.27.0 : la messagerie chiffrée (§TCHAT). | `src/donnees/modele.ts` |
 | `§DONNEES-TRANSPORT` | Le transport : la seule porte d'entrée vers les données du document Grist. | `src/donnees/transport.ts` |
 | `§DONNEES-TRANSPORT-WIDGET` | L'implémentation par le widget Grist. | `src/donnees/transport.ts` |
 | `§DONNEES-VALEURS` | La conversion des valeurs entre Grist et le widget. | `src/donnees/valeurs.ts` |
@@ -572,6 +582,19 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§LISTES` | Version 0.26.0 (lot 17a) : « Mes listes ». | `src/ecrans/Listes.tsx` |
+
+## MESSAGERIE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§MESSAGERIE-ALERTE` | Les postes déjà connus de ce navigateur ; un nouveau venu est signalé. | `src/hooks/useMessagerie.tsx` |
+| `§MESSAGERIE-COMPLETER` | Remettre les clés que je tiens aux postes fiables qui ne les ont pas. | `src/hooks/useMessagerie.tsx` |
+| `§MESSAGERIE-CONVERSATION` | Version 0.27.0 (lot 17b) : une conversation ouverte. | `src/components/messagerie/ConversationTchat.tsx` |
+| `§MESSAGERIE-ETAT` | Version 0.27.0 (lot 17b) : la messagerie chiffrée, côté poste. | `src/hooks/useMessagerie.tsx` |
+| `§MESSAGERIE-FENETRE` | Version 0.27.0 (lot 17b) : la fenêtre flottante de la messagerie. | `src/components/messagerie/Messagerie.tsx` |
+| `§MESSAGERIE-GLISSER` | Déplacer la fenêtre, puis la ranger dans le coin le plus proche. | `src/components/messagerie/Messagerie.tsx` |
+| `§MESSAGERIE-POSTE` | La clé de ce poste : relue, ou créée et publiée. | `src/hooks/useMessagerie.tsx` |
+| `§MESSAGERIE-POSTES` | Version 0.27.0 (lot 17b) : vos postes et votre clé de secours. | `src/components/messagerie/Postes.tsx` |
 
 ## MINI
 
@@ -831,6 +854,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§SCHEMA-REGLE` | La structure des tables que l'outil attend dans le document Grist. | `src/grist/schema.ts` |
 | `§SCHEMA-REPERES` | Version 0.26.0 (lot 17a) : les repères, ces pointeurs vers un endroit précis de | `src/grist/schema.ts` |
 | `§SCHEMA-TACHES` | Les étapes d'un dossier, chacune avec son responsable, son échéance et son avancement. | `src/grist/schema.ts` |
+| `§SCHEMA-TCHAT` | Version 0.27.0 (lot 17b) : la messagerie chiffrée de bout en bout (§CHIFFREMENT, | `src/grist/schema.ts` |
 
 ## SECTEURS
 
@@ -907,6 +931,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-JALONS` | Jalons | `src/styles/app.css` |
 | `§STYLE-JOURNAL` | Journal | `src/styles/app.css` |
 | `§STYLE-MES-REGLAGES` | Mes réglages | `src/styles/app.css` |
+| `§STYLE-MESSAGERIE` | Version 0.27.0 (lot 17b) : la messagerie flottante. | `src/styles/app.css` |
 | `§STYLE-MINI-TCHAT` | Mini-tchat | `src/styles/app.css` |
 | `§STYLE-MISES-JOUR` | Mises à jour | `src/styles/app.css` |
 | `§STYLE-NOTIFICATIONS` | Lot 5 : notifications | `src/styles/app.css` |
@@ -927,6 +952,16 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-TUILES-ACCUEIL` | Tuiles de l'accueil | `src/styles/app.css` |
 | `§STYLE-VISIO-COURRIEL-CALENDRIER` | Lot 13 : visio, courriel, calendrier officiel, sauvegarde | `src/styles/app.css` |
 | `§STYLE-VISITE-GUIDEE` | Lot 8 : visite guidée | `src/styles/app.css` |
+
+## TCHAT
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§TCHAT` | Version 0.27.0 (lot 17b) : les règles de la messagerie, sans interface ni chiffrement | `src/lib/tchat.ts` |
+| `§TCHAT-ACCUSES` | Qui a lu un message (les membres, hors son auteur, dont la lecture va jusqu'à | `src/lib/tchat.ts` |
+| `§TCHAT-ENVELOPPES-MANQUANTES` | Pour une conversation et une version de clé, les postes fiables des | `src/lib/tchat.ts` |
+| `§TCHAT-HORAIRES` | L'envoi différé suggéré (décision du 5 décembre 2026) : le week-end, un jour | `src/lib/tchat.ts` |
+| `§TCHAT-POSTES-FIABLES` | Les postes (et la clé de secours) auxquels on peut remettre les clés d'un | `src/lib/tchat.ts` |
 
 ## TECHNICIEN
 

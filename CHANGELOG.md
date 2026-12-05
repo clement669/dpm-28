@@ -6,6 +6,32 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.27.0 — la messagerie chiffrée (5 décembre 2026)
+
+Deuxième étape du lot 17 : une messagerie entre collègues, **chiffrée de bout en bout**.
+
+- Un **bouton rond** en bas à droite ouvre une fenêtre flottante, avec le nombre de messages non
+  lus. Sur ordinateur, on la déplace par son bandeau et elle se range dans le coin le plus proche ;
+  un bouton l'agrandit en plein écran. Sur téléphone, elle prend tout l'écran.
+- Conversations à deux ou en **groupe** (avec un nom), réponses citées, **réactions**, message
+  retiré, **Vu** sous le dernier message en tête-à-tête et, en groupe, la pastille de chaque
+  lecteur sous le dernier message qu'il a lu.
+- Le week-end, un jour férié ou hors de 7 h 30 – 17 h 30, une pastille **propose** (sans jamais
+  l'imposer) d'envoyer le message au prochain jour ouvré à 8 h 30.
+- Zone **Discussions des dossiers** : les fils des dossiers, tâches et jalons, lisibles et
+  ouverts au même endroit, avec « Ouvrir le dossier » dans leur bandeau et au survol. Ceux-là ne
+  sont pas chiffrés, et la fenêtre le dit.
+- Chaque navigateur a sa **clé**, qui ne le quitte jamais : le premier poste est reconnu d'office,
+  les suivants se confirment depuis un poste déjà reconnu (après comparaison d'une empreinte) ou
+  avec la **clé de secours** (40 caractères, montrés une fois). Un poste retiré ne lit plus rien :
+  les conversations changent de clé. Un nouveau poste confirmé est signalé sur les autres.
+- **Message** sur la fiche d'une personne, dans l'organigramme.
+- Aide : nouvel article « Messagerie » ; « Qui voit quoi », « Discussions » et « L'organigramme »
+  mis à jour.
+
+À faire dans Grist : **Mettre à jour le document** (cinq nouvelles tables : ClesPostes,
+Conversations, Enveloppes, MessagesTchat, LecturesTchat).
+
 ## 0.26.2 — les listes comme destinataires (5 décembre 2026)
 
 - Filtre **Une de mes listes** dans les Courriers (destinataires) et dans l'outil « Liste
