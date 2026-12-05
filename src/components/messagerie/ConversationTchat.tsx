@@ -17,7 +17,7 @@ import { FormEvent, KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, 
 import { useMagasin } from "../../donnees/magasin";
 import { useMessagerie } from "../../hooks/useMessagerie";
 import { Agent, nomAgent } from "../../lib/agents";
-import { apercu, Contenu, Conversation, dernieresLectures, estCache, envoiDiffereSuggere, messagesDe, MessageTchat, quandLisible, REACTIONS, reactionsDe, sameDay, suite } from "../../lib/tchat";
+import { apercu, Contenu, Conversation, dernieresLectures, directVivant, estCache, suiveurs, envoiDiffereSuggere, messagesDe, MessageTchat, quandLisible, REACTIONS, reactionsDe, sameDay, suite } from "../../lib/tchat";
 import { glissePortable, lireIci, repereGlisse } from "../../lib/ici";
 import { Repere } from "../../lib/reperes";
 import { Avatar } from "../Avatar";
@@ -194,7 +194,11 @@ export function ConversationTchat({ conversation: c, visible }: { conversation: 
                 <div className="bulle-tchat__colonne">
                   {!mien && c.nature === "groupe" && (!enchaine || nouveauJour) && <span className="bulle-tchat__auteur">{auteur?.prenom || nomAgent(auteur) || x.auteur}</span>}
                   {contenu?.t === "repere" && !x.supprime ? (
-                    <ObjetRepere repere={contenu.repere} mot={contenu.mot} etiquette={contenu.ici ? (mien ? "Où j'en étais" : `Où ${auteur?.prenom || "il ou elle"} en était`) : "Repère"} />
+                    contenu.direct ? (
+                      <ObjetDirect x={x} contenu={contenu} mien={mien} prenom={auteur?.prenom || nomAgent(auteur)} tous={tous} />
+                    ) : (
+                      <ObjetRepere repere={contenu.repere} mot={contenu.mot} etiquette={contenu.ici ? (mien ? "Où j'en étais" : `Où ${auteur?.prenom || "il ou elle"} en était`) : "Repère"} />
+                    )
                   ) : (
                   <div className="bulle-tchat__corps" title={heure(x.quand)}>
                     {cite && (
@@ -320,6 +324,20 @@ export function ConversationTchat({ conversation: c, visible }: { conversation: 
                     <span className="fr-hint-text">{ici.titre}</span>
                   </span>
                 </button>
+                <button
+                  type="button"
+                  className="tchat-menu__choix"
+                  onClick={() => {
+                    setMenu("");
+                    void t.demarrerDirect(c).catch((x) => setErreur(x instanceof Error ? x.message : "Le partage n'a pas démarré."));
+                  }}
+                >
+                  <span className="tchat-menu__icone tchat-menu__icone--direct fr-icon-live-line" aria-hidden="true" />
+                  <span>
+                    <strong>En direct, jusqu'à l'arrêt</strong>
+                    <span className="fr-hint-text">Suit vos déplacements dans l'outil</span>
+                  </span>
+                </button>
                 <button type="button" className="tchat-menu__choix" onClick={() => setMenu("choisir")}>
                   <span className="tchat-menu__icone fr-icon-search-line" aria-hidden="true" />
                   <span>
@@ -379,5 +397,38 @@ function TexteAvecLiens({ texte }: { texte: string }) {
         ),
       )}
     </>
+  );
+}
+
+/** §MESSAGERIE-OBJET-DIRECT — 0.28.1 : un partage en direct, avec « Suivre » ou « Arrêter ». */
+function ObjetDirect({ x, contenu, mien, prenom, tous }: { x: MessageTchat; contenu: Extract<Contenu, { t: "repere" }>; mien: boolean; prenom: string; tous: MessageTchat[] }) {
+  const m = useMagasin();
+  const t = useMessagerie()!;
+  const [instant, setInstant] = useState(Math.floor(Date.now() / 1000));
+  useEffect(() => {
+    const i = window.setInterval(() => setInstant(Math.floor(Date.now() / 1000)), 5000);
+    return () => window.clearInterval(i);
+  }, []);
+  const vivant = directVivant(contenu, instant);
+  const qui = suiveurs(x.id, tous, t.contenus).filter((e) => e !== x.auteur.toLowerCase());
+  const noms = qui.map((e) => m.agents.find((a) => a.email.toLowerCase() === e)?.prenom || e);
+  const etiquette = vivant ? (mien ? "Vous, en direct" : `${prenom}, en direct`) : contenu.direct?.actif ? "Partage interrompu" : "Partage terminé";
+  return (
+    <ObjetRepere repere={contenu.repere} mot={contenu.mot} etiquette={etiquette} enDirect={vivant}>
+      {vivant && (
+        <span className="objet-repere__actions">
+          {mien ? (
+            <>
+              {noms.length > 0 && <span className="fr-text--xs texte-discret">Suivi par {noms.join(", ")}</span>}
+              <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary fr-icon-stop-circle-line fr-btn--icon-left" onClick={() => void t.arreterDirect()}>Arrêter</button>
+            </>
+          ) : t.suivi === x.id ? (
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary fr-icon-eye-off-line fr-btn--icon-left" onClick={() => void t.nePlusSuivre()}>Ne plus suivre</button>
+          ) : (
+            <button type="button" className="fr-btn fr-btn--sm fr-icon-eye-line fr-btn--icon-left" onClick={() => void t.suivre(x)}>Suivre</button>
+          )}
+        </span>
+      )}
+    </ObjetRepere>
   );
 }

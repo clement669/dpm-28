@@ -27,7 +27,15 @@ Le bouton **+**, à gauche de la zone de saisie, partage un endroit précis de l
 
 Le texte que vous étiez en train d'écrire part avec, comme un mot d'accompagnement. Le repère arrive sous la forme d'une carte à la bordure colorée, qu'on reconnaît d'un coup d'œil : un clic y mène, exactement au même endroit. Ce qui a disparu depuis (une école fermée) reste lisible, en grisé.
 
-Deux autres chemins mènent au même résultat :
+### En direct, jusqu'à l'arrêt {#direct}
+
+Le troisième choix du bouton **+**, **En direct, jusqu'à l'arrêt**, partage où vous en êtes et le tient à jour pendant que vous vous déplacez dans l'outil : une autre fiche, un autre dossier, la carte qu'on déplace. Pour montrer quelque chose à un collègue au téléphone, c'est l'idéal.
+
+- Chez vous, un **bandeau** reste en haut de l'écran tant que le partage dure : « Vous partagez où vous en êtes avec … », avec le nom de qui vous suit, et **Arrêter**. Rien ne s'arrête tout seul, et rien ne se fait à votre insu.
+- Chez votre collègue, la carte porte la mention **en direct** (un point rouge qui bat) et un bouton **Suivre** : son écran va alors là où vous en êtes, à chaque changement. Un bandeau « Vous suivez … » lui permet d'arrêter à tout moment, et vous voyez qu'il vous suit.
+- Si l'outil se ferme ou si le poste se met en veille, le partage apparaît **interrompu** au bout de deux minutes. Recharger la page ne l'arrête pas.
+
+Deux autres chemins mènent au même résultat que le bouton **+** :
 
 - **Envoyer** (l'avion en papier, sur une fiche, un dossier, un écrit ou la carte) propose désormais **Messagerie** (chiffrée, une conversation par collègue choisi, ou un de vos groupes) ou **Notification**, comme avant ;
 - **glisser** une pastille (d'une liste, du contexte d'un dossier) jusqu'à la messagerie : lâchée sur une conversation ouverte, elle y part aussitôt ; lâchée sur la liste des conversations, l'outil vous demande laquelle choisir. Survoler le bouton rond pendant le glisser ouvre la fenêtre.
@@ -62,7 +70,7 @@ Sur un nouveau poste, saisissez-la dans l'encadré **Ce poste attend d'être con
 ## Ce qui est protégé, et ce qui ne l'est pas {#confidentialite}
 
 - Le **texte** des messages, les **repères partagés**, les **réactions** et le **nom des groupes** sont chiffrés sur votre poste avant de partir ; le document Grist ne contient que des suites de caractères illisibles.
-- Restent lisibles dans Grist, parce que l'outil en a besoin pour fonctionner : **qui** est membre de quelle conversation, **quand** un message a été envoyé et par qui, et jusqu'où chacun a lu.
+- Restent lisibles dans Grist, parce que l'outil en a besoin pour fonctionner : **qui** est membre de quelle conversation, **quand** un message a été envoyé et par qui, et jusqu'où chacun a lu. Pendant un partage en direct, Grist voit aussi que le message est réécrit (environ toutes les 45 secondes, et à chaque déplacement), jamais où vous êtes.
 - La messagerie ne crée **aucune notification** : un aperçu y serait lisible. Le compteur du bouton rond suffit.
 - La vue **« en tant que »** de l'administrateur n'ouvre pas la messagerie.
 - La confiance repose sur la table des postes : seuls les postes créés par vous-même, et confirmés par vous, reçoivent vos clés. Quelqu'un qui pourrait modifier le document Grist ne pourrait donc pas s'y glisser sans laisser de trace : l'alerte de nouveau poste vous préviendrait. Vérifiez donc toujours l'empreinte avant de confirmer un poste.

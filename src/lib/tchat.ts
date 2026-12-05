@@ -80,7 +80,9 @@ export type Contenu =
   | { t: "reaction"; cible: number; emoji: string; retire?: boolean }
   | { t: "nom"; nom: string }
   /** 0.28.0 : un repère partagé (« où j'en suis », ou un élément choisi), avec un mot. */
-  | { t: "repere"; repere: Repere; mot?: string; ici?: boolean; direct?: Direct };
+  | { t: "repere"; repere: Repere; mot?: string; ici?: boolean; direct?: Direct }
+  /** 0.28.1 : je suis (ou ne suis plus) un partage en direct. */
+  | { t: "suivi"; cible: number; actif: boolean };
 
 /** 0.28.1 : un partage en direct, réécrit tant qu'il est actif. */
 export interface Direct {
@@ -88,6 +90,19 @@ export interface Direct {
   depuis: number;
   /** Dernière mise à jour (secondes). */
   le: number;
+}
+
+/** Un partage en direct est vivant s'il est actif et a donné des nouvelles depuis moins de deux minutes. */
+export const directVivant = (c: Contenu | null | undefined, maintenant: number) => Boolean(c?.t === "repere" && c.direct?.actif && maintenant - c.direct.le < 120);
+
+/** Qui suit un partage en direct : la dernière décision de chacun fait foi. */
+export function suiveurs(cible: number, liste: MessageTchat[], contenus: Map<number, Contenu | null>): string[] {
+  const etat = new Map<string, boolean>();
+  for (const m of [...liste].sort((a, b) => a.id - b.id)) {
+    const c = contenus.get(m.id);
+    if (c?.t === "suivi" && c.cible === cible) etat.set(m.auteur.toLowerCase(), c.actif);
+  }
+  return [...etat].filter(([, oui]) => oui).map(([a]) => a);
 }
 
 /**
@@ -101,7 +116,7 @@ export const estCache = (c: Contenu | null | undefined) => Boolean(c && CACHES.h
 export function apercu(c: Contenu | null | undefined): string {
   if (!c) return "…";
   if (c.t === "texte") return c.texte;
-  if (c.t === "repere") return `${c.direct?.actif ? "En direct" : c.ici ? "Où j'en suis" : "Repère"} : ${c.repere.titre}`;
+  if (c.t === "repere") return `${c.direct ? "En direct" : c.ici ? "Où j'en suis" : "Repère"} : ${c.repere.titre}`;
   return "…";
 }
 

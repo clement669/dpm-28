@@ -6,6 +6,15 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.28.1 — en direct, et suivre (5 décembre 2026)
+
+- **En direct, jusqu'à l'arrêt** (bouton + de la messagerie) : le repère partagé suit vos
+  déplacements dans l'outil (fiche, dossier, vue de la carte…), réécrit et chiffré au plus une
+  fois par seconde et demie. Un bandeau reste en haut de l'écran tant que le partage dure, avec
+  qui vous suit et **Arrêter**. Sans nouvelles depuis deux minutes, le partage apparaît interrompu.
+- **Suivre** : l'écran de votre collègue va là où vous en êtes, à chaque changement ; bandeau
+  « Vous suivez … » et arrêt d'un clic. La personne suivie voit qui la suit.
+
 ## 0.28.0 — partager un endroit de l'outil dans la messagerie (5 décembre 2026)
 
 Première étape du lot 17c (le tchat « intelligent »).

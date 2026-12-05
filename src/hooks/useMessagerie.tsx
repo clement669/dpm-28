@@ -24,7 +24,9 @@ import { useMagasin } from "../donnees/magasin";
 import {
   chiffrer, ClePoste, creerSecours, dechiffrer, ecrireClePoste, envelopper, genererCleConversation, genererPaire, genererSecret, lireClePoste, nomDuPoste, oublierClePoste, ouvrirEnveloppe, ouvrirSecours,
 } from "../technique/chiffrement";
-import { Contenu, contexteCle, Poste, Conversation, conversationDirecte, enveloppesManquantes, MessageTchat, nonLusTchat, postesEnAttente, postesFiables, secoursDe } from "../lib/tchat";
+import { cleRepere, lienRepere as lienDe } from "../lib/reperes";
+import { lireIci } from "../lib/ici";
+import { Contenu, contexteCle, directVivant, Poste, Conversation, conversationDirecte, enveloppesManquantes, MessageTchat, nonLusTchat, postesEnAttente, postesFiables, secoursDe } from "../lib/tchat";
 
 export type StatutMessagerie = "chargement" | "indisponible" | "lecture" | "attente" | "retire" | "pret";
 
@@ -55,6 +57,14 @@ interface Messagerie {
   nouveauSecret: () => Promise<string>;
   restaurer: (secret: string) => Promise<void>;
   recommencerPoste: () => Promise<void>;
+  /** 0.28.1 : mon partage en direct en cours (le numéro du message), s'il y en a un. */
+  direct: number | null;
+  demarrerDirect: (c: Conversation) => Promise<void>;
+  arreterDirect: () => Promise<void>;
+  /** Le partage en direct que je suis (le numéro du message). */
+  suivi: number | null;
+  suivre: (x: MessageTchat) => Promise<void>;
+  nePlusSuivre: (silencieux?: boolean) => Promise<void>;
   /** Mes postes confirmés ailleurs depuis ma dernière visite sur ce poste. */
   nouveauxPostes: Poste[];
   reconnaitrePostes: () => void;
@@ -246,6 +256,85 @@ export function FournisseurMessagerie({ children }: { children: ReactNode }) {
     return k;
   };
 
+  // §MESSAGERIE-DIRECT — 0.28.1 : « en direct, jusqu'à l'arrêt ». Le message du partage est réécrit
+  // (chiffré) quand l'endroit change, au plus une fois par seconde et demie, et au moins toutes les
+  // 45 secondes pour dire « je suis toujours là » ; sans nouvelles depuis deux minutes, les autres le
+  // voient interrompu (outil fermé, poste en veille). Le partage survit au rechargement de la page.
+  const CLE_DIRECT = `dpm-direct:${email.toLowerCase()}`;
+  const [direct, setDirectEtat] = useState<number | null>(() => {
+    try {
+      return Number(sessionStorage.getItem(CLE_DIRECT)) || null;
+    } catch {
+      return null;
+    }
+  });
+  const setDirect = (n: number | null) => {
+    setDirectEtat(n);
+    try {
+      if (n) sessionStorage.setItem(CLE_DIRECT, String(n));
+      else sessionStorage.removeItem(CLE_DIRECT);
+    } catch {
+      /* sans stockage : le partage s'arrête au rechargement */
+    }
+  };
+  const dernierEnvoi = useRef({ cle: "", le: 0 });
+  const messagesRef = useRef(m.messagesTchat);
+  messagesRef.current = m.messagesTchat;
+  const contenusRef = useRef(contenus);
+  contenusRef.current = contenus;
+  useEffect(() => {
+    if (!direct || statut !== "pret") return;
+    let occupe = false;
+    const battement = async () => {
+      const x = messagesRef.current.find((y) => y.id === direct);
+      const c = contenusRef.current.get(direct);
+      if (!x || x.supprime || c?.t !== "repere" || !c.direct?.actif) {
+        if (x && c && c.t === "repere" && !c.direct?.actif) setDirect(null);
+        return;
+      }
+      const ici = lireIci();
+      const cle = cleRepere(ici);
+      const t = Date.now();
+      const change = cle !== (dernierEnvoi.current.cle || cleRepere(c.repere));
+      if (occupe || (!change && t - Math.max(dernierEnvoi.current.le, c.direct.le * 1000) < 45000) || t - dernierEnvoi.current.le < 1500) return;
+      occupe = true;
+      dernierEnvoi.current = { cle, le: t };
+      await valeur.reecrire(x, { ...c, repere: ici, direct: { ...c.direct, le: Math.floor(t / 1000) } }).catch(() => undefined);
+      occupe = false;
+    };
+    const minuteur = window.setInterval(() => void battement(), 1000);
+    return () => window.clearInterval(minuteur);
+  }, [direct, statut]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Suivre : mon écran va là où en est la personne, à chaque changement.
+  const CLE_SUIVI = `dpm-suivi:${email.toLowerCase()}`;
+  const [suivi, setSuiviEtat] = useState<number | null>(() => {
+    try {
+      return Number(sessionStorage.getItem(CLE_SUIVI)) || null;
+    } catch {
+      return null;
+    }
+  });
+  const setSuivi = (n: number | null) => {
+    setSuiviEtat(n);
+    try {
+      if (n) sessionStorage.setItem(CLE_SUIVI, String(n));
+      else sessionStorage.removeItem(CLE_SUIVI);
+    } catch {
+      /* sans stockage : le suivi s'arrête au rechargement */
+    }
+  };
+  const contenuSuivi = suivi ? contenus.get(suivi) : undefined;
+  useEffect(() => {
+    if (!suivi || !contenuSuivi || contenuSuivi.t !== "repere") return;
+    if (!directVivant(contenuSuivi, maintenant())) {
+      void valeur.nePlusSuivre(true);
+      return;
+    }
+    const lien = lienDe(contenuSuivi.repere);
+    if (lien && decodeURIComponent(window.location.hash) !== decodeURIComponent(lien)) window.location.hash = lien;
+  }, [suivi, contenuSuivi]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const valeur: Messagerie = {
     statut,
     erreur,
@@ -402,6 +491,49 @@ export function FournisseurMessagerie({ children }: { children: ReactNode }) {
       await m.ecrireAvecSignal(actions);
       // Ce poste arrive : il connaît d'emblée tous les autres.
       memoriserConnus(postesFiables(m.postes, moi).map((p) => p.id));
+    },
+    direct,
+    suivi,
+    async demarrerDirect(c) {
+      if (direct) await valeur.arreterDirect();
+      const quand = maintenant();
+      const ici = lireIci();
+      const avant = new Set(m.messagesTchat.map((x) => x.id));
+      await valeur.envoyer(c, { t: "repere", repere: ici, ici: true, direct: { actif: true, depuis: quand, le: quand } });
+      dernierEnvoi.current = { cle: cleRepere(ici), le: Date.now() };
+      // Le numéro du message vient de l'écriture : on le retrouve parmi les messages arrivés.
+      const id = await new Promise<number | null>((ok) => {
+        let n = 0;
+        const t = window.setInterval(() => {
+          const x = messagesRef.current.find((y) => !avant.has(y.id) && y.conversation === c.id && y.auteur.toLowerCase() === email.toLowerCase());
+          if (x || ++n > 40) {
+            window.clearInterval(t);
+            ok(x?.id ?? null);
+          }
+        }, 100);
+      });
+      if (id) setDirect(id);
+    },
+    async arreterDirect() {
+      const id = direct;
+      setDirect(null);
+      const x = m.messagesTchat.find((y) => y.id === id);
+      const c = id ? contenus.get(id) : undefined;
+      if (x && c?.t === "repere" && c.direct) await valeur.reecrire(x, { ...c, direct: { ...c.direct, actif: false, le: maintenant() } }).catch(() => undefined);
+    },
+    async suivre(x) {
+      const c = m.conversations.find((y) => y.id === x.conversation);
+      if (suivi && suivi !== x.id) await valeur.nePlusSuivre();
+      setSuivi(x.id);
+      if (c) await valeur.envoyer(c, { t: "suivi", cible: x.id, actif: true }).catch(() => undefined);
+    },
+    async nePlusSuivre(silencieux) {
+      const id = suivi;
+      setSuivi(null);
+      const x = m.messagesTchat.find((y) => y.id === id);
+      const c = x && m.conversations.find((y) => y.id === x.conversation);
+      // Silencieux : le partage s'est arrêté de lui-même, inutile de le dire.
+      if (c && id && !silencieux) await valeur.envoyer(c, { t: "suivi", cible: id, actif: false }).catch(() => undefined);
     },
     async recommencerPoste() {
       await oublierClePoste(email);

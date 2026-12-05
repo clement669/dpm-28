@@ -29,6 +29,7 @@ import { FilDiscussion } from "../FilDiscussion";
 import { ConversationTchat } from "./ConversationTchat";
 import { MesPostes, PosteEnAttente } from "./Postes";
 import { REDUIRE_MESSAGERIE } from "./ObjetRepere";
+import { BandeauDirect } from "./Direct";
 import { glissePortable, repereGlisse } from "../../lib/ici";
 import { Repere } from "../../lib/reperes";
 
@@ -237,7 +238,13 @@ export function Messagerie() {
       {total > 0 ? <span className="tchat-bouton__badge">{total > 99 ? "99+" : total}</span> : alertes || filsNonLus ? <span className="tchat-bouton__point" aria-hidden="true" /> : null}
     </button>
   );
-  if (!ouverte) return bouton;
+  if (!ouverte)
+    return (
+      <>
+        <BandeauDirect />
+        {bouton}
+      </>
+    );
 
   const conv = vue.v === "conv" || vue.v === "membres" ? m.conversations.find((c) => c.id === vue.id) : undefined;
   const filOuvert = vue.v === "fil" ? fils.find((f) => f.fil === vue.fil) ?? filDepuisCle(vue.fil) : undefined;
@@ -486,6 +493,7 @@ export function Messagerie() {
 
   return (
     <>
+      <BandeauDirect />
       <div
         ref={fenetre}
         className={`tchat-fenetre tchat-fenetre--${coin}${plein_ ? " tchat-fenetre--plein" : ""}`}
