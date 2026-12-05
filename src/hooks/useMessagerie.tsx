@@ -26,7 +26,7 @@ import {
 } from "../technique/chiffrement";
 import { cleRepere, lienRepere as lienDe } from "../lib/reperes";
 import { lireIci } from "../lib/ici";
-import { Contenu, contexteCle, directVivant, Poste, Conversation, conversationDirecte, enveloppesManquantes, MessageTchat, nonLusTchat, postesEnAttente, postesFiables, secoursDe } from "../lib/tchat";
+import { Contenu, contexteCle, directVivant, estCache, Poste, Conversation, conversationDirecte, enveloppesManquantes, MessageTchat, nonLusTchat, postesEnAttente, postesFiables, secoursDe } from "../lib/tchat";
 
 export type StatutMessagerie = "chargement" | "indisponible" | "lecture" | "attente" | "retire" | "pret";
 
@@ -373,7 +373,7 @@ export function FournisseurMessagerie({ children }: { children: ReactNode }) {
       const quand = maintenant();
       await m.ecrireAvecSignal([
         ["AddRecord", "MessagesTchat", null, { Conversation: c.id, Version: c.version, Quand: quand, VisibleLe: visibleLe ?? null, Contenu: await chiffrer(contenu, cle, contexteCle(c.id, c.version)), Supprime: false }],
-        ...(contenu.t === "texte" || contenu.t === "repere" ? [["UpdateRecord", "Conversations", c.id, { DernierMessage: visibleLe ?? quand }]] : []),
+        ...(!estCache(contenu) ? [["UpdateRecord", "Conversations", c.id, { DernierMessage: visibleLe ?? quand }]] : []),
       ]);
     },
     async reagir(c, cible, emoji, retire) {

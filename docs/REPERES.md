@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-609 repères, en 85 domaines.
+613 repères, en 85 domaines.
 
 ## ACCUEIL
 
@@ -594,6 +594,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§MESSAGERIE-ALERTE` | Les postes déjà connus de ce navigateur ; un nouveau venu est signalé. | `src/hooks/useMessagerie.tsx` |
+| `§MESSAGERIE-AUTOCOLLANTS` | Version 0.28.3 (lot 17c) : les autocollants maison. | `src/components/messagerie/Autocollants.tsx` |
 | `§MESSAGERIE-BANDEAU-DIRECT` | Version 0.28.1 (lot 17c) : le bandeau d'un partage en direct. | `src/components/messagerie/Direct.tsx` |
 | `§MESSAGERIE-COMPLETER` | Remettre les clés que je tiens aux postes fiables qui ne les ont pas. | `src/hooks/useMessagerie.tsx` |
 | `§MESSAGERIE-CONVERSATION` | Version 0.27.0 (lot 17b) : une conversation ouverte. | `src/components/messagerie/ConversationTchat.tsx` |
@@ -610,6 +611,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MESSAGERIE-POSTE` | La clé de ce poste : relue, ou créée et publiée. | `src/hooks/useMessagerie.tsx` |
 | `§MESSAGERIE-POSTES` | Version 0.27.0 (lot 17b) : vos postes et votre clé de secours. | `src/components/messagerie/Postes.tsx` |
 | `§MESSAGERIE-RECHERCHE` | 0.28.2 : chercher dans la conversation (les messages déchiffrés sur ce poste). | `src/components/messagerie/ConversationTchat.tsx` |
+| `§MESSAGERIE-SONDAGE` | Version 0.28.3 (lot 17c) : les sondages, et les événements planifiés. | `src/components/messagerie/Sondage.tsx` |
 | `§MESSAGERIE-TACHE` | Version 0.28.2 (lot 17c) : un message devient une tâche. | `src/components/messagerie/VersTache.tsx` |
 
 ## MINI
@@ -952,6 +954,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-MESSAGERIE-DIRECT` | Version 0.28.1 : partage en direct et suivi. | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE-MENTIONS` | Version 0.28.2 : mentions, épingles, recherche, tâche. | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE-OBJET` | Version 0.28.0 (lot 17c) : le repère partagé, un objet « intelligent ». | `src/styles/app.css` |
+| `§STYLE-MESSAGERIE-SONDAGES` | Version 0.28.3 : sondages, autocollants. | `src/styles/app.css` |
 | `§STYLE-MINI-TCHAT` | Mini-tchat | `src/styles/app.css` |
 | `§STYLE-MISES-JOUR` | Mises à jour | `src/styles/app.css` |
 | `§STYLE-NOTIFICATIONS` | Lot 5 : notifications | `src/styles/app.css` |
@@ -983,6 +986,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TCHAT-HORAIRES` | L'envoi différé suggéré (décision du 5 décembre 2026) : le week-end, un jour | `src/lib/tchat.ts` |
 | `§TCHAT-MENTIONS` | 0.28.2 : « @ » et « # » dans un message | `src/lib/tchat.ts` |
 | `§TCHAT-POSTES-FIABLES` | Les postes (et la clé de secours) auxquels on peut remettre les clés d'un | `src/lib/tchat.ts` |
+| `§TCHAT-SONDAGES` | 0.28.3 | `src/lib/tchat.ts` |
 
 ## TECHNICIEN
 

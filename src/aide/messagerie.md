@@ -58,6 +58,14 @@ Au survol d'un message :
 
 La **loupe** du bandeau cherche dans la conversation : Entrée passe au résultat suivant (Maj+Entrée au précédent). La recherche se fait sur votre poste, dans les messages déchiffrés : rien n'est envoyé.
 
+## Sondages, événements, autocollants {#sondages}
+
+Toujours dans le bouton **+** :
+
+- **Un sondage** : une question et ses réponses (une seule, ou **plusieurs choix**), ou un **sondage de dates** : des jours et des créneaux, pour trouver quand se réunir. Chacun vote d'un clic (un second clic retire le vote) et voit qui a choisi quoi, comme autour d'une table. Son auteur peut le **clore**.
+- **Planifier** : sous un sondage de dates, ce bouton ouvre l'événement du calendrier sur le créneau en tête, avec les membres de la conversation invités ; **Planifier un événement**, dans le menu, fait de même sans sondage. Une fois enregistré, l'événement s'annonce dans la conversation et y mène d'un clic.
+- **Un autocollant** : « Merci ! », « Bravo ! », « Bien reçu », « Pause café ? »… Ils sont dessinés pour l'outil, dans les couleurs de l'État : rien n'est chargé d'un service extérieur.
+
 ## Envoyer plus tard {#plus-tard}
 
 Le week-end, un jour férié, avant 7 h 30 ou après 17 h 30, une petite pastille propose en haut de la conversation d'envoyer votre message au **prochain jour ouvré à 8 h 30**. Ce n'est qu'une suggestion : ignorez-la, fermez-la d'une croix, ou cliquez dessus pour l'accepter (le bouton d'envoi devient un chronomètre). Un message programmé reste visible de vous seul, hachuré, avec **Envoyer maintenant** si vous changez d'avis.
@@ -85,7 +93,7 @@ Sur un nouveau poste, saisissez-la dans l'encadré **Ce poste attend d'être con
 
 ## Ce qui est protégé, et ce qui ne l'est pas {#confidentialite}
 
-- Le **texte** des messages (mentions comprises), les **repères partagés**, les **réactions**, les **épingles** et le **nom des groupes** sont chiffrés sur votre poste avant de partir ; le document Grist ne contient que des suites de caractères illisibles.
+- Le **texte** des messages (mentions comprises), les **repères partagés**, les **sondages et les votes**, les **autocollants**, les **réactions**, les **épingles** et le **nom des groupes** sont chiffrés sur votre poste avant de partir ; le document Grist ne contient que des suites de caractères illisibles.
 - Restent lisibles dans Grist, parce que l'outil en a besoin pour fonctionner : **qui** est membre de quelle conversation, **quand** un message a été envoyé et par qui, et jusqu'où chacun a lu. Pendant un partage en direct, Grist voit aussi que le message est réécrit (environ toutes les 45 secondes, et à chaque déplacement), jamais où vous êtes.
 - La messagerie ne crée **aucune notification** : un aperçu y serait lisible. Le compteur du bouton rond suffit.
 - La vue **« en tant que »** de l'administrateur n'ouvre pas la messagerie.

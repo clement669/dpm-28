@@ -6,6 +6,17 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.28.3 — sondages, événements et autocollants (5 décembre 2026)
+
+Fin du lot 17 (repères et messagerie).
+
+- **Sondages** dans la messagerie : une question (une réponse ou plusieurs), ou un **sondage de
+  dates** (jours et créneaux) ; votes chiffrés, qui a voté quoi, clôture par l'auteur.
+- **Planifier** : depuis un sondage de dates (le créneau en tête) ou depuis le bouton + ; l'événement
+  du calendrier s'ouvre prérempli, membres invités, puis s'annonce dans la conversation.
+- **Autocollants maison** (douze, dessinés pour l'outil dans les couleurs de l'État).
+- Les fenêtres de dialogue passent au-dessus de la messagerie.
+
 ## 0.28.2 — mentions, tâches, épingles et recherche (5 décembre 2026)
 
 - **@** propose les membres de la conversation, **#** les dossiers, établissements et communes ;

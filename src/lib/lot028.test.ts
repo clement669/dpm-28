@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { cleRepere, lienRepere, repereDossier, reperePage } from "./reperes";
-import { apercu, directVivant, encoderMentions, epingles, estCache, mentionne, MessageTchat, morceauxMessage, motEnCours, suiveurs, texteEnClair } from "./tchat";
+import { apercu, directVivant, libelleOption, reponseEnTete, votesDe, encoderMentions, epingles, estCache, mentionne, MessageTchat, morceauxMessage, motEnCours, suiveurs, texteEnClair } from "./tchat";
 
 describe("repères dans la messagerie", () => {
   it("désigne une page de l'outil", () => {
@@ -67,5 +67,19 @@ describe("repères dans la messagerie", () => {
       [8, { t: "epingle" as const, cible: 3 }],
     ]);
     expect(epingles([msg(1), msg(2), msg(3), msg(5), msg(6), msg(7), msg(8)], contenus)).toEqual([3, 2]);
+  });
+  it("compte les votes d'un sondage", () => {
+    const msg = (id: number, auteur: string): MessageTchat => ({ id, conversation: 1, version: 1, auteur, quand: id, visibleLe: 0, contenu: "", supprime: false });
+    const contenus = new Map([
+      [2, { t: "vote" as const, cible: 1, choix: [0] }],
+      [3, { t: "vote" as const, cible: 1, choix: [1] }],
+      [4, { t: "vote" as const, cible: 1, choix: [1, 2] }],
+    ]);
+    const v = votesDe(1, [msg(2, "a@x.fr"), msg(3, "b@x.fr"), msg(4, "a@x.fr")], contenus);
+    expect(v.get(0)).toBeUndefined();
+    expect(v.get(1)).toEqual(["a@x.fr", "b@x.fr"]);
+    expect(reponseEnTete(v, 3)).toBe(1);
+    expect(reponseEnTete(new Map(), 3)).toBe(-1);
+    expect(libelleOption({ libelle: "", jour: "2026-12-15", debut: "14:00", fin: "15:30" })).toBe("mardi 15 décembre, 14 h – 15 h 30");
   });
 });

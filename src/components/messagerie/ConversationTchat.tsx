@@ -17,6 +17,7 @@ import { FormEvent, KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, 
 import { useMagasin } from "../../donnees/magasin";
 import { useMessagerie } from "../../hooks/useMessagerie";
 import { Agent, nomAgent } from "../../lib/agents";
+import { titreConversation } from "../../lib/tchat";
 import { apercu, Contenu, Conversation, dernieresLectures, directVivant, encoderMentions, epingles, estCache, Insertion, mentionne, motEnCours, suiveurs, texteEnClair, envoiDiffereSuggere, messagesDe, MessageTchat, quandLisible, REACTIONS, reactionsDe, sameDay, suite } from "../../lib/tchat";
 import { glissePortable, lireIci, repereGlisse } from "../../lib/ici";
 import { Repere } from "../../lib/reperes";
@@ -26,6 +27,9 @@ import { ChoixRepere } from "../Contexte";
 import { ObjetRepere } from "./ObjetRepere";
 import { ListePropositions, Proposition, TexteMessage, usePropositions } from "./Mentions";
 import { VersTache } from "./VersTache";
+import { BulleSondage, NouveauSondage } from "./Sondage";
+import { ImageAutocollant, PlancheAutocollants } from "./Autocollants";
+import { EvenementPropose, FenetreEvenement } from "../FenetreEvenement";
 import { normaliser } from "../../lib/annuaire";
 
 const heure = (s: number) => new Date(s * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -48,7 +52,8 @@ export function ConversationTchat({ conversation: c, visible, recherche = false,
   const [differer, setDifferer] = useState(false);
   const [suggestionFermee, setSuggestionFermee] = useState(false);
   const [envoi, setEnvoi] = useState(false);
-  const [menu, setMenu] = useState<"" | "menu" | "choisir">("");
+  const [menu, setMenu] = useState<"" | "menu" | "choisir" | "sondage" | "autocollant">("");
+  const [planifier, setPlanifier] = useState<EvenementPropose | null>(null);
   const [ici, setIci] = useState<Repere | null>(null);
   const [survolGlisse, setSurvolGlisse] = useState(false);
   const boutonPlus = useRef<HTMLButtonElement>(null);
@@ -300,6 +305,16 @@ export function ConversationTchat({ conversation: c, visible, recherche = false,
           )}
         </div>
       )}
+      {planifier && (
+        <FenetreEvenement
+          propose={planifier}
+          onFermer={() => setPlanifier(null)}
+          onEnregistre={(id, r) => {
+            enBas.current = true;
+            void t.envoyer(c, { t: "repere", repere: { type: "page", cible: { adresse: `#/calendrier/evenement/${id}` }, titre: r.titre, detail: r.quand.replace(/^./, (l) => l.toUpperCase()) } });
+          }}
+        />
+      )}
       {tache && (
         <BulleFlottante ancre={tache.ancre} titre="En faire une tâche" onFermer={() => setTache(null)} largeur={22} alignement="droite">
           <VersTache texte={(() => { const cc = t.contenus.get(tache.x.id); return cc?.t === "texte" ? texteEnClair(cc, nomDe) : ""; })()} membres={c.membres} onFini={() => setTache(null)} />
@@ -344,11 +359,17 @@ export function ConversationTchat({ conversation: c, visible, recherche = false,
                 {!mien && c.nature === "groupe" && (!enchaine || nouveauJour) ? <Avatar nom={nomAgent(auteur)} email={x.auteur} taille="sm" /> : !mien && c.nature === "groupe" ? <span className="bulle-tchat__place" /> : null}
                 <div className="bulle-tchat__colonne">
                   {!mien && c.nature === "groupe" && (!enchaine || nouveauJour) && <span className="bulle-tchat__auteur">{auteur?.prenom || nomAgent(auteur) || x.auteur}</span>}
-                  {contenu?.t === "repere" && !x.supprime ? (
+                  {contenu?.t === "sondage" && !x.supprime ? (
+                    <BulleSondage x={x} contenu={contenu} c={c} tous={tous} onPlanifier={(o) => setPlanifier({ titre: /^quand nous r[ée]unir/i.test(contenu.question) ? `Réunion : ${titreConversation(c, m.agents, moi.id, t.noms.get(c.id))}` : contenu.question.replace(/\s*\?$/, ""), jour: o.jour, debut: o.debut, fin: o.fin, participants: c.membres })} />
+                  ) : contenu?.t === "autocollant" && !x.supprime ? (
+                    <span className="bulle-tchat__autocollant" title={heure(x.quand)}>
+                      <ImageAutocollant id={contenu.id} />
+                    </span>
+                  ) : contenu?.t === "repere" && !x.supprime ? (
                     contenu.direct ? (
                       <ObjetDirect x={x} contenu={contenu} mien={mien} prenom={auteur?.prenom || nomAgent(auteur)} tous={tous} />
                     ) : (
-                      <ObjetRepere repere={contenu.repere} mot={contenu.mot} etiquette={contenu.ici ? (mien ? "Où j'en étais" : `Où ${auteur?.prenom || "il ou elle"} en était`) : "Repère"} />
+                      <ObjetRepere repere={contenu.repere} mot={contenu.mot} etiquette={contenu.ici ? (mien ? "Où j'en étais" : `Où ${auteur?.prenom || "il ou elle"} en était`) : contenu.repere.type === "page" && String(contenu.repere.cible.adresse).startsWith("#/calendrier") ? "Événement planifié" : "Repère"} />
                     )
                   ) : (
                   <div className="bulle-tchat__corps" title={heure(x.quand)}>
@@ -411,7 +432,7 @@ export function ConversationTchat({ conversation: c, visible, recherche = false,
                     </span>
                   )}
                 </div>
-                {!x.supprime && (contenu?.t === "texte" || contenu?.t === "repere") && (
+                {!x.supprime && contenu && !estCache(contenu) && (
                   <span className="bulle-tchat__actions">
                     <button type="button" className="fr-icon-reply-line" title="Répondre" aria-label="Répondre à ce message" onClick={() => { setReponse(x); champ.current?.focus(); }} />
                     <button type="button" className="fr-icon-emoji-sticker-line" title="Réagir" aria-label="Réagir à ce message" aria-expanded={palette === x.id} onClick={() => setPalette(palette === x.id ? null : x.id)} />
@@ -497,8 +518,59 @@ export function ConversationTchat({ conversation: c, visible, recherche = false,
                     <span className="fr-hint-text">École, commune, dossier, écrit</span>
                   </span>
                 </button>
-                {texte.trim() && <p className="fr-text--xs texte-discret fr-mb-0 fr-mt-1w">Votre texte en cours l'accompagnera.</p>}
+                <span className="tchat-menu__filet" aria-hidden="true" />
+                <button type="button" className="tchat-menu__choix" onClick={() => setMenu("sondage")}>
+                  <span className="tchat-menu__icone fr-icon-survey-line" aria-hidden="true" />
+                  <span>
+                    <strong>Un sondage</strong>
+                    <span className="fr-hint-text">Une question, ou des dates</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="tchat-menu__choix"
+                  onClick={() => {
+                    setMenu("");
+                    setPlanifier({ participants: c.membres });
+                  }}
+                >
+                  <span className="tchat-menu__icone fr-icon-calendar-event-line" aria-hidden="true" />
+                  <span>
+                    <strong>Planifier un événement</strong>
+                    <span className="fr-hint-text">Au calendrier, les membres invités</span>
+                  </span>
+                </button>
+                <button type="button" className="tchat-menu__choix" onClick={() => setMenu("autocollant")}>
+                  <span className="tchat-menu__icone fr-icon-emoji-sticker-line" aria-hidden="true" />
+                  <span>
+                    <strong>Un autocollant</strong>
+                    <span className="fr-hint-text">Merci, bravo, bien reçu…</span>
+                  </span>
+                </button>
+                {texte.trim() && <p className="fr-text--xs texte-discret fr-mb-0 fr-mt-1w">Votre texte en cours accompagnera « Où j'en suis » ou l'élément choisi.</p>}
               </div>
+            </BulleFlottante>
+          )}
+          {menu === "sondage" && (
+            <BulleFlottante ancre={boutonPlus.current} titre="Nouveau sondage" onFermer={() => setMenu("")} largeur={24}>
+              <NouveauSondage
+                onEnvoyer={async (s2) => {
+                  await t.envoyer(c, s2);
+                  setMenu("");
+                  enBas.current = true;
+                }}
+              />
+            </BulleFlottante>
+          )}
+          {menu === "autocollant" && (
+            <BulleFlottante ancre={boutonPlus.current} titre="Autocollants" onFermer={() => setMenu("")} largeur={20}>
+              <PlancheAutocollants
+                onChoisir={(id) => {
+                  setMenu("");
+                  enBas.current = true;
+                  void t.envoyer(c, { t: "autocollant", id });
+                }}
+              />
             </BulleFlottante>
           )}
           {menu === "choisir" && (

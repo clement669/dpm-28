@@ -85,7 +85,19 @@ export type Contenu =
   /** 0.28.1 : je suis (ou ne suis plus) un partage en direct. */
   | { t: "suivi"; cible: number; actif: boolean }
   /** 0.28.2 : un message épinglé (ou détaché) dans la conversation. */
-  | { t: "epingle"; cible: number; retire?: boolean };
+  | { t: "epingle"; cible: number; retire?: boolean }
+  /** 0.28.3 : un sondage (dont un sondage de dates), ses votes, et les autocollants maison. */
+  | { t: "sondage"; question: string; options: OptionSondage[]; multiple?: boolean; dates?: boolean; clos?: boolean }
+  | { t: "vote"; cible: number; choix: number[] }
+  | { t: "autocollant"; id: string };
+
+/** Une réponse possible d'un sondage ; pour un sondage de dates, le jour (« 2026-12-15 ») et l'horaire. */
+export interface OptionSondage {
+  libelle: string;
+  jour?: string;
+  debut?: string;
+  fin?: string;
+}
 
 /** 0.28.1 : un partage en direct, réécrit tant qu'il est actif. */
 export interface Direct {
@@ -120,6 +132,8 @@ export function apercu(c: Contenu | null | undefined, nom?: (agent: number) => s
   if (!c) return "…";
   if (c.t === "texte") return texteEnClair(c, nom);
   if (c.t === "repere") return `${c.direct ? "En direct" : c.ici ? "Où j'en suis" : "Repère"} : ${c.repere.titre}`;
+  if (c.t === "sondage") return `Sondage : ${c.question}`;
+  if (c.t === "autocollant") return "Autocollant";
   return "…";
 }
 
@@ -355,4 +369,41 @@ export function epingles(liste: MessageTchat[], contenus: Map<number, Contenu | 
   }
   const supprimes = new Set(liste.filter((m) => m.supprime).map((m) => m.id));
   return [...etat].filter(([id, oui]) => oui && !supprimes.has(id)).map(([id]) => id).reverse();
+}
+
+/* ———————————————————————————————— §TCHAT-SONDAGES — 0.28.3 */
+
+/** Les votes d'un sondage : pour chaque réponse, qui l'a choisie (le dernier vote de chacun fait foi). */
+export function votesDe(cible: number, liste: MessageTchat[], contenus: Map<number, Contenu | null>): Map<number, string[]> {
+  const dernier = new Map<string, number[]>();
+  for (const m of [...liste].sort((a, b) => a.id - b.id)) {
+    const c = contenus.get(m.id);
+    if (c?.t === "vote" && c.cible === cible) dernier.set(m.auteur.toLowerCase(), c.choix);
+  }
+  const r = new Map<number, string[]>();
+  for (const [qui, choix] of dernier) for (const i of choix) r.set(i, [...(r.get(i) ?? []), qui]);
+  return r;
+}
+
+/** La réponse en tête (la première en cas d'égalité), ou -1 sans vote. */
+export function reponseEnTete(votes: Map<number, string[]>, n: number): number {
+  let meilleure = -1;
+  let max = 0;
+  for (let i = 0; i < n; i++) {
+    const v = votes.get(i)?.length ?? 0;
+    if (v > max) {
+      max = v;
+      meilleure = i;
+    }
+  }
+  return meilleure;
+}
+
+/** « mardi 15 décembre, 14 h – 15 h 30 » pour une réponse d'un sondage de dates. */
+export function libelleOption(o: OptionSondage): string {
+  if (!o.jour) return o.libelle;
+  const [a, mo, j] = o.jour.split("-").map(Number);
+  const d = new Date(a, mo - 1, j).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  const h = (x?: string) => (x ? x.replace(/^0/, "").replace(":", " h ").replace(" h 00", " h") : "");
+  return `${d}${o.debut ? `, ${h(o.debut)}${o.fin ? ` – ${h(o.fin)}` : ""}` : ""}`;
 }

@@ -143,22 +143,46 @@ export function DetailEvenement({ evenement: e, onFermer, onModifier }: { evenem
 }
 
 /** Création ou modification d'un événement. */
-export function FenetreEvenement({ evenement: e, jourPropose, dossierPropose, onFermer }: { evenement?: Evenement; jourPropose?: number; dossierPropose?: number; onFermer: () => void }) {
+/** 0.28.3 : ce que la messagerie propose d'avance (« Planifier » depuis un sondage de dates). */
+export interface EvenementPropose {
+  titre?: string;
+  jour?: string;
+  debut?: string;
+  fin?: string;
+  participants?: number[];
+  description?: string;
+}
+
+export function FenetreEvenement({
+  evenement: e,
+  jourPropose,
+  dossierPropose,
+  propose,
+  onEnregistre,
+  onFermer,
+}: {
+  evenement?: Evenement;
+  jourPropose?: number;
+  dossierPropose?: number;
+  propose?: EvenementPropose;
+  onEnregistre?: (id: number, resume: { titre: string; quand: string }) => void;
+  onFermer: () => void;
+}) {
   const m = useMagasin();
   const moi = m.moi!;
-  const [titre, setTitre] = useState(e?.titre ?? "");
-  const [jour, setJour] = useState(e ? versIso(e.jour) : jourPropose ? versIso(jourPropose) : "");
+  const [titre, setTitre] = useState(e?.titre ?? propose?.titre ?? "");
+  const [jour, setJour] = useState(e ? versIso(e.jour) : jourPropose ? versIso(jourPropose) : propose?.jour ?? "");
   const [plusieurs, setPlusieurs] = useState(Boolean(e?.jourFin && e.jourFin > e.jour));
   const [jourFin, setJourFin] = useState(e?.jourFin ? versIso(e.jourFin) : "");
   const [entiere, setEntiere] = useState(e ? !e.heureDebut : false);
-  const [debut, setDebut] = useState(e?.heureDebut ?? "09:30");
-  const [fin, setFin] = useState(e?.heureFin ?? "10:30");
+  const [debut, setDebut] = useState(e?.heureDebut ?? propose?.debut ?? "09:30");
+  const [fin, setFin] = useState(e?.heureFin ?? propose?.fin ?? "10:30");
   const [lieu, setLieu] = useState(e?.lieu ?? "");
   const [visio, setVisio] = useState(e?.lienVisio ?? "");
   const [bureau, setBureau] = useState(e?.bureau || "Division");
-  const [participants, setParticipants] = useState<number[]>(e?.participants ?? []);
+  const [participants, setParticipants] = useState<number[]>(e?.participants ?? propose?.participants ?? []);
   const [dossier, setDossier] = useState(e?.dossier ?? dossierPropose ?? 0);
-  const [description, setDescription] = useState(e?.description ?? "");
+  const [description, setDescription] = useState(e?.description ?? propose?.description ?? "");
   const [erreur, setErreur] = useState<unknown>(null);
   /** Saisie à corriger (message précis, sans alerte technique). */
   const [probleme, setProbleme] = useState("");
@@ -204,6 +228,7 @@ export function FenetreEvenement({ evenement: e, jourPropose, dossierPropose, on
         ...(nouveaux.length ? [{ destinataires: nouveaux, type: "evenement" as const, titre: "Calendrier de la division", texte: `${nomAgent(moi)} vous invite : « ${valeurs.Titre} », ${q}${valeurs.Lieu ? ` (${valeurs.Lieu})` : ""}.`, dossier: 0, lien: `#/calendrier/evenement/${id}` }] : []),
         ...(anciens.length ? [{ destinataires: anciens, type: "evenement" as const, titre: "Calendrier de la division", texte: `${nomAgent(moi)} a modifié « ${valeurs.Titre} » : ${q}${valeurs.Lieu ? ` (${valeurs.Lieu})` : ""}.`, dossier: 0, lien: `#/calendrier/evenement/${id}` }] : []),
       ]);
+      onEnregistre?.(id, { titre: valeurs.Titre, quand: q });
       onFermer();
     } catch (x) {
       setErreur(x);

@@ -238,6 +238,9 @@ export function resoudre(r: Repere, ctx: ContexteRepere): RepereAffiche {
       if (!e || e.retire) return { ...base, disparu: true };
       return { ...base, titre: e.titre || "Sans titre", detail: e.nature === "Procédure" ? "Procédure" : "Document", icone: e.nature === "Procédure" ? "fr-icon-book-2-line" : base.icone, lien: lienRepere({ type: "ecrit", cible: { ...c, nature: e.nature } }) };
     }
+    case "page":
+      // 0.28.3 : un événement du calendrier partagé depuis la messagerie garde son pictogramme.
+      return String(c.adresse).startsWith("#/calendrier") ? { ...base, icone: "fr-icon-calendar-event-line" } : base;
     default:
       return base;
   }
