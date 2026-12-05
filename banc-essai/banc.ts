@@ -360,6 +360,14 @@ if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "
     creerTableSimple("ImagesEcrits", [["Procedure", "Ref:Procedures"], ["Fichier", "Attachments"], ["Nom", "Text"], ["LargeurPx", "Int"], ["HauteurPx", "Int"], ["AjoutePar", "Text", "user.Email"], ["AjouteLe", "DateTime:Europe/Paris"]]);
     creerTableSimple("PresencesProcedures", [["Procedure", "Ref:Procedures"], ["Email", "Text", "user.Email"], ["Client", "Text"], ["Selection", "Text"], ["Moment", "DateTime:Europe/Paris"]]);
     if (etat === "complet") procedures();
+    // 0.26.0 (lot 17a) : listes, repères et placements.
+    creerTableSimple("Listes", [["Nom", "Text"], ["Proprietaire", "Text", "user.Email"], ["Partagee", "Bool"], ["Favoris", "Bool"], ["Ordre", "Numeric"], ["Description", "Text"], ["CreeLe", "DateTime:Europe/Paris"]]);
+    creerTableSimple("Reperes", [["Cle", "Text"], ["Type", "Text"], ["Cible", "Text"], ["Titre", "Text"], ["Detail", "Text"], ["CreePar", "Text", "user.Email"], ["CreeLe", "DateTime:Europe/Paris"]]);
+    creerTableSimple("Placements", [
+      ["Repere", "Ref:Reperes"], ["Liste", "Ref:Listes"], ["Dossier", "Ref:Dossiers"], ["Tache", "Ref:Taches"], ["Jalon", "Ref:Jalons"], ["Modele", "Ref:Modeles"],
+      ["Note", "Text"], ["Ordre", "Numeric"], ["AjoutePar", "Text", "user.Email"], ["AjouteLe", "DateTime:Europe/Paris"],
+    ]);
+    if (etat === "complet") reperesFictifs();
     // 0.20.1 : le texte des pièces jointes.
     ajouterColonne(table("PiecesJointes"), "Texte", { type: "Text", isFormula: false });
     ajouterColonne(table("PiecesJointes"), "Traitement", { type: "Text", isFormula: false });
@@ -706,4 +714,20 @@ function procedures() {
     ["p", "Objet : prévision des effectifs de 6e par collège."], ["h", "Contexte"], ["p", "La baisse démographique se poursuit dans le sud du département."],
   ]));
   ajouterLigne(table("Messages"), { Fil: `Procedures:${procId}`, Dossier: 0, Auteur: helene, Texte: "J'ai repris les étapes d'après la note de service de cette année.", Quand: jourS(-10, 14, 30) });
+}
+
+/**
+ * 0.26.0 : une liste partagée par une collègue (fictive), avec deux écoles fictives de l'annuaire
+ * du banc et une vue de la carte, pour voir les listes de l'équipe sans rien saisir.
+ */
+function reperesFictifs() {
+  const maintenant = Math.floor(Date.now() / 1000);
+  const l = table("Listes");
+  const r = table("Reperes");
+  const p = table("Placements");
+  const liste = ajouterLigne(l, { Nom: "Écoles à relancer", Proprietaire: "helene.morin@ac-orleans-tours.fr", Partagee: true, Favoris: false, Ordre: 1, Description: "Enquête de rentrée : pas encore de réponse.", CreeLe: maintenant - 86400 });
+  const r1 = ajouterLigne(r, { Cle: "fiche:uai:0289901A", Type: "fiche", Cible: JSON.stringify({ cle: "uai:0289901A" }), Titre: "École élémentaire des Tilleuls", Detail: "Chartres · 0289901A", CreePar: "helene.morin@ac-orleans-tours.fr", CreeLe: maintenant - 86400 });
+  const r2 = ajouterLigne(r, { Cle: "fiche:uai:0289977X", Type: "fiche", Cible: JSON.stringify({ cle: "uai:0289977X" }), Titre: "École des Peupliers (fermée)", Detail: "Bonneval · 0289977X", CreePar: "helene.morin@ac-orleans-tours.fr", CreeLe: maintenant - 86400 * 400 });
+  ajouterLigne(p, { Repere: r1, Liste: liste, Note: "Appeler après 16 h", Ordre: 1, AjoutePar: "helene.morin@ac-orleans-tours.fr", AjouteLe: maintenant - 86400 });
+  ajouterLigne(p, { Repere: r2, Liste: liste, Ordre: 2, AjoutePar: "helene.morin@ac-orleans-tours.fr", AjouteLe: maintenant - 86400 });
 }

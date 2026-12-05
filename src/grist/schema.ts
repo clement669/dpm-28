@@ -728,6 +728,60 @@ export const TABLE_IMAGES_ECRITS: DefTable = {
   ],
 };
 
+/**
+ * §SCHEMA-REPERES — Version 0.26.0 (lot 17a) : les repères, ces pointeurs vers un endroit précis de
+ * l'outil (une fiche de l'annuaire, une vue de la carte, un dossier, un document…), et les listes
+ * où on les range (§REPERES).
+ *  - Listes : favoris d'un agent (Favoris coché, une par personne), listes nommées, personnelles ou
+ *    partagées avec l'équipe.
+ *  - Reperes : ce qui est désigné, une ligne par chose (la clé l'identifie : « fiche:uai:0280001A »),
+ *    avec le titre et le détail de son dernier affichage, gardés pour le jour où elle disparaîtrait
+ *    (une école qui ferme reste lisible dans un dossier clos).
+ *  - Placements : où un repère est rangé : une liste, le contexte d'un dossier (global), d'une tâche
+ *    ou d'un jalon (local), ou d'un modèle de dossier ; avec une note et un ordre.
+ */
+export const TABLE_LISTES: DefTable = {
+  id: "Listes",
+  colonnes: [
+    { id: "Nom", type: "Text" },
+    { id: "Proprietaire", type: "Text", formuleCreation: "user.Email" },
+    { id: "Partagee", type: "Bool" },
+    { id: "Favoris", type: "Bool" },
+    { id: "Ordre", type: "Numeric" },
+    { id: "Description", type: "Text" },
+    { id: "CreeLe", type: "DateTime:Europe/Paris" },
+  ],
+};
+
+export const TABLE_REPERES: DefTable = {
+  id: "Reperes",
+  colonnes: [
+    { id: "Cle", type: "Text" },
+    { id: "Type", type: "Text" },
+    { id: "Cible", type: "Text" },
+    { id: "Titre", type: "Text" },
+    { id: "Detail", type: "Text" },
+    { id: "CreePar", type: "Text", formuleCreation: "user.Email" },
+    { id: "CreeLe", type: "DateTime:Europe/Paris" },
+  ],
+};
+
+export const TABLE_PLACEMENTS: DefTable = {
+  id: "Placements",
+  colonnes: [
+    { id: "Repere", type: "Ref:Reperes", affichage: "Titre" },
+    { id: "Liste", type: "Ref:Listes", affichage: "Nom" },
+    { id: "Dossier", type: "Ref:Dossiers", affichage: "Titre" },
+    { id: "Tache", type: "Ref:Taches", affichage: "Titre" },
+    { id: "Jalon", type: "Ref:Jalons", affichage: "Titre" },
+    { id: "Modele", type: "Ref:Modeles", affichage: "Titre" },
+    { id: "Note", type: "Text" },
+    { id: "Ordre", type: "Numeric" },
+    { id: "AjoutePar", type: "Text", formuleCreation: "user.Email" },
+    { id: "AjouteLe", type: "DateTime:Europe/Paris" },
+  ],
+};
+
 /** Ordre de création : une table est créée avant les colonnes qui y font référence. */
 /**
  * §SCHEMA-LISTE — Toutes les tables, dans l'ordre où l'installation les crée. Une nouvelle table s'ajoute
@@ -774,6 +828,9 @@ export const TABLES: DefTable[] = [
   TABLE_ETAPES_PROCEDURES,
   TABLE_PRESENCES_PROCEDURES,
   TABLE_IMAGES_ECRITS,
+  TABLE_LISTES,
+  TABLE_REPERES,
+  TABLE_PLACEMENTS,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

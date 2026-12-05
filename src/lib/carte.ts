@@ -9,6 +9,7 @@
  * Adresse Nationale. Rangées ici pour être testées sans navigateur (lot15.test.ts).
  */
 import type { ResultatAdresse } from "./geo";
+import { decoderVue, VueCarte } from "./reperes";
 
 export type Couche = "aucune" | "secteurs" | "circonscriptions" | "bassins";
 export const COUCHES: { id: Couche; libelle: string; aide: string }[] = [
@@ -31,8 +32,21 @@ export type Selection =
  *
  * Lien vers la carte : « fiche/<clé> », « commune/<code>[/<couche>] », « zone/<couche>/<clé> ».
  */
-export function lireCible(cible: string | undefined): { selection: Selection | null; couche?: Couche } {
+export function lireCible(cible: string | undefined): { selection: Selection | null; couche?: Couche; vue?: VueCarte } {
   const [type, ...reste] = (cible ?? "").split("/");
+  // 0.26.0 : une vue enregistrée (repère) ou un point placé sur la carte (§REPERES-VUE-CARTE).
+  if (type === "vue" && reste.length) {
+    const vue = decoderVue(reste.join("/"));
+    if (vue) {
+      const s = vue.selection;
+      const selection: Selection | null = !s ? null : s.type === "fiche" ? { type: "fiche", cle: s.cle } : s.type === "commune" ? { type: "commune", code: s.cle } : { type: "zone", cle: s.cle };
+      return { selection, couche: vue.couche, vue };
+    }
+  }
+  if (type === "point" && reste[0]) {
+    const [lat, lon] = reste[0].split(",").map(Number);
+    if (Number.isFinite(lat) && Number.isFinite(lon)) return { selection: { type: "adresse", adresse: { libelle: reste.slice(1).join("/") || "Point", lat, lon, type: "point", codeCommune: "" }, deplacer: true } };
+  }
   if (type === "fiche" && reste.length) return { selection: { type: "fiche", cle: reste.join("/"), deplacer: true } };
   if (type === "commune" && reste[0]) return { selection: { type: "commune", code: reste[0], deplacer: true }, couche: estCouche(reste[1]) ? reste[1] : undefined };
   if (type === "zone" && estCouche(reste[0]) && reste.length > 1) return { selection: { type: "zone", cle: reste.slice(1).join("/"), deplacer: true }, couche: reste[0] };

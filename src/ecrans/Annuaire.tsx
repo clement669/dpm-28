@@ -9,6 +9,8 @@
  * flèche de retour les efface, et la donnée officielle reparaît.
  */
 import { FormEvent, KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
+import { BoutonsRepere } from "../components/Reperes";
+import { listesVisibles, repereFiche } from "../lib/reperes";
 import { BoutonAide } from "../components/Aide";
 import { CarteIGN } from "../components/CarteIGN";
 import { FenetreCourriel } from "../components/Courriel";
@@ -49,9 +51,14 @@ export function Annuaire({ cle }: { cle?: string }) {
   const [importer, setImporter] = useState(false);
 
   useEffect(() => setNombre(PAR_PAGE), [requete, categories]);
+  const disparue = useFicheDisparue(cle);
 
   const fiches = useFichesAnnuaire();
-  const resultats = useMemo(() => rechercher(fiches, requete, categories), [fiches, requete, categories]);
+  // 0.26.0 : n'afficher que les favoris, ou une liste (§REPERES).
+  const [liste, setListe] = useState(0);
+  const listesFiches = useListesDeFiches(fiches);
+  const dansListe = liste ? listesFiches.find((l) => l.id === liste)?.cles : undefined;
+  const resultats = useMemo(() => rechercher(dansListe ? fiches.filter((f) => dansListe.has(f.cle)) : fiches, requete, categories), [fiches, requete, categories, dansListe]);
   const ouverte = cle ? fiches.find((f) => f.cle === cle) : undefined;
   const compte = (c: Categorie) => fiches.filter((f) => f.categorie === c).length;
   const basculer = (c: Categorie) => {
@@ -91,6 +98,21 @@ export function Annuaire({ cle }: { cle?: string }) {
         ))}
       </ul>
 
+      {listesFiches.length > 0 && (
+        <ul className="fr-tags-group filtres-annuaire filtres-annuaire--listes" aria-label="Mes listes">
+          {listesFiches.map((l) => (
+            <li key={l.id}>
+              <button type="button" className={`fr-tag fr-tag--sm ${l.favoris ? "fr-icon-star-line" : "fr-icon-bookmark-line"} fr-tag--icon-left`} aria-pressed={liste === l.id} onClick={() => setListe(liste === l.id ? 0 : l.id)}>
+                {l.nom} ({l.cles.size})
+              </button>
+            </li>
+          ))}
+          <li>
+            <a className="fr-link fr-text--sm" href="#/listes">Mes listes</a>
+          </li>
+        </ul>
+      )}
+
       <div className="annuaire-barre">
         <EtatSources />
         <a className="fr-link fr-icon-road-map-line fr-link--icon-left fr-text--sm" href="#/carte">Voir sur la carte</a>
@@ -128,7 +150,7 @@ export function Annuaire({ cle }: { cle?: string }) {
       )}
 
       {ouverte && <FicheAnnuaire fiche={ouverte} fiches={fiches} onFermer={() => aller({ page: "annuaire" })} onVoirCarte={ouverte.lat !== null ? () => aller({ page: "carte", cible: `fiche/${ouverte.cle}` }) : undefined} />}
-      {cle && !ouverte && fiches.length > 0 && <p className="fr-error-text">Cette fiche n'existe plus dans l'annuaire officiel.</p>}
+      {cle && !ouverte && fiches.length > 0 && <FicheDisparue cle={cle} repere={disparue} onFermer={() => aller({ page: "annuaire" })} onChercher={(t) => { setRequete(t); aller({ page: "annuaire" }); }} />}
       {importer && <ImportAnnuaire fiches={fiches} onFermer={() => setImporter(false)} />}
     </>
   );
@@ -324,7 +346,7 @@ export function FicheAnnuaire({ fiche: f, fiches, onFermer, onVoirCarte }: { fic
 
   const sousTitre = [f.nature + (f.statut === "Privé" ? " (privé)" : ""), f.commune].filter(Boolean).join(" · ");
   return (
-    <PanneauLateral titre={f.nom} sousTitre={sousTitre} onFermer={onFermer}>
+    <PanneauLateral titre={f.nom} sousTitre={sousTitre} onFermer={onFermer} actions={<BoutonsRepere repere={repereFiche(f)} />}>
       <div className="fiche-annuaire">
         {(f.uai || f.statut || f.educationPrioritaire || f.options.length > 0) && (
         <div className="fiche-annuaire__badges">
@@ -593,4 +615,50 @@ function CourrielAnnuaire({ fiche: f, onFermer }: { fiche: Fiche; onFermer: () =
   const corps = `${formule},\n\n\n\nJe vous prie d'agréer, ${formule}, l'expression de ma considération distinguée.\n\n${signature}`;
   const variante = civ === "Madame" && f.categorie === "mairie" ? { de: formule, vers: formuleAppel(f, civ, { maireAuMasculin: true }), libelle: `Écrire « ${formuleAppel(f, civ, { maireAuMasculin: true })} » partout dans ce courriel` } : undefined;
   return <FenetreCourriel courriel={{ objet: "", corps }} proposes={[]} preselection={[]} adresses={f.courriel ? [f.courriel] : []} variante={variante} onFermer={onFermer} />;
+}
+
+/** Les listes visibles qui contiennent des fiches de l'annuaire (favoris d'abord), avec leurs clés. */
+function useListesDeFiches(fiches: Fiche[]): { id: number; nom: string; favoris: boolean; cles: Set<string> }[] {
+  const m = useMagasin();
+  const email = m.moi?.email ?? "";
+  return useMemo(() => {
+    // Seules comptent les fiches encore dans l'annuaire (une école fermée sort de la liste).
+    const existantes = new Set(fiches.map((f) => f.cle));
+    const v = listesVisibles(m.listes, email);
+    const fichesDe = new Map(m.reperes.filter((r) => r.type === "fiche").map((r) => [r.id, String(r.cible.cle)]));
+    return [...(v.favoris ? [v.favoris] : []), ...v.miennes, ...v.equipe]
+      .map((l) => ({ id: l.id, nom: l.favoris ? "Favoris" : l.nom, favoris: l.favoris, cles: new Set(m.placements.filter((p) => p.liste === l.id && fichesDe.has(p.repere)).map((p) => fichesDe.get(p.repere)!).filter((c) => existantes.has(c))) }))
+      .filter((l) => l.cles.size > 0);
+  }, [m.listes, m.reperes, m.placements, email, fiches]);
+}
+
+/** Ce que l'outil avait retenu d'une fiche disparue de l'annuaire (un repère posé quand elle existait). */
+function useFicheDisparue(cle: string | undefined) {
+  const m = useMagasin();
+  return cle ? m.reperes.find((r) => r.type === "fiche" && r.cible.cle === cle) : undefined;
+}
+
+/**
+ * §ANNUAIRE-FICHE-DISPARUE — 0.26.0 : un lien vers une fiche qui n'est plus dans l'annuaire officiel
+ * (école fermée, fusionnée, renumérotée). Pas de page « introuvable » : ce que l'outil en savait,
+ * et de quoi retrouver ce qui l'a remplacée.
+ */
+function FicheDisparue({ cle, repere, onFermer, onChercher }: { cle: string; repere?: { titre: string; detail: string }; onFermer: () => void; onChercher: (texte: string) => void }) {
+  const titre = repere?.titre || cle.replace(/^uai:/, "UAI ");
+  const commune = repere?.detail.split(" · ")[0] ?? "";
+  return (
+    <PanneauLateral titre={titre} sousTitre={repere?.detail} onFermer={onFermer}>
+      <div className="fiche-annuaire">
+        <div className="fr-alert fr-alert--info fr-alert--sm">
+          <p>Cet établissement ne figure plus dans l'annuaire officiel : il a pu fermer, fusionner avec un autre ou changer d'UAI.</p>
+        </div>
+        {repere && <p className="fr-text--sm fr-mt-2w">L'outil en avait retenu ce nom et cette commune quand il a été enregistré dans une liste ou un dossier.</p>}
+        {commune && (
+          <button type="button" className="fr-btn fr-btn--secondary fr-btn--sm fr-icon-search-line fr-btn--icon-left fr-mt-1w" onClick={() => onChercher(commune)}>
+            Voir les établissements de {commune}
+          </button>
+        )}
+      </div>
+    </PanneauLateral>
+  );
 }

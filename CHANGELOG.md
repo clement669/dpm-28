@@ -6,6 +6,22 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.26.0 — repères, favoris et listes (5 décembre 2026)
+
+- Première étape du lot 17 : les **repères**, ces pointeurs vers un endroit précis de l'outil (une
+  fiche de l'annuaire, une commune, une vue de la carte, un point, un dossier, un écrit). Un clic y
+  ramène, exactement au même endroit ; une vue de la carte retient centre, zoom, zones,
+  catégories et sélection.
+- Sur les fiches de l'annuaire, les dossiers, les écrits et dans la carte : l'**étoile** (favoris),
+  **Ranger** (listes, et raccourci sur l'accueil) et **Envoyer** (à des collègues, par une
+  notification qui y mène ; nouveau type de notification « Envois de collègues »).
+- Page **Mes listes** : favoris, listes nommées, listes partagées avec l'équipe ; éléments
+  réordonnés au glisser-déposer ou au clavier, annotés d'une note, exportés en Excel pour les
+  établissements. Dans l'annuaire, un filtre par liste.
+- Ce qui disparaît (école fermée, dossier supprimé) sort des listes sans bruit ; un lien vers une
+  fiche qui n'est plus dans l'annuaire montre ce que l'outil en avait retenu, sans page d'erreur.
+- Trois tables : Listes, Reperes, Placements (à installer depuis l'écran d'installation).
+
 ## 0.25.0 — les niveaux d'expérience (5 décembre 2026)
 
 - Chaque geste dans l'outil rapporte, en silence, un peu d'expérience : un clic presque rien,

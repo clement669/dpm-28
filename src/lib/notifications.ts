@@ -37,6 +37,7 @@ export const DEFS_NOTIFICATIONS: { type: TypeNotification; titre: string; texte:
   { type: "echeance", titre: "Échéances", texte: "Une échéance arrive dans 3 jours ou moins, ou est dépassée.", icone: "fr-icon-calendar-event-line" },
   { type: "modification", titre: "Modifications de mes dossiers", texte: "Quelqu'un modifie un dossier ou une tâche où je suis affecté.", icone: "fr-icon-edit-box-line" },
   { type: "message", titre: "Nouveaux messages", texte: "Messages non lus dans les discussions que je suis.", icone: "fr-icon-chat-3-line" },
+  { type: "partage", titre: "Envois de collègues", texte: "Un collègue m'envoie une fiche, un dossier, une vue de la carte, un document…", icone: "fr-icon-send-plane-line" },
 ];
 
 export const iconeNotification = (type: string) => DEFS_NOTIFICATIONS.find((d) => d.type === type)?.icone ?? "fr-icon-notification-3-line";

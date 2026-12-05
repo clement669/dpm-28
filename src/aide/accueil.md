@@ -59,7 +59,7 @@ Sous les tuiles, **Personnaliser l'accueil** vous permet de les ranger à votre 
 
 Un dossier, une page de l'outil ou un site que vous ouvrez souvent ? Ajoutez-le à **Mes raccourcis** :
 
-- depuis la fiche d'un dossier, avec l'**étoile** à droite du titre ;
+- depuis la fiche d'un dossier, d'un établissement, d'un écrit, ou depuis la carte : bouton **Ranger** (le marque-page), case **Raccourci sur l'accueil** ;
 - depuis l'accueil, avec **Personnaliser l'accueil** puis **+ Ajouter** (une page, un de vos dossiers, ou l'adresse d'un site).
 
 Les raccourcis vers un site s'ouvrent dans une nouvelle fenêtre. En mode personnalisation, les flèches les déplacent et la croix les retire. Douze raccourcis au plus : au-delà, ce ne seraient plus vraiment des raccourcis.

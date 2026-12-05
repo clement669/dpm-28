@@ -19,6 +19,7 @@
  * là qu'on l'ajoute, et nulle part ailleurs.
  */
 import { BoiteAOutils } from "./components/BoiteAOutils";
+import { Listes } from "./ecrans/Listes";
 import { BlocNiveau, SuiviExperience } from "./components/Experience";
 import { Outils } from "./ecrans/Outils";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
@@ -322,6 +323,7 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         {route.page === "procedures" && <Procedures key={route.id ?? 0} id={route.id} />}
         {route.page === "documents" && <Procedures key={`d${route.id ?? 0}`} id={route.id} nature="Document" />}
         {route.page === "outils" && <Outils famille={route.famille} outil={route.outil} />}
+        {route.page === "listes" && <Listes id={route.id} />}
         {route.page === "registre" && (route.papillon && route.id ? <Papillon id={route.id} /> : <Registre key={route.id ?? 0} id={route.id} />)}
         {route.page === "courriers" && (
           <Suspense fallback={<p className="fr-text--sm texte-discret" role="status">Ouverture de l'éditeur de courriers…</p>}>

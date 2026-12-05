@@ -60,7 +60,7 @@ export const SITUATIONS = [
 export type TypeSituation = (typeof SITUATIONS)[number];
 
 /** Types de notification ; chacun s'active ou se désactive dans « Mes réglages ». */
-export const TYPES_NOTIFICATION = ["affectation", "demande", "demandeTraitee", "aide", "merci", "echeance", "modification", "message", "retour", "conges", "evenement"] as const;
+export const TYPES_NOTIFICATION = ["affectation", "demande", "demandeTraitee", "aide", "merci", "echeance", "modification", "message", "retour", "conges", "evenement", "partage"] as const;
 
 /** Lot 11 : congés. */
 export const MOMENTS_JOURNEE = ["Matin", "Après-midi"] as const;

@@ -180,6 +180,11 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
                 </a>
               </li>
               <li>
+                <a className="fr-link fr-icon-star-line fr-link--icon-left" href="#/listes" onClick={() => setOuvert(null)}>
+                  Mes listes
+                </a>
+              </li>
+              <li>
                 <a className="fr-link fr-icon-tools-line fr-link--icon-left" href="#/outils" onClick={() => setOuvert(null)}>
                   Boîte à outils
                 </a>

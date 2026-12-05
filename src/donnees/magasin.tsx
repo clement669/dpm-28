@@ -41,10 +41,11 @@ import { actionCreation, actionHistorique, actionSignal, actionsModification, ac
 import {
   Blague, Conge, Dossier, EntreeHistorique, Etiquette, Evenement, Fermeture, Indisponibilite, Jalon, Lecture, Message, Notification, Periode, Situation, Tache,
   versConge, versEvenement, versFermeture, versIndisponibilite, versPeriode,
-  Lien, Modele, ModeleJalon, ModeleTache, PieceJointe, versCorrectionAnnuaire, ModeleCourrier, versModeleCourrier, MotDictionnaire, versMotDictionnaire, Contestation, versContestation, versEntreeRegistre, versProcedure, versLien, versSecteur, versModele, versModeleJalon, versModeleTache, versPieceJointe,
+  Lien, Modele, ModeleJalon, ModeleTache, PieceJointe, versCorrectionAnnuaire, ModeleCourrier, versModeleCourrier, MotDictionnaire, versMotDictionnaire, Contestation, versContestation, versEntreeRegistre, versProcedure, versListe, versRepere, versPlacement, versLien, versSecteur, versModele, versModeleJalon, versModeleTache, versPieceJointe,
   versBlague, versDossier, versEntreeHistorique, versEtiquette, versJalon, versLecture, versMessage, versNotification, versSituation, versTache,
 } from "./modele";
 import { Action, transport } from "./transport";
+import type { LigneRepere, Liste, Placement } from "../lib/reperes";
 import { EntreeRegistre } from "../lib/registre";
 import type { Procedure } from "../lib/procedures";
 
@@ -86,6 +87,10 @@ export interface Donnees {
   contestations: Contestation[];
   /** Lot 16 (0.20.0) : le registre du courrier départ. */
   registre: EntreeRegistre[];
+  /** 0.26.0 (lot 17a) : listes, repères et placements (§REPERES). */
+  listes: Liste[];
+  reperes: LigneRepere[];
+  placements: Placement[];
   /** 0.20.2 : la bibliothèque de procédures. */
   procedures: Procedure[];
   /** Réglages communs (table Configuration) : clé → valeur. */
@@ -166,7 +171,7 @@ const SILENCIEUSES = new Set(["Lectures", "Agents", "Notifications"]);
  * Pour une nouvelle table : la lire ici, la convertir (modele.ts), et l'ajouter à l'interface Donnees.
  */
 export async function chargerDonnees(): Promise<Donnees> {
-  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications, blagues, configuration, periodes, conges, indisponibilites, fermetures, evenements, modeles, modelesTaches, modelesJalons, liens, piecesJointes, annuaire, secteurs, courriers, dictionnaire, contestations, registre, procedures] = await Promise.all([
+  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications, blagues, configuration, periodes, conges, indisponibilites, fermetures, evenements, modeles, modelesTaches, modelesJalons, liens, piecesJointes, annuaire, secteurs, courriers, dictionnaire, contestations, registre, procedures, listes, reperes, placements] = await Promise.all([
     transport.lireTable("Agents"),
     transport.lireTable("Dossiers"),
     transport.lireTable("Taches"),
@@ -196,6 +201,9 @@ export async function chargerDonnees(): Promise<Donnees> {
     transport.lireTable("Contestations"),
     transport.lireTable("Registre"),
     transport.lireTable("Procedures"),
+    transport.lireTable("Listes"),
+    transport.lireTable("Reperes"),
+    transport.lireTable("Placements"),
   ]);
   let signalId = signal[0]?.id ?? 0;
   if (!signalId) {
@@ -230,6 +238,9 @@ export async function chargerDonnees(): Promise<Donnees> {
     contestations: contestations.map(versContestation),
     registre: registre.map(versEntreeRegistre),
     procedures: procedures.map(versProcedure),
+    listes: listes.map(versListe),
+    reperes: reperes.map(versRepere),
+    placements: placements.map(versPlacement),
     configuration: Object.fromEntries(configuration.map((l) => [String(l.Cle ?? ""), String(l.Valeur ?? "")])),
     signal: signalId,
     signalQuand: Number(signal[0]?.Quand) || 0,

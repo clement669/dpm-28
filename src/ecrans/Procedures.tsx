@@ -14,6 +14,8 @@
  * le texte, sur une feuille. L'historique et la discussion s'ouvrent dans le panneau de droite.
  */
 import { Editor } from "@tiptap/core";
+import { BoutonsRepere } from "../components/Reperes";
+import { repereEcrit } from "../lib/reperes";
 import { Node as NoeudPM } from "@tiptap/pm/model";
 import { EditorContent, ReactNodeViewRenderer, useEditor } from "@tiptap/react";
 import { VueImage } from "../components/VueImage";
@@ -491,6 +493,7 @@ function PageProcedure({ p }: { p: Procedure }) {
           {!lectureSeule && (
             <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-archive-line fr-btn--icon-left" onClick={() => setRetirer(true)}>Retirer</button>
           )}
+          <BoutonsRepere repere={repereEcrit(p)} />
         </div>
       </header>
 

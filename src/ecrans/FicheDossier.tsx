@@ -25,7 +25,8 @@ import { SelecteurAvancement } from "../components/SelecteurAvancement";
 import { SelecteurMeteo } from "../components/Meteo";
 import { Documents } from "../components/Documents";
 import { BlocEditions } from "../components/Editions";
-import { EtoileRaccourci } from "../components/Raccourcis";
+import { BoutonsRepere } from "../components/Reperes";
+import { repereDossier } from "../lib/reperes";
 import { FenetreCourriel } from "../components/Courriel";
 import { courrielDossier } from "../lib/courriel";
 import { useMagasin } from "../donnees/magasin";
@@ -158,7 +159,7 @@ export function FicheDossier({ id }: { id: number }) {
             {voit && (
               <button type="button" className="bouton-rond fr-icon-mail-line" aria-label="Envoyer un point sur ce dossier par courriel" title="Envoyer par courriel" onClick={() => setCourriel(true)} />
             )}
-            <EtoileRaccourci dossier={d.id} titre={d.titre} />
+            <BoutonsRepere repere={repereDossier(d)} />
           </div>
           <div className="carte-dossier__badges">
             <BadgeBureau bureau={d.bureauPilote} />

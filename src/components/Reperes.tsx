@@ -1,0 +1,225 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §REPERES-ECRAN — Version 0.26.0 : les repères à l'écran (§REPERES).
+ *  - PastilleRepere : un repère comme un petit objet arrondi (icône, titre, détail), qui y mène
+ *    d'un clic ; un repère dont la cible a disparu reste lisible, en grisé, sans lien.
+ *  - BoutonsRepere : sur tout ce qui se range (fiche de l'annuaire, vue de la carte, dossier,
+ *    écrit), l'étoile des favoris, « Ranger… » (listes, raccourcis de l'accueil) et « Envoyer… »
+ *    (à des collègues, par une notification).
+ */
+import { ReactNode, useMemo, useRef, useState } from "react";
+import { useMagasin } from "../donnees/magasin";
+import { useReperes } from "../hooks/useReperes";
+import { nomAgent } from "../lib/agents";
+import { MAX_RACCOURCIS } from "../lib/personnalisation";
+import { lienRepere, NATURES_REPERE, Repere, RepereAffiche, texteDisparu } from "../lib/reperes";
+import { BulleFlottante } from "./BulleFlottante";
+
+export function PastilleRepere({ repere, affiche, note, compacte, children }: { repere: Repere; affiche: RepereAffiche; note?: string; compacte?: boolean; children?: ReactNode }) {
+  const contenu = (
+    <>
+      <span className={`${affiche.icone} pastille-repere__icone`} aria-hidden="true" />
+      <span className="pastille-repere__texte">
+        <span className="pastille-repere__titre">{affiche.titre}</span>
+        {!compacte && (affiche.disparu ? <span className="pastille-repere__detail">{texteDisparu(repere.type)}{affiche.detail ? ` · ${affiche.detail}` : ""}</span> : affiche.detail && <span className="pastille-repere__detail">{affiche.detail}</span>)}
+        {!compacte && note && <span className="pastille-repere__note">{note}</span>}
+      </span>
+    </>
+  );
+  return (
+    <span className={`pastille-repere${affiche.disparu ? " pastille-repere--disparu" : ""}${compacte ? " pastille-repere--compacte" : ""}`} title={compacte ? `${NATURES_REPERE[repere.type]} : ${affiche.titre}` : undefined}>
+      {affiche.disparu ? <span className="pastille-repere__corps">{contenu}</span> : <a className="pastille-repere__corps" href={affiche.lien}>{contenu}</a>}
+      {children}
+    </span>
+  );
+}
+
+type SourceRepere = Repere | (() => Repere);
+const lire = (s: SourceRepere) => (typeof s === "function" ? s() : s);
+
+/** §REPERES-BOUTONS — L'étoile, « Ranger… » et « Envoyer… ». */
+export function BoutonsRepere({ repere, envoyer = true }: { repere: SourceRepere; envoyer?: boolean }) {
+  const m = useMagasin();
+  const r = useReperes();
+  const [ouvert, setOuvert] = useState<"" | "ranger" | "envoyer">("");
+  const [instant, setInstant] = useState<Repere | null>(null);
+  const boutonRanger = useRef<HTMLButtonElement>(null);
+  const boutonEnvoyer = useRef<HTMLButtonElement>(null);
+  if (m.enTantQue || !m.moi) return null;
+  // Pour une vue de la carte, le repère se lit au moment du clic (centre et zoom du moment).
+  const courant = instant ?? (typeof repere === "function" ? null : repere);
+  const favori = courant ? r.estFavori(courant) : false;
+  const ouvrir = (quoi: "ranger" | "envoyer") => {
+    setInstant(lire(repere));
+    setOuvert(ouvert === quoi ? "" : quoi);
+  };
+  return (
+    <span className="boutons-repere">
+      {typeof repere !== "function" && (
+        <button
+          type="button"
+          className={`etoile ${favori ? "etoile--active fr-icon-star-fill" : "fr-icon-star-line"}`}
+          aria-pressed={favori}
+          aria-label={favori ? "Retirer de mes favoris" : "Ajouter à mes favoris"}
+          title={favori ? "Retirer de mes favoris" : "Ajouter à mes favoris"}
+          onClick={() => void r.basculerFavori(repere)}
+        />
+      )}
+      <button ref={boutonRanger} type="button" className="bouton-rond fr-icon-bookmark-line" aria-label="Ranger dans une liste…" title="Ranger dans une liste…" aria-expanded={ouvert === "ranger"} onClick={() => ouvrir("ranger")} />
+      {envoyer && (
+        <button ref={boutonEnvoyer} type="button" className="bouton-rond fr-icon-send-plane-line" aria-label="Envoyer à un collègue…" title="Envoyer à un collègue…" aria-expanded={ouvert === "envoyer"} onClick={() => ouvrir("envoyer")} />
+      )}
+      {ouvert === "ranger" && instant && (
+        <BulleFlottante ancre={boutonRanger.current} titre="Ranger" onFermer={() => setOuvert("")} largeur={20} alignement="droite">
+          <Ranger repere={instant} />
+        </BulleFlottante>
+      )}
+      {ouvert === "envoyer" && instant && (
+        <BulleFlottante ancre={boutonEnvoyer.current} titre="Envoyer à un collègue" onFermer={() => setOuvert("")} largeur={22} alignement="droite">
+          <Envoyer repere={instant} onFini={() => setOuvert("")} />
+        </BulleFlottante>
+      )}
+    </span>
+  );
+}
+
+/** Les listes où ranger le repère, cochées quand il y est déjà ; et les raccourcis de l'accueil. */
+function Ranger({ repere }: { repere: Repere }) {
+  const m = useMagasin();
+  const r = useReperes();
+  const [nouvelle, setNouvelle] = useState("");
+  const [occupe, setOccupe] = useState(false);
+  const p = m.parametres;
+  const adresse = lienRepere(repere);
+  const raccourci = p.raccourcis.some((x) => x.adresse === adresse);
+  const listes = [...(r.listes.favoris ? [r.listes.favoris] : []), ...r.listes.miennes, ...r.listes.equipe];
+  const faire = async (f: () => Promise<unknown>) => {
+    setOccupe(true);
+    try {
+      await f();
+    } finally {
+      setOccupe(false);
+    }
+  };
+  return (
+    <div className="ranger-repere">
+      <p className="ranger-repere__quoi">
+        <span className="fr-text--xs texte-discret">{NATURES_REPERE[repere.type]}</span>
+        <strong>{repere.titre}</strong>
+      </p>
+      <ul className="ranger-repere__listes">
+        {!r.listes.favoris && (
+          <li>
+            <div className="fr-checkbox-group fr-checkbox-group--sm">
+              <input type="checkbox" id="ranger-favoris" checked={false} disabled={occupe} onChange={() => void faire(() => r.basculerFavori(repere))} />
+              <label className="fr-label" htmlFor="ranger-favoris">★ Favoris</label>
+            </div>
+          </li>
+        )}
+        {listes.map((l) => {
+          const dedans = r.estDans(repere, { liste: l.id });
+          return (
+            <li key={l.id}>
+              <div className="fr-checkbox-group fr-checkbox-group--sm">
+                <input
+                  type="checkbox"
+                  id={`ranger-${l.id}`}
+                  checked={dedans}
+                  disabled={occupe}
+                  onChange={() => void faire(() => (dedans ? r.retirerDe(repere, { liste: l.id }) : r.placer(repere, { liste: l.id })))}
+                />
+                <label className="fr-label" htmlFor={`ranger-${l.id}`}>
+                  {l.favoris ? "★ Favoris" : l.nom}
+                  {l.partagee && <span className="fr-hint-text">{l.proprietaire.toLowerCase() === r.email.toLowerCase() ? "Partagée avec l'équipe" : `Liste de l'équipe`}</span>}
+                </label>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <form
+        className="ranger-repere__nouvelle"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!nouvelle.trim()) return;
+          void faire(async () => {
+            const id = await r.creerListe(nouvelle);
+            await r.placer(repere, { liste: id });
+            setNouvelle("");
+          });
+        }}
+      >
+        <input className="fr-input fr-input--sm" aria-label="Nom d'une nouvelle liste" placeholder="Nouvelle liste…" value={nouvelle} onChange={(e) => setNouvelle(e.target.value)} />
+        <button type="submit" className="fr-btn fr-btn--sm fr-btn--secondary fr-icon-add-line" title="Créer la liste et y ranger" aria-label="Créer la liste et y ranger" disabled={!nouvelle.trim() || occupe} />
+      </form>
+      <div className="fr-checkbox-group fr-checkbox-group--sm ranger-repere__raccourci">
+        <input
+          type="checkbox"
+          id="ranger-raccourci"
+          checked={raccourci}
+          disabled={!raccourci && p.raccourcis.length >= MAX_RACCOURCIS}
+          onChange={() =>
+            void m.enregistrerParametres({ ...p, raccourcis: raccourci ? p.raccourcis.filter((x) => x.adresse !== adresse) : [...p.raccourcis, { titre: repere.titre, adresse }] })
+          }
+        />
+        <label className="fr-label" htmlFor="ranger-raccourci">
+          Raccourci sur l'accueil
+          {!raccourci && p.raccourcis.length >= MAX_RACCOURCIS && <span className="fr-hint-text">Vous avez déjà {MAX_RACCOURCIS} raccourcis.</span>}
+        </label>
+      </div>
+      <a className="fr-link fr-text--sm fr-icon-arrow-right-line fr-link--icon-right" href="#/listes">Mes listes</a>
+    </div>
+  );
+}
+
+function Envoyer({ repere, onFini }: { repere: Repere; onFini: () => void }) {
+  const m = useMagasin();
+  const r = useReperes();
+  const [choisis, setChoisis] = useState<number[]>([]);
+  const [mot, setMot] = useState("");
+  const [etat, setEtat] = useState<"" | "envoi" | "envoye">("");
+  const collegues = useMemo(() => m.agents.filter((a) => a.actif && a.id !== m.moi?.id).sort((a, b) => nomAgent(a).localeCompare(nomAgent(b), "fr")), [m.agents, m.moi]);
+  if (etat === "envoye")
+    return (
+      <p className="fr-text--sm envoyer-repere__fait" role="status">
+        <span className="fr-icon-checkbox-circle-line" aria-hidden="true" /> Envoyé. {choisis.length > 1 ? "Vos collègues le retrouvent" : "Votre collègue le retrouve"} dans ses notifications.
+      </p>
+    );
+  return (
+    <form
+      className="envoyer-repere"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!choisis.length) return;
+        setEtat("envoi");
+        void r.envoyer(repere, choisis, mot).then(() => {
+          setEtat("envoye");
+          window.setTimeout(onFini, 1800);
+        });
+      }}
+    >
+      <p className="ranger-repere__quoi">
+        <span className="fr-text--xs texte-discret">{NATURES_REPERE[repere.type]}</span>
+        <strong>{repere.titre}</strong>
+      </p>
+      <ul className="envoyer-repere__collegues" aria-label="Destinataires">
+        {collegues.map((a) => (
+          <li key={a.id}>
+            <button type="button" aria-pressed={choisis.includes(a.id)} className={`fr-tag fr-tag--sm${choisis.includes(a.id) ? " est-choisi" : ""}`} onClick={() => setChoisis(choisis.includes(a.id) ? choisis.filter((x) => x !== a.id) : [...choisis, a.id])}>
+              {nomAgent(a)}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="fr-input-group fr-mb-1w">
+        <label className="fr-label fr-text--sm" htmlFor="envoyer-mot">Un mot (facultatif)</label>
+        <input id="envoyer-mot" className="fr-input fr-input--sm" value={mot} maxLength={200} onChange={(e) => setMot(e.target.value)} placeholder="Tu peux regarder celle-ci ?" />
+      </div>
+      <button type="submit" className="fr-btn fr-btn--sm fr-icon-send-plane-line fr-btn--icon-left" disabled={!choisis.length || etat === "envoi"}>
+        {choisis.length > 1 ? `Envoyer à ${choisis.length} collègues` : "Envoyer"}
+      </button>
+    </form>
+  );
+}

@@ -7,7 +7,7 @@
 import { ReactNode, useEffect } from "react";
 
 /** Panneau qui glisse depuis la droite (discussion d'une tâche ou d'un jalon). Échap le ferme. */
-export function PanneauLateral({ titre, sousTitre, onFermer, children, large = false }: { titre: string; sousTitre?: string; onFermer: () => void; children: ReactNode; large?: boolean }) {
+export function PanneauLateral({ titre, sousTitre, onFermer, children, large = false, actions }: { titre: string; sousTitre?: string; onFermer: () => void; children: ReactNode; large?: boolean; actions?: ReactNode }) {
   useEffect(() => {
     const touche = (e: KeyboardEvent) => e.key === "Escape" && onFermer();
     document.addEventListener("keydown", touche);
@@ -21,6 +21,7 @@ export function PanneauLateral({ titre, sousTitre, onFermer, children, large = f
             <h2 className="fr-h6 fr-mb-0">{titre}</h2>
             {sousTitre && <span className="texte-discret fr-text--sm">{sousTitre}</span>}
           </div>
+          {actions && <div className="lateral__actions">{actions}</div>}
           <button type="button" className="fr-btn fr-btn--tertiary-no-outline fr-btn--sm fr-icon-close-line" title="Fermer" aria-label="Fermer" onClick={onFermer} />
         </div>
         {children}

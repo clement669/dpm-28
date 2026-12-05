@@ -15,6 +15,7 @@ import { Ligne, texte } from "../lib/colonnes";
 import { booleen, liste, nombre, ref, refs } from "./valeurs";
 import { EntreeRegistre, EtatRegistre, ETATS, lireCircuit, Nature, NATURES } from "../lib/registre";
 import { BUREAUX_PROCEDURE, BureauProcedure, lireValidations, Procedure } from "../lib/procedures";
+import { ICONES_REPERE, LigneRepere, Liste, Placement, TypeRepere } from "../lib/reperes";
 
 export interface Dossier {
   id: number;
@@ -631,5 +632,47 @@ export function versEntreeRegistre(l: Ligne): EntreeRegistre {
     fichier: refs(l.Fichier)[0] ?? 0,
     courrier: ref(l.Courrier),
     note: texte(l.Note),
+  };
+}
+
+/** §DONNEES-REPERES — Version 0.26.0 : listes, repères et placements (§REPERES). */
+export function versListe(l: Ligne): Liste {
+  return {
+    id: l.id,
+    nom: texte(l.Nom),
+    proprietaire: texte(l.Proprietaire),
+    partagee: booleen(l.Partagee),
+    favoris: booleen(l.Favoris),
+    ordre: nombre(l.Ordre) ?? 0,
+    description: texte(l.Description),
+    creeLe: nombre(l.CreeLe),
+  };
+}
+
+export function versRepere(l: Ligne): LigneRepere {
+  let cible: Record<string, unknown> = {};
+  try {
+    const o = JSON.parse(texte(l.Cible) || "{}");
+    if (o && typeof o === "object") cible = o;
+  } catch {
+    /* cible illisible : le repère s'affiche avec ce qu'il a gardé */
+  }
+  const type = texte(l.Type) as TypeRepere;
+  return { id: l.id, cle: texte(l.Cle), type: type in ICONES_REPERE ? type : "dossier", cible, titre: texte(l.Titre), detail: texte(l.Detail), creePar: texte(l.CreePar), creeLe: nombre(l.CreeLe) };
+}
+
+export function versPlacement(l: Ligne): Placement {
+  return {
+    id: l.id,
+    repere: ref(l.Repere),
+    liste: ref(l.Liste),
+    dossier: ref(l.Dossier),
+    tache: ref(l.Tache),
+    jalon: ref(l.Jalon),
+    modele: ref(l.Modele),
+    note: texte(l.Note),
+    ordre: nombre(l.Ordre) ?? 0,
+    ajoutePar: texte(l.AjoutePar),
+    ajouteLe: nombre(l.AjouteLe),
   };
 }

@@ -252,6 +252,11 @@ async def main():
         await page.wait_for_timeout(600)
         await capturer("boite-a-outils")
         await page.keyboard.press("Escape")
+        # Version 0.26.0 : une liste partagée par une collègue (fictive).
+        await aller("#/listes", 1200)
+        await w.locator(".listes__lien", has_text="Écoles à relancer").click()
+        await page.wait_for_timeout(800)
+        await capturer("listes")
         await ouvrir("&theme=sombre")
         await capturer("theme-sombre")
         await ouvrir("&role=Chef%20de%20division&bureau=Division")

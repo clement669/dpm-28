@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-551 repères, en 78 domaines.
+567 repères, en 80 domaines.
 
 ## ACCUEIL
 
@@ -61,6 +61,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ANNUAIRE-ADRESSES` | Les adresses exactes des trois sources, avec les seules colonnes utiles. | `src/technique/annuaire.ts` |
 | `§ANNUAIRE-ASSEMBLER` | Les fiches officielles, les maires et les corrections de l'équipe, réunis en un seul annuaire. | `src/lib/annuaire.ts` |
 | `§ANNUAIRE-EDUCATION` | Un établissement de l'annuaire de l'éducation devient une fiche. | `src/lib/annuaire.ts` |
+| `§ANNUAIRE-FICHE-DISPARUE` | 0.26.0 : un lien vers une fiche qui n'est plus dans l'annuaire officiel | `src/ecrans/Annuaire.tsx` |
 | `§ANNUAIRE-FORMULES` | La formule d'appel accordée : « Madame la Directrice », « Monsieur le Principal »… | `src/lib/annuaire.ts` |
 | `§ANNUAIRE-IMPORT-CIVILITES` | Lit un fichier des directions : colonne UAI, colonne de civilité, et éventuellement les noms. | `src/lib/annuaire.ts` |
 | `§ANNUAIRE-IMPORT-FENETRE` | La fenêtre d'import des civilités des directions : lecture sur le poste, aperçu, puis écriture. | `src/components/ImportAnnuaire.tsx` |
@@ -241,6 +242,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CARTE-PAGE` | L'outil Carte (lot 15 bis) : la carte pleine page et son panneau. | `src/ecrans/Carte.tsx` |
 | `§CARTE-PLUS-PROCHES` | Les établissements les plus proches d'un point, à vol d'oiseau. | `src/lib/geo.ts` |
 | `§CARTE-REGLES` | Lot 15 bis : les règles de l'outil Carte, sans interface. | `src/lib/carte.ts` |
+| `§CARTE-REPERE-VUE` | La vue du moment, comme repère : centre, zoom, zones, catégories, sélection. | `src/ecrans/Carte.tsx` |
 | `§CARTE-SIMPLIFIER` | La simplification de Douglas-Peucker, sans récursion : un contour allégé de ses points superflus. | `src/lib/geo.ts` |
 | `§CARTE-SOURCES` | Lot 15 : les communes d'Eure-et-Loir et la recherche d'adresses. | `src/technique/geo.ts` |
 | `§CARTE-VOISINAGES` | Les communes voisines, à 150 m près, pour que deux zones contiguës n'aient pas la même couleur. | `src/lib/geo.ts` |
@@ -404,6 +406,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DONNEES-MODIFIER` | La modification ordinaire d'une ligne, et sa trace champ par champ. | `src/donnees/actions.ts` |
 | `§DONNEES-NUMEROS-PROVISOIRES` | Numéros provisoires : négatifs et très grands, impossibles à confondre avec une vraie ligne. | `src/donnees/resilience.ts` |
 | `§DONNEES-PIECES-ENVOI` | Version 0.21.2 : Grist protège ses écritures contre les requêtes | `src/donnees/transport.ts` |
+| `§DONNEES-REPERES` | Version 0.26.0 : listes, repères et placements (§REPERES). | `src/donnees/modele.ts` |
 | `§DONNEES-RESILIENT` | La classe elle-même : même interface que le transport du widget, plus la file. | `src/donnees/transportResilient.ts` |
 | `§DONNEES-SQL` | Version 0.20.2 : la lecture ciblée passe par l'API SQL de Grist (lecture seule), | `src/donnees/transport.ts` |
 | `§DONNEES-TRANSPORT` | Le transport : la seule porte d'entrée vers les données du document Grist. | `src/donnees/transport.ts` |
@@ -552,6 +555,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§INTERFACE-FENETRE` | La fenêtre de dialogue de l'outil : Échap ou un clic sur le fond la referment. | `src/components/Fenetre.tsx` |
 | `§INTERFACE-PANNEAU` | Le panneau qui glisse depuis la droite (discussions, fiches de l'annuaire). | `src/components/PanneauLateral.tsx` |
+
+## LISTES
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§LISTES` | Version 0.26.0 (lot 17a) : « Mes listes ». | `src/ecrans/Listes.tsx` |
 
 ## MINI
 
@@ -760,6 +769,22 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§REGLAGES-PARAMETRES` | Les réglages personnels de l'agent, rangés en JSON dans la colonne | `src/lib/parametres.ts` |
 | `§REGLAGES-PROFIL` | Mon profil : prénom, nom, accord des titres, anniversaire, avatar. | `src/ecrans/Profil.tsx` |
 
+## REPERES
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§REPERES` | Version 0.26.0 (lot 17a) : les repères. | `src/lib/reperes.ts` |
+| `§REPERES-BOUTONS` | L'étoile, « Ranger… » et « Envoyer… ». | `src/components/Reperes.tsx` |
+| `§REPERES-CLE` | Ce qui identifie la chose désignée : deux repères de même clé sont le même, une | `src/lib/reperes.ts` |
+| `§REPERES-ECRAN` | Version 0.26.0 : les repères à l'écran (§REPERES). | `src/components/Reperes.tsx` |
+| `§REPERES-ECRITURES` | Version 0.26.0 : poser, ranger, retirer et envoyer des repères (§REPERES). | `src/hooks/useReperes.ts` |
+| `§REPERES-ENVOYER` | Envoie un repère à des collègues : une notification qui y mène d'un clic. | `src/hooks/useReperes.ts` |
+| `§REPERES-FABRIQUES` | Les repères des choses courantes. | `src/lib/reperes.ts` |
+| `§REPERES-RANGER` | Range un repère (rien si il y est déjà). | `src/hooks/useReperes.ts` |
+| `§REPERES-REORDONNER` | Les actions qui déplacent un élément d'une liste à la position voulue | `src/lib/reperes.ts` |
+| `§REPERES-RESOUDRE` | Le repère tel qu'il s'affiche aujourd'hui : titre et détail à jour quand la | `src/lib/reperes.ts` |
+| `§REPERES-VUE-CARTE` | Une vue de la carte, dans l'adresse : « #/carte/vue/<JSON encodé> ». | `src/lib/reperes.ts` |
+
 ## SAISIE
 
 | Repère | De quoi il s'agit | Fichier |
@@ -793,6 +818,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§SCHEMA-PROCEDURES` | Version 0.20.2 : la bibliothèque de procédures (§PROCEDURES). La ligne | `src/grist/schema.ts` |
 | `§SCHEMA-REGISTRE` | Lot 16 (version 0.20.0) : le registre du courrier départ (§REGISTRE). | `src/grist/schema.ts` |
 | `§SCHEMA-REGLE` | La structure des tables que l'outil attend dans le document Grist. | `src/grist/schema.ts` |
+| `§SCHEMA-REPERES` | Version 0.26.0 (lot 17a) : les repères, ces pointeurs vers un endroit précis de | `src/grist/schema.ts` |
 | `§SCHEMA-TACHES` | Les étapes d'un dossier, chacune avec son responsable, son échéance et son avancement. | `src/grist/schema.ts` |
 
 ## SECTEURS

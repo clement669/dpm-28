@@ -161,27 +161,3 @@ function AjoutRaccourci({ onFermer, onAjouter }: { onFermer: () => void; onAjout
     </Fenetre>
   );
 }
-
-/** Bouton « étoile » d'une fiche dossier : ajoute ou retire le dossier de mes raccourcis. */
-export function EtoileRaccourci({ dossier, titre }: { dossier: number; titre: string }) {
-  const m = useMagasin();
-  const p = m.parametres;
-  const adresse = `#/dossiers/${dossier}`;
-  const actif = p.raccourcis.some((r) => r.adresse === adresse);
-  const plein = !actif && p.raccourcis.length >= MAX_RACCOURCIS;
-  if (m.enTantQue) return null;
-  const basculer = () =>
-    void m.enregistrerParametres({ ...p, raccourcis: actif ? p.raccourcis.filter((r) => r.adresse !== adresse) : [...p.raccourcis, { titre, adresse }] });
-  const libelle = actif ? "Retirer de mes raccourcis" : plein ? `Vous avez déjà ${MAX_RACCOURCIS} raccourcis` : "Ajouter à mes raccourcis (accueil)";
-  return (
-    <button
-      type="button"
-      className={`etoile ${actif ? "etoile--active" : ""} ${actif ? "fr-icon-star-fill" : "fr-icon-star-line"}`}
-      aria-pressed={actif}
-      aria-label={libelle}
-      title={libelle}
-      disabled={plein}
-      onClick={basculer}
-    />
-  );
-}

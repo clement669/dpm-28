@@ -34,6 +34,8 @@ import { useAnnuaireOfficiel } from "../technique/annuaire";
 import { actualiserCommunes, chercherAdresse, useCommunes } from "../technique/geo";
 import { usePrefixeSortie } from "../technique/telephone";
 import { FicheAnnuaire, icone, useFichesAnnuaire } from "./Annuaire";
+import { BoutonsRepere } from "../components/Reperes";
+import { Repere, repereCommune, repereFiche, reperePoint, repereVue } from "../lib/reperes";
 
 /**
  * Lot 15 bis : la carte, outil à part entière. Fond « Plan IGN » (Géoplateforme), contours des
@@ -77,6 +79,11 @@ export function Carte({ cible }: { cible?: string }) {
 
   const [couche, setCouche] = useState<Couche>(() => depart.couche ?? (estCouche(lireReglage(CLE_COUCHE, "aucune")) ? (lireReglage(CLE_COUCHE, "aucune") as Couche) : "aucune"));
   const [visibles, setVisibles] = useState<Set<Categorie>>(() => {
+    // 0.26.0 : une vue enregistrée impose ses catégories (vide : toutes).
+    if (depart.vue) {
+      const cats = depart.vue.categories.filter((c): c is Categorie => CATEGORIES.some((x) => x.id === c));
+      return new Set(cats.length ? cats : CATEGORIES.map((c) => c.id));
+    }
     const lu = lireReglage(CLE_CATEGORIES, "").split(",").filter((c): c is Categorie => CATEGORIES.some((x) => x.id === c));
     return new Set(lireReglage(CLE_CATEGORIES, "*") === "*" ? CATEGORIES.map((c) => c.id) : lu);
   });
@@ -145,7 +152,8 @@ export function Carte({ cible }: { cible?: string }) {
       maxZoom: 18,
       attribution: '© <a href="https://www.ign.fr/" target="_blank" rel="noopener noreferrer">IGN</a> – Plan IGN · communes : geo.api.gouv.fr',
     }).addTo(c);
-    c.fitBounds(LIMITES_28);
+    if (depart.vue) c.setView([depart.vue.lat, depart.vue.lon], depart.vue.zoom);
+    else c.fitBounds(LIMITES_28);
     coucheEtiquettes.current = L.layerGroup().addTo(c);
     couchePoints.current = L.layerGroup().addTo(c);
     // Les classes qui changent vont sur ce conteneur : Leaflet pose les siennes et React n'y touche pas.
@@ -304,6 +312,30 @@ export function Carte({ cible }: { cible?: string }) {
   }, [fiches]);
   const secteursAnnee = useMemo(() => m.secteurs.filter((s) => s.annee === annee), [m.secteurs, annee]);
 
+  /** §CARTE-REPERE-VUE — La vue du moment, comme repère : centre, zoom, zones, catégories, sélection. */
+  const repereDeLaVue = (): Repere => {
+    const c = carte.current;
+    const centre = c?.getCenter() ?? L.latLng(48.45, 1.4);
+    const s = selection;
+    const sel = s?.type === "fiche" ? { type: "fiche" as const, cle: s.cle } : s?.type === "commune" ? { type: "commune" as const, cle: s.code } : s?.type === "zone" ? { type: "zone" as const, cle: s.cle } : undefined;
+    const nomSel = s?.type === "fiche" ? fiche?.nom : s?.type === "commune" ? parCode.get(s.code)?.nom : s?.type === "zone" ? membres.get(s.cle)?.zone.libelle : s?.type === "adresse" ? s.adresse.libelle : "";
+    const toutes = visibles.size === CATEGORIES.length;
+    const cats = toutes ? "tous les établissements" : visibles.size ? CATEGORIES.filter((x) => visibles.has(x.id)).map((x) => x.libelle.toLowerCase()).join(", ") : "sans établissements";
+    return repereVue(
+      { lat: centre.lat, lon: centre.lng, zoom: c?.getZoom() ?? 9, couche, categories: toutes ? [] : [...visibles], selection: sel },
+      `Carte${nomSel ? ` : ${nomSel}` : couche !== "aucune" ? ` : ${COUCHES.find((x) => x.id === couche)?.libelle}` : ""}`,
+      `${COUCHES.find((x) => x.id === couche)?.libelle ?? "Communes"} · ${cats}`,
+    );
+  };
+  const repereSelection: Repere | null =
+    selection?.type === "fiche" && fiche
+      ? repereFiche(fiche)
+      : selection?.type === "commune" && parCode.get(selection.code)
+        ? repereCommune(selection.code, parCode.get(selection.code)!.nom)
+        : selection?.type === "adresse"
+          ? reperePoint(selection.adresse.lat, selection.adresse.lon, selection.adresse.libelle)
+          : null;
+
   const detail = (() => {
     if (!selection) return null;
     const fermer = () => choisir(null);
@@ -334,7 +366,22 @@ export function Carte({ cible }: { cible?: string }) {
       </div>
 
       <div className="carte-outil__panneau" id={idPanneau} ref={panneau}>
-        {detail && <section className="detail-carte" aria-live="polite">{detail}</section>}
+        {detail && (
+          <section className="detail-carte" aria-live="polite">
+            {detail}
+            {repereSelection && (
+              <div className="detail-carte__reperes">
+                <BoutonsRepere repere={repereSelection} />
+              </div>
+            )}
+          </section>
+        )}
+        <div className="carte-outil__vue">
+          <span className="fr-text--sm">
+            <span className="fr-icon-road-map-line fr-icon--sm" aria-hidden="true" /> Cette vue
+          </span>
+          <BoutonsRepere repere={repereDeLaVue} />
+        </div>
 
         <fieldset className="fr-fieldset carte-outil__bloc" aria-labelledby={`${idPanneau}-zones`}>
           <legend className="fr-fieldset__legend fr-text--md fr-mb-1w" id={`${idPanneau}-zones`}>Zones</legend>

@@ -70,7 +70,7 @@ L'enveloppe, à côté du titre, prépare un point d'étape sur le dossier : ava
 
 ## Garder le dossier sous la main {#raccourci}
 
-L'**étoile** à droite du titre ajoute le dossier à [Mes raccourcis](aide:accueil#raccourcis), sur l'accueil. Un second clic l'en retire.
+À droite du titre : l'**étoile** ajoute le dossier à vos [favoris](aide:listes), le bouton **Ranger** le range dans une liste ou l'épingle dans [Mes raccourcis](aide:accueil#raccourcis), sur l'accueil, et **Envoyer** l'envoie à un collègue.
 
 ## Proposer mon aide {#aide}
 
