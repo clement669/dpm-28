@@ -76,13 +76,16 @@ export interface LectureTchat {
 
 /** Ce que contient un message, une fois déchiffré. */
 export type Contenu =
-  | { t: "texte"; texte: string; reponse?: number }
+  /** 0.28.2 : `reperes` porte les « # » du texte (marqueurs `#[[r:0]]`), les « @ » s'écrivent `@[[a:12]]`. */
+  | { t: "texte"; texte: string; reponse?: number; reperes?: Repere[] }
   | { t: "reaction"; cible: number; emoji: string; retire?: boolean }
   | { t: "nom"; nom: string }
   /** 0.28.0 : un repère partagé (« où j'en suis », ou un élément choisi), avec un mot. */
   | { t: "repere"; repere: Repere; mot?: string; ici?: boolean; direct?: Direct }
   /** 0.28.1 : je suis (ou ne suis plus) un partage en direct. */
-  | { t: "suivi"; cible: number; actif: boolean };
+  | { t: "suivi"; cible: number; actif: boolean }
+  /** 0.28.2 : un message épinglé (ou détaché) dans la conversation. */
+  | { t: "epingle"; cible: number; retire?: boolean };
 
 /** 0.28.1 : un partage en direct, réécrit tant qu'il est actif. */
 export interface Direct {
@@ -112,10 +115,10 @@ export function suiveurs(cible: number, liste: MessageTchat[], contenus: Map<num
 const CACHES = new Set(["reaction", "nom", "suivi", "epingle", "vote"]);
 export const estCache = (c: Contenu | null | undefined) => Boolean(c && CACHES.has(c.t));
 
-/** L'aperçu d'un message, pour la liste des conversations. */
-export function apercu(c: Contenu | null | undefined): string {
+/** L'aperçu d'un message, pour la liste des conversations (les mentions en clair si l'on sait nommer). */
+export function apercu(c: Contenu | null | undefined, nom?: (agent: number) => string): string {
   if (!c) return "…";
-  if (c.t === "texte") return c.texte;
+  if (c.t === "texte") return texteEnClair(c, nom);
   if (c.t === "repere") return `${c.direct ? "En direct" : c.ici ? "Où j'en suis" : "Repère"} : ${c.repere.titre}`;
   return "…";
 }
@@ -272,3 +275,84 @@ export function quandLisible(cible: Date, maintenant: Date): string {
 /** Deux messages se suivent (même auteur, moins de 5 minutes d'écart) : le second ne répète pas l'avatar. */
 export const suite = (a: MessageTchat | undefined, b: MessageTchat) => Boolean(a && a.auteur.toLowerCase() === b.auteur.toLowerCase() && b.quand - a.quand < 300 && sameDay(a.quand, b.quand));
 export const sameDay = (a: number, b: number) => new Date(a * 1000).toDateString() === new Date(b * 1000).toDateString();
+
+/* ———————————————————————————————— §TCHAT-MENTIONS — 0.28.2 : « @ » et « # » dans un message */
+
+const MARQUEUR = /@\[\[a:(\d+)\]\]|#\[\[r:(\d+)\]\]/g;
+
+export type Morceau = string | { agent: number } | { repere: Repere };
+
+/** Le texte d'un message en morceaux : texte, personnes mentionnées, repères. */
+export function morceauxMessage(texte: string, reperes: Repere[] = []): Morceau[] {
+  const r: Morceau[] = [];
+  let debut = 0;
+  for (const x of texte.matchAll(MARQUEUR)) {
+    if (x.index! > debut) r.push(texte.slice(debut, x.index));
+    if (x[1]) r.push({ agent: Number(x[1]) });
+    else {
+      const rep = reperes[Number(x[2])];
+      r.push(rep ? { repere: rep } : x[0]);
+    }
+    debut = x.index! + x[0].length;
+  }
+  if (debut < texte.length) r.push(texte.slice(debut));
+  return r;
+}
+
+/** Le texte lisible, mentions comprises (« @Hélène », « #Carte scolaire 2027 »). */
+export function texteEnClair(c: Extract<Contenu, { t: "texte" }>, nom?: (agent: number) => string): string {
+  return morceauxMessage(c.texte, c.reperes)
+    .map((m) => (typeof m === "string" ? m : "agent" in m ? `@${nom?.(m.agent) ?? "quelqu'un"}` : `#${m.repere.titre}`))
+    .join("");
+}
+
+/** Le message me mentionne-t-il ? */
+export const mentionne = (c: Contenu | null | undefined, agent: number) => Boolean(c?.t === "texte" && c.texte.includes(`@[[a:${agent}]]`));
+
+/** Une mention insérée par les suggestions : le texte inséré, et ce qu'il désigne. */
+export interface Insertion {
+  texte: string;
+  agent?: number;
+  repere?: Repere;
+}
+
+/**
+ * Le texte à envoyer : chaque mention encore présente telle qu'insérée devient un marqueur ; une
+ * mention retouchée à la main redevient du simple texte (rien n'est deviné).
+ */
+export function encoderMentions(texte: string, insertions: Insertion[]): { texte: string; reperes: Repere[] } {
+  let t = texte;
+  const reperes: Repere[] = [];
+  for (const i of [...insertions].sort((a, b) => b.texte.length - a.texte.length)) {
+    const pos = t.indexOf(i.texte);
+    if (pos < 0) continue;
+    let marque: string;
+    if (i.agent) marque = `@[[a:${i.agent}]]`;
+    else if (i.repere) {
+      reperes.push(i.repere);
+      marque = `#[[r:${reperes.length - 1}]]`;
+    } else continue;
+    t = t.slice(0, pos) + marque + t.slice(pos + i.texte.length);
+  }
+  return { texte: t, reperes };
+}
+
+/** Le mot en cours de frappe après « @ » ou « # », juste avant le curseur. */
+export function motEnCours(avant: string): { signe: "@" | "#"; requete: string; debut: number } | null {
+  const x = /(^|\s)([@#])([^@#\n]{0,30})$/.exec(avant);
+  if (!x) return null;
+  const requete = x[3];
+  if (requete.split(" ").length > 3 || /^\s/.test(requete)) return null;
+  return { signe: x[2] as "@" | "#", requete, debut: x.index + x[1].length };
+}
+
+/** Les messages épinglés d'une conversation (la dernière décision fait foi), du plus récent au plus ancien. */
+export function epingles(liste: MessageTchat[], contenus: Map<number, Contenu | null>): number[] {
+  const etat = new Map<number, boolean>();
+  for (const m of [...liste].sort((a, b) => a.id - b.id)) {
+    const c = contenus.get(m.id);
+    if (c?.t === "epingle") etat.set(c.cible, !c.retire);
+  }
+  const supprimes = new Set(liste.filter((m) => m.supprime).map((m) => m.id));
+  return [...etat].filter(([id, oui]) => oui && !supprimes.has(id)).map(([id]) => id).reverse();
+}

@@ -49,16 +49,22 @@ export function BulleFlottante({ ancre, titre, onFermer, children, largeur = 22,
     };
   }, [ancre, largeur, alignement]);
 
+  // La fonction de fermeture change à chaque rendu de l'appelant : on la lit dans une référence, pour
+  // que la bulle ne se réinstalle pas (et ne reprenne pas le focus) à chaque rendu (0.28.2).
+  const fermer = useRef(onFermer);
+  fermer.current = onFermer;
   useEffect(() => {
     const dehors = (e: MouseEvent) => {
       const c = e.target as Node;
       if (boite.current?.contains(c) || ancre?.contains(c)) return;
-      onFermer();
+      fermer.current();
     };
     const touche = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        // preventDefault : les autres écouteurs d'Échap (la messagerie) savent que c'est déjà traité.
+        e.preventDefault();
         e.stopPropagation();
-        onFermer();
+        fermer.current();
         ancre?.focus?.();
       }
     };
@@ -71,7 +77,7 @@ export function BulleFlottante({ ancre, titre, onFermer, children, largeur = 22,
       document.removeEventListener("mousedown", dehors, true);
       document.removeEventListener("keydown", touche, true);
     };
-  }, [ancre, onFermer]);
+  }, [ancre]);
 
   return createPortal(
     <div

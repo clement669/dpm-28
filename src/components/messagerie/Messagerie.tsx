@@ -23,7 +23,7 @@ import { useEcranEtroit } from "../../hooks/useEcranEtroit";
 import { useMessagerie } from "../../hooks/useMessagerie";
 import { Agent, nomAgent, normaliserEmail, trouverAgent } from "../../lib/agents";
 import { lireCleFil, nonLus as nonLusFil, peutVoirFil } from "../../lib/discussions";
-import { apercu, Contenu, Conversation, estCache, postesEnAttente, postesFiables, secoursDe, titreConversation } from "../../lib/tchat";
+import { apercu, Contenu, Conversation, estCache, mentionne, postesEnAttente, postesFiables, secoursDe, titreConversation } from "../../lib/tchat";
 import { Avatar } from "../Avatar";
 import { FilDiscussion } from "../FilDiscussion";
 import { ConversationTchat } from "./ConversationTchat";
@@ -87,6 +87,8 @@ export function Messagerie() {
   const [plein, setPlein] = useState(false);
   const [vue, setVue] = useState<Vue>({ v: "liste" });
   const [recherche, setRecherche] = useState("");
+  const [chercher, setChercher] = useState(false);
+  useEffect(() => setChercher(false), [vue]);
   const fenetre = useRef<HTMLDivElement>(null);
   const glisse = useRef<{ x: number; y: number; id: number } | null>(null);
   const avantSaut = useRef<DOMRect | null>(null);
@@ -207,7 +209,9 @@ export function Messagerie() {
   useEffect(() => {
     if (!ouverte) return;
     const touche = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || !fenetre.current?.contains(document.activeElement)) return;
+      if (e.key !== "Escape" || e.defaultPrevented || !fenetre.current?.contains(document.activeElement)) return;
+      // Une bulle ouverte (réactions, tâche, partage…) se ferme d'abord, seule.
+      if (document.querySelector(".bulle-flottante")) return;
       // Échap dans la messagerie ne ferme pas, en plus, le panneau ouvert dessous.
       e.stopPropagation();
       if (vue.v !== "liste") setVue({ v: "liste" });
@@ -279,10 +283,11 @@ export function Messagerie() {
             </span>
           </span>
         </span>
+        <button type="button" className="tchat-fenetre__action fr-icon-search-line" aria-label="Chercher dans la conversation" title="Chercher" aria-pressed={chercher} onClick={() => setChercher(!chercher)} />
         <button type="button" className="tchat-fenetre__action fr-icon-team-line" aria-label="Membres de la conversation" title="Membres" onClick={() => setVue({ v: "membres", id: conv.id })} />
       </>
     );
-    corps = <ConversationTchat key={conv.id} conversation={conv} visible={ouverte} />;
+    corps = <ConversationTchat key={conv.id} conversation={conv} visible={ouverte} recherche={chercher} onFermerRecherche={() => setChercher(false)} />;
   } else if (conv && vue.v === "membres") {
     tete = (
       <>
@@ -518,6 +523,9 @@ function LigneConversation({ c, titre, onOuvrir }: { c: Conversation; titre: str
   const t = useMessagerie()!;
   const moi = m.moi!;
   const n = t.nonLusDe(c);
+  // 0.28.2 : une mention de moi parmi les non-lus, signalée d'un « @ ».
+  const lu = Math.max(0, ...m.lecturesTchat.filter((l) => l.conversation === c.id && l.agent === moi.id).map((l) => l.dernierLu));
+  const mentionNonLue = n > 0 && m.messagesTchat.some((x) => x.conversation === c.id && x.id > lu && mentionne(t.contenus.get(x.id), moi.id));
   const autre = c.nature === "directe" ? m.agents.find((a) => a.id === c.membres.find((x) => x !== moi.id)) : undefined;
   const maintenant = Math.floor(Date.now() / 1000);
   const dernier = [...m.messagesTchat]
@@ -526,7 +534,7 @@ function LigneConversation({ c, titre, onOuvrir }: { c: Conversation; titre: str
     .find((x) => x.supprime || (t.contenus.has(x.id) && !estCache(t.contenus.get(x.id))));
   const contenu = dernier ? (t.contenus.get(dernier.id) as Contenu | null | undefined) : undefined;
   const auteur = dernier && normaliserEmail(dernier.auteur) === normaliserEmail(moi.email) ? "Vous : " : c.nature === "groupe" && dernier ? `${trouverAgent(m.agents, dernier.auteur)?.prenom ?? ""} : ` : "";
-  const resume = !t.aUneCle(c) ? "En attente de la clé…" : !dernier ? "Nouvelle conversation" : dernier.supprime ? "Message retiré" : apercu(contenu);
+  const resume = !t.aUneCle(c) ? "En attente de la clé…" : !dernier ? "Nouvelle conversation" : dernier.supprime ? "Message retiré" : apercu(contenu, (id) => m.agents.find((a) => a.id === id)?.prenom ?? "quelqu'un");
   return (
     <li className={`tchat-ligne${n ? " tchat-ligne--non-lu" : ""}`}>
       <button type="button" className="tchat-ligne__bouton" onClick={onOuvrir}>
@@ -540,7 +548,10 @@ function LigneConversation({ c, titre, onOuvrir }: { c: Conversation; titre: str
         </span>
         <span className="tchat-ligne__meta">
           <span className="tchat-ligne__heure">{heureCourte(dernier?.quand ?? c.dernierMessage)}</span>
-          {n > 0 && <span className="tchat-ligne__badge">{n}</span>}
+          <span className="tchat-ligne__badges">
+            {mentionNonLue && <span className="tchat-ligne__badge tchat-ligne__badge--mention" title="Vous êtes mentionné">@</span>}
+            {n > 0 && <span className="tchat-ligne__badge">{n}</span>}
+          </span>
         </span>
       </button>
     </li>

@@ -15,7 +15,7 @@ Pour écrire à quelqu'un : le bouton **Nouvelle conversation** (la bulle avec u
 ## Écrire et répondre {#ecrire}
 
 - **Entrée** envoie, **Maj+Entrée** va à la ligne.
-- Au survol d'un message : **Répondre** (le message cité apparaît au-dessus du vôtre), **Réagir** (👍, ❤️, 😄…), et **Retirer** pour vos propres messages : il devient « Message retiré » chez tout le monde.
+- Au survol d'un message : **Répondre** (le message cité apparaît au-dessus du vôtre), **Réagir** (👍, ❤️, 😄…), **Épingler**, **En faire une tâche**, et **Retirer** pour vos propres messages : il devient « Message retiré » chez tout le monde.
 - **Vu** s'affiche sous votre dernier message quand votre interlocuteur l'a lu. Dans un groupe, la petite pastille de chaque personne se place sous le dernier message qu'elle a lu ; son nom s'affiche au survol.
 
 ## Partager un endroit de l'outil {#partager}
@@ -41,6 +41,22 @@ Deux autres chemins mènent au même résultat que le bouton **+** :
 - **glisser** une pastille (d'une liste, du contexte d'un dossier) jusqu'à la messagerie : lâchée sur une conversation ouverte, elle y part aussitôt ; lâchée sur la liste des conversations, l'outil vous demande laquelle choisir. Survoler le bouton rond pendant le glisser ouvre la fenêtre.
 
 Les adresses web et les liens de l'outil (qui commencent par « #/ ») écrits dans un message deviennent cliquables.
+
+## Mentionner, désigner {#mentions}
+
+- Tapez **@** : la messagerie propose les membres de la conversation. Choisissez avec les flèches et Entrée (ou d'un clic) : la personne apparaît en pastille dans le message, et le message est **surligné** chez elle. Dans la liste des conversations, un **@** signale une mention non lue.
+- Tapez **#** : la messagerie propose des dossiers, puis, dès deux lettres, des établissements et des communes. La pastille mène à l'endroit désigné, d'un clic, et suit les changements de titre.
+
+Une mention retouchée à la main après coup redevient du simple texte.
+
+## Faire d'un message une tâche, épingler, chercher {#outils}
+
+Au survol d'un message :
+
+- **En faire une tâche** (la liste cochée) : le texte devient le titre d'une tâche, dans le dossier de votre choix (les vôtres d'abord), avec son responsable et son échéance. Tout se retouche avant de créer ;
+- **Épingler** (le marque-page) : le message reste en haut de la conversation, chez tous les membres. Un clic sur la barre des épingles déplie la liste ; un clic sur un message y mène ; la croix le détache.
+
+La **loupe** du bandeau cherche dans la conversation : Entrée passe au résultat suivant (Maj+Entrée au précédent). La recherche se fait sur votre poste, dans les messages déchiffrés : rien n'est envoyé.
 
 ## Envoyer plus tard {#plus-tard}
 
@@ -69,7 +85,7 @@ Sur un nouveau poste, saisissez-la dans l'encadré **Ce poste attend d'être con
 
 ## Ce qui est protégé, et ce qui ne l'est pas {#confidentialite}
 
-- Le **texte** des messages, les **repères partagés**, les **réactions** et le **nom des groupes** sont chiffrés sur votre poste avant de partir ; le document Grist ne contient que des suites de caractères illisibles.
+- Le **texte** des messages (mentions comprises), les **repères partagés**, les **réactions**, les **épingles** et le **nom des groupes** sont chiffrés sur votre poste avant de partir ; le document Grist ne contient que des suites de caractères illisibles.
 - Restent lisibles dans Grist, parce que l'outil en a besoin pour fonctionner : **qui** est membre de quelle conversation, **quand** un message a été envoyé et par qui, et jusqu'où chacun a lu. Pendant un partage en direct, Grist voit aussi que le message est réécrit (environ toutes les 45 secondes, et à chaque déplacement), jamais où vous êtes.
 - La messagerie ne crée **aucune notification** : un aperçu y serait lisible. Le compteur du bouton rond suffit.
 - La vue **« en tant que »** de l'administrateur n'ouvre pas la messagerie.

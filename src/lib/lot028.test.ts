@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { cleRepere, lienRepere, repereDossier, reperePage } from "./reperes";
-import { apercu, directVivant, estCache, MessageTchat, suiveurs } from "./tchat";
+import { apercu, directVivant, encoderMentions, epingles, estCache, mentionne, MessageTchat, morceauxMessage, motEnCours, suiveurs, texteEnClair } from "./tchat";
 
 describe("repères dans la messagerie", () => {
   it("désigne une page de l'outil", () => {
@@ -37,5 +37,35 @@ describe("repères dans la messagerie", () => {
       [4, { t: "suivi" as const, cible: 1, actif: false }],
     ]);
     expect(suiveurs(1, liste, contenus)).toEqual(["b@x.fr"]);
+  });
+  it("code et relit les mentions", () => {
+    const d = repereDossier({ id: 3, titre: "Carte scolaire 2027" });
+    const e = encoderMentions("Bonjour @Hélène Morin, vois #Carte scolaire 2027 et @Hélène Mori", [
+      { texte: "@Hélène Morin", agent: 12 },
+      { texte: "#Carte scolaire 2027", repere: d },
+    ]);
+    expect(e.texte).toBe("Bonjour @[[a:12]], vois #[[r:0]] et @Hélène Mori");
+    expect(e.reperes).toEqual([d]);
+    expect(morceauxMessage(e.texte, e.reperes)).toEqual(["Bonjour ", { agent: 12 }, ", vois ", { repere: d }, " et @Hélène Mori"]);
+    const c = { t: "texte" as const, texte: e.texte, reperes: e.reperes };
+    expect(texteEnClair(c, () => "Hélène")).toBe("Bonjour @Hélène, vois #Carte scolaire 2027 et @Hélène Mori");
+    expect(mentionne(c, 12)).toBe(true);
+    expect(mentionne(c, 1)).toBe(false);
+  });
+  it("repère le mot en cours après @ ou #", () => {
+    expect(motEnCours("Bonjour @Hél")).toEqual({ signe: "@", requete: "Hél", debut: 8 });
+    expect(motEnCours("#")).toEqual({ signe: "#", requete: "", debut: 0 });
+    expect(motEnCours("courriel@ac")).toBeNull();
+    expect(motEnCours("@a b c d e")).toBeNull();
+  });
+  it("tient la liste des épingles", () => {
+    const msg = (id: number): MessageTchat => ({ id, conversation: 1, version: 1, auteur: "a@x.fr", quand: id, visibleLe: 0, contenu: "", supprime: false });
+    const contenus = new Map([
+      [5, { t: "epingle" as const, cible: 1 }],
+      [6, { t: "epingle" as const, cible: 2 }],
+      [7, { t: "epingle" as const, cible: 1, retire: true }],
+      [8, { t: "epingle" as const, cible: 3 }],
+    ]);
+    expect(epingles([msg(1), msg(2), msg(3), msg(5), msg(6), msg(7), msg(8)], contenus)).toEqual([3, 2]);
   });
 });

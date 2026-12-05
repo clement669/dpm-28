@@ -6,6 +6,19 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.28.2 — mentions, tâches, épingles et recherche (5 décembre 2026)
+
+- **@** propose les membres de la conversation, **#** les dossiers, établissements et communes ;
+  choix au clavier ou à la souris, pastilles dans le message (un « # » y mène d'un clic). Le
+  message qui vous mentionne est surligné ; un « @ » le signale dans la liste.
+- **En faire une tâche** : un message devient la tâche d'un dossier (titre, responsable,
+  échéance retouchables).
+- **Épingler** : barre des messages épinglés en haut de la conversation, chez tous les membres.
+- **Chercher** dans la conversation (la loupe du bandeau), sur le poste.
+- La pastille d'envoi différé ne recouvre plus le haut de la conversation.
+- Les petites fenêtres (« bulles ») ne reprennent plus le focus à chaque rafraîchissement de la
+  page ; Échap les ferme sans fermer, en plus, la messagerie.
+
 ## 0.28.1 — en direct, et suivre (5 décembre 2026)
 
 - **En direct, jusqu'à l'arrêt** (bouton + de la messagerie) : le repère partagé suit vos

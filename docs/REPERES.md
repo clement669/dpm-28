@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-604 repères, en 85 domaines.
+609 repères, en 85 domaines.
 
 ## ACCUEIL
 
@@ -603,11 +603,14 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MESSAGERIE-FENETRE` | Version 0.27.0 (lot 17b) : la fenêtre flottante de la messagerie. | `src/components/messagerie/Messagerie.tsx` |
 | `§MESSAGERIE-GLISSER` | Déplacer la fenêtre, puis la ranger dans le coin le plus proche. | `src/components/messagerie/Messagerie.tsx` |
 | `§MESSAGERIE-LIENS` | Les adresses web et les liens de l'outil (#/…) d'un message, cliquables. | `src/components/messagerie/ConversationTchat.tsx` |
+| `§MESSAGERIE-MENTIONS` | Version 0.28.2 (lot 17c) : « @ » et « # » dans les messages. | `src/components/messagerie/Mentions.tsx` |
 | `§MESSAGERIE-OBJET` | Version 0.28.0 (lot 17c) : un repère partagé dans la messagerie. | `src/components/messagerie/ObjetRepere.tsx` |
 | `§MESSAGERIE-OBJET-DIRECT` | 0.28.1 : un partage en direct, avec « Suivre » ou « Arrêter ». | `src/components/messagerie/ConversationTchat.tsx` |
 | `§MESSAGERIE-PARTAGER` | 0.28.0 : un repère (où j'en suis, ou un élément choisi), avec le texte en cours comme mot. | `src/components/messagerie/ConversationTchat.tsx` |
 | `§MESSAGERIE-POSTE` | La clé de ce poste : relue, ou créée et publiée. | `src/hooks/useMessagerie.tsx` |
 | `§MESSAGERIE-POSTES` | Version 0.27.0 (lot 17b) : vos postes et votre clé de secours. | `src/components/messagerie/Postes.tsx` |
+| `§MESSAGERIE-RECHERCHE` | 0.28.2 : chercher dans la conversation (les messages déchiffrés sur ce poste). | `src/components/messagerie/ConversationTchat.tsx` |
+| `§MESSAGERIE-TACHE` | Version 0.28.2 (lot 17c) : un message devient une tâche. | `src/components/messagerie/VersTache.tsx` |
 
 ## MINI
 
@@ -947,6 +950,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-MES-REGLAGES` | Mes réglages | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE` | Version 0.27.0 (lot 17b) : la messagerie flottante. | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE-DIRECT` | Version 0.28.1 : partage en direct et suivi. | `src/styles/app.css` |
+| `§STYLE-MESSAGERIE-MENTIONS` | Version 0.28.2 : mentions, épingles, recherche, tâche. | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE-OBJET` | Version 0.28.0 (lot 17c) : le repère partagé, un objet « intelligent ». | `src/styles/app.css` |
 | `§STYLE-MINI-TCHAT` | Mini-tchat | `src/styles/app.css` |
 | `§STYLE-MISES-JOUR` | Mises à jour | `src/styles/app.css` |
@@ -977,6 +981,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TCHAT-ACCUSES` | Qui a lu un message (les membres, hors son auteur, dont la lecture va jusqu'à | `src/lib/tchat.ts` |
 | `§TCHAT-ENVELOPPES-MANQUANTES` | Pour une conversation et une version de clé, les postes fiables des | `src/lib/tchat.ts` |
 | `§TCHAT-HORAIRES` | L'envoi différé suggéré (décision du 5 décembre 2026) : le week-end, un jour | `src/lib/tchat.ts` |
+| `§TCHAT-MENTIONS` | 0.28.2 : « @ » et « # » dans un message | `src/lib/tchat.ts` |
 | `§TCHAT-POSTES-FIABLES` | Les postes (et la clé de secours) auxquels on peut remettre les clés d'un | `src/lib/tchat.ts` |
 
 ## TECHNICIEN
