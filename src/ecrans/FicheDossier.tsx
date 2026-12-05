@@ -26,6 +26,7 @@ import { SelecteurMeteo } from "../components/Meteo";
 import { Documents } from "../components/Documents";
 import { BlocEditions } from "../components/Editions";
 import { BoutonsRepere } from "../components/Reperes";
+import { BoutonContexteLocal, ContexteDossier, ContexteLocal } from "../components/Contexte";
 import { repereDossier } from "../lib/reperes";
 import { FenetreCourriel } from "../components/Courriel";
 import { courrielDossier } from "../lib/courriel";
@@ -292,6 +293,7 @@ export function FicheDossier({ id }: { id: number }) {
         );
       })()}
 
+      {voit && <ContexteDossier dossier={d} modifiable={modifiable} />}
       {voit && <Documents dossier={d} modifiable={modifiable} />}
       {voit && <CourriersDuDossier dossier={d.id} />}
 
@@ -330,8 +332,10 @@ export function FicheDossier({ id }: { id: number }) {
                       )}
                     </span>
                     <ListeSituations compact dossier={d} tache={t.id} titreObjet={t.titre} modifiable={modifiable} sansAjout={estClos(affichee)} />
+                    <ContexteLocal dossier={d.id} tache={t.id} modifiable={modifiable} />
                   </div>
                   <div className="tache__echeance">
+                    {modifiable && <BoutonContexteLocal dossier={d.id} tache={t.id} titre={t.titre} />}
                     {peutVoirFil(m.moi, d, m.agents, t) && (
                       <BoutonDiscussion libelle={`Discussion de la tâche « ${t.titre} »`} {...compter(cleFil("Taches", t.id))} onClick={() => setFil({ cle: cleFil("Taches", t.id), titre: t.titre, tache: t })} />
                     )}
@@ -542,8 +546,10 @@ function Jalons({
               <div className="tache__corps">
                 <ChampTexte className="tache__titre" valeur={j.titre} libelle="Titre du jalon" correction="message" obligatoire desactive={!modifiable} onEnregistrer={(v) => void modifier(j, { Titre: v })} />
                 <ChampTexte className="tache__infos" valeur={j.note} libelle="Note du jalon" correction="message" placeholder={modifiable ? "Ajouter une note" : ""} desactive={!modifiable} onEnregistrer={(v) => void modifier(j, { Note: v })} />
+                <ContexteLocal dossier={d.id} jalon={j.id} modifiable={modifiable} />
               </div>
               <div className="tache__echeance">
+                {modifiable && <BoutonContexteLocal dossier={d.id} jalon={j.id} titre={j.titre} />}
                 {voitDiscussion && <BoutonDiscussion libelle={`Discussion du jalon « ${j.titre} »`} {...compter(cleFil("Jalons", j.id))} onClick={() => onDiscussion(j)} />}
                 <ChampDate libelle={`Date du jalon « ${j.titre} »`} valeur={j.date} desactive={!modifiable} onEnregistrer={(v) => void modifier(j, { Date: v })} />
                 {modifiable &&

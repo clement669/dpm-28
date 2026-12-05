@@ -6,6 +6,19 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.26.1 — le contexte des dossiers (5 décembre 2026)
+
+- Rubrique **Contexte** sur la fiche d'un dossier : établissements, communes, vues de la carte,
+  points, procédures, documents, autres dossiers, ajoutés par une recherche unique (ou repris de
+  vos listes et des autres dossiers). Un clic y mène.
+- **Contexte local** d'une tâche ou d'un jalon (la boussole à droite de la ligne), en pastilles
+  sous l'intitulé.
+- Depuis n'importe où (carte, fiche, écrit) : **Ranger › Contexte d'un dossier…**, avec le choix
+  d'une tâche ou d'un jalon.
+- Dans un dossier, ce qui a disparu reste lisible, en grisé. **Préparer l'édition suivante**
+  reprend le contexte (ce qui a disparu est décoché d'office) et le contexte local suit sa tâche
+  ou son jalon ; un **modèle** garde le contexte global de son dossier.
+
 ## 0.26.0 — repères, favoris et listes (5 décembre 2026)
 
 - Première étape du lot 17 : les **repères**, ces pointeurs vers un endroit précis de l'outil (une

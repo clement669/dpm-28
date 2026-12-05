@@ -14,6 +14,8 @@ import { useMagasin } from "../donnees/magasin";
 import { useReperes } from "../hooks/useReperes";
 import { nomAgent } from "../lib/agents";
 import { MAX_RACCOURCIS } from "../lib/personnalisation";
+import { peutVoirDetail } from "../lib/droits";
+import { estClos } from "../lib/referentiels";
 import { lienRepere, NATURES_REPERE, Repere, RepereAffiche, texteDisparu } from "../lib/reperes";
 import { BulleFlottante } from "./BulleFlottante";
 
@@ -154,6 +156,7 @@ function Ranger({ repere }: { repere: Repere }) {
         <input className="fr-input fr-input--sm" aria-label="Nom d'une nouvelle liste" placeholder="Nouvelle liste…" value={nouvelle} onChange={(e) => setNouvelle(e.target.value)} />
         <button type="submit" className="fr-btn fr-btn--sm fr-btn--secondary fr-icon-add-line" title="Créer la liste et y ranger" aria-label="Créer la liste et y ranger" disabled={!nouvelle.trim() || occupe} />
       </form>
+      <VersDossier repere={repere} />
       <div className="fr-checkbox-group fr-checkbox-group--sm ranger-repere__raccourci">
         <input
           type="checkbox"
@@ -221,5 +224,58 @@ function Envoyer({ repere, onFini }: { repere: Repere; onFini: () => void }) {
         {choisis.length > 1 ? `Envoyer à ${choisis.length} collègues` : "Envoyer"}
       </button>
     </form>
+  );
+}
+
+/**
+ * §CONTEXTE-DEPUIS-RANGER — 0.26.1 : ranger dans le contexte d'un dossier (ou d'une de ses tâches,
+ * d'un de ses jalons), depuis n'importe où : une vue de la carte, une fiche, un écrit. Mes dossiers
+ * en cours d'abord, puis les autres dossiers en cours que je vois.
+ */
+function VersDossier({ repere }: { repere: Repere }) {
+  const m = useMagasin();
+  const r = useReperes();
+  const [dossier, setDossier] = useState(0);
+  const [cible, setCible] = useState("");
+  const [fait, setFait] = useState("");
+  const moi = m.moi;
+  const dossiers = useMemo(() => {
+    const ouverts = m.dossiers.filter((d) => !d.archive && !estClos(d.avancement) && peutVoirDetail(moi ?? undefined, d, m.taches) && !(repere.type === "dossier" && Number(repere.cible.id) === d.id));
+    const miens = (d: (typeof ouverts)[number]) => d.responsable === moi?.id || d.contributeurs.includes(moi?.id ?? -1);
+    return [...ouverts.filter(miens), ...ouverts.filter((d) => !miens(d))];
+  }, [m.dossiers, m.taches, moi, repere]);
+  if (!dossiers.length) return null;
+  const taches = m.taches.filter((t) => t.dossier === dossier && !estClos(t.avancement));
+  const jalons = m.jalons.filter((j) => j.dossier === dossier);
+  const ajouter = async () => {
+    const [type, id] = cible.split(":");
+    await r.placer(repere, { dossier, tache: type === "t" ? Number(id) : 0, jalon: type === "j" ? Number(id) : 0 });
+    setFait(m.dossiers.find((d) => d.id === dossier)?.titre ?? "");
+    setDossier(0);
+    setCible("");
+  };
+  return (
+    <details className="ranger-repere__dossier">
+      <summary className="fr-text--sm">Contexte d'un dossier…</summary>
+      <div className="fr-select-group fr-mt-1w fr-mb-1w">
+        <label className="fr-label fr-text--sm" htmlFor="ranger-dossier">Dossier</label>
+        <select id="ranger-dossier" className="fr-select" value={dossier} onChange={(e) => { setDossier(Number(e.target.value)); setCible(""); setFait(""); }}>
+          <option value={0}>Choisir un dossier</option>
+          {dossiers.map((d) => <option key={d.id} value={d.id}>{d.titre}</option>)}
+        </select>
+      </div>
+      {dossier > 0 && (taches.length > 0 || jalons.length > 0) && (
+        <div className="fr-select-group fr-mb-1w">
+          <label className="fr-label fr-text--sm" htmlFor="ranger-cible">Où</label>
+          <select id="ranger-cible" className="fr-select" value={cible} onChange={(e) => setCible(e.target.value)}>
+            <option value="">Tout le dossier</option>
+            {taches.length > 0 && <optgroup label="Une tâche">{taches.map((t) => <option key={t.id} value={`t:${t.id}`}>{t.titre}</option>)}</optgroup>}
+            {jalons.length > 0 && <optgroup label="Un jalon">{jalons.map((j) => <option key={j.id} value={`j:${j.id}`}>{j.titre}</option>)}</optgroup>}
+          </select>
+        </div>
+      )}
+      <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" disabled={!dossier} onClick={() => void ajouter()}>Ajouter au contexte</button>
+      {fait && <p className="fr-text--xs texte-succes fr-mt-1w fr-mb-0" role="status">Ajouté au contexte de « {fait} ».</p>}
+    </details>
   );
 }

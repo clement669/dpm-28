@@ -5,6 +5,9 @@
  * §MODELES-ASSISTANT — L'assistant « Préparer l'édition suivante » et la fenêtre des modèles.
  */
 import { FormEvent, useMemo, useState } from "react";
+import { PastilleRepere } from "./Reperes";
+import { useReperes } from "../hooks/useReperes";
+import { actionsContexteModele, actionsReprendreContexte, LigneRepere, Placement, placementsDe, texteDisparu } from "../lib/reperes";
 import { useMagasin } from "../donnees/magasin";
 import { Dossier, Modele } from "../donnees/modele";
 import { actionHistorique } from "../donnees/actions";
@@ -70,6 +73,10 @@ export function AssistantEdition({ source, onFermer }: { source: Source; onFerme
   const [erreur, setErreur] = useState<unknown>(null);
   const [envoi, setEnvoi] = useState(false);
   const autorise = peutCreerDepuis(moi, structure.bureauPilote);
+  // 0.26.1 : le contexte à reprendre (§CONTEXTE-REPRISE) : celui de l'édition précédente, ou du modèle.
+  const reprise = useContexteARepredre(precedent, modele);
+  const [contexteGarde, setContexteGarde] = useState<Set<number> | null>(null);
+  const gardes = contexteGarde ?? new Set(reprise.globaux.filter((x) => !x.aff.disparu).map((x) => x.p.id));
   const nouvelleAnnee = titre.match(/20\d\d(\s*[-–]\s*20\d\d)?/)?.[0];
 
   const creer = async (e: FormEvent) => {
@@ -96,12 +103,25 @@ export function AssistantEdition({ source, onFermer }: { source: Source; onFerme
         titre.trim(),
       );
       const gardees = taches.filter((t) => t.garder && t.titre.trim());
+      const jalonsGardes = jalons.filter((j) => j.garder && j.titre.trim());
       const origine = precedent ? `l'édition précédente « ${precedent.titre} »` : `le modèle « ${modele?.titre ?? ""} »`;
-      await m.ecrireAvecSignal([
+      const ids = await m.ecrireAvecSignal([
         ...gardees.map((t, i) => ["AddRecord", "Taches", null, { Dossier: id, Titre: t.titre.trim(), Responsable: responsable, Echeance: dateSaisieVersGrist(t.date), Avancement: "À faire", Ordre: i + 1, CreeLe: quand }]),
-        ...jalons.filter((j) => j.garder && j.titre.trim()).map((j) => ["AddRecord", "Jalons", null, { Dossier: id, Titre: j.titre.trim(), Date: dateSaisieVersGrist(j.date), Note: j.note ?? "", CreeLe: quand }]),
+        ...jalonsGardes.map((j) => ["AddRecord", "Jalons", null, { Dossier: id, Titre: j.titre.trim(), Date: dateSaisieVersGrist(j.date), Note: j.note ?? "", CreeLe: quand }]),
         actionHistorique("Dossiers", id, "origine", "", origine, quand, id),
       ]);
+      // Le contexte suit : éléments globaux cochés, et contexte local des tâches et jalons repris.
+      const nouvellesTaches = new Map(gardees.map((t, i) => [t.titre.trim().toLowerCase(), Number(ids[i])]));
+      const nouveauxJalons = new Map(jalonsGardes.map((j, i) => [j.titre.trim().toLowerCase(), Number(ids[gardees.length + i])]));
+      const actionsContexte = actionsReprendreContexte(
+        reprise.globaux.filter((x) => gardes.has(x.p.id)).map((x) => x.p),
+        reprise.locaux,
+        id,
+        { taches: new Map(m.taches.map((t) => [t.id, t.titre])), jalons: new Map(m.jalons.map((j) => [j.id, j.titre])) },
+        { taches: nouvellesTaches, jalons: nouveauxJalons },
+        quand,
+      );
+      if (actionsContexte.length) await m.ecrireAvecSignal(actionsContexte);
       onFermer();
       aller({ page: "dossier", id });
     } catch (x) {
@@ -178,6 +198,38 @@ export function AssistantEdition({ source, onFermer }: { source: Source; onFerme
           {tableau("Tâches", taches, setTaches, "ed-t")}
           {tableau("Jalons", jalons, setJalons, "ed-j")}
           {!taches.length && !jalons.length && <p className="texte-discret">Pas de tâche ni de jalon à reprendre : le dossier sera créé vide.</p>}
+          {(reprise.globaux.length > 0 || reprise.locaux.length > 0) && (
+            <fieldset className="assistant__groupe">
+              <legend className="fr-text--md fr-text--bold fr-mb-1w">Contexte</legend>
+              <ul className="assistant__contexte">
+                {reprise.globaux.map(({ p, rep, aff }) => (
+                  <li key={p.id}>
+                    <div className="fr-checkbox-group fr-checkbox-group--sm">
+                      <input
+                        type="checkbox"
+                        id={`ed-c-${p.id}`}
+                        checked={gardes.has(p.id)}
+                        onChange={(e) => {
+                          const n = new Set(gardes);
+                          if (e.target.checked) n.add(p.id);
+                          else n.delete(p.id);
+                          setContexteGarde(n);
+                        }}
+                      />
+                      <label className="fr-label" htmlFor={`ed-c-${p.id}`}><span className="fr-sr-only">Reprendre « {aff.titre} »</span></label>
+                    </div>
+                    <PastilleRepere repere={rep} affiche={aff} compacte />
+                    {aff.disparu && <span className="fr-hint-text">{texteDisparu(rep.type)}</span>}
+                  </li>
+                ))}
+              </ul>
+              {reprise.locaux.length > 0 && (
+                <p className="fr-text--xs texte-discret fr-mb-0">
+                  Et {reprise.locaux.length} élément{reprise.locaux.length > 1 ? "s" : ""} de contexte des tâches et des jalons : ils suivent leur tâche ou leur jalon s'ils sont repris.
+                </p>
+              )}
+            </fieldset>
+          )}
           {erreur !== null && <MessageErreur erreur={erreur} onFermer={() => setErreur(null)} />}
           <ul className="fr-btns-group fr-btns-group--inline-md fr-btns-group--right fr-mt-2w">
             <li><button type="button" className="fr-btn fr-btn--secondary" onClick={onFermer}>Annuler</button></li>
@@ -222,6 +274,8 @@ export function FenetreModele({ dossier: d, onFermer }: { dossier: Dossier; onFe
         ...structure.jalons.map((j) => ["AddRecord", "ModelesJalons", null, { Modele: id, Titre: j.titre, Date: j.date, Note: j.note ?? "" }]),
         ["UpdateRecord", "Dossiers", d.id, { Modele: id }],
         actionHistorique("Dossiers", d.id, "modèle", "", valeurs.Titre, quand, d.id),
+        // 0.26.1 : le modèle garde le contexte global du dossier (§CONTEXTE-REPRISE).
+        ...actionsContexteModele(id, placementsDe(m.placements, { modele: id }), placementsDe(m.placements, { dossier: d.id }), quand),
       ]);
       setFait(true);
     } catch (x) {
@@ -296,4 +350,24 @@ export function BlocEditions({ dossier: d, modifiable }: { dossier: Dossier; mod
       {modele && <FenetreModele dossier={d} onFermer={() => setModele(false)} />}
     </div>
   );
+}
+
+/**
+ * Le contexte qu'un nouveau dossier peut reprendre : le contexte global de l'édition précédente,
+ * complété par celui du modèle ; le contexte local des tâches et jalons de l'édition précédente.
+ */
+function useContexteARepredre(precedent?: Dossier, modele?: Modele) {
+  const m = useMagasin();
+  const r = useReperes();
+  return useMemo(() => {
+    const parId = new Map(m.reperes.map((x) => [x.id, x]));
+    const vus = new Set<number>();
+    const globaux = [...(precedent ? placementsDe(m.placements, { dossier: precedent.id }) : []), ...(modele ? placementsDe(m.placements, { modele: modele.id }) : [])]
+      .filter((p) => !vus.has(p.repere) && vus.add(p.repere))
+      .map((p) => ({ p, rep: parId.get(p.repere) }))
+      .filter((x): x is { p: Placement; rep: LigneRepere } => Boolean(x.rep))
+      .map((x) => ({ ...x, aff: r.afficher(x.rep) }));
+    const locaux = precedent ? m.placements.filter((p) => p.dossier === precedent.id && (p.tache || p.jalon) && !p.liste && !p.modele) : [];
+    return { globaux, locaux };
+  }, [precedent, modele, m.placements, m.reperes]); // eslint-disable-line react-hooks/exhaustive-deps
 }

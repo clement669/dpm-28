@@ -306,3 +306,43 @@ export const repereTache = (t: { id: number; titre: string; dossier: number }, t
 export const repereJalon = (j: { id: number; titre: string; dossier: number }, titreDossier: string): Repere => ({ type: "jalon", cible: { id: j.id, dossier: j.dossier }, titre: j.titre, detail: `Jalon · ${titreDossier}` });
 export const repereEcrit = (p: { id: number; titre: string; nature: string }): Repere => ({ type: "ecrit", cible: { id: p.id, nature: p.nature }, titre: p.titre || "Sans titre", detail: p.nature === "Procédure" ? "Procédure" : "Document" });
 export const repereVue = (v: VueCarte, titre: string, detail: string): Repere => ({ type: "carte", cible: v as unknown as Record<string, unknown>, titre, detail });
+
+/**
+ * §CONTEXTE-REPRISE — Les actions qui reprennent un contexte dans un nouveau dossier (édition
+ * suivante, dossier créé d'après un modèle) : les éléments globaux choisis, et le contexte local
+ * des tâches et des jalons repris, rattaché à leur nouvelle tâche ou nouveau jalon (retrouvés par
+ * leur intitulé). Rien n'est copié deux fois.
+ */
+export function actionsReprendreContexte(
+  globaux: Placement[],
+  locaux: Placement[],
+  dossier: number,
+  titresSource: { taches: Map<number, string>; jalons: Map<number, string> },
+  nouveaux: { taches: Map<string, number>; jalons: Map<string, number> },
+  quand: number,
+): Action[] {
+  const actions: Action[] = [];
+  const vus = new Set<string>();
+  const ajouter = (p: Placement, tache: number, jalon: number, ordre: number) => {
+    const cle = `${p.repere}:${tache}:${jalon}`;
+    if (vus.has(cle)) return;
+    vus.add(cle);
+    actions.push(["AddRecord", "Placements", null, { Repere: p.repere, Dossier: dossier, Tache: tache, Jalon: jalon, Note: p.note, Ordre: ordre, AjouteLe: quand }]);
+  };
+  globaux.forEach((p, i) => ajouter(p, 0, 0, i + 1));
+  const cle = (t: string) => t.trim().toLowerCase();
+  for (const p of locaux) {
+    const tache = p.tache ? nouveaux.taches.get(cle(titresSource.taches.get(p.tache) ?? "")) ?? 0 : 0;
+    const jalon = p.jalon ? nouveaux.jalons.get(cle(titresSource.jalons.get(p.jalon) ?? "")) ?? 0 : 0;
+    if (tache || jalon) ajouter(p, tache, jalon, p.ordre);
+  }
+  return actions;
+}
+
+/** Les actions qui remplacent le contexte d'un modèle par le contexte global d'un dossier. */
+export function actionsContexteModele(modele: number, actuels: Placement[], globaux: Placement[], quand: number): Action[] {
+  return [
+    ...actuels.map((p) => ["RemoveRecord", "Placements", p.id] as Action),
+    ...globaux.map((p, i) => ["AddRecord", "Placements", null, { Repere: p.repere, Modele: modele, Note: p.note, Ordre: i + 1, AjouteLe: quand }] as Action),
+  ];
+}

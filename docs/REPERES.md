@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-567 repères, en 80 domaines.
+573 repères, en 81 domaines.
 
 ## ACCUEIL
 
@@ -277,6 +277,17 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CONSTRUCTION` | La configuration de Vite (construction du widget) et de Vitest (tests). | `vite.config.ts` |
 | `§CONSTRUCTION-LANCEUR` | Le lanceur, qui charge toujours la dernière version publiée. | `vite.config.ts` |
 | `§CONSTRUCTION-OCR` | Version 0.20.1 : la reconnaissance de texte (Tesseract.js) servie par l'outil | `vite.config.ts` |
+
+## CONTEXTE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§CONTEXTE` | Version 0.26.1 (lot 17a) : le contexte des dossiers. | `src/components/Contexte.tsx` |
+| `§CONTEXTE-CHOIX` | Choisir ce qu'on ajoute : une recherche unique (établissements, communes, | `src/components/Contexte.tsx` |
+| `§CONTEXTE-DEPUIS-RANGER` | 0.26.1 : ranger dans le contexte d'un dossier (ou d'une de ses tâches, | `src/components/Reperes.tsx` |
+| `§CONTEXTE-GLOBAL` | La rubrique « Contexte » de la fiche d'un dossier. | `src/components/Contexte.tsx` |
+| `§CONTEXTE-LOCAL` | Le contexte d'une tâche ou d'un jalon : des pastilles compactes, et le bouton pour en ajouter. | `src/components/Contexte.tsx` |
+| `§CONTEXTE-REPRISE` | Les actions qui reprennent un contexte dans un nouveau dossier (édition | `src/lib/reperes.ts` |
 
 ## CORRECTEUR
 

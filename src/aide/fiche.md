@@ -72,6 +72,16 @@ L'enveloppe, à côté du titre, prépare un point d'étape sur le dossier : ava
 
 À droite du titre : l'**étoile** ajoute le dossier à vos [favoris](aide:listes), le bouton **Ranger** le range dans une liste ou l'épingle dans [Mes raccourcis](aide:accueil#raccourcis), sur l'accueil, et **Envoyer** l'envoie à un collègue.
 
+## Le contexte du dossier {#contexte}
+
+La rubrique **Contexte** range avec le dossier ce qui aide à le mener : les fiches des établissements concernés, une commune, une vue de la carte ou un point, la procédure à suivre, un document de travail, un autre dossier. **Ajouter** ouvre une recherche unique ; sans rien taper, elle propose ce qui est dans [vos listes](aide:listes) et ce qui sert déjà dans d'autres dossiers. Un clic sur un élément y mène.
+
+Une **tâche** ou un **jalon** a aussi son contexte, plus précis : la boussole à droite de la ligne l'ajoute, et les éléments s'affichent sous l'intitulé.
+
+Depuis la carte, une fiche ou un écrit, le bouton **Ranger** › **Contexte d'un dossier…** fait de même sans quitter la page : c'est ainsi qu'on range une vue de la carte bien réglée.
+
+Ce qui disparaît (une école qui ferme) reste affiché dans le dossier, en grisé, avec ce que l'outil en savait : le dossier garde son histoire. **Préparer l'édition suivante** reprend le contexte (vous décochez ce qui ne sert plus ; ce qui a disparu est décoché d'office), et le contexte local suit sa tâche ou son jalon. Un **modèle** enregistré depuis le dossier garde son contexte global.
+
 ## Proposer mon aide {#aide}
 
 Sur un dossier que vous voyez en résumé, le bouton **Proposer mon aide** prévient son responsable et son encadrement, avec un message facultatif. Ils pourront vous ajouter en appui. Le geste est simple ; il est souvent précieux.

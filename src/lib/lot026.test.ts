@@ -79,3 +79,23 @@ describe("listes", () => {
     expect(peutGererListe(ls[3], "moi@x.fr", true)).toBe(true);
   });
 });
+
+describe("contexte (0.26.1)", () => {
+  it("se reprend dans l'édition suivante", async () => {
+    const { actionsReprendreContexte, actionsContexteModele } = await import("./reperes");
+    const g = [placement({ id: 1, repere: 10, dossier: 3, note: "à appeler" }), placement({ id: 2, repere: 11, dossier: 3 })];
+    const l = [placement({ id: 3, repere: 12, dossier: 3, tache: 7, ordre: 1 }), placement({ id: 4, repere: 13, dossier: 3, tache: 8, ordre: 1 }), placement({ id: 5, repere: 10, dossier: 3, jalon: 2, ordre: 2 })];
+    const a = actionsReprendreContexte(g, l, 50, { taches: new Map([[7, "Relancer les écoles"], [8, "Tâche écartée"]]), jalons: new Map([[2, "CTSD"]]) }, { taches: new Map([["relancer les écoles", 101]]), jalons: new Map([["ctsd", 201]]) }, 1000);
+    expect(a).toEqual([
+      ["AddRecord", "Placements", null, { Repere: 10, Dossier: 50, Tache: 0, Jalon: 0, Note: "à appeler", Ordre: 1, AjouteLe: 1000 }],
+      ["AddRecord", "Placements", null, { Repere: 11, Dossier: 50, Tache: 0, Jalon: 0, Note: "", Ordre: 2, AjouteLe: 1000 }],
+      ["AddRecord", "Placements", null, { Repere: 12, Dossier: 50, Tache: 101, Jalon: 0, Note: "", Ordre: 1, AjouteLe: 1000 }],
+      ["AddRecord", "Placements", null, { Repere: 10, Dossier: 50, Tache: 0, Jalon: 201, Note: "", Ordre: 2, AjouteLe: 1000 }],
+    ]);
+    expect(actionsContexteModele(9, [placement({ id: 30, modele: 9 })], g, 5)).toEqual([
+      ["RemoveRecord", "Placements", 30],
+      ["AddRecord", "Placements", null, { Repere: 10, Modele: 9, Note: "à appeler", Ordre: 1, AjouteLe: 5 }],
+      ["AddRecord", "Placements", null, { Repere: 11, Modele: 9, Note: "", Ordre: 2, AjouteLe: 5 }],
+    ]);
+  });
+});
