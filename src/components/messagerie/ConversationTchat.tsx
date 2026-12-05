@@ -17,8 +17,13 @@ import { FormEvent, KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, 
 import { useMagasin } from "../../donnees/magasin";
 import { useMessagerie } from "../../hooks/useMessagerie";
 import { Agent, nomAgent } from "../../lib/agents";
-import { Contenu, Conversation, dernieresLectures, envoiDiffereSuggere, messagesDe, MessageTchat, quandLisible, REACTIONS, reactionsDe, sameDay, suite } from "../../lib/tchat";
+import { apercu, Contenu, Conversation, dernieresLectures, estCache, envoiDiffereSuggere, messagesDe, MessageTchat, quandLisible, REACTIONS, reactionsDe, sameDay, suite } from "../../lib/tchat";
+import { glissePortable, lireIci, repereGlisse } from "../../lib/ici";
+import { Repere } from "../../lib/reperes";
 import { Avatar } from "../Avatar";
+import { BulleFlottante } from "../BulleFlottante";
+import { ChoixRepere } from "../Contexte";
+import { ObjetRepere } from "./ObjetRepere";
 
 const heure = (s: number) => new Date(s * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 function jourLisible(s: number) {
@@ -40,6 +45,10 @@ export function ConversationTchat({ conversation: c, visible }: { conversation: 
   const [differer, setDifferer] = useState(false);
   const [suggestionFermee, setSuggestionFermee] = useState(false);
   const [envoi, setEnvoi] = useState(false);
+  const [menu, setMenu] = useState<"" | "menu" | "choisir">("");
+  const [ici, setIci] = useState<Repere | null>(null);
+  const [survolGlisse, setSurvolGlisse] = useState(false);
+  const boutonPlus = useRef<HTMLButtonElement>(null);
   const [erreur, setErreur] = useState("");
   const [instant, setInstant] = useState(Math.floor(Date.now() / 1000));
   const fil = useRef<HTMLDivElement>(null);
@@ -51,7 +60,7 @@ export function ConversationTchat({ conversation: c, visible }: { conversation: 
     return () => window.clearInterval(x);
   }, []);
   const tous = useMemo(() => messagesDe(m.messagesTchat, c.id, moi.email, instant), [m.messagesTchat, c.id, moi.email, instant]);
-  const bulles = tous.filter((x) => t.contenus.get(x.id)?.t !== "reaction" && t.contenus.get(x.id)?.t !== "nom");
+  const bulles = tous.filter((x) => !estCache(t.contenus.get(x.id)));
   const membres = useMemo(() => c.membres.map((id) => m.agents.find((a) => a.id === id)).filter((a): a is Agent => Boolean(a)), [c.membres, m.agents]);
   const parEmail = (e: string) => m.agents.find((a) => a.email.toLowerCase() === e.toLowerCase());
   const visibles = bulles.filter((x) => !x.visibleLe || x.visibleLe <= instant);
@@ -97,6 +106,19 @@ export function ConversationTchat({ conversation: c, visible }: { conversation: 
       champ.current?.focus();
     }
   };
+  // §MESSAGERIE-PARTAGER — 0.28.0 : un repère (où j'en suis, ou un élément choisi), avec le texte en cours comme mot.
+  const partager = async (repere: Repere, ici = false) => {
+    setMenu("");
+    setErreur("");
+    try {
+      await t.envoyer(c, { t: "repere", repere, ...(texte.trim() ? { mot: texte.trim() } : {}), ...(ici ? { ici: true } : {}) });
+      setTexte("");
+      if (champ.current) champ.current.style.height = "";
+      enBas.current = true;
+    } catch (x) {
+      setErreur(x instanceof Error ? x.message : "Le repère n'est pas parti. Réessayez.");
+    }
+  };
   const touche = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
@@ -107,7 +129,7 @@ export function ConversationTchat({ conversation: c, visible }: { conversation: 
   const citation = (id: number) => {
     const x = tous.find((y) => y.id === id);
     const cc = x && t.contenus.get(x.id);
-    return x ? { auteur: nomAgent(parEmail(x.auteur)) || x.auteur, texte: cc?.t === "texte" ? cc.texte : "Message retiré" } : null;
+    return x ? { auteur: nomAgent(parEmail(x.auteur)) || x.auteur, texte: x.supprime ? "Message retiré" : apercu(cc) } : null;
   };
 
   if (!t.aUneCle(c))
@@ -119,7 +141,30 @@ export function ConversationTchat({ conversation: c, visible }: { conversation: 
     );
 
   return (
-    <div className="tchat-conv">
+    <div
+      className={`tchat-conv${survolGlisse ? " tchat-conv--depot" : ""}`}
+      onDragOver={(e) => {
+        if (!glissePortable(e.dataTransfer)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = e.dataTransfer.effectAllowed === "move" ? "move" : "copy";
+        setSurvolGlisse(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setSurvolGlisse(false);
+      }}
+      onDrop={(e) => {
+        setSurvolGlisse(false);
+        const r = repereGlisse(e.dataTransfer);
+        if (!r) return;
+        e.preventDefault();
+        void partager(r);
+      }}
+    >
+      {survolGlisse && (
+        <div className="tchat-conv__depot" aria-hidden="true">
+          <span className="fr-icon-download-line" /> Lâchez pour l'envoyer ici
+        </div>
+      )}
       <div
         ref={fil}
         className={`tchat-conv__fil${suggestion && !suggestionFermee ? " tchat-conv__fil--suggestion" : ""}`}
@@ -148,6 +193,9 @@ export function ConversationTchat({ conversation: c, visible }: { conversation: 
                 {!mien && c.nature === "groupe" && (!enchaine || nouveauJour) ? <Avatar nom={nomAgent(auteur)} email={x.auteur} taille="sm" /> : !mien && c.nature === "groupe" ? <span className="bulle-tchat__place" /> : null}
                 <div className="bulle-tchat__colonne">
                   {!mien && c.nature === "groupe" && (!enchaine || nouveauJour) && <span className="bulle-tchat__auteur">{auteur?.prenom || nomAgent(auteur) || x.auteur}</span>}
+                  {contenu?.t === "repere" && !x.supprime ? (
+                    <ObjetRepere repere={contenu.repere} mot={contenu.mot} etiquette={contenu.ici ? (mien ? "Où j'en étais" : `Où ${auteur?.prenom || "il ou elle"} en était`) : "Repère"} />
+                  ) : (
                   <div className="bulle-tchat__corps" title={heure(x.quand)}>
                     {cite && (
                       <span className="bulle-tchat__citation">
@@ -158,12 +206,15 @@ export function ConversationTchat({ conversation: c, visible }: { conversation: 
                     {x.supprime || contenu === null ? (
                       <span className="bulle-tchat__retire">{x.supprime ? "Message retiré" : "Message illisible sur ce poste"}</span>
                     ) : contenu?.t === "texte" ? (
-                      <span className="bulle-tchat__texte">{contenu.texte}</span>
+                      <span className="bulle-tchat__texte">
+                        <TexteAvecLiens texte={contenu.texte} />
+                      </span>
                     ) : (
                       <span className="bulle-tchat__retire">Déchiffrement…</span>
                     )}
                     <span className="bulle-tchat__heure">{heure(x.quand)}</span>
                   </div>
+                  )}
                   {differe && (
                     <span className="bulle-tchat__programme">
                       <span className="fr-icon-timer-line fr-icon--xs" aria-hidden="true" /> Programmé pour {quandLisible(new Date(x.visibleLe * 1000), new Date())}
@@ -205,7 +256,7 @@ export function ConversationTchat({ conversation: c, visible }: { conversation: 
                     </span>
                   )}
                 </div>
-                {!x.supprime && contenu?.t === "texte" && (
+                {!x.supprime && (contenu?.t === "texte" || contenu?.t === "repere") && (
                   <span className="bulle-tchat__actions">
                     <button type="button" className="fr-icon-reply-line" title="Répondre" aria-label="Répondre à ce message" onClick={() => { setReponse(x); champ.current?.focus(); }} />
                     <button type="button" className="fr-icon-emoji-sticker-line" title="Réagir" aria-label="Réagir à ce message" aria-expanded={palette === x.id} onClick={() => setPalette(palette === x.id ? null : x.id)} />
@@ -247,6 +298,44 @@ export function ConversationTchat({ conversation: c, visible }: { conversation: 
         )}
         {erreur && <p className="fr-error-text fr-mt-0">{erreur}</p>}
         <div className="tchat-conv__ligne">
+          <button
+            ref={boutonPlus}
+            type="button"
+            className="tchat-conv__plus fr-icon-add-line"
+            aria-label="Partager où j'en suis, un élément de l'outil…"
+            title="Partager…"
+            aria-expanded={menu !== ""}
+            onClick={() => {
+              setIci(lireIci());
+              setMenu(menu ? "" : "menu");
+            }}
+          />
+          {menu === "menu" && ici && (
+            <BulleFlottante ancre={boutonPlus.current} titre="Partager" onFermer={() => setMenu("")} largeur={20}>
+              <div className="tchat-menu">
+                <button type="button" className="tchat-menu__choix" onClick={() => void partager(ici, true)}>
+                  <span className="tchat-menu__icone fr-icon-map-pin-user-line" aria-hidden="true" />
+                  <span>
+                    <strong>Où j'en suis</strong>
+                    <span className="fr-hint-text">{ici.titre}</span>
+                  </span>
+                </button>
+                <button type="button" className="tchat-menu__choix" onClick={() => setMenu("choisir")}>
+                  <span className="tchat-menu__icone fr-icon-search-line" aria-hidden="true" />
+                  <span>
+                    <strong>Un élément de l'outil…</strong>
+                    <span className="fr-hint-text">École, commune, dossier, écrit</span>
+                  </span>
+                </button>
+                {texte.trim() && <p className="fr-text--xs texte-discret fr-mb-0 fr-mt-1w">Votre texte en cours l'accompagnera.</p>}
+              </div>
+            </BulleFlottante>
+          )}
+          {menu === "choisir" && (
+            <BulleFlottante ancre={boutonPlus.current} titre="Partager un élément" onFermer={() => setMenu("")} largeur={22}>
+              <ChoixRepere onChoisir={(r) => partager(r)} />
+            </BulleFlottante>
+          )}
           <textarea
             ref={champ}
             className="tchat-conv__champ"
@@ -265,5 +354,30 @@ export function ConversationTchat({ conversation: c, visible }: { conversation: 
         </div>
       </form>
     </div>
+  );
+}
+
+/** §MESSAGERIE-LIENS — Les adresses web et les liens de l'outil (#/…) d'un message, cliquables. */
+function TexteAvecLiens({ texte }: { texte: string }) {
+  const morceaux: (string | { lien: string })[] = [];
+  let debut = 0;
+  for (const x of texte.matchAll(/(?:https?:\/\/|#\/)[^\s<>"]+[^\s<>".,;:!?)\]']/g)) {
+    if (x.index! > debut) morceaux.push(texte.slice(debut, x.index));
+    morceaux.push({ lien: x[0] });
+    debut = x.index! + x[0].length;
+  }
+  if (debut < texte.length) morceaux.push(texte.slice(debut));
+  return (
+    <>
+      {morceaux.map((m, i) =>
+        typeof m === "string" ? (
+          m
+        ) : m.lien.startsWith("#/") ? (
+          <a key={i} href={m.lien}>{m.lien}</a>
+        ) : (
+          <a key={i} href={m.lien} target="_blank" rel="noopener noreferrer">{m.lien}</a>
+        ),
+      )}
+    </>
   );
 }

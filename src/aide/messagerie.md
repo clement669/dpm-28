@@ -18,6 +18,22 @@ Pour écrire à quelqu'un : le bouton **Nouvelle conversation** (la bulle avec u
 - Au survol d'un message : **Répondre** (le message cité apparaît au-dessus du vôtre), **Réagir** (👍, ❤️, 😄…), et **Retirer** pour vos propres messages : il devient « Message retiré » chez tout le monde.
 - **Vu** s'affiche sous votre dernier message quand votre interlocuteur l'a lu. Dans un groupe, la petite pastille de chaque personne se place sous le dernier message qu'elle a lu ; son nom s'affiche au survol.
 
+## Partager un endroit de l'outil {#partager}
+
+Le bouton **+**, à gauche de la zone de saisie, partage un endroit précis de l'outil :
+
+- **Où j'en suis** : ce que vous avez sous les yeux. La fiche ouverte de l'annuaire, le dossier, l'écrit, ou la carte telle que vous la voyez (centre, zoom, zones, catégories et sélection) ; à défaut, la page elle-même ;
+- **Un élément de l'outil…** : une école, une commune, un dossier, un écrit, une vue de la carte rangée dans vos listes, trouvés par une recherche.
+
+Le texte que vous étiez en train d'écrire part avec, comme un mot d'accompagnement. Le repère arrive sous la forme d'une carte à la bordure colorée, qu'on reconnaît d'un coup d'œil : un clic y mène, exactement au même endroit. Ce qui a disparu depuis (une école fermée) reste lisible, en grisé.
+
+Deux autres chemins mènent au même résultat :
+
+- **Envoyer** (l'avion en papier, sur une fiche, un dossier, un écrit ou la carte) propose désormais **Messagerie** (chiffrée, une conversation par collègue choisi, ou un de vos groupes) ou **Notification**, comme avant ;
+- **glisser** une pastille (d'une liste, du contexte d'un dossier) jusqu'à la messagerie : lâchée sur une conversation ouverte, elle y part aussitôt ; lâchée sur la liste des conversations, l'outil vous demande laquelle choisir. Survoler le bouton rond pendant le glisser ouvre la fenêtre.
+
+Les adresses web et les liens de l'outil (qui commencent par « #/ ») écrits dans un message deviennent cliquables.
+
 ## Envoyer plus tard {#plus-tard}
 
 Le week-end, un jour férié, avant 7 h 30 ou après 17 h 30, une petite pastille propose en haut de la conversation d'envoyer votre message au **prochain jour ouvré à 8 h 30**. Ce n'est qu'une suggestion : ignorez-la, fermez-la d'une croix, ou cliquez dessus pour l'accepter (le bouton d'envoi devient un chronomètre). Un message programmé reste visible de vous seul, hachuré, avec **Envoyer maintenant** si vous changez d'avis.
@@ -45,7 +61,7 @@ Sur un nouveau poste, saisissez-la dans l'encadré **Ce poste attend d'être con
 
 ## Ce qui est protégé, et ce qui ne l'est pas {#confidentialite}
 
-- Le **texte** des messages, les **réactions** et le **nom des groupes** sont chiffrés sur votre poste avant de partir ; le document Grist ne contient que des suites de caractères illisibles.
+- Le **texte** des messages, les **repères partagés**, les **réactions** et le **nom des groupes** sont chiffrés sur votre poste avant de partir ; le document Grist ne contient que des suites de caractères illisibles.
 - Restent lisibles dans Grist, parce que l'outil en a besoin pour fonctionner : **qui** est membre de quelle conversation, **quand** un message a été envoyé et par qui, et jusqu'où chacun a lu.
 - La messagerie ne crée **aucune notification** : un aperçu y serait lisible. Le compteur du bouton rond suffit.
 - La vue **« en tant que »** de l'administrateur n'ouvre pas la messagerie.

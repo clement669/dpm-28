@@ -23,11 +23,14 @@ import { useEcranEtroit } from "../../hooks/useEcranEtroit";
 import { useMessagerie } from "../../hooks/useMessagerie";
 import { Agent, nomAgent, normaliserEmail, trouverAgent } from "../../lib/agents";
 import { lireCleFil, nonLus as nonLusFil, peutVoirFil } from "../../lib/discussions";
-import { Contenu, Conversation, postesEnAttente, postesFiables, secoursDe, titreConversation } from "../../lib/tchat";
+import { apercu, Contenu, Conversation, estCache, postesEnAttente, postesFiables, secoursDe, titreConversation } from "../../lib/tchat";
 import { Avatar } from "../Avatar";
 import { FilDiscussion } from "../FilDiscussion";
 import { ConversationTchat } from "./ConversationTchat";
 import { MesPostes, PosteEnAttente } from "./Postes";
+import { REDUIRE_MESSAGERIE } from "./ObjetRepere";
+import { glissePortable, repereGlisse } from "../../lib/ici";
+import { Repere } from "../../lib/reperes";
 
 type Coin = "bd" | "bg" | "hd" | "hg";
 type Vue = { v: "liste" } | { v: "conv"; id: number } | { v: "nouvelle" } | { v: "postes" } | { v: "fil"; fil: string } | { v: "membres"; id: number };
@@ -78,6 +81,8 @@ export function Messagerie() {
   const etroit = useEcranEtroit();
   const [ouverte, setOuverte] = useState(() => lire(CLE_OUVERTE, "") === "1");
   const [coin, setCoin] = useState<Coin>(() => lire(CLE_COIN, "bd") as Coin);
+  const coinRef = useRef(coin);
+  coinRef.current = coin;
   const [plein, setPlein] = useState(false);
   const [vue, setVue] = useState<Vue>({ v: "liste" });
   const [recherche, setRecherche] = useState("");
@@ -108,6 +113,19 @@ export function Messagerie() {
     return () => window.removeEventListener(EVENEMENT, ecoute);
   });
 
+  // Un clic sur un repère partagé : en plein écran ou sur téléphone, la fenêtre s'efface pour laisser voir.
+  useEffect(() => {
+    const f = () => {
+      if (etroit) fermer();
+      else setPlein(false);
+    };
+    window.addEventListener(REDUIRE_MESSAGERIE, f);
+    return () => window.removeEventListener(REDUIRE_MESSAGERIE, f);
+  });
+  // §MESSAGERIE-DEPOT — 0.28.0 : un repère lâché sur la liste attend qu'on choisisse sa conversation.
+  const [aEnvoyer, setAEnvoyer] = useState<Repere | null>(null);
+  const [survolDepot, setSurvolDepot] = useState(false);
+
   // Les discussions des dossiers que je peux voir, par dernier message.
   const fils = useMemo<FilDossier[]>(() => {
     if (!moi) return [];
@@ -133,34 +151,41 @@ export function Messagerie() {
   const reconnaitre = () => t?.reconnaitrePostes();
 
   // §MESSAGERIE-GLISSER — Déplacer la fenêtre, puis la ranger dans le coin le plus proche.
+  // Le suivi du pointeur passe par la fenêtre du navigateur (et non par la capture du pointeur, qui
+  // échoue parfois dans le cadre de Grist) : la fenêtre suit même quand le pointeur file plus vite qu'elle.
   const debutGlisse = (e: EvPointeur<HTMLDivElement>) => {
     if (plein || etroit || e.button !== 0 || (e.target as HTMLElement).closest("button, a, input")) return;
-    glisse.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
-    e.currentTarget.setPointerCapture(e.pointerId);
-    fenetre.current?.classList.add("tchat-fenetre--glisse");
-  };
-  const pendantGlisse = (e: EvPointeur<HTMLDivElement>) => {
-    const g = glisse.current;
-    if (!g || g.id !== e.pointerId || !fenetre.current) return;
-    fenetre.current.style.transform = `translate(${e.clientX - g.x}px, ${e.clientY - g.y}px)`;
-  };
-  const finGlisse = (e: EvPointeur<HTMLDivElement>) => {
-    const g = glisse.current;
     const f = fenetre.current;
-    if (!g || g.id !== e.pointerId || !f) return;
-    glisse.current = null;
-    const r = f.getBoundingClientRect();
-    const cx = r.left + r.width / 2;
-    const cy = r.top + r.height / 2;
-    const n = `${cy < window.innerHeight / 2 ? "h" : "b"}${cx < window.innerWidth / 2 ? "g" : "d"}` as Coin;
-    avantSaut.current = r;
-    f.classList.remove("tchat-fenetre--glisse");
-    if (n === coin) {
-      f.style.transform = "";
-      return;
-    }
-    setCoin(n);
-    ecrire(CLE_COIN, n);
+    if (!f) return;
+    e.preventDefault();
+    const depart = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    glisse.current = depart;
+    f.classList.add("tchat-fenetre--glisse");
+    const bouge = (ev: PointerEvent) => {
+      if (ev.pointerId !== depart.id) return;
+      f.style.transform = `translate(${ev.clientX - depart.x}px, ${ev.clientY - depart.y}px)`;
+    };
+    const fin = (ev: PointerEvent) => {
+      if (ev.pointerId !== depart.id) return;
+      window.removeEventListener("pointermove", bouge);
+      window.removeEventListener("pointerup", fin);
+      window.removeEventListener("pointercancel", fin);
+      glisse.current = null;
+      const r = f.getBoundingClientRect();
+      const n = `${r.top + r.height / 2 < window.innerHeight / 2 ? "h" : "b"}${r.left + r.width / 2 < window.innerWidth / 2 ? "g" : "d"}` as Coin;
+      f.classList.remove("tchat-fenetre--glisse");
+      if (n === coinRef.current) {
+        // Même coin : retour en douceur.
+        f.style.transform = "";
+        return;
+      }
+      avantSaut.current = r;
+      setCoin(n);
+      ecrire(CLE_COIN, n);
+    };
+    window.addEventListener("pointermove", bouge);
+    window.addEventListener("pointerup", fin);
+    window.addEventListener("pointercancel", fin);
   };
   // Le saut vers le coin, animé : la fenêtre part d'où on l'a lâchée.
   useLayoutEffect(() => {
@@ -182,11 +207,13 @@ export function Messagerie() {
     if (!ouverte) return;
     const touche = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || !fenetre.current?.contains(document.activeElement)) return;
+      // Échap dans la messagerie ne ferme pas, en plus, le panneau ouvert dessous.
+      e.stopPropagation();
       if (vue.v !== "liste") setVue({ v: "liste" });
       else fermer();
     };
-    window.addEventListener("keydown", touche);
-    return () => window.removeEventListener("keydown", touche);
+    document.addEventListener("keydown", touche, true);
+    return () => document.removeEventListener("keydown", touche, true);
   });
 
   if (!t || !moi || t.statut === "lecture") return null;
@@ -200,6 +227,9 @@ export function Messagerie() {
       type="button"
       className={`tchat-bouton${total || alertes ? " tchat-bouton--signal" : ""}`}
       onClick={() => ouvrir()}
+      onDragEnter={(e) => {
+        if (glissePortable(e.dataTransfer)) ouvrir();
+      }}
       aria-label={`Messagerie${total ? ` : ${total} message(s) non lu(s)` : ""}`}
       title="Messagerie"
     >
@@ -305,7 +335,25 @@ export function Messagerie() {
       </>
     );
     corps = (
-      <div className="tchat-defile">
+      <div
+        className={`tchat-defile${survolDepot ? " tchat-defile--depot" : ""}`}
+        onDragOver={(e) => {
+          if (t.statut !== "pret" || !glissePortable(e.dataTransfer)) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = e.dataTransfer.effectAllowed === "move" ? "move" : "copy";
+          setSurvolDepot(true);
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) setSurvolDepot(false);
+        }}
+        onDrop={(e) => {
+          setSurvolDepot(false);
+          const r = repereGlisse(e.dataTransfer);
+          if (!r) return;
+          e.preventDefault();
+          setAEnvoyer(r);
+        }}
+      >
         {t.statut === "indisponible" && (
           <div className="tchat-panneau">
             <span className="tchat-panneau__icone fr-icon-lock-line" aria-hidden="true" />
@@ -358,6 +406,17 @@ export function Messagerie() {
           </div>
         )}
 
+        {aEnvoyer && (
+          <div className="tchat-alerte tchat-alerte--info" role="status">
+            <span className="fr-icon-send-plane-line" aria-hidden="true" />
+            <span>
+              <strong>« {aEnvoyer.titre} »</strong> : choisissez la conversation où l'envoyer.
+              <span className="tchat-alerte__actions">
+                <button type="button" className="fr-link fr-text--sm" onClick={() => setAEnvoyer(null)}>Annuler</button>
+              </span>
+            </span>
+          </div>
+        )}
         <h3 className="tchat-zone">
           <span className="fr-icon-lock-line fr-icon--xs" aria-hidden="true" /> Conversations
         </h3>
@@ -375,7 +434,16 @@ export function Messagerie() {
         ) : (
           <ul className="tchat-liste">
             {convs.map((c) => (
-              <LigneConversation key={c.id} c={c} titre={titre(c)} onOuvrir={() => setVue({ v: "conv", id: c.id })} />
+              <LigneConversation
+                key={c.id}
+                c={c}
+                titre={titre(c)}
+                onOuvrir={() => {
+                  if (aEnvoyer && t.aUneCle(c)) void t.envoyer(c, { t: "repere", repere: aEnvoyer });
+                  setAEnvoyer(null);
+                  setVue({ v: "conv", id: c.id });
+                }}
+              />
             ))}
           </ul>
         )}
@@ -424,7 +492,7 @@ export function Messagerie() {
         role="dialog"
         aria-label="Messagerie"
       >
-        <div className="tchat-fenetre__tete" onPointerDown={debutGlisse} onPointerMove={pendantGlisse} onPointerUp={finGlisse} onPointerCancel={finGlisse} title={plein_ ? undefined : "Glissez pour déplacer la fenêtre"}>
+        <div className="tchat-fenetre__tete" onPointerDown={debutGlisse} title={plein_ ? undefined : "Glissez pour déplacer la fenêtre"}>
           {tete}
           {!etroit && (
             <button type="button" className={`tchat-fenetre__action ${plein ? "fr-icon-arrow-down-s-line" : "fr-icon-fullscreen-line"}`} aria-pressed={plein} aria-label={plein ? "Revenir à la petite fenêtre" : "Plein écran"} title={plein ? "Petite fenêtre" : "Plein écran"} onClick={() => setPlein(!plein)} />
@@ -447,10 +515,10 @@ function LigneConversation({ c, titre, onOuvrir }: { c: Conversation; titre: str
   const dernier = [...m.messagesTchat]
     .filter((x) => x.conversation === c.id && (!x.visibleLe || x.visibleLe <= maintenant || normaliserEmail(x.auteur) === normaliserEmail(moi.email)))
     .sort((a, b) => b.quand - a.quand || b.id - a.id)
-    .find((x) => t.contenus.get(x.id)?.t === "texte" || x.supprime);
+    .find((x) => x.supprime || (t.contenus.has(x.id) && !estCache(t.contenus.get(x.id))));
   const contenu = dernier ? (t.contenus.get(dernier.id) as Contenu | null | undefined) : undefined;
   const auteur = dernier && normaliserEmail(dernier.auteur) === normaliserEmail(moi.email) ? "Vous : " : c.nature === "groupe" && dernier ? `${trouverAgent(m.agents, dernier.auteur)?.prenom ?? ""} : ` : "";
-  const apercu = !t.aUneCle(c) ? "En attente de la clé…" : !dernier ? "Nouvelle conversation" : dernier.supprime ? "Message retiré" : contenu?.t === "texte" ? contenu.texte : "…";
+  const resume = !t.aUneCle(c) ? "En attente de la clé…" : !dernier ? "Nouvelle conversation" : dernier.supprime ? "Message retiré" : apercu(contenu);
   return (
     <li className={`tchat-ligne${n ? " tchat-ligne--non-lu" : ""}`}>
       <button type="button" className="tchat-ligne__bouton" onClick={onOuvrir}>
@@ -459,7 +527,7 @@ function LigneConversation({ c, titre, onOuvrir }: { c: Conversation; titre: str
           <span className="tchat-ligne__titre">{titre}</span>
           <span className="tchat-ligne__apercu">
             {auteur}
-            {apercu}
+            {resume}
           </span>
         </span>
         <span className="tchat-ligne__meta">

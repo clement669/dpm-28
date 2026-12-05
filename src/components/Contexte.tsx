@@ -118,13 +118,14 @@ export function BoutonContexteLocal({ dossier, tache = 0, jalon = 0, titre }: { 
  * recherche, ce qui est dans vos listes et ce qui sert déjà dans d'autres dossiers. On peut en
  * ajouter plusieurs d'affilée.
  */
-export function ChoixRepere({ destination, dossierCourant }: { destination: Destination; dossierCourant?: number }) {
+export function ChoixRepere({ destination, dossierCourant, onChoisir }: { destination?: Destination; dossierCourant?: number; onChoisir?: (r: Repere) => void | Promise<void> }) {
   const m = useMagasin();
   const r = useReperes();
   const fiches = useFichesAnnuaire();
   const [q, setQ] = useState("");
   const [enCours, setEnCours] = useState("");
-  const dejaLa = new Set(placementsDe(m.placements, destination).map((p) => p.repere));
+  // 0.28.0 : sans destination, le choix est rendu à l'appelant (la messagerie, par exemple).
+  const dejaLa = new Set(destination ? placementsDe(m.placements, destination).map((p) => p.repere) : []);
   const cleDejaLa = new Set(m.reperes.filter((x) => dejaLa.has(x.id)).map((x) => x.cle));
 
   const groupes = useMemo(() => {
@@ -160,7 +161,8 @@ export function ChoixRepere({ destination, dossierCourant }: { destination: Dest
     const cle = cleRepere(x);
     setEnCours(cle);
     try {
-      await r.placer(x, destination);
+      if (onChoisir) await onChoisir(x);
+      else if (destination) await r.placer(x, destination);
     } finally {
       setEnCours("");
     }
@@ -194,8 +196,8 @@ export function ChoixRepere({ destination, dossierCourant }: { destination: Dest
                         <span>{aff.titre}</span>
                         {aff.detail && <span className="fr-hint-text">{aff.detail}</span>}
                       </span>
-                      <span className={`${la ? "fr-icon-check-line" : "fr-icon-add-line"} fr-icon--sm`} aria-hidden="true" />
-                      <span className="fr-sr-only">{la ? "déjà ajouté" : "ajouter"}</span>
+                      <span className={`${la ? "fr-icon-check-line" : onChoisir ? "fr-icon-send-plane-line" : "fr-icon-add-line"} fr-icon--sm`} aria-hidden="true" />
+                      <span className="fr-sr-only">{la ? "déjà ajouté" : onChoisir ? "choisir" : "ajouter"}</span>
                     </button>
                   </li>
                 );

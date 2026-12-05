@@ -6,6 +6,22 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.28.0 — partager un endroit de l'outil dans la messagerie (5 décembre 2026)
+
+Première étape du lot 17c (le tchat « intelligent »).
+
+- Bouton **+** de la messagerie : **Où j'en suis** (la fiche, le dossier, l'écrit ou la vue de la
+  carte que vous avez sous les yeux ; à défaut, la page) ou **Un élément de l'outil…** (recherche).
+  Le texte en cours part avec, comme un mot.
+- Le repère arrive en **carte « intelligente »** (bordure en dégradé animé bleu France, glycine et
+  or, reflet, étincelles ; immobile si le poste demande moins d'animations) : un clic y mène. En
+  plein écran ou sur téléphone, la fenêtre s'efface pour laisser voir.
+- **Envoyer…** propose la messagerie (chiffrée) ou, comme avant, une notification.
+- Une pastille (liste, contexte d'un dossier) se **glisse** jusqu'à la messagerie.
+- Liens web et liens de l'outil (« #/… ») cliquables dans les messages.
+- La messagerie passe au-dessus des panneaux latéraux (pour partager la fiche ouverte) ; Échap
+  dans la messagerie ne ferme plus le panneau du dessous ; déplacement de la fenêtre plus fiable.
+
 ## 0.27.0 — la messagerie chiffrée (5 décembre 2026)
 
 Deuxième étape du lot 17 : une messagerie entre collègues, **chiffrée de bout en bout**.

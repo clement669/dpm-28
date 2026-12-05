@@ -10,7 +10,7 @@ Sur une fiche de l'annuaire, un dossier, un document, une procédure, et dans le
 
 - **l'étoile** ajoute aux **favoris**, ou les en retire ;
 - **Ranger** (le marque-page) range dans une ou plusieurs listes, ou en crée une à la volée ; la même fenêtre épingle l'élément sur l'accueil (**Raccourci sur l'accueil**, douze au plus) ;
-- **Envoyer** (l'avion en papier) l'envoie à un ou plusieurs collègues, avec un mot si vous voulez : ils le reçoivent dans leurs notifications, et un clic les y mène.
+- **Envoyer** (l'avion en papier) l'envoie à un ou plusieurs collègues, avec un mot si vous voulez : par la [messagerie](aide:messagerie#partager), chiffrée, ou par une notification ; un clic les y mène.
 
 Une **vue de la carte** retient le centre, le zoom, les zones affichées, les catégories d'établissements et ce qui était choisi : la rouvrir redonne la carte telle que vous l'aviez laissée.
 
@@ -19,7 +19,7 @@ Une **vue de la carte** retient le centre, le zoom, les zones affichées, les ca
 Menu **Mes listes** (ou le lien sous les filtres de l'annuaire) :
 
 - à gauche, vos **favoris**, vos **listes**, puis les **listes de l'équipe** ; tapez un nom sous vos listes pour en créer une ;
-- à droite, la liste ouverte : **glissez** un élément pour le déplacer (ou les flèches, au clavier), le crayon lui ajoute une **note** (« appeler après 16 h »), la croix le retire ;
+- à droite, la liste ouverte : **glissez** un élément pour le déplacer (ou les flèches, au clavier), ou jusqu'à la messagerie pour l'envoyer, le crayon lui ajoute une **note** (« appeler après 16 h »), la croix le retire ;
 - une liste qui contient des établissements se télécharge en Excel.
 
 Dans l'annuaire, vos favoris et vos listes apparaissent sous les filtres : un clic n'affiche plus que leurs fiches. Dans les **Courriers** et l'outil **Liste d'établissements** de la boîte à outils, le filtre **Une de mes listes** fait de même : écrire aux écoles d'une liste devient l'affaire d'un clic.

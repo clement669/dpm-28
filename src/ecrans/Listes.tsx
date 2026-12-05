@@ -10,6 +10,7 @@
  * retire dans une liste partagée ; seul son auteur la renomme, cesse de la partager ou la supprime.
  * Ce qui n'existe plus (école fermée, dossier supprimé) disparaît simplement de la liste.
  */
+import { glisserRepere } from "../lib/ici";
 import { DragEvent, useMemo, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { ChampTexte } from "../components/ChampTexte";
@@ -194,8 +195,10 @@ function ListeOuverte({ liste }: { liste: Liste }) {
               draggable={modifiable}
               onDragStart={(e: DragEvent) => {
                 setGlisse(p.id);
-                e.dataTransfer.effectAllowed = "move";
+                // Déplacer dans la liste, ou copier dans la messagerie (0.28.0).
+                e.dataTransfer.effectAllowed = "copyMove";
                 e.dataTransfer.setData("text/plain", aff.titre);
+                glisserRepere(e.dataTransfer, rep);
               }}
               onDragOver={(e) => {
                 if (glisse === null) return;

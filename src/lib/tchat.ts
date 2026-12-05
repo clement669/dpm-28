@@ -12,6 +12,7 @@
  *  - MessagesTchat : les messages chiffrés (texte, réaction), avec leur date de visibilité ;
  *  - LecturesTchat : jusqu'où chacun a lu (les accusés de lecture, décision du 5 décembre 2026).
  */
+import { Repere } from "./reperes";
 import { Agent, nomAgent } from "./agents";
 import { feriesDe } from "./delais";
 
@@ -77,7 +78,32 @@ export interface LectureTchat {
 export type Contenu =
   | { t: "texte"; texte: string; reponse?: number }
   | { t: "reaction"; cible: number; emoji: string; retire?: boolean }
-  | { t: "nom"; nom: string };
+  | { t: "nom"; nom: string }
+  /** 0.28.0 : un repère partagé (« où j'en suis », ou un élément choisi), avec un mot. */
+  | { t: "repere"; repere: Repere; mot?: string; ici?: boolean; direct?: Direct };
+
+/** 0.28.1 : un partage en direct, réécrit tant qu'il est actif. */
+export interface Direct {
+  actif: boolean;
+  depuis: number;
+  /** Dernière mise à jour (secondes). */
+  le: number;
+}
+
+/**
+ * Les contenus « de service », qui ne s'affichent pas comme des bulles et ne comptent pas comme
+ * non lus : réactions, renommages, puis (0.28.x) suivis, épingles, votes.
+ */
+const CACHES = new Set(["reaction", "nom", "suivi", "epingle", "vote"]);
+export const estCache = (c: Contenu | null | undefined) => Boolean(c && CACHES.has(c.t));
+
+/** L'aperçu d'un message, pour la liste des conversations. */
+export function apercu(c: Contenu | null | undefined): string {
+  if (!c) return "…";
+  if (c.t === "texte") return c.texte;
+  if (c.t === "repere") return `${c.direct?.actif ? "En direct" : c.ici ? "Où j'en suis" : "Repère"} : ${c.repere.titre}`;
+  return "…";
+}
 
 export const REACTIONS = ["👍", "❤️", "😄", "🎉", "👀", "✅"];
 
@@ -158,7 +184,7 @@ export const dernierLu = (lectures: LectureTchat[], conversation: number, agent:
 export function nonLusTchat(messages: MessageTchat[], lectures: LectureTchat[], c: Conversation, moi: Agent, maintenant: number, contenus?: Map<number, Contenu | null>): number {
   const lu = dernierLu(lectures, c.id, moi.id);
   return messages.filter(
-    (m) => m.conversation === c.id && m.id > lu && !m.supprime && estVisible(m, maintenant) && m.auteur.toLowerCase() !== moi.email.toLowerCase() && (!contenus || contenus.get(m.id)?.t !== "reaction"),
+    (m) => m.conversation === c.id && m.id > lu && !m.supprime && estVisible(m, maintenant) && m.auteur.toLowerCase() !== moi.email.toLowerCase() && (!contenus || !estCache(contenus.get(m.id))),
   ).length;
 }
 

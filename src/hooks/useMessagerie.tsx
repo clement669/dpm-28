@@ -42,6 +42,8 @@ interface Messagerie {
   creerConversation: (membres: number[], nom?: string) => Promise<number>;
   envoyer: (c: Conversation, contenu: Contenu, visibleLe?: number) => Promise<void>;
   reagir: (c: Conversation, cible: number, emoji: string, retire: boolean) => Promise<void>;
+  /** 0.28.1 : réécrire un de mes messages (partage en direct), chiffré avec la clé du moment. */
+  reecrire: (x: MessageTchat, contenu: Contenu) => Promise<void>;
   retirerMessage: (m: MessageTchat) => Promise<void>;
   publierMaintenant: (m: MessageTchat) => Promise<void>;
   marquerLu: (c: Conversation, jusqua: number) => void;
@@ -77,11 +79,19 @@ export function FournisseurMessagerie({ children }: { children: ReactNode }) {
   const email = moi?.email ?? "";
   const [poste, setPoste] = useState<ClePoste | null>(null);
   const [erreur, setErreur] = useState("");
-  const [cles, setCles] = useState<Map<string, CryptoKey>>(new Map());
+  const [cles, setClesEtat] = useState<Map<string, CryptoKey>>(new Map());
+  // Les clés sont aussi tenues dans une référence : un geste qui crée une conversation puis y écrit
+  // aussitôt (« Envoyer à… ») trouve la nouvelle clé sans attendre le rendu suivant.
+  const clesRef = useRef(cles);
+  const setCles = (f: Map<string, CryptoKey> | ((avant: Map<string, CryptoKey>) => Map<string, CryptoKey>)) => {
+    clesRef.current = typeof f === "function" ? f(clesRef.current) : f;
+    setClesEtat(clesRef.current);
+  };
   const [contenus, setContenus] = useState<Map<number, Contenu | null>>(new Map());
   const [noms, setNoms] = useState<Map<number, string>>(new Map());
   const essayees = useRef(new Set<number>());
-  const dechiffres = useRef(new Set<number>());
+  // Le dernier contenu chiffré lu pour chaque message : un message réécrit (partage en direct) se relit.
+  const dechiffres = useRef(new Map<number, string>());
   const enCours = useRef(new Set<string>());
   const lecturesEnCours = useRef(new Set<number>());
   const disponible = typeof globalThis.crypto?.subtle !== "undefined" && typeof indexedDB !== "undefined";
@@ -135,9 +145,9 @@ export function FournisseurMessagerie({ children }: { children: ReactNode }) {
 
   // Les messages et les noms de groupe, déchiffrés dès que leur clé est là.
   useEffect(() => {
-    const a = m.messagesTchat.filter((x) => !dechiffres.current.has(x.id) && (x.supprime || cles.has(contexteCle(x.conversation, x.version))));
+    const a = m.messagesTchat.filter((x) => dechiffres.current.get(x.id) !== `${x.version}|${x.contenu}` && (x.supprime || cles.has(contexteCle(x.conversation, x.version))));
     if (a.length) {
-      a.forEach((x) => dechiffres.current.add(x.id));
+      a.forEach((x) => dechiffres.current.set(x.id, `${x.version}|${x.contenu}`));
       void Promise.all(
         a.map(async (x) => [x.id, x.supprime || !x.contenu ? null : await dechiffrer<Contenu>(x.contenu, cles.get(contexteCle(x.conversation, x.version))!, contexteCle(x.conversation, x.version)).catch(() => null)] as const),
       ).then((r) => setContenus((avant) => new Map([...avant, ...r])));
@@ -231,7 +241,7 @@ export function FournisseurMessagerie({ children }: { children: ReactNode }) {
     return actions;
   };
   const cleCourante = (c: Conversation) => {
-    const k = cles.get(contexteCle(c.id, c.version));
+    const k = clesRef.current.get(contexteCle(c.id, c.version));
     if (!k) throw new Error("La clé de cette conversation n'est pas encore arrivée sur ce poste.");
     return k;
   };
@@ -274,11 +284,17 @@ export function FournisseurMessagerie({ children }: { children: ReactNode }) {
       const quand = maintenant();
       await m.ecrireAvecSignal([
         ["AddRecord", "MessagesTchat", null, { Conversation: c.id, Version: c.version, Quand: quand, VisibleLe: visibleLe ?? null, Contenu: await chiffrer(contenu, cle, contexteCle(c.id, c.version)), Supprime: false }],
-        ...(contenu.t === "texte" ? [["UpdateRecord", "Conversations", c.id, { DernierMessage: visibleLe ?? quand }]] : []),
+        ...(contenu.t === "texte" || contenu.t === "repere" ? [["UpdateRecord", "Conversations", c.id, { DernierMessage: visibleLe ?? quand }]] : []),
       ]);
     },
     async reagir(c, cible, emoji, retire) {
       await valeur.envoyer(c, { t: "reaction", cible, emoji, retire });
+    },
+    async reecrire(x, contenu) {
+      const c = m.conversations.find((y) => y.id === x.conversation);
+      if (!c) return;
+      const cle = cleCourante(c);
+      await m.ecrireAvecSignal([["UpdateRecord", "MessagesTchat", x.id, { Version: c.version, Contenu: await chiffrer(contenu, cle, contexteCle(c.id, c.version)) }]]);
     },
     async retirerMessage(x) {
       await m.ecrireAvecSignal([["UpdateRecord", "MessagesTchat", x.id, { Supprime: true, Contenu: "" }]]);

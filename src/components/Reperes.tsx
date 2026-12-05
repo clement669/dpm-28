@@ -12,6 +12,9 @@
 import { ReactNode, useMemo, useRef, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { useReperes } from "../hooks/useReperes";
+import { useMessagerie } from "../hooks/useMessagerie";
+import { titreConversation } from "../lib/tchat";
+import { glisserRepere, useIci } from "../lib/ici";
 import { nomAgent } from "../lib/agents";
 import { MAX_RACCOURCIS } from "../lib/personnalisation";
 import { peutVoirDetail } from "../lib/droits";
@@ -32,7 +35,14 @@ export function PastilleRepere({ repere, affiche, note, compacte, children }: { 
   );
   return (
     <span className={`pastille-repere${affiche.disparu ? " pastille-repere--disparu" : ""}${compacte ? " pastille-repere--compacte" : ""}`} title={compacte ? `${NATURES_REPERE[repere.type]} : ${affiche.titre}` : undefined}>
-      {affiche.disparu ? <span className="pastille-repere__corps">{contenu}</span> : <a className="pastille-repere__corps" href={affiche.lien}>{contenu}</a>}
+      {affiche.disparu ? (
+        <span className="pastille-repere__corps">{contenu}</span>
+      ) : (
+        // 0.28.0 : une pastille se glisse jusqu'à la messagerie (§ICI-GLISSER).
+        <a className="pastille-repere__corps" href={affiche.lien} onDragStart={(e) => glisserRepere(e.dataTransfer, repere)}>
+          {contenu}
+        </a>
+      )}
       {children}
     </span>
   );
@@ -42,8 +52,10 @@ type SourceRepere = Repere | (() => Repere);
 const lire = (s: SourceRepere) => (typeof s === "function" ? s() : s);
 
 /** §REPERES-BOUTONS — L'étoile, « Ranger… » et « Envoyer… ». */
-export function BoutonsRepere({ repere, envoyer = true }: { repere: SourceRepere; envoyer?: boolean }) {
+export function BoutonsRepere({ repere, envoyer = true, ici = true }: { repere: SourceRepere; envoyer?: boolean; ici?: boolean }) {
   const m = useMagasin();
+  // 0.28.0 : ce qui a des boutons de repère est « où j'en suis » pour la messagerie (§ICI).
+  useIci(repere, ici);
   const r = useReperes();
   const [ouvert, setOuvert] = useState<"" | "ranger" | "envoyer">("");
   const [instant, setInstant] = useState<Repere | null>(null);
@@ -177,36 +189,93 @@ function Ranger({ repere }: { repere: Repere }) {
   );
 }
 
+/**
+ * §REPERES-ENVOYER-ECRAN — Envoyer un repère à des collègues. Depuis 0.28.0, par la messagerie (chiffrée :
+ * une conversation à deux par collègue choisi, ou un groupe) ou, comme avant, par une notification.
+ */
 function Envoyer({ repere, onFini }: { repere: Repere; onFini: () => void }) {
   const m = useMagasin();
   const r = useReperes();
+  const t = useMessagerie();
+  const parTchat = t?.statut === "pret";
+  const [voie, setVoie] = useState<"tchat" | "notification">(parTchat ? "tchat" : "notification");
   const [choisis, setChoisis] = useState<number[]>([]);
+  const [groupes, setGroupes] = useState<number[]>([]);
   const [mot, setMot] = useState("");
   const [etat, setEtat] = useState<"" | "envoi" | "envoye">("");
+  const [erreur, setErreur] = useState("");
   const collegues = useMemo(() => m.agents.filter((a) => a.actif && a.id !== m.moi?.id).sort((a, b) => nomAgent(a).localeCompare(nomAgent(b), "fr")), [m.agents, m.moi]);
+  const mesGroupes = voie === "tchat" && t ? t.mesConversations.filter((c) => c.nature === "groupe" && t.aUneCle(c)) : [];
+  const nombre = choisis.length + (voie === "tchat" ? groupes.length : 0);
   if (etat === "envoye")
     return (
       <p className="fr-text--sm envoyer-repere__fait" role="status">
-        <span className="fr-icon-checkbox-circle-line" aria-hidden="true" /> Envoyé. {choisis.length > 1 ? "Vos collègues le retrouvent" : "Votre collègue le retrouve"} dans ses notifications.
+        <span className="fr-icon-checkbox-circle-line" aria-hidden="true" />{" "}
+        {voie === "tchat" ? "Envoyé dans la messagerie." : `Envoyé. ${choisis.length > 1 ? "Vos collègues le retrouvent" : "Votre collègue le retrouve"} dans ses notifications.`}
       </p>
     );
+  const envoyer = async () => {
+    if (voie === "notification") return r.envoyer(repere, choisis, mot);
+    const contenu = { t: "repere" as const, repere, ...(mot.trim() ? { mot: mot.trim() } : {}) };
+    for (const id of choisis) {
+      const cid = await t!.creerConversation([id]);
+      const c = m.conversations.find((x) => x.id === cid) ?? { id: cid, nature: "directe" as const, nomChiffre: "", membres: [m.moi!.id, id], version: 1, creePar: "", creeLe: 0, dernierMessage: 0 };
+      await t!.envoyer(c, contenu);
+    }
+    for (const id of groupes) {
+      const c = t!.mesConversations.find((x) => x.id === id);
+      if (c) await t!.envoyer(c, contenu);
+    }
+  };
   return (
     <form
       className="envoyer-repere"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!choisis.length) return;
+        if (!nombre) return;
         setEtat("envoi");
-        void r.envoyer(repere, choisis, mot).then(() => {
-          setEtat("envoye");
-          window.setTimeout(onFini, 1800);
-        });
+        setErreur("");
+        void envoyer()
+          .then(() => {
+            setEtat("envoye");
+            window.setTimeout(onFini, 1800);
+          })
+          .catch((x) => {
+            setEtat("");
+            setErreur(x instanceof Error ? x.message : "L'envoi n'a pas abouti.");
+          });
       }}
     >
       <p className="ranger-repere__quoi">
         <span className="fr-text--xs texte-discret">{NATURES_REPERE[repere.type]}</span>
         <strong>{repere.titre}</strong>
       </p>
+      {parTchat && (
+        <fieldset className="fr-segmented fr-segmented--sm envoyer-repere__voie">
+          <legend className="fr-segmented__legend fr-sr-only">Envoyer par</legend>
+          <div className="fr-segmented__elements">
+            <div className="fr-segmented__element">
+              <input type="radio" id="envoyer-voie-tchat" name="envoyer-voie" checked={voie === "tchat"} onChange={() => setVoie("tchat")} />
+              <label className="fr-label fr-icon-lock-line" htmlFor="envoyer-voie-tchat">Messagerie</label>
+            </div>
+            <div className="fr-segmented__element">
+              <input type="radio" id="envoyer-voie-notif" name="envoyer-voie" checked={voie === "notification"} onChange={() => setVoie("notification")} />
+              <label className="fr-label fr-icon-notification-3-line" htmlFor="envoyer-voie-notif">Notification</label>
+            </div>
+          </div>
+        </fieldset>
+      )}
+      {mesGroupes.length > 0 && (
+        <ul className="envoyer-repere__collegues" aria-label="Groupes">
+          {mesGroupes.map((c) => (
+            <li key={c.id}>
+              <button type="button" aria-pressed={groupes.includes(c.id)} className={`fr-tag fr-tag--sm fr-icon-team-line fr-tag--icon-left${groupes.includes(c.id) ? " est-choisi" : ""}`} onClick={() => setGroupes(groupes.includes(c.id) ? groupes.filter((x) => x !== c.id) : [...groupes, c.id])}>
+                {titreConversation(c, m.agents, m.moi!.id, t!.noms.get(c.id))}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <ul className="envoyer-repere__collegues" aria-label="Destinataires">
         {collegues.map((a) => (
           <li key={a.id}>
@@ -220,8 +289,9 @@ function Envoyer({ repere, onFini }: { repere: Repere; onFini: () => void }) {
         <label className="fr-label fr-text--sm" htmlFor="envoyer-mot">Un mot (facultatif)</label>
         <input id="envoyer-mot" className="fr-input fr-input--sm" value={mot} maxLength={200} onChange={(e) => setMot(e.target.value)} placeholder="Tu peux regarder celle-ci ?" />
       </div>
-      <button type="submit" className="fr-btn fr-btn--sm fr-icon-send-plane-line fr-btn--icon-left" disabled={!choisis.length || etat === "envoi"}>
-        {choisis.length > 1 ? `Envoyer à ${choisis.length} collègues` : "Envoyer"}
+      {erreur && <p className="fr-error-text fr-mt-0">{erreur}</p>}
+      <button type="submit" className="fr-btn fr-btn--sm fr-icon-send-plane-line fr-btn--icon-left" disabled={!nombre || etat === "envoi"}>
+        {nombre > 1 ? `Envoyer (${nombre})` : "Envoyer"}
       </button>
     </form>
   );

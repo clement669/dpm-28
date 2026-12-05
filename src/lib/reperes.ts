@@ -22,7 +22,7 @@
 import type { Action } from "../donnees/actions";
 import type { Couche } from "./carte";
 
-export type TypeRepere = "fiche" | "commune" | "carte" | "point" | "dossier" | "tache" | "jalon" | "ecrit";
+export type TypeRepere = "fiche" | "commune" | "carte" | "point" | "dossier" | "tache" | "jalon" | "ecrit" | "page";
 
 /** La vue de la carte qu'un repère retient. */
 export interface VueCarte {
@@ -104,6 +104,8 @@ export function cleRepere(r: Pick<Repere, "type" | "cible">): string {
       return `jalon:${c.id}`;
     case "ecrit":
       return `ecrit:${c.id}`;
+    case "page":
+      return `page:${c.adresse}`;
     case "carte": {
       const v = c as unknown as VueCarte;
       return `carte:${arrondi(v.lat, 4)},${arrondi(v.lon, 4)},${v.zoom}:${v.couche}:${[...(v.categories ?? [])].sort().join(",")}:${v.selection ? `${v.selection.type}/${v.selection.cle}` : ""}`;
@@ -152,6 +154,8 @@ export function lienRepere(r: Pick<Repere, "type" | "cible">): string {
       return `#/dossiers/${c.dossier}`;
     case "ecrit":
       return `#/${c.nature === "Procédure" ? "procedures" : "documents"}/${c.id}`;
+    case "page":
+      return String(c.adresse || "#/");
   }
 }
 
@@ -164,6 +168,7 @@ export const ICONES_REPERE: Record<TypeRepere, string> = {
   tache: "fr-icon-checkbox-circle-line",
   jalon: "fr-icon-flag-line",
   ecrit: "fr-icon-file-text-line",
+  page: "fr-icon-window-line",
 };
 
 export const NATURES_REPERE: Record<TypeRepere, string> = {
@@ -175,6 +180,7 @@ export const NATURES_REPERE: Record<TypeRepere, string> = {
   tache: "Tâche",
   jalon: "Jalon",
   ecrit: "Écrit",
+  page: "Page de l'outil",
 };
 
 /** Ce qu'il faut savoir de l'outil pour afficher un repère à jour. */
@@ -305,6 +311,8 @@ export const repereDossier = (d: { id: number; titre: string; avancement?: strin
 export const repereTache = (t: { id: number; titre: string; dossier: number }, titreDossier: string): Repere => ({ type: "tache", cible: { id: t.id, dossier: t.dossier }, titre: t.titre, detail: `Tâche · ${titreDossier}` });
 export const repereJalon = (j: { id: number; titre: string; dossier: number }, titreDossier: string): Repere => ({ type: "jalon", cible: { id: j.id, dossier: j.dossier }, titre: j.titre, detail: `Jalon · ${titreDossier}` });
 export const repereEcrit = (p: { id: number; titre: string; nature: string }): Repere => ({ type: "ecrit", cible: { id: p.id, nature: p.nature }, titre: p.titre || "Sans titre", detail: p.nature === "Procédure" ? "Procédure" : "Document" });
+/** 0.28.0 : une page de l'outil, quand rien de plus précis n'est à l'écran (« où j'en suis », par défaut). */
+export const reperePage = (adresse: string, titre: string): Repere => ({ type: "page", cible: { adresse }, titre: titre || "Pilotage DPM", detail: "Page de l'outil" });
 export const repereVue = (v: VueCarte, titre: string, detail: string): Repere => ({ type: "carte", cible: v as unknown as Record<string, unknown>, titre, detail });
 
 /**

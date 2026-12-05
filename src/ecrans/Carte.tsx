@@ -371,7 +371,7 @@ export function Carte({ cible }: { cible?: string }) {
             {detail}
             {repereSelection && (
               <div className="detail-carte__reperes">
-                <BoutonsRepere repere={repereSelection} />
+                <BoutonsRepere repere={repereSelection} ici={false} />
               </div>
             )}
           </section>

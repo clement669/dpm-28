@@ -257,18 +257,22 @@ async def main():
         await w.locator(".listes__lien", has_text="Écoles à relancer").click()
         await page.wait_for_timeout(800)
         await capturer("listes")
-        # Version 0.27.0 : la messagerie chiffrée, une conversation avec une collègue (fictive).
-        await aller("#/", 1200)
+        # Version 0.27.0 : la messagerie chiffrée, une conversation avec une collègue (fictive) ;
+        # 0.28.0 : un repère partagé (« Où j'en suis », depuis la fiche d'un dossier).
+        await aller("#/dossiers/1", 1500)
         await w.locator(".tchat-bouton").click()
         await w.locator(".tchat-fenetre__action.fr-icon-chat-new-line").click()
         await w.locator(".tchat-recherche input").fill("Morin")
         await w.locator(".tchat-ligne__bouton").first.click()
         await w.locator(".tchat-nouvelle__pied button").click()
         await page.wait_for_timeout(1200)
-        for texte in ["Bonjour Hélène, as-tu reçu les effectifs de Lucé ?", "Je les intègre au dossier Carte scolaire 2027 dès ce soir."]:
-            await w.locator(".tchat-conv__champ").fill(texte)
-            await w.locator(".tchat-conv__champ").press("Enter")
-            await page.wait_for_timeout(900)
+        await w.locator(".tchat-conv__champ").fill("Bonjour Hélène, as-tu reçu les effectifs de Lucé ?")
+        await w.locator(".tchat-conv__champ").press("Enter")
+        await page.wait_for_timeout(900)
+        await w.locator(".tchat-conv__champ").fill("Je les intègre ici dès ce soir.")
+        await w.locator(".tchat-conv__plus").click()
+        await w.locator(".tchat-menu__choix").first.click()
+        await page.wait_for_timeout(1500)
         if await w.locator(".tchat-conv__suggestion-fermer").count():
             await w.locator(".tchat-conv__suggestion-fermer").click()
         await page.mouse.move(0, 0)

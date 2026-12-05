@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-593 repères, en 84 domaines.
+600 repères, en 85 domaines.
 
 ## ACCUEIL
 
@@ -548,6 +548,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§FILTRES-ETIQUETTES` | Le filtre par étiquette : un dossier est gardé s'il porte au moins une des étiquettes choisies. | `src/lib/filtres.ts` |
 | `§FILTRES-PUCES` | Les puces de filtre par étiquette, au-dessus des listes de dossiers. | `src/components/FiltreEtiquettes.tsx` |
 
+## ICI
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§ICI` | Version 0.28.0 (lot 17c) : « où j'en suis », pour le partager dans la messagerie. | `src/lib/ici.ts` |
+
 ## IMPORT
 
 | Repère | De quoi il s'agit | Fichier |
@@ -590,9 +596,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MESSAGERIE-ALERTE` | Les postes déjà connus de ce navigateur ; un nouveau venu est signalé. | `src/hooks/useMessagerie.tsx` |
 | `§MESSAGERIE-COMPLETER` | Remettre les clés que je tiens aux postes fiables qui ne les ont pas. | `src/hooks/useMessagerie.tsx` |
 | `§MESSAGERIE-CONVERSATION` | Version 0.27.0 (lot 17b) : une conversation ouverte. | `src/components/messagerie/ConversationTchat.tsx` |
+| `§MESSAGERIE-DEPOT` | 0.28.0 : un repère lâché sur la liste attend qu'on choisisse sa conversation. | `src/components/messagerie/Messagerie.tsx` |
 | `§MESSAGERIE-ETAT` | Version 0.27.0 (lot 17b) : la messagerie chiffrée, côté poste. | `src/hooks/useMessagerie.tsx` |
 | `§MESSAGERIE-FENETRE` | Version 0.27.0 (lot 17b) : la fenêtre flottante de la messagerie. | `src/components/messagerie/Messagerie.tsx` |
 | `§MESSAGERIE-GLISSER` | Déplacer la fenêtre, puis la ranger dans le coin le plus proche. | `src/components/messagerie/Messagerie.tsx` |
+| `§MESSAGERIE-LIENS` | Les adresses web et les liens de l'outil (#/…) d'un message, cliquables. | `src/components/messagerie/ConversationTchat.tsx` |
+| `§MESSAGERIE-OBJET` | Version 0.28.0 (lot 17c) : un repère partagé dans la messagerie. | `src/components/messagerie/ObjetRepere.tsx` |
+| `§MESSAGERIE-PARTAGER` | 0.28.0 : un repère (où j'en suis, ou un élément choisi), avec le texte en cours comme mot. | `src/components/messagerie/ConversationTchat.tsx` |
 | `§MESSAGERIE-POSTE` | La clé de ce poste : relue, ou créée et publiée. | `src/hooks/useMessagerie.tsx` |
 | `§MESSAGERIE-POSTES` | Version 0.27.0 (lot 17b) : vos postes et votre clé de secours. | `src/components/messagerie/Postes.tsx` |
 
@@ -813,6 +823,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§REPERES-ECRAN` | Version 0.26.0 : les repères à l'écran (§REPERES). | `src/components/Reperes.tsx` |
 | `§REPERES-ECRITURES` | Version 0.26.0 : poser, ranger, retirer et envoyer des repères (§REPERES). | `src/hooks/useReperes.ts` |
 | `§REPERES-ENVOYER` | Envoie un repère à des collègues : une notification qui y mène d'un clic. | `src/hooks/useReperes.ts` |
+| `§REPERES-ENVOYER-ECRAN` | Envoyer un repère à des collègues. Depuis 0.28.0, par la messagerie (chiffrée : | `src/components/Reperes.tsx` |
 | `§REPERES-FABRIQUES` | Les repères des choses courantes. | `src/lib/reperes.ts` |
 | `§REPERES-RANGER` | Range un repère (rien si il y est déjà). | `src/hooks/useReperes.ts` |
 | `§REPERES-REORDONNER` | Les actions qui déplacent un élément d'une liste à la position voulue | `src/lib/reperes.ts` |
@@ -932,6 +943,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-JOURNAL` | Journal | `src/styles/app.css` |
 | `§STYLE-MES-REGLAGES` | Mes réglages | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE` | Version 0.27.0 (lot 17b) : la messagerie flottante. | `src/styles/app.css` |
+| `§STYLE-MESSAGERIE-OBJET` | Version 0.28.0 (lot 17c) : le repère partagé, un objet « intelligent ». | `src/styles/app.css` |
 | `§STYLE-MINI-TCHAT` | Mini-tchat | `src/styles/app.css` |
 | `§STYLE-MISES-JOUR` | Mises à jour | `src/styles/app.css` |
 | `§STYLE-NOTIFICATIONS` | Lot 5 : notifications | `src/styles/app.css` |
