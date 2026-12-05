@@ -53,7 +53,7 @@ Deux autres chemins mènent au même résultat que le bouton **+** :
 - **Envoyer** (l'avion en papier, sur une fiche, un dossier, un écrit ou la carte) propose désormais **Messagerie** (chiffrée, une conversation par collègue choisi, ou un de vos groupes) ou **Notification**, comme avant ;
 - **glisser** une pastille (d'une liste, du contexte d'un dossier) jusqu'à la messagerie : lâchée sur une conversation ouverte, elle y part aussitôt ; lâchée sur la liste des conversations, l'outil vous demande laquelle choisir. Survoler le bouton rond pendant le glisser ouvre la fenêtre.
 
-Les adresses web et les liens de l'outil (qui commencent par « #/ ») écrits dans un message deviennent cliquables.
+Les adresses web et les liens de l'outil (qui commencent par « #/ ») écrits dans un message deviennent cliquables. Un lien de l'outil (un dossier, un écrit, une fiche de l'annuaire, une commune, une page) s'affiche en plus sous le message, comme un repère : son titre est toujours à jour, et il signale un dossier ou une école qui n'existe plus. Rien n'est lu sur les sites extérieurs : leurs adresses restent de simples liens.
 
 ## Mentionner, désigner {#mentions}
 

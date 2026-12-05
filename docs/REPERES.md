@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-630 repères, en 87 domaines.
+632 repères, en 87 domaines.
 
 ## ACCUEIL
 
@@ -554,6 +554,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§ICI` | Version 0.28.0 (lot 17c) : « où j'en suis », pour le partager dans la messagerie. | `src/lib/ici.ts` |
+| `§ICI-ADRESSE` | Version 0.29.5 (lot 19) : le repère que désigne une adresse de l'outil (« #/dossiers/12 »), | `src/lib/ici.ts` |
 
 ## IMPORT
 
@@ -596,6 +597,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§MESSAGERIE-ALERTE` | Les postes déjà connus de ce navigateur ; un nouveau venu est signalé. | `src/hooks/useMessagerie.tsx` |
 | `§MESSAGERIE-ANNONCES` | Version 0.28.4 : prévenir de l'arrivée d'un message. | `src/components/messagerie/Annonces.tsx` |
+| `§MESSAGERIE-APERCUS` | Version 0.29.5 : un lien de l'outil collé dans un message s'affiche aussi sous la bulle, | `src/components/messagerie/ConversationTchat.tsx` |
 | `§MESSAGERIE-AUTOCOLLANTS` | Version 0.28.3 (lot 17c) : les autocollants maison. | `src/components/messagerie/Autocollants.tsx` |
 | `§MESSAGERIE-BANDEAU-DIRECT` | Version 0.28.1 (lot 17c) : le bandeau d'un partage en direct. | `src/components/messagerie/Direct.tsx` |
 | `§MESSAGERIE-COMPLETER` | Remettre les clés que je tiens aux postes fiables qui ne les ont pas. | `src/hooks/useMessagerie.tsx` |

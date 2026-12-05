@@ -6,6 +6,13 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.29.5 — aperçus des liens de l'outil (5 décembre 2026)
+
+- Dans la messagerie, un lien de l'outil collé dans un message (dossier, procédure ou document,
+  fiche de l'annuaire, commune, page) s'affiche aussi sous la bulle comme un repère, avec son titre
+  à jour ; trois au plus par message. Les adresses de sites extérieurs restent de simples liens :
+  rien n'est lu chez eux.
+
 ## 0.29.4 — accessibilité (5 décembre 2026)
 
 - Toutes les pages ont été contrôlées avec axe-core, en thème clair et en thème sombre (34 pages,

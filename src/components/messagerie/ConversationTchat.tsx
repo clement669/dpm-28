@@ -19,7 +19,7 @@ import { useMessagerie } from "../../hooks/useMessagerie";
 import { Agent, nomAgent } from "../../lib/agents";
 import { titreConversation } from "../../lib/tchat";
 import { apercu, Contenu, Conversation, dernieresLectures, directVivant, encoderMentions, epingles, estCache, Insertion, mentionne, motEnCours, suiveurs, texteEnClair, envoiDiffereSuggere, messagesDe, MessageTchat, quandLisible, REACTIONS, reactionsDe, sameDay, suite } from "../../lib/tchat";
-import { glissePortable, lireIci, repereGlisse } from "../../lib/ici";
+import { glissePortable, lireIci, repereGlisse, reperesDuTexte } from "../../lib/ici";
 import { Repere } from "../../lib/reperes";
 import { Avatar } from "../Avatar";
 import { BulleFlottante } from "../BulleFlottante";
@@ -414,6 +414,7 @@ export function ConversationTchat({ conversation: c, visible, recherche = false,
                       <ObjetRepere repere={contenu.repere} mot={contenu.mot} etiquette={contenu.ici ? (mien ? "Où j'en étais" : `Où ${auteur?.prenom || "il ou elle"} en était`) : contenu.repere.type === "page" && String(contenu.repere.cible.adresse).startsWith("#/calendrier") ? "Événement planifié" : "Repère"} />
                     )
                   ) : (
+                  <>
                   <div className="bulle-tchat__corps" title={heure(x.quand)}>
                     {cite && (
                       <span className="bulle-tchat__citation">
@@ -432,6 +433,8 @@ export function ConversationTchat({ conversation: c, visible, recherche = false,
                     )}
                     <span className="bulle-tchat__heure">{heure(x.quand)}</span>
                   </div>
+                  {contenu?.t === "texte" && !x.supprime && <ApercusLiens texte={contenu.texte} />}
+                  </>
                   )}
                   {differe && (
                     <span className="bulle-tchat__programme">
@@ -653,6 +656,22 @@ export function ConversationTchat({ conversation: c, visible, recherche = false,
         </div>
       </form>
     </div>
+  );
+}
+
+/**
+ * §MESSAGERIE-APERCUS — Version 0.29.5 : un lien de l'outil collé dans un message s'affiche aussi sous la bulle,
+ * comme un repère (titre et état à jour, « n'existe plus » s'il a disparu). Rien n'est lu sur les sites extérieurs.
+ */
+function ApercusLiens({ texte }: { texte: string }) {
+  const reperes = useMemo(() => reperesDuTexte(texte), [texte]);
+  if (!reperes.length) return null;
+  return (
+    <span className="bulle-tchat__apercus">
+      {reperes.map((r, i) => (
+        <ObjetRepere key={i} repere={r} etiquette="Lien de l'outil" />
+      ))}
+    </span>
   );
 }
 

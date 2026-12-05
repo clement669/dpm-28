@@ -15,7 +15,7 @@
  */
 import { useEffect, useRef } from "react";
 import { lireRoute } from "../navigation";
-import { Repere, reperePage } from "./reperes";
+import { decoderVue, Repere, repereCommune, repereDossier, repereEcrit, reperePage, reperePoint, repereVue } from "./reperes";
 
 type Source = Repere | (() => Repere);
 const pile: { id: number; lire: () => Repere }[] = [];
@@ -119,4 +119,56 @@ export function repereGlisse(dt: DataTransfer): Repere | null {
     /* pas un lien de l'outil */
   }
   return null;
+}
+
+/**
+ * §ICI-ADRESSE — Version 0.29.5 (lot 19) : le repère que désigne une adresse de l'outil (« #/dossiers/12 »),
+ * pour montrer un lien collé dans un message comme un repère. Les titres provisoires ci-dessous sont
+ * remplacés à l'affichage par les vrais (titre du dossier, nom de l'école…), lus dans le document.
+ * Renvoie null pour une adresse qui n'est pas de l'outil.
+ */
+export function repereDepuisAdresse(adresse: string): Repere | null {
+  let a = adresse.trim();
+  try {
+    if (/^https?:\/\//.test(a)) {
+      const u = new URL(a);
+      const ici = new URL(window.location.href);
+      if (u.origin !== ici.origin || u.pathname !== ici.pathname || !u.hash.startsWith("#/")) return null;
+      a = u.hash;
+    }
+    if (!a.startsWith("#/")) return null;
+    const x = decodeURIComponent(a.slice(2)).split("/");
+    const n = Number(x[1]);
+    if (x[0] === "dossiers" && Number.isInteger(n) && n > 0) return repereDossier({ id: n, titre: "Dossier" });
+    if ((x[0] === "procedures" || x[0] === "documents") && Number.isInteger(n) && n > 0) return repereEcrit({ id: n, titre: "", nature: x[0] === "procedures" ? "Procédure" : "Document" });
+    if (x[0] === "annuaire" && x[1]) return { type: "fiche", cible: { cle: x.slice(1).join("/") }, titre: "Fiche de l'annuaire", detail: "" };
+    if (x[0] === "carte" && x[1] === "commune" && x[2]) return repereCommune(x[2], `Commune ${x[2]}`);
+    if (x[0] === "carte" && x[1] === "point" && x[2]) {
+      const [lat, lon] = x[2].split(",").map(Number);
+      if (Number.isFinite(lat) && Number.isFinite(lon)) return reperePoint(lat, lon, x.slice(3).join("/"));
+    }
+    if (x[0] === "carte" && x[1] === "vue" && x[2]) {
+      const v = decoderVue(x[2]);
+      if (v) return repereVue(v, "Vue de la carte", "Carte");
+    }
+    return reperePage(a, PAGES[x[0]] || "Pilotage DPM");
+  } catch {
+    return null;
+  }
+}
+
+/** Les adresses de l'outil citées dans un texte, sans doublon, trois au plus. */
+export function reperesDuTexte(texte: string): Repere[] {
+  const vus = new Set<string>();
+  const res: Repere[] = [];
+  for (const x of texte.matchAll(/(?:https?:\/\/|#\/)[^\s<>"]+[^\s<>".,;:!?)\]']/g)) {
+    const r = repereDepuisAdresse(x[0]);
+    if (!r) continue;
+    const cle = `${r.type}:${JSON.stringify(r.cible)}`;
+    if (vus.has(cle)) continue;
+    vus.add(cle);
+    res.push(r);
+    if (res.length === 3) break;
+  }
+  return res;
 }

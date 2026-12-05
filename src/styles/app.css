@@ -7322,3 +7322,5 @@ a.mention:hover { background: var(--background-action-low-blue-france-hover); }
 .calendrier__jour--hors .calendrier__numero { color: var(--text-mention-grey); }
 .carte-organigramme__poste--vide { color: var(--text-mention-grey); }
 .console__commande { cursor: pointer; }
+/* 0.29.5 : aperçus des liens de l'outil, sous la bulle. */
+.bulle-tchat__apercus { display: flex; flex-direction: column; gap: 0.375rem; margin-top: 0.375rem; }

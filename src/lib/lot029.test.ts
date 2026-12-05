@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { score } from "../components/RecherchePartout";
+import { repereDepuisAdresse, reperesDuTexte } from "./ici";
 
 describe("Rechercher partout", () => {
   it("classe les résultats", () => {
@@ -52,5 +53,20 @@ import { apercu } from "./tchat";
 describe("mise en forme", () => {
   it("disparaît des aperçus", () => {
     expect(apercu({ t: "texte", texte: "Le **tableau** est *urgent*, ~~pas~~ demain" })).toBe("Le tableau est urgent, pas demain");
+  });
+});
+
+describe("aperçus des liens de l'outil (0.29.5)", () => {
+  it("reconnaît les adresses", () => {
+    expect(repereDepuisAdresse("#/dossiers/12")).toMatchObject({ type: "dossier", cible: { id: 12 } });
+    expect(repereDepuisAdresse("#/procedures/3")).toMatchObject({ type: "ecrit", cible: { id: 3, nature: "Procédure" } });
+    expect(repereDepuisAdresse("#/annuaire/0280001A")).toMatchObject({ type: "fiche", cible: { cle: "0280001A" } });
+    expect(repereDepuisAdresse("#/carte/commune/28218")).toMatchObject({ type: "commune", cible: { code: "28218" } });
+    expect(repereDepuisAdresse("#/calendrier")).toMatchObject({ type: "page", titre: "Calendrier" });
+    expect(repereDepuisAdresse("bonjour")).toBeNull();
+  });
+  it("trouve les liens d'un message, sans doublon", () => {
+    const r = reperesDuTexte("Voir #/dossiers/4, puis #/dossiers/4 et #/conges. Merci");
+    expect(r.map((x) => x.type)).toEqual(["dossier", "page"]);
   });
 });
