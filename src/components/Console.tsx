@@ -4,6 +4,12 @@
  *
  * §TECHNICIEN-CONSOLE — La console de l'administrateur (Ctrl + K) : toutes les commandes au clavier.
  *
+ * §RECHERCHE-PARTOUT — Depuis 0.29.0 (lot 19), Ctrl + K (ou la loupe de la barre du haut) est pour
+ * tout le monde : « Rechercher partout ». Pages, dossiers, tâches et jalons, écrits, établissements
+ * et communes, collègues, conversations, listes, outils, articles d'aide : une seule recherche, sans
+ * accents ni majuscules, au clavier. Chacun ne trouve que ce qu'il peut voir ailleurs dans l'outil.
+ * Les commandes d'entretien restent réservées à l'administrateur, en fin de liste.
+ *
  * Les commandes sensibles demandent une seconde validation et sont consignées au journal. Pour
  * ajouter une commande : une entrée dans la liste, avec son titre, son groupe, son icône, son action
  * (« lancer ») et, si elle est sensible, son texte de confirmation (« confirmer »).
@@ -17,6 +23,7 @@ import { normaliser } from "../donnees/valeurs";
 import { rechargerWidget } from "../lib/miseAJour";
 import { ouvrirRetour } from "./Retour";
 import { lancerVisite } from "./Visite";
+import { useResultatsPartout } from "./RecherchePartout";
 
 const EVENEMENT = "dpm:console";
 
@@ -29,6 +36,8 @@ interface Commande {
   titre: string;
   groupe: string;
   icone: string;
+  /** 0.29.0 : une précision sous le titre (commune, dossier, rôle…). */
+  detail?: string;
   /** Texte de confirmation : la commande demande un second « Entrée ». */
   confirmer?: string;
   lancer: () => Promise<string | void> | string | void;
@@ -57,7 +66,7 @@ export function Console() {
       setResultat("");
     };
     const touche = (e: KeyboardEvent) => {
-      if (admin && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         ouvrir();
       }
@@ -68,7 +77,7 @@ export function Console() {
       window.removeEventListener(EVENEMENT, ouvrir);
       document.removeEventListener("keydown", touche);
     };
-  }, [admin]);
+  }, []);
 
   useEffect(() => {
     if (ouverte) window.setTimeout(() => champ.current?.focus(), 30);
@@ -161,12 +170,41 @@ export function Console() {
     return liste;
   }, [admin, m]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  if (!ouverte) return null;
+  return <Palette commandes={commandes} admin={admin} requete={requete} setRequete={setRequete} choix={choix} setChoix={setChoix} aConfirmer={aConfirmer} setAConfirmer={setAConfirmer} resultat={resultat} setResultat={setResultat} champ={champ} fermer={() => setOuverte(false)} />;
+}
+
+/**
+ * La palette elle-même, montée seulement quand elle est ouverte : les sources (l'annuaire, par
+ * exemple) ne se chargent qu'à ce moment-là.
+ */
+function Palette({
+  commandes, admin, requete, setRequete, choix, setChoix, aConfirmer, setAConfirmer, resultat, setResultat, champ, fermer,
+}: {
+  commandes: Commande[];
+  admin: boolean;
+  requete: string;
+  setRequete: (s: string) => void;
+  choix: number;
+  setChoix: (f: number | ((c: number) => number)) => void;
+  aConfirmer: Commande | null;
+  setAConfirmer: (c: Commande | null) => void;
+  resultat: string;
+  setResultat: (s: string) => void;
+  champ: React.RefObject<HTMLInputElement | null>;
+  fermer: () => void;
+}) {
+  const setOuverte = (o: boolean) => !o && fermer();
+  const partout = useResultatsPartout(requete, fermer);
   const filtrees = useMemo(() => {
     const mots = normaliser(requete).split(" ").filter(Boolean);
-    return commandes.filter((c) => mots.every((x) => normaliser(`${c.groupe} ${c.titre}`).includes(x))).slice(0, 40);
-  }, [commandes, requete]);
-
-  if (!ouverte || !admin) return null;
+    const adm = admin && mots.length ? commandes.filter((c) => mots.every((x) => normaliser(`${c.groupe} ${c.titre}`).includes(x))).map((c) => ({ ...c, groupe: `Administration · ${c.groupe}` })) : [];
+    return [...partout, ...adm].slice(0, 60);
+  }, [commandes, requete, partout, admin]);
+  // L'élément choisi au clavier reste visible.
+  useEffect(() => {
+    if (filtrees[choix]) document.getElementById(`console-${filtrees[choix].id}`)?.scrollIntoView({ block: "nearest" });
+  }, [choix, filtrees]);
 
   const executer = async (c: Commande) => {
     if (c.confirmer && aConfirmer?.id !== c.id) {
@@ -184,14 +222,18 @@ export function Console() {
 
   return (
     <div className="console-fond" onMouseDown={(e) => e.target === e.currentTarget && setOuverte(false)}>
-      <div className="console" role="dialog" aria-modal="true" aria-label="Console de l'administrateur">
+      <div className="console" role="dialog" aria-modal="true" aria-label="Rechercher partout">
         <div className="console__saisie">
-          <span className="fr-icon-terminal-box-line" aria-hidden="true" />
+          <span className="fr-icon-search-line" aria-hidden="true" />
           <input
             ref={champ}
             value={requete}
-            placeholder="Tapez une commande (ex. : archiver, en tant que, erreurs…)"
-            aria-label="Commande"
+            placeholder={admin ? "Un dossier, une école, un collègue, une page… ou une commande" : "Un dossier, une école, un collègue, une page…"}
+            aria-label="Rechercher partout"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="console-liste"
+            aria-activedescendant={filtrees[choix] ? `console-${filtrees[choix].id}` : undefined}
             onChange={(e) => {
               setRequete(e.target.value);
               setChoix(0);
@@ -212,20 +254,23 @@ export function Console() {
           </p>
         )}
         {resultat && <p className="console__resultat" role="status">{resultat}</p>}
-        <ul className="console__liste" role="listbox" aria-label="Commandes">
+        <ul className="console__liste" id="console-liste" role="listbox" aria-label="Résultats">
           {filtrees.map((c, i) => (
-            <li key={c.id} role="option" aria-selected={i === choix}>
-              <button type="button" className="console__commande" onMouseEnter={() => setChoix(i)} onClick={() => void executer(c)}>
-                <span className={`${c.icone} fr-icon--sm`} aria-hidden="true" />
-                <span className="console__titre">{c.titre}</span>
-                <span className="console__groupe">{c.groupe}</span>
+            <li key={c.id} id={`console-${c.id}`} role="option" aria-selected={i === choix} className={i === 0 || filtrees[i - 1].groupe !== c.groupe ? "console__debut-groupe" : undefined} data-groupe={i === 0 || filtrees[i - 1].groupe !== c.groupe ? c.groupe : undefined}>
+              <button type="button" tabIndex={-1} className="console__commande" onMouseEnter={() => setChoix(i)} onClick={() => void executer(c)}>
+                <span className={`${c.icone} fr-icon--sm console__icone`} aria-hidden="true" />
+                <span className="console__textes">
+                  <span className="console__titre">{c.titre}</span>
+                  {c.detail && <span className="console__detail">{c.detail}</span>}
+                </span>
+                {i === choix && <kbd className="touche console__entree" aria-hidden="true">Entrée</kbd>}
               </button>
             </li>
           ))}
-          {filtrees.length === 0 && <li className="console__vide">Aucune commande ne correspond.</li>}
+          {filtrees.length === 0 && <li className="console__vide">{requete.trim() ? "Rien trouvé. Essayez un autre mot, ou une partie du nom." : "Tapez quelques lettres."}</li>}
         </ul>
         <p className="console__pied">
-          <kbd className="touche">↑</kbd> <kbd className="touche">↓</kbd> pour choisir · <kbd className="touche">Entrée</kbd> pour lancer · <kbd className="touche">Ctrl K</kbd> pour rouvrir
+          <kbd className="touche">↑</kbd> <kbd className="touche">↓</kbd> pour choisir · <kbd className="touche">Entrée</kbd> pour ouvrir · <kbd className="touche">Ctrl K</kbd> de partout
         </p>
       </div>
     </div>

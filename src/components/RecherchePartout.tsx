@@ -1,0 +1,217 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §RECHERCHE-SOURCES — Version 0.29.0 (lot 19) : ce que « Rechercher partout » sait trouver.
+ *
+ * Chaque source rend des résultats { titre, précision, groupe, action } ; tous passent par le même
+ * classement (§RECHERCHE-CLASSEMENT) : un mot qui commence le titre compte plus qu'un mot trouvé au
+ * milieu de la précision. Cinq résultats au plus par groupe (dix pour le groupe le mieux placé),
+ * pour que la liste reste lisible. Sans rien tapé : les pages de l'outil et quelques actions.
+ *
+ * Ce qu'on trouve suit les droits habituels : un dossier se trouve par son titre (visible de tous,
+ * comme dans « État de la division »), mais ses tâches et jalons seulement si l'on voit son détail ;
+ * les conversations de la messagerie seulement les siennes, et par leur titre (rien n'est cherché
+ * dans les messages ici : la loupe de la conversation s'en charge, sur le poste).
+ */
+import { useMemo } from "react";
+import { rechercher as chercherAide } from "../aide";
+import { useMagasin } from "../donnees/magasin";
+import { normaliser } from "../donnees/valeurs";
+import { useFichesAnnuaire } from "../ecrans/Annuaire";
+import { useMessagerie } from "../hooks/useMessagerie";
+import { libelleRole, nomAgent } from "../lib/agents";
+import { communesDe } from "../lib/annuaireOutils";
+import { outilsDisponibles, FAMILLES } from "../lib/boiteOutils";
+import { peutVoirDetail } from "../lib/droits";
+import { estClos } from "../lib/referentiels";
+import { lienRepere, listesVisibles, repereCommune, repereFiche } from "../lib/reperes";
+import { titreConversation } from "../lib/tchat";
+import { ouvrirMessagerie } from "./messagerie/Messagerie";
+
+export interface ResultatPartout {
+  id: string;
+  titre: string;
+  detail?: string;
+  groupe: string;
+  icone: string;
+  lancer: () => void;
+}
+
+/** Les pages de l'outil, avec des mots qui y mènent aussi. */
+const PAGES: [string, string, string, string][] = [
+  ["#/", "Accueil", "fr-icon-home-4-line", "tableau de bord début"],
+  ["#/mes-dossiers", "Mes dossiers", "fr-icon-folder-2-line", "tâches échéances"],
+  ["#/division", "État de la division", "fr-icon-building-line", "tous les dossiers bureaux"],
+  ["#/calendrier", "Calendrier", "fr-icon-calendar-2-line", "événements réunions agenda"],
+  ["#/conges", "Congés", "fr-icon-sun-line", "vacances poser absences"],
+  ["#/annuaire", "Annuaire", "fr-icon-booklet-line", "écoles collèges mairies maires directeurs"],
+  ["#/carte", "Carte", "fr-icon-road-map-line", "secteurs circonscriptions communes adresse"],
+  ["#/courriers", "Courriers (publipostage)", "fr-icon-mail-line", "lettre envoi maires"],
+  ["#/registre", "Registre du courrier départ", "fr-icon-draft-line", "chrono parapheur signature"],
+  ["#/documents", "Documents", "fr-icon-article-line", "compte rendu note rédiger"],
+  ["#/procedures", "Procédures", "fr-icon-survey-line", "bibliothèque mode opératoire"],
+  ["#/outils", "Boîte à outils", "fr-icon-tools-line", "pdf images tableaux"],
+  ["#/listes", "Mes listes", "fr-icon-star-line", "favoris repères"],
+  ["#/organigramme", "Organigramme", "fr-icon-community-line", "équipe collègues postes téléphone"],
+  ["#/indicateurs", "Indicateurs", "fr-icon-line-chart-line", "statistiques"],
+  ["#/reglages", "Mes réglages", "fr-icon-equalizer-line", "thème sombre notifications son préférences"],
+  ["#/profil", "Mon profil", "fr-icon-account-circle-line", "avatar photo niveau"],
+  ["#/aide", "Aide", "fr-icon-book-2-line", "documentation mode d'emploi"],
+];
+
+/** §RECHERCHE-CLASSEMENT — Un score : 0 si un mot manque, plus haut si le titre commence par un mot. */
+export function score(mots: string[], titre: string, autres = ""): number {
+  if (!mots.length) return 0;
+  const t = normaliser(titre);
+  const a = normaliser(autres);
+  let total = 0;
+  for (const m of mots) {
+    if (t.startsWith(m)) total += 6;
+    else if (new RegExp(`(^|[\\s'’(-])${m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(t)) total += 4;
+    else if (t.includes(m)) total += 2;
+    else if (a.includes(m)) total += 1;
+    else return 0;
+  }
+  return total;
+}
+
+export function useResultatsPartout(requete: string, fermer: () => void): ResultatPartout[] {
+  const m = useMagasin();
+  const t = useMessagerie();
+  const fiches = useFichesAnnuaire();
+  const communes = useMemo(() => communesDe(fiches), [fiches]);
+
+  return useMemo(() => {
+    const moi = m.moi;
+    if (!moi) return [];
+    const aller = (lien: string) => () => {
+      fermer();
+      window.location.hash = lien.replace(/^#/, "");
+    };
+    const mots = normaliser(requete).split(/\s+/).filter(Boolean);
+    const groupes: { nom: string; items: (ResultatPartout & { s: number })[] }[] = [];
+    const ajouter = (nom: string, items: (ResultatPartout & { s: number })[]) => {
+      const garde = items.filter((x) => !mots.length || x.s > 0).sort((a, b) => b.s - a.s);
+      if (garde.length) groupes.push({ nom, items: garde });
+    };
+
+    // Sans rien tapé : les pages et quelques actions, pour se repérer.
+    if (!mots.length) {
+      return [
+        { id: "a-conversation", groupe: "Actions", titre: "Écrire à un collègue", icone: "fr-icon-question-answer-line", lancer: () => { fermer(); ouvrirMessagerie(); } },
+        ...PAGES.map(([lien, titre, icone]) => ({ id: `p-${lien}`, groupe: "Pages", titre, icone, lancer: aller(lien) })),
+      ];
+    }
+
+    ajouter("Pages", PAGES.map(([lien, titre, icone, mots2]) => ({ id: `p-${lien}`, groupe: "Pages", titre, icone, lancer: aller(lien), s: score(mots, titre, mots2) })));
+
+    const dossiers = m.dossiers.filter((d) => !d.archive);
+    ajouter(
+      "Dossiers",
+      dossiers.map((d) => ({
+        id: `d-${d.id}`,
+        groupe: "Dossiers",
+        titre: d.titre,
+        detail: [estClos(d.avancement) ? "Clos" : d.avancement, d.bureauPilote, nomAgent(m.agents.find((a) => a.id === d.responsable))].filter(Boolean).join(" · "),
+        icone: "fr-icon-folder-2-line",
+        lancer: aller(`#/dossiers/${d.id}`),
+        // Les dossiers en cours passent devant les dossiers clos.
+        s: score(mots, d.titre, d.bureauPilote) * (estClos(d.avancement) ? 0.8 : 1),
+      })),
+    );
+
+    const visibles = new Map(dossiers.filter((d) => peutVoirDetail(moi, d, m.taches)).map((d) => [d.id, d]));
+    ajouter("Tâches et jalons", [
+      ...m.taches
+        .filter((x) => visibles.has(x.dossier))
+        .map((x) => ({ id: `t-${x.id}`, groupe: "Tâches et jalons", titre: x.titre, detail: `Tâche · ${visibles.get(x.dossier)!.titre}`, icone: "fr-icon-checkbox-circle-line", lancer: aller(`#/dossiers/${x.dossier}`), s: score(mots, x.titre) })),
+      ...m.jalons
+        .filter((x) => visibles.has(x.dossier))
+        .map((x) => ({ id: `j-${x.id}`, groupe: "Tâches et jalons", titre: x.titre, detail: `Jalon · ${visibles.get(x.dossier)!.titre}`, icone: "fr-icon-flag-line", lancer: aller(`#/dossiers/${x.dossier}`), s: score(mots, x.titre) })),
+    ]);
+
+    ajouter(
+      "Écrits",
+      m.procedures
+        .filter((p) => !p.archivee)
+        .map((p) => ({ id: `e-${p.id}`, groupe: "Écrits", titre: p.titre || "Sans titre", detail: p.nature, icone: p.nature === "Procédure" ? "fr-icon-survey-line" : "fr-icon-article-line", lancer: aller(`#/${p.nature === "Procédure" ? "procedures" : "documents"}/${p.id}`), s: score(mots, p.titre) })),
+    );
+
+    const jour = (n: number) => new Date(n * 1000).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+    ajouter("Calendrier et congés", [
+      ...m.evenements.map((e) => ({ id: `v-${e.id}`, groupe: "Calendrier et congés", titre: e.titre, detail: `Événement · ${jour(e.jour)}`, icone: "fr-icon-calendar-event-line", lancer: aller(`#/calendrier/evenement/${e.id}`), s: score(mots, e.titre, `${e.lieu} ${e.description}`) })),
+      ...m.periodes.map((x) => ({ id: `g-${x.id}`, groupe: "Calendrier et congés", titre: x.titre, detail: `Tableau de congés · ${x.statut}`, icone: "fr-icon-sun-line", lancer: aller(`#/conges/${x.id}`), s: score(mots, x.titre, "congés conges") })),
+    ]);
+
+    ajouter(
+      "Établissements",
+      fiches.map((f) => {
+        const r = repereFiche(f);
+        return { id: `f-${f.cle}`, groupe: "Établissements", titre: f.nom, detail: r.detail, icone: "fr-icon-building-line", lancer: aller(lienRepere(r)), s: score(mots, f.nom, `${f.commune} ${f.uai} ${(f as { direction?: string }).direction ?? ""}`) };
+      }),
+    );
+
+    ajouter(
+      "Communes",
+      communes.map((c) => ({ id: `c-${c.code}`, groupe: "Communes", titre: c.nom, detail: `Commune · ${c.code}`, icone: "fr-icon-map-pin-2-line", lancer: aller(lienRepere(repereCommune(c.code, c.nom))), s: score(mots, c.nom, c.code) })),
+    );
+
+    ajouter(
+      "Collègues",
+      m.agents
+        .filter((a) => a.actif)
+        .map((a) => ({
+          id: `a-${a.id}`,
+          groupe: "Collègues",
+          titre: nomAgent(a),
+          detail: [libelleRole(a), a.bureaux.join(", "), a.id !== moi.id && t?.statut === "pret" ? "Entrée : écrire un message" : ""].filter(Boolean).join(" · "),
+          icone: "fr-icon-user-line",
+          lancer:
+            a.id !== moi.id && t?.statut === "pret"
+              ? () => {
+                  fermer();
+                  ouvrirMessagerie({ agent: a.id });
+                }
+              : aller("#/organigramme"),
+          s: score(mots, `${a.prenom} ${a.nom}`, `${a.nom} ${a.email} ${a.bureaux.join(" ")}`),
+        })),
+    );
+
+    if (t)
+      ajouter(
+        "Conversations",
+        t.mesConversations.map((c) => {
+          const titre = titreConversation(c, m.agents, moi.id, t.noms.get(c.id));
+          return { id: `m-${c.id}`, groupe: "Conversations", titre, detail: c.nature === "groupe" ? "Groupe · messagerie" : "Messagerie", icone: "fr-icon-question-answer-line", lancer: () => { fermer(); ouvrirMessagerie({ conversation: c.id }); }, s: score(mots, titre) };
+        }),
+      );
+
+    const { miennes, equipe, favoris } = listesVisibles(m.listes, moi.email);
+    ajouter(
+      "Listes",
+      [...(favoris ? [favoris] : []), ...miennes, ...equipe].map((l) => ({ id: `l-${l.id}`, groupe: "Listes", titre: l.favoris ? "Mes favoris" : l.nom, detail: l.partagee ? "Liste de l'équipe" : "Liste", icone: l.favoris ? "fr-icon-star-line" : "fr-icon-list-unordered", lancer: aller(`#/listes/${l.id}`), s: score(mots, l.favoris ? "Mes favoris" : l.nom, l.description) })),
+    );
+
+    ajouter(
+      "Outils",
+      outilsDisponibles().map((o) => ({ id: `o-${o.id}`, groupe: "Outils", titre: o.titre, detail: FAMILLES.find((f) => f.id === o.famille)?.titre, icone: o.icone, lancer: aller(`#/outils/${o.id}`), s: score(mots, o.titre, o.resume) })),
+    );
+
+    const aide = chercherAide(requete).slice(0, 5);
+    if (aide.length)
+      groupes.push({
+        nom: "Aide",
+        items: aide.map((r, i) => ({ id: `h-${r.article.id}-${r.ancre}`, groupe: "Aide", titre: r.titre, detail: "Article d'aide", icone: r.article.icone || "fr-icon-book-2-line", lancer: aller(`#/aide/${r.article.id}${r.ancre ? `/${r.ancre}` : ""}`), s: 1 - i / 10 })),
+      });
+
+    // Le groupe dont le meilleur résultat est le meilleur passe en tête, avec dix lignes ; les autres, cinq.
+    groupes.sort((a, b) => b.items[0].s - a.items[0].s);
+    return groupes.flatMap((g, i) => g.items.slice(0, i === 0 ? 10 : 5).map(({ s: _s, ...x }) => x));
+  }, [requete, m.dossiers, m.taches, m.jalons, m.procedures, m.agents, m.listes, m.evenements, m.periodes, m.moi, fiches, communes, t?.mesConversations, t?.noms, t?.statut]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/** La loupe de la barre du haut, pour qui préfère la souris (ou n'a pas de clavier). */
+export function BoutonRecherche({ onOuvrir }: { onOuvrir: () => void }) {
+  return <button type="button" className="rond fr-icon-search-line" title="Rechercher partout (Ctrl K)" aria-label="Rechercher partout (Ctrl K)" aria-keyshortcuts="Control+K" onClick={onOuvrir} />;
+}

@@ -41,7 +41,7 @@ const CLE_OUVERTE = "dpm-tchat-ouverte";
 const EVENEMENT = "dpm:messagerie";
 
 /** Ouvre la messagerie, sur la conversation avec un agent ou sur un fil de dossier. */
-export function ouvrirMessagerie(detail: { agent?: number; fil?: string } = {}) {
+export function ouvrirMessagerie(detail: { agent?: number; fil?: string; conversation?: number } = {}) {
   window.dispatchEvent(new CustomEvent(EVENEMENT, { detail }));
 }
 
@@ -108,8 +108,9 @@ export function Messagerie() {
   // Ouverture depuis le reste de l'outil.
   useEffect(() => {
     const ecoute = (e: Event) => {
-      const d = (e as CustomEvent<{ agent?: number; fil?: string }>).detail ?? {};
+      const d = (e as CustomEvent<{ agent?: number; fil?: string; conversation?: number }>).detail ?? {};
       if (d.fil) ouvrir({ v: "fil", fil: d.fil });
+      else if (d.conversation) ouvrir({ v: "conv", id: d.conversation });
       else if (d.agent && t?.statut === "pret") void t.creerConversation([d.agent]).then((id) => ouvrir({ v: "conv", id }));
       else ouvrir();
     };

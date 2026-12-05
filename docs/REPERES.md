@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-617 repères, en 85 domaines.
+621 repères, en 86 domaines.
 
 ## ACCUEIL
 
@@ -782,6 +782,14 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§PUBLICATION` | La publication du widget sur GitHub Pages, à chaque envoi sur « main ». | `.github/workflows/publication.yml` |
 
+## RECHERCHE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§RECHERCHE-CLASSEMENT` | Un score : 0 si un mot manque, plus haut si le titre commence par un mot. | `src/components/RecherchePartout.tsx` |
+| `§RECHERCHE-PARTOUT` | Depuis 0.29.0 (lot 19), Ctrl + K (ou la loupe de la barre du haut) est pour | `src/components/Console.tsx` |
+| `§RECHERCHE-SOURCES` | Version 0.29.0 (lot 19) : ce que « Rechercher partout » sait trouver. | `src/components/RecherchePartout.tsx` |
+
 ## REDACTION
 
 | Repère | De quoi il s'agit | Fichier |
@@ -972,6 +980,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-PROCEDURES` | Version 0.20.2 : la bibliothèque de procédures, et l'édition à plusieurs. | `src/styles/app.css` |
 | `§STYLE-PROFIL-PANNEAUX` | Profil et panneaux | `src/styles/app.css` |
 | `§STYLE-PROGRESSION` | Progression | `src/styles/app.css` |
+| `§STYLE-RECHERCHE-PARTOUT` | Version 0.29.0 : Rechercher partout (Ctrl K), pour tout le monde. | `src/styles/app.css` |
 | `§STYLE-REGISTRE` | Version 0.20.0 : le registre du courrier départ, son circuit, le papillon. | `src/styles/app.css` |
 | `§STYLE-SITUATIONS` | Lot 5 : situations | `src/styles/app.css` |
 | `§STYLE-TACHES` | Tâches | `src/styles/app.css` |

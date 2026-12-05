@@ -257,6 +257,13 @@ async def main():
         await w.locator(".listes__lien", has_text="Écoles à relancer").click()
         await page.wait_for_timeout(800)
         await capturer("listes")
+        # Version 0.29.0 : Rechercher partout (Ctrl K).
+        await aller("#/", 1200)
+        await w.locator(".rond.fr-icon-search-line").click()
+        await w.locator(".console__saisie input").fill("luce")
+        await page.wait_for_timeout(600)
+        await capturer("recherche")
+        await w.locator(".console__saisie input").press("Escape")
         # Version 0.27.0 : la messagerie chiffrée, une conversation avec une collègue (fictive) ;
         # 0.28.0 : un repère partagé (« Où j'en suis », depuis la fiche d'un dossier).
         await aller("#/dossiers/1", 1500)

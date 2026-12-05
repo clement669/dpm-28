@@ -7235,3 +7235,25 @@ a.mention:hover { background: var(--background-action-low-blue-france-hover); }
 @keyframes tchat-secousse { 0%, 100% { transform: none; } 20% { transform: rotate(-12deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(3deg); } }
 .notification--messagerie .notification__icone { color: var(--text-inverted-blue-france); background: var(--background-action-high-blue-france); }
 @media (prefers-reduced-motion: reduce) { .tchat-annonce, .tchat-bouton__badge, .tchat-bouton--signal .fr-icon-question-answer-line { animation: none !important; } }
+
+/* §STYLE-RECHERCHE-PARTOUT — Version 0.29.0 : Rechercher partout (Ctrl K), pour tout le monde. */
+.console__liste > li { padding: 0; }
+.console__debut-groupe::before {
+  content: attr(data-groupe); display: block; margin: 0.625rem 0.75rem 0.25rem;
+  font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-mention-grey);
+}
+.console__debut-groupe:first-child::before { margin-top: 0.25rem; }
+.console__icone { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 0.5rem; color: var(--text-action-high-blue-france); background: var(--background-action-low-blue-france); }
+[aria-selected="true"] > .console__commande .console__icone { color: inherit; background: rgba(255, 255, 255, 0.16); }
+.console__textes { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.console__textes .console__titre { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.console__detail { font-size: 0.75rem; color: var(--text-mention-grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[aria-selected="true"] > .console__commande .console__detail { color: inherit; opacity: 0.85; }
+.console__entree { flex: none; font-size: 0.6875rem; opacity: 0.9; background: rgba(255, 255, 255, 0.16); color: inherit; border-color: transparent; }
+.console__saisie > .fr-icon-search-line { color: var(--text-action-high-blue-france); }
+@media (max-width: 47.99em) { .console-fond { padding: 0; } .console { max-height: 100vh; height: 100%; border-radius: 0; } }
+/* 0.29.0 : avec la loupe, la barre du haut se serre sur téléphone (le titre s'abrège au lieu de passer dessous). */
+.barre__titre { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barre__actions { flex: none; }
+@media (max-width: 30em) { .barre__actions { gap: 0.25rem; } }
+@media (hover: none) { .console__pied, .console__saisie > .touche, .console__entree { display: none; } }

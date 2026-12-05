@@ -6,6 +6,18 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.29.0 — rechercher partout (5 décembre 2026)
+
+Début du lot 19 (transverse).
+
+- **Ctrl K** (ou la **loupe** de la barre du haut) ouvre, pour tout le monde, **Rechercher
+  partout** : pages, dossiers, tâches et jalons, écrits, calendrier et congés, établissements et
+  communes, collègues (Entrée ouvre une conversation), conversations, listes, outils, articles
+  d'aide. Sans accents ni majuscules, résultats groupés, au clavier ; chacun ne trouve que ce qu'il
+  peut voir ailleurs.
+- Les commandes de la console de l'administrateur s'y ajoutent, en fin de liste.
+- Aide : nouvel article « Rechercher partout » ; « Espace technicien » mis à jour.
+
 ## 0.28.4 — être prévenu d'un message (5 décembre 2026)
 
 - **Encadré** à l'arrivée d'un message dans une conversation qui n'est pas ouverte : qui écrit, le

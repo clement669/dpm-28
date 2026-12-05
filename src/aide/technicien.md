@@ -4,7 +4,7 @@ L'espace de l'administrateur de l'outil : les retours de l'équipe, le journal d
 
 ## La console {#console}
 
-`Ctrl K` ouvre la console : toutes les commandes au clavier, avec recherche (aller à une page, voir l'outil en tant que quelqu'un, effacer les vieilles notifications, vérifier les références orphelines…). Les commandes sensibles demandent un second `Entrée` et sont consignées dans le journal.
+`Ctrl K` ouvre, pour tout le monde, [Rechercher partout](aide:recherche). Pour l'administrateur, les commandes de la console s'y ajoutent en fin de liste, dans le groupe « Administration », dès qu'on tape un mot : voir l'outil en tant que quelqu'un, effacer les vieilles notifications, vérifier les références orphelines, l'espace technicien… Les commandes sensibles demandent un second `Entrée` et sont consignées dans le journal.
 
 ## Les retours de l'équipe {#retours}
 

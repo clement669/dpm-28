@@ -33,6 +33,8 @@ import { chargerDonnees, Donnees, FournisseurMagasin, useMagasin } from "./donne
 import { FournisseurCorrecteur } from "./components/Correcteur";
 import { FournisseurMessagerie, useMessagerie } from "./hooks/useMessagerie";
 import { Messagerie } from "./components/messagerie/Messagerie";
+import { BoutonRecherche } from "./components/RecherchePartout";
+import { ouvrirConsole } from "./components/Console";
 import { actualiserCalendrierScolaire } from "./technique/calendrierScolaire";
 import { etatDocument, installer, mettreAJourContenus } from "./donnees/installation";
 import { transport } from "./donnees/transport";
@@ -286,7 +288,13 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         onDeconnexion={onDeconnexion}
         nonLues={nonLues + (tchat?.nonLus ?? 0)}
         notifications={(fermer) => <CentreNotifications onFermer={fermer} />}
-        avant={<BoutonPause />}
+        avant={
+          <>
+            {/* 0.29.0 : Rechercher partout, pour tout le monde (Ctrl K). */}
+            <BoutonRecherche onOuvrir={ouvrirConsole} />
+            <BoutonPause />
+          </>
+        }
         profil={<BlocNiveau />}
       />
       <SuiviExperience />

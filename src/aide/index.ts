@@ -42,6 +42,7 @@ import correcteur from "./correcteur.md?raw";
 import registre from "./registre.md?raw";
 import numerisation from "./numerisation.md?raw";
 import boiteAOutils from "./boite-a-outils.md?raw";
+import recherche from "./recherche.md?raw";
 import listes from "./listes.md?raw";
 import procedures from "./procedures.md?raw";
 import documents from "./documents.md?raw";
@@ -77,6 +78,7 @@ const SOURCES: [string, string, string, string][] = [
   ["documents", "fr-icon-article-line", "Travailler ensemble", documents],
   ["procedures", "fr-icon-survey-line", "Travailler ensemble", procedures],
   ["numerisation", "fr-icon-scan-line", "Les dossiers", numerisation],
+  ["recherche", "fr-icon-search-line", "Mon outil", recherche],
   ["boite-a-outils", "fr-icon-tools-line", "Mon outil", boiteAOutils],
   ["listes", "fr-icon-star-line", "Mon outil", listes],
   ["correcteur", "fr-icon-quill-pen-line", "Travailler ensemble", correcteur],

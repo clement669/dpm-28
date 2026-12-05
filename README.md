@@ -43,7 +43,7 @@ et seulement d'une adresse, sans nom ni autre information.
 
 ## Où en est-on
 
-Nous en sommes au **lot 17 (repères et messagerie), version 0.28.4**. L'outil compte aujourd'hui :
+Nous en sommes au **lot 19 (transverse), version 0.29.0**. L'outil compte aujourd'hui :
 
 - l'accueil, « Mes dossiers », la fiche d'un dossier avec ses tâches, ses jalons, ses situations
   d'attente et sa discussion ;
@@ -84,6 +84,7 @@ Nous en sommes au **lot 17 (repères et messagerie), version 0.28.4**. L'outil c
 - la rédaction à plusieurs de documents de travail (comptes rendus, notes), avec mise en page,
   images, en-tête de courrier automatique (bloc-marque, date, « suivi par ») et export Word fidèle ;
 - les repères, favoris et listes (personnelles ou partagées), le contexte des dossiers ;
+- une recherche unique sur tout l'outil (Ctrl K) ;
 - la messagerie entre collègues, chiffrée de bout en bout, avec les discussions des dossiers à
   portée de main : partage de repères (fixes ou en direct, avec « Suivre »), mentions, tâches,
   épingles, recherche, sondages (dont sondages de dates), événements et autocollants maison.
