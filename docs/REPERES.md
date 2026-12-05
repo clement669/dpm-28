@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-624 repères, en 87 domaines.
+627 repères, en 87 domaines.
 
 ## ACCUEIL
 
@@ -606,6 +606,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MESSAGERIE-GLISSER` | Déplacer la fenêtre, puis la ranger dans le coin le plus proche. | `src/components/messagerie/Messagerie.tsx` |
 | `§MESSAGERIE-LIENS` | Les adresses web et les liens de l'outil (#/…) d'un message, cliquables. | `src/components/messagerie/ConversationTchat.tsx` |
 | `§MESSAGERIE-MENTIONS` | Version 0.28.2 (lot 17c) : « @ » et « # » dans les messages. | `src/components/messagerie/Mentions.tsx` |
+| `§MESSAGERIE-MISE-EN-FORME` | 0.29.2 : entourer la sélection (**gras**, *italique*, ~~barré~~), ou poser des puces. | `src/components/messagerie/ConversationTchat.tsx` |
 | `§MESSAGERIE-OBJET` | Version 0.28.0 (lot 17c) : un repère partagé dans la messagerie. | `src/components/messagerie/ObjetRepere.tsx` |
 | `§MESSAGERIE-OBJET-DIRECT` | 0.28.1 : un partage en direct, avec « Suivre » ou « Arrêter ». | `src/components/messagerie/ConversationTchat.tsx` |
 | `§MESSAGERIE-PARTAGER` | 0.28.0 : un repère (où j'en suis, ou un élément choisi), avec le texte en cours comme mot. | `src/components/messagerie/ConversationTchat.tsx` |
@@ -614,6 +615,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MESSAGERIE-RECHERCHE` | 0.28.2 : chercher dans la conversation (les messages déchiffrés sur ce poste). | `src/components/messagerie/ConversationTchat.tsx` |
 | `§MESSAGERIE-SONDAGE` | Version 0.28.3 (lot 17c) : les sondages, et les événements planifiés. | `src/components/messagerie/Sondage.tsx` |
 | `§MESSAGERIE-TACHE` | Version 0.28.2 (lot 17c) : un message devient une tâche. | `src/components/messagerie/VersTache.tsx` |
+| `§MESSAGERIE-TEXTE-FORMATE` | 0.29.2 : la mise en forme légère d'un message, à l'affichage. | `src/components/messagerie/ConversationTchat.tsx` |
 
 ## MINI
 
@@ -970,6 +972,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-MESSAGERIE` | Version 0.27.0 (lot 17b) : la messagerie flottante. | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE-ANNONCES` | Version 0.28.4 : l'arrivée d'un message. | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE-DIRECT` | Version 0.28.1 : partage en direct et suivi. | `src/styles/app.css` |
+| `§STYLE-MESSAGERIE-FORME` | Version 0.29.2 : correcteur et mise en forme dans la saisie de la messagerie. | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE-MENTIONS` | Version 0.28.2 : mentions, épingles, recherche, tâche. | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE-OBJET` | Version 0.28.0 (lot 17c) : le repère partagé, un objet « intelligent ». | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE-SONDAGES` | Version 0.28.3 : sondages, autocollants. | `src/styles/app.css` |

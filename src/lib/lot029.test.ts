@@ -47,3 +47,10 @@ describe("statut choisi", () => {
     expect(finLisible(ouvre.jusqua, vendredi)).toBe("jusqu'à lundi 8 h");
   });
 });
+
+import { apercu } from "./tchat";
+describe("mise en forme", () => {
+  it("disparaît des aperçus", () => {
+    expect(apercu({ t: "texte", texte: "Le **tableau** est *urgent*, ~~pas~~ demain" })).toBe("Le tableau est urgent, pas demain");
+  });
+});

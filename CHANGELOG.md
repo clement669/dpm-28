@@ -6,6 +6,13 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.29.2 — correcteur et mise en forme dans la messagerie (5 décembre 2026)
+
+- Le **correcteur** souligne les fautes dans la saisie de la messagerie (la langue seulement).
+- **Mise en forme légère** : une barre apparaît quand on sélectionne des mots (gras, italique,
+  barré, liste à puces), Ctrl B et Ctrl I ; à l'affichage, les messages la respectent. Les aperçus
+  (liste des conversations, encadrés, recherche) restent en texte simple.
+
 ## 0.29.1 — le statut choisi par chacun (5 décembre 2026)
 
 - **Mon statut** (clic sur son avatar, en haut à droite) : Disponible, En réunion, Concentration,

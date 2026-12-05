@@ -13,7 +13,7 @@
  * d'envoyer le message au prochain jour ouvré à 8 h 30 (§TCHAT-HORAIRES). Une suggestion, jamais
  * une obligation : on l'ignore, on la ferme, ou on la suit d'un clic.
  */
-import { FormEvent, KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, KeyboardEvent, ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useMagasin } from "../../donnees/magasin";
 import { useMessagerie } from "../../hooks/useMessagerie";
 import { Agent, nomAgent } from "../../lib/agents";
@@ -23,6 +23,7 @@ import { glissePortable, lireIci, repereGlisse } from "../../lib/ici";
 import { Repere } from "../../lib/reperes";
 import { Avatar } from "../Avatar";
 import { BulleFlottante } from "../BulleFlottante";
+import { ZoneCorrigee } from "../Correcteur";
 import { ChoixRepere } from "../Contexte";
 import { ObjetRepere } from "./ObjetRepere";
 import { ListePropositions, Proposition, TexteMessage, usePropositions } from "./Mentions";
@@ -59,6 +60,16 @@ export function ConversationTchat({ conversation: c, visible, recherche = false,
   const boutonPlus = useRef<HTMLButtonElement>(null);
   // 0.28.2 : mentions (§MESSAGERIE-MENTIONS), tâches, épingles, recherche.
   const [insertions, setInsertions] = useState<Insertion[]>([]);
+  const [selection, setSelection] = useState(false);
+  // La barre de mise en forme suit la sélection dans la saisie (souris, clavier, double-clic).
+  useEffect(() => {
+    const f = () => {
+      const el = champ.current;
+      setSelection(Boolean(el && document.activeElement === el && el.selectionStart !== el.selectionEnd));
+    };
+    document.addEventListener("selectionchange", f);
+    return () => document.removeEventListener("selectionchange", f);
+  }, []);
   const [mot, setMot] = useState<{ signe: "@" | "#"; requete: string; debut: number } | null>(null);
   const [actif, setActif] = useState(0);
   const [tache, setTache] = useState<{ x: MessageTchat; ancre: HTMLElement } | null>(null);
@@ -161,7 +172,38 @@ export function ConversationTchat({ conversation: c, visible, recherche = false,
       el.setSelectionRange(pos, pos);
     });
   };
+  // §MESSAGERIE-MISE-EN-FORME — 0.29.2 : entourer la sélection (**gras**, *italique*, ~~barré~~), ou poser des puces.
+  const mettreEnForme = (marque: string) => {
+    const el = champ.current;
+    if (!el) return;
+    const a = el.selectionStart ?? 0;
+    const b = el.selectionEnd ?? a;
+    let nouveau: string;
+    let fin: number;
+    if (marque === "- ") {
+      const debutLigne = texte.lastIndexOf("\n", a - 1) + 1;
+      const bloc = texte.slice(debutLigne, b).split("\n").map((l) => (l.startsWith("- ") ? l.slice(2) : `- ${l}`)).join("\n");
+      nouveau = texte.slice(0, debutLigne) + bloc + texte.slice(b);
+      fin = debutLigne + bloc.length;
+    } else {
+      const choisi = texte.slice(a, b);
+      const deja = choisi.startsWith(marque) && choisi.endsWith(marque) && choisi.length >= marque.length * 2;
+      const remplace = deja ? choisi.slice(marque.length, choisi.length - marque.length) : `${marque}${choisi}${marque}`;
+      nouveau = texte.slice(0, a) + remplace + texte.slice(b);
+      fin = a + remplace.length;
+    }
+    setTexte(nouveau);
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(fin, fin);
+    });
+  };
   const touche = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && ["b", "i"].includes(e.key.toLowerCase())) {
+      e.preventDefault();
+      mettreEnForme(e.key.toLowerCase() === "b" ? "**" : "*");
+      return;
+    }
     if (mot && !e.nativeEvent.isComposing) {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
@@ -383,7 +425,7 @@ export function ConversationTchat({ conversation: c, visible, recherche = false,
                       <span className="bulle-tchat__retire">{x.supprime ? "Message retiré" : "Message illisible sur ce poste"}</span>
                     ) : contenu?.t === "texte" ? (
                       <span className="bulle-tchat__texte">
-                        <TexteMessage texte={contenu.texte} reperes={contenu.reperes} moi={moi.id} liens={(x) => <TexteAvecLiens texte={x} />} />
+                        <TexteMessage texte={contenu.texte} reperes={contenu.reperes} moi={moi.id} liens={(x) => <TexteFormate texte={x} />} />
                       </span>
                     ) : (
                       <span className="bulle-tchat__retire">Déchiffrement…</span>
@@ -473,6 +515,13 @@ export function ConversationTchat({ conversation: c, visible, recherche = false,
           </div>
         )}
         {erreur && <p className="fr-error-text fr-mt-0">{erreur}</p>}
+        {selection && !mot && (
+          <div className="tchat-mise-en-forme" role="toolbar" aria-label="Mise en forme">
+            {MISES_EN_FORME.map((f) => (
+              <button key={f.nom} type="button" className={f.icone} title={`${f.nom}${f.raccourci ? ` (${f.raccourci})` : ""}`} aria-label={f.nom} onMouseDown={(e) => { e.preventDefault(); mettreEnForme(f.marque); }} />
+            ))}
+          </div>
+        )}
         {mot && <ListePropositions propositions={propositions} actif={actif} onChoisir={choisir} signe={mot.signe} />}
         <div className="tchat-conv__ligne">
           <button
@@ -578,18 +627,23 @@ export function ConversationTchat({ conversation: c, visible, recherche = false,
               <ChoixRepere onChoisir={(r) => partager(r)} />
             </BulleFlottante>
           )}
-          <textarea
-            ref={champ}
+          {/* 0.29.2 : le correcteur dans la saisie (profil « message » : la langue seulement). */}
+          <ZoneCorrigee
+            profil="message"
+            champRef={champ as React.RefObject<HTMLTextAreaElement & HTMLInputElement>}
             className="tchat-conv__champ"
             rows={1}
             aria-label="Votre message"
             placeholder="Votre message…"
-            value={texte}
-            onChange={(e) => {
-              setTexte(e.target.value);
-              relireMot(e.target);
-              e.target.style.height = "auto";
-              e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`;
+            valeur={texte}
+            onValeur={(v) => {
+              setTexte(v);
+              const el = champ.current;
+              if (el) {
+                relireMot(el);
+                el.style.height = "auto";
+                el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+              }
             }}
             onKeyDown={touche}
             onClick={(e) => relireMot(e.currentTarget)}
@@ -658,4 +712,32 @@ function ObjetDirect({ x, contenu, mien, prenom, tous }: { x: MessageTchat; cont
       )}
     </ObjetRepere>
   );
+}
+
+const MISES_EN_FORME = [
+  { nom: "Gras", marque: "**", icone: "fr-icon-bold", raccourci: "Ctrl B" },
+  { nom: "Italique", marque: "*", icone: "fr-icon-italic", raccourci: "Ctrl I" },
+  { nom: "Barré", marque: "~~", icone: "fr-icon-strikethrough", raccourci: "" },
+  { nom: "Liste à puces", marque: "- ", icone: "fr-icon-list-unordered", raccourci: "" },
+];
+
+/**
+ * §MESSAGERIE-TEXTE-FORMATE — 0.29.2 : la mise en forme légère d'un message, à l'affichage.
+ * **gras**, *italique* (ou _italique_), ~~barré~~, et « - » en début de ligne pour une puce ; le
+ * reste passe par les liens cliquables. Rien d'autre n'est interprété (pas de HTML).
+ */
+function TexteFormate({ texte }: { texte: string }) {
+  const lignes = texte.replace(/(^|\n)- /g, "$1• ");
+  const morceaux: ReactNode[] = [];
+  let debut = 0;
+  let n = 0;
+  for (const x of lignes.matchAll(/\*\*([^*\n]+)\*\*|~~([^~\n]+)~~|(?<![\w*])\*([^*\n]+)\*(?![\w*])|(?<!\w)_([^_\n]+)_(?!\w)/g)) {
+    if (x.index! > debut) morceaux.push(<TexteAvecLiens key={n++} texte={lignes.slice(debut, x.index)} />);
+    if (x[1]) morceaux.push(<strong key={n++}><TexteAvecLiens texte={x[1]} /></strong>);
+    else if (x[2]) morceaux.push(<s key={n++}><TexteAvecLiens texte={x[2]} /></s>);
+    else morceaux.push(<em key={n++}><TexteAvecLiens texte={x[3] ?? x[4]} /></em>);
+    debut = x.index! + x[0].length;
+  }
+  if (debut < lignes.length) morceaux.push(<TexteAvecLiens key={n++} texte={lignes.slice(debut)} />);
+  return <>{morceaux}</>;
 }

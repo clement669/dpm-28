@@ -130,7 +130,8 @@ export const estCache = (c: Contenu | null | undefined) => Boolean(c && CACHES.h
 /** L'aperçu d'un message, pour la liste des conversations (les mentions en clair si l'on sait nommer). */
 export function apercu(c: Contenu | null | undefined, nom?: (agent: number) => string): string {
   if (!c) return "…";
-  if (c.t === "texte") return texteEnClair(c, nom);
+  // 0.29.2 : sans les marques de mise en forme (**gras**, *italique*, ~~barré~~).
+  if (c.t === "texte") return texteEnClair(c, nom).replace(/\*\*([^*\n]+)\*\*|~~([^~\n]+)~~|\*([^*\n]+)\*/g, (_, a, b, d) => a ?? b ?? d);
   if (c.t === "repere") return `${c.direct ? "En direct" : c.ici ? "Où j'en suis" : "Repère"} : ${c.repere.titre}`;
   if (c.t === "sondage") return `Sondage : ${c.question}`;
   if (c.t === "autocollant") return "Autocollant";

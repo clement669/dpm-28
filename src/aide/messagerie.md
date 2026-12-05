@@ -26,6 +26,8 @@ Tout cela se passe sur votre poste, à partir des messages déchiffrés : rien n
 ## Écrire et répondre {#ecrire}
 
 - **Entrée** envoie, **Maj+Entrée** va à la ligne.
+- Le [correcteur](aide:correcteur) souligne les fautes pendant que vous écrivez (la langue seulement, pas la charte rédactionnelle : c'est une conversation). Un clic sur le mot souligné propose la correction.
+- **Mise en forme** : sélectionnez des mots, une petite barre apparaît : **gras**, *italique*, barré, liste à puces. **Ctrl B** et **Ctrl I** marchent aussi. À l'écrit, cela donne `**gras**`, `*italique*`, `~~barré~~` et `- ` en début de ligne, que vous pouvez aussi taper directement.
 - Au survol d'un message : **Répondre** (le message cité apparaît au-dessus du vôtre), **Réagir** (👍, ❤️, 😄…), **Épingler**, **En faire une tâche**, et **Retirer** pour vos propres messages : il devient « Message retiré » chez tout le monde.
 - **Vu** s'affiche sous votre dernier message quand votre interlocuteur l'a lu. Dans un groupe, la petite pastille de chaque personne se place sous le dernier message qu'elle a lu ; son nom s'affiche au survol.
 
