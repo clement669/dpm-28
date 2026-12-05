@@ -12,7 +12,7 @@ Le numéro de poste figure sur chaque carte : un clic, et MiCollab compose le nu
 
 ## La fiche d'une personne {#fiche}
 
-Un clic sur une carte ouvre sa fiche : ses bureaux, le bouton pour l'appeler, **Message** pour lui écrire dans la [messagerie](aide:messagerie) (chiffrée), celui pour lui envoyer un courriel, ses dossiers en cours et ceux où elle prête main-forte. L'encadrement y trouve aussi un lien vers sa charge, dans le pilotage.
+La pastille de couleur sur un avatar montre le [statut](aide:reglages#statut) que la personne a choisi (en réunion, en déplacement…), avec son mot au survol. Un clic sur une carte ouvre sa fiche : ses bureaux, le bouton pour l'appeler, **Message** pour lui écrire dans la [messagerie](aide:messagerie) (chiffrée), celui pour lui envoyer un courriel, ses dossiers en cours et ceux où elle prête main-forte. L'encadrement y trouve aussi un lien vers sa charge, dans le pilotage.
 
 > 💡 Une absence s'y lit simplement « absente aujourd'hui » : jamais le motif, comme partout dans l'outil.
 

@@ -23,6 +23,7 @@ Les liens et les pièces jointes d'un dossier s'affichent pour les personnes qui
 
 ## La messagerie {#messagerie}
 
+- Votre **statut** (en réunion, en déplacement…) n'existe que si vous le choisissez ; toute l'équipe le voit, jusqu'à la fin que vous avez fixée. L'outil n'affiche jamais qui est connecté.
 - Les **conversations** de la messagerie sont chiffrées de bout en bout : seuls leurs membres les lisent. Le document Grist ne contient du texte, des réactions et des noms de groupe que des suites de caractères illisibles ; personne d'autre, l'administrateur compris, ne peut les lire. Restent visibles dans Grist les membres de chaque conversation, l'heure des messages et l'avancée de la lecture (voir [la messagerie](aide:messagerie#confidentialite)).
 - Les **discussions des dossiers**, regroupées dans la même fenêtre, ne sont pas chiffrées : elles sont visibles des personnes du dossier et de leur encadrement, comme le dossier.
 

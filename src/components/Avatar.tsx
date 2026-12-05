@@ -4,7 +4,8 @@
  *
  * §PERSONNALISATION-AVATAR — L'avatar d'une personne : celui qu'elle a choisi, ou celui tiré au sort à son arrivée.
  */
-import { useAvatars } from "../donnees/magasin";
+import { useAgentsSiDispo, useAvatars } from "../donnees/magasin";
+import { statutEnCours, statutLisible } from "../lib/statut";
 import { initiales } from "../lib/agents";
 import { avatarParDefaut, ReglageAvatar } from "../lib/personnalisation";
 
@@ -13,8 +14,22 @@ import { avatarParDefaut, ReglageAvatar } from "../lib/personnalisation";
  * une fois pour toutes (initiales, emoji ou icône, sur une couleur illustrative du DSFR).
  * Toujours décoratif : le nom est écrit à côté.
  */
-export function Avatar({ nom, email, taille = "md", reglage }: { nom: string; email: string; taille?: "sm" | "md" | "lg" | "xl"; reglage?: ReglageAvatar }) {
+export function Avatar({ nom, email, taille = "md", reglage, statut = false }: { nom: string; email: string; taille?: "sm" | "md" | "lg" | "xl"; reglage?: ReglageAvatar; statut?: boolean }) {
   const avatars = useAvatars();
+  const agents = useAgentsSiDispo();
+  // 0.29.1 : la pastille du statut choisi (§STATUT), là où l'appelant la demande.
+  const s = statut ? statutEnCours(agents?.find((x) => x.email.toLowerCase() === email.trim().toLowerCase())?.statut) : null;
+  const avatar = <AvatarSeul nom={nom} email={email} taille={taille} reglage={reglage} avatars={avatars} />;
+  if (!s) return avatar;
+  return (
+    <span className={`avatar-statut avatar-statut--${taille}`} title={statutLisible(s)}>
+      {avatar}
+      <span className={`pastille-statut pastille-statut--${s.def.couleur}`} aria-hidden="true" />
+    </span>
+  );
+}
+
+function AvatarSeul({ nom, email, taille, reglage, avatars }: { nom: string; email: string; taille: "sm" | "md" | "lg" | "xl"; reglage?: ReglageAvatar; avatars: Map<string, ReglageAvatar> | null }) {
   const a = reglage ?? avatars?.get(email.trim().toLowerCase()) ?? avatarParDefaut(email || nom);
   const style = { background: `var(--background-contrast-${a.teinte})`, color: `var(--text-label-${a.teinte})` };
   return (

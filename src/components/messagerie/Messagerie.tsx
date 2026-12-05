@@ -29,6 +29,7 @@ import { FilDiscussion } from "../FilDiscussion";
 import { ConversationTchat } from "./ConversationTchat";
 import { MesPostes, PosteEnAttente } from "./Postes";
 import { REDUIRE_MESSAGERIE } from "./ObjetRepere";
+import { statutEnCours, statutLisible } from "../../lib/statut";
 import { BandeauDirect } from "./Direct";
 import { Annonces } from "./Annonces";
 import { glissePortable, repereGlisse } from "../../lib/ici";
@@ -297,11 +298,13 @@ export function Messagerie() {
       <>
         {retour}
         <span className="tchat-fenetre__qui">
-          {conv.nature === "directe" && autres[0] ? <Avatar nom={nomAgent(autres[0])} email={autres[0].email} taille="sm" /> : <span className="tchat-groupe-icone fr-icon-team-line" aria-hidden="true" />}
+          {conv.nature === "directe" && autres[0] ? <Avatar nom={nomAgent(autres[0])} email={autres[0].email} taille="sm" statut /> : <span className="tchat-groupe-icone fr-icon-team-line" aria-hidden="true" />}
           <span className="tchat-fenetre__titres">
             <span className="tchat-fenetre__titre">{titre(conv)}</span>
-            <span className="tchat-fenetre__sous">
-              <span className="fr-icon-lock-line fr-icon--xs" aria-hidden="true" /> Chiffré de bout en bout{conv.nature === "groupe" ? ` · ${conv.membres.length} membres` : ""}
+            <span className="tchat-fenetre__sous" title={conv.nature === "directe" && statutEnCours(autres[0]?.statut) ? statutLisible(statutEnCours(autres[0]?.statut)!) : undefined}>
+              <span className="fr-icon-lock-line fr-icon--xs" aria-hidden="true" title="Chiffré de bout en bout" />{" "}
+              {/* 0.29.1 : en tête-à-tête, le statut choisi par la personne prend la place de la mention. */}
+              {conv.nature === "directe" && statutEnCours(autres[0]?.statut) ? statutLisible(statutEnCours(autres[0]?.statut)!) : `Chiffré de bout en bout${conv.nature === "groupe" ? ` · ${conv.membres.length} membres` : ""}`}
             </span>
           </span>
         </span>
@@ -561,7 +564,7 @@ function LigneConversation({ c, titre, onOuvrir }: { c: Conversation; titre: str
   return (
     <li className={`tchat-ligne${n ? " tchat-ligne--non-lu" : ""}`}>
       <button type="button" className="tchat-ligne__bouton" onClick={onOuvrir}>
-        {autre ? <Avatar nom={nomAgent(autre)} email={autre.email} taille="md" /> : <span className="tchat-groupe-icone fr-icon-team-line" aria-hidden="true" />}
+        {autre ? <Avatar nom={nomAgent(autre)} email={autre.email} taille="md" statut /> : <span className="tchat-groupe-icone fr-icon-team-line" aria-hidden="true" />}
         <span className="tchat-ligne__textes">
           <span className="tchat-ligne__titre">{titre}</span>
           <span className="tchat-ligne__apercu">
@@ -615,7 +618,7 @@ function ChoixAgents({ exclus, choisis, onChoisis }: { exclus: number[]; choisis
           return (
             <li key={a.id} className="tchat-ligne">
               <button type="button" className={`tchat-ligne__bouton${choisi ? " est-choisi" : ""}`} aria-pressed={choisi} onClick={() => basculer(a.id)}>
-                <Avatar nom={nomAgent(a)} email={a.email} taille="md" />
+                <Avatar nom={nomAgent(a)} email={a.email} taille="md" statut />
                 <span className="tchat-ligne__textes">
                   <span className="tchat-ligne__titre">{nomAgent(a)}</span>
                   <span className="tchat-ligne__apercu">{pret ? a.bureaux.join(", ") || a.role : "N'a pas encore ouvert la messagerie : recevra vos messages à sa première visite"}</span>
@@ -711,7 +714,7 @@ function Membres({ conversation: c, onQuitter }: { conversation: Conversation; o
           return (
             <li key={id} className="tchat-ligne">
               <span className="tchat-ligne__bouton">
-                <Avatar nom={nomAgent(a)} email={a?.email ?? ""} taille="md" />
+                <Avatar nom={nomAgent(a)} email={a?.email ?? ""} taille="md" statut />
                 <span className="tchat-ligne__textes">
                   <span className="tchat-ligne__titre">{id === moi.id ? "Vous" : nomAgent(a)}</span>
                   <span className="tchat-ligne__apercu">{a && postesFiables(m.postes, a).length ? `${postesFiables(m.postes, a).filter((p) => p.nature === "poste").length} poste(s) confirmé(s)` : "Pas encore de poste confirmé"}</span>

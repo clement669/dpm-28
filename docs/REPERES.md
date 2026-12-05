@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-621 repères, en 86 domaines.
+624 repères, en 87 domaines.
 
 ## ACCUEIL
 
@@ -916,6 +916,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§SITUATIONS-PROPOSER` | La personne proposée d'office : la cheffe du bureau pour une validation, le chef pour une signature. | `src/lib/situations.ts` |
 | `§SITUATIONS-REGLES` | Les situations (« à envoyer », « en attente de signature »…) et les demandes internes. | `src/lib/situations.ts` |
 
+## STATUT
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§STATUT` | Version 0.29.1 (lot 19) : le statut que chacun choisit, s'il le veut. | `src/lib/statut.ts` |
+| `§STATUT-CHOIX` | Version 0.29.1 (lot 19) : choisir son statut, depuis son avatar. | `src/components/Statut.tsx` |
+
 ## STYLE
 
 | Repère | De quoi il s'agit | Fichier |
@@ -983,6 +990,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-RECHERCHE-PARTOUT` | Version 0.29.0 : Rechercher partout (Ctrl K), pour tout le monde. | `src/styles/app.css` |
 | `§STYLE-REGISTRE` | Version 0.20.0 : le registre du courrier départ, son circuit, le papillon. | `src/styles/app.css` |
 | `§STYLE-SITUATIONS` | Lot 5 : situations | `src/styles/app.css` |
+| `§STYLE-STATUT` | Version 0.29.1 : le statut choisi, en pastille sur l'avatar. | `src/styles/app.css` |
 | `§STYLE-TACHES` | Tâches | `src/styles/app.css` |
 | `§STYLE-TUILES-ACCUEIL` | Tuiles de l'accueil | `src/styles/app.css` |
 | `§STYLE-VISIO-COURRIEL-CALENDRIER` | Lot 13 : visio, courriel, calendrier officiel, sauvegarde | `src/styles/app.css` |

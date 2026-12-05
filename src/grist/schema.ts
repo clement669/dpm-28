@@ -86,6 +86,8 @@ export const TABLE_AGENTS: DefTable = {
     // Version 0.18.1 : numéro de poste (MiCollab, quatre chiffres), et retrait de l'organigramme.
     { id: "Poste", type: "Text" },
     { id: "HorsOrganigramme", type: "Bool" },
+    // Version 0.29.0 (lot 19) : le statut choisi par la personne, en JSON (voir lib/statut.ts).
+    { id: "Statut", type: "Text" },
   ],
 };
 

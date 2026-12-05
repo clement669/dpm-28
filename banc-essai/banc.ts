@@ -316,6 +316,8 @@ if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "
     // 0.18.1 : numéros de poste (fictifs) et retrait de l'organigramme.
     ajouterColonne(table("Agents"), "Poste", { type: "Text", isFormula: false });
     ajouterColonne(table("Agents"), "HorsOrganigramme", { type: "Bool", isFormula: false });
+    // 0.29.1 : le statut choisi par chacun.
+    ajouterColonne(table("Agents"), "Statut", { type: "Text", isFormula: false });
     // lot 16 et suivants : modèles de courrier (publipostage), deux exemples fictifs.
     creerTableSimple("Courriers", [
       ["Titre", "Text"], ["Source", "Choice"], ["Destinataires", "Text"], ["ParCommune", "Bool"], ["Objet", "Text"], ["Texte", "Text"], ["Signature", "Text"], ["Fichier", "Attachments"],

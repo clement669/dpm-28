@@ -36,6 +36,12 @@ Activez ou désactivez le [correcteur](aide:correcteur), et choisissez ce qu'il 
 
 Les numéros de l'annuaire et de la carte se composent d'un clic. Pour la téléphonie du bureau (MiCollab), **Composer le 0 de sortie avant les numéros extérieurs** ajoute le 0 qui permet d'appeler l'extérieur. Il est activé d'office sur les ordinateurs et désactivé sur les téléphones (l'appel partirait à l'étranger) ; ce réglage vaut pour l'appareil sur lequel vous le changez. Voir [Appeler depuis le poste](aide:annuaire#appeler).
 
+## Mon statut {#statut}
+
+Un clic sur votre avatar, en haut à droite, puis **Indiquer un statut** : **Disponible**, **En réunion**, **Concentration**, **En déplacement**, **Télétravail** ou **Absence**, avec un mot si vous voulez (« Commission jusqu'à midi ») et une fin (dans une heure, ce soir, jusqu'au prochain jour ouvré…). L'équipe le voit en pastille de couleur sur votre avatar (organigramme, messagerie, recherche) ; il s'efface de lui-même à la fin choisie. **Changer** ou **Effacer** à tout moment.
+
+Le statut est le seul signe de votre présence que l'outil montre, et c'est vous qui le choisissez : l'outil ne dit jamais qui est « en ligne » ni quand quelqu'un s'est connecté.
+
 ## Mon profil {#profil}
 
 Menu du **profil** (votre avatar, en haut à droite) → **Mon profil** : prénom, nom, accord des titres (« Cheffe de bureau », « Chef de bureau »…), numéro de poste et anniversaire, le tout facultatif. Le numéro de poste (quatre chiffres en général) permet à vos collègues de vous appeler par MiCollab d'un clic, depuis l'[organigramme](aide:organigramme). L'anniversaire ne comporte pas l'année, et n'est visible que de vous : l'outil se contente de vous le souhaiter.

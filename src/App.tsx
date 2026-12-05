@@ -34,6 +34,7 @@ import { FournisseurCorrecteur } from "./components/Correcteur";
 import { FournisseurMessagerie, useMessagerie } from "./hooks/useMessagerie";
 import { Messagerie } from "./components/messagerie/Messagerie";
 import { BoutonRecherche } from "./components/RecherchePartout";
+import { MonStatut } from "./components/Statut";
 import { ouvrirConsole } from "./components/Console";
 import { actualiserCalendrierScolaire } from "./technique/calendrierScolaire";
 import { etatDocument, installer, mettreAJourContenus } from "./donnees/installation";
@@ -295,7 +296,12 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
             <BoutonPause />
           </>
         }
-        profil={<BlocNiveau />}
+        profil={
+          <>
+            <MonStatut />
+            <BlocNiveau />
+          </>
+        }
       />
       <SuiviExperience />
       <BandeauMiseAJour />

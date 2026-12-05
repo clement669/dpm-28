@@ -8,6 +8,7 @@
  * carte ouvre sa fiche : ses dossiers en cours, ceux où elle prête main-forte, son courriel. Les
  * règles d'assemblage sont dans lib/organigramme.ts (§ORGANIGRAMME-REGLES).
  */
+import { statutEnCours, statutLisible } from "../lib/statut";
 import { useMemo, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { Avatar } from "../components/Avatar";
@@ -74,7 +75,7 @@ function CarteOrganigramme({ agent: a, absent, nbDossiers, principal, moi, onOuv
   return (
     <article className={`carte-organigramme${principal ? " carte-organigramme--principale" : ""}${absent ? " carte-organigramme--absente" : ""}`}>
       <button type="button" className="carte-organigramme__ouvrir" onClick={onOuvrir} aria-label={`Ouvrir la fiche de ${nomAgent(a)}`} />
-      <Avatar nom={nomAgent(a)} email={a.email} taille="lg" />
+      <Avatar nom={nomAgent(a)} email={a.email} taille="lg" statut />
       <p className="carte-organigramme__nom">{nomAgent(a)}{moi && <span className="texte-discret fr-text--xs"> (vous)</span>}</p>
       <p className="carte-organigramme__role">{libelleRole(a)}</p>
       <p className="carte-organigramme__details">
@@ -99,9 +100,14 @@ function FichePersonne({ agent: a, absent }: { agent: Agent; absent: boolean }) 
   return (
     <div className="fiche-personne">
       <div className="fiche-personne__tete">
-        <Avatar nom={nomAgent(a)} email={a.email} taille="xl" />
+        <Avatar nom={nomAgent(a)} email={a.email} taille="xl" statut />
         <div>
           <p className="fr-mb-0">{a.bureaux.map((b) => <span key={b} className="badge-doux fr-mr-1v">{b === "Division" ? "Division" : `Bureau ${b}`}</span>)}</p>
+          {statutEnCours(a.statut) && (
+            <p className="fr-text--sm fr-mt-1w fr-mb-0 statut-ligne">
+              <span className={`pastille-statut pastille-statut--${statutEnCours(a.statut)!.def.couleur}`} aria-hidden="true" /> {statutLisible(statutEnCours(a.statut)!)}
+            </p>
+          )}
           {absent && <p className="fr-text--sm fr-mt-1w fr-mb-0"><span className="fr-icon-calendar-event-line fr-icon--sm" aria-hidden="true" /> {motAbsence(a).replace(/^./, (c) => c.toUpperCase())}</p>}
         </div>
       </div>

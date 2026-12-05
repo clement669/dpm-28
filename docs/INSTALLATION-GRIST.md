@@ -170,6 +170,10 @@ Enveloppes, MessagesTchat et LecturesTchat. Leur contenu est chiffré : n'y touc
 Si vous posez des règles d'accès dans Grist, laissez chacun lire et ajouter des lignes dans ces
 cinq tables : la confidentialité tient au chiffrement, pas aux droits.
 
+**Version 0.29.1.** La mise à jour ajoute la colonne Statut (table Agents) : le statut que chacun
+choisit (en réunion, en déplacement…). Chacun doit pouvoir modifier sa propre ligne, comme pour
+ses réglages.
+
 **Clés de la table Configuration écrites par l'outil lui-même.** « DerniereSauvegarde » et
 « DerniereSauvegardePar » retiennent la dernière sauvegarde complète ; « PeriodesEcartees » garde
 les vacances décochées lors de l'ouverture des tableaux d'une année, pour ne plus les reproposer ;

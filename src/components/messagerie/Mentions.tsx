@@ -82,7 +82,7 @@ export function ListePropositions({ propositions, actif, onChoisir, signe }: { p
               onChoisir(p);
             }}
           >
-            {p.agent ? <Avatar nom={p.libelle} email={p.agent.email} taille="sm" /> : <span className={`tchat-propositions__icone ${p.icone}`} aria-hidden="true" />}
+            {p.agent ? <Avatar nom={p.libelle} email={p.agent.email} taille="sm" statut /> : <span className={`tchat-propositions__icone ${p.icone}`} aria-hidden="true" />}
             <span className="tchat-propositions__textes">
               <span>{p.libelle}</span>
               {p.detail && <span className="fr-hint-text">{p.detail}</span>}

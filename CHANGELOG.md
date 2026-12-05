@@ -6,6 +6,18 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.29.1 — le statut choisi par chacun (5 décembre 2026)
+
+- **Mon statut** (clic sur son avatar, en haut à droite) : Disponible, En réunion, Concentration,
+  En déplacement, Télétravail ou Absence, avec un mot facultatif et une fin (30 minutes, ce soir,
+  prochain jour ouvré, fin de la semaine…). Il s'efface de lui-même à la fin choisie.
+- Pastille de couleur sur l'avatar dans l'organigramme, la messagerie et les mentions ; le statut
+  en toutes lettres dans la fiche de l'organigramme, l'en-tête d'une conversation à deux et
+  Rechercher partout.
+- Jamais de présence automatique : sans statut choisi, rien ne s'affiche.
+
+À faire dans Grist : **Mettre à jour le document** (colonne Statut dans Agents).
+
 ## 0.29.0 — rechercher partout (5 décembre 2026)
 
 Début du lot 19 (transverse).

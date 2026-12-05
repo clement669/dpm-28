@@ -33,6 +33,8 @@ export interface Agent {
   poste: string;
   /** Retiré de l'organigramme par l'administrateur (sa fiche demeure). */
   horsOrganigramme: boolean;
+  /** 0.29.1 : le statut choisi par la personne, en JSON (§STATUT) ; vide : aucun. */
+  statut?: string;
 }
 
 /** Normalise une adresse électronique pour la comparer (casse, espaces). */
@@ -55,6 +57,7 @@ export function versAgent(l: Ligne): Agent {
     parametres: texte(l.Parametres),
     poste: texte(l.Poste),
     horsOrganigramme: l.HorsOrganigramme === true,
+    statut: texte(l.Statut),
   };
 }
 

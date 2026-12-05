@@ -27,6 +27,7 @@ import { peutVoirDetail } from "../lib/droits";
 import { estClos } from "../lib/referentiels";
 import { lienRepere, listesVisibles, repereCommune, repereFiche } from "../lib/reperes";
 import { titreConversation } from "../lib/tchat";
+import { statutEnCours, statutLisible } from "../lib/statut";
 import { ouvrirMessagerie } from "./messagerie/Messagerie";
 
 export interface ResultatPartout {
@@ -165,7 +166,7 @@ export function useResultatsPartout(requete: string, fermer: () => void): Result
           id: `a-${a.id}`,
           groupe: "Collègues",
           titre: nomAgent(a),
-          detail: [libelleRole(a), a.bureaux.join(", "), a.id !== moi.id && t?.statut === "pret" ? "Entrée : écrire un message" : ""].filter(Boolean).join(" · "),
+          detail: [statutEnCours(a.statut) ? statutLisible(statutEnCours(a.statut)!) : libelleRole(a), a.bureaux.join(", "), a.id !== moi.id && t?.statut === "pret" ? "Entrée : écrire un message" : ""].filter(Boolean).join(" · "),
           icone: "fr-icon-user-line",
           lancer:
             a.id !== moi.id && t?.statut === "pret"

@@ -98,7 +98,7 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
           aria-expanded={ouvert === "profil"}
           onClick={() => basculer("profil")}
         >
-          <Avatar nom={nom} email={email} />
+          <Avatar nom={nom} email={email} statut />
         </button>
 
         {ouvert === "notifications" && (

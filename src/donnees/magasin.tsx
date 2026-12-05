@@ -267,6 +267,11 @@ export async function chargerDonnees(): Promise<Donnees> {
 
 const ContexteMagasin = createContext<Magasin | null>(null);
 
+/** 0.29.1 : les agents, ou null hors du magasin (pour la pastille de statut des avatars). */
+export function useAgentsSiDispo(): Agent[] | null {
+  return useContext(ContexteMagasin)?.agents ?? null;
+}
+
 /** Avatars de l'équipe, ou null hors du magasin (écrans d'installation). */
 export function useAvatars(): Map<string, ReglageAvatar> | null {
   return useContext(ContexteMagasin)?.avatars ?? null;
