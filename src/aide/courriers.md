@@ -8,7 +8,7 @@ Tout se passe en trois étapes : les destinataires, le courrier, puis l'aperçu 
 
 ## Choisir les destinataires {#destinataires}
 
-Choisissez d'abord à qui vous écrivez (écoles, collèges, lycées, autres services ou mairies), puis affinez avec les filtres : circonscription, secteur de collège, bassin, statut, nature, ou quelques lettres du nom, de la commune ou de l'UAI. Cochez une à une, ou **Tout cocher** pour la liste affichée.
+Choisissez d'abord à qui vous écrivez (écoles, collèges, lycées, autres services ou mairies), puis affinez avec les filtres : circonscription, secteur de collège, bassin, statut, nature, [une de vos listes](aide:listes), ou quelques lettres du nom, de la commune ou de l'UAI. Cochez une à une, ou **Tout cocher** pour la liste affichée.
 
 Votre sélection se garde quand vous changez de filtre ou de catégorie : on peut donc écrire, dans un même envoi, aux directions de deux circonscriptions et aux principaux de leurs collèges. Le panneau de droite en tient le compte.
 

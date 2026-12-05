@@ -22,7 +22,7 @@ Menu **Mes listes** (ou le lien sous les filtres de l'annuaire) :
 - à droite, la liste ouverte : **glissez** un élément pour le déplacer (ou les flèches, au clavier), le crayon lui ajoute une **note** (« appeler après 16 h »), la croix le retire ;
 - une liste qui contient des établissements se télécharge en Excel.
 
-Dans l'annuaire, vos favoris et vos listes apparaissent sous les filtres : un clic n'affiche plus que leurs fiches.
+Dans l'annuaire, vos favoris et vos listes apparaissent sous les filtres : un clic n'affiche plus que leurs fiches. Dans les **Courriers** et l'outil **Liste d'établissements** de la boîte à outils, le filtre **Une de mes listes** fait de même : écrire aux écoles d'une liste devient l'affaire d'un clic.
 
 ## Listes partagées {#partage}
 

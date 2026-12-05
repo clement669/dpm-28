@@ -19,6 +19,7 @@
  * n'y a aucune raison de le faire payer à qui ouvre l'outil pour poser un congé.
  */
 import type { Editor } from "@tiptap/core";
+import { useListesEtablissements } from "../hooks/useReperes";
 import { gagnerXp } from "../technique/experience";
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BoutonAide } from "../components/Aide";
@@ -413,7 +414,10 @@ const pluriel = (n: number, c: Categorie) => `${n} ${LIBELLES[c][n > 1 ? 1 : 0]}
 function EtapeDestinataires({ fiches, zones, b, maj, nb, sansMairie, options }: { fiches: Fiche[]; zones: Zones; b: Brouillon; maj: (x: Partial<Brouillon>) => void; nb: number; sansMairie: Fiche[]; options: OptionsFusion }) {
   const f = b.filtres;
   const setF = (x: Partial<Filtres>) => maj({ filtres: { ...f, ...x } });
-  const visibles = useMemo(() => filtrer(fiches, f, zones).sort((a, c) => a.commune.localeCompare(c.commune, "fr") || a.nom.localeCompare(c.nom, "fr")), [fiches, f, zones]);
+  // 0.26.2 : une de mes listes comme filtre (§REPERES).
+  const listes = useListesEtablissements(fiches);
+  const dansListe = listes.find((l) => String(l.id) === f.liste)?.cles;
+  const visibles = useMemo(() => filtrer(fiches, f, zones, dansListe).sort((a, c) => a.commune.localeCompare(c.commune, "fr") || a.nom.localeCompare(c.nom, "fr")), [fiches, f, zones, dansListe]);
   const choisis = useMemo(() => new Set(b.choisis), [b.choisis]);
   const cochesVisibles = visibles.filter((x) => choisis.has(x.cle)).length;
   const [nombre, setNombre] = useState(150);
@@ -431,7 +435,7 @@ function EtapeDestinataires({ fiches, zones, b, maj, nb, sansMairie, options }: 
     };
   }, [fiches, zones, f.categorie]);
 
-  const filtresActifs = !!(f.circonscription || f.bassin || f.secteur || f.statut || f.nature || f.recherche);
+  const filtresActifs = !!(f.circonscription || f.bassin || f.secteur || f.statut || f.nature || f.recherche || f.liste);
   const basculer = (cle: string) => maj({ choisis: choisis.has(cle) ? b.choisis.filter((x) => x !== cle) : [...b.choisis, cle] });
   const toutCocher = () => maj({ choisis: [...new Set([...b.choisis, ...visibles.map((x) => x.cle)])] });
   const toutDecocher = () => {
@@ -467,8 +471,9 @@ function EtapeDestinataires({ fiches, zones, b, maj, nb, sansMairie, options }: 
           <Choix id="f-bassin" libelle="Bassin" valeur={f.bassin} options={options_.bassins.map((x) => [x, x])} onChange={(v) => setF({ bassin: v })} />
           {f.categorie !== "mairie" && <Choix id="f-statut" libelle="Statut" valeur={f.statut} options={[["Public", "Public"], ["Privé", "Privé sous contrat"]]} onChange={(v) => setF({ statut: v as Filtres["statut"] })} />}
           {options_.natures.length > 1 && <Choix id="f-nature" libelle="Nature" valeur={f.nature} options={options_.natures.map((x) => [x, x])} onChange={(v) => setF({ nature: v })} />}
+          {listes.length > 0 && <Choix id="f-liste" libelle="Une de mes listes" valeur={f.liste ?? ""} options={listes.map((l) => [String(l.id), `${l.nom} (${l.cles.size})`])} onChange={(v) => setF({ liste: v })} />}
           {filtresActifs && (
-            <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-close-circle-line fr-btn--icon-left courriers-filtres__effacer" onClick={() => setF({ circonscription: "", bassin: "", secteur: "", statut: "", nature: "", recherche: "" })}>
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-close-circle-line fr-btn--icon-left courriers-filtres__effacer" onClick={() => setF({ circonscription: "", bassin: "", secteur: "", statut: "", nature: "", recherche: "", liste: "" })}>
               Effacer les filtres
             </button>
           )}

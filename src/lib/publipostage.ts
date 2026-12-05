@@ -396,9 +396,11 @@ export interface Filtres {
   statut: "" | "Public" | "Privé";
   nature: string;
   recherche: string;
+  /** 0.26.2 : une de mes listes (§REPERES), par son numéro ; vide : toutes les fiches. */
+  liste: string;
 }
 
-export const FILTRES_VIDES: Filtres = { categorie: "ecole", circonscription: "", bassin: "", secteur: "", statut: "", nature: "", recherche: "" };
+export const FILTRES_VIDES: Filtres = { categorie: "ecole", circonscription: "", bassin: "", secteur: "", statut: "", nature: "", recherche: "", liste: "" };
 
 export interface Zones {
   secteurs: Map<string, ZoneCommune[]>;
@@ -414,10 +416,11 @@ const communeDans = (zones: Map<string, ZoneCommune[]>, code: string, cle: strin
  * établissements sans cette information) dans ceux de leur commune, déduits des écoles. Le secteur
  * de collège, lui, est toujours celui de la commune.
  */
-export function filtrer(fiches: Fiche[], f: Filtres, zones: Zones): Fiche[] {
+export function filtrer(fiches: Fiche[], f: Filtres, zones: Zones, dansListe?: Set<string>): Fiche[] {
   const mots = normaliser(f.recherche).split(" ").filter(Boolean);
   return fiches.filter((x) => {
     if (x.categorie !== f.categorie) return false;
+    if (f.liste && dansListe && !dansListe.has(x.cle)) return false;
     if (f.circonscription) {
       const ok = x.circonscription ? x.circonscription === f.circonscription : communeDans(zones.circonscriptions, x.codeCommune, f.circonscription);
       if (!ok) return false;

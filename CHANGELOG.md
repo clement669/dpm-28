@@ -6,6 +6,12 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.26.2 — les listes comme destinataires (5 décembre 2026)
+
+- Filtre **Une de mes listes** dans les Courriers (destinataires) et dans l'outil « Liste
+  d'établissements » de la boîte à outils.
+- « 1 école » au lieu de « 1 écoles » dans l'outil « Liste d'établissements ».
+
 ## 0.26.1 — le contexte des dossiers (5 décembre 2026)
 
 - Rubrique **Contexte** sur la fiche d'un dossier : établissements, communes, vues de la carte,

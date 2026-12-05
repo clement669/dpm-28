@@ -8,6 +8,7 @@
  * champ « Cci » d'un message.
  */
 import { useMemo, useState } from "react";
+import { useListesEtablissements } from "../hooks/useReperes";
 import { CATEGORIES } from "../lib/annuaire";
 import { CHAMPS_ANNUAIRE, CHAMPS_PAR_DEFAUT, courrielsDe, libellesAnnuaire, valeursAnnuaire } from "../lib/annuaireOutils";
 import { filtrer, Filtres, FILTRES_VIDES } from "../lib/publipostage";
@@ -28,12 +29,17 @@ function Choix({ id, libelle, valeur, options, onChange }: { id: string; libelle
   );
 }
 
+const SINGULIERS = { ecole: "école", college: "collège", lycee: "lycée", autre: "service", mairie: "mairie" };
+const PLURIELS = { ecole: "écoles", college: "collèges", lycee: "lycées", autre: "services", mairie: "mairies" };
+
 export default function ListeEtablissements(_: ProprietesOutil) {
   const { fiches, zones, chargement } = useAnnuaireOutils();
   const [f, setFiltres] = useState<Filtres>(FILTRES_VIDES);
   const [champs, setChamps] = useState<string[]>(CHAMPS_PAR_DEFAUT);
   const setF = (x: Partial<Filtres>) => setFiltres({ ...f, ...x });
-  const visibles = useMemo(() => filtrer(fiches, f, zones).sort((a, b) => a.commune.localeCompare(b.commune, "fr") || a.nom.localeCompare(b.nom, "fr")), [fiches, f, zones]);
+  const listes = useListesEtablissements(fiches);
+  const dansListe = listes.find((l) => String(l.id) === f.liste)?.cles;
+  const visibles = useMemo(() => filtrer(fiches, f, zones, dansListe).sort((a, b) => a.commune.localeCompare(b.commune, "fr") || a.nom.localeCompare(b.nom, "fr")), [fiches, f, zones, dansListe]);
   const options = useMemo(() => {
     const unique = (l: string[]) => [...new Set(l.filter(Boolean))].sort((a, c) => a.localeCompare(c, "fr", { numeric: true }));
     const secteurs = new Map<string, string>();
@@ -75,9 +81,10 @@ export default function ListeEtablissements(_: ProprietesOutil) {
         <Choix id="liste-bassin" libelle="Bassin" valeur={f.bassin} options={options.bassins.map((x) => [x, x])} onChange={(v) => setF({ bassin: v })} />
         {f.categorie !== "mairie" && <Choix id="liste-statut" libelle="Statut" valeur={f.statut} options={[["Public", "Public"], ["Privé", "Privé sous contrat"]]} onChange={(v) => setF({ statut: v as Filtres["statut"] })} />}
         {options.natures.length > 1 && <Choix id="liste-nature" libelle="Nature" valeur={f.nature} options={options.natures.map((x) => [x, x])} onChange={(v) => setF({ nature: v })} />}
+        {listes.length > 0 && <Choix id="liste-liste" libelle="Une de mes listes" valeur={f.liste} options={listes.map((l) => [String(l.id), `${l.nom} (${l.cles.size})`])} onChange={(v) => setF({ liste: v })} />}
       </div>
       <p className="fr-text--sm fr-mb-1w" role="status">
-        <strong>{visibles.length} {categorie.libelle.toLowerCase()}</strong>
+        <strong>{visibles.length} {(visibles.length > 1 ? PLURIELS : SINGULIERS)[f.categorie]}</strong>
         {courriels.length < visibles.length && visibles.length ? ` · ${visibles.length - courriels.length} sans adresse électronique` : ""}
       </p>
       {visibles.length > 0 && (

@@ -132,3 +132,19 @@ export function useReperes() {
 
   return { listes, ctx, placer, retirer, retirerDe, noter, estDans, placementsDuRepere, creerListe, modifierListe, supprimerListe, estFavori, basculerFavori, envoyer, afficher, email };
 }
+
+/** Les listes visibles qui contiennent des fiches de l'annuaire (favoris d'abord), avec leurs clés. */
+export function useListesEtablissements(fiches: { cle: string }[]): { id: number; nom: string; favoris: boolean; cles: Set<string> }[] {
+  const m = useMagasin();
+  const email = m.moi?.email ?? "";
+  return useMemo(() => {
+    // Seules comptent les fiches encore dans l'annuaire (une école fermée sort de la liste).
+    const existantes = new Set(fiches.map((f) => f.cle));
+    const v = listesVisibles(m.listes, email);
+    const fichesDe = new Map(m.reperes.filter((r) => r.type === "fiche").map((r) => [r.id, String(r.cible.cle)]));
+    return [...(v.favoris ? [v.favoris] : []), ...v.miennes, ...v.equipe]
+      .map((l) => ({ id: l.id, nom: l.favoris ? "Favoris" : l.nom, favoris: l.favoris, cles: new Set(m.placements.filter((p) => p.liste === l.id && fichesDe.has(p.repere)).map((p) => fichesDe.get(p.repere)!).filter((c) => existantes.has(c))) }))
+      .filter((l) => l.cles.size > 0);
+  }, [m.listes, m.reperes, m.placements, email, fiches]);
+}
+

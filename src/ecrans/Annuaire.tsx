@@ -10,7 +10,8 @@
  */
 import { FormEvent, KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { BoutonsRepere } from "../components/Reperes";
-import { listesVisibles, repereFiche } from "../lib/reperes";
+import { repereFiche } from "../lib/reperes";
+import { useListesEtablissements } from "../hooks/useReperes";
 import { BoutonAide } from "../components/Aide";
 import { CarteIGN } from "../components/CarteIGN";
 import { FenetreCourriel } from "../components/Courriel";
@@ -56,7 +57,7 @@ export function Annuaire({ cle }: { cle?: string }) {
   const fiches = useFichesAnnuaire();
   // 0.26.0 : n'afficher que les favoris, ou une liste (§REPERES).
   const [liste, setListe] = useState(0);
-  const listesFiches = useListesDeFiches(fiches);
+  const listesFiches = useListesEtablissements(fiches);
   const dansListe = liste ? listesFiches.find((l) => l.id === liste)?.cles : undefined;
   const resultats = useMemo(() => rechercher(dansListe ? fiches.filter((f) => dansListe.has(f.cle)) : fiches, requete, categories), [fiches, requete, categories, dansListe]);
   const ouverte = cle ? fiches.find((f) => f.cle === cle) : undefined;
@@ -615,21 +616,6 @@ function CourrielAnnuaire({ fiche: f, onFermer }: { fiche: Fiche; onFermer: () =
   const corps = `${formule},\n\n\n\nJe vous prie d'agréer, ${formule}, l'expression de ma considération distinguée.\n\n${signature}`;
   const variante = civ === "Madame" && f.categorie === "mairie" ? { de: formule, vers: formuleAppel(f, civ, { maireAuMasculin: true }), libelle: `Écrire « ${formuleAppel(f, civ, { maireAuMasculin: true })} » partout dans ce courriel` } : undefined;
   return <FenetreCourriel courriel={{ objet: "", corps }} proposes={[]} preselection={[]} adresses={f.courriel ? [f.courriel] : []} variante={variante} onFermer={onFermer} />;
-}
-
-/** Les listes visibles qui contiennent des fiches de l'annuaire (favoris d'abord), avec leurs clés. */
-function useListesDeFiches(fiches: Fiche[]): { id: number; nom: string; favoris: boolean; cles: Set<string> }[] {
-  const m = useMagasin();
-  const email = m.moi?.email ?? "";
-  return useMemo(() => {
-    // Seules comptent les fiches encore dans l'annuaire (une école fermée sort de la liste).
-    const existantes = new Set(fiches.map((f) => f.cle));
-    const v = listesVisibles(m.listes, email);
-    const fichesDe = new Map(m.reperes.filter((r) => r.type === "fiche").map((r) => [r.id, String(r.cible.cle)]));
-    return [...(v.favoris ? [v.favoris] : []), ...v.miennes, ...v.equipe]
-      .map((l) => ({ id: l.id, nom: l.favoris ? "Favoris" : l.nom, favoris: l.favoris, cles: new Set(m.placements.filter((p) => p.liste === l.id && fichesDe.has(p.repere)).map((p) => fichesDe.get(p.repere)!).filter((c) => existantes.has(c))) }))
-      .filter((l) => l.cles.size > 0);
-  }, [m.listes, m.reperes, m.placements, email, fiches]);
 }
 
 /** Ce que l'outil avait retenu d'une fiche disparue de l'annuaire (un repère posé quand elle existait). */
