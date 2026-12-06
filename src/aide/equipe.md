@@ -1,6 +1,6 @@
 # Gérer l'équipe (administration)
 
-Réservé à l'administrateur de l'outil et au chef de division : menu **Paramètres** → **Gérer l'équipe**.
+Réservé à l'administrateur de l'outil et au chef de division : menu **Paramètres** → **Équipe** (famille Administration).
 
 ## Les personnes {#personnes}
 

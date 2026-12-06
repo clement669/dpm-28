@@ -20,7 +20,7 @@ import { useMagasin } from "../donnees/magasin";
 import { normaliser } from "../donnees/valeurs";
 import { useFichesAnnuaire } from "../ecrans/Annuaire";
 import { useMessagerie } from "../hooks/useMessagerie";
-import { libelleRole, nomAgent } from "../lib/agents";
+import { estAdministrateur, libelleRole, nomAgent } from "../lib/agents";
 import { communesDe } from "../lib/annuaireOutils";
 import { outilsDisponibles, FAMILLES } from "../lib/boiteOutils";
 import { peutVoirDetail } from "../lib/droits";
@@ -29,6 +29,8 @@ import { lienRepere, listesVisibles, repereCommune, repereFiche } from "../lib/r
 import { titreConversation } from "../lib/tchat";
 import { statutEnCours, statutLisible } from "../lib/statut";
 import { ouvrirMessagerie } from "./messagerie/Messagerie";
+import { ouvrirRetour } from "./Retour";
+import { lancerVisite } from "./Visite";
 
 export interface ResultatPartout {
   id: string;
@@ -59,6 +61,18 @@ const PAGES: [string, string, string, string][] = [
   ["#/reglages", "Mes réglages", "fr-icon-equalizer-line", "thème sombre notifications son préférences"],
   ["#/profil", "Mon profil", "fr-icon-account-circle-line", "avatar photo niveau"],
   ["#/aide", "Aide", "fr-icon-book-2-line", "documentation mode d'emploi"],
+  // 0.29.6 : les pages qui manquaient (le menu des paramètres et la recherche donnent les mêmes).
+  ["#/installer", "Installer comme application", "fr-icon-download-line", "installer application raccourci bureau téléphone mobile iphone android écran d'accueil qr code lien"],
+  ["#/correcteur", "Le correcteur", "fr-icon-quill-pen-line", "règles dictionnaire contestations orthographe grammaire"],
+  ["#/modeles", "Modèles de dossiers", "fr-icon-stack-line", "modèle annuel édition suivante"],
+  ["#/etiquettes", "Étiquettes", "fr-icon-flag-line", "étiquette renommer fusionner couleur"],
+  ["#/diagnostic", "Diagnostic technique", "fr-icon-pulse-line", "problème panne recharger version mise à jour"],
+];
+
+/** Pages réservées à l'administrateur de l'outil. */
+const PAGES_ADMINISTRATEUR: [string, string, string, string][] = [
+  ["#/equipe", "Gérer l'équipe", "fr-icon-team-line", "agents rôles bureaux horaires"],
+  ["#/technicien", "Espace technicien", "fr-icon-terminal-box-line", "retours erreurs statistiques archivage export"],
 ];
 
 /** §RECHERCHE-CLASSEMENT — Un score : 0 si un mot manque, plus haut si le titre commence par un mot. */
@@ -97,15 +111,22 @@ export function useResultatsPartout(requete: string, fermer: () => void): Result
       if (garde.length) groupes.push({ nom, items: garde });
     };
 
+    const pages = estAdministrateur(m.moiReel) ? [...PAGES, ...PAGES_ADMINISTRATEUR] : PAGES;
+    // 0.29.6 : les gestes du menu des paramètres, pour tout le monde.
+    const actions = [
+      { id: "a-visite", groupe: "Actions", titre: "Visite guidée", icone: "fr-icon-compass-3-line", lancer: () => { fermer(); lancerVisite(); }, mots: "rejouer découvrir tutoriel" },
+      { id: "a-retour", groupe: "Actions", titre: "Un avis, un souci ?", icone: "fr-icon-feedback-line", lancer: () => { fermer(); ouvrirRetour(); }, mots: "signaler problème bug idée suggestion question écrire administrateur" },
+    ];
     // Sans rien tapé : les pages et quelques actions, pour se repérer.
     if (!mots.length) {
       return [
         { id: "a-conversation", groupe: "Actions", titre: "Écrire à un collègue", icone: "fr-icon-question-answer-line", lancer: () => { fermer(); ouvrirMessagerie(); } },
-        ...PAGES.map(([lien, titre, icone]) => ({ id: `p-${lien}`, groupe: "Pages", titre, icone, lancer: aller(lien) })),
+        ...pages.map(([lien, titre, icone]) => ({ id: `p-${lien}`, groupe: "Pages", titre, icone, lancer: aller(lien) })),
       ];
     }
 
-    ajouter("Pages", PAGES.map(([lien, titre, icone, mots2]) => ({ id: `p-${lien}`, groupe: "Pages", titre, icone, lancer: aller(lien), s: score(mots, titre, mots2) })));
+    ajouter("Actions", actions.map(({ mots: m2, ...a }) => ({ ...a, s: score(mots, a.titre, m2) })));
+    ajouter("Pages", pages.map(([lien, titre, icone, mots2]) => ({ id: `p-${lien}`, groupe: "Pages", titre, icone, lancer: aller(lien), s: score(mots, titre, mots2) })));
 
     const dossiers = m.dossiers.filter((d) => !d.archive);
     ajouter(

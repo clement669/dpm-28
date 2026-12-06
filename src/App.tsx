@@ -384,8 +384,12 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         <span className="pied__auteur">
           Pilotage DPM, conçu et développé par {AUTEUR} · <a href={`mailto:${CONTACT_AUTEUR}`}>{CONTACT_AUTEUR}</a>
         </span>
+        {/* 0.29.6 : les liens sur leur ligne, dont « Installer comme application », toujours à portée. */}
+        <span className="pied__liens">
+          <a href="#/installer">Installer comme application</a> · <a href="#/organigramme">Organigramme</a> · <a href="#/aide/a-propos">À propos</a> · <a href="#/diagnostic">Diagnostic</a>
+        </span>
         <span>
-          Version {__VERSION__} · {__COMMIT__} · <a href="#/organigramme">Organigramme</a> · <a href="#/aide/a-propos">À propos</a> · <a href="#/diagnostic">Diagnostic</a>
+          Version {__VERSION__} · {__COMMIT__}
         </span>
       </footer>
     </div>

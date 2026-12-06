@@ -14,6 +14,90 @@ import { ouvrirRetour } from "./Retour";
 
 type Panneau = "notifications" | "parametres" | "profil" | null;
 
+interface Entree {
+  libelle: string;
+  icone: string;
+  /** Le nom complet, en infobulle, quand le libellé est raccourci. */
+  long?: string;
+  adresse?: string;
+  action?: () => void;
+}
+
+/**
+ * §BARRE-PARAMETRES-GROUPES — Version 0.29.6 : le menu des paramètres, rangé en familles.
+ *
+ * Vingt-deux liens les uns sous les autres dépassaient l'écran d'un téléphone. Ils sont désormais
+ * groupés par usage et présentés en vignettes, quatre par ligne (comme le lanceur d'applications
+ * d'un téléphone) : le menu tient sur un écran. Les libellés sont courts pour tenir dans une
+ * vignette ; le nom complet s'affiche au survol. Ce menu reste le plan du site : toute nouvelle
+ * page y trouve sa place, dans la famille qui lui ressemble (quatre entrées par famille, si possible,
+ * pour garder des lignes pleines).
+ */
+function groupesParametres(administrateur?: boolean): { id: string; titre: string; entrees: Entree[] }[] {
+  const groupes: { id: string; titre: string; entrees: Entree[] }[] = [
+    {
+      id: "division",
+      titre: "La division",
+      entrees: [
+        { libelle: "Calendrier", long: "Calendrier de la division", icone: "fr-icon-calendar-2-line", adresse: "#/calendrier" },
+        { libelle: "Congés", icone: "fr-icon-sun-line", adresse: "#/conges" },
+        { libelle: "Annuaire", icone: "fr-icon-booklet-line", adresse: "#/annuaire" },
+        { libelle: "Carte", icone: "fr-icon-road-map-line", adresse: "#/carte" },
+      ],
+    },
+    {
+      id: "ecrire",
+      titre: "Écrire",
+      entrees: [
+        { libelle: "Courriers", icone: "fr-icon-mail-line", adresse: "#/courriers" },
+        { libelle: "Registre", long: "Registre du courrier départ", icone: "fr-icon-draft-line", adresse: "#/registre" },
+        { libelle: "Documents", icone: "fr-icon-article-line", adresse: "#/documents" },
+        { libelle: "Procédures", icone: "fr-icon-survey-line", adresse: "#/procedures" },
+      ],
+    },
+    {
+      id: "ranger",
+      titre: "Ranger et outiller",
+      entrees: [
+        { libelle: "Mes listes", icone: "fr-icon-star-line", adresse: "#/listes" },
+        { libelle: "Boîte à outils", icone: "fr-icon-tools-line", adresse: "#/outils" },
+        { libelle: "Modèles", long: "Modèles de dossiers", icone: "fr-icon-stack-line", adresse: "#/modeles" },
+        { libelle: "Étiquettes", icone: "fr-icon-flag-line", adresse: "#/etiquettes" },
+      ],
+    },
+    {
+      id: "reglages",
+      titre: "Réglages",
+      entrees: [
+        { libelle: "Mes réglages", icone: "fr-icon-equalizer-line", adresse: "#/reglages" },
+        { libelle: "Correcteur", long: "Le correcteur : règles et dictionnaire", icone: "fr-icon-quill-pen-line", adresse: "#/correcteur" },
+        { libelle: "Organigramme", icone: "fr-icon-community-line", adresse: "#/organigramme" },
+        { libelle: "Installer", long: "Installer comme application", icone: "fr-icon-download-line", adresse: "#/installer" },
+      ],
+    },
+  ];
+  if (administrateur)
+    groupes.push({
+      id: "administration",
+      titre: "Administration",
+      entrees: [
+        { libelle: "Équipe", long: "Gérer l'équipe", icone: "fr-icon-team-line", adresse: "#/equipe" },
+        { libelle: "Technicien", long: "Espace technicien", icone: "fr-icon-terminal-box-line", adresse: "#/technicien" },
+      ],
+    });
+  groupes.push({
+    id: "aide",
+    titre: "Aide",
+    entrees: [
+      { libelle: "Aide", long: "Aide et documentation", icone: "fr-icon-book-2-line", adresse: "#/aide" },
+      { libelle: "Visite guidée", icone: "fr-icon-compass-3-line", action: lancerVisite },
+      { libelle: "Un avis ?", long: "Un avis, un souci ? Écrivez-moi", icone: "fr-icon-feedback-line", action: ouvrirRetour },
+      { libelle: "Diagnostic", long: "Diagnostic technique", icone: "fr-icon-pulse-line", adresse: "#/diagnostic" },
+    ],
+  });
+  return groupes;
+}
+
 interface Props {
   nom: string;
   email: string;
@@ -57,7 +141,7 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
   const basculer = (p: Panneau) => setOuvert((actuel) => (actuel === p ? null : p));
 
   return (
-    <header className="barre">
+    <header className={`barre${ouvert ? " barre--ouverte" : ""}`}>
       <a className="barre__marque" href="#/" title="Retour à l'accueil">
         <span className="barre__logo fr-icon-dashboard-3-line" aria-hidden="true" />
         <span>
@@ -114,142 +198,44 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
           </div>
         )}
         {ouvert === "parametres" && (
-          <div className="panneau" role="dialog" aria-label="Paramètres">
-            <p className="panneau__titre">Paramètres</p>
-            <ul className="panneau__liens">
-              <li>
-                <a className="fr-link fr-icon-equalizer-line fr-link--icon-left" href="#/reglages" onClick={() => setOuvert(null)}>
-                  Mes réglages
-                </a>
-              </li>
-              {administrateur && (
-                <li>
-                  <a className="fr-link fr-icon-team-line fr-link--icon-left" href="#/equipe" onClick={() => setOuvert(null)}>
-                    Gérer l'équipe
-                  </a>
-                </li>
-              )}
-              <li>
-                <a className="fr-link fr-icon-community-line fr-link--icon-left" href="#/organigramme" onClick={() => setOuvert(null)}>
-                  Organigramme
-                </a>
-              </li>
-              <li>
-                <a className="fr-link fr-icon-quill-pen-line fr-link--icon-left" href="#/correcteur" onClick={() => setOuvert(null)}>
-                  Le correcteur
-                </a>
-              </li>
-              <li>
-                <a className="fr-link fr-icon-calendar-2-line fr-link--icon-left" href="#/calendrier" onClick={() => setOuvert(null)}>
-                  Calendrier de la division
-                </a>
-              </li>
-              <li>
-                <a className="fr-link fr-icon-sun-line fr-link--icon-left" href="#/conges" onClick={() => setOuvert(null)}>
-                  Congés
-                </a>
-              </li>
-              <li>
-                <a className="fr-link fr-icon-booklet-line fr-link--icon-left" href="#/annuaire" onClick={() => setOuvert(null)}>
-                  Annuaire
-                </a>
-              </li>
-              <li>
-                <a className="fr-link fr-icon-road-map-line fr-link--icon-left" href="#/carte" onClick={() => setOuvert(null)}>
-                  Carte
-                </a>
-              </li>
-              <li>
-                <a className="fr-link fr-icon-mail-line fr-link--icon-left" href="#/courriers" onClick={() => setOuvert(null)}>
-                  Courriers
-                </a>
-              </li>
-              <li>
-                <a className="fr-link fr-icon-draft-line fr-link--icon-left" href="#/registre" onClick={() => setOuvert(null)}>
-                  Registre du courrier départ
-                </a>
-              </li>
-              <li>
-                <a className="fr-link fr-icon-article-line fr-link--icon-left" href="#/documents" onClick={() => setOuvert(null)}>
-                  Documents
-                </a>
-              </li>
-              <li>
-                <a className="fr-link fr-icon-survey-line fr-link--icon-left" href="#/procedures" onClick={() => setOuvert(null)}>
-                  Procédures
-                </a>
-              </li>
-              <li>
-                <a className="fr-link fr-icon-star-line fr-link--icon-left" href="#/listes" onClick={() => setOuvert(null)}>
-                  Mes listes
-                </a>
-              </li>
-              <li>
-                <a className="fr-link fr-icon-tools-line fr-link--icon-left" href="#/outils" onClick={() => setOuvert(null)}>
-                  Boîte à outils
-                </a>
-              </li>
-              <li>
-                <a className="fr-link fr-icon-stack-line fr-link--icon-left" href="#/modeles" onClick={() => setOuvert(null)}>
-                  Modèles de dossiers
-                </a>
-              </li>
-              <li>
-                <a className="fr-link fr-icon-flag-line fr-link--icon-left" href="#/etiquettes" onClick={() => setOuvert(null)}>
-                  Étiquettes
-                </a>
-              </li>
-              <li>
-                <a className="fr-link fr-icon-download-line fr-link--icon-left" href="#/installer" onClick={() => setOuvert(null)}>
-                  Installer l'application
-                </a>
-              </li>
-              {administrateur && (
-                <li>
-                  <a className="fr-link fr-icon-terminal-box-line fr-link--icon-left" href="#/technicien" onClick={() => setOuvert(null)}>
-                    Espace technicien
-                  </a>
-                </li>
-              )}
-              <li>
-                <button
-                  type="button"
-                  className="fr-link fr-icon-feedback-line fr-link--icon-left"
-                  onClick={() => {
-                    setOuvert(null);
-                    ouvrirRetour();
-                  }}
-                >
-                  Un avis, un souci ?
-                </button>
-              </li>
-              <li>
-                <a className="fr-link fr-icon-book-2-line fr-link--icon-left" href="#/aide" onClick={() => setOuvert(null)}>
-                  Aide et documentation
-                </a>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  className="fr-link fr-icon-compass-3-line fr-link--icon-left"
-                  onClick={() => {
-                    setOuvert(null);
-                    lancerVisite();
-                  }}
-                >
-                  Visite guidée
-                </button>
-              </li>
-              <li>
-                <a className="fr-link fr-icon-settings-5-line fr-link--icon-left" href="#/diagnostic" onClick={() => setOuvert(null)}>
-                  Diagnostic technique
-                </a>
-              </li>
-            </ul>
-            <p className="panneau__etat">
-              <span className={`pastille ${enDirect ? "pastille--ok" : "pastille--attente"}`} aria-hidden="true" />
-              {enDirect ? "Mise à jour en direct" : "Mise à jour toutes les 30 s"}
-            </p>
+          <div className="panneau panneau--parametres" role="dialog" aria-label="Paramètres">
+            <div className="lanceur__entete">
+              <p className="panneau__titre">Paramètres</p>
+              <p className="panneau__etat" title={enDirect ? "Les changements des collègues s'affichent aussitôt" : "L'affichage se met à jour toutes les 30 secondes : voir le Diagnostic"}>
+                <span className={`pastille ${enDirect ? "pastille--ok" : "pastille--attente"}`} aria-hidden="true" />
+                {enDirect ? "Mise à jour en direct" : "Mise à jour : 30 s"}
+              </p>
+            </div>
+            {groupesParametres(administrateur).map((g) => (
+              <section key={g.titre} className="lanceur" aria-labelledby={`lanceur-${g.id}`}>
+                <p className="lanceur__titre" id={`lanceur-${g.id}`}>{g.titre}</p>
+                <ul className="lanceur__grille">
+                  {g.entrees.map((e) => (
+                    <li key={e.libelle}>
+                      {e.adresse ? (
+                        <a className="lanceur__entree" href={e.adresse} title={e.long} onClick={() => setOuvert(null)}>
+                          <span className={`lanceur__icone ${e.icone}`} aria-hidden="true" />
+                          {e.libelle}
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          className="lanceur__entree"
+                          title={e.long}
+                          onClick={() => {
+                            setOuvert(null);
+                            e.action?.();
+                          }}
+                        >
+                          <span className={`lanceur__icone ${e.icone}`} aria-hidden="true" />
+                          {e.libelle}
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
           </div>
         )}
         {ouvert === "profil" && (

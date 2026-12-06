@@ -1,6 +1,6 @@
 # Les modèles de dossiers
 
-Certains dossiers reviennent chaque année avec les mêmes étapes : carte scolaire, enquête de rentrée, dotations… Un **modèle** en garde la structure, pour ne jamais repartir de zéro ni se demander, en juin, ce qu'on avait bien pu faire en mars l'an passé. Menu **Paramètres** → **Modèles de dossiers**.
+Certains dossiers reviennent chaque année avec les mêmes étapes : carte scolaire, enquête de rentrée, dotations… Un **modèle** en garde la structure, pour ne jamais repartir de zéro ni se demander, en juin, ce qu'on avait bien pu faire en mars l'an passé. Menu **Paramètres** → **Modèles**.
 
 ## Créer un modèle {#creer}
 

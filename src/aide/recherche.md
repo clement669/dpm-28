@@ -6,7 +6,7 @@ Une seule recherche pour tout l'outil : **Ctrl K** (ou **⌘ K** sur Mac), depui
 
 ## Ce qu'elle trouve {#sources}
 
-- les **pages** de l'outil (« congés », « carte », « réglages »…) ;
+- les **pages** de l'outil (« congés », « carte », « réglages », « installer »…), toutes celles du menu des paramètres, et deux gestes : **Visite guidée** et **Un avis, un souci ?** ;
 - les **dossiers**, par leur titre, et leurs **tâches** et **jalons** quand vous voyez le détail du dossier ;
 - les **écrits** : procédures et documents ;
 - le **calendrier** et les **tableaux de congés** ;

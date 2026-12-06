@@ -32,7 +32,7 @@ export const ETAPES: Etape[] = [
   { cible: "semaine", titre: "Ma semaine", texte: "Ce qui est en retard, les échéances et les jalons des 7 prochains jours." },
   { cible: "pause", titre: "Une pause ?", texte: "Une blague sur la vie administrative pour souffler une minute. Personne ne sait qui fait une pause." },
   { cible: "cloche", titre: "Vos notifications", texte: "Affectations, demandes, échéances proches, messages non lus. Vous choisissez ce que vous recevez." },
-  { cible: "parametres", titre: "Réglages et aide", texte: "Vos réglages, la documentation complète, l'installation comme application et cette visite guidée." },
+  { cible: "parametres", titre: "Réglages et aide", texte: "Toutes les pages, rangées par familles : vos réglages, l'aide, l'installation comme application et cette visite guidée." },
   { cible: "profil", titre: "Votre profil", texte: "Votre nom, l'accord de votre titre, votre anniversaire (facultatif)." },
   { titre: "C'est parti ! 🚀", texte: "Un « ? » à côté d'un titre explique chaque fonction. Et pas d'inquiétude : un mauvais clic s'annule dans les 3 secondes." },
 ];

@@ -21,8 +21,6 @@ import { transport } from "../donnees/transport";
 import { estAdministrateur, libelleRole, nomAgent } from "../lib/agents";
 import { normaliser } from "../donnees/valeurs";
 import { rechargerWidget } from "../lib/miseAJour";
-import { ouvrirRetour } from "./Retour";
-import { lancerVisite } from "./Visite";
 import { useResultatsPartout } from "./RecherchePartout";
 
 const EVENEMENT = "dpm:console";
@@ -163,8 +161,7 @@ export function Console() {
           return n.join(" · ");
         },
       },
-      { id: "visite", groupe: "Outil", titre: "Rejouer la visite guidée", icone: "fr-icon-compass-3-line", lancer: () => { setOuverte(false); lancerVisite(); } },
-      { id: "retour", groupe: "Outil", titre: "Un avis, un souci ?", icone: "fr-icon-feedback-line", lancer: () => { setOuverte(false); ouvrirRetour(); } },
+      // La visite guidée et « Un avis, un souci ? » sont dans Rechercher partout, pour tout le monde (0.29.6).
       { id: "recharger", groupe: "Outil", titre: "Recharger l'outil (dernière version)", icone: "fr-icon-refresh-line", lancer: () => void rechargerWidget() },
     ];
     return liste;

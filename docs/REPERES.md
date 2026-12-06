@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-632 repères, en 87 domaines.
+634 repères, en 87 domaines.
 
 ## ACCUEIL
 
@@ -115,6 +115,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§BARRE-HAUTE` | La barre du haut : le nom de l'outil, puis la pause, la cloche, les paramètres et le profil. | `src/components/BarreHaute.tsx` |
+| `§BARRE-PARAMETRES-GROUPES` | Version 0.29.6 : le menu des paramètres, rangé en familles. | `src/components/BarreHaute.tsx` |
 
 ## BOITE
 
@@ -973,6 +974,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-INSTALLER-APPLICATION` | Installer l'application | `src/styles/app.css` |
 | `§STYLE-JALONS` | Jalons | `src/styles/app.css` |
 | `§STYLE-JOURNAL` | Journal | `src/styles/app.css` |
+| `§STYLE-LANCEUR` | Version 0.29.6 : le menu des paramètres en familles et en vignettes, quatre par ligne. | `src/styles/app.css` |
 | `§STYLE-MES-REGLAGES` | Mes réglages | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE` | Version 0.27.0 (lot 17b) : la messagerie flottante. | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE-ANNONCES` | Version 0.28.4 : l'arrivée d'un message. | `src/styles/app.css` |

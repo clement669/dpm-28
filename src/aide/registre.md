@@ -1,6 +1,6 @@
 # Le registre du courrier départ
 
-Un numéro pour chaque courrier qui part de la division, et son parcours jusqu'à l'envoi. Menu **Paramètres** → **Registre du courrier départ**.
+Un numéro pour chaque courrier qui part de la division, et son parcours jusqu'à l'envoi. Menu **Paramètres** → **Registre**.
 
 ![Le registre du courrier départ](captures/registre.png)
 

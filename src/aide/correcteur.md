@@ -56,6 +56,6 @@ Les [procédures](aide:procedures) sont relues comme des documents, langue et r�
 
 ## La page du correcteur {#page}
 
-Menu **Paramètres** → **Le correcteur** : toutes les règles maison, avec leur texte de référence ; le dictionnaire de la division (on y ajoute ou retire un mot) ; les contestations.
+Menu **Paramètres** → **Correcteur** : toutes les règles maison, avec leur texte de référence ; le dictionnaire de la division (on y ajoute ou retire un mot) ; les contestations.
 
 Le chef de division et l'administrateur tranchent les contestations : **Écarter la règle pour la division** (elle ne s'applique plus à personne) ou **Maintenir la règle**, avec une réponse si besoin. Ils peuvent aussi écarter ou rétablir une règle directement. La dernière décision sur une règle fait foi.

@@ -7324,3 +7324,38 @@ a.mention:hover { background: var(--background-action-low-blue-france-hover); }
 .console__commande { cursor: pointer; }
 /* 0.29.5 : aperçus des liens de l'outil, sous la bulle. */
 .bulle-tchat__apercus { display: flex; flex-direction: column; gap: 0.375rem; margin-top: 0.375rem; }
+
+/* §STYLE-LANCEUR — Version 0.29.6 : le menu des paramètres en familles et en vignettes, quatre par ligne. */
+.barre--ouverte { z-index: 57; } /* un panneau ouvert passe au-dessus de la bulle de la messagerie */
+.panneau--parametres { width: 25rem; max-height: calc(100vh - 6rem); max-height: calc(100dvh - 6rem); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 0.75rem; }
+.lanceur__entete { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.25rem; }
+.lanceur__entete .panneau__titre, .lanceur__entete .panneau__etat { margin: 0; }
+.lanceur__entete .panneau__etat { gap: 0.375rem; font-size: 0.75rem; white-space: nowrap; }
+.lanceur + .lanceur { margin-top: 0.375rem; padding-top: 0.375rem; border-top: 1px solid var(--border-default-grey); }
+.lanceur__titre { margin: 0 0 0.125rem; font-size: 0.75rem; font-weight: 700; line-height: 1.25rem; letter-spacing: 0.02em; text-transform: uppercase; color: var(--text-mention-grey); }
+.lanceur__grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+.lanceur__grille li { padding: 0; }
+.lanceur__entree {
+  display: flex; flex-direction: column; align-items: center; gap: 0.3rem; width: 100%; min-height: 4rem; padding: 0.375rem 0.125rem;
+  border-radius: 0.75rem; font-size: 0.75rem; line-height: 1.1rem; text-align: center; text-wrap: balance; hyphens: none;
+  color: var(--text-default-grey); background: none; background-image: none; text-decoration: none; cursor: pointer;
+}
+.lanceur__entree:hover { background-color: var(--background-default-grey-hover); }
+.lanceur__entree:active { background-color: var(--background-default-grey-active); }
+.lanceur__entree:focus-visible { outline: 2px solid var(--border-active-blue-france, #0a76f6); outline-offset: 2px; }
+.lanceur__icone {
+  display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; flex: none;
+  border-radius: 50%; background: var(--background-alt-blue-france); color: var(--text-action-high-blue-france);
+  transition: transform 0.15s ease;
+}
+.lanceur__icone::before { --icon-size: 1.25rem; }
+.lanceur__entree:hover .lanceur__icone { transform: translateY(-1px); }
+@media (prefers-reduced-motion: reduce) { .lanceur__icone { transition: none; } .lanceur__entree:hover .lanceur__icone { transform: none; } }
+/* Sur téléphone, le panneau prend toute la largeur sous la barre, et défile s'il le faut. */
+@media (max-width: 36em) {
+  .panneau--parametres { position: fixed; top: calc(var(--hauteur-barre, 3.95rem) + 0.375rem); left: 0.5rem; right: 0.5rem; width: auto; max-width: none; max-height: calc(100dvh - 5rem); }
+}
+/* 0.29.6 : pied de page, liens sur leur ligne ; sur téléphone, place laissée à la bulle de la messagerie. */
+.pied__liens { margin-bottom: 0.125rem; }
+.pied__liens a { white-space: nowrap; }
+@media (max-width: 36em) { .pied { padding-bottom: 5.5rem; } }

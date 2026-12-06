@@ -4,7 +4,7 @@ L'outil peut s'ouvrir dans sa propre fenêtre, débarrassé des menus de Grist, 
 
 ## Le pas-à-pas {#pas-a-pas}
 
-Menu **Paramètres** → **Installer l'application** : le lien de l'outil, un bouton pour le copier, un QR code à scanner avec le téléphone, et les étapes pour Windows, iPhone/iPad et Android. L'onglet qui correspond à votre appareil s'ouvre de lui-même.
+Trois chemins y mènent : menu **Paramètres** → **Installer** (famille Réglages), le lien **Installer comme application** en bas de chaque page, ou la recherche (Ctrl K, « installer »). La page donne le lien de l'outil, un bouton pour le copier, un QR code à scanner avec le téléphone, et les étapes pour Windows, iPhone/iPad et Android. L'onglet qui correspond à votre appareil s'ouvre de lui-même.
 
 ## Les mises à jour {#mises-a-jour}
 

@@ -6,6 +6,22 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.29.6 — menu des paramètres en familles (6 décembre 2026)
+
+- Le **menu des paramètres** est rangé en familles (La division, Écrire, Ranger et outiller,
+  Réglages, Administration pour l'administrateur, Aide) et présenté en **vignettes**, quatre par
+  ligne : il tient sur l'écran d'un téléphone (vingt-deux liens les uns sous les autres en
+  dépassaient). Libellés raccourcis, nom complet au survol ; sur téléphone, le menu occupe la
+  largeur de l'écran et passe au-dessus de la bulle de la messagerie. L'état de la mise à jour
+  remonte sur la ligne du titre. Le Diagnostic a sa propre icône.
+- **Installer comme application** en bas de chaque page, avec les autres liens du pied, désormais
+  sur leur ligne ; sur téléphone, le pied laisse la place à la bulle de la messagerie.
+- **Rechercher partout** trouve aussi les pages Installer comme application, Le correcteur,
+  Modèles de dossiers, Étiquettes et Diagnostic technique (Gérer l'équipe et Espace technicien
+  pour l'administrateur), et les gestes Visite guidée et Un avis, un souci ?, pour tout le monde.
+- Aide mise à jour (Premiers pas, Installer l'application, Rechercher partout et les articles qui
+  citent le menu).
+
 ## 0.29.5 — aperçus des liens de l'outil (5 décembre 2026)
 
 - Dans la messagerie, un lien de l'outil collé dans un message (dossier, procédure ou document,

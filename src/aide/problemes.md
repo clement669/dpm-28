@@ -16,7 +16,7 @@ L'outil explique ce qui s'est passé et vous rassure : vos données sont dans Gr
 
 ## L'outil ne se met pas à jour {#mise-a-jour}
 
-Menu **Paramètres** → **Diagnostic technique** → **Recharger l'outil (dernière version)**. Sur iPhone, vous pouvez aussi fermer complètement l'application (balayer vers le haut dans le sélecteur d'apps), puis la rouvrir.
+Menu **Paramètres** → **Diagnostic** → **Recharger l'outil (dernière version)**. Sur iPhone, vous pouvez aussi fermer complètement l'application (balayer vers le haut dans le sélecteur d'apps), puis la rouvrir.
 
 ## « Une nouvelle version de l'outil est en ligne » {#nouvelle-version}
 
