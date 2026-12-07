@@ -163,6 +163,9 @@ export function styleFeuille(r: ReglagesDocument): CSSProperties {
     ["--taille" as string]: `${r.taille}pt`,
     ["--interligne" as string]: String(r.interligne),
     padding: `${r.marges.haut}cm ${r.marges.droite}cm ${r.marges.bas}cm ${r.marges.gauche}cm`,
+    // 0.29.10 : les marges du document, reprises à l'impression et dans le PDF quelle que soit la
+    // largeur de l'écran (sur téléphone, la feuille à l'écran a des marges étroites).
+    ["--marges" as string]: `${r.marges.haut}cm ${r.marges.droite}cm ${r.marges.bas}cm ${r.marges.gauche}cm`,
   };
 }
 

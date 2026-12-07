@@ -591,6 +591,9 @@ function PageProcedure({ p }: { p: Procedure }) {
       )}
 
       {!lectureSeule && <div className="procedure__ruban"><RubanProcedure editeur={editeur} actionsRef={actionsRef} envoiImage={suivi.envoiImage} /></div>}
+      {/* 0.29.10 : une page A4 sans marge du navigateur, posée par la page elle-même (la règle « page
+          nommée » de la feuille de style n'est pas suivie partout) ; les marges sont celles du document. */}
+      <style>{"@media print { @page { size: A4; margin: 0; } }"}</style>
       <article className="procedure__feuille">
         <EditeurProcedure procedure={p} lectureSeule={lectureSeule} onSuivi={setSuivi} editeurRef={editeurRef} onEditeur={setEditeur} actionsRef={actionsRef} />
       </article>

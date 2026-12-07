@@ -6,6 +6,14 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.29.10 — marges à l'impression (7 décembre 2026)
+
+- Impression des écrits : les marges sont celles du document, comme à l'écran, et l'en-tête de
+  courrier occupe toute la largeur du texte. Le navigateur imprimait avec ses propres marges ; la
+  page, plus étroite, prenait alors la mise en page « téléphone » (marges étroites). La page A4
+  sans marge du navigateur est désormais posée par la page du document elle-même.
+- Export PDF depuis un téléphone : mêmes marges que sur ordinateur.
+
 ## 0.29.9 — export PDF des écrits (7 décembre 2026)
 
 - Bouton **PDF** sur les documents et les procédures : la feuille telle qu'à l'écran, page A4 par
