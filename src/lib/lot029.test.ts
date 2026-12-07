@@ -7,7 +7,9 @@
 import { describe, expect, it } from "vitest";
 import { score } from "../components/RecherchePartout";
 import { repereDepuisAdresse, reperesDuTexte } from "./ici";
-import { docxDepuisDocument } from "./exportWord";
+import { docxDepuisDocument, iconesDuDocument } from "./exportWord";
+import { chercherIcones } from "./icones";
+import { readFileSync } from "node:fs";
 import { unzipSync, strFromU8 } from "fflate";
 
 describe("Rechercher partout", () => {
@@ -87,5 +89,21 @@ describe("listes mélangées en Word (0.29.7)", () => {
     // item 1 : niveau 1, puces (numId 1) ; item 3 : niveau 1, numéros, à partir de 3
     expect(corps).toMatch(/<w:ilvl w:val="1"\/><w:numId w:val="1"\/>.*item 1/);
     expect(num).toContain('<w:lvlOverride w:ilvl="1"><w:startOverride w:val="3"/>');
+  });
+});
+
+describe("icônes (0.29.8)", () => {
+  const brut = JSON.parse(readFileSync("public/icones/catalogue.json", "utf8")) as { icones: [string, number, number, string, string][] };
+  const icones = brut.icones.map(([nom, jeu, famille, mots, dessin]) => ({ nom, jeu, famille, mots, dessin, cle: `${nom.replace(/-/g, " ")} ${mots}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), plein: nom.endsWith("-fill") }));
+  it("trouve en français comme en anglais, sans doublon de nom", () => {
+    expect(new Set(icones.map((i) => i.nom)).size).toBe(icones.length);
+    expect(chercherIcones(icones, "calendrier").some((i) => i.nom === "calendar-line")).toBe(true);
+    expect(chercherIcones(icones, "calendar", { style: "fill" }).every((i) => i.plein)).toBe(true);
+    expect(icones.every((i) => i.dessin.length > 10)).toBe(true);
+  });
+  it("une icône par couleur pour Word", () => {
+    const ic = (couleur?: string) => ({ type: "icone", attrs: { nom: "a", dessin: "<path d='M0 0'/>" }, marks: couleur ? [{ type: "textStyle", attrs: { color: couleur } }] : [] });
+    const doc = { type: "doc", content: [{ type: "paragraph", content: [ic(), ic(), ic("#000091")] }] };
+    expect(iconesDuDocument(doc as never).map((i) => i.couleur)).toEqual(["#161616", "#000091"]);
   });
 });

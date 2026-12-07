@@ -30,6 +30,8 @@ import { Fragment, RefObject, useEffect, useRef, useState } from "react";
 import { INTERLIGNES, MARGES_TYPES, Marges, POLICES, reglagesDe, ReglagesDocument, TAILLES } from "../lib/editeurProcedure";
 import { useEcranEtroit } from "../hooks/useEcranEtroit";
 import { BulleFlottante } from "./BulleFlottante";
+import { CatalogueIcones } from "./CatalogueIcones";
+import { libelleIcone, type Icone } from "../lib/icones";
 import type { ActionsEcrit } from "./EditeurProcedure";
 
 /** Couleurs du texte : lisibles sur fond blanc (contraste suffisant), dans l'esprit du DSFR. */
@@ -86,6 +88,22 @@ export function RubanProcedure({ editeur, actionsRef, envoiImage }: { editeur: E
   const [couleur, setCouleur] = useState<HTMLElement | null>(null);
   const [page, setPage] = useState<HTMLElement | null>(null);
   const [menu, setMenu] = useState<"" | "texte" | "paragraphe" | "inserer">("");
+  const [icones, setIcones] = useState(false);
+  /** 0.29.8 : l'icône choisie, à l'endroit du curseur, avec la couleur et la taille du texte autour. */
+  const insererIcone = (i: Icone) => {
+    setIcones(false);
+    editeur
+      ?.chain()
+      .focus()
+      .command(({ tr, state }) => {
+        const type = state.schema.nodes.icone;
+        if (!type) return false;
+        tr.replaceSelectionWith(type.create({ nom: i.nom, dessin: i.dessin, libelle: libelleIcone(i.nom, i.mots) }), true);
+        return true;
+      })
+      .run();
+  };
+  const catalogue = icones && <CatalogueIcones onChoisir={insererIcone} onFermer={() => { setIcones(false); editeur?.commands.focus(); }} />;
   const etroit = useEcranEtroit();
   const rubanMobile = useRef<HTMLDivElement>(null);
   // Un menu ouvert se referme quand on touche ailleurs (la feuille, la page) ou qu'on appuie sur Échap.
@@ -293,6 +311,7 @@ export function RubanProcedure({ editeur, actionsRef, envoiImage }: { editeur: E
             <div className="ruban-mobile__cases">
               {caseMenu(etat?.lien ? "Modifier le lien" : "Lien", etat?.lien, () => setLien(editeur?.getAttributes("link").href ?? ""), icone("fr-icon-link"))}
               {caseMenu("Image", undefined, () => fichier.current?.click(), icone("fr-icon-image-add-line"), false, !actionsRef)}
+              {caseMenu("Icône", undefined, () => setIcones(true), icone("fr-icon-shapes-line"))}
               {caseMenu(etat?.enTete ? "Aller à l'en-tête" : "En-tête de courrier", etat?.enTete, () => actionsRef?.current?.insererEnTete(), icone("fr-icon-layout-top-line"), false, !actionsRef)}
               <button type="button" className="ruban-mobile__case" disabled={!actif} onMouseDown={(e) => e.preventDefault()} onClick={(e) => { setPage(e.currentTarget); }}>
                 <span className="ruban-mobile__visuel" aria-hidden="true">{icone("fr-icon-layout-line")}</span>
@@ -302,6 +321,7 @@ export function RubanProcedure({ editeur, actionsRef, envoiImage }: { editeur: E
           </div>
         )}
         {champFichier}
+        {catalogue}
         {envoiImage && <span className="ruban__envoi" role="status"><span className="fr-icon-refresh-line fr-icon--sm" aria-hidden="true" /> {envoiImage}</span>}
         {saisieLien}
         {page && editeur && r && <BulleMiseEnPage ancre={page} editeur={editeur} r={r} onFermer={() => { setPage(null); setMenu(""); }} />}
@@ -356,8 +376,10 @@ export function RubanProcedure({ editeur, actionsRef, envoiImage }: { editeur: E
       <div className="ruban__groupe" aria-label="Insérer">
         {bouton(etat?.lien ? "Modifier le lien" : "Ajouter un lien", "Ctrl K", etat?.lien, () => setLien(editeur?.getAttributes("link").href ?? ""), icone("fr-icon-link"))}
         {bouton("Insérer une image (ou collez-la, ou glissez-la dans le texte)", "", undefined, () => fichier.current?.click(), icone("fr-icon-image-add-line"), !actionsRef)}
+        {bouton("Insérer une icône (DSFR, Remix Icon)", "", undefined, () => setIcones(true), icone("fr-icon-shapes-line"))}
         {bouton(etat?.enTete ? "Aller à l'en-tête" : "Insérer l'en-tête de courrier (bloc-marque, date, suivi par)", "", etat?.enTete, () => actionsRef?.current?.insererEnTete(), <><span className="fr-icon-layout-top-line fr-icon--sm" aria-hidden="true" /><span className="ruban__texte">En-tête</span></>, !actionsRef)}
         {champFichier}
+        {catalogue}
       </div>
       <div className="ruban__groupe" aria-label="Mise en page">
         <button type="button" className="ruban__bouton ruban__bouton--texte" aria-haspopup="dialog" disabled={!actif} title="Police, taille et interligne par défaut, marges" onMouseDown={(e) => e.preventDefault()} onClick={(e) => setPage(page ? null : e.currentTarget)}>

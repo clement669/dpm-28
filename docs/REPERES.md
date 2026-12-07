@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-637 repères, en 87 domaines.
+642 repères, en 87 domaines.
 
 ## ACCUEIL
 
@@ -475,6 +475,9 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ECRITS-ENTETE` | Le nœud en-tête (schéma). Ses valeurs vides se remplissent automatiquement à | `src/lib/editeurProcedure.ts` |
 | `§ECRITS-ENTETE-VUE` | Version 0.21.0 : l'en-tête d'un courrier, inséré d'un clic. | `src/components/VueEnTete.tsx` |
 | `§ECRITS-FEUILLE` | Les réglages du document, appliqués à la feuille : une page A4 (21 cm), les | `src/components/EditeurProcedure.tsx` |
+| `§ECRITS-ICONE-NOEUD` | Version 0.29.8 : une icône dans le texte, comme une lettre. Elle garde son | `src/lib/editeurProcedure.ts` |
+| `§ECRITS-ICONES` | Version 0.29.8 : les icônes qu'on insère dans un document ou une procédure. | `src/lib/icones.ts` |
+| `§ECRITS-ICONES-CHOIX` | Version 0.29.8 : la fenêtre pour choisir une icône à insérer dans le texte. | `src/components/CatalogueIcones.tsx` |
 | `§ECRITS-IMAGES` | Le nœud image (schéma). | `src/lib/editeurProcedure.ts` |
 | `§ECRITS-IMAGES-FICHIERS` | Version 0.21.0 : préparer une image avant de la ranger, et la relire. | `src/technique/images.ts` |
 | `§ECRITS-IMAGES-SVG` | Version 0.21.1 : un SVG (le bloc-marque d'origine, par exemple) est un dessin | `src/technique/images.ts` |
@@ -707,6 +710,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§OUTILS-ICONES` | Version 0.29.8 : fabrique le catalogue des icônes insérables dans les écrits | `outils/icones.mjs` |
 | `§OUTILS-REPERES` | Fabrique docs/REPERES.md, la table des repères « § » semés dans le code. | `outils/reperes.mjs` |
 
 ## PAGE
@@ -958,6 +962,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-CURSEUR-TON` | Lot 7 : curseur de ton | `src/styles/app.css` |
 | `§STYLE-DOCUMENTATION` | Lot 8 : documentation | `src/styles/app.css` |
 | `§STYLE-ECRITS-021` | Version 0.21.0 : ruban enrichi, images, en-tête, bulles. | `src/styles/app.css` |
+| `§STYLE-ECRITS-ICONES` | Version 0.29.8 : les icônes dans le texte, et la fenêtre pour les choisir. | `src/styles/app.css` |
 | `§STYLE-ECRITS-IMPRESSION` | Version 0.29.7 : on n'imprime que la feuille, telle qu'elle est. | `src/styles/app.css` |
 | `§STYLE-ECRITS-LISTES` | Version 0.29.7 : listes à plusieurs niveaux, puces et numéros mélangés. Les | `src/styles/app.css` |
 | `§STYLE-ELEMENTS-DATES` | Éléments datés | `src/styles/app.css` |

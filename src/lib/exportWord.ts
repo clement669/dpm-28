@@ -51,6 +51,8 @@ export interface EnTeteResolu {
 
 export interface Ressources {
   images?: Map<number, ImageWord>;
+  /** 0.29.8 : les icônes dessinées en PNG, par clé « couleur|dessin » (voir iconesDuDocument). */
+  icones?: Map<string, ImageWord>;
   enTete?: (a: AttrsEnTete) => EnTeteResolu;
 }
 
@@ -105,7 +107,7 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
   const reglages = reglagesDe(doc.attrs);
   const liens: string[] = [];
   const medias: { nom: string; octets: Uint8Array }[] = [];
-  const mediaParPiece = new Map<number, string>();
+  const mediaParPiece = new Map<number | string, string>();
   let dessins = 0;
   // Une liste numérotée = une numérotation propre (elle repart à son premier numéro) ; les puces se partagent la n° 1.
   const numerotations: [number, number][] = [];
@@ -123,6 +125,18 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
     const rid = `rIdImg${medias.length + 1}`;
     medias.push({ nom: `image${medias.length + 1}.${/png/i.test(img.type) ? "png" : "jpeg"}`, octets: img.octets });
     mediaParPiece.set(piece, rid);
+    return rid;
+  };
+
+  /** Le fichier d'une icône (une par couleur et par dessin). */
+  const mediaIcone = (cle: string): string | null => {
+    const deja = mediaParPiece.get(cle);
+    if (deja) return deja;
+    const img = ressources.icones?.get(cle);
+    if (!img) return null;
+    const rid = `rIdImg${medias.length + 1}`;
+    medias.push({ nom: `image${medias.length + 1}.png`, octets: img.octets });
+    mediaParPiece.set(cle, rid);
     return rid;
   };
 
@@ -152,6 +166,14 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
     (noeuds ?? [])
       .map((n) => {
         if (n.type === "hardBreak") return "<w:r><w:br/></w:r>";
+        if (n.type === "icone") {
+          // 0.29.8 : une petite image dans la ligne, à la taille du texte (§ECRITS-ICONES).
+          const { cle, taille } = cleIcone(n, reglages.taille);
+          const rid = mediaIcone(cle);
+          if (!rid) return "";
+          const cm = (taille * 1.15) / 28.3465;
+          return dessin(rid, cm, cm, String(n.attrs?.libelle ?? ""), null, "");
+        }
         if (n.type !== "text" || !n.text) return "";
         const m = new Map((n.marks ?? []).map((x) => [x.type, x.attrs ?? {}]));
         const lien = m.get("link")?.href;
@@ -326,6 +348,29 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
 }
 
 /** Les pièces jointes images d'un texte (à aller chercher avant l'export). */
+/** La couleur et la taille (points) d'une icône, d'après le texte qui l'entoure ; sa clé d'image. */
+export function cleIcone(n: Noeud, tailleDocument: number): { cle: string; couleur: string; taille: number } {
+  const style = (n.marks ?? []).find((m) => m.type === "textStyle")?.attrs ?? {};
+  const couleur = typeof style.color === "string" && /^#[0-9a-f]{6}$/i.test(style.color) ? style.color.toLowerCase() : "#161616";
+  const taille = typeof style.fontSize === "string" && parseFloat(style.fontSize) > 0 ? parseFloat(style.fontSize) : tailleDocument;
+  return { cle: `${couleur}|${String(n.attrs?.dessin ?? "")}`, couleur, taille };
+}
+
+/** Les icônes d'un document, une par couleur et par dessin, à dessiner avant l'export. */
+export function iconesDuDocument(doc: Noeud): { cle: string; dessin: string; couleur: string }[] {
+  const t = reglagesDe(doc.attrs).taille;
+  const vues = new Map<string, { cle: string; dessin: string; couleur: string }>();
+  const parcourir = (n: Noeud) => {
+    if (n.type === "icone" && n.attrs?.dessin) {
+      const { cle, couleur } = cleIcone(n, t);
+      vues.set(cle, { cle, dessin: String(n.attrs.dessin), couleur });
+    }
+    for (const e of n.content ?? []) parcourir(e);
+  };
+  parcourir(doc);
+  return [...vues.values()];
+}
+
 export function piecesDuDocument(doc: Noeud): number[] {
   const pieces = new Set<number>();
   const parcourir = (n: Noeud) => {

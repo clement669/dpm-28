@@ -11,7 +11,8 @@
  *  - 0.21.0 : police (Arial ou Marianne), taille, couleur, alignement et interligne des paragraphes ;
  *    réglages du document lui-même (police, taille et interligne par défaut, marges), portés par le
  *    nœud racine et modifiés par des étapes comme le reste, donc partagés en direct ; images
- *    (§ECRITS-IMAGES) et en-tête automatique (§ECRITS-ENTETE).
+ *    (§ECRITS-IMAGES) et en-tête automatique (§ECRITS-ENTETE) ;
+ *  - 0.29.8 : icônes dans le texte (§ECRITS-ICONES), qui gardent leur dessin.
  *
  * Les nœuds « image » et « enTete » sont décrits ici pour le schéma ; leur affichage interactif
  * (poignées, calendrier, liste des agents) est branché par l'éditeur (vues).
@@ -21,6 +22,7 @@ import StarterKit from "@tiptap/starter-kit";
 import TextAlign from "@tiptap/extension-text-align";
 import { Color, FontFamily, FontSize, TextStyle } from "@tiptap/extension-text-style";
 import { Extension } from "@tiptap/core";
+import { urlIcone } from "./icones";
 
 /* ------------------------------------------------------------------------------------------------
  * §ECRITS-REGLAGES — Les réglages du document.
@@ -249,6 +251,54 @@ export function extensionEnTete(vue?: NodeViewRenderer) {
 }
 
 /* ------------------------------------------------------------------------------------------------
+ * §ECRITS-ICONE-NOEUD — Version 0.29.8 : une icône dans le texte, comme une lettre. Elle garde son
+ * dessin (le document se suffit à lui-même) et prend la couleur et la taille du texte : un masque
+ * CSS peint de la couleur du texte (currentColor).
+ * --------------------------------------------------------------------------------------------- */
+
+export interface AttrsIcone {
+  nom: string;
+  /** Le contenu de la balise svg (grille de 24 × 24). */
+  dessin: string;
+  /** Ce qu'un lecteur d'écran en dit. */
+  libelle: string;
+}
+
+export const IconeTexte = Node.create({
+  name: "icone",
+  group: "inline",
+  inline: true,
+  atom: true,
+  selectable: true,
+  draggable: true,
+  addAttributes() {
+    return {
+      nom: { default: "", rendered: false },
+      dessin: { default: "", rendered: false },
+      libelle: { default: "", rendered: false },
+    };
+  },
+  parseHTML: () => [
+    {
+      tag: "span[data-icone]",
+      getAttrs: (el) => ({ nom: el.getAttribute("data-icone") ?? "", dessin: el.getAttribute("data-dessin") ?? "", libelle: el.getAttribute("aria-label") ?? "" }),
+    },
+  ],
+  renderHTML: ({ node }) => [
+    "span",
+    {
+      class: "icone-ecrit",
+      "data-icone": node.attrs.nom,
+      "data-dessin": node.attrs.dessin,
+      role: "img",
+      "aria-label": node.attrs.libelle || node.attrs.nom,
+      style: `--icone: ${urlIcone(String(node.attrs.dessin))}`,
+    },
+  ],
+  renderText: () => "",
+});
+
+/* ------------------------------------------------------------------------------------------------
  * L'ensemble.
  * --------------------------------------------------------------------------------------------- */
 
@@ -273,6 +323,7 @@ export function extensionsProcedure(vues: { image?: NodeViewRenderer; enTete?: N
     TextAlign.configure({ types: ["heading", "paragraph"], alignments: ["left", "center", "right", "justify"] }),
     Interligne,
     ListesMelangees,
+    IconeTexte,
     extensionImage(vues.image),
     extensionEnTete(vues.enTete),
   ];

@@ -6,6 +6,16 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.29.8 — icônes dans les écrits (7 décembre 2026)
+
+- **Insérer une icône** dans un document ou une procédure : un catalogue d'environ 3 000 icônes, celles
+  du DSFR et celles de Remix Icon 4.5.0 (licence Apache 2.0) qui n'y sont pas, avec une recherche en
+  français ou en anglais, les familles, contour ou plein, et les dernières choisies en tête. Le
+  catalogue ne se charge qu'à la première ouverture.
+- L'icône prend la couleur et la taille du texte, garde son dessin dans le document (historique,
+  impression), et devient une petite image dans Word.
+- Catalogue fabriqué par `node outils/icones.mjs`.
+
 ## 0.29.7 — listes à plusieurs niveaux, impression des écrits (7 décembre 2026)
 
 - **Listes mélangées** dans les documents et les procédures : sous « 1. Titre », une sous-liste à

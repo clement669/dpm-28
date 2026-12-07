@@ -42,7 +42,8 @@ import {
   rechercherProcedures, Seance, seancesDuJournal, statutProcedure, StatutProcedure, texteDuDocument, versLigneJournal, versPresence,
 } from "../lib/procedures";
 import { lienVers } from "../navigation";
-import { docxDepuisDocument, ImageWord, nomFichierWord, piecesDuDocument } from "../lib/exportWord";
+import { docxDepuisDocument, iconesDuDocument, ImageWord, nomFichierWord, piecesDuDocument } from "../lib/exportWord";
+import { pngIcone } from "../lib/icones";
 import { aujourdhuiIso, CLE_PAPIER, ligneDate, lirePapier, PapierEnTete } from "../lib/papierEnTete";
 import { octetsImage } from "../technique/images";
 import { lignesDuSuivi } from "../components/VueEnTete";
@@ -56,8 +57,12 @@ async function telechargerWord(editeur: Editor | null, titre: string, papier: Pa
   if (json.content?.some((n) => n.type === "enTete") && papier.blocMarque) pieces.push(papier.blocMarque.piece);
   const images = new Map<number, ImageWord>();
   await Promise.all(pieces.map(async (p) => images.set(p, await octetsImage(p)).size).map((x) => x.catch(() => 0)));
+  // 0.29.8 : les icônes, dessinées en PNG dans leur couleur.
+  const icones = new Map<string, ImageWord>();
+  await Promise.all(iconesDuDocument(json).map(async (i) => icones.set(i.cle, { octets: await pngIcone(i.dessin, i.couleur, 128), type: "image/png" }).size).map((x) => x.catch(() => 0)));
   const octets = docxDepuisDocument(json, titre, {
     images,
+    icones,
     enTete: (a) => ({
       service: a.service ?? papier.service,
       suivi: lignesDuSuivi(a, papier, agents),

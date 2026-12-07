@@ -99,6 +99,15 @@ ONLYOFFICE ; une ligne y a été corrigée, décrite dans `public/correcteur/LIS
 et l'AGPL v3 sont compatibles : l'ensemble reste distribué sous AGPL v3, Grammalecte sous sa
 propre licence.
 
+## Icônes : DSFR et Remix Icon
+
+Le catalogue des icônes à insérer dans les écrits (`public/icones/catalogue.json`, fabriqué par
+`outils/icones.mjs`) reprend les icônes du Système de design de l'État (paquet `@gouvfr/dsfr`) et
+celles de **Remix Icon** 4.5.0 (Remix Design) qui n'y sont pas, sous licence Apache 2.0 (texte dans
+`public/icones/LICENCE-REMIXICON.txt`). La version est volontairement tenue à la 4.5.0 : les
+versions suivantes de Remix Icon sont publiées sous une licence propre, qui n'est plus une licence
+libre au sens strict.
+
 ## Tesseract, pdf.js et pdf-lib
 
 La lecture des documents numérisés (dossier `ocr/` de la publication, copié depuis les

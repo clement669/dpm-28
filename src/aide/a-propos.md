@@ -33,4 +33,4 @@ Un contrôle automatique ne voit pas tout. Si une page vous résiste, au clavier
 
 ## Ce qu'il doit aux autres {#credits}
 
-L'outil repose sur des briques libres et publiques, que je remercie : le Système de design de l'État (DSFR), Grist et son instance de l'État, React, Leaflet, le Plan IGN, et les données ouvertes du ministère de l'Éducation nationale, de Service-Public, du ministère de l'Intérieur, de geo.api.gouv.fr et de la Base Adresse Nationale.
+L'outil repose sur des briques libres et publiques, que je remercie : le Système de design de l'État (DSFR), Remix Icon (icônes, licence Apache 2.0), Grist et son instance de l'État, React, Leaflet, le Plan IGN, et les données ouvertes du ministère de l'Éducation nationale, de Service-Public, du ministère de l'Intérieur, de geo.api.gouv.fr et de la Base Adresse Nationale.

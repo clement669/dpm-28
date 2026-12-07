@@ -27,7 +27,13 @@ Le ruban suit l'ordre dans lequel on s'en sert :
 - la **police** (Arial ou Marianne) et la **taille** d'un passage. « (doc.) » désigne celles du document ;
 - **gras**, *italique*, souligné, et la **couleur** du texte (une palette de couleurs lisibles, ou Automatique) ;
 - l'**alignement** du paragraphe (à gauche, centré, à droite, justifié) et son **interligne** ;
-- les listes, l'encadré « À retenir », le séparateur, les liens.
+- les listes, l'encadré « À retenir », le séparateur, les liens, les images et les [icônes](aide:documents#icones).
+
+### Icônes {#icones}
+
+Le bouton **Insérer une icône** du ruban (menu **Insérer** sur téléphone) ouvre un catalogue d'environ 3 000 icônes : celles du DSFR, que vous voyez partout dans l'outil, et celles de Remix Icon. Cherchez en français ou en anglais (« calendrier », « téléphone », « mail »), choisissez une famille, le contour ou le plein ; un clic insère l'icône là où se trouve le curseur, et **Entrée** dans la recherche insère la première. Vos dernières icônes reviennent en tête.
+
+Une icône se comporte comme une lettre : elle prend la **couleur** et la **taille** du texte qui l'entoure (sélectionnez-la et changez la couleur comme pour un mot), se déplace, s'efface. Elle s'imprime, et devient une petite image dans Word.
 
 ### Listes à plusieurs niveaux {#listes}
 
