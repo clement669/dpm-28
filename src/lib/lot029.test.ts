@@ -9,6 +9,7 @@ import { score } from "../components/RecherchePartout";
 import { repereDepuisAdresse, reperesDuTexte } from "./ici";
 import { docxDepuisDocument, iconesDuDocument } from "./exportWord";
 import { chercherIcones } from "./icones";
+import { profilSRVB } from "./exportPdf";
 import { readFileSync } from "node:fs";
 import { unzipSync, strFromU8 } from "fflate";
 
@@ -105,5 +106,16 @@ describe("icônes (0.29.8)", () => {
     const ic = (couleur?: string) => ({ type: "icone", attrs: { nom: "a", dessin: "<path d='M0 0'/>" }, marks: couleur ? [{ type: "textStyle", attrs: { color: couleur } }] : [] });
     const doc = { type: "doc", content: [{ type: "paragraph", content: [ic(), ic(), ic("#000091")] }] };
     expect(iconesDuDocument(doc as never).map((i) => i.couleur)).toEqual(["#161616", "#000091"]);
+  });
+});
+
+describe("profil sRVB du PDF (0.29.9)", () => {
+  it("est un profil ICC v2 bien formé", () => {
+    const p = profilSRVB();
+    const v = new DataView(p.buffer);
+    expect(v.getUint32(0)).toBe(p.length);
+    expect(String.fromCharCode(...p.slice(36, 40))).toBe("acsp");
+    expect(String.fromCharCode(...p.slice(16, 20))).toBe("RGB ");
+    expect(v.getUint32(128)).toBe(9);
   });
 });

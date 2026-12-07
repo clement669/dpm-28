@@ -40,5 +40,6 @@ Un clic sur une séance montre le texte **tel qu'il était à la fin de celle-ci
 
 - **Discussion** : un fil propre à la procédure, visible de toute la division. Vous êtes prévenu des nouveaux messages si vous avez créé la procédure ou si vous avez déjà écrit dans ce fil.
 - **Word** : la procédure en .docx, avec ses titres, ses listes et ses liens.
+- **PDF** : la feuille en PDF d'un clic, au texte cherchable, prête à archiver ([le détail](aide:documents#word)).
 - **Imprimer** : la feuille seule, page par page, avec les marges du document (ni titre, ni résumé, ni boutons).
 - **Retirer** : la procédure quitte la liste, mais rien n'est effacé. **Voir les procédures retirées de la bibliothèque**, en bas de la liste, permet de la retrouver et de la remettre en usage.

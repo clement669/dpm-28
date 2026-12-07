@@ -81,6 +81,25 @@ async function telechargerWord(editeur: Editor | null, titre: string, papier: Pa
   window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+/**
+ * §ECRITS-PDF-BOUTON — Version 0.29.9 : le PDF de la feuille, tel qu'à l'écran (§ECRITS-PDF). Le
+ * module qui le fabrique ne se charge qu'au premier clic.
+ */
+async function telechargerPdf(titre: string, auteur: string, sujet: string) {
+  const feuille = document.querySelector<HTMLElement>(".procedure__feuille:not(.export-pdf) .procedure__editeur");
+  if (!feuille) throw new Error("la feuille n'est pas encore affichée");
+  const { exporterPdf } = await import("../lib/exportPdf");
+  const octets = await exporterPdf(feuille, { titre: titre || "Document", auteur, sujet: sujet || undefined });
+  const url = URL.createObjectURL(new Blob([new Uint8Array(octets)], { type: "application/pdf" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nomFichierWord(titre).replace(/\.docx$/, ".pdf");
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 /** §PROCEDURES-MOTS — Ce qui change, dans les phrases, entre une procédure et un document. */
 const MOTS = {
   Procédure: {
@@ -426,6 +445,7 @@ function PageProcedure({ p }: { p: Procedure }) {
   const [brouillon, setBrouillon] = useState("");
   const [valider, setValider] = useState(false);
   const [retirer, setRetirer] = useState(false);
+  const [pdf, setPdf] = useState<"" | "en cours" | { erreur: string }>("");
   const [voir, setVoir] = useState<{ titre: string; version: number; sousTitre: string } | null>(null);
   const lectureSeule = Boolean(m.enTantQue) || p.archivee;
   const qui = (email: string) => nomAgent(trouverAgent(m.agents, email)) || email;
@@ -495,12 +515,34 @@ function PageProcedure({ p }: { p: Procedure }) {
             {(nonLu > 0 || messages > 0) && <span className={`pastille-nombre${nonLu ? " pastille-nombre--nouveau" : ""}`} aria-hidden="true">{nonLu || messages}</span>}
           </button>
           <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-file-download-line fr-btn--icon-left" title="Télécharger en Word (.docx)" onClick={() => void telechargerWord(editeurRef.current, p.titre, lirePapier(m.configuration[CLE_PAPIER]), m.agents)}>Word</button>
+          <button
+            type="button"
+            className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-file-pdf-line fr-btn--icon-left"
+            title="Télécharger en PDF (texte cherchable, prêt à archiver)"
+            disabled={pdf === "en cours"}
+            aria-busy={pdf === "en cours"}
+            onClick={() => {
+              setPdf("en cours");
+              telechargerPdf(p.titre, nomAgent(m.moi) || m.session.email, p.resume).then(
+                () => setPdf(""),
+                (x) => setPdf({ erreur: x instanceof Error ? x.message : String(x) }),
+              );
+            }}
+          >
+            {pdf === "en cours" ? "PDF…" : "PDF"}
+          </button>
           <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-printer-line fr-btn--icon-left" onClick={() => window.print()}>Imprimer</button>
           {!lectureSeule && (
             <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-archive-line fr-btn--icon-left" onClick={() => setRetirer(true)}>Retirer</button>
           )}
           <BoutonsRepere repere={repereEcrit(p)} />
         </div>
+        {typeof pdf === "object" && (
+          <div className="fr-alert fr-alert--error fr-alert--sm fr-mt-1w" role="alert">
+            <p>Le PDF n'a pas pu être fabriqué ({pdf.erreur}). Réessayez ; à défaut, Imprimer puis « Enregistrer au format PDF » donne la même page.</p>
+            <button type="button" className="fr-link--close fr-link" onClick={() => setPdf("")}>Fermer</button>
+          </div>
+        )}
       </header>
 
       <div className="procedure__barre">

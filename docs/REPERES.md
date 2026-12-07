@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-642 repères, en 87 domaines.
+645 repères, en 87 domaines.
 
 ## ACCUEIL
 
@@ -484,6 +484,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ECRITS-IMAGES-VUE` | Version 0.21.0 : une image dans un écrit. | `src/components/VueImage.tsx` |
 | `§ECRITS-LISTES-MELANGEES` | Version 0.29.7 : des listes à plusieurs niveaux, mélangées. | `src/lib/editeurProcedure.ts` |
 | `§ECRITS-MISE-EN-PAGE` | Les réglages du document : partagés en direct, comme le texte. | `src/components/RubanEcrit.tsx` |
+| `§ECRITS-PDF` | Version 0.29.9 : un document ou une procédure, téléchargé en PDF, d'un clic. | `src/lib/exportPdf.ts` |
+| `§ECRITS-PDF-BOUTON` | Version 0.29.9 : le PDF de la feuille, tel qu'à l'écran (§ECRITS-PDF). Le | `src/ecrans/Procedures.tsx` |
 | `§ECRITS-RECADRAGE` | La fenêtre de recadrage. | `src/components/VueImage.tsx` |
 | `§ECRITS-REGLAGES` | Les réglages du document. | `src/lib/editeurProcedure.ts` |
 | `§ECRITS-WORD` | Un document ou une procédure, téléchargé en Word (.docx). | `src/lib/exportWord.ts` |
@@ -965,6 +967,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-ECRITS-ICONES` | Version 0.29.8 : les icônes dans le texte, et la fenêtre pour les choisir. | `src/styles/app.css` |
 | `§STYLE-ECRITS-IMPRESSION` | Version 0.29.7 : on n'imprime que la feuille, telle qu'elle est. | `src/styles/app.css` |
 | `§STYLE-ECRITS-LISTES` | Version 0.29.7 : listes à plusieurs niveaux, puces et numéros mélangés. Les | `src/styles/app.css` |
+| `§STYLE-ECRITS-PDF` | Version 0.29.9 : la copie de la feuille, hors de l'écran, d'où l'on tire le PDF. | `src/styles/app.css` |
 | `§STYLE-ELEMENTS-DATES` | Éléments datés | `src/styles/app.css` |
 | `§STYLE-EQUIPE` | Équipe | `src/styles/app.css` |
 | `§STYLE-ESPACE-TECHNICIEN` | Lot 9 : espace technicien | `src/styles/app.css` |

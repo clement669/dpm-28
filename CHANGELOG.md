@@ -6,6 +6,18 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.29.9 — export PDF des écrits (7 décembre 2026)
+
+- Bouton **PDF** sur les documents et les procédures : la feuille telle qu'à l'écran, page A4 par
+  page A4, en un clic. Du vrai texte (sélectionnable, cherchable, sans reconnaissance de
+  caractères), polices intégrées et réduites aux lettres utilisées (Marianne ; Liberation Sans à
+  la place d'Arial, mêmes largeurs), images à 300 points par pouce à leur taille sur la page,
+  icônes en dessin vectoriel, liens cliquables ; pas de ligne coupée ni de titre seul en bas de
+  page. Structure PDF/A-2b : métadonnées XMP, profil sRVB (écrit par l'outil), identifiant,
+  langue ; non passé par un validateur officiel (veraPDF).
+- Impression et PDF : plus de pictogramme « lien externe » après les liens, ni de « cliquez pour
+  choisir » ou de bloc-marque vide dans l'en-tête.
+
 ## 0.29.8 — icônes dans les écrits (7 décembre 2026)
 
 - **Insérer une icône** dans un document ou une procédure : un catalogue d'environ 3 000 icônes, celles

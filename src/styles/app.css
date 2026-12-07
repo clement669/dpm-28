@@ -7416,3 +7416,18 @@ a.mention:hover { background: var(--background-action-low-blue-france-hover); }
 .icones__defilement { max-height: min(55vh, 30rem); overflow-y: auto; margin: 0 -0.25rem; padding: 0 0.25rem; }
 .icones__pied { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.75rem; font-size: 0.75rem; color: var(--text-mention-grey); }
 .icones__apercu { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 1.5rem; font-size: 0.875rem; color: var(--text-default-grey); }
+
+/* §STYLE-ECRITS-PDF — Version 0.29.9 : la copie de la feuille, hors de l'écran, d'où l'on tire le PDF.
+   Elle a la largeur d'une page A4 et rien de ce qui ne s'imprime pas. */
+.export-pdf.procedure__feuille { position: fixed; left: -100000px; top: 0; width: 21cm; max-width: none; margin: 0; border: none; border-radius: 0; box-shadow: none; pointer-events: none; }
+.export-pdf .procedure__editeur { min-height: 0; }
+.export-pdf .procedure__texte { min-height: 0; }
+.export-pdf :is(.image-ecrit__outils, .image-ecrit__poignee, .image-ecrit__mesure, .en-tete__outils, .en-tete__a-remplir, .en-tete__bloc-vide, .curseur-distant, .ProseMirror-gapcursor, .bulle-flottante) { display: none !important; }
+.export-pdf :is(.cor--faute, .cor--typo, .cor--style) { text-decoration: none !important; }
+.export-pdf .is-empty::before, .export-pdf [data-placeholder]::before { content: none !important; }
+@media print {
+  .procedure__feuille :is(.en-tete__a-remplir, .en-tete__bloc-vide) { display: none !important; }
+}
+/* Sur le papier, pas de pictogramme « lien externe » après les liens du texte. */
+.export-pdf .procedure__texte a[target="_blank"]::after { content: none !important; display: none !important; }
+@media print { .procedure__texte a[target="_blank"]::after { content: none !important; display: none !important; } }

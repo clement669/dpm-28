@@ -99,6 +99,13 @@ ONLYOFFICE ; une ligne y a été corrigée, décrite dans `public/correcteur/LIS
 et l'AGPL v3 sont compatibles : l'ensemble reste distribué sous AGPL v3, Grammalecte sous sa
 propre licence.
 
+## Polices du PDF : Marianne et Liberation Sans
+
+L'export en PDF des écrits intègre au fichier les lettres utilisées des polices **Marianne**
+(fournie avec le DSFR) et **Liberation Sans** 2.1.5 (Red Hat, Google ; licence SIL Open Font
+License 1.1, texte dans `src/polices/LICENCE-LIBERATION.txt`), qui remplace Arial avec exactement
+les mêmes largeurs de lettres. Le profil de couleur sRVB des PDF est écrit par l'outil lui-même.
+
 ## Icônes : DSFR et Remix Icon
 
 Le catalogue des icônes à insérer dans les écrits (`public/icones/catalogue.json`, fabriqué par
