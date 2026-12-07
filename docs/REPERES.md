@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-634 repères, en 87 domaines.
+637 repères, en 87 domaines.
 
 ## ACCUEIL
 
@@ -479,6 +479,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ECRITS-IMAGES-FICHIERS` | Version 0.21.0 : préparer une image avant de la ranger, et la relire. | `src/technique/images.ts` |
 | `§ECRITS-IMAGES-SVG` | Version 0.21.1 : un SVG (le bloc-marque d'origine, par exemple) est un dessin | `src/technique/images.ts` |
 | `§ECRITS-IMAGES-VUE` | Version 0.21.0 : une image dans un écrit. | `src/components/VueImage.tsx` |
+| `§ECRITS-LISTES-MELANGEES` | Version 0.29.7 : des listes à plusieurs niveaux, mélangées. | `src/lib/editeurProcedure.ts` |
 | `§ECRITS-MISE-EN-PAGE` | Les réglages du document : partagés en direct, comme le texte. | `src/components/RubanEcrit.tsx` |
 | `§ECRITS-RECADRAGE` | La fenêtre de recadrage. | `src/components/VueImage.tsx` |
 | `§ECRITS-REGLAGES` | Les réglages du document. | `src/lib/editeurProcedure.ts` |
@@ -957,6 +958,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-CURSEUR-TON` | Lot 7 : curseur de ton | `src/styles/app.css` |
 | `§STYLE-DOCUMENTATION` | Lot 8 : documentation | `src/styles/app.css` |
 | `§STYLE-ECRITS-021` | Version 0.21.0 : ruban enrichi, images, en-tête, bulles. | `src/styles/app.css` |
+| `§STYLE-ECRITS-IMPRESSION` | Version 0.29.7 : on n'imprime que la feuille, telle qu'elle est. | `src/styles/app.css` |
+| `§STYLE-ECRITS-LISTES` | Version 0.29.7 : listes à plusieurs niveaux, puces et numéros mélangés. Les | `src/styles/app.css` |
 | `§STYLE-ELEMENTS-DATES` | Éléments datés | `src/styles/app.css` |
 | `§STYLE-EQUIPE` | Équipe | `src/styles/app.css` |
 | `§STYLE-ESPACE-TECHNICIEN` | Lot 9 : espace technicien | `src/styles/app.css` |

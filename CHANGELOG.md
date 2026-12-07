@@ -6,6 +6,18 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.29.7 — listes à plusieurs niveaux, impression des écrits (7 décembre 2026)
+
+- **Listes mélangées** dans les documents et les procédures : sous « 1. Titre », une sous-liste à
+  puces (taper « - » puis une espace au début de l'élément, ou le bouton Liste à puces) ; l'inverse
+  avec « 1. ». Seule la sous-liste change de genre. Boutons **Descendre d'un niveau** et **Remonter
+  d'un niveau** dans le ruban (Tab et Maj + Tab), aussi sur téléphone.
+- Signes par niveau, identiques à l'écran, dans Word et à l'impression : 1. a. i. et – • ◦.
+  Word : le premier numéro d'une sous-liste s'applique désormais à son niveau.
+- **Impression** : seule la feuille s'imprime, page A4 par page A4, avec les marges du document en
+  haut et en bas de chaque page ; plus de titre, de résumé, de date de modification, de bulle de
+  messagerie ni de fond gris. Les soulignements du correcteur ne s'impriment pas.
+
 ## 0.29.6 — menu des paramètres en familles (6 décembre 2026)
 
 - Le **menu des paramètres** est rangé en familles (La division, Écrire, Ranger et outiller,

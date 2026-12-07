@@ -7,6 +7,8 @@
 import { describe, expect, it } from "vitest";
 import { score } from "../components/RecherchePartout";
 import { repereDepuisAdresse, reperesDuTexte } from "./ici";
+import { docxDepuisDocument } from "./exportWord";
+import { unzipSync, strFromU8 } from "fflate";
 
 describe("Rechercher partout", () => {
   it("classe les résultats", () => {
@@ -68,5 +70,22 @@ describe("aperçus des liens de l'outil (0.29.5)", () => {
   it("trouve les liens d'un message, sans doublon", () => {
     const r = reperesDuTexte("Voir #/dossiers/4, puis #/dossiers/4 et #/conges. Merci");
     expect(r.map((x) => x.type)).toEqual(["dossier", "page"]);
+  });
+});
+
+describe("listes mélangées en Word (0.29.7)", () => {
+  it("garde les niveaux et le genre de chaque sous-liste", () => {
+    const p = (t: string) => ({ type: "paragraph", content: [{ type: "text", text: t }] });
+    const li = (t: string, ...sous: unknown[]) => ({ type: "listItem", content: [p(t), ...sous] });
+    const doc = { type: "doc", content: [{ type: "orderedList", attrs: { start: 1 }, content: [
+      li("Titre 1", { type: "bulletList", content: [li("item 1"), li("item 2")] }),
+      li("Titre 2", { type: "orderedList", attrs: { start: 3 }, content: [li("item 3")] }),
+    ] }] };
+    const z = unzipSync(docxDepuisDocument(doc as never, "Essai"));
+    const corps = strFromU8(z["word/document.xml"]);
+    const num = strFromU8(z["word/numbering.xml"]);
+    // item 1 : niveau 1, puces (numId 1) ; item 3 : niveau 1, numéros, à partir de 3
+    expect(corps).toMatch(/<w:ilvl w:val="1"\/><w:numId w:val="1"\/>.*item 1/);
+    expect(num).toContain('<w:lvlOverride w:ilvl="1"><w:startOverride w:val="3"/>');
   });
 });

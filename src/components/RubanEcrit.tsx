@@ -11,7 +11,7 @@
  *  - la police (Arial ou Marianne) et la taille, avec celles du document par défaut ;
  *  - gras, italique, souligné, couleur du texte ;
  *  - les alignements, l'interligne ;
- *  - listes, encadré « À retenir », séparateur ;
+ *  - listes (sur plusieurs niveaux, puces et numéros mélangés, depuis 0.29.7), encadré « À retenir », séparateur ;
  *  - lien, image, en-tête ;
  *  - « Mise en page » : police, taille et interligne par défaut, marges.
  *
@@ -65,6 +65,9 @@ export function RubanProcedure({ editeur, actionsRef, envoiImage }: { editeur: E
         souligne: e.isActive("underline"),
         puces: e.isActive("bulletList"),
         numeros: e.isActive("orderedList"),
+        // 0.29.7 : les niveaux de liste (Tab et Maj + Tab), aussi en boutons.
+        retraitPlus: e.can().sinkListItem("listItem"),
+        retraitMoins: e.can().liftListItem("listItem"),
         encadre: e.isActive("blockquote"),
         lien: e.isActive("link"),
         annuler: e.can().undo(),
@@ -275,6 +278,8 @@ export function RubanProcedure({ editeur, actionsRef, envoiImage }: { editeur: E
               {ALIGNEMENTS.map(([v, , , i, court]) => <Fragment key={v}>{caseMenu(court, etat?.alignement === v, () => aligner(v), icone(i), true)}</Fragment>)}
               {caseMenu("Liste à puces", etat?.puces, () => ch().toggleBulletList().run(), icone("fr-icon-list-unordered"))}
               {caseMenu("Liste numérotée", etat?.numeros, () => ch().toggleOrderedList().run(), icone("fr-icon-list-ordered"))}
+              {caseMenu("Niveau −", undefined, () => ch().liftListItem("listItem").run(), icone("fr-icon-indent-decrease"), true, !etat?.retraitMoins)}
+              {caseMenu("Niveau +", undefined, () => ch().sinkListItem("listItem").run(), icone("fr-icon-indent-increase"), true, !etat?.retraitPlus)}
               {caseMenu("À retenir", etat?.encadre, () => ch().toggleBlockquote().run(), icone("fr-icon-information-line"))}
               {caseMenu("Séparateur", undefined, () => ch().setHorizontalRule().run(), icone("fr-icon-subtract-line"))}
             </div>
@@ -343,6 +348,8 @@ export function RubanProcedure({ editeur, actionsRef, envoiImage }: { editeur: E
       <div className="ruban__groupe" aria-label="Listes et blocs">
         {bouton("Liste à puces", "Ctrl Maj 8", etat?.puces, () => ch().toggleBulletList().run(), icone("fr-icon-list-unordered"))}
         {bouton("Liste numérotée (étapes)", "Ctrl Maj 7", etat?.numeros, () => ch().toggleOrderedList().run(), icone("fr-icon-list-ordered"))}
+        {bouton("Remonter d'un niveau", "Maj Tab", undefined, () => ch().liftListItem("listItem").run(), icone("fr-icon-indent-decrease"), !etat?.retraitMoins)}
+        {bouton("Descendre d'un niveau (sous-liste)", "Tab", undefined, () => ch().sinkListItem("listItem").run(), icone("fr-icon-indent-increase"), !etat?.retraitPlus)}
         {bouton("Encadré « À retenir »", "Ctrl Maj B", etat?.encadre, () => ch().toggleBlockquote().run(), icone("fr-icon-information-line"))}
         {bouton("Séparateur", "", undefined, () => ch().setHorizontalRule().run(), icone("fr-icon-subtract-line"))}
       </div>

@@ -108,7 +108,7 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
   const mediaParPiece = new Map<number, string>();
   let dessins = 0;
   // Une liste numérotée = une numérotation propre (elle repart à son premier numéro) ; les puces se partagent la n° 1.
-  const numerotations: number[] = [];
+  const numerotations: [number, number][] = [];
   const corps: string[] = [];
   /** Image habillée en attente : ancrée au début du paragraphe suivant, pour que le texte l'entoure. */
   let ancreEnAttente = "";
@@ -271,7 +271,8 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
         const niveau = contexte.niveau === undefined ? 0 : contexte.niveau + 1;
         let numId = 1;
         if (n.type === "orderedList") {
-          numerotations.push(Number(n.attrs?.start) || 1);
+          // 0.29.7 : le niveau de la liste, pour que son premier numéro s'applique au bon niveau.
+          numerotations.push([Number(n.attrs?.start) || 1, Math.min(niveau, 3)]);
           numId = numerotations.length + 1;
         }
         for (const item of n.content ?? []) {
@@ -297,7 +298,7 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
     `<w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="hybridMultilevel"/>${niveaux(false)}</w:abstractNum>` +
     `<w:abstractNum w:abstractNumId="1"><w:multiLevelType w:val="hybridMultilevel"/>${niveaux(true)}</w:abstractNum>` +
     '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>' +
-    numerotations.map((debut, i) => `<w:num w:numId="${i + 2}"><w:abstractNumId w:val="1"/><w:lvlOverride w:ilvl="0"><w:startOverride w:val="${debut}"/></w:lvlOverride></w:num>`).join("") +
+    numerotations.map(([debut, niveau], i) => `<w:num w:numId="${i + 2}"><w:abstractNumId w:val="1"/><w:lvlOverride w:ilvl="${niveau}"><w:startOverride w:val="${debut}"/></w:lvlOverride></w:num>`).join("") +
     "</w:numbering>";
   const m = reglages.marges;
   const document =

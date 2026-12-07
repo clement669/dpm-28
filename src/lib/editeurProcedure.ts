@@ -16,7 +16,7 @@
  * Les nœuds « image » et « enTete » sont décrits ici pour le schéma ; leur affichage interactif
  * (poignées, calendrier, liste des agents) est branché par l'éditeur (vues).
  */
-import { getSchema, mergeAttributes, Node, type AnyExtension, type NodeViewRenderer } from "@tiptap/core";
+import { getSchema, InputRule, mergeAttributes, Node, type AnyExtension, type NodeViewRenderer } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import TextAlign from "@tiptap/extension-text-align";
 import { Color, FontFamily, FontSize, TextStyle } from "@tiptap/extension-text-style";
@@ -107,6 +107,49 @@ const Interligne = Extension.create({
         },
       },
     ];
+  },
+});
+
+/* ------------------------------------------------------------------------------------------------
+ * §ECRITS-LISTES-MELANGEES — Version 0.29.7 : des listes à plusieurs niveaux, mélangées.
+ *
+ * Le schéma permettait déjà d'imbriquer les listes (Tab, Maj + Tab) ; il manquait de pouvoir changer
+ * le genre d'une sous-liste : sous « 1. Titre », une sous-liste naît numérotée comme sa mère, et
+ * « - » tapé au début d'un élément restait un simple tiret. Désormais, « - » (ou « * ») suivi d'une
+ * espace au début du premier paragraphe d'un élément fait de sa liste une liste à puces ; « 1. »
+ * suivi d'une espace, une liste numérotée. Seule la liste la plus proche change : les niveaux
+ * au-dessus gardent leur genre. Rien ne change au schéma (seulement la saisie), donc rien ne change
+ * pour les postes qui écrivent en même temps.
+ * --------------------------------------------------------------------------------------------- */
+
+function regleGenreListe(motif: RegExp, genre: "bulletList" | "orderedList") {
+  return new InputRule({
+    find: motif,
+    handler: ({ state, range, chain }) => {
+      const $from = state.doc.resolve(range.from);
+      if ($from.parent.type.name !== "paragraph" || $from.depth < 3 || range.from !== $from.start()) return null;
+      const item = $from.node($from.depth - 1);
+      if (item.type.name !== "listItem" || $from.index($from.depth - 1) !== 0) return null;
+      const liste = $from.node($from.depth - 2);
+      if (liste.type.name === genre || !["bulletList", "orderedList"].includes(liste.type.name)) return null;
+      const position = $from.before($from.depth - 2);
+      chain()
+        .deleteRange(range)
+        .command(({ tr }) => {
+          tr.setNodeMarkup(position, state.schema.nodes[genre], genre === "orderedList" ? { start: 1 } : {});
+          return true;
+        })
+        .run();
+    },
+  });
+}
+
+const ListesMelangees = Extension.create({
+  name: "listesMelangees",
+  // Avant les règles des listes elles-mêmes, qui ne savent qu'emballer un paragraphe hors liste.
+  priority: 1000,
+  addInputRules() {
+    return [regleGenreListe(/^\s*([-+*•–])\s$/, "bulletList"), regleGenreListe(/^(\d+)[.)]\s$/, "orderedList")];
   },
 });
 
@@ -229,6 +272,7 @@ export function extensionsProcedure(vues: { image?: NodeViewRenderer; enTete?: N
     Color,
     TextAlign.configure({ types: ["heading", "paragraph"], alignments: ["left", "center", "right", "justify"] }),
     Interligne,
+    ListesMelangees,
     extensionImage(vues.image),
     extensionEnTete(vues.enTete),
   ];

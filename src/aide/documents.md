@@ -29,6 +29,14 @@ Le ruban suit l'ordre dans lequel on s'en sert :
 - l'**alignement** du paragraphe (à gauche, centré, à droite, justifié) et son **interligne** ;
 - les listes, l'encadré « À retenir », le séparateur, les liens.
 
+### Listes à plusieurs niveaux {#listes}
+
+Une liste peut avoir des sous-listes, et les deux genres se mélangent : des titres numérotés, et sous chacun des points à puces.
+
+- **Tab** au début d'un élément (ou le bouton **Descendre d'un niveau** du ruban) en fait un sous-élément ; **Maj + Tab** (ou **Remonter d'un niveau**) le fait remonter.
+- Une sous-liste naît du même genre que sa liste. Pour en changer, tapez **-** puis une espace au début de l'élément (des puces), ou **1.** puis une espace (des numéros) ; les boutons **Liste à puces** et **Liste numérotée** font de même. Seule la sous-liste change : les niveaux au-dessus gardent le leur.
+- Les signes suivent le niveau : 1. puis a. puis i. pour les numéros, – puis • puis ◦ pour les puces ; Word et l'impression donnent les mêmes.
+
 **Mise en page**, au bout du ruban, règle tout le document, pour tous ceux qui l'écrivent : police, taille et interligne par défaut, et les **marges** (Normales, Étroites, Larges, ou au centimètre près). La feuille à l'écran est une vraie page A4 : ce que vous voyez est ce que Word et l'impression donneront.
 
 ### Sur un téléphone {#mobile}
@@ -66,5 +74,5 @@ Cliquez sur une image pour la régler :
 ## En sortir {#word}
 
 - **Word** télécharge le document en .docx, fidèle à l'écran : police, tailles, couleurs, alignements, interlignes et marges ; les titres gardent les styles « Titre 1 » et « Titre 2 » (le volet de navigation de Word les reconnaît) ; les listes restent de vraies listes, les liens restent cliquables ; les images gardent leur taille, leur recadrage et leur habillage ; l'en-tête devient un tableau sans bordure, facile à retoucher. Pour la police Marianne, elle doit être installée sur le poste (elle l'est sur les postes de l'administration).
-- **Imprimer** : le texte seul, sans les boutons.
+- **Imprimer** : la feuille seule, page par page, avec les marges du document : ni le titre, ni le résumé, ni la date, ni les boutons. Dans la fenêtre d'impression, laissez l'échelle à 100 % ; pour un PDF, choisissez « Enregistrer au format PDF ».
 - **Retirer** : le document quitte la liste, sans être effacé ; **Voir les documents retirés**, en bas de la liste, permet de le remettre en usage.

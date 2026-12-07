@@ -6069,13 +6069,28 @@ button.seance:hover { background: var(--background-default-grey-hover); }
 .seance--creation { margin: 0.75rem 0 0; padding-left: 0.5rem; }
 .fenetre__question { flex: 1 1 100%; margin: 0 0 0.5rem; }
 
+/* §STYLE-ECRITS-IMPRESSION — Version 0.29.7 : on n'imprime que la feuille, telle qu'elle est.
+   Titre, résumé, date de modification, ruban, barre de l'outil, boîte à outils, bulle de la messagerie
+   et pied de page disparaissent ; la page A4 n'a pas de marge propre (pas d'en-tête ni de pied du
+   navigateur) : les marges sont celles du document, reprises en haut et en bas de chaque page
+   (box-decoration-break). Le fond reste blanc, même si « graphiques d'arrière-plan » est coché. */
+@page ecrit { size: A4; margin: 0; }
 @media print {
-  .procedure__actions, .procedure__barre, .procedure__ruban, .procedure__partage, .procedure > p:first-child, .procedure__badges select { display: none !important; }
-  .procedure__feuille { width: auto; border: none; box-shadow: none; }
-  .procedure__editeur { padding: 0 !important; min-height: 0; }
+  html:has(.procedure__feuille), body:has(.procedure__feuille), body:has(.procedure__feuille) .page, body:has(.procedure__feuille) .contenu { background: #fff !important; }
+  body:has(.procedure__feuille) > :not(:has(.procedure__feuille)),
+  body:has(.procedure__feuille) .page > :not(.contenu),
+  .procedure:has(> .procedure__feuille) > :not(.procedure__feuille) { display: none !important; }
+  body:has(.procedure__feuille) .contenu { margin: 0 !important; padding: 0 !important; max-width: none !important; width: auto !important; }
+  .procedure__feuille { page: ecrit; width: 21cm; max-width: none; margin: 0; border: none !important; border-radius: 0; box-shadow: none !important; }
+  .procedure__editeur { min-height: 0; --echelle-en-tete: 1 !important; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .procedure__texte { min-height: 0; }
+  .procedure__texte :is(h2, h3) { break-after: avoid; }
+  .procedure__texte :is(li, figure, blockquote) { break-inside: avoid; }
   .image-ecrit__outils, .image-ecrit__poignee, .en-tete__outils { display: none !important; }
   .procedure .champ-texte__crayon { display: none; }
+  .procedure__texte .is-empty::before, .procedure__texte [data-placeholder]::before { content: none !important; }
   .curseur-distant, .cor { all: unset; }
+  .cor--faute, .cor--typo, .cor--style { text-decoration: none !important; }
 }
 .lateral__defilement { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -0.5rem; padding: 0 0.5rem 1rem; }
 .pastille-nombre { display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; margin-left: 0.5rem; padding: 0 0.3rem; border-radius: 0.625rem; background: var(--background-contrast-grey); color: var(--text-default-grey); font-size: 0.75rem; font-weight: 700; }
@@ -7359,3 +7374,19 @@ a.mention:hover { background: var(--background-action-low-blue-france-hover); }
 .pied__liens { margin-bottom: 0.125rem; }
 .pied__liens a { white-space: nowrap; }
 @media (max-width: 36em) { .pied { padding-bottom: 5.5rem; } }
+
+/* §STYLE-ECRITS-LISTES — Version 0.29.7 : listes à plusieurs niveaux, puces et numéros mélangés. Les
+   signes suivent la profondeur, comme dans le fichier Word produit : 1. a. i. pour les numéros,
+   – • ◦ pour les puces. Le niveau d'une liste se lit aussi à son retrait. */
+.procedure__texte li::marker { content: normal; }
+.procedure__texte ol { list-style-type: decimal; }
+.procedure__texte ul { list-style-type: "–  "; }
+.procedure__texte :is(ul, ol) ol { list-style-type: lower-alpha; }
+.procedure__texte :is(ul, ol) ul { list-style-type: "•  "; }
+.procedure__texte :is(ul, ol) :is(ul, ol) ol { list-style-type: lower-roman; }
+.procedure__texte :is(ul, ol) :is(ul, ol) ul { list-style-type: "◦  "; }
+.procedure__texte :is(ul, ol) :is(ul, ol) :is(ul, ol) ol { list-style-type: decimal; }
+.procedure__texte :is(ul, ol) :is(ul, ol) :is(ul, ol) ul { list-style-type: "–  "; }
+.procedure__texte :is(ul, ol) { padding-left: 1.6em; }
+.procedure__texte li > :is(ul, ol) { margin-top: 0.2em; }
+.procedure__texte ul > li::marker { color: #000091; font-weight: 700; }

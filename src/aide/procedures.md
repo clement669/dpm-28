@@ -18,7 +18,7 @@ Ouvrez une procédure et écrivez : il n'y a rien à enregistrer, chaque mot par
 - **Ctrl + Z** défait vos propres modifications, jamais celles des autres.
 - Hors ligne, vous pouvez continuer d'écrire : vos modifications partent au retour du réseau.
 
-Le ruban propose ce qu'il faut à une procédure : titres de rubrique, gras, italique, souligné, listes à puces, **listes numérotées** pour les étapes, l'encadré **À retenir**, le séparateur et les liens (**Ctrl + K**), et aussi la police, la taille, la couleur, l'alignement, l'interligne, les images et la mise en page ([le détail](aide:documents#mise-en-forme)). Le [correcteur](aide:correcteur) relit le texte comme un document : la langue et la charte rédactionnelle de l'État.
+Le ruban propose ce qu'il faut à une procédure : titres de rubrique, gras, italique, souligné, listes à puces, **listes numérotées** pour les étapes (sur plusieurs niveaux, [mélangées](aide:documents#listes)), l'encadré **À retenir**, le séparateur et les liens (**Ctrl + K**), et aussi la police, la taille, la couleur, l'alignement, l'interligne, les images et la mise en page ([le détail](aide:documents#mise-en-forme)). Le [correcteur](aide:correcteur) relit le texte comme un document : la langue et la charte rédactionnelle de l'État.
 
 > 💡 Une procédure nouvelle part d'un **plan** : à quoi elle sert, quand, qui fait quoi, les étapes, les textes de référence, les contacts. Une rubrique inutile s'efface comme du texte.
 
@@ -40,5 +40,5 @@ Un clic sur une séance montre le texte **tel qu'il était à la fin de celle-ci
 
 - **Discussion** : un fil propre à la procédure, visible de toute la division. Vous êtes prévenu des nouveaux messages si vous avez créé la procédure ou si vous avez déjà écrit dans ce fil.
 - **Word** : la procédure en .docx, avec ses titres, ses listes et ses liens.
-- **Imprimer** : le texte seul, sans les boutons.
+- **Imprimer** : la feuille seule, page par page, avec les marges du document (ni titre, ni résumé, ni boutons).
 - **Retirer** : la procédure quitte la liste, mais rien n'est effacé. **Voir les procédures retirées de la bibliothèque**, en bas de la liste, permet de la retrouver et de la remettre en usage.
