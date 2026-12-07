@@ -17,6 +17,7 @@ import { libelleRole, nomAgent } from "../lib/agents";
 import { verifierIcones, verifierPolice, verifierRessources } from "../lib/navigateur";
 import { texte } from "../lib/colonnes";
 import { adresseApplication } from "../lib/application";
+import { lireJournal, type Redemarrage } from "../lib/reprise";
 import { estPlusRecente, lireVersionEnLigne, rechargerPage, rechargerWidget, VersionEnLigne } from "../lib/miseAJour";
 import { lectureCibleeDisponible, transport } from "../donnees/transport";
 import { useReseau } from "../components/IndicateurReseau";
@@ -142,6 +143,8 @@ export function Diagnostic() {
         {recharge && <p className="fr-error-text">{recharge}</p>}
       </section>
 
+      <Redemarrages />
+
       <section className="bloc fr-mb-3w">
         <h2 className="bloc__titre"><span className="fr-icon-sparkling-2-line" aria-hidden="true" /> Animations</h2>
         <p className="fr-text--sm">
@@ -208,4 +211,50 @@ function etatDuCalendrier(c: EtatCalendrier): EtatVerification {
     return { statut: "attention", message: `Le site du ministère ne répond pas (${c.erreur}) : l'outil utilise la copie lue le ${new Date(c.luLe!).toLocaleDateString("fr-FR")}.${jusqua}` };
   }
   return { statut: "attention", message: `Le site du ministère ne répond pas${c.erreur ? ` (${c.erreur})` : ""} : l'outil utilise les dates intégrées.${jusqua}` };
+}
+
+/**
+ * §DIAGNOSTIC-REDEMARRAGES — Version 0.29.11 : les redémarrages de l'outil sur ce poste (§REPRISE).
+ * L'outil ne se recharge pas de lui-même ; cette liste dit quand Grist ou le navigateur l'ont fait,
+ * et si l'outil a pu reprendre là où l'on en était.
+ */
+const CAUSES: Record<string, string> = {
+  navigate: "cadre du widget recréé par Grist (reconnexion, document rechargé) ou page Grist rouverte",
+  reload: "page rechargée",
+  back_forward: "retour en arrière dans le navigateur",
+  veille: "onglet mis en veille par le navigateur, puis réveillé",
+  inconnue: "cause inconnue",
+};
+
+function Redemarrages() {
+  const journal: Redemarrage[] = lireJournal();
+  const aujourdhui = new Date().toDateString();
+  const duJour = journal.filter((r) => new Date(r.quand).toDateString() === aujourdhui).length;
+  const ecart = (ms: number) => (ms < 60_000 ? `${Math.max(1, Math.round(ms / 1000))} s` : ms < 3600_000 ? `${Math.round(ms / 60_000)} min` : `${Math.round(ms / 3600_000)} h`);
+  return (
+    <section className="bloc fr-mb-3w">
+      <h2 className="bloc__titre"><span className="fr-icon-restart-line" aria-hidden="true" /> Redémarrages</h2>
+      <p className="fr-text--sm">
+        L'outil ne se recharge jamais de lui-même. Grist recrée parfois son cadre (après une coupure de réseau ou une mise en veille, ou
+        quand le serveur recharge le document), et le navigateur recharge un onglet qu'il avait mis en veille. Dans ces cas, l'outil
+        rouvre la page où vous étiez, au même endroit, avec le texte du champ en cours, s'il tournait encore moins de 30 secondes plus tôt
+        (ou s'il s'est arrêté pendant que vous étiez sur un autre onglet).
+      </p>
+      {journal.length === 0 ? (
+        <p className="fr-text--sm fr-mb-0">Aucun redémarrage noté sur ce poste.</p>
+      ) : (
+        <>
+          <p className="fr-text--sm">{duJour ? `${duJour} redémarrage${duJour > 1 ? "s" : ""} aujourd'hui.` : "Aucun redémarrage aujourd'hui."} Les plus récents :</p>
+          <ul className="fr-text--sm fr-mb-0">
+            {journal.slice(0, 8).map((r) => (
+              <li key={r.quand}>
+                {new Date(r.quand).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · {r.repris ? "repris là où vous en étiez" : "reparti de l'accueil"} ·
+                arrêté {ecart(r.ecart)} plus tôt · {CAUSES[r.cause] ?? r.cause}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
 }

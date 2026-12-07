@@ -22,6 +22,16 @@ Menu **Paramètres** → **Diagnostic** → **Recharger l'outil (dernière versi
 
 Pour s'ouvrir plus vite, l'outil ne charge certaines pages qu'à leur première visite : la carte, les procédures et documents, les courriers, le registre, les congés, le calendrier, l'espace technicien… Si une mise à jour est arrivée pendant que l'outil était ouvert, l'ancienne version de la page n'existe plus en ligne : l'outil vous le dit et propose **Recharger**. Ce que vous étiez en train d'écrire est gardé sur votre poste.
 
+## L'outil a redémarré tout seul {#redemarrage}
+
+L'outil ne se recharge jamais de lui-même. Mais Grist recrée parfois son cadre (après une coupure de réseau ou la mise en veille de l'ordinateur, ou quand le serveur recharge le document), et le navigateur recharge un onglet qu'il avait mis en veille pour économiser la mémoire.
+
+Dans ces cas, l'outil **reprend là où vous en étiez**, sans rien vous demander : la même page, au même endroit de la page, et le texte du champ que vous étiez en train de remplir, curseur compris. Il le fait si l'outil tournait encore moins de 30 secondes plus tôt, ou s'il s'est arrêté pendant que vous étiez sur un autre onglet (jusqu'à deux heures). Au-delà, ou dans un nouvel onglet, il s'ouvre normalement sur l'accueil.
+
+Ce qui est repris reste dans votre onglet : rien ne part vers Grist, rien ne reste quand vous fermez l'onglet, et jamais une clé ou un mot de passe. Ce que vous aviez enregistré, lui, ne se perd jamais : chaque modification part vers Grist (ou attend sur le poste si le réseau est coupé).
+
+Le **diagnostic technique** (Paramètres → Diagnostic) liste les derniers redémarrages de votre poste, avec leur cause probable : s'ils sont fréquents, faites-en une capture d'écran et signalez-le avec « Un avis, un souci ? ».
+
 ## Le diagnostic technique {#diagnostic}
 
 La page **Diagnostic technique** permet aussi de **tester les particules** qui fêtent un nouveau niveau ([Mon niveau](aide:reglages#niveau)). Elle vérifie la liaison avec Grist, l'accès aux pièces jointes, la sauvegarde du document, la lecture du calendrier scolaire officiel, les sources de l'annuaire, les contours des communes de la carte, l'état du réseau, la police, les icônes et la version. En cas de carte orange ou rouge, faites-en une capture d'écran et envoyez-la-moi : c'est souvent tout ce qu'il me faut pour comprendre.

@@ -19,6 +19,11 @@ import "@gouvfr/dsfr/dist/dsfr.min.css";
 import "@gouvfr/dsfr/dist/utility/icons/icons.min.css";
 import "./styles/app.css";
 import { App } from "./App";
+import { reprendreAuDemarrage, suivreLaPosition } from "./lib/reprise";
+
+// 0.29.11 (§REPRISE) : après un redémarrage imprévu, rouvrir la page où l'on était, avant tout affichage.
+reprendreAuDemarrage();
+suivreLaPosition();
 
 createRoot(document.getElementById("racine")!).render(
   <StrictMode>

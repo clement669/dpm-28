@@ -104,6 +104,7 @@ import { entretenirSession, fermerSession, ouvrirSession, Session } from "./gris
 import { libelleRole, nomAgent, trouverAgent } from "./lib/agents";
 import { peutGererEquipe } from "./lib/droits";
 import { useRoute } from "./navigation";
+import { remettreLaVue } from "./lib/reprise";
 
 /** Le temps qu'une page chargée à part arrive (une fraction de seconde, une fois par visite). */
 function ChargementPage() {
@@ -176,6 +177,12 @@ export function App() {
       setPhase({ nom: "erreur", message: messageErreur(e) });
     }
   }, []);
+
+  // 0.29.11 (§REPRISE-VUE) : l'outil prêt, le défilement et le champ en cours d'avant le redémarrage.
+  const pret = phase.nom === "pret";
+  useEffect(() => {
+    if (pret) remettreLaVue();
+  }, [pret]);
 
   useEffect(() => {
     if (dejaDemarre.current) return;

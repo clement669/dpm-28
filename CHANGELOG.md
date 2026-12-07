@@ -6,6 +6,16 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.29.11 — reprise après un redémarrage (7 décembre 2026)
+
+- Quand Grist recrée le cadre du widget (reconnexion, document rechargé) ou que le navigateur
+  recharge un onglet mis en veille, l'outil **reprend là où l'on en était**, sans rien dire : la
+  même page, le même défilement, le texte du champ en cours et son curseur. Il le fait si l'outil
+  tournait encore moins de 30 secondes plus tôt, ou s'il s'est arrêté pendant qu'on était sur un
+  autre onglet (deux heures au plus). Tout reste dans l'onglet (sessionStorage), jamais un secret.
+- Le **Diagnostic** liste les derniers redémarrages du poste, l'écart et la cause probable.
+- L'outil ne se recharge toujours jamais de lui-même : seuls les boutons « Recharger » le font.
+
 ## 0.29.10 — marges à l'impression (7 décembre 2026)
 
 - Impression des écrits : les marges sont celles du document, comme à l'écran, et l'en-tête de

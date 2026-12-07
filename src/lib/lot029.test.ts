@@ -10,6 +10,7 @@ import { repereDepuisAdresse, reperesDuTexte } from "./ici";
 import { docxDepuisDocument, iconesDuDocument } from "./exportWord";
 import { chercherIcones } from "./icones";
 import { profilSRVB } from "./exportPdf";
+import { fautIlReprendre } from "./reprise";
 import { readFileSync } from "node:fs";
 import { unzipSync, strFromU8 } from "fflate";
 
@@ -117,5 +118,19 @@ describe("profil sRVB du PDF (0.29.9)", () => {
     expect(String.fromCharCode(...p.slice(36, 40))).toBe("acsp");
     expect(String.fromCharCode(...p.slice(16, 20))).toBe("RGB ");
     expect(v.getUint32(128)).toBe(9);
+  });
+});
+
+describe("reprise après un redémarrage (0.29.11)", () => {
+  const i = (quand: number, masque = false) => ({ adresse: "#/annuaire", defilement: 600, quand, masque });
+  it("reprend après une courte interruption, pas après une longue", () => {
+    expect(fautIlReprendre(null, 1000, false)).toBe(false);
+    expect(fautIlReprendre(i(0), 4_000, false)).toBe(true);
+    expect(fautIlReprendre(i(0), 31_000, false)).toBe(false);
+  });
+  it("reprend aussi un onglet caché ou mis en veille, dans une limite", () => {
+    expect(fautIlReprendre(i(0, true), 3600_000, false)).toBe(true);
+    expect(fautIlReprendre(i(0, true), 3 * 3600_000, false)).toBe(false);
+    expect(fautIlReprendre(i(0), 5 * 3600_000, true)).toBe(true);
   });
 });

@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-645 repères, en 87 domaines.
+650 repères, en 88 domaines.
 
 ## ACCUEIL
 
@@ -391,6 +391,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DIAGNOSTIC-CARTE` | Une carte de vérification du Diagnostic : titre, statut coloré, explication, action. | `src/components/Verification.tsx` |
 | `§DIAGNOSTIC-NAVIGATEUR` | Les vérifications faites dans le navigateur, pour la page Diagnostic : | `src/lib/navigateur.ts` |
 | `§DIAGNOSTIC-PAGE` | Le Diagnostic technique : toutes les vérifications utiles en cas de souci, ou au service informatique. | `src/ecrans/Diagnostic.tsx` |
+| `§DIAGNOSTIC-REDEMARRAGES` | Version 0.29.11 : les redémarrages de l'outil sur ce poste (§REPRISE). | `src/ecrans/Diagnostic.tsx` |
 | `§DIAGNOSTIC-RESSOURCES` | Les ressources chargées depuis une autre adresse que celle du widget. | `src/lib/diagnostic.ts` |
 
 ## DISCUSSIONS
@@ -860,6 +861,15 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§REPERES-REORDONNER` | Les actions qui déplacent un élément d'une liste à la position voulue | `src/lib/reperes.ts` |
 | `§REPERES-RESOUDRE` | Le repère tel qu'il s'affiche aujourd'hui : titre et détail à jour quand la | `src/lib/reperes.ts` |
 | `§REPERES-VUE-CARTE` | Une vue de la carte, dans l'adresse : « #/carte/vue/<JSON encodé> ». | `src/lib/reperes.ts` |
+
+## REPRISE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§REPRISE` | Version 0.29.11 : après un redémarrage imprévu, l'outil reprend là où l'on en était. | `src/lib/reprise.ts` |
+| `§REPRISE-DEMARRAGE` | À appeler avant d'afficher quoi que ce soit : si l'outil vient d'être | `src/lib/reprise.ts` |
+| `§REPRISE-SUIVI` | Le relevé continu : toutes les secondes, et à chaque changement. Tant que la vue | `src/lib/reprise.ts` |
+| `§REPRISE-VUE` | Une fois l'outil prêt : le défilement, puis le champ en cours. On attend que la page | `src/lib/reprise.ts` |
 
 ## SAISIE
 
