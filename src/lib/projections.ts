@@ -405,12 +405,77 @@ export interface LigneProj {
   ep: "" | "REP" | "REP+";
   estime: boolean;
   diag: Diagnostic | null;
+  /** 0.35.3 : la mesure simulée (classes ouvertes ou fermées), les classes et le E/D sans elle. */
+  mesure: number;
+  divisionsAvant: number | null;
+  edAvant: number | null;
+  /** L'école qui porte les mesures d'un RPI (celle qui a le plus de classes) ; l'école elle-même sinon. */
+  porteur: string;
+}
+
+/** Les mesures simulées : classes ouvertes (+) ou fermées (−), par UAI. */
+export type Mesures = Record<string, number>;
+
+/**
+ * §PROJECTIONS-LIGNES-TOUTES — Version 0.35.3 : les lignes de toutes les écoles projetées (un RPI
+ * sur une ligne si demandé), avec leurs mesures. Les mesures d'un RPI s'additionnent.
+ */
+export function lignesProjection(
+  ecoles: EcoleCS[],
+  pr: { cible: number; controles: Controle[]; projections: Map<string, ProjectionEcole> },
+  biais: number,
+  options: { corriger: boolean; rpi: boolean },
+  reglages: Pick<ReglagesCS, "seuils" | "vigilance">,
+  mesures: Mesures,
+): LigneProj[] {
+  const r: LigneProj[] = [];
+  const groupes = new Map<string, EcoleCS[]>();
+  for (const e of ecoles) {
+    const p = pr.projections.get(e.uai);
+    if (!p || !p.annees.get(pr.cible)) continue;
+    if (options.rpi && e.rpi) groupes.set(e.rpi, [...(groupes.get(e.rpi) ?? []), e]);
+    else {
+      const l = construireLigne([e], [p], pr, biais, options, reglages, "", mesures[e.uai] ?? 0);
+      if (l) r.push(l);
+    }
+  }
+  for (const [code, es] of groupes) {
+    const l = construireLigne(es, es.map((e) => pr.projections.get(e.uai)!), pr, biais, options, reglages, es.length > 1 ? code : "", es.reduce((s, e) => s + (mesures[e.uai] ?? 0), 0));
+    if (l) r.push(l);
+  }
+  return r;
+}
+
+/**
+ * Ce que les seuils appellent, pour les lignes encore sans mesure : une ouverture où le seuil
+ * d'ouverture est franchi, une fermeture où celui de fermeture l'est (par UAI de l'école qui porte la mesure).
+ */
+export function mesuresDesSeuils(lignes: LigneProj[]): Mesures {
+  const r: Mesures = {};
+  for (const l of lignes) {
+    if (l.mesure || !l.diag) continue;
+    if (l.diag.signal === "ouverture") r[l.porteur] = 1;
+    else if (l.diag.signal === "fermeture" && (l.divisions ?? 0) > 1) r[l.porteur] = -1;
+  }
+  return r;
+}
+
+/** La mesure d'une ligne changée de `delta` : reportée sur l'école qui la porte (les autres écoles d'un RPI sont remises à zéro). */
+export function changerMesure(mesures: Mesures, l: LigneProj, delta: number): Mesures {
+  const r = { ...mesures };
+  for (const e of l.ecoles) delete r[e.uai];
+  const v = l.mesure + delta;
+  if (v) r[l.porteur] = v;
+  return r;
 }
 
 /**
  * §PROJECTIONS-LIGNES — Version 0.35.1 : une ligne du tableau des projections, pour une école ou
  * pour les écoles d'un RPI additionnées (`rpi` : le code du RPI). Les élèves projetés peuvent être
  * corrigés du biais passé ; le diagnostic de seuil porte sur les élèves des classes ordinaires.
+ *
+ * 0.35.3 : `mesure` est l'ouverture (+1) ou la fermeture (−1) de classe simulée, appliquée dès la
+ * première rentrée projetée ; les élèves par classe et le diagnostic de seuil en tiennent compte.
  */
 export function construireLigne(
   ecoles: EcoleCS[],
@@ -420,16 +485,24 @@ export function construireLigne(
   options: { corriger: boolean },
   reglages: Pick<ReglagesCS, "seuils" | "vigilance">,
   rpi = "",
+  mesure = 0,
 ): LigneProj | null {
   const bases = projections.map((p) => p.base);
   const base = Math.max(...bases);
   const annees = new Map<number, Etat>();
+  const avecMesure = (e: Etat): Etat =>
+    mesure && e.projete && e.divisions !== null ? { ...e, divisions: Math.max(0, e.divisions + mesure), classes: e.classes === null ? null : Math.max(0, e.classes + mesure) } : e;
+  let sansMesure: Etat | undefined;
   for (let an = projections.length > 1 ? base : Math.min(...bases); an <= pr.cible; an++) {
     const etats = projections.map((p) => p.annees.get(an));
-    if (etats.every((e): e is Etat => !!e)) annees.set(an, projections.length > 1 ? sommeEtats(etats) : etats[0]);
+    if (!etats.every((e): e is Etat => !!e)) continue;
+    const e = projections.length > 1 ? sommeEtats(etats) : etats[0];
+    if (an === pr.cible) sansMesure = e;
+    annees.set(an, avecMesure(e));
   }
   const fin = annees.get(pr.cible);
-  if (!fin) return null;
+  if (!fin || !sansMesure) return null;
+  const divisionsAvant = sansMesure.divisions;
   const brut = elevesDe(fin);
   const projete = options.corriger ? corriger(brut, biais) : brut;
   const ordinaires = Math.round(ordinairesDe(fin) * (brut ? projete / brut : 1));
@@ -455,6 +528,10 @@ export function construireLigne(
     ordinaires,
     divisions: fin.divisions,
     ed: fin.divisions ? Math.round((ordinaires / fin.divisions) * 100) / 100 : null,
+    mesure,
+    divisionsAvant,
+    edAvant: divisionsAvant ? Math.round((ordinaires / divisionsAvant) * 100) / 100 : null,
+    porteur: [...ecoles].sort((a, b) => (projections.find((p) => p.uai === b.uai)?.annees.get(base)?.divisions ?? 0) - (projections.find((p) => p.uai === a.uai)?.annees.get(base)?.divisions ?? 0) || a.uai.localeCompare(b.uai))[0].uai,
     type,
     ep,
     estime: projections.some((p) => p.annees.get(p.base)?.estime),

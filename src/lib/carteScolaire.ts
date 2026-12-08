@@ -208,6 +208,8 @@ export interface Totaux {
   ecoles: number;
   eleves: number;
   classes: number;
+  /** 0.35.3 : les classes ordinaires (maternelle et élémentaire, sans les dispositifs ULIS ou UEMA). */
+  divisions: number;
   ed: number | null;
 }
 
@@ -218,18 +220,20 @@ export function totaux(ecoles: EcoleCS[], an: number): Totaux {
   let classes = 0;
   let pondere = 0;
   let classesEd = 0;
+  let divisions = 0;
   for (const e of ecoles) {
     const a = valeurA(e, an);
     if (!a) continue;
     n++;
     eleves += a.eleves;
     classes += a.classes ?? 0;
+    divisions += a.divisions ?? a.classes ?? 0;
     if (a.ed !== null && a.divisions) {
       pondere += a.ed * a.divisions;
       classesEd += a.divisions;
     }
   }
-  return { ecoles: n, eleves, classes, ed: classesEd ? Math.round((pondere / classesEd) * 100) / 100 : null };
+  return { ecoles: n, eleves, classes, divisions, ed: classesEd ? Math.round((pondere / classesEd) * 100) / 100 : null };
 }
 
 /** La série additionnée d'un ensemble d'écoles (pour la courbe de la page). */

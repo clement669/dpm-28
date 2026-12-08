@@ -11,7 +11,8 @@
  * le calcul du jour à une photo, école par école.
  *
  * Une photo est rangée dans la table Grist « PhotosCarteScolaire », son contenu en JSON compact :
- * { v: 1, corriger, biais, ecoles: [[uai, projeté, classes, E/D], …] }.
+ * { v: 1, corriger, biais, ecoles: [[uai, projeté, classes, E/D], …] }. Depuis 0.35.3, les classes
+ * comprennent les mesures simulées, que la photo garde aussi (`mesures`, `reserve`).
  */
 import { corriger as corrigerBiais, elevesDe, ordinairesDe, ProjectionEcole } from "./projections";
 
@@ -30,14 +31,28 @@ export interface Photo {
   creeLe: number;
   creePar: string;
   corriger: boolean;
+  /** 0.35.3 : les mesures simulées et l'ajustement global au moment de la photo. */
+  mesures: Record<string, number>;
+  reserve: number;
   ecoles: Map<string, LignePhoto>;
+}
+
+/** Les classes d'une photo pour un ensemble d'écoles (null si l'une d'elles n'y figure pas). */
+export function classesPhoto(photo: Photo, uais: string[]): number | null {
+  let t = 0;
+  for (const u of uais) {
+    const x = photo.ecoles.get(u);
+    if (!x) return null;
+    t += x.divisions ?? 0;
+  }
+  return t;
 }
 
 /**
  * Le contenu JSON d'une photo : toutes les écoles projetées jusqu'à `cible` (pas seulement celles
  * que montrent les filtres : une photo fige la campagne entière), corrigées du biais si demandé.
  */
-export function contenuPhoto(projections: Map<string, ProjectionEcole>, cible: number, corriger: boolean, biais: number): string {
+export function contenuPhoto(projections: Map<string, ProjectionEcole>, cible: number, corriger: boolean, biais: number, mesures: Record<string, number> = {}, reserve = 0): string {
   const ecoles: [string, number, number | null, number | null][] = [];
   for (const p of projections.values()) {
     const fin = p.annees.get(cible);
@@ -45,18 +60,23 @@ export function contenuPhoto(projections: Map<string, ProjectionEcole>, cible: n
     const brut = elevesDe(fin);
     const projete = corriger ? corrigerBiais(brut, biais) : brut;
     const ordinaires = Math.round(ordinairesDe(fin) * (brut ? projete / brut : 1));
-    ecoles.push([p.uai, projete, fin.divisions, fin.divisions ? Math.round((ordinaires / fin.divisions) * 100) / 100 : null]);
+    const divisions = fin.divisions === null ? null : Math.max(0, fin.divisions + (mesures[p.uai] ?? 0));
+    ecoles.push([p.uai, projete, divisions, divisions ? Math.round((ordinaires / divisions) * 100) / 100 : null]);
   }
-  return JSON.stringify({ v: 1, corriger, biais: Math.round(biais * 10000) / 10000, ecoles });
+  return JSON.stringify({ v: 1, corriger, biais: Math.round(biais * 10000) / 10000, mesures, reserve, ecoles });
 }
 
 /** La ligne Grist convertie ; un contenu illisible donne une photo vide plutôt qu'une erreur. */
 export function versPhoto(l: Record<string, unknown> & { id: number }): Photo {
   const ecoles = new Map<string, LignePhoto>();
   let corriger = false;
+  let mesures: Record<string, number> = {};
+  let reserve = 0;
   try {
-    const o = JSON.parse(String(l.Contenu ?? "{}")) as { corriger?: boolean; ecoles?: unknown[] };
+    const o = JSON.parse(String(l.Contenu ?? "{}")) as { corriger?: boolean; mesures?: Record<string, number>; reserve?: number; ecoles?: unknown[] };
     corriger = Boolean(o.corriger);
+    if (o.mesures && typeof o.mesures === "object") mesures = Object.fromEntries(Object.entries(o.mesures).filter(([, v]) => typeof v === "number" && v !== 0));
+    reserve = typeof o.reserve === "number" ? o.reserve : 0;
     for (const x of o.ecoles ?? []) {
       if (!Array.isArray(x) || typeof x[0] !== "string" || typeof x[1] !== "number") continue;
       ecoles.set(x[0], { uai: x[0], projete: x[1], divisions: typeof x[2] === "number" ? x[2] : null, ed: typeof x[3] === "number" ? x[3] : null });
@@ -71,6 +91,8 @@ export function versPhoto(l: Record<string, unknown> & { id: number }): Photo {
     creeLe: Number(l.CreeLe) || 0,
     creePar: String(l.CreePar ?? ""),
     corriger,
+    mesures,
+    reserve,
     ecoles,
   };
 }

@@ -16,6 +16,7 @@ import { useEffect, useMemo, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { FenetreDansLeTemps, CourbeEcole } from "../components/HistoriqueEcole";
 import { PanneauLateral } from "../components/PanneauLateral";
+import { EnveloppeClasses } from "../components/EnveloppeCS";
 import { MethodeProjections, OngletProjections, OptionsProjection, useProjections } from "../components/ProjectionsCS";
 import { useMagasin } from "../donnees/magasin";
 import { useSeries } from "../hooks/useSeries";
@@ -26,6 +27,7 @@ import {
 } from "../lib/carteScolaire";
 import { Constat } from "../lib/constat";
 import { LIBELLES_NIVEAUX, NIVEAUX_HISTORIQUE, pourcentage } from "../lib/historique";
+import { biaisMoyen, changerMesure, LigneProj, lignesProjection } from "../lib/projections";
 import { CATEGORIES_SEUIL, CategorieSeuil, incoherent, lireSeuils } from "../lib/seuils";
 import { zonesSecteurs } from "../lib/secteurs";
 import { actualiserHistorique } from "../technique/historique";
@@ -58,7 +60,7 @@ interface Vue {
 }
 
 const CLE_VUE = "dpm-carte-scolaire";
-const VUE_DEFAUT: Vue = { periode: 3, ref: 0, filtres: FILTRES_VIDES, tri: "eleves", croissant: false, onglet: "ecoles", projection: { horizon: 1, fourchette: true, corriger: false, rpi: false, seuilsSeuls: false, photo: null, ecartsSeuls: false } };
+const VUE_DEFAUT: Vue = { periode: 3, ref: 0, filtres: FILTRES_VIDES, tri: "eleves", croissant: false, onglet: "ecoles", projection: { horizon: 1, fourchette: true, corriger: false, rpi: false, seuilsSeuls: false, photo: null, ecartsSeuls: false, mesures: {}, reserve: 0, mesuresSeules: false } };
 
 /** La vue retenue sur le poste (période, rentrée, filtres, tri, onglet). */
 function useVue(): [Vue, (m: Partial<Vue>) => void] {
@@ -128,6 +130,15 @@ export function CarteScolaire() {
     const completes = new Set(rentrees.filter((r) => r.complete).map((r) => r.an));
     return serieAgregee(ensemble).filter((a) => completes.has(a.an));
   }, [ensemble, rentrees]);
+  // 0.35.3 : les lignes projetées des écoles filtrées, mesures simulées comprises (onglet Projections et enveloppe de classes).
+  const reglagesCS = lireReglagesCS(m.configuration[CLE_REGLAGES_CS]);
+  const lignesPj = useMemo(
+    () => lignesProjection(ensemble, pr, biaisMoyen(pr.controles), vue.projection, reglagesCS, vue.projection.mesures),
+    [ensemble, pr, vue.projection.corriger, vue.projection.rpi, vue.projection.mesures, m.configuration[CLE_REGLAGES_CS]],
+  );
+  const completes = useMemo(() => rentrees.filter((r) => r.complete).map((r) => r.an).sort((a, b) => a - b), [rentrees]);
+  const projection = (o: Partial<OptionsProjection>) => changer({ projection: { ...vue.projection, ...o } });
+  const mesurer = (l: LigneProj, delta: number) => projection({ mesures: changerMesure(vue.projection.mesures, l, delta) });
   const visibles = useMemo(() => trier(filtrees.filter((l) => l.a || vue.filtres.fermees), vue.tri, vue.croissant), [filtrees, vue.tri, vue.croissant, vue.filtres.fermees]);
   useEffect(() => setNombre(50), [vue.filtres, vue.tri, vue.croissant, ref, de]);
 
@@ -209,7 +220,7 @@ export function CarteScolaire() {
 
           <section className="cs-chiffres" aria-label="Chiffres clés">
             <Chiffre titre="Élèves" valeur={nf(tRef.eleves)} ecart={tDe.eleves ? pourcentage((tRef.eleves - tDe.eleves) / tDe.eleves) : ""} detail={`${signe(tRef.eleves - tDe.eleves)} ${libellePeriode}`} sens={tRef.eleves - tDe.eleves} />
-            <Chiffre titre="Classes" valeur={nf(tRef.classes)} ecart={signe(tRef.classes - tDe.classes)} detail={libellePeriode} sens={tRef.classes - tDe.classes} neutre />
+            <Chiffre titre="Classes" valeur={nf(tRef.divisions)} ecart={signe(tRef.divisions - tDe.divisions)} detail={`${libellePeriode}${tRef.classes > tRef.divisions ? ` · et ${nf(tRef.classes - tRef.divisions)} ULIS` : ""}`} sens={tRef.divisions - tDe.divisions} neutre />
             <Chiffre titre="Élèves par classe" valeur={nf(tRef.ed, 2)} ecart={tRef.ed !== null && tDe.ed !== null ? signe(Math.round((tRef.ed - tDe.ed) * 100) / 100, 2) : ""} detail={`${libellePeriode} · hors ULIS`} sens={0} neutre />
             <Chiffre titre="Écoles" valeur={nf(tRef.ecoles)} ecart={signe(tRef.ecoles - tDe.ecoles)} detail={`${stats.fermetures ? `${stats.fermetures} fermée${stats.fermetures > 1 ? "s" : ""}` : "aucune fermeture"}${stats.ouvertures ? `, ${stats.ouvertures} ouverte${stats.ouvertures > 1 ? "s" : ""}` : ""} ${libellePeriode}`} sens={0} neutre />
           </section>
@@ -223,6 +234,25 @@ export function CarteScolaire() {
             <Stat valeur={`${stats.classesUniques}`} libelle={`classe${stats.classesUniques > 1 ? "s" : ""} unique${stats.classesUniques > 1 ? "s" : ""}`} />
             {stats.ipsMin !== null && <Stat valeur={`${nf(stats.ipsMin, 1)} – ${nf(stats.ipsMax, 1)}`} libelle={`IPS (écart ${nf((stats.ipsMax ?? 0) - stats.ipsMin, 1)}, médiane ${nf(stats.ipsMediane, 1)})`} titre="Indice de position sociale, d'après le dernier constat" />}
           </section>
+
+          <EnveloppeClasses
+            ensemble={ensemble}
+            completes={completes}
+            ref={ref}
+            de={de}
+            libellePeriode={libellePeriode}
+            lignes={lignesPj}
+            cible={pr.cible}
+            mesures={vue.projection.mesures}
+            reserve={vue.projection.reserve}
+            filtre={nombreFiltres(vue.filtres) > 0}
+            onReserve={(reserve) => projection({ reserve })}
+            onMesures={(mesures, reserve) => projection(reserve === undefined ? { mesures } : { mesures, reserve })}
+            onVoirMesures={() => {
+              changer({ onglet: "projections", projection: { ...vue.projection, mesuresSeules: true } });
+              window.setTimeout(() => document.querySelector(".cs-onglets")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+            }}
+          />
 
           <section className="bloc cs-courbe" aria-label="Évolution de l'ensemble">
             <CourbeEcole serie={courbe} edDepartement={s.edDepartement} largeur={1100} />
@@ -251,7 +281,7 @@ export function CarteScolaire() {
           </div>
 
           {vue.onglet === "projections" ? (
-            <OngletProjections ecoles={ensemble} pr={pr} options={vue.projection} onOptions={(o) => changer({ projection: { ...vue.projection, ...o } })} onMethode={() => setMethode(true)} onReglages={() => setReglages(true)} />
+            <OngletProjections ecoles={ensemble} toutes={lignesPj} pr={pr} options={vue.projection} reglages={reglagesCS} onOptions={projection} onMesure={mesurer} onMethode={() => setMethode(true)} onReglages={() => setReglages(true)} />
           ) : vue.onglet === "ecoles" ? (
             visibles.length === 0 ? (
               <p className="etat-vide">Aucune école ne passe ces filtres.</p>

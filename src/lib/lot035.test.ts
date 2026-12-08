@@ -8,7 +8,8 @@ import { describe, expect, it } from "vitest";
 import { Constat } from "./constat";
 import { Annee, NiveauHistorique } from "./historique";
 import type { EcoleCS } from "./carteScolaire";
-import { biaisMoyen, construireLigne, contexte, controler, corriger, edDe, elevesDe, etatDepuisAnnee, marge, originesCP, projeter, tauxDepartement } from "./projections";
+import { calculerEnveloppe } from "../components/EnveloppeCS";
+import { biaisMoyen, changerMesure, construireLigne, lignesProjection, mesuresDesSeuils, contexte, controler, corriger, edDe, elevesDe, etatDepuisAnnee, marge, originesCP, projeter, tauxDepartement } from "./projections";
 import { ecartNotable, lireFeuillePrevisions, nettoyerIntitule, nomComparable } from "./previsions";
 import { aDesSeuils, diagnostic, incoherent, lireSeuils, seuilDe, SEUILS_VIDES, texteDiagnostic } from "./seuils";
 
@@ -191,5 +192,38 @@ describe("prévisions des directeurs (0.35.2)", () => {
     expect(ecartNotable(104, 100)).toBe(false);
     expect(ecartNotable(306, 300)).toBe(false);
     expect(ecartNotable(10, 0)).toBe(true);
+  });
+});
+
+describe("mesures et enveloppe de classes (0.35.3)", () => {
+  const ctx = contexte(series, constats);
+  const p = projeter(ctx, 2026);
+  const pr = { cible: 2026, controles: [], projections: p };
+  const ecole = (uai: string, type: "maternelle" | "elementaire", rpi = "") => ({ uai, nom: uai, commune: "Chartres", type, ep: "", rpi, serie: series.get(uai) }) as unknown as EcoleCS;
+  const es = [ecole("0289901A", "maternelle", "RPI1"), ecole("0289902B", "elementaire", "RPI1")];
+  const reglages = { seuils: lireSeuils({ elementaire: { ouverture: 20 }, maternelle: { fermeture: 30 } }), vigilance: 0 };
+  it("applique une mesure aux classes, aux élèves par classe et au seuil", () => {
+    const [m0, e0] = lignesProjection(es, pr, 0, { corriger: false, rpi: false }, reglages, {});
+    const [, e1] = lignesProjection(es, pr, 0, { corriger: false, rpi: false }, reglages, { "0289902B": 1 });
+    expect(e1).toMatchObject({ mesure: 1, divisions: 5, divisionsAvant: 4, edAvant: e0.ed });
+    expect(e1.ed).toBe(Math.round((e1.ordinaires / 5) * 100) / 100);
+    expect(e1.annees.get(2026)!.divisions).toBe(5);
+    expect(e1.annees.get(2025)!.divisions).toBe(4);
+    expect(e0.diag?.signal).toBe("ouverture");
+    expect(mesuresDesSeuils([m0, e0])).toEqual({ "0289902B": 1, "0289901A": -1 });
+    expect(mesuresDesSeuils([e1])).toEqual({});
+  });
+  it("porte la mesure d'un RPI sur l'école qui a le plus de classes", () => {
+    const [rpi] = lignesProjection(es, pr, 0, { corriger: false, rpi: true }, reglages, { "0289901A": 1 });
+    expect(rpi).toMatchObject({ rpi: "RPI1", mesure: 1, porteur: "0289902B", divisions: 8 });
+    expect(changerMesure({ "0289901A": 1 }, rpi, 1)).toEqual({ "0289902B": 2 });
+    expect(changerMesure({ "0289902B": 1 }, rpi, -1)).toEqual({});
+  });
+  it("additionne l'enveloppe : publiée, connue, projetée avec les mesures et l'ajustement", () => {
+    const lignes = lignesProjection(es, pr, 0, { corriger: false, rpi: false }, reglages, { "0289902B": 1, "0289901A": -2 });
+    const env = calculerEnveloppe(es, [2023, 2024], lignes, 2026, 3);
+    expect(env.historique).toEqual([{ an: 2023, classes: 7, nature: "publiee" }, { an: 2024, classes: 7, nature: "publiee" }]);
+    expect(env).toMatchObject({ connues: 7, annee: 2025, sansMesures: 7, mesures: -1, ouvertures: 1, fermetures: 2, projetees: 9 });
+    expect(env.points.map((x) => [x.an, x.classes, x.nature])).toEqual([[2023, 7, "publiee"], [2024, 7, "publiee"], [2025, 7, "connue"], [2026, 9, "projetee"]]);
   });
 });

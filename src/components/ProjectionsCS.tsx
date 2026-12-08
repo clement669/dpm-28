@@ -12,19 +12,19 @@
  * qui explique tout le calcul, avec les taux du département et le contrôle a posteriori.
  */
 import { useMemo, useState } from "react";
-import { useMagasin } from "../donnees/magasin";
 import { useTablesCS } from "../hooks/useTablesCS";
 import { contenuPhoto, Photo, totalPhoto } from "../lib/photos";
 import { ecartNotable, Prevision, SeuilEcart } from "../lib/previsions";
+import type { Mesures } from "../lib/projections";
 import { Series } from "../hooks/useSeries";
-import { CLE_REGLAGES_CS, EcoleCS, lireReglagesCS, ReglagesCS } from "../lib/carteScolaire";
+import { EcoleCS, ReglagesCS } from "../lib/carteScolaire";
 import { Constat } from "../lib/constat";
 import { LIBELLES_NIVEAUX, NIVEAUX_HISTORIQUE, pourcentage } from "../lib/historique";
 import {
   biaisMoyen, CLES_TAUX, construireLigne, contexte, controler, Controle, corriger, edDe, elevesDe, EFFECTIF_MIN_TAUX, LIBELLES_TAUX, LigneProj, originesCP, projeter, ProjectionEcole,
   TAUX_MAX, TAUX_MIN, tauxDepartement, TENDANCE_MAX,
 } from "../lib/projections";
-import { aDesSeuils, CATEGORIES_SEUIL, Diagnostic, diagnostic, seuilDe, texteDiagnostic } from "../lib/seuils";
+import { aDesSeuils, CATEGORIES_SEUIL, Diagnostic, seuilDe, texteDiagnostic } from "../lib/seuils";
 import { Fenetre } from "./Fenetre";
 import { ImportPrevisions } from "./ImportPrevisions";
 import { PanneauPhotos } from "./PhotosCS";
@@ -41,6 +41,10 @@ export interface OptionsProjection {
   /** 0.35.1 : un RPI compté comme une seule école ; seulement les écoles à un seuil. */
   rpi: boolean;
   seuilsSeuls: boolean;
+  /** 0.35.3 : les mesures simulées (classes ouvertes ou fermées, par UAI), l'ajustement global, et le filtre « seulement les mesures ». */
+  mesures: Mesures;
+  reserve: number;
+  mesuresSeules: boolean;
   /** 0.35.2 : la photo à laquelle comparer (son id), et seulement les écarts notables avec les prévisions. */
   photo: number | null;
   ecartsSeuls: boolean;
@@ -106,9 +110,19 @@ function BadgeSeuil({ d, muet = false }: { d: Diagnostic | null; muet?: boolean 
   );
 }
 
-export function OngletProjections({ ecoles, pr, options, onOptions, onMethode, onReglages }: { ecoles: EcoleCS[]; pr: Projections; options: OptionsProjection; onOptions: (o: Partial<OptionsProjection>) => void; onMethode: () => void; onReglages: () => void }) {
-  const m = useMagasin();
-  const reglages = lireReglagesCS(m.configuration[CLE_REGLAGES_CS]);
+export function OngletProjections({ ecoles, toutes, pr, options, reglages, onOptions, onMesure, onMethode, onReglages }: {
+  ecoles: EcoleCS[];
+  /** Les lignes de toutes les écoles filtrées projetées, mesures comprises (§PROJECTIONS-LIGNES-TOUTES). */
+  toutes: LigneProj[];
+  pr: Projections;
+  options: OptionsProjection;
+  reglages: ReglagesCS;
+  onOptions: (o: Partial<OptionsProjection>) => void;
+  /** Ouvre (+1) ou ferme (−1) une classe dans une ligne (mesure simulée). */
+  onMesure: (l: LigneProj, delta: number) => void;
+  onMethode: () => void;
+  onReglages: () => void;
+}) {
   const avecSeuils = aDesSeuils(reglages.seuils);
   const [detail, setDetail] = useState<string | null>(null);
   const [nombre, setNombre] = useState(50);
@@ -122,26 +136,9 @@ export function OngletProjections({ ecoles, pr, options, onOptions, onMethode, o
   const avecPrev = prevCible.size > 0;
   const photo: Photo | undefined = tables.photos.find((p) => p.id === options.photo && p.rentree === pr.cible);
   const photosCible = tables.photos.filter((p) => p.rentree === pr.cible);
-  const toutes = useMemo(() => {
-    const r: LigneProj[] = [];
-    const groupes = new Map<string, EcoleCS[]>();
-    for (const e of ecoles) {
-      const p = pr.projections.get(e.uai);
-      if (!p || !p.annees.get(pr.cible)) continue;
-      if (options.rpi && e.rpi) groupes.set(e.rpi, [...(groupes.get(e.rpi) ?? []), e]);
-      else {
-        const l = construireLigne([e], [p], pr, biais, options, reglages);
-        if (l) r.push(l);
-      }
-    }
-    for (const [code, es] of groupes) {
-      const l = construireLigne(es, es.map((e) => pr.projections.get(e.uai)!), pr, biais, options, reglages, es.length > 1 ? code : "");
-      if (l) r.push(l);
-    }
-    return r.sort((a, b) => a.projete - a.depart - (b.projete - b.depart));
-  }, [ecoles, pr, options.corriger, options.rpi, biais, m.configuration[CLE_REGLAGES_CS]]);
-  const lignes = toutes.filter(
-    (l) => (!options.seuilsSeuls || !avecSeuils || l.diag) && (!options.ecartsSeuls || !avecPrev || ((x) => x !== null && ecartNotable(l.projete, x, reglages.ecart))(previsionDe(l, prevCible))),
+  const triees = useMemo(() => [...toutes].sort((a, b) => a.projete - a.depart - (b.projete - b.depart)), [toutes]);
+  const lignes = triees.filter(
+    (l) => (!options.mesuresSeules || l.mesure) && (!options.seuilsSeuls || !avecSeuils || l.diag) && (!options.ecartsSeuls || !avecPrev || ((x) => x !== null && ecartNotable(l.projete, x, reglages.ecart))(previsionDe(l, prevCible))),
   );
   const ecartsPrev = toutes.filter((l) => ((x) => x !== null && ecartNotable(l.projete, x, reglages.ecart))(previsionDe(l, prevCible))).length;
   // Les prévisions d'une rentrée déjà connue, face au réel (la plus récente).
@@ -183,7 +180,7 @@ export function OngletProjections({ ecoles, pr, options, onOptions, onMethode, o
     // Une école d'un RPI ouverte depuis le détail du RPI.
     const e = ecoles.find((x) => x.uai === detail);
     const p = e && pr.projections.get(e.uai);
-    return e && p ? construireLigne([e], [p], pr, biais, options, reglages) : null;
+    return e && p ? construireLigne([e], [p], pr, biais, options, reglages, "", options.mesures[e.uai] ?? 0) : null;
   })()) : null;
 
   return (
@@ -211,13 +208,6 @@ export function OngletProjections({ ecoles, pr, options, onOptions, onMethode, o
             <label className="fr-toggle__label" htmlFor="pj-rpi">RPI comme un tout</label>
           </div>
         )}
-        {avecSeuils && (
-          <div className="fr-toggle fr-toggle--label-left pj-interrupteur">
-            <input type="checkbox" className="fr-toggle__input" id="pj-seuils" checked={options.seuilsSeuls} onChange={(e) => onOptions({ seuilsSeuls: e.target.checked })} />
-            <label className="fr-toggle__label" htmlFor="pj-seuils">Seulement les écoles à un seuil</label>
-          </div>
-        )}
-        <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary fr-btn--icon-left fr-icon-information-line" onClick={onMethode}>Méthode et paramètres</button>
       </div>
 
       <div className="pj-outils">
@@ -236,13 +226,25 @@ export function OngletProjections({ ecoles, pr, options, onOptions, onMethode, o
             </select>
           </div>
         )}
-        {avecPrev && (
-          <div className="fr-toggle fr-toggle--label-left pj-interrupteur">
-            <input type="checkbox" className="fr-toggle__input" id="pj-ecarts" checked={options.ecartsSeuls} onChange={(e) => onOptions({ ecartsSeuls: e.target.checked })} />
-            <label className="fr-toggle__label" htmlFor="pj-ecarts">Seulement les écarts avec les prévisions</label>
-          </div>
-        )}
+        <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary fr-btn--icon-left fr-icon-information-line pj-outils__methode" onClick={onMethode}>Méthode et paramètres</button>
       </div>
+
+      {(avecSeuils || avecPrev || toutes.some((l) => l.mesure) || options.mesuresSeules) && (
+        <div className="pj-seulement" role="group" aria-label="Afficher seulement">
+          <span className="cs-barre__libelle">Afficher seulement</span>
+          <ul className="fr-tags-group">
+            {avecSeuils && (
+              <li><button type="button" className="fr-tag fr-tag--sm" aria-pressed={options.seuilsSeuls} onClick={() => onOptions({ seuilsSeuls: !options.seuilsSeuls })}>les écoles à un seuil</button></li>
+            )}
+            {(toutes.some((l) => l.mesure) || options.mesuresSeules) && (
+              <li><button type="button" className="fr-tag fr-tag--sm" aria-pressed={options.mesuresSeules} onClick={() => onOptions({ mesuresSeules: !options.mesuresSeules })}>les mesures simulées</button></li>
+            )}
+            {avecPrev && (
+              <li><button type="button" className="fr-tag fr-tag--sm" aria-pressed={options.ecartsSeuls} onClick={() => onOptions({ ecartsSeuls: !options.ecartsSeuls })}>les écarts avec les prévisions</button></li>
+            )}
+          </ul>
+        </div>
+      )}
 
       {retour && (
         <div className="pj-retour fr-text--sm">
@@ -322,8 +324,8 @@ export function OngletProjections({ ecoles, pr, options, onOptions, onMethode, o
                       <th scope="col">Écart</th>
                       {avecPrev && <th scope="col" title="Le total prévu par le directeur, et l'écart de la projection">Prévision</th>}
                       {photo && <th scope="col" title={`La photo « ${photo.nom} », et l'écart de la projection du jour`}>Photo</th>}
-                      <th scope="col" title="Classes ordinaires, sans les dispositifs ULIS et UEMA, à leur nombre de la dernière rentrée">Classes</th>
-                      <th scope="col" title="Élèves par classe, à classes constantes, sans les élèves d'ULIS et d'UEMA">E/D projeté</th>
+                      <th scope="col" title="Classes ordinaires (sans les dispositifs ULIS et UEMA), avec la mesure simulée : ouvrez ou fermez une classe avec − et +">Classes</th>
+                      <th scope="col" title="Élèves par classe, avec la mesure simulée, sans les élèves d'ULIS et d'UEMA">E/D projeté</th>
                       {avecSeuils && <th scope="col">Seuil</th>}
                     </tr>
                   </thead>
@@ -350,8 +352,20 @@ export function OngletProjections({ ecoles, pr, options, onOptions, onMethode, o
                           <td className={`cs-nombre${d > 0 ? " cs-hausse" : d < 0 ? " cs-baisse" : ""}`}>{signe(d)}</td>
                           {avecPrev && <td className="cs-nombre"><Rapprochement valeur={prev} reference={l.projete} ecart={reglages.ecart} libelle="la prévision du directeur" /></td>}
                           {photo && <td className="cs-nombre"><Rapprochement valeur={totalPhoto(photo, l.ecoles.map((e) => e.uai))} reference={l.projete} ecart={reglages.ecart} libelle="la photo" /></td>}
-                          <td className="cs-nombre">{nf(l.divisions)}</td>
-                          <td className="cs-nombre">{nf(l.ed, 1)}</td>
+                          <td className="cs-nombre">
+                            <span className="pj-mesure">
+                              <button type="button" className="pj-mesure__bouton fr-icon-subtract-line" aria-label={`Fermer une classe : ${l.nom}`} title="Simuler une fermeture" disabled={(l.divisions ?? 0) <= 1} onClick={() => onMesure(l, -1)} />
+                              <span className={`pj-mesure__valeur${l.mesure > 0 ? " pj-mesure__valeur--plus" : l.mesure < 0 ? " pj-mesure__valeur--moins" : ""}`}>
+                                {nf(l.divisions)}
+                                {l.mesure !== 0 && <span className="pj-mesure__ecart">{l.mesure > 0 ? "+" : "−"}{Math.abs(l.mesure)}</span>}
+                              </span>
+                              <button type="button" className="pj-mesure__bouton fr-icon-add-line" aria-label={`Ouvrir une classe : ${l.nom}`} title="Simuler une ouverture" onClick={() => onMesure(l, 1)} />
+                            </span>
+                          </td>
+                          <td className="cs-nombre">
+                            {nf(l.ed, 1)}
+                            {l.mesure !== 0 && <span className="pj-ecart">au lieu de {nf(l.edAvant, 1)}</span>}
+                          </td>
                           {avecSeuils && <td><BadgeSeuil d={l.diag} /></td>}
                         </tr>
                       );
@@ -371,16 +385,17 @@ export function OngletProjections({ ecoles, pr, options, onOptions, onMethode, o
       <p className="fr-text--xs texte-discret fr-mt-2w">
         Une projection est un calcul, pas une prévision : elle prolonge les passages d'un niveau à l'autre observés ces trois dernières années. Les écoles qui baissent le plus viennent en premier.
       </p>
-      {ouverte && <DetailProjection ligne={ouverte} pr={pr} ecoles={ecoles} options={options} reglages={reglages} previsions={tables.previsions} onEcole={setDetail} onFermer={() => setDetail(null)} />}
+      {ouverte && <DetailProjection ligne={ouverte} pr={pr} ecoles={ecoles} options={options} reglages={reglages} previsions={tables.previsions} onMesure={onMesure} onEcole={setDetail} onFermer={() => setDetail(null)} />}
       {importer && <ImportPrevisions ecoles={ecoles} existantes={tables.previsions} rentreeParDefaut={pr.derniere + 1} onFait={tables.recharger} onFermer={() => setImporter(false)} />}
       {panneauPhotos && (
         <PanneauPhotos
           photos={tables.photos}
           cible={pr.cible}
           corrigee={options.corriger}
-          contenu={() => contenuPhoto(pr.projections, pr.cible, options.corriger, biais)}
+          contenu={() => contenuPhoto(pr.projections, pr.cible, options.corriger, biais, options.mesures, options.reserve)}
           comparee={photo?.id ?? null}
           onComparer={(id) => onOptions({ photo: id })}
+          onReprendre={(p) => onOptions({ mesures: { ...p.mesures }, reserve: p.reserve })}
           onFait={tables.recharger}
           onFermer={() => setPanneauPhotos(false)}
         />
@@ -472,8 +487,9 @@ export function Camembert({ parts, titre }: { parts: { libelle: string; valeur: 
   );
 }
 
-function DetailProjection({ ligne: l, pr, ecoles, options, reglages, previsions, onEcole, onFermer }: { ligne: LigneProj; pr: Projections; ecoles: EcoleCS[]; options: OptionsProjection; reglages: ReglagesCS; previsions: Prevision[]; onEcole: (cle: string) => void; onFermer: () => void }) {
-  const [ecart, setEcart] = useState(0);
+function DetailProjection({ ligne: l, pr, ecoles, options, reglages, previsions, onMesure, onEcole, onFermer }: { ligne: LigneProj; pr: Projections; ecoles: EcoleCS[]; options: OptionsProjection; reglages: ReglagesCS; previsions: Prevision[]; onMesure: (l: LigneProj, delta: number) => void; onEcole: (cle: string) => void; onFermer: () => void }) {
+  // 0.35.3 : la simulation est la mesure de l'école, partagée avec le tableau et l'enveloppe de classes.
+  const ecart = l.mesure;
   const seule = l.projections.length === 1 ? l.projections[0] : null;
   const ans = [...l.annees.keys()].sort((a, b) => a - b);
   const niveaux = NIVEAUX_HISTORIQUE.filter((n) => ans.some((a) => (l.annees.get(a)!.niveaux[n] ?? 0) > 0));
@@ -483,11 +499,11 @@ function DetailProjection({ ligne: l, pr, ecoles, options, reglages, previsions,
   const origines = [...parOrigine].map(([uai, gs]) => ({ uai, gs })).sort((a, b) => b.gs - a.gs);
   const nom = (uai: string) => ecoles.find((e) => e.uai === uai)?.nom ?? uai;
   const fin = l.annees.get(pr.cible)!;
-  const divisions = (l.divisions ?? 0) + ecart;
+  const divisions = l.divisions ?? 0;
   const dispositifs = (fin.classes ?? 0) - (fin.divisions ?? 0);
   const edSimule = divisions > 0 ? l.ordinaires / divisions : null;
   const s = seuilDe(reglages.seuils, l.type, l.ep);
-  const diagSimule = s ? diagnostic(l.ordinaires, divisions, s.seuil, reglages.vigilance) : null;
+  const diagSimule = l.diag;
   const libelleSeuil = s ? CATEGORIES_SEUIL.find((c) => c.cle === s.categorie)!.libelle : "";
   const t = seule?.tendance;
   return (
@@ -563,17 +579,18 @@ function DetailProjection({ ligne: l, pr, ecoles, options, reglages, previsions,
         <section className="pj-detail__bloc">
           <h3 className="fr-h6 fr-mb-1w">Simuler une classe de plus ou de moins</h3>
           <div className="pj-simulation">
-            <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-icon-subtract-line" aria-label="Une classe de moins" disabled={divisions <= 1} onClick={() => setEcart(ecart - 1)} />
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-icon-subtract-line" aria-label="Une classe de moins" disabled={divisions <= 1} onClick={() => onMesure(l, -1)} />
             <span className="pj-simulation__valeur" aria-live="polite">
               <strong>{nf(divisions)}</strong> classe{divisions > 1 ? "s" : ""}
               {ecart !== 0 && <span className="texte-discret"> ({ecart > 0 ? "ouverture" : "fermeture"}{Math.abs(ecart) > 1 ? ` de ${Math.abs(ecart)}` : ""})</span>}
             </span>
-            <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-icon-add-line" aria-label="Une classe de plus" onClick={() => setEcart(ecart + 1)} />
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-icon-add-line" aria-label="Une classe de plus" onClick={() => onMesure(l, 1)} />
           </div>
+          <p className="fr-text--xs texte-discret fr-mb-1w">La mesure est reprise dans le tableau et dans le total des classes du premier degré, en haut de la page.</p>
           {dispositifs > 0 && <p className="fr-text--xs texte-discret fr-mb-1w">Classes ordinaires, sans {dispositifs > 1 ? `les ${dispositifs} dispositifs` : "le dispositif"} ULIS ou UEMA.</p>}
           <p className="fr-mb-1w">
             En {pr.cible} : <strong>{nf(edSimule, 1)}</strong> élèves par classe
-            {ecart !== 0 && <span className="texte-discret"> (au lieu de {nf(l.ed, 1)})</span>}.
+            {ecart !== 0 && <span className="texte-discret"> (au lieu de {nf(l.edAvant, 1)})</span>}.
           </p>
           {s ? (
             <>

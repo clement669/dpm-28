@@ -27,9 +27,29 @@ Le bouton **Filtres** les montre ou les cache ; ils sont visibles d'emblée quan
 
 Pour l'ensemble filtré, à la rentrée de référence :
 
-- **Élèves**, **Classes**, **Élèves par classe** et **Écoles**, avec l'écart sur la période (et les écoles fermées ou ouvertes entre-temps) ;
+- **Élèves**, **Classes** (classes ordinaires, les regroupements ULIS à part), **Élèves par classe** et **Écoles**, avec l'écart sur la période (et les écoles fermées ou ouvertes entre-temps) ;
 - les **statistiques** : écoles en hausse, en baisse et stables ; part en éducation prioritaire ; part d'écoles rurales, en TER et en RPI (parmi les écoles du dernier constat) ; classes uniques ; IPS le plus bas et le plus haut, leur écart et la médiane (d'après le constat) ;
 - la **courbe** de l'ensemble depuis 2009 : élèves, classes ou élèves par classe, à choisir d'un clic (avec la moyenne du département en pointillés pour les élèves par classe).
+
+## Les classes du premier degré {#classes}
+
+Le bloc **Classes du premier degré** compte les classes de maternelle et d'élémentaire, sans les dispositifs ULIS ou UEMA : c'est l'ordre de grandeur des postes d'enseignant devant élèves (ETP), donc de l'**enveloppe** nécessaire. Il porte sur l'ensemble filtré (le département sans filtre).
+
+![Les classes du premier degré](captures/carte-scolaire-classes.png)
+
+- **Rentrée** de référence : les classes, et leur écart sur la période ;
+- **Dernière rentrée connue** : celle du constat le plus récent, quand il est plus récent que la rentrée de référence ;
+- **Projection** : les classes de la rentrée projetée (onglet Projections, **Projeter jusqu'à**) et les élèves par classe qui en résultent ;
+- la **courbe** : les classes depuis 2009 (données publiées), puis la dernière rentrée connue et la projection, en pointillés.
+
+La projection se règle **en direct** :
+
+- **Mesures simulées** : chaque ouverture ou fermeture de classe simulée dans une école (boutons − et + de la colonne **Classes** de l'onglet Projections, ou du détail d'une école) s'y ajoute aussitôt. **Voir les mesures** ouvre l'onglet Projections sur les seules écoles concernées.
+- **Ajustement global** : un curseur pour les classes non encore affectées à une école (réserve, moyens à répartir…), de −30 à +30.
+- **Suivre les seuils** (dès que des [seuils](#reglages) sont saisis) : une ouverture pour chaque école au-delà du seuil d'ouverture, une fermeture pour chaque école en deçà du seuil de fermeture ; les mesures déjà simulées ne sont pas touchées. Recliquez pour les écoles qui restent au-delà d'un seuil après une première mesure.
+- **Tout annuler** remet les mesures et l'ajustement à zéro.
+
+Les mesures sont retenues sur votre poste ; une [photo](#photos) les garde aussi, pour les retrouver ou les partager avec l'équipe.
 
 > 💡 **Élèves par classe (E/D)** : élèves par division, comme le fait la DEPP : sans les élèves d'ULIS, d'UEEA ou d'UEMA, et sans ces dispositifs dans les classes (le ministère et le constat comptent chaque regroupement ULIS comme une classe). Les données publiées ne disant pas combien de regroupements a une école, on en compte un dès qu'elle a des élèves d'ULIS ; le constat, lui, le précise. Pour plusieurs écoles, c'est le total de leurs élèves divisé par le total de leurs classes.
 
@@ -54,7 +74,8 @@ L'onglet **Projections** prolonge les écoles filtrées jusqu'à l'une des trois
 - **Fourchette** : affiche autour de chaque projection l'erreur passée de l'école (à défaut, celle du département), par rentrée projetée.
 - **Corriger du biais passé** : si les projections des rentrées passées prévoyaient en moyenne trop (ou pas assez) d'élèves, la projection est corrigée d'autant.
 - **RPI comme un tout** : les écoles d'un même RPI (d'après le dernier constat) sont additionnées sur une seule ligne, classes comprises, et jugées ensemble face aux seuils (ceux des écoles primaires). Un clic sur le RPI montre ses niveaux additionnés et la liste de ses écoles.
-- **Seulement les écoles à un seuil** : ne garde que les écoles au-delà d'un seuil ou proches de l'un d'eux (dès que des seuils sont saisis).
+- La colonne **Classes** porte les boutons − et + : chaque clic simule une fermeture ou une ouverture de classe, et recalcule les élèves par classe (« au lieu de… »), le seuil et le total des [classes du premier degré](#classes).
+- **Afficher seulement** : les écoles à un seuil (au-delà d'un seuil ou proches de l'un d'eux), les mesures simulées, les écarts avec les prévisions ; à combiner.
 
 Ces choix sont retenus sur votre poste avec le reste de la page.
 
@@ -70,7 +91,7 @@ Ces choix sont retenus sur votre poste avec le reste de la page.
 Une fois importées, et dès que vous projetez jusqu'à cette rentrée :
 
 - la colonne **Prévision** donne le total prévu par le directeur, et l'écart de la projection ; un **écart notable** est mis en avant (icône d'alerte et liseré) ;
-- le chiffre clé des élèves projetés rappelle le total des prévisions et le nombre d'écarts notables ; l'interrupteur **Seulement les écarts avec les prévisions** ne garde que ceux-là ;
+- le chiffre clé des élèves projetés rappelle le total des prévisions et le nombre d'écarts notables ; **Afficher seulement les écarts avec les prévisions** ne garde que ceux-là ;
 - le détail d'une école rappelle ses prévisions, celle de la rentrée projetée comme celles des années passées.
 
 Quand une rentrée prévue est ensuite **connue** (par les données publiées ou le constat), le bandeau **Prévisions face au constat** dit l'écart moyen entre prévisions et réalité, et celui de la projection pour comparer ; **Voir le détail** les donne école par école, les plus grands écarts d'abord.
@@ -81,7 +102,7 @@ Quand une rentrée prévue est ensuite **connue** (par les données publiées ou
 
 Une projection change dès qu'arrivent un constat ou des prévisions. Le bouton **Photos** permet de **figer** celle du moment : toutes les écoles (pas seulement celles des filtres), pour la rentrée projetée, avec la correction du biais si elle est active. Donnez-lui un nom parlant (« Avant le comité technique »).
 
-Le menu **Comparer à une photo** ajoute au tableau la colonne **Photo** : ce que la photo retenait, et l'écart de la projection du jour. Les photos sont communes à toute l'équipe ; on les supprime depuis le même tiroir.
+Une photo garde aussi les **mesures simulées** et l'ajustement global : **Reprendre ses mesures** les rétablit. Le menu **Comparer à une photo** ajoute au tableau la colonne **Photo** : ce que la photo retenait, et l'écart de la projection du jour. Les photos sont communes à toute l'équipe ; on les supprime depuis le même tiroir.
 
 ![Les prévisions et la photo comparée](captures/carte-scolaire-previsions.png)
 
@@ -98,7 +119,7 @@ Le survol du badge donne le détail. Le chiffre clé **À un seuil** compte ces 
 
 Un clic sur le nom d'une école ouvre sa projection **niveau par niveau**, de la dernière rentrée connue à la rentrée choisie, avec :
 
-- **Simuler une classe de plus ou de moins** : les boutons − et + recalculent les élèves par classe, et la situation face aux seuils ;
+- **Simuler une classe de plus ou de moins** : les boutons − et + recalculent les élèves par classe et la situation face aux seuils ; c'est la même mesure que dans le tableau, reprise dans le total des classes du premier degré ;
 - **D'où viennent les CP** : un camembert des grandes sections qui arrivent au CP, celles de l'école et celles des maternelles qui l'alimentent ;
 - **Les taux appliqués** : chaque passage d'un niveau au suivant, sa valeur, et d'où il vient (l'école elle-même, le département, ou 1 par défaut).
 

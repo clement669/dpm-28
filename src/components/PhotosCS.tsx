@@ -4,7 +4,8 @@
  *
  * §PHOTOS-PANNEAU — Version 0.35.2 : le tiroir des photos de la carte scolaire (§PHOTOS). On y
  * prend une photo de la projection du moment (toutes les écoles, pour la rentrée projetée), on
- * choisit celle à laquelle comparer le calcul, on en supprime.
+ * choisit celle à laquelle comparer le calcul, on en supprime. Depuis 0.35.3, une photo garde les
+ * mesures simulées, que l'on peut reprendre.
  */
 import { useState } from "react";
 import { useMagasin } from "../donnees/magasin";
@@ -12,7 +13,7 @@ import { nomAgent, trouverAgent } from "../lib/agents";
 import { nomParDefaut, Photo } from "../lib/photos";
 import { PanneauLateral } from "./PanneauLateral";
 
-export function PanneauPhotos({ photos, cible, corrigee, contenu, comparee, onComparer, onFait, onFermer }: {
+export function PanneauPhotos({ photos, cible, corrigee, contenu, comparee, onComparer, onReprendre, onFait, onFermer }: {
   photos: Photo[];
   cible: number;
   corrigee: boolean;
@@ -20,6 +21,8 @@ export function PanneauPhotos({ photos, cible, corrigee, contenu, comparee, onCo
   contenu: () => string;
   comparee: number | null;
   onComparer: (id: number | null) => void;
+  /** 0.35.3 : reprendre les mesures simulées d'une photo. */
+  onReprendre: (p: Photo) => void;
   onFait: () => void;
   onFermer: () => void;
 }) {
@@ -82,11 +85,20 @@ export function PanneauPhotos({ photos, cible, corrigee, contenu, comparee, onCo
                 <strong>{p.nom}</strong>
                 <span className="fr-text--xs texte-discret" style={{ display: "block" }}>
                   Rentrée {p.rentree} · {p.ecoles.size} écoles · le {new Date(p.creeLe * 1000).toLocaleDateString("fr-FR")}{p.creePar ? ` par ${auteur(p.creePar)}` : ""}{p.corriger ? " · corrigée du biais" : ""}
+                  {Object.keys(p.mesures).length || p.reserve ? ` · ${Object.keys(p.mesures).length} mesure${Object.keys(p.mesures).length > 1 ? "s" : ""}${p.reserve ? `, ajustement ${p.reserve > 0 ? "+" : "−"}${Math.abs(p.reserve)}` : ""}` : ""}
                 </span>
               </span>
               {p.rentree === cible && (
                 <button type="button" className={`fr-btn fr-btn--sm ${comparee === p.id ? "" : "fr-btn--secondary"}`} aria-pressed={comparee === p.id} onClick={() => onComparer(comparee === p.id ? null : p.id)}>
                   {comparee === p.id ? "Comparée" : "Comparer"}
+                </button>
+              )}
+              {(Object.keys(p.mesures).length > 0 || p.reserve !== 0) && (
+                <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary" title="Remplacer les mesures simulées du moment par celles de cette photo" onClick={() => {
+                  onReprendre(p);
+                  setEtat(`Mesures de « ${p.nom} » reprises.`);
+                }}>
+                  Reprendre ses mesures
                 </button>
               )}
               {aSupprimer === p.id ? (

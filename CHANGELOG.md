@@ -6,6 +6,22 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.35.3 — les classes du premier degré (9 décembre 2026)
+
+- Nouveau bloc **Classes du premier degré** dans la carte scolaire : les classes de maternelle et
+  d'élémentaire (sans les dispositifs ULIS ou UEMA), l'ordre de grandeur des postes d'enseignant
+  devant élèves, donc de l'enveloppe nécessaire, pour le département ou l'ensemble filtré.
+  - À la rentrée de référence avec son évolution, à la dernière rentrée connue, et projetée, avec
+    les élèves par classe qui en résultent ; courbe depuis 2009 prolongée en pointillés.
+  - **Mesures simulées** : boutons − et + dans la colonne Classes des projections et dans le détail
+    d'une école ; tout se recalcule en direct (classes, élèves par classe, seuils, total).
+  - **Ajustement global** par un curseur (classes non affectées), **Suivre les seuils** (une
+    ouverture ou une fermeture pour chaque école au-delà d'un seuil), **Tout annuler**.
+  - Les mesures sont retenues sur le poste et gardées par les photos (**Reprendre ses mesures**).
+- Chiffre clé **Classes** : les classes ordinaires, les regroupements ULIS à part.
+- Onglet Projections : boutons d'outils regroupés, filtres **Afficher seulement** (écoles à un
+  seuil, mesures simulées, écarts avec les prévisions) à combiner.
+
 ## 0.35.2 — les prévisions des directeurs et les photos (8 décembre 2026)
 
 - **Importer des prévisions** (onglet Projections) : le tableau Excel des prévisions des

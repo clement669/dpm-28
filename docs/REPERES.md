@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-716 repères, en 95 domaines.
+719 repères, en 96 domaines.
 
 ## ACCUEIL
 
@@ -515,6 +515,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ECRITS-REGLAGES` | Les réglages du document. | `src/lib/editeurProcedure.ts` |
 | `§ECRITS-WORD` | Un document ou une procédure, téléchargé en Word (.docx). | `src/lib/exportWord.ts` |
 
+## ENVELOPPE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§ENVELOPPE` | Version 0.35.3 : les classes du premier degré, l'enveloppe à prévoir. | `src/components/EnveloppeCS.tsx` |
+
 ## EQUIPE
 
 | Repère | De quoi il s'agit | Fichier |
@@ -867,6 +873,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PROJECTIONS-CALCUL` | Projette toutes les écoles jusqu'à la rentrée `cible`, rentrée par rentrée | `src/lib/projections.ts` |
 | `§PROJECTIONS-CONTROLE` | Refait la projection de chacune des `combien` dernières rentrées connues à | `src/lib/projections.ts` |
 | `§PROJECTIONS-LIGNES` | Version 0.35.1 : une ligne du tableau des projections, pour une école ou | `src/lib/projections.ts` |
+| `§PROJECTIONS-LIGNES-TOUTES` | Version 0.35.3 : les lignes de toutes les écoles projetées (un RPI | `src/lib/projections.ts` |
 | `§PROJECTIONS-ONGLET` | Version 0.35.0 : l'onglet « Projections » de la carte scolaire. | `src/components/ProjectionsCS.tsx` |
 
 ## PUBLICATION
@@ -1069,6 +1076,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-ECRITS-LISTES` | Version 0.29.7 : listes à plusieurs niveaux, puces et numéros mélangés. Les | `src/styles/app.css` |
 | `§STYLE-ECRITS-PDF` | Version 0.29.9 : la copie de la feuille, hors de l'écran, d'où l'on tire le PDF. | `src/styles/app.css` |
 | `§STYLE-ELEMENTS-DATES` | Éléments datés | `src/styles/app.css` |
+| `§STYLE-ENVELOPPE` | Version 0.35.3 : les classes du premier degré et les mesures simulées. | `src/styles/app.css` |
 | `§STYLE-EQUIPE` | Équipe | `src/styles/app.css` |
 | `§STYLE-ESPACE-TECHNICIEN` | Lot 9 : espace technicien | `src/styles/app.css` |
 | `§STYLE-ETAT-DIVISION` | État de la division | `src/styles/app.css` |
