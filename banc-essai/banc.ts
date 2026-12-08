@@ -423,6 +423,25 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
       if (postes[cle]) l.Poste = postes[cle];
     }
   }
+  if (!avant(14)) {
+    // 0.30.0 : le constat des effectifs (fictif), deux rentrées pour l'élémentaire des Tilleuls.
+    creerTableSimple("Constats", [
+      ["Rentree", "Text"], ["UAI", "Text"], ["Type", "Text"], ["Nom", "Text"], ["Commune", "Text"], ["Circonscription", "Text"], ["RPI", "Text"], ["RPIDetail", "Text"],
+      ["Milieu", "Text"], ["RuralEloigne", "Text"], ["TER", "Text"], ["IPS", "Numeric"], ["EducationPrioritaire", "Text"], ["DispoTPS", "Numeric"], ["TPS", "Numeric"], ["PS", "Numeric"],
+      ["MS", "Numeric"], ["GS", "Numeric"], ["UEMA", "Numeric"], ["EffMat", "Numeric"], ["ClMat", "Numeric"], ["MoyMat", "Numeric"], ["MoyMatHorsDispo", "Numeric"], ["MoyMatHorsTPS", "Numeric"],
+      ["DispoUEMA", "Numeric"], ["CP", "Numeric"], ["CE1", "Numeric"], ["CE2", "Numeric"], ["CM1", "Numeric"], ["CM2", "Numeric"], ["EffElem", "Numeric"], ["ClElem", "Numeric"], ["MoyElem", "Numeric"],
+      ["EffULIS", "Numeric"], ["RgtULIS", "Numeric"], ["EffTotal", "Numeric"], ["ClTotal", "Numeric"], ["MoyEcole", "Numeric"], ["Alimente", "Text"], ["Source", "Text"], ["ImporteLe", "DateTime:Europe/Paris"], ["ImportePar", "Text"],
+    ]);
+    if (etat === "complet") {
+      const base = { Source: "Constat fictif (banc d'essai)", ImporteLe: maintenant - 86400 * 2, ImportePar: utilisateur.Email };
+      const ecole = (Rentree: string, UAI: string, Type: string, Nom: string, Commune: string, autres: Record<string, unknown>) => ajouterLigne(table("Constats"), { ...base, Rentree, UAI, Type, Nom, Commune, Circonscription: "CH 1", ...autres });
+      ecole("2026-2027", "0289902B", "E.M.PU", "LES COQUELICOTS", "CHARTRES", { Milieu: "U", IPS: 92.4, EducationPrioritaire: "REP", DispoTPS: 1, TPS: 12, PS: 24, MS: 26, GS: 25, UEMA: 0, EffMat: 87, ClMat: 4, MoyMat: 21.75, MoyMatHorsTPS: 18.75, EffTotal: 87, ClTotal: 4, MoyEcole: 21.75, Alimente: "0289901A" });
+      ecole("2026-2027", "0289901A", "E.E.PU", "DES TILLEULS", "CHARTRES", { Milieu: "U", IPS: 92.4, EducationPrioritaire: "REP", CP: 24, CE1: 22, CE2: 27, CM1: 25, CM2: 23, EffElem: 121, ClElem: 9, MoyElem: 13.44, EffULIS: 11, RgtULIS: 1, EffTotal: 132, ClTotal: 10, MoyEcole: 13.2 });
+      ecole("2025-2026", "0289901A", "E.E.PU", "DES TILLEULS", "CHARTRES", { Milieu: "U", IPS: 91.8, EducationPrioritaire: "REP", CP: 22, CE1: 26, CE2: 25, CM1: 24, CM2: 27, EffElem: 124, ClElem: 9, MoyElem: 13.78, EffULIS: 10, RgtULIS: 1, EffTotal: 134, ClTotal: 10, MoyEcole: 13.4 });
+      ecole("2026-2027", "0289906F", "E.E.PU", "JEAN DE LA FONTAINE", "LUCE", { Milieu: "U", IPS: 101.2, CP: 18, CE1: 21, CE2: 19, CM1: 23, CM2: 20, EffElem: 101, ClElem: 4, MoyElem: 25.25, EffTotal: 101, ClTotal: 4, MoyEcole: 25.25 });
+      ecole("2026-2027", "0289907G", "E.P.PU", "DU BOURG", "COURVILLE-SUR-EURE", { Milieu: "R", RuralEloigne: "RE", TER: "A", IPS: 104.6, RPI: "RPD101", RPIDetail: "COURVILLE (P 907G) - VILLEBON (M 0XXX)", PS: 8, MS: 9, GS: 7, EffMat: 24, ClMat: 1, MoyMat: 24, MoyMatHorsTPS: 24, CP: 6, CE1: 8, CE2: 7, CM1: 9, CM2: 6, EffElem: 36, ClElem: 2, MoyElem: 18, EffTotal: 60, ClTotal: 3, MoyEcole: 20 });
+    }
+  }
   const d = table("Dossiers");
   const t = table("Taches");
   const d1 = ajouterLigne(d, { Titre: "Carte scolaire 2027", Description: "Préparation des mesures de carte scolaire du second degré.", Type: "Annuel", BureauPilote: "2D", Responsable: moi, Echeance: jour(45), Avancement: "En cours", CreeLe: maintenant - 86400 * 20 });

@@ -8,6 +8,8 @@
  * établissement. Les corrections de l'équipe s'écrivent champ par champ dans la table Annuaire ; la
  * flèche de retour les efface, et la donnée officielle reparaît.
  */
+import { EffectifsEcole } from "../components/EffectifsEcole";
+import { ImportConstat } from "../components/ImportConstat";
 import { FormEvent, KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { BoutonsRepere } from "../components/Reperes";
 import { repereFiche } from "../lib/reperes";
@@ -50,6 +52,7 @@ export function Annuaire({ cle }: { cle?: string }) {
   const [categories, setCategories] = useState<Set<Categorie>>(new Set());
   const [nombre, setNombre] = useState(PAR_PAGE);
   const [importer, setImporter] = useState(false);
+  const [importerConstat, setImporterConstat] = useState(false);
 
   useEffect(() => setNombre(PAR_PAGE), [requete, categories]);
   const disparue = useFicheDisparue(cle);
@@ -82,6 +85,9 @@ export function Annuaire({ cle }: { cle?: string }) {
           <div className="entete-page__boutons">
             <button type="button" className="fr-btn fr-btn--secondary fr-icon-upload-line fr-btn--icon-left" disabled={!fiches.length} onClick={() => setImporter(true)}>
               Importer des civilités
+            </button>
+            <button type="button" className="fr-btn fr-btn--secondary fr-icon-table-line fr-btn--icon-left" disabled={!fiches.length} onClick={() => setImporterConstat(true)}>
+              Importer un constat
             </button>
           </div>
         )}
@@ -153,6 +159,7 @@ export function Annuaire({ cle }: { cle?: string }) {
       {ouverte && <FicheAnnuaire fiche={ouverte} fiches={fiches} onFermer={() => aller({ page: "annuaire" })} onVoirCarte={ouverte.lat !== null ? () => aller({ page: "carte", cible: `fiche/${ouverte.cle}` }) : undefined} />}
       {cle && !ouverte && fiches.length > 0 && <FicheDisparue cle={cle} repere={disparue} onFermer={() => aller({ page: "annuaire" })} onChercher={(t) => { setRequete(t); aller({ page: "annuaire" }); }} />}
       {importer && <ImportAnnuaire fiches={fiches} onFermer={() => setImporter(false)} />}
+      {importerConstat && <ImportConstat fiches={fiches} onFermer={() => setImporterConstat(false)} />}
     </>
   );
 }
@@ -392,6 +399,9 @@ export function FicheAnnuaire({ fiche: f, fiches, onFermer, onVoirCarte }: { fic
             lien={f.site ? (/^https?:/i.test(f.site) ? f.site : `https://${f.site}`) : undefined} externe />
           {copie && <p className="fr-text--xs texte-succes fr-mb-0" role="status">{copie}</p>}
         </section>
+
+        {/* 0.30.0 : les effectifs du constat de rentrée (§CONSTAT-FICHE). */}
+        <EffectifsEcole fiche={f} fiches={fiches} />
 
         {f.horaires.length > 0 && (
           <section className="fiche-annuaire__bloc" aria-labelledby="fa-horaires">

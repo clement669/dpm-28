@@ -19,7 +19,7 @@ Un clic sur une ligne ouvre la fiche complète : direction ou maire, adresse ave
 - **Écrire un courriel** : un courriel s'ouvre avec la bonne formule d'appel et la formule de politesse.
 - **Voir sur la carte** (ou le bouton d'agrandissement du plan) : ouvre l'outil [Carte](aide:carte), centré sur l'établissement.
 
-La fiche indique aussi la circonscription, le bassin de formation et, quand les secteurs ont été importés, le **collège de secteur de la commune**, avec un lien vers son secteur sur la carte.
+La fiche indique aussi la circonscription, le bassin de formation et, quand les secteurs ont été importés, le **collège de secteur de la commune**, avec un lien vers son secteur sur la carte. Pour une école, elle montre ses [effectifs](aide:annuaire#effectifs) quand le constat a été importé.
 
 ## Appeler depuis le poste {#appeler}
 
@@ -52,6 +52,26 @@ Les sources officielles ne disent pas tout : les directeurs et directrices d'éc
 - **Directions d'école et compléments** : l'équipe elle-même (import d'un fichier par l'administrateur, puis corrections au fil de l'eau).
 
 L'outil relit les sources officielles une fois par jour au plus et en garde une copie sur le poste : l'annuaire s'ouvre instantanément, même si un site ne répond pas. Le lien **Actualiser** les relit sur-le-champ.
+
+## Les effectifs des écoles {#effectifs}
+
+Quand le **constat des effectifs** a été importé, la fiche d'une école montre, sous ses coordonnées :
+
+- le nombre d'**élèves**, de **classes** et d'**élèves par classe**, et l'écart avec la rentrée précédente si elle a été importée aussi ;
+- les élèves **par niveau**, de la TPS au CM2, avec l'UEMA et l'ULIS quand il y en a ;
+- le détail maternelle, élémentaire et ULIS (classes et moyennes, hors TPS en maternelle) ;
+- les **liens entre écoles** : l'école où vont ensuite ses élèves (une maternelle vers son élémentaire, une école de RPI vers la suivante), et celles d'où viennent ses élèves, avec leur nombre de grandes sections ; un clic ouvre leur fiche ;
+- le contexte : IPS, éducation prioritaire, milieu (urbain, rural, école rurale éloignée), territoire éducatif rural, RPI.
+
+Quand plusieurs rentrées ont été importées, des pastilles permettent de passer de l'une à l'autre.
+
+![Les effectifs sur la fiche d'une école](captures/annuaire-effectifs.png)
+
+## Importer un constat des effectifs {#import-constat}
+
+Réservé à l'administrateur de l'outil (bouton **Importer un constat**). Choisissez le fichier du constat de rentrée (par exemple « Constat PUBLIC 2026 diffusion ») : l'outil reconnaît ses colonnes par leur intitulé (UAI, TYPE, NOM, TPS à CM2, classes, moyennes, IPS, RPI…, et « ALIMENTE (UAI) » pour les liens entre écoles), même si l'ordre change d'une année à l'autre, et lit la rentrée dans le titre. Il prend d'office la feuille la plus complète (la feuille de travail plutôt que celle d'impression) ; la ligne des totaux est laissée de côté.
+
+Avant d'enregistrer, il dit ce qu'il a trouvé : le nombre d'écoles et d'élèves, les écoles retrouvées dans l'annuaire, les liens entre écoles, les colonnes absentes. Une rentrée déjà importée est remplacée d'un bloc ; les autres rentrées restent, pour comparer. Le fichier est lu sur le poste ; seules ses données vont dans le document Grist (table **Constats**, une ligne par école et par rentrée), où elles servent aussi aux tableaux croisés.
 
 ## Importer des civilités {#import}
 

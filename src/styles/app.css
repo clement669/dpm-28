@@ -7445,3 +7445,27 @@ a.mention:hover { background: var(--background-action-low-blue-france-hover); }
 .tchat-secours__saisie { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
 .tchat-secours__saisie .fr-input { flex: 1 1 14rem; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; letter-spacing: 0.04em; }
 .tchat-secours__garde { color: var(--text-default-success, #18753c); }
+
+/* §STYLE-CONSTAT — Version 0.30.0 : les effectifs d'une école, sur sa fiche de l'annuaire. */
+.effectifs-ecole__rentrees { margin-bottom: 0.25rem; }
+.effectifs-ecole__chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin: 0 0 1rem; }
+.effectifs-ecole__chiffres > div { display: flex; flex-direction: column; padding: 0.625rem 0.75rem; border-radius: 0.5rem; background: var(--background-alt-blue-france); }
+.effectifs-ecole__nombre { font-size: 1.5rem; line-height: 2rem; font-weight: 700; color: var(--text-title-blue-france); font-variant-numeric: tabular-nums; }
+.effectifs-ecole__libelle { font-size: 0.8125rem; color: var(--text-mention-grey); }
+.effectifs-ecole__ecart { font-size: 0.8125rem; font-weight: 700; color: var(--text-default-grey); font-variant-numeric: tabular-nums; }
+.effectifs-ecole__niveaux { width: 100%; border-collapse: collapse; margin: 0 0 0.75rem; font-size: 0.875rem; }
+.effectifs-ecole__niveaux th[scope="row"] { width: 3.25rem; padding: 0.125rem 0.5rem 0.125rem 0; text-align: left; font-weight: 500; color: var(--text-mention-grey); white-space: nowrap; }
+.effectifs-ecole__niveaux td { padding: 0.125rem 0; }
+.effectifs-ecole__niveaux td:nth-child(2) { display: flex; align-items: center; gap: 0.5rem; }
+.effectifs-ecole__barre { display: block; height: 0.75rem; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--background-action-high-blue-france); }
+.effectifs-ecole__valeur { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-default-grey); }
+.effectifs-ecole__delta { width: 2.75rem; text-align: right; font-size: 0.75rem; color: var(--text-mention-grey); font-variant-numeric: tabular-nums; }
+.effectifs-ecole__cycles { margin: 0 0 0.75rem; padding-left: 1.1rem; }
+.effectifs-ecole__liens { margin: 0 0 0.75rem; padding: 0.5rem 0.75rem; border-left: 3px solid var(--border-plain-blue-france); background: var(--background-alt-grey); }
+.effectifs-ecole__contexte { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 0.75rem; margin: 0 0 0.5rem; }
+.effectifs-ecole__contexte > div { display: contents; }
+.effectifs-ecole__contexte dt { color: var(--text-mention-grey); }
+.effectifs-ecole__contexte dd { margin: 0; }
+@media (max-width: 36em) { .effectifs-ecole__chiffres { gap: 0.375rem; } .effectifs-ecole__nombre { font-size: 1.25rem; } }
+.effectifs-ecole__contexte { padding-left: 0; }
+.effectifs-ecole__depuis { font-weight: 400; color: var(--text-mention-grey); }

@@ -6,6 +6,22 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.30.0 — le constat des effectifs dans l'annuaire (8 décembre 2026)
+
+- **Importer un constat** (administrateur, page Annuaire) : le fichier du constat de rentrée des
+  écoles (« Constat PUBLIC … diffusion ») est lu sur le poste, ses colonnes reconnues par leur
+  intitulé, la rentrée lue dans le titre, la feuille la plus complète choisie d'office ; aperçu
+  (écoles, élèves, écoles retrouvées dans l'annuaire, liens entre écoles, colonnes absentes) avant
+  tout enregistrement. Nouvelle table Grist **Constats** : une ligne par école et par rentrée ; une
+  rentrée réimportée est remplacée d'un bloc, les autres restent.
+- **Fiche d'une école** : partie **Effectifs** (élèves, classes, élèves par classe, écart avec la
+  rentrée précédente ; élèves par niveau en barres ; maternelle, élémentaire, ULIS ; IPS, éducation
+  prioritaire, milieu, TER, RPI) et **liens entre écoles** d'après la colonne « ALIMENTE (UAI) » :
+  où vont ensuite ses élèves, d'où ils viennent (avec leurs grandes sections), en liens vers les
+  fiches.
+- Aide (Annuaire) : « Les effectifs des écoles », « Importer un constat des effectifs » ; nouvelle
+  capture.
+
 ## 0.29.14 — la clé de secours dans les mots de passe (8 décembre 2026)
 
 - La clé de secours de la messagerie se garde dans le **gestionnaire de mots de passe** (Apple Mots

@@ -131,6 +131,12 @@ async def main():
         await w.locator("body").evaluate("() => location.hash = '#/annuaire/' + encodeURIComponent('mairie:banc-mairie-1')")
         await page.wait_for_timeout(1200)
         await capturer("annuaire")
+        # 0.30.0 : les effectifs du constat, sur la fiche d'une école (deux rentrées fictives).
+        await w.locator("body").evaluate("() => location.hash = '#/annuaire/' + encodeURIComponent('uai:0289901A')")
+        await page.wait_for_timeout(1200)
+        await w.locator(".effectifs-ecole").scroll_into_view_if_needed()
+        await page.wait_for_timeout(400)
+        await capturer("annuaire-effectifs")
         # Lot 15 : la carte, couche des secteurs de collège, un secteur choisi
         await ouvrir("&secteurs=oui")
         await aller("#/carte/zone/secteurs/0289904D", 2500)

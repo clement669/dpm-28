@@ -24,6 +24,7 @@
  * Le mode « en tant que » (vue d'une autre personne, pour l'administrateur) passe aussi par ici :
  * les écritures y sont refusées, à l'exception de quelques-unes sans conséquence.
  */
+import { type Constat, versConstat } from "../lib/constat";
 import { garderCopie } from "./copieLocale";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { gestesDesEcritures } from "../lib/experience";
@@ -99,6 +100,8 @@ export interface Donnees {
   enveloppes: Enveloppe[];
   messagesTchat: MessageTchat[];
   lecturesTchat: LectureTchat[];
+  /** 0.30.0 : le constat des effectifs des écoles (§CONSTAT). */
+  constats: Constat[];
   /** 0.20.2 : la bibliothèque de procédures. */
   procedures: Procedure[];
   /** Réglages communs (table Configuration) : clé → valeur. */
@@ -181,7 +184,7 @@ const SILENCIEUSES = new Set(["Lectures", "Agents", "Notifications"]);
  * Pour une nouvelle table : la lire ici, la convertir (modele.ts), et l'ajouter à l'interface Donnees.
  */
 export async function chargerDonnees(): Promise<Donnees> {
-  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications, blagues, configuration, periodes, conges, indisponibilites, fermetures, evenements, modeles, modelesTaches, modelesJalons, liens, piecesJointes, annuaire, secteurs, courriers, dictionnaire, contestations, registre, procedures, listes, reperes, placements, postes, conversations, enveloppes, messagesTchat, lecturesTchat] = await Promise.all([
+  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications, blagues, configuration, periodes, conges, indisponibilites, fermetures, evenements, modeles, modelesTaches, modelesJalons, liens, piecesJointes, annuaire, secteurs, courriers, dictionnaire, contestations, registre, procedures, listes, reperes, placements, postes, conversations, enveloppes, messagesTchat, lecturesTchat, constats] = await Promise.all([
     transport.lireTable("Agents"),
     transport.lireTable("Dossiers"),
     transport.lireTable("Taches"),
@@ -219,6 +222,7 @@ export async function chargerDonnees(): Promise<Donnees> {
     transport.lireTable("Enveloppes"),
     transport.lireTable("MessagesTchat"),
     transport.lireTable("LecturesTchat"),
+    transport.lireTable("Constats"),
   ]);
   let signalId = signal[0]?.id ?? 0;
   if (!signalId) {
@@ -261,6 +265,7 @@ export async function chargerDonnees(): Promise<Donnees> {
     enveloppes: enveloppes.map(versEnveloppe),
     messagesTchat: messagesTchat.map(versMessageTchat),
     lecturesTchat: lecturesTchat.map(versLectureTchat),
+    constats: constats.map((l) => versConstat(l as never)),
     configuration: Object.fromEntries(configuration.map((l) => [String(l.Cle ?? ""), String(l.Valeur ?? "")])),
     signal: signalId,
     signalQuand: Number(signal[0]?.Quand) || 0,

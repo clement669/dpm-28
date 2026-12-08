@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-655 repères, en 88 domaines.
+662 repères, en 89 domaines.
 
 ## ACCUEIL
 
@@ -279,6 +279,17 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CONGES-REPRISE-EXCEL` | La reprise des tableaux du fichier Excel « Congés DPM » (.xlsm ou .xlsx). | `src/technique/importConges.ts` |
 | `§CONGES-REPRISE-FENETRE` | La fenêtre de reprise des tableaux du fichier « Congés DPM » : lecture, aperçu, rapprochement. | `src/components/RepriseExcel.tsx` |
 | `§CONGES-TABLEAU` | Un tableau de congés : la grille des demi-journées, la ligne des présents, la validation. | `src/ecrans/TableauConges.tsx` |
+
+## CONSTAT
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§CONSTAT` | Version 0.30.0 : le constat des effectifs des écoles, rattaché à l'annuaire. | `src/lib/constat.ts` |
+| `§CONSTAT-COLONNES` | Chaque donnée : sa colonne Grist, son genre, et les intitulés du fichier qui la | `src/lib/constat.ts` |
+| `§CONSTAT-ECOLE` | Ce que la fiche d'une école en montre. | `src/lib/constat.ts` |
+| `§CONSTAT-FICHE` | Version 0.30.0 : les effectifs d'une école, sur sa fiche de l'annuaire (§CONSTAT). | `src/components/EffectifsEcole.tsx` |
+| `§CONSTAT-IMPORT` | Version 0.30.0 : la fenêtre d'import du constat des effectifs (§CONSTAT). | `src/components/ImportConstat.tsx` |
+| `§CONSTAT-LECTURE` | Une feuille du fichier : la ligne d'intitulés est la première qui porte « UAI » et | `src/lib/constat.ts` |
 
 ## CONSTRUCTION
 
@@ -971,6 +982,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-CELEBRATION-ERREURS` | Lot 7 : célébration et erreurs | `src/styles/app.css` |
 | `§STYLE-CHARGEMENT-PAGE` | Version 0.29.3 : une page chargée à part, le temps d'arriver. | `src/styles/app.css` |
 | `§STYLE-CONGES-CALENDRIER-DIVISION` | Lot 11 : congés et calendrier de la division | `src/styles/app.css` |
+| `§STYLE-CONSTAT` | Version 0.30.0 : les effectifs d'une école, sur sa fiche de l'annuaire. | `src/styles/app.css` |
 | `§STYLE-CONTENU` | Contenu | `src/styles/app.css` |
 | `§STYLE-COPIE-LOCALE` | Version 0.29.12 : une fine barre en haut de l'écran, le temps que les données | `src/styles/app.css` |
 | `§STYLE-CORRECTEUR` | Lot 18 : soulignements, bulle de correction, zones corrigées, page du correcteur. | `src/styles/app.css` |

@@ -12,6 +12,7 @@ import { chercherIcones } from "./icones";
 import { profilSRVB } from "./exportPdf";
 import { fautIlReprendre } from "./reprise";
 import { copieUtilisable } from "../donnees/copieLocale";
+import { alimenteePar, lireFeuilleConstat, rentreeDe } from "./constat";
 import { readFileSync } from "node:fs";
 import { unzipSync, strFromU8 } from "fflate";
 
@@ -144,5 +145,31 @@ describe("copie des données sur le poste (0.29.12)", () => {
     expect(copieUtilisable(c(0, "v0"), "doc", 1000, "v1")).toBe(false);
     expect(copieUtilisable(c(0), "doc", 8 * 24 * 3600_000, "v1")).toBe(false);
     expect(copieUtilisable(null, "doc", 1000, "v1")).toBe(false);
+  });
+});
+
+describe("constat des effectifs (0.30.0)", () => {
+  const lignes = [
+    ["", "Constat des effectifs des écoles publiques - Rentrée Scolaire 2026-2027 - Eure-et-Loir"],
+    [],
+    ["", "ID", "UAI", "TYPE", "NOM ", "COMMUNE", "RPI\n", " (N° - NOM - situation locale - situation départementale)", "IPS", "TPS", "PS", "MS", "GS", "Eff. \nMat", "CP", "Eff. Total \nEcole", "ALIMENTE (UAI)", "TRI BLOC", "Colonne inconnue"],
+    ["", "1", "0289902B", "E.M.PU", "LES COQUELICOTS", "CHARTRES", "", "", "92,4", "0", "24", "26", "25", "75", "0", "75", "0289901a", "2", "x"],
+    ["", "2", "0289901A", "E.E.PU", "DES TILLEULS", "CHARTRES", "RPD1", "A (M 902B) - B", "92.4", "", "", "", "", "", "24", "24", "", "2", ""],
+    ["", "", "Total", "et moyennes", "", "", "", "", "", "", "", "", "", "", "", "99", "", "", ""],
+  ];
+  it("reconnaît les colonnes, la rentrée et les écoles", () => {
+    const f = lireFeuilleConstat(lignes)!;
+    expect(f.rentree).toBe("2026-2027");
+    expect(f.lignes.map((l) => l.uai)).toEqual(["0289902B", "0289901A"]);
+    expect(f.lignes[0]).toMatchObject({ type: "E.M.PU", nom: "LES COQUELICOTS", ips: 92.4, gs: 25, effMat: 75, alimente: "0289901A" });
+    expect(f.lignes[1]).toMatchObject({ rpi: "RPD1", rpiDetail: "A (M 902B) - B", cp: 24, tps: null });
+    expect(f.ignorees).toEqual(["Colonne inconnue"]);
+    expect(lireFeuilleConstat([["a", "b"], ["c"]])).toBeNull();
+  });
+  it("lit la rentrée et les liens entre écoles", () => {
+    expect(rentreeDe("Constat RS 2026-2027")).toBe("2026-2027");
+    expect(rentreeDe("Rentrée 2027")).toBe("2027-2028");
+    const c = (uai: string, alimente: string, nom: string) => ({ uai, alimente, nom, rentree: "2026-2027" }) as never;
+    expect(alimenteePar([c("A", "E", "Zèbres"), c("B", "E", "Abeilles"), c("C", "", "x")], "E", "2026-2027").map((x: { nom: string }) => x.nom)).toEqual(["Abeilles", "Zèbres"]);
   });
 });

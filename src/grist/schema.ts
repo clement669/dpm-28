@@ -16,6 +16,7 @@
  * Les noms des tables et des colonnes sont ceux de Grist, sans accents (Taches, Parametres…) :
  * Grist les accepte mal, et les formules s'en portent mieux.
  */
+import { COLONNES_CONSTAT } from "../lib/constat";
 import { METEOS } from "../lib/personnalisation";
 import { AVANCEMENTS, BUREAUX, BUREAUX_PILOTES, COULEURS_ETIQUETTES, GENRES, ROLES, SITUATIONS, MOMENTS_JOURNEE, STATUTS_PERIODE, STATUTS_RETOUR, THEMES_BLAGUES, TYPES_RETOUR, TYPES_DOSSIER, TYPES_ETIQUETTE, TYPES_NOTIFICATION } from "../lib/referentiels";
 import { ETATS, FORMULE_NUMERO, NATURES } from "../lib/registre";
@@ -852,6 +853,23 @@ export const TABLE_LECTURES_TCHAT: DefTable = {
   ],
 };
 
+/**
+ * 0.30.0 : le constat des effectifs des écoles, une ligne par école et par rentrée (§CONSTAT). Les
+ * colonnes de données viennent de COLONNES_CONSTAT (lib/constat.ts), source unique.
+ */
+export const TABLE_CONSTATS: DefTable = {
+  id: "Constats",
+  colonnes: [
+    /** « 2026-2027 ». */
+    { id: "Rentree", type: "Text" },
+    ...COLONNES_CONSTAT.map((c) => ({ id: c.colonne, type: c.nombre ? "Numeric" : "Text" })),
+    /** Le fichier d'où vient la ligne. */
+    { id: "Source", type: "Text" },
+    { id: "ImporteLe", type: "DateTime:Europe/Paris" },
+    { id: "ImportePar", type: "Text" },
+  ],
+};
+
 /** Ordre de création : une table est créée avant les colonnes qui y font référence. */
 /**
  * §SCHEMA-LISTE — Toutes les tables, dans l'ordre où l'installation les crée. Une nouvelle table s'ajoute
@@ -906,6 +924,7 @@ export const TABLES: DefTable[] = [
   TABLE_ENVELOPPES,
   TABLE_MESSAGES_TCHAT,
   TABLE_LECTURES_TCHAT,
+  TABLE_CONSTATS,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */
