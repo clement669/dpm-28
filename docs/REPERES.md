@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-662 repères, en 89 domaines.
+663 repères, en 89 domaines.
 
 ## ACCUEIL
 
@@ -290,6 +290,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CONSTAT-FICHE` | Version 0.30.0 : les effectifs d'une école, sur sa fiche de l'annuaire (§CONSTAT). | `src/components/EffectifsEcole.tsx` |
 | `§CONSTAT-IMPORT` | Version 0.30.0 : la fenêtre d'import du constat des effectifs (§CONSTAT). | `src/components/ImportConstat.tsx` |
 | `§CONSTAT-LECTURE` | Une feuille du fichier : la ligne d'intitulés est la première qui porte « UAI » et | `src/lib/constat.ts` |
+| `§CONSTAT-TER` | Les territoires éducatifs ruraux d'Eure-et-Loir, désignés par une lettre dans le | `src/lib/constat.ts` |
 
 ## CONSTRUCTION
 

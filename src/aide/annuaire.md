@@ -61,7 +61,8 @@ Quand le **constat des effectifs** a été importé, la fiche d'une école montr
 - les élèves **par niveau**, de la TPS au CM2, avec l'UEMA et l'ULIS quand il y en a ;
 - le détail maternelle, élémentaire et ULIS (classes et moyennes, hors TPS en maternelle) ;
 - les **liens entre écoles** : l'école où vont ensuite ses élèves (une maternelle vers son élémentaire, une école de RPI vers la suivante), et celles d'où viennent ses élèves, avec leur nombre de grandes sections ; un clic ouvre leur fiche ;
-- le contexte : IPS, éducation prioritaire, milieu (urbain, rural, école rurale éloignée), territoire éducatif rural, RPI.
+- le contexte : IPS, éducation prioritaire, milieu (urbain, rural, école rurale éloignée), territoire éducatif rural (Toury, Authon-du-Perche ou Brezolles), RPI ;
+- les dispositifs : TPS, UEMA (unité d'enseignement en maternelle autisme : « UEMA » compte les élèves, « Dispo UEMA » les dispositifs), regroupements ULIS.
 
 Quand plusieurs rentrées ont été importées, des pastilles permettent de passer de l'une à l'autre.
 

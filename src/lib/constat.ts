@@ -176,6 +176,17 @@ export function alimenteePar(constats: Constat[], uai: string, rentree: string):
   return constats.filter((c) => c.rentree === rentree && c.alimente === uai).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
 }
 
+/**
+ * §CONSTAT-TER — Les territoires éducatifs ruraux d'Eure-et-Loir, désignés par une lettre dans le
+ * constat. Une lettre inconnue s'affiche telle quelle.
+ */
+export const TERRITOIRES_RURAUX: Record<string, string> = { T: "Toury", A: "Authon-du-Perche", B: "Brezolles" };
+
+export function territoireRural(lettre: string): string {
+  const l = lettre.trim().toUpperCase();
+  return TERRITOIRES_RURAUX[l] ? `${TERRITOIRES_RURAUX[l]} (${l})` : lettre;
+}
+
 /** Les niveaux, dans l'ordre de la scolarité. */
 export const NIVEAUX: { cle: CleConstat; libelle: string; cycle: "mat" | "elem" | "ulis" }[] = [
   { cle: "tps", libelle: "TPS", cycle: "mat" },

@@ -6,6 +6,12 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.30.1 — libellés du constat (8 décembre 2026)
+
+- Territoire éducatif rural nommé : Toury (T), Authon-du-Perche (A), Brezolles (B).
+- Dispositifs en toutes lettres : « 1 dispositif TPS », « 1 dispositif UEMA », « 1 regroupement
+  ULIS » ; les élèves d'UEMA comptés à part, comme ceux d'ULIS.
+
 ## 0.30.0 — le constat des effectifs dans l'annuaire (8 décembre 2026)
 
 - **Importer un constat** (administrateur, page Annuaire) : le fichier du constat de rentrée des

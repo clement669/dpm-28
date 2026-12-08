@@ -13,7 +13,7 @@
 import { useMemo, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { Fiche } from "../lib/annuaire";
-import { alimenteePar, Constat, constatsDe, genreEcole, niveauxDe } from "../lib/constat";
+import { alimenteePar, Constat, constatsDe, genreEcole, niveauxDe, territoireRural } from "../lib/constat";
 
 /** Un nombre à la française ; les moyennes avec deux décimales au plus (« 21,75 », « 13,2 », « 20 »). */
 const nf = (n: number | null, decimales = 0) => (n === null ? "—" : n.toLocaleString("fr-FR", { maximumFractionDigits: decimales }));
@@ -45,7 +45,7 @@ export function EffectifsEcole({ fiche: f, fiches }: { fiche: Fiche; fiches: Fic
   if (c.ips !== null) contexte.push(["IPS", <>{nf(c.ips, 1)} <span className="texte-discret">(indice de position sociale)</span></>]);
   if (c.educationPrioritaire) contexte.push(["Éducation prioritaire", c.educationPrioritaire]);
   if (c.milieu || c.ruralEloigne) contexte.push(["Milieu", [MILIEU[c.milieu.toUpperCase()] ?? c.milieu, c.ruralEloigne ? "école rurale éloignée" : ""].filter(Boolean).join(", ")]);
-  if (c.ter) contexte.push(["Territoire éducatif rural", c.ter]);
+  if (c.ter) contexte.push(["Territoire éducatif rural", territoireRural(c.ter)]);
   if (c.rpi || c.rpiDetail) contexte.push(["RPI", <>{c.rpi}{c.rpi && c.rpiDetail ? " · " : ""}{c.rpiDetail}</>]);
   if (c.circo) contexte.push(["Circonscription (constat)", c.circo]);
 
@@ -113,10 +113,16 @@ export function EffectifsEcole({ fiche: f, fiches }: { fiche: Fiche; fiches: Fic
       <ul className="fr-text--sm effectifs-ecole__cycles">
         {ligneCycle("Maternelle", c.effMat, c.clMat, c.moyMat, c.moyMatHorsTPS !== null && c.moyMatHorsTPS !== c.moyMat ? `(${nf(c.moyMatHorsTPS, 2)} hors TPS)` : undefined)}
         {ligneCycle("Élémentaire", c.effElem, c.clElem, c.moyElem)}
+        {c.uema ? <li><strong>UEMA</strong> : {nf(c.uema)} élève{c.uema > 1 ? "s" : ""}</li> : null}
         {c.effULIS ? <li><strong>ULIS</strong> : {nf(c.effULIS)} élève{c.effULIS > 1 ? "s" : ""}</li> : null}
         {(c.dispoTPS || c.dispoUEMA || c.rgtULIS) ? (
           <li className="texte-discret">
-            Dispositifs : {[c.dispoTPS ? `TPS (${nf(c.dispoTPS)})` : "", c.dispoUEMA ? `UEMA (${nf(c.dispoUEMA)})` : "", c.rgtULIS ? `ULIS (${nf(c.rgtULIS)})` : ""].filter(Boolean).join(", ")}
+            {/* « Dispo » : nombre de dispositifs ; « Rgt ULIS » : nombre de regroupements ULIS (précisions de Clément, 8 décembre 2026). */}
+            Dispositifs : {[
+              c.dispoTPS ? `${nf(c.dispoTPS)} dispositif${c.dispoTPS > 1 ? "s" : ""} TPS` : "",
+              c.dispoUEMA ? `${nf(c.dispoUEMA)} dispositif${c.dispoUEMA > 1 ? "s" : ""} UEMA` : "",
+              c.rgtULIS ? `${nf(c.rgtULIS)} regroupement${c.rgtULIS > 1 ? "s" : ""} ULIS` : "",
+            ].filter(Boolean).join(", ")}
           </li>
         ) : null}
       </ul>

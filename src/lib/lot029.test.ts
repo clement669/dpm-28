@@ -12,7 +12,7 @@ import { chercherIcones } from "./icones";
 import { profilSRVB } from "./exportPdf";
 import { fautIlReprendre } from "./reprise";
 import { copieUtilisable } from "../donnees/copieLocale";
-import { alimenteePar, lireFeuilleConstat, rentreeDe } from "./constat";
+import { alimenteePar, lireFeuilleConstat, rentreeDe, territoireRural } from "./constat";
 import { readFileSync } from "node:fs";
 import { unzipSync, strFromU8 } from "fflate";
 
@@ -171,5 +171,13 @@ describe("constat des effectifs (0.30.0)", () => {
     expect(rentreeDe("Rentrée 2027")).toBe("2027-2028");
     const c = (uai: string, alimente: string, nom: string) => ({ uai, alimente, nom, rentree: "2026-2027" }) as never;
     expect(alimenteePar([c("A", "E", "Zèbres"), c("B", "E", "Abeilles"), c("C", "", "x")], "E", "2026-2027").map((x: { nom: string }) => x.nom)).toEqual(["Abeilles", "Zèbres"]);
+  });
+});
+
+describe("libellés du constat (0.30.1)", () => {
+  it("nomme les territoires éducatifs ruraux", () => {
+    expect(territoireRural("A")).toBe("Authon-du-Perche (A)");
+    expect(territoireRural(" t")).toBe("Toury (T)");
+    expect(territoireRural("Z")).toBe("Z");
   });
 });
