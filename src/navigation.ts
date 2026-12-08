@@ -49,6 +49,8 @@ export type Route =
   | { page: "organigramme" }
   /** 0.31.0 : la feuille de route (versions publiées et étapes à venir). */
   | { page: "feuille-de-route" }
+  /** 0.34.0 : la carte scolaire (lot 22). */
+  | { page: "carte-scolaire" }
   /** Lot 18 : le correcteur (règles, dictionnaire de la division, contestations). */
   | { page: "correcteur" }
   /** Lot 16 (0.20.0) : le registre du courrier départ ; un courrier ouvert, ou son papillon. */
@@ -89,6 +91,7 @@ export function lireRoute(hash: string): Route {
   if (morceaux[0] === "courriers") return { page: "courriers" };
   if (morceaux[0] === "organigramme") return { page: "organigramme" };
   if (morceaux[0] === "feuille-de-route") return { page: "feuille-de-route" };
+  if (morceaux[0] === "carte-scolaire") return { page: "carte-scolaire" };
   if (morceaux[0] === "correcteur") return { page: "correcteur" };
   if (morceaux[0] === "registre") return { page: "registre", id: Number(morceaux[1]) > 0 ? Number(morceaux[1]) : undefined, papillon: morceaux[2] === "papillon" };
   if (morceaux[0] === "documents") return { page: "documents", id: Number(morceaux[1]) > 0 ? Number(morceaux[1]) : undefined };
@@ -151,6 +154,8 @@ export function lienVers(r: Route): string {
       return "#/organigramme";
     case "feuille-de-route":
       return "#/feuille-de-route";
+    case "carte-scolaire":
+      return "#/carte-scolaire";
     case "correcteur":
       return "#/correcteur";
     case "registre":

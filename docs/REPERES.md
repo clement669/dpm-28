@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-692 repères, en 91 domaines.
+698 repères, en 91 domaines.
 
 ## ACCUEIL
 
@@ -247,6 +247,11 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CARTE-PLUS-PROCHES` | Les établissements les plus proches d'un point, à vol d'oiseau. | `src/lib/geo.ts` |
 | `§CARTE-REGLES` | Lot 15 bis : les règles de l'outil Carte, sans interface. | `src/lib/carte.ts` |
 | `§CARTE-REPERE-VUE` | La vue du moment, comme repère : centre, zoom, zones, catégories, sélection. | `src/ecrans/Carte.tsx` |
+| `§CARTE-SCOLAIRE` | Version 0.34.0 (lot 22) : les règles de la page « Carte scolaire ». | `src/lib/carteScolaire.ts` |
+| `§CARTE-SCOLAIRE-PAGE` | Version 0.34.0 (lot 22) : la page « Carte scolaire ». | `src/ecrans/CarteScolaire.tsx` |
+| `§CARTE-SCOLAIRE-REGLAGES` | Les réglages de la page, communs à l'équipe (l'administrateur les modifie). | `src/ecrans/CarteScolaire.tsx` |
+| `§CARTE-SCOLAIRE-RPI` | Les RPI d'une rentrée de constat, une ligne par RPI : les écoles qui le | `src/lib/carteScolaire.ts` |
+| `§CARTE-SCOLAIRE-STATISTIQUES` | Les chiffres de l'ensemble filtré, à la rentrée de référence. | `src/lib/carteScolaire.ts` |
 | `§CARTE-SIMPLIFIER` | La simplification de Douglas-Peucker, sans récursion : un contour allégé de ses points superflus. | `src/lib/geo.ts` |
 | `§CARTE-SOURCES` | Lot 15 : les communes d'Eure-et-Loir et la recherche d'adresses. | `src/technique/geo.ts` |
 | `§CARTE-VOISINAGES` | Les communes voisines, à 150 m près, pour que deux zones contiguës n'aient pas la même couleur. | `src/lib/geo.ts` |
@@ -1010,6 +1015,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-CALENDRIER` | Calendrier | `src/styles/app.css` |
 | `§STYLE-CALENDRIER-FRISE-TRANSITIONS` | Lot 4 : calendrier, frise, transitions, réglages, installation | `src/styles/app.css` |
 | `§STYLE-CARTE` | Lot 15 : l'outil Carte, ses zones colorées et leurs étiquettes | `src/styles/app.css` |
+| `§STYLE-CARTE-SCOLAIRE` | Version 0.34.0 : la page « Carte scolaire ». | `src/styles/app.css` |
 | `§STYLE-CARTES-DOSSIERS` | Cartes de dossiers | `src/styles/app.css` |
 | `§STYLE-CELEBRATION-ERREURS` | Lot 7 : célébration et erreurs | `src/styles/app.css` |
 | `§STYLE-CHARGEMENT-PAGE` | Version 0.29.3 : une page chargée à part, le temps d'arriver. | `src/styles/app.css` |

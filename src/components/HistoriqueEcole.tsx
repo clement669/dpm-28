@@ -11,7 +11,7 @@
  *   cette dernière avec la moyenne du département en pointillés), et le tableau rentrée par rentrée.
  */
 import { PointerEvent, useMemo, useState } from "react";
-import { SEUIL_RANGS, Series } from "../hooks/useSeries";
+import { Series } from "../hooks/useSeries";
 import { Annee, evolution, LIBELLES_NIVEAUX, NIVEAUX_HISTORIQUE, pourcentage, Rang } from "../lib/historique";
 import { Fenetre } from "./Fenetre";
 
@@ -71,7 +71,7 @@ export function IndicateurEvolution({ uai, series: s, compact = false }: { uai: 
         <p className="evolution__valeur evolution__valeur--vide">Pas de rentrée {serie.length ? serie[serie.length - 1].an - periode : ""} à comparer</p>
       )}
       {r && (
-        <p className={`evolution__rang evolution__rang--${r.sens}`} title={`Parmi les ${r.sur} écoles d'au moins ${SEUIL_RANGS} élèves présentes aux deux rentrées`}>
+        <p className={`evolution__rang evolution__rang--${r.sens}`} title={`Parmi les ${r.sur} écoles d'au moins ${s.seuilRangs} élèves présentes aux deux rentrées`}>
           <span className="fr-icon-trophy-line fr-icon--xs" aria-hidden="true" /> {texteRang(r, periode)}
         </p>
       )}
@@ -101,10 +101,11 @@ function graduations(min: number, max: number, combien = 4): number[] {
 }
 
 /** §HISTORIQUE-COURBE — La courbe d'une école (une mesure à la fois ; le passage de l'une à l'autre est animé). */
-export function CourbeEcole({ serie, edDepartement }: { serie: Annee[]; edDepartement: Map<number, number> }) {
+export function CourbeEcole({ serie, edDepartement, largeur = 640 }: { serie: Annee[]; edDepartement: Map<number, number>; largeur?: number }) {
   const [mesure, setMesure] = useState<Mesure>("eleves");
   const [survol, setSurvol] = useState<number | null>(null);
-  const L = 640;
+  // 0.34.0 : plus large sur une page entière, pour garder des textes à leur taille.
+  const L = largeur;
   const H = 240;
   const G = { g: 44, d: 16, h: 16, b: 28 };
   const points = serie.filter((a) => valeur(a, mesure) !== null);

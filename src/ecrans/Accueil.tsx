@@ -133,6 +133,8 @@ export function Accueil() {
     },
     { id: "annuaire", titre: "Annuaire", description: "Écoles, collèges, lycées et mairies : appeler, écrire, retrouver", icone: "fr-icon-booklet-line", teinte: "blue-ecume", action: () => aller({ page: "annuaire" }) },
     { id: "carte", titre: "Carte", description: "Secteurs de collège, circonscriptions, adresses", icone: "fr-icon-road-map-line", teinte: "green-emeraude", action: () => aller({ page: "carte" }) },
+    // 0.34.0 (lot 22) : la carte scolaire.
+    { id: "carte-scolaire", titre: "Carte scolaire", description: "Effectifs des écoles depuis 2009, évolutions, classes, RPI", icone: "fr-icon-line-chart-line", teinte: "green-menthe", action: () => aller({ page: "carte-scolaire" }) },
     { id: "division", titre: "État de la division", description: "Vue d'ensemble des dossiers ouverts", icone: "fr-icon-bar-chart-box-line", teinte: "orange-terre-battue", action: () => aller({ page: "division" }) },
     { id: "indicateurs", titre: "Indicateurs", description: "Échéances tenues, temps d'attente, charge", icone: "fr-icon-line-chart-line", teinte: "blue-cumulus", action: () => aller({ page: "indicateurs" }) },
     // Lot 16 : l'ancienne tuile « Outils (bientôt) » devient « Courriers », à la même place chez chacun.

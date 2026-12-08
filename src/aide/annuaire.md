@@ -82,7 +82,7 @@ Quand plusieurs rentrées ont été importées, des pastilles permettent de pass
 
 ## L'école dans le temps {#dans-le-temps}
 
-Sous les trois chiffres, l'**évolution** des effectifs : en pourcentage et en élèves, **sur 1 an** ou **sur 3 ans** (le choix est retenu sur le poste). Une flèche verte monte, une rouge descend. Si l'école figure parmi les **10 plus fortes hausses ou baisses** du département, son rang s'affiche (« 2e plus forte baisse du département sur 3 ans »). Seules les écoles d'au moins 30 élèves sont classées : dans une très petite école, cinq élèves de plus font +40 %.
+Sous les trois chiffres, l'**évolution** des effectifs : en pourcentage et en élèves, **sur 1 an** ou **sur 3 ans** (le choix est retenu sur le poste). Une flèche verte monte, une rouge descend. Si l'école figure parmi les **10 plus fortes hausses ou baisses** du département, son rang s'affiche (« 2e plus forte baisse du département sur 3 ans »). Seules les écoles d'au moins 30 élèves sont classées (seuil réglable dans les [réglages de la carte scolaire](aide:carte-scolaire#reglages)) : dans une très petite école, cinq élèves de plus font +40 %.
 
 Le bouton **Voir dans le temps** ouvre l'histoire de l'école depuis la rentrée 2009 :
 

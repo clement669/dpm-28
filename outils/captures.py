@@ -306,6 +306,11 @@ async def main():
         await capturer("pilotage")
         await aller("#/indicateurs", 1800)
         await capturer("indicateurs")
+        # 0.34.0 : la carte scolaire (écoles fictives de 2009 à 2025, constat de 2026).
+        await aller("#/carte-scolaire", 2500)
+        await w.get_by_role("button", name="Filtres").click()
+        await page.wait_for_timeout(400)
+        await capturer("carte-scolaire")
         # 0.31.0 : la feuille de route, ouverte sur « Vous êtes ici » (la 0.30 vue, la suite nouvelle).
         await ouvrir("&vue=0.30.1")
         await aller("#/feuille-de-route", 2000)

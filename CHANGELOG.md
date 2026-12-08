@@ -6,6 +6,24 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.34.0 — la carte scolaire (8 décembre 2026)
+
+- Nouvelle tuile **Carte scolaire** : les écoles d'Eure-et-Loir de la rentrée 2009 à aujourd'hui.
+  - **Rentrée de référence** (par défaut la dernière publiée ; une rentrée connue par le seul
+    constat est dite « partielle ») et **période** de comparaison : 1, 3, 5, 10, 15 ans ou tout.
+  - **Filtres cumulables** : recherche, circonscription, secteur de collège, publiques ou privées,
+    maternelles, élémentaires ou primaires, REP+, REP ou hors éducation prioritaire, rurales, TER,
+    RPI, classe unique, en hausse, en baisse ou stables, avec ou sans les écoles fermées.
+  - **Chiffres clés** (élèves, classes, élèves par classe, écoles, avec leur écart),
+    **statistiques** (hausses et baisses, part en éducation prioritaire et en milieu rural, classes
+    uniques, IPS le plus bas et le plus haut) et **courbe** de l'ensemble.
+  - Onglet **Écoles** : tableau trié d'un clic sur un en-tête, histoire de chaque école d'un clic
+    sur son nom. Onglet **RPI** : une ligne par RPI, effectifs additionnés du constat (enquête CUE).
+    **Copier le tableau** pour un tableur.
+  - **Réglages** communs à l'équipe (icône à curseurs) : taille minimale d'une école classée.
+  - La vue (rentrée, période, filtres, tri, onglet) est retenue sur le poste.
+- Aide : nouvel article « La carte scolaire » ; nouvelle capture.
+
 ## 0.33.0 — carte scolaire, premier temps : les écoles dans le temps (8 décembre 2026)
 
 - **Effectifs depuis 2009** : l'outil lit les effectifs publiés par la DEPP (data.education.gouv.fr,

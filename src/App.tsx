@@ -93,6 +93,7 @@ const Installer = aPart(() => import("./ecrans/Installer"), "Installer");
 const Diagnostic = aPart(() => import("./ecrans/Diagnostic"), "Diagnostic");
 const Equipe = aPart(() => import("./ecrans/Equipe"), "Equipe");
 const FeuilleDeRoute = aPart(() => import("./ecrans/FeuilleDeRoute"), "FeuilleDeRoute");
+const CarteScolaire = aPart(() => import("./ecrans/CarteScolaire"), "CarteScolaire");
 import { compter, demarrerUsage } from "./technique/usage";
 import { Visite } from "./components/Visite";
 import { VueBureau } from "./ecrans/VueBureau";
@@ -386,6 +387,7 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         {route.page === "modeles" && <Modeles />}
         {route.page === "organigramme" && <Organigramme />}
         {route.page === "feuille-de-route" && <FeuilleDeRoute />}
+        {route.page === "carte-scolaire" && <CarteScolaire />}
         {route.page === "correcteur" && <Correcteur />}
         {route.page === "procedures" && <Procedures key={route.id ?? 0} id={route.id} />}
         {route.page === "documents" && <Procedures key={`d${route.id ?? 0}`} id={route.id} nature="Document" />}

@@ -47,6 +47,7 @@ import listes from "./listes.md?raw";
 import procedures from "./procedures.md?raw";
 import documents from "./documents.md?raw";
 import aPropos from "./a-propos.md?raw";
+import carteScolaire from "./carte-scolaire.md?raw";
 import feuilleDeRoute from "./feuille-de-route.md?raw";
 
 export interface Article {
@@ -85,6 +86,7 @@ const SOURCES: [string, string, string, string][] = [
   ["correcteur", "fr-icon-quill-pen-line", "Travailler ensemble", correcteur],
   ["pilotage", "fr-icon-team-line", "Piloter", pilotage],
   ["indicateurs", "fr-icon-line-chart-line", "Piloter", indicateurs],
+  ["carte-scolaire", "fr-icon-line-chart-line", "Piloter", carteScolaire],
   ["reglages", "fr-icon-equalizer-line", "Mon outil", reglages],
   ["pause", "fr-icon-cup-line", "Mon outil", pause],
   ["installer", "fr-icon-download-line", "Mon outil", installer],

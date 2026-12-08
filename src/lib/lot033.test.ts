@@ -79,3 +79,43 @@ describe("séries", () => {
     expect(badgesEcole("REP+", undefined, undefined).map((b) => b.libelle)).toEqual(["rep+"]);
   });
 });
+
+describe("carte scolaire (0.34.0)", async () => {
+  const { construireEcoles, filtrer, FILTRES_VIDES, ligne: ligneCS, rentreesDisponibles, rpis, statistiques, totaux, enTexteTabule } = await import("./carteScolaire");
+  const fiche = (uai: string, nom: string, circo: string, ep = "") => ({ cle: `uai:${uai}`, categorie: "ecole", nom, nature: "École élémentaire", statut: "Public", uai, commune: "Chartres", codeCommune: "28085", circonscription: circo, educationPrioritaire: ep }) as never;
+  const s2 = series(
+    [ligne("0289901A", 2022, 100), ligne("0289901A", 2025, 90), ligne("0289902B", 2022, 50), ligne("0289902B", 2025, 60, 2), ligne("0289909J", 2022, 15, 1)],
+    [{ uai: "0289901A", rentree: "2026-2027", effTotal: 88, clTotal: 4, moyEcole: 22, effULIS: 0, uema: 0, educationPrioritaire: "", milieu: "R", ruralEloigne: "", ter: "A", rpi: "RPD1", rpiDetail: "", type: "E.E.PU", nom: "A", commune: "CHARTRES", circo: "CH 1", ips: 101 } as unknown as Constat],
+  );
+  const constats = new Map([["0289901A", { uai: "0289901A", rentree: "2026-2027", milieu: "R", ruralEloigne: "", ter: "A", rpi: "RPD1", rpiDetail: "", type: "E.E.PU", nom: "A", commune: "CHARTRES", circo: "CH 1", ips: 101, educationPrioritaire: "" } as unknown as Constat]]);
+  const ecoles = construireEcoles([fiche("0289901A", "École A", "Chartres 1"), fiche("0289902B", "École B", "Chartres 2", "REP")], s2, constats, new Map([["28085", ["Collège X"]]]), 2026);
+  it("garde les écoles fermées à part et nomme celles de l'annuaire", () => {
+    expect(ecoles.map((e) => [e.uai, e.ouverte])).toEqual([["0289901A", true], ["0289902B", true], ["0289909J", false]]);
+    expect(ecoles[0]).toMatchObject({ type: "elementaire", rural: true, ter: true, rpi: "RPD1", ips: 101, secteurs: ["Collège X"] });
+    expect(ecoles[1].ep).toBe("REP");
+  });
+  it("tient une rentrée de constat seul pour partielle", () => {
+    expect(rentreesDisponibles(ecoles).map((r) => [r.an, r.complete])).toEqual([[2026, false], [2025, true], [2022, true]]);
+  });
+  it("compare chaque école à elle-même, filtre en cumulant, additionne", () => {
+    const lignes = ecoles.map((e) => ligneCS(e, 2025, 2022));
+    expect(lignes[0]).toMatchObject({ delta: -10, tendance: "baisse" });
+    expect(lignes[1]).toMatchObject({ delta: 10, tendance: "hausse" });
+    expect(filtrer(lignes, FILTRES_VIDES).map((l) => l.ecole.uai)).toEqual(["0289901A", "0289902B"]);
+    expect(filtrer(lignes, { ...FILTRES_VIDES, fermees: true })).toHaveLength(3);
+    expect(filtrer(lignes, { ...FILTRES_VIDES, ep: ["REP"], tendances: ["hausse"] }).map((l) => l.ecole.uai)).toEqual(["0289902B"]);
+    expect(filtrer(lignes, { ...FILTRES_VIDES, ep: ["REP"], tendances: ["baisse"] })).toHaveLength(0);
+    expect(filtrer(lignes, { ...FILTRES_VIDES, territoires: ["rural", "ter"], recherche: "ecole a" })).toHaveLength(1);
+    expect(totaux(ecoles, 2022)).toMatchObject({ ecoles: 3, eleves: 165, classes: 9 });
+    const st = statistiques(lignes, 2025, 2022);
+    expect(st).toMatchObject({ ecoles: 2, hausses: 1, baisses: 1, rep: 1, fermetures: 1, rurales: 1, avecMilieu: 1 });
+  });
+  it("additionne les RPI d'un constat et copie un tableau", () => {
+    const c = (uai: string, eff: number) => ({ uai, rentree: "2026-2027", rpi: "RPD7", rpiDetail: "", nom: uai, commune: "X", type: "E.P.PU", effTotal: eff, clTotal: 2, effULIS: 0, uema: 0, effMat: 0, effElem: eff, cp: eff, ce1: 0, ce2: 0, cm1: 0, cm2: 0, tps: 0, ps: 0, ms: 0, gs: 0 }) as unknown as Constat;
+    const r = rpis([c("0289901A", 30), c("0289902B", 20)], "2026-2027");
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({ code: "RPD7", eleves: 50, classes: 4, ed: 12.5 });
+    expect(r[0].niveaux.cp).toBe(50);
+    expect(enTexteTabule(["a", "b"], [[1.5, "x\ty"]])).toBe("a\tb\n1,5\tx y");
+  });
+});

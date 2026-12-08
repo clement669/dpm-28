@@ -68,6 +68,7 @@ export const PAGES: [string, string, string, string][] = [
   ["#/etiquettes", "Étiquettes", "fr-icon-flag-line", "étiquette renommer fusionner couleur"],
   ["#/diagnostic", "Diagnostic technique", "fr-icon-pulse-line", "problème panne recharger version mise à jour"],
   // 0.31.0
+  ["#/carte-scolaire", "Carte scolaire", "fr-icon-line-chart-line", "effectifs écoles élèves classes évolution hausse baisse rpi constat ed moyenne statistiques rentrée"],
   ["#/feuille-de-route", "Feuille de route", "fr-icon-calendar-event-line", "nouveautés versions historique à venir prochainement suggérer idée fonctionnalité demande"],
 ];
 
