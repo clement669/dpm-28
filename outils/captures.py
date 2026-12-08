@@ -311,6 +311,16 @@ async def main():
         await w.get_by_role("button", name="Filtres").click()
         await page.wait_for_timeout(400)
         await capturer("carte-scolaire")
+        # 0.35.0 : les projections, puis le détail d'une école.
+        await w.get_by_role("tab", name="Projections").click()
+        await page.wait_for_timeout(600)
+        await w.locator(".cs-onglets").evaluate("e => { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -90); }")
+        await capturer("carte-scolaire-projections")
+        await w.get_by_role("button", name="École élémentaire des Tilleuls").click()
+        await page.wait_for_timeout(600)
+        await capturer("carte-scolaire-projection-ecole")
+        await w.locator(".fenetre").get_by_role("button", name="Fermer").first.click()
+        await w.get_by_role("tab", name="Écoles").click()
         # 0.31.0 : la feuille de route, ouverte sur « Vous êtes ici » (la 0.30 vue, la suite nouvelle).
         await ouvrir("&vue=0.30.1")
         await aller("#/feuille-de-route", 2000)

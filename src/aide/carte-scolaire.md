@@ -31,7 +31,7 @@ Pour l'ensemble filtré, à la rentrée de référence :
 - les **statistiques** : écoles en hausse, en baisse et stables ; part en éducation prioritaire ; part d'écoles rurales, en TER et en RPI (parmi les écoles du dernier constat) ; classes uniques ; IPS le plus bas et le plus haut, leur écart et la médiane (d'après le constat) ;
 - la **courbe** de l'ensemble depuis 2009 : élèves, classes ou élèves par classe, à choisir d'un clic (avec la moyenne du département en pointillés pour les élèves par classe).
 
-> 💡 **Élèves par classe (E/D)** : élèves par division, sans les élèves d'ULIS, d'UEEA ou d'UEMA, comme le fait la DEPP. Pour plusieurs écoles, c'est le total de leurs élèves divisé par le total de leurs classes.
+> 💡 **Élèves par classe (E/D)** : élèves par division, comme le fait la DEPP : sans les élèves d'ULIS, d'UEEA ou d'UEMA, et sans ces dispositifs dans les classes (le ministère et le constat comptent chaque regroupement ULIS comme une classe). Les données publiées ne disant pas combien de regroupements a une école, on en compte un dès qu'elle a des élèves d'ULIS ; le constat, lui, le précise. Pour plusieurs écoles, c'est le total de leurs élèves divisé par le total de leurs classes.
 
 ## Les écoles {#ecoles}
 
@@ -42,6 +42,40 @@ L'onglet **Écoles** donne une ligne par école : ses marques (rep, ter, RPI…)
 L'onglet **RPI** donne une ligne par regroupement pédagogique intercommunal, d'après le dernier constat importé : les écoles qui le composent, et leurs effectifs additionnés, niveau par niveau, avec les classes et les élèves par classe. C'est le tableau à remplir pour l'enquête CUE.
 
 **Copier le tableau** copie l'onglet affiché, tel qu'il est filtré et trié : collez-le dans un tableur.
+
+## Les projections {#projections}
+
+L'onglet **Projections** prolonge les écoles filtrées jusqu'à l'une des trois rentrées suivantes (**Projeter jusqu'à**). Une projection est un **calcul**, pas une prévision : elle reconduit ce qui s'est passé ces trois dernières années.
+
+![Les projections](captures/carte-scolaire-projections.png)
+
+- Les **chiffres** : les élèves projetés de l'ensemble et leur écart avec la dernière rentrée connue ; la **fiabilité passée** (l'erreur moyenne par école quand on projette une rentrée déjà connue) ; le nombre d'écoles projetées.
+- Le **tableau** : pour chaque école, sa dernière rentrée connue, la projection, l'écart, ses classes (sans les dispositifs ULIS ou UEMA) et ses élèves par classe **à classes constantes**. Les écoles qui baissent le plus viennent en premier.
+- **Fourchette** : affiche autour de chaque projection l'erreur passée de l'école (à défaut, celle du département), par rentrée projetée.
+- **Corriger du biais passé** : si les projections des rentrées passées prévoyaient en moyenne trop (ou pas assez) d'élèves, la projection est corrigée d'autant.
+
+Ces choix sont retenus sur votre poste avec le reste de la page.
+
+### Le détail d'une école {#projection-ecole}
+
+Un clic sur le nom d'une école ouvre sa projection **niveau par niveau**, de la dernière rentrée connue à la rentrée choisie, avec :
+
+- **Simuler une classe de plus ou de moins** : les boutons − et + recalculent les élèves par classe ;
+- **D'où viennent les CP** : un camembert des grandes sections qui arrivent au CP, celles de l'école et celles des maternelles qui l'alimentent ;
+- **Les taux appliqués** : chaque passage d'un niveau au suivant, sa valeur, et d'où il vient (l'école elle-même, le département, ou 1 par défaut).
+
+![Le détail d'une projection](captures/carte-scolaire-projection-ecole.png)
+
+### La méthode {#methode}
+
+Le bouton **Méthode et paramètres** explique tout le calcul et donne les taux du département et le contrôle a posteriori. En bref :
+
+1. Les élèves d'un niveau passent au suivant, multipliés par le **taux de passage** de l'école, calculé sur ses trois derniers passages additionnés. Un taux qui repose sur moins de 10 élèves est remplacé par celui du département.
+2. Le **CP** vient des grandes sections de l'école et de celles des maternelles qui l'alimentent (colonne « ALIMENTE » du dernier constat importé).
+3. La **TPS** et la **PS** prolongent la tendance de la maternelle de l'école sur trois ans (entre −15 % et +15 % par an).
+4. Les ULIS, l'UEMA et les classes restent à leur niveau de la dernière rentrée.
+
+> 💡 La maternelle n'est détaillée par niveau que dans les constats importés. Pour une école sans constat (une école privée, par exemple), son effectif de maternelle est réparti également entre PS, MS et GS : la projection est alors marquée « maternelle estimée ». Plus vous importerez de constats, plus les taux de la maternelle seront justes.
 
 ## Réglages {#reglages}
 

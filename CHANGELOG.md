@@ -6,6 +6,27 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.35.0 — les projections (8 décembre 2026)
+
+- Nouvel onglet **Projections** dans la carte scolaire : les écoles filtrées, projetées jusqu'à
+  l'une des trois rentrées suivantes.
+  - **Glissement des cohortes** avec des taux de passage propres à chaque école, lissés sur ses
+    trois derniers passages ; le taux du département quand l'école a moins de 10 élèves au départ.
+  - **CP** formé des grandes sections de l'école et de celles des maternelles qui l'alimentent
+    (colonne « ALIMENTE » du constat) ; **TPS et PS** prolongés par la tendance de la maternelle.
+  - **Fiabilité passée** : chaque rentrée déjà connue est projetée à partir de la précédente et
+    comparée au réel (erreur moyenne par école, biais).
+  - **Fourchette** autour de chaque projection, ou **correction du biais passé**, au choix ; ces
+    choix sont retenus avec la vue.
+  - **Détail d'une école** : niveau par niveau, simulation d'une classe de plus ou de moins,
+    camembert de l'origine des futurs CP, taux appliqués et leur provenance.
+  - Tiroir **Méthode et paramètres** : le calcul expliqué, les taux du département, le contrôle a
+    posteriori.
+- **Élèves par classe** : les classes comptées sont désormais les classes ordinaires, sans les
+  regroupements ULIS (que le ministère et le constat comptent comme des classes). Les moyennes
+  augmentent un peu (environ +0,3 élève par classe pour le département).
+- Aide : section « Les projections » de la carte scolaire ; deux captures.
+
 ## 0.34.0 — la carte scolaire (8 décembre 2026)
 
 - Nouvelle tuile **Carte scolaire** : les écoles d'Eure-et-Loir de la rentrée 2009 à aujourd'hui.

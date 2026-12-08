@@ -16,6 +16,7 @@ import { useEffect, useMemo, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { FenetreDansLeTemps, CourbeEcole } from "../components/HistoriqueEcole";
 import { PanneauLateral } from "../components/PanneauLateral";
+import { MethodeProjections, OngletProjections, OptionsProjection, useProjections } from "../components/ProjectionsCS";
 import { useMagasin } from "../donnees/magasin";
 import { useSeries } from "../hooks/useSeries";
 import { estAdministrateur } from "../lib/agents";
@@ -42,7 +43,7 @@ const PERIODES: { ans: number; libelle: string }[] = [
 ];
 
 type Colonne = "nom" | "circonscription" | "eleves" | "taux" | "delta" | "classes" | "ed" | "deltaEd";
-type Onglet = "ecoles" | "rpi";
+type Onglet = "ecoles" | "rpi" | "projections";
 
 interface Vue {
   periode: number;
@@ -51,17 +52,19 @@ interface Vue {
   tri: Colonne;
   croissant: boolean;
   onglet: Onglet;
+  /** 0.35.0 : les options des projections. */
+  projection: OptionsProjection;
 }
 
 const CLE_VUE = "dpm-carte-scolaire";
-const VUE_DEFAUT: Vue = { periode: 3, ref: 0, filtres: FILTRES_VIDES, tri: "eleves", croissant: false, onglet: "ecoles" };
+const VUE_DEFAUT: Vue = { periode: 3, ref: 0, filtres: FILTRES_VIDES, tri: "eleves", croissant: false, onglet: "ecoles", projection: { horizon: 1, fourchette: true, corriger: false } };
 
 /** La vue retenue sur le poste (période, rentrée, filtres, tri, onglet). */
 function useVue(): [Vue, (m: Partial<Vue>) => void] {
   const [v, setV] = useState<Vue>(() => {
     try {
       const o = JSON.parse(localStorage.getItem(CLE_VUE) ?? "{}") as Partial<Vue>;
-      return { ...VUE_DEFAUT, ...o, filtres: { ...FILTRES_VIDES, ...(o.filtres ?? {}) } };
+      return { ...VUE_DEFAUT, ...o, filtres: { ...FILTRES_VIDES, ...(o.filtres ?? {}) }, projection: { ...VUE_DEFAUT.projection, ...(o.projection ?? {}) } };
     } catch {
       return VUE_DEFAUT;
     }
@@ -98,6 +101,8 @@ export function CarteScolaire() {
   const [dansLeTemps, setDansLeTemps] = useState<{ nom: string; uai: string } | null>(null);
   const [copie, setCopie] = useState("");
   const [nombre, setNombre] = useState(50);
+  const [methode, setMethode] = useState(false);
+  const pr = useProjections(s, m.constats, vue.projection.horizon);
 
   const secteursParCommune = useMemo(() => {
     const annee = m.secteurs.reduce((a, x) => (x.annee > a ? x.annee : a), "");
@@ -229,7 +234,10 @@ export function CarteScolaire() {
             <button type="button" role="tab" aria-selected={vue.onglet === "rpi"} onClick={() => changer({ onglet: "rpi" })}>
               <span className="fr-icon-community-line fr-icon--sm" aria-hidden="true" /> RPI <span className="cs-onglets__compte">{lignesRpi.length}</span>
             </button>
-            <span className="cs-onglets__actions">
+            <button type="button" role="tab" aria-selected={vue.onglet === "projections"} onClick={() => changer({ onglet: "projections" })}>
+              <span className="fr-icon-calendar-event-line fr-icon--sm" aria-hidden="true" /> Projections <span className="cs-onglets__compte">{pr.cible || "—"}</span>
+            </button>
+            {vue.onglet !== "projections" && <span className="cs-onglets__actions">
               {copie && <span className="fr-text--xs texte-discret" role="status">{copie}</span>}
               <button
                 type="button"
@@ -238,10 +246,12 @@ export function CarteScolaire() {
               >
                 Copier le tableau
               </button>
-            </span>
+            </span>}
           </div>
 
-          {vue.onglet === "ecoles" ? (
+          {vue.onglet === "projections" ? (
+            <OngletProjections ecoles={ensemble} pr={pr} options={vue.projection} onOptions={(o) => changer({ projection: { ...vue.projection, ...o } })} onMethode={() => setMethode(true)} />
+          ) : vue.onglet === "ecoles" ? (
             visibles.length === 0 ? (
               <p className="etat-vide">Aucune école ne passe ces filtres.</p>
             ) : (
@@ -259,12 +269,13 @@ export function CarteScolaire() {
           )}
 
           <p className="fr-text--xs texte-discret fr-mt-2w">
-            Sources : DEPP, « Effectifs d'élèves par niveau et nombre de classes par école » (data.education.gouv.fr, licence ouverte), relevé à la mi-septembre, rentrées 2009 à {s.parEcole.size ? s.derniere : ""} ; constats de rentrée importés, qui font foi pour leur rentrée. Élèves par classe : sans les élèves d'ULIS, d'UEEA ou d'UEMA.
+            Sources : DEPP, « Effectifs d'élèves par niveau et nombre de classes par école » (data.education.gouv.fr, licence ouverte), relevé à la mi-septembre, rentrées 2009 à {s.parEcole.size ? s.derniere : ""} ; constats de rentrée importés, qui font foi pour leur rentrée. Élèves par classe : sans les élèves d'ULIS, d'UEEA ou d'UEMA, ni ces dispositifs dans les classes.
           </p>
         </>
       )}
 
       {reglages && <ReglagesCarteScolaire onFermer={() => setReglages(false)} />}
+      {methode && <MethodeProjections pr={pr} onFermer={() => setMethode(false)} />}
       {dansLeTemps && <FenetreDansLeTemps nom={dansLeTemps.nom} uai={dansLeTemps.uai} series={s} onFermer={() => setDansLeTemps(null)} />}
     </>
   );

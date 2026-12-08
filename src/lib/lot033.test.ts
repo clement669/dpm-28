@@ -30,17 +30,20 @@ describe("données publiées", () => {
 });
 
 describe("séries", () => {
-  const constat = { uai: "0289901A", rentree: "2026-2027", effTotal: 132, clTotal: 10, moyEcole: 13.2, effMat: 0, effElem: 121, effULIS: 11, uema: 0, cp: 24, ce1: 22, ce2: 27, cm1: 25, cm2: 23, educationPrioritaire: "REP", milieu: "U", ruralEloigne: "", ter: "", rpi: "", rpiDetail: "" } as unknown as Constat;
+  const constat = { uai: "0289901A", rentree: "2026-2027", effTotal: 132, clTotal: 10, moyEcole: 13.2, effMat: 0, effElem: 121, clMat: 0, clElem: 9, effULIS: 11, rgtULIS: 1, uema: 0, cp: 24, ce1: 22, ce2: 27, cm1: 25, cm2: 23, educationPrioritaire: "REP", milieu: "U", ruralEloigne: "", ter: "", rpi: "", rpiDetail: "" } as unknown as Constat;
   const s = series(ouvertes, [constat]);
   it("réunit les deux sources, le constat faisant foi pour sa rentrée", () => {
     const t = s.get("0289901A")!;
     expect(t[0].an).toBe(2009);
-    expect(t[t.length - 1]).toMatchObject({ an: 2026, source: "constat", eleves: 132, ed: 13.2, rep: "REP" });
+    expect(t[t.length - 1]).toMatchObject({ an: 2026, source: "constat", eleves: 132, classes: 10, divisions: 9, ed: 13.44, rep: "REP" });
     expect(t.every((a, i) => i === 0 || a.an > t[i - 1].an)).toBe(true);
   });
-  it("calcule E/D sans les élèves d'ULIS", () => {
+  it("calcule E/D sans les élèves d'ULIS ni le regroupement lui-même", () => {
+    // 4 classes dont le regroupement ULIS : 3 divisions ordinaires pour 100 élèves.
     const a = series([{ ...ligne("0289999Z", 2025, 110, 4), ulis: 10 }], []).get("0289999Z")![0];
-    expect(a.ed).toBe(25);
+    expect(a).toMatchObject({ classes: 4, divisions: 3, ed: 33.33 });
+    const b = series([{ ...ligne("0289999Z", 2025, 100, 4), ulis: 0 }], []).get("0289999Z")![0];
+    expect(b).toMatchObject({ divisions: 4, ed: 25 });
   });
   it("mesure l'évolution sur un an et sur trois ans", () => {
     const t = series([ligne("A", 2020, 100), ligne("A", 2022, 100), ligne("A", 2025, 90), ligne("A", 2024, 120)].map((l) => ({ ...l, uai: "0289998Y" })), []).get("0289998Y")!;

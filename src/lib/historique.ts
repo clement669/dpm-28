@@ -15,7 +15,13 @@
  * devient 2026).
  *
  * E/D (élèves par division, c'est-à-dire par classe) : convention de la DEPP, sans les élèves d'ULIS
- * ni d'UEEA ou d'UEMA. Pour une rentrée de constat, on garde la moyenne que porte le constat.
+ * ni d'UEEA ou d'UEMA, et sans les dispositifs eux-mêmes. Car le nombre total de classes, dans les
+ * données publiées comme dans le constat (« Total Cl. Ecole »), compte chaque regroupement ULIS
+ * comme une classe (vérifié sur le constat 2026 : Cl. Mat + Cl. Elem + Rgt ULIS = Total). D'où les
+ * « divisions » : les classes ordinaires, sans ces dispositifs. Les données publiées ne disent pas
+ * combien de regroupements ULIS a une école : on en compte un dès qu'elle a des élèves d'ULIS (de
+ * même pour l'UEEA). Le constat, lui, le dit (Rgt ULIS), et donne les classes de maternelle et
+ * d'élémentaire. NB : la « Moy. Ecole » du constat compte, elle, les élèves et la classe d'ULIS.
  */
 import { Constat } from "./constat";
 
@@ -98,8 +104,11 @@ export interface Annee {
   an: number;
   source: "ouvert" | "constat";
   eleves: number;
+  /** Toutes les classes, regroupements ULIS compris (comme les comptent le ministère et le constat). */
   classes: number | null;
-  /** Élèves par classe, sans ULIS ni UEEA ou UEMA (convention de la DEPP). */
+  /** Les classes ordinaires (divisions), sans les dispositifs ULIS, UEEA ou UEMA. */
+  divisions: number | null;
+  /** Élèves par division, sans ULIS ni UEEA ou UEMA (convention de la DEPP). */
   ed: number | null;
   maternelle: number | null;
   elementaire: number | null;
@@ -114,12 +123,16 @@ const division = (a: number, b: number | null) => (b && b > 0 ? Math.round((a / 
 function depuisOuvert(l: LigneOuverte): Annee {
   const niveaux: Partial<Record<NiveauHistorique, number>> = {};
   for (const n of ["cp", "ce1", "ce2", "cm1", "cm2"] as const) if (l[n] !== null) niveaux[n] = l[n]!;
+  // Un regroupement ULIS (et une UEEA) dès qu'il y a des élèves : le nombre exact n'est pas publié.
+  const dispositifs = ((l.ulis ?? 0) > 0 ? 1 : 0) + ((l.ueea ?? 0) > 0 ? 1 : 0);
+  const divisions = l.classes === null ? null : Math.max(0, l.classes - dispositifs);
   return {
     an: l.an,
     source: "ouvert",
     eleves: l.eleves,
     classes: l.classes,
-    ed: division(l.eleves - (l.ulis ?? 0) - (l.ueea ?? 0), l.classes),
+    divisions,
+    ed: division(l.eleves - (l.ulis ?? 0) - (l.ueea ?? 0), divisions),
     maternelle: l.maternelle,
     elementaire: l.elementaire,
     ulis: l.ulis,
@@ -138,12 +151,15 @@ function depuisConstat(c: Constat, ouvert?: Annee): Annee | null {
   const niveaux: Partial<Record<NiveauHistorique, number>> = {};
   for (const n of NIVEAUX_HISTORIQUE) if (typeof c[n] === "number") niveaux[n] = c[n] as number;
   const rep = /\+/.test(c.educationPrioritaire) ? "REP+" : /rep/i.test(c.educationPrioritaire) ? "REP" : (ouvert?.rep ?? "");
+  // Les classes ordinaires : maternelle + élémentaire, ou à défaut le total sans les regroupements ULIS.
+  const divisions = (c.clMat ?? 0) + (c.clElem ?? 0) > 0 ? (c.clMat ?? 0) + (c.clElem ?? 0) : c.clTotal === null ? null : Math.max(0, c.clTotal - (c.rgtULIS ?? ((c.effULIS ?? 0) > 0 ? 1 : 0)));
   return {
     an,
     source: "constat",
     eleves: c.effTotal,
     classes: c.clTotal,
-    ed: c.moyEcole ?? division(c.effTotal - (c.effULIS ?? 0) - (c.uema ?? 0), c.clTotal),
+    divisions,
+    ed: division(c.effTotal - (c.effULIS ?? 0) - (c.uema ?? 0), divisions),
     maternelle: c.effMat,
     elementaire: c.effElem,
     ulis: c.effULIS,
@@ -238,10 +254,10 @@ export function edDepartement(s: Map<string, Annee[]>): Map<number, number> {
   const cumul = new Map<number, { e: number; c: number }>();
   for (const serie of s.values())
     for (const a of serie) {
-      if (a.source !== "ouvert" || a.ed === null || !a.classes) continue;
+      if (a.source !== "ouvert" || a.ed === null || !a.divisions) continue;
       const x = cumul.get(a.an) ?? { e: 0, c: 0 };
-      x.e += a.ed * a.classes;
-      x.c += a.classes;
+      x.e += a.ed * a.divisions;
+      x.c += a.divisions;
       cumul.set(a.an, x);
     }
   return new Map([...cumul].map(([an, x]) => [an, Math.round((x.e / x.c) * 100) / 100]));

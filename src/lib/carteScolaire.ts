@@ -222,9 +222,9 @@ export function totaux(ecoles: EcoleCS[], an: number): Totaux {
     n++;
     eleves += a.eleves;
     classes += a.classes ?? 0;
-    if (a.ed !== null && a.classes) {
-      pondere += a.ed * a.classes;
-      classesEd += a.classes;
+    if (a.ed !== null && a.divisions) {
+      pondere += a.ed * a.divisions;
+      classesEd += a.divisions;
     }
   }
   return { ecoles: n, eleves, classes, ed: classesEd ? Math.round((pondere / classesEd) * 100) / 100 : null };
@@ -252,7 +252,7 @@ export function serieAgregee(ecoles: EcoleCS[]): Annee[] {
         ulis += a.ulis ?? 0;
         for (const n of NIVEAUX_HISTORIQUE) if (a.niveaux[n] !== undefined) niveaux[n] = (niveaux[n] ?? 0) + a.niveaux[n]!;
       }
-      return { an, source, eleves: t.eleves, classes: t.classes, ed: t.ed, maternelle, elementaire, ulis, niveaux, rep: "", secteur: "" };
+      return { an, source, eleves: t.eleves, classes: t.classes, divisions: null, ed: t.ed, maternelle, elementaire, ulis, niveaux, rep: "", secteur: "" };
     });
 }
 

@@ -93,7 +93,7 @@ Une école sans constat importé (une école privée, par exemple) montre ses de
 
 ![L'histoire d'une école depuis 2009](captures/annuaire-temps.png)
 
-> 💡 **Élèves par classe (E/D)** : élèves par division, c'est-à-dire par classe, comptés sans les élèves d'ULIS, d'UEEA ou d'UEMA, comme le fait la DEPP. Pour une rentrée de constat, c'est la moyenne du constat qui est reprise.
+> 💡 **Élèves par classe (E/D)** : élèves par division, c'est-à-dire par classe, comptés sans les élèves d'ULIS, d'UEEA ou d'UEMA et sans ces dispositifs eux-mêmes dans les classes, comme le fait la DEPP. Pour une rentrée de constat, ce sont ses classes de maternelle et d'élémentaire qui sont comptées (la « Moy. Ecole » du constat, elle, compte la classe d'ULIS et ses élèves).
 
 ## Importer un constat des effectifs {#import-constat}
 
