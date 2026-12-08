@@ -110,7 +110,8 @@ export function FournisseurMessagerie({ children }: { children: ReactNode }) {
 
   // §MESSAGERIE-POSTE — La clé de ce poste : relue, ou créée et publiée.
   useEffect(() => {
-    if (!moi || lecture || !disponible) return;
+    // 0.29.12 : jamais sur la copie du poste (§DONNEES-COPIE-LOCALE) : la clé se prépare sur les données fraîches.
+    if (!moi || lecture || !disponible || m.provisoire) return;
     let actif = true;
     const cleAgent = email.toLowerCase();
     const preparer = async (): Promise<ClePoste> => {
@@ -139,7 +140,7 @@ export function FournisseurMessagerie({ children }: { children: ReactNode }) {
       actif = false;
     };
     // m.postes est lu une fois : le poste ne se recrée pas à chaque relecture.
-  }, [email, lecture, disponible, moi?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [email, lecture, disponible, moi?.id, m.provisoire]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Les enveloppes adressées à ce poste.
   useEffect(() => {
@@ -188,7 +189,7 @@ export function FournisseurMessagerie({ children }: { children: ReactNode }) {
 
   // §MESSAGERIE-COMPLETER — Remettre les clés que je tiens aux postes fiables qui ne les ont pas.
   useEffect(() => {
-    if (statut !== "pret" || !moi) return;
+    if (statut !== "pret" || !moi || m.provisoire) return;
     let annule = false;
     const minuteur = window.setTimeout(async () => {
       const actions: unknown[][] = [];
@@ -210,7 +211,7 @@ export function FournisseurMessagerie({ children }: { children: ReactNode }) {
       annule = true;
       window.clearTimeout(minuteur);
     };
-  }, [statut, mesConversations, m.postes, m.enveloppes, cles]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [statut, mesConversations, m.postes, m.enveloppes, cles, m.provisoire]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // §MESSAGERIE-ALERTE — Les postes déjà connus de ce navigateur ; un nouveau venu est signalé.
   const cleConnus = `dpm-postes-connus:${email.toLowerCase()}`;
@@ -231,7 +232,7 @@ export function FournisseurMessagerie({ children }: { children: ReactNode }) {
     }
   };
   useEffect(() => {
-    if (statut === "pret" && !connus) memoriserConnus(fiablesMiens.map((p) => p.id));
+    if (statut === "pret" && !connus && !m.provisoire) memoriserConnus(fiablesMiens.map((p) => p.id));
   }, [statut, connus, fiablesMiens]); // eslint-disable-line react-hooks/exhaustive-deps
   const nouveauxPostes = statut === "pret" && connus ? fiablesMiens.filter((p) => !connus.includes(p.id) && p.id !== poste?.id) : [];
 

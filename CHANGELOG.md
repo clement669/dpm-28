@@ -6,6 +6,16 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.29.13 — copie du poste : relais plus sûr (8 décembre 2026)
+
+- Passage de la copie du poste aux données fraîches en un seul temps : aucun composant ne voit plus
+  la fin de l'affichage provisoire avec les données de la copie. Sans cela, la messagerie pouvait
+  préparer la clé du poste sur la copie et rester en « chargement ».
+- La messagerie attend les données fraîches pour préparer la clé du poste et remettre les clés.
+- Des réglages enregistrés pendant l'affichage de la copie (message du jour, dernière visite…)
+  n'écrasent plus un réglage changé depuis sur un autre poste : seuls les changements sont reportés
+  sur les réglages frais.
+
 ## 0.29.12 — ouverture immédiate (8 décembre 2026)
 
 - **Copie des données sur le poste** : à l'ouverture comme après un redémarrage imprévu, l'outil

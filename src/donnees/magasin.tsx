@@ -289,17 +289,24 @@ export function useMagasin(): Magasin {
 /** §DONNEES-FOURNISSEUR — Le composant qui porte le magasin et le met à disposition de tous les écrans. */
 export function FournisseurMagasin({ session, initiales, provisoire = false, document: idDocument = "", children }: { session: Session; initiales: Donnees; provisoire?: boolean; document?: string; children: ReactNode }) {
   const [donnees, setDonnees] = useState<Donnees>(initiales);
+  const [derniereLecture, setDerniereLecture] = useState(Date.now());
   /*
    * §DONNEES-COPIE-RELAIS — 0.29.12 : l'outil peut s'ouvrir sur la copie du poste (provisoire) ; les
    * données fraîches arrivent ensuite par les mêmes « initiales ». Une écriture demandée entre-temps
    * attend les données fraîches (et la vraie session), puis part.
    */
-  useEffect(() => {
+  // Les données fraîches remplacent la copie dans le même rendu que la fin du « provisoire » : aucun
+  // composant ne voit jamais « provisoire = faux » avec les données de la copie.
+  const [initialesSuivies, setInitialesSuivies] = useState(initiales);
+  if (initialesSuivies !== initiales) {
+    setInitialesSuivies(initiales);
     setDonnees(initiales);
     setDerniereLecture(Date.now());
-  }, [initiales]);
+  }
   const provisoireRef = useRef(provisoire);
   provisoireRef.current = provisoire;
+  const initialesRef = useRef(initiales);
+  initialesRef.current = initiales;
   const attenteReel = useRef<{ promesse: Promise<void>; resoudre: () => void } | null>(null);
   if (!attenteReel.current) {
     let resoudre = () => {};
@@ -313,7 +320,6 @@ export function FournisseurMagasin({ session, initiales, provisoire = false, doc
   useEffect(() => {
     if (!provisoire && idDocument) garderCopie(idDocument, session, donnees);
   }, [provisoire, idDocument, session, donnees]);
-  const [derniereLecture, setDerniereLecture] = useState(Date.now());
   const [enDirect, setEnDirect] = useState(false);
   const minuteur = useRef<number | undefined>(undefined);
 
@@ -572,11 +578,27 @@ export function FournisseurMagasin({ session, initiales, provisoire = false, doc
   const enregistrerParametres = useCallback(
     async (p: Parametres) => {
       if (!moi || enTantQueRef.current) return;
+      /*
+       * §DONNEES-COPIE-REGLAGES — 0.29.12 : des réglages enregistrés pendant que la copie du poste est
+       * affichée partent d'une version peut-être ancienne (un réglage changé depuis sur un autre poste).
+       * On attend les données fraîches, puis l'on n'y reporte que ce qui a changé par rapport à la copie.
+       */
+      if (provisoireRef.current) {
+        const avant = lireParametres(moi.parametres ?? "") as unknown as Record<string, unknown>;
+        await attenteReel.current?.promesse;
+        const frais = trouverAgent(initialesRef.current.agents, session.email);
+        if (!frais) return;
+        const changes = Object.fromEntries(Object.entries(p).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(avant[k])));
+        p = { ...lireParametres(frais.parametres ?? ""), ...changes } as Parametres;
+        const xp = experienceCourante();
+        await ecrire([["UpdateRecord", "Agents", frais.id, { Parametres: ecrireParametres(xp ? { ...p, experience: xp } : p) }]]);
+        return;
+      }
       // 0.25.0 : l'expérience part toujours à jour, quel que soit le réglage enregistré (§EXPERIENCE-SUIVI).
       const xp = experienceCourante();
       await ecrire([["UpdateRecord", "Agents", moi.id, { Parametres: ecrireParametres(xp ? { ...p, experience: xp } : p) }]]);
     },
-    [moi, ecrire],
+    [moi, ecrire, session.email],
   );
 
   const configurer = useCallback(

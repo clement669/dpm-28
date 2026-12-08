@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-653 repères, en 88 domaines.
+654 repères, en 88 domaines.
 
 ## ACCUEIL
 
@@ -419,6 +419,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DONNEES-CHARGER` | Lit toutes les tables d'un coup. Une table absente revient vide, sans erreur. | `src/donnees/magasin.tsx` |
 | `§DONNEES-COLONNES` | Grist renvoie les tables « en colonnes » : { id: [1, 2], Email: ["a", "b"] }. | `src/lib/colonnes.ts` |
 | `§DONNEES-COPIE-LOCALE` | Version 0.29.12 : une copie des données sur le poste, pour s'ouvrir tout | `src/donnees/copieLocale.ts` |
+| `§DONNEES-COPIE-REGLAGES` | 0.29.12 : des réglages enregistrés pendant que la copie du poste est | `src/donnees/magasin.tsx` |
 | `§DONNEES-COPIE-RELAIS` | 0.29.12 : l'outil peut s'ouvrir sur la copie du poste (provisoire) ; les | `src/donnees/magasin.tsx` |
 | `§DONNEES-DIRECT` | Version 0.20.2 : l'édition à plusieurs en direct écrit une frappe par seconde | `src/donnees/magasin.tsx` |
 | `§DONNEES-FILE-ATTENTE` | Le transport résilient (lot 12) : la mécanique de la résilience hors ligne. | `src/donnees/transportResilient.ts` |
