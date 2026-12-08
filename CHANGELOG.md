@@ -6,6 +6,16 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.29.14 — la clé de secours dans les mots de passe (8 décembre 2026)
+
+- La clé de secours de la messagerie se garde dans le **gestionnaire de mots de passe** (Apple Mots
+  de passe sur iPhone, celui du navigateur ailleurs) : bouton **Enregistrer dans mes mots de
+  passe** à sa création ; à la confirmation d'un poste, le champ de la clé se remplit par le
+  gestionnaire (Face ID sur iPhone), et l'appareil propose de garder une clé saisie à la main.
+  Boutons **Coller** et **Afficher**. Rien ne quitte l'appareil par ce chemin.
+- Aide : « Sur iPhone : se reconnecter, et la messagerie » (Installer l'application) et « Dans vos
+  mots de passe » (Messagerie).
+
 ## 0.29.13 — copie du poste : relais plus sûr (8 décembre 2026)
 
 - Passage de la copie du poste aux données fraîches en un seul temps : aucun composant ne voit plus

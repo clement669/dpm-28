@@ -6,6 +6,14 @@ L'outil peut s'ouvrir dans sa propre fenêtre, débarrassé des menus de Grist, 
 
 Trois chemins y mènent : menu **Paramètres** → **Installer** (famille Réglages), le lien **Installer comme application** en bas de chaque page, ou la recherche (Ctrl K, « installer »). La page donne le lien de l'outil, un bouton pour le copier, un QR code à scanner avec le téléphone, et les étapes pour Windows, iPhone/iPad et Android. L'onglet qui correspond à votre appareil s'ouvre de lui-même.
 
+## Sur iPhone : se reconnecter, et la messagerie {#iphone}
+
+Sur iPhone, l'application de l'écran d'accueil a son propre espace, séparé de Safari : à l'installation, elle reprend la connexion ouverte dans Safari, puis vit sa vie. Quand Grist vous déconnecte, la connexion ProConnect ne passe pas dans l'application ; on se reconnecte alors dans Safari et l'on réinstalle l'application.
+
+Réinstaller l'application en fait un nouveau poste pour la messagerie chiffrée : il faut le confirmer. Gardez donc votre [clé de secours dans vos mots de passe](aide:messagerie#secours-mots-de-passe) : l'iPhone la remplit avec Face ID, et la confirmation tient en deux touchers. Dans **Mes postes**, retirez de temps en temps les anciens postes de l'iPhone, qui ne servent plus.
+
+Autre possibilité : en ajoutant l'outil à l'écran d'accueil, décochez **Ouvrir en tant qu'app web**. L'icône ouvre alors Safari : la reconnexion se fait sur place, sans réinstaller, et la messagerie reste confirmée ; en échange, l'outil s'affiche dans Safari, avec sa barre d'adresse.
+
 ## Les mises à jour {#mises-a-jour}
 
 L'application se met à jour d'elle-même à l'ouverture. Si elle reste ouverte longtemps, un bandeau **Une nouvelle version est disponible** propose de la charger.

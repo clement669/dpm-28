@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-654 repères, en 88 domaines.
+655 repères, en 88 domaines.
 
 ## ACCUEIL
 
@@ -621,6 +621,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MESSAGERIE-LIENS` | Les adresses web et les liens de l'outil (#/…) d'un message, cliquables. | `src/components/messagerie/ConversationTchat.tsx` |
 | `§MESSAGERIE-MENTIONS` | Version 0.28.2 (lot 17c) : « @ » et « # » dans les messages. | `src/components/messagerie/Mentions.tsx` |
 | `§MESSAGERIE-MISE-EN-FORME` | 0.29.2 : entourer la sélection (**gras**, *italique*, ~~barré~~), ou poser des puces. | `src/components/messagerie/ConversationTchat.tsx` |
+| `§MESSAGERIE-MOTS-DE-PASSE` | Version 0.29.14 : la clé de secours dans le gestionnaire de mots de | `src/technique/motsDePasse.ts` |
 | `§MESSAGERIE-OBJET` | Version 0.28.0 (lot 17c) : un repère partagé dans la messagerie. | `src/components/messagerie/ObjetRepere.tsx` |
 | `§MESSAGERIE-OBJET-DIRECT` | 0.28.1 : un partage en direct, avec « Suivre » ou « Arrêter ». | `src/components/messagerie/ConversationTchat.tsx` |
 | `§MESSAGERIE-PARTAGER` | 0.28.0 : un repère (où j'en suis, ou un élément choisi), avec le texte en cours comme mot. | `src/components/messagerie/ConversationTchat.tsx` |

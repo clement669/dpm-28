@@ -6,14 +6,16 @@
  *
  * Chaque navigateur où vous ouvrez l'outil a sa propre clé, qui ne le quitte jamais. Un nouveau
  * poste se confirme depuis un poste déjà confirmé (un clic, après avoir comparé l'empreinte), ou
- * avec votre clé de secours : 40 caractères, montrés une seule fois, à garder hors de l'outil.
+ * avec votre clé de secours : 40 caractères, montrés une seule fois, à garder hors de l'outil
+ * (depuis 0.29.14, aussi dans le gestionnaire de mots de passe : §MESSAGERIE-MOTS-DE-PASSE).
  * Retirer un poste (perdu, rendu, réinstallé) change aussitôt la clé de vos conversations.
  */
 import { useEffect, useState } from "react";
 import { useMagasin } from "../../donnees/magasin";
 import { useMessagerie } from "../../hooks/useMessagerie";
 import { Poste, postesEnAttente, postesFiables, secoursDe } from "../../lib/tchat";
-import { empreinte, secretValide } from "../../technique/chiffrement";
+import { empreinte, normaliserSecret, secretValide } from "../../technique/chiffrement";
+import { lirePressePapiers, proposerEnregistrement } from "../../technique/motsDePasse";
 
 const date = (s: number) => (s ? new Date(s * 1000).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "");
 
@@ -33,12 +35,15 @@ export function PosteEnAttente() {
   const [secret, setSecret] = useState("");
   const [erreur, setErreur] = useState("");
   const [encours, setEncours] = useState(false);
+  const [voir, setVoir] = useState(false);
   const aUnSecours = Boolean(m.moi && secoursDe(m.postes, m.moi));
   const restaurer = async () => {
     setEncours(true);
     setErreur("");
     try {
       await t.restaurer(secret);
+      // 0.29.14 : la clé a servi ; le navigateur peut proposer de la garder (§MESSAGERIE-MOTS-DE-PASSE).
+      if (m.moi) void proposerEnregistrement(m.moi.email, normaliserSecret(secret));
     } catch (e) {
       setErreur(e instanceof Error ? e.message : "La clé de secours n'a pas pu être utilisée.");
     } finally {
@@ -63,11 +68,35 @@ export function PosteEnAttente() {
             void restaurer();
           }}
         >
+          {/* 0.29.14 : un formulaire « de connexion » (identifiant, puis la clé comme mot de passe) :
+              le gestionnaire de mots de passe propose de remplir la clé, puis de l'enregistrer. */}
+          <input type="text" className="fr-sr-only" name="username" autoComplete="username" value={m.moi?.email ?? ""} readOnly tabIndex={-1} aria-hidden="true" />
           <label className="fr-label" htmlFor="tchat-secret">
             Ou utilisez votre clé de secours
-            <span className="fr-hint-text">40 caractères ; les tirets et les espaces ne comptent pas.</span>
+            <span className="fr-hint-text">40 caractères ; les tirets et les espaces ne comptent pas. Sur iPhone, touchez le champ : Mots de passe la propose si vous l'y avez enregistrée.</span>
           </label>
-          <input id="tchat-secret" className="fr-input" autoComplete="off" spellCheck={false} value={secret} onChange={(e) => setSecret(e.target.value)} placeholder="XXXXX-XXXXX-…" />
+          <div className="tchat-secours__saisie">
+            <input
+              id="tchat-secret"
+              name="password"
+              className="fr-input"
+              type={voir ? "text" : "password"}
+              autoComplete="current-password"
+              autoCapitalize="characters"
+              spellCheck={false}
+              value={secret}
+              onChange={(e) => setSecret(e.target.value)}
+              placeholder="XXXXX-XXXXX-…"
+            />
+            <button type="button" className={`fr-btn fr-btn--sm fr-btn--tertiary ${voir ? "fr-icon-eye-off-line" : "fr-icon-eye-line"} fr-btn--icon-left`} onClick={() => setVoir(!voir)}>{voir ? "Masquer" : "Afficher"}</button>
+            <button
+              type="button"
+              className="fr-btn fr-btn--sm fr-btn--tertiary fr-icon-clipboard-line fr-btn--icon-left"
+              onClick={() => void lirePressePapiers().then((x) => x && setSecret(x.trim()))}
+            >
+              Coller
+            </button>
+          </div>
           {erreur && <p className="fr-error-text">{erreur}</p>}
           <button type="submit" className="fr-btn fr-btn--sm fr-mt-1w" disabled={!secretValide(secret) || encours}>Confirmer avec la clé de secours</button>
         </form>
@@ -85,6 +114,7 @@ export function MesPostes() {
   const moi = m.moi!;
   const [secret, setSecret] = useState("");
   const [note, setNote] = useState(false);
+  const [garde, setGarde] = useState<"" | "envoye" | "direct">("");
   const [aRetirer, setARetirer] = useState<Poste | null>(null);
   const [encours, setEncours] = useState(false);
   const [erreur, setErreur] = useState("");
@@ -123,11 +153,33 @@ export function MesPostes() {
             Télécharger
           </a>
         </div>
+        {/* 0.29.14 : la garder dans le gestionnaire de mots de passe (§MESSAGERIE-MOTS-DE-PASSE). Le
+            formulaire, une fois envoyé, disparaît : c'est ce qui décide Safari à proposer de l'enregistrer. */}
+        {garde ? (
+          <p className="fr-text--sm fr-mt-2w tchat-secours__garde" role="status">
+            <span className="fr-icon-lock-line fr-icon--sm" aria-hidden="true" />{" "}
+            {garde === "direct"
+              ? "Votre navigateur l'a enregistrée dans ses mots de passe."
+              : "Si votre iPhone (ou votre navigateur) propose d'enregistrer le mot de passe, acceptez : il remplira la clé, avec Face ID, sur un nouveau poste."}
+          </p>
+        ) : (
+          <form
+            className="fr-mt-2w"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void proposerEnregistrement(moi.email, normaliserSecret(secret)).then((ok) => setGarde(ok ? "direct" : "envoye"));
+            }}
+          >
+            <input type="text" className="fr-sr-only" name="username" autoComplete="username" value={moi.email} readOnly tabIndex={-1} aria-hidden="true" />
+            <input type="password" className="fr-sr-only" name="password" autoComplete="new-password" value={normaliserSecret(secret)} readOnly tabIndex={-1} aria-hidden="true" />
+            <button type="submit" className="fr-btn fr-btn--sm fr-icon-lock-line fr-btn--icon-left">Enregistrer dans mes mots de passe</button>
+          </form>
+        )}
         <div className="fr-checkbox-group fr-mt-2w">
           <input type="checkbox" id="tchat-note" checked={note} onChange={(e) => setNote(e.target.checked)} />
           <label className="fr-label" htmlFor="tchat-note">J'ai noté ma clé de secours en lieu sûr</label>
         </div>
-        <button type="button" className="fr-btn fr-btn--sm fr-mt-2w" disabled={!note} onClick={() => setSecret("")}>Terminer</button>
+        <button type="button" className="fr-btn fr-btn--sm fr-mt-2w" disabled={!note} onClick={() => { setSecret(""); setGarde(""); }}>Terminer</button>
       </div>
     );
 

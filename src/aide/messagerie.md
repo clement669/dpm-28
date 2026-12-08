@@ -102,7 +102,17 @@ Le chiffrement repose sur une clé propre à chaque navigateur où vous ouvrez l
 
 Si vous perdiez tous vos postes d'un coup, la **clé de secours** vous rendrait vos conversations. Créez-la une fois depuis **Mes postes** : 40 caractères, affichés une seule fois. Notez-la hors de l'outil (sur papier, ou dans le fichier téléchargé, rangé dans votre espace personnel), comme le code d'une carte bancaire.
 
-Sur un nouveau poste, saisissez-la dans l'encadré **Ce poste attend d'être confirmé** : les tirets, les espaces et les majuscules ne comptent pas, et l'outil ne confond ni O et 0, ni I, L et 1. Une nouvelle clé de secours rend l'ancienne inutilisable.
+Sur un nouveau poste, saisissez-la dans l'encadré **Ce poste attend d'être confirmé** : les tirets, les espaces et les majuscules ne comptent pas, et l'outil ne confond ni O et 0, ni I, L et 1. **Coller** reprend celle que vous avez copiée, **Afficher** la montre. Une nouvelle clé de secours rend l'ancienne inutilisable.
+
+### Dans vos mots de passe {#secours-mots-de-passe}
+
+Le plus simple est de confier la clé au gestionnaire de mots de passe de votre appareil (Apple Mots de passe sur iPhone, celui du navigateur sur ordinateur) : il la garde chiffrée et la remplit pour vous.
+
+- À la création de la clé, touchez **Enregistrer dans mes mots de passe**, puis acceptez quand l'appareil propose d'enregistrer le mot de passe.
+- Si vous avez déjà une clé, il suffit de la saisir une dernière fois pour confirmer un poste : l'appareil propose alors de l'enregistrer.
+- La fois suivante, touchez le champ de la clé : l'appareil la propose, avec Face ID ou votre code.
+
+L'identifiant enregistré est votre adresse ; le « mot de passe » est la clé. Si l'appareil ne propose rien, ajoutez-la vous-même dans Mots de passe, pour le site clement669.github.io, avec votre adresse comme identifiant. La clé ne quitte jamais votre appareil par ce chemin : l'outil ne l'envoie nulle part.
 
 ## Ce qui est protégé, et ce qui ne l'est pas {#confidentialite}
 
