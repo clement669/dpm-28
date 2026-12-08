@@ -1,6 +1,6 @@
 # La feuille de route
 
-Ce que l'outil a appris, version après version, et ce qui se prépare. Lien **Feuille de route** en bas de chaque page, ou [Rechercher partout](aide:recherche) (« nouveautés »). Le lien porte la mention **nouveau** tant qu'une version publiée ne s'y est pas montrée à vous.
+Ce que l'outil a appris, version après version, et ce qui se prépare. Lien **Feuille de route** en bas de chaque page, ou [Rechercher partout](aide:recherche) (« nouveautés »). Le lien porte la mention **nouveau** tant qu'une version publiée ne s'y est pas montrée à vous : elle s'efface après trois secondes passées sur la page.
 
 ![La feuille de route](captures/feuille-de-route.png)
 

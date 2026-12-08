@@ -135,8 +135,11 @@ export function Reglages() {
             <li key={n.type} className="fr-toggle fr-toggle--label-left">
               <input type="checkbox" className="fr-toggle__input" id={`notif-${n.type}`} aria-describedby={`notif-${n.type}-aide`} checked={p.notifications[n.type]} onChange={(e) => notifier(n.type, e.target.checked)} />
               <label className="fr-toggle__label" htmlFor={`notif-${n.type}`} data-fr-checked-label="Activé" data-fr-unchecked-label="Désactivé">
-                <span className={`${n.icone} fr-icon--sm reglages-notifications__icone`} aria-hidden="true" />
-                {n.titre}
+                {/* 0.31.2 : l'icône et le titre dans un seul bloc, à gauche (sinon le titre se centrait). */}
+                <span className="reglages-notifications__libelle">
+                  <span className={`${n.icone} fr-icon--sm reglages-notifications__icone`} aria-hidden="true" />
+                  {n.titre}
+                </span>
               </label>
               <p className="fr-hint-text" id={`notif-${n.type}-aide`}>{n.texte}</p>
             </li>

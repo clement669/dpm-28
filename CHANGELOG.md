@@ -6,6 +6,17 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.31.2 — retouches d'affichage (8 décembre 2026)
+
+- Plus de numéros « 1. », « 2. », « 3. » ajoutés d'office par le DSFR sur les listes mises en forme
+  par l'outil (étapes des Courriers, circuits, vignettes…).
+- Interrupteurs : le bouton rond reste sur son rail partout (Courriers, réglages des notifications,
+  correcteur, boîte à outils) ; les titres des notifications alignés à gauche avec leur icône.
+- Mon profil : le jour et le mois de l'anniversaire ne débordent plus sur le numéro de poste.
+- Courriers : le bouton « Écrire le courrier » n'est plus caché par le bouton de la messagerie.
+- Feuille de route : la mention « nouveau » du pied de page s'efface après trois secondes passées
+  sur la page (un passage éclair ne compte pas).
+
 ## 0.31.1 — la frise monte vers l'avenir (8 décembre 2026)
 
 - Feuille de route dans l'autre sens : ce qui vient en haut (les étapes les plus lointaines tout en

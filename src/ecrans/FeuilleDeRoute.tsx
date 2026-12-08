@@ -76,10 +76,19 @@ export function FeuilleDeRoute() {
   useEffect(() => {
     if (charge) ici.current?.scrollIntoView({ block: "center" });
   }, [charge]);
+  // 0.31.2 : la version n'est tenue pour vue (et la mention « nouveau » du pied de page retirée)
+  // qu'après trois secondes sur la page : un passage éclair ne compte pas.
+  const aVoir = !m.enTantQue && !m.provisoire && comparerVersions(m.parametres.versionVue, __VERSION__) < 0;
+  const reglages = useRef(m);
+  reglages.current = m;
   useEffect(() => {
-    if (m.enTantQue || m.provisoire) return;
-    if (comparerVersions(m.parametres.versionVue, __VERSION__) < 0) void m.enregistrerParametres({ ...m.parametres, versionVue: __VERSION__ }).catch(() => undefined);
-  }, [m]);
+    if (!aVoir) return;
+    const minuterie = window.setTimeout(() => {
+      const mm = reglages.current;
+      void mm.enregistrerParametres({ ...mm.parametres, versionVue: __VERSION__ }).catch(() => undefined);
+    }, 3000);
+    return () => window.clearTimeout(minuterie);
+  }, [aVoir]);
 
   const ecrire = async (f: () => Promise<unknown>) => {
     try {

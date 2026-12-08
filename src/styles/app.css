@@ -1396,13 +1396,13 @@ body {
 
 .anniversaire .fr-select {
   width: auto;
-  min-width: 5.5rem;
+  min-width: 0;
   margin: 0;
 }
-
-.anniversaire .fr-select:last-child {
-  min-width: 9.5rem;
-}
+/* 0.31.2 : le jour étroit, le mois prend le reste, sans déborder sur la colonne voisine. */
+.anniversaire .fr-select:first-child { flex: 0 0 4.75rem; }
+.anniversaire .fr-select { padding-left: 0.5rem; padding-right: 2rem; background-position: calc(100% - 0.5rem) 50%; }
+.anniversaire .fr-select:last-child { flex: 1 1 auto; }
 
 .panneau__liens {
   list-style: none;
@@ -7541,3 +7541,17 @@ a.mention:hover { background: var(--background-action-low-blue-france-hover); }
 .fenetre-etape__apercu { margin-left: 0.25rem; color: var(--accent-texte); }
 .fenetre-etape__supprimer { margin-right: auto !important; color: var(--text-default-error) !important; }
 @media (max-width: 36em) { .retour-idee, .fenetre-etape__ligne { grid-template-columns: minmax(0, 1fr); } }
+
+/* §STYLE-CORRECTIONS-0-31-2 — Version 0.31.2 : trois défauts d'affichage relevés par Clément.
+   1. Le DSFR numérote tout <ol> par son ::marker (variable --ol-content), même quand la liste a
+      list-style: none : les listes mises en forme par l'outil (étapes, vignettes, circuits…) n'en
+      veulent pas. Seules les listes de texte (sans classe, ou .fr-text--sm) gardent leurs numéros. */
+ol[class]:not(.fr-text--sm) { --ol-content: none; }
+/* 2. Le bouton rond d'un interrupteur DSFR se place par rapport au bloc .fr-toggle, son rail par
+      rapport à l'étiquette : un espacement sur le bloc les décalait. L'étiquette devient la référence. */
+.fr-toggle .fr-toggle__label { position: relative; }
+.reglages-notifications__libelle { display: inline-flex; align-items: center; margin-right: auto; text-align: left; }
+/* 3. Des colonnes qui ne débordent plus l'une sur l'autre (Mon profil, fiches). */
+.fiche__infos > div, .fiche__infos dd { min-width: 0; }
+/* 4. La barre du bas des courriers laisse la place au bouton rond de la messagerie. */
+.courriers-navigation { padding-right: 5.5rem; }
