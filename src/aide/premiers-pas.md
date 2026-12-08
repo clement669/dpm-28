@@ -19,7 +19,7 @@ Une visite guidée vous présente l'essentiel, bouton par bouton. Elle se lance 
 
 - Le petit **?** placé à côté d'un titre donne une explication au survol ; un clic ouvre l'article complet sur le côté.
 - Toute la documentation se trouve dans **Paramètres** → **Aide**, avec une recherche.
-- Une idée, un souci, une question ? **Paramètres** → **Un avis ?** : votre message me parvient directement, en ma qualité d'administrateur de l'outil. Je lis tout, et je réponds.
+- Une idée, un souci, une question ? **Paramètres** → **Un avis ?** : votre message me parvient directement, en ma qualité d'administrateur de l'outil. Je lis tout, et je réponds. Ce qui se prépare, et ce que chaque version a apporté, se lit dans la [feuille de route](aide:feuille-de-route) (lien en bas de page).
 
 > 💡 Rien ne se casse : la plupart des changements s'annulent dans les 3 secondes, et tout est conservé dans Grist. Explorez donc sans crainte ; c'est encore la meilleure façon d'apprendre.
 

@@ -47,6 +47,7 @@ import listes from "./listes.md?raw";
 import procedures from "./procedures.md?raw";
 import documents from "./documents.md?raw";
 import aPropos from "./a-propos.md?raw";
+import feuilleDeRoute from "./feuille-de-route.md?raw";
 
 export interface Article {
   id: string;
@@ -90,6 +91,7 @@ const SOURCES: [string, string, string, string][] = [
   ["confidentialite", "fr-icon-lock-line", "Repères", confidentialite],
   ["problemes", "fr-icon-alert-line", "Repères", problemes],
   ["a-propos", "fr-icon-information-line", "Repères", aPropos],
+  ["feuille-de-route", "fr-icon-calendar-event-line", "Repères", feuilleDeRoute],
   ["equipe", "fr-icon-user-setting-line", "Administration", equipe],
   ["technicien", "fr-icon-terminal-box-line", "Administration", technicien],
 ];

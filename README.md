@@ -43,7 +43,7 @@ et seulement d'une adresse, sans nom ni autre information.
 
 ## Où en est-on
 
-Nous en sommes au **lot 19 (transverse), version 0.30.1**. L'outil compte aujourd'hui :
+Nous en sommes au **lot 19 (transverse), version 0.31.0**. L'outil compte aujourd'hui :
 
 - l'accueil, « Mes dossiers », la fiche d'un dossier avec ses tâches, ses jalons, ses situations
   d'attente et sa discussion ;

@@ -42,7 +42,7 @@ export interface ResultatPartout {
 }
 
 /** Les pages de l'outil, avec des mots qui y mènent aussi. */
-const PAGES: [string, string, string, string][] = [
+export const PAGES: [string, string, string, string][] = [
   ["#/", "Accueil", "fr-icon-home-4-line", "tableau de bord début"],
   ["#/mes-dossiers", "Mes dossiers", "fr-icon-folder-2-line", "tâches échéances"],
   ["#/division", "État de la division", "fr-icon-building-line", "tous les dossiers bureaux"],
@@ -67,6 +67,8 @@ const PAGES: [string, string, string, string][] = [
   ["#/modeles", "Modèles de dossiers", "fr-icon-stack-line", "modèle annuel édition suivante"],
   ["#/etiquettes", "Étiquettes", "fr-icon-flag-line", "étiquette renommer fusionner couleur"],
   ["#/diagnostic", "Diagnostic technique", "fr-icon-pulse-line", "problème panne recharger version mise à jour"],
+  // 0.31.0
+  ["#/feuille-de-route", "Feuille de route", "fr-icon-calendar-event-line", "nouveautés versions historique à venir prochainement suggérer idée fonctionnalité demande"],
 ];
 
 /** Pages réservées à l'administrateur de l'outil. */

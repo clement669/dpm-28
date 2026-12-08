@@ -17,6 +17,7 @@
  * Grist les accepte mal, et les formules s'en portent mieux.
  */
 import { COLONNES_CONSTAT } from "../lib/constat";
+import { STATUTS_ETAPE } from "../lib/feuilleDeRoute";
 import { METEOS } from "../lib/personnalisation";
 import { AVANCEMENTS, BUREAUX, BUREAUX_PILOTES, COULEURS_ETIQUETTES, GENRES, ROLES, SITUATIONS, MOMENTS_JOURNEE, STATUTS_PERIODE, STATUTS_RETOUR, THEMES_BLAGUES, TYPES_RETOUR, TYPES_DOSSIER, TYPES_ETIQUETTE, TYPES_NOTIFICATION } from "../lib/referentiels";
 import { ETATS, FORMULE_NUMERO, NATURES } from "../lib/registre";
@@ -313,6 +314,11 @@ export const TABLE_RETOURS: DefTable = {
     { id: "CreeLe", type: "DateTime:Europe/Paris" },
     choix("Statut", STATUTS_RETOUR),
     { id: "Reponse", type: "Text" },
+    /** 0.31.0 : pour une idée, la page qu'elle concerne (ou « Une nouvelle page ») et son thème. */
+    { id: "PageConcernee", type: "Text" },
+    { id: "Theme", type: "Text" },
+    /** 0.31.0 : l'étape de la feuille de route née de cette idée. */
+    { id: "Etape", type: "Int" },
   ],
 };
 
@@ -870,6 +876,39 @@ export const TABLE_CONSTATS: DefTable = {
   ],
 };
 
+/**
+ * 0.31.0 : les étapes à venir de la feuille de route (§FEUILLE-DE-ROUTE), tenues par l'administrateur.
+ * Le passé, lui, vient du journal des versions.
+ */
+export const TABLE_FEUILLE_DE_ROUTE: DefTable = {
+  id: "FeuilleDeRoute",
+  colonnes: [
+    { id: "Titre", type: "Text" },
+    { id: "Resume", type: "Text" },
+    /** « Début 2027 », « Printemps 2027 » : une période, pas un jour. */
+    { id: "Periode", type: "Text" },
+    choix("Statut", STATUTS_ETAPE),
+    { id: "Theme", type: "Text" },
+    { id: "Icone", type: "Text" },
+    { id: "Ordre", type: "Numeric" },
+    /** Le retour d'où vient l'étape, et l'adresse de son auteur. */
+    { id: "Retour", type: "Int" },
+    { id: "SuggereePar", type: "Text" },
+    { id: "CreeLe", type: "DateTime:Europe/Paris" },
+  ],
+};
+
+/** 0.31.0 : « Moi aussi » sur une étape à venir, une ligne par personne et par étape. */
+export const TABLE_SOUTIENS: DefTable = {
+  id: "Soutiens",
+  colonnes: [
+    { id: "Etape", type: "Int" },
+    // Écrit par Grist lui-même : personne ne soutient au nom d'un autre.
+    { id: "Auteur", type: "Text", formuleCreation: "user.Email" },
+    { id: "CreeLe", type: "DateTime:Europe/Paris" },
+  ],
+};
+
 /** Ordre de création : une table est créée avant les colonnes qui y font référence. */
 /**
  * §SCHEMA-LISTE — Toutes les tables, dans l'ordre où l'installation les crée. Une nouvelle table s'ajoute
@@ -925,6 +964,8 @@ export const TABLES: DefTable[] = [
   TABLE_MESSAGES_TCHAT,
   TABLE_LECTURES_TCHAT,
   TABLE_CONSTATS,
+  TABLE_FEUILLE_DE_ROUTE,
+  TABLE_SOUTIENS,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

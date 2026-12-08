@@ -1,0 +1,300 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §FEUILLE-DE-ROUTE — Les règles de la feuille de route (version 0.31.0).
+ *
+ * Le passé vient du journal des versions (CHANGELOG.md), lu tel quel : une version publiée n'a donc
+ * jamais à être saisie deux fois. Les versions sont regroupées en « chapitres », un par numéro
+ * intermédiaire (0.15.x, 0.16.x…) ; CHAPITRES leur donne une icône, le lot et un résumé d'une phrase.
+ * Un chapitre absent de CHAPITRES s'affiche quand même, avec le premier point de sa version .0 en
+ * guise de résumé : pensez à l'y ajouter à chaque nouveau numéro intermédiaire.
+ *
+ * L'avenir vit dans la table Grist « FeuilleDeRoute », que l'administrateur tient à jour depuis la
+ * page ; les soutiens (« Moi aussi ») dans la table « Soutiens », une ligne par personne et par étape.
+ */
+/** Sans accents ni majuscules, pour reconnaître une clé ou un statut. */
+const sansAccents = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+// ---------------------------------------------------------------------------
+// Le passé : le journal des versions
+
+export interface VersionPubliee {
+  /** « 0.30.1 ». */
+  numero: string;
+  titre: string;
+  /** « 8 décembre 2026 », tel qu'écrit dans le journal. */
+  date: string;
+  /** Les points de la version, en Markdown sur une ligne (les sous-points gardent leur tiret). */
+  points: string[];
+}
+
+export interface Chapitre {
+  /** « 0.30 ». */
+  cle: string;
+  titre: string;
+  resume: string;
+  icone: string;
+  lot?: string;
+  date: string;
+  /** Du plus ancien au plus récent. */
+  versions: VersionPubliee[];
+}
+
+/** Compare deux numéros de version (« 0.9.0 » < « 0.10.0 ») ; une chaîne vide vient en premier. */
+export function comparerVersions(a: string, b: string): number {
+  const pa = a.split(".").map((x) => Number(x) || 0);
+  const pb = b.split(".").map((x) => Number(x) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? -1) - (pb[i] ?? -1);
+    if (d) return d;
+  }
+  return 0;
+}
+
+/** Les points qui ne parlent qu'au développeur : jamais montrés. */
+const POINTS_TECHNIQUES = /^(Banc d'essai|Technique|Tests?|Publication|index\.html|Code)\b/i;
+/** Les points qui ne parlent qu'à l'administrateur (gestes dans le document Grist). */
+const POINTS_ADMINISTRATEUR = /^(Dans Grist|Nouvelles tables|Trois tables|Table [A-Z]|Nouvelle table)\b/;
+
+/** Retire les marques de Markdown d'un début de point, pour le reconnaître. */
+const debutNu = (point: string) => point.replace(/^[*«\s]+/, "");
+
+/** Lit le journal des versions : les plus récentes en premier, comme dans le fichier. */
+export function lireJournal(source: string): VersionPubliee[] {
+  const versions: VersionPubliee[] = [];
+  let courante: VersionPubliee | null = null;
+  for (const ligne of source.split(/\r?\n/)) {
+    const titre = /^## (\d+\.\d+\.\d+) — (.+?)(?: \(([^)]*\d{4})\))?\s*$/.exec(ligne);
+    if (titre) {
+      courante = { numero: titre[1], titre: titre[2], date: titre[3] ?? "", points: [] };
+      versions.push(courante);
+      continue;
+    }
+    if (!courante) continue;
+    if (/^#/.test(ligne)) {
+      courante = null;
+      continue;
+    }
+    if (/^- /.test(ligne)) courante.points.push(ligne.slice(2).trim());
+    else if (/^\s+- /.test(ligne) && courante.points.length) courante.points[courante.points.length - 1] += `\n- ${ligne.replace(/^\s+- /, "").trim()}`;
+    else if (/^\s+\S/.test(ligne) && courante.points.length) courante.points[courante.points.length - 1] += ` ${ligne.trim()}`;
+  }
+  return versions;
+}
+
+/** Les points d'une version qu'une personne peut lire (l'administrateur voit aussi les siens). */
+export function pointsLisibles(v: VersionPubliee, administrateur: boolean): string[] {
+  return v.points.filter((p) => !POINTS_TECHNIQUES.test(debutNu(p)) && (administrateur || !POINTS_ADMINISTRATEUR.test(debutNu(p))));
+}
+
+/**
+ * §FEUILLE-DE-ROUTE-CHAPITRES — Icône, lot et résumé de chaque numéro intermédiaire. À compléter à
+ * chaque nouveau numéro (0.32, 0.33…).
+ */
+export const CHAPITRES: Record<string, { icone: string; lot?: string; resume: string; titre?: string }> = {
+  "0.1": { icone: "fr-icon-flashlight-line", lot: "0", titre: "Faisabilité", resume: "L'outil s'ouvre dans Grist, reconnaît la personne connectée et crée lui-même ses premières tables." },
+  "0.2": { icone: "fr-icon-folder-2-line", lot: "1", titre: "Mes dossiers", resume: "Les dossiers et leurs tâches, la fiche de bienvenue et l'accueil avec « Ma semaine »." },
+  "0.3": { icone: "fr-icon-building-line", lot: "2", titre: "Bureaux, division, pilotage", resume: "Les vues par bureau, l'état de la division et le pilotage pour l'encadrement." },
+  "0.4": { icone: "fr-icon-chat-3-line", lot: "3", titre: "Mini-tchat, étiquettes, jalons", resume: "Une discussion sur chaque dossier, des étiquettes pour classer et des jalons pour les dates clés." },
+  "0.5": { icone: "fr-icon-calendar-2-line", lot: "4", titre: "Calendrier, frise et réglages", resume: "Trois affichages des dossiers (liste, calendrier, frise), vos réglages et l'installation comme application." },
+  "0.6": { icone: "fr-icon-notification-3-line", lot: "5", titre: "Situations et notifications", resume: "Les situations d'attente, les demandes de validation ou de signature et la cloche des notifications." },
+  "0.7": { icone: "fr-icon-line-chart-line", lot: "6", titre: "Indicateurs", resume: "Les chiffres clés de la division, le temps d'attente et la charge de chacun." },
+  "0.8": { icone: "fr-icon-heart-line", lot: "7", titre: "L'humain d'abord", resume: "Un message du jour, des félicitations à la clôture d'un dossier et des pauses avec une blague." },
+  "0.9": { icone: "fr-icon-book-2-line", lot: "8", titre: "Aide et visite guidée", resume: "La documentation intégrée, l'aide à côté des titres et une visite guidée de l'outil." },
+  "0.10": { icone: "fr-icon-terminal-box-line", lot: "9", titre: "Espace technicien", resume: "Vos avis et soucis remontent à l'administrateur, avec un journal des erreurs anonyme." },
+  "0.11": { icone: "fr-icon-palette-line", lot: "10", titre: "Personnalisation", resume: "Votre avatar, le thème clair ou sombre, votre couleur d'accent et un accueil à votre main." },
+  "0.12": { icone: "fr-icon-sun-line", lot: "11", titre: "Calendrier de la division et congés", resume: "Les tableaux de congés, leur validation et les événements de la division." },
+  "0.13": { icone: "fr-icon-stack-line", lot: "12", titre: "Modèles annuels et documents", resume: "Préparer l'édition suivante d'un dossier, des modèles, des liens et des pièces jointes, et le travail hors ligne." },
+  "0.14": { icone: "fr-icon-calendar-event-line", lot: "13", titre: "Calendrier officiel, visio, courriel", resume: "Les vacances scolaires officielles, les liens de visio et l'envoi d'un point d'étape par courriel." },
+  "0.15": { icone: "fr-icon-booklet-line", lot: "14", titre: "Annuaire", resume: "Les écoles, établissements et mairies du département, complétés par toute l'équipe." },
+  "0.16": { icone: "fr-icon-road-map-line", lot: "15", titre: "Cartes", resume: "L'annuaire sur une carte, avec les communes, les secteurs de collège et les circonscriptions." },
+  "0.17": { icone: "fr-icon-map-pin-2-line", lot: "15", resume: "La carte devient un outil à part entière, avec une recherche unique d'établissement, de commune ou d'adresse." },
+  "0.18": { icone: "fr-icon-mail-line", lot: "16", resume: "Des courriers en nombre à partir de l'annuaire, avec les bonnes formules d'appel." },
+  "0.19": { icone: "fr-icon-quill-pen-line", lot: "18", resume: "Un correcteur dans toutes les zones de saisie, avec les règles de rédaction de l'État." },
+  "0.20": { icone: "fr-icon-draft-line", lot: "16", titre: "Registre, documents et procédures", resume: "Le registre du courrier départ et le parapheur, les documents numérisés et la bibliothèque de procédures." },
+  "0.21": { icone: "fr-icon-article-line", lot: "16", resume: "Les écrits se mettent en page : polices, images et en-tête de courrier en un clic." },
+  "0.22": { icone: "fr-icon-tools-line", lot: "21", titre: "La boîte à outils", resume: "Des outils pour les fichiers de tous les jours : PDF, extraction, dates et délais, rédaction." },
+  "0.23": { icone: "fr-icon-home-4-line", lot: "21", resume: "Une horloge, la date et des compteurs à côté des tuiles de l'accueil." },
+  "0.24": { icone: "fr-icon-image-line", lot: "21", titre: "Boîte à outils : images et fichiers", resume: "Réduire des images, convertir des listes et des tableaux, et écrire depuis un téléphone." },
+  "0.25": { icone: "fr-icon-award-line", lot: "21", resume: "Chaque geste rapporte un peu d'expérience, visible de vous seul." },
+  "0.26": { icone: "fr-icon-star-line", lot: "17", titre: "Repères, favoris et listes", resume: "Des favoris et des listes partagées, et le contexte de chaque dossier." },
+  "0.27": { icone: "fr-icon-question-answer-line", lot: "17", resume: "Une messagerie chiffrée de bout en bout, à deux ou en groupe." },
+  "0.28": { icone: "fr-icon-chat-poll-line", lot: "17", titre: "Le tchat intelligent", resume: "Partager un endroit de l'outil, suivre quelqu'un en direct, mentions, sondages et autocollants." },
+  "0.29": { icone: "fr-icon-search-line", lot: "19", titre: "Rechercher partout, et le confort", resume: "Ctrl K pour tout trouver, l'accessibilité, l'export PDF des écrits et une ouverture plus rapide." },
+  "0.30": { icone: "fr-icon-team-line", titre: "Le constat des effectifs", resume: "Les effectifs de chaque école dans l'annuaire, importés du constat de rentrée." },
+  "0.31": { icone: "fr-icon-calendar-event-line", titre: "La feuille de route", resume: "Ce que chaque version a apporté et ce qui se prépare, avec « Moi aussi » et vos suggestions." },
+};
+
+/** Première lettre en capitale (« cartes » → « Cartes »). */
+const capitale = (s: string) => (s ? s[0].toLocaleUpperCase("fr-FR") + s.slice(1) : s);
+
+/** Regroupe les versions par numéro intermédiaire, du plus ancien chapitre au plus récent. */
+export function chapitres(versions: VersionPubliee[]): Chapitre[] {
+  const parCle = new Map<string, VersionPubliee[]>();
+  for (const v of versions) {
+    const cle = v.numero.split(".").slice(0, 2).join(".");
+    parCle.set(cle, [...(parCle.get(cle) ?? []), v]);
+  }
+  return [...parCle.entries()]
+    .map(([cle, vs]) => {
+      const tri = [...vs].sort((a, b) => comparerVersions(a.numero, b.numero));
+      const premiere = tri[0];
+      const c = CHAPITRES[cle];
+      const resumeDefaut = (premiere.points[0] ?? "").replace(/\*\*/g, "").split(/[.;]\s/)[0];
+      return {
+        cle,
+        titre: c?.titre ?? capitale(premiere.titre.replace(/^lot \d+\s*:\s*/i, "")),
+        resume: c?.resume ?? resumeDefaut,
+        icone: c?.icone ?? "fr-icon-checkbox-circle-line",
+        lot: c?.lot ?? (/^lot (\d+)/i.exec(premiere.titre)?.[1]),
+        date: premiere.date,
+        versions: tri,
+      };
+    })
+    .sort((a, b) => comparerVersions(a.cle, b.cle));
+}
+
+/** Les versions publiées après celle qu'on a vue (aucune si on n'a jamais rien vu). */
+export function estNouvelle(numero: string, vue: string): boolean {
+  return !!vue && comparerVersions(numero, vue) > 0;
+}
+
+// ---------------------------------------------------------------------------
+// L'avenir : les étapes de la table FeuilleDeRoute
+
+export const STATUTS_ETAPE = ["En cours", "À venir", "Plus tard", "Publiée"] as const;
+export type StatutEtape = (typeof STATUTS_ETAPE)[number];
+
+/** Les grands thèmes, communs aux étapes et aux suggestions (« Autre » en plus, en texte libre). */
+export const THEMES_FONCTION = [
+  "Dossiers et tâches",
+  "Travailler ensemble",
+  "Calendrier et congés",
+  "Écrits et courriers",
+  "Annuaire et carte",
+  "Boîte à outils",
+  "Pilotage et indicateurs",
+  "Confort et apparence",
+] as const;
+
+export interface Etape {
+  id: number;
+  titre: string;
+  resume: string;
+  /** « Début 2027 », « Printemps 2027 »… */
+  periode: string;
+  statut: StatutEtape;
+  theme: string;
+  icone: string;
+  ordre: number;
+  /** Le retour d'où vient l'étape, et son auteur (adresse). */
+  retour: number;
+  suggereePar: string;
+}
+
+const statutSur = (v: unknown): StatutEtape => (STATUTS_ETAPE.includes(v as StatutEtape) ? (v as StatutEtape) : "À venir");
+
+export function versEtape(l: Record<string, unknown> & { id: number }): Etape {
+  const t = (v: unknown) => (typeof v === "string" ? v : v == null ? "" : String(v));
+  return {
+    id: l.id,
+    titre: t(l.Titre),
+    resume: t(l.Resume),
+    periode: t(l.Periode),
+    statut: statutSur(l.Statut),
+    theme: t(l.Theme),
+    icone: /^fr-icon-[a-z0-9-]+$/.test(t(l.Icone)) ? t(l.Icone) : "",
+    ordre: Number(l.Ordre) || 0,
+    retour: Number(l.Retour) || 0,
+    suggereePar: t(l.SuggereePar),
+  };
+}
+
+const RANG_STATUT: Record<StatutEtape, number> = { "En cours": 0, "À venir": 1, "Plus tard": 2, Publiée: 3 };
+
+/** Les étapes à venir, dans l'ordre où elles arriveront (les publiées sont écartées). */
+export function etapesAVenir(etapes: Etape[]): Etape[] {
+  return etapes.filter((e) => e.statut !== "Publiée").sort((a, b) => RANG_STATUT[a.statut] - RANG_STATUT[b.statut] || a.ordre - b.ordre || a.id - b.id);
+}
+
+/** L'icône d'une étape : la sienne, sinon celle de son thème. */
+const ICONES_THEMES: Record<string, string> = {
+  "Dossiers et tâches": "fr-icon-folder-2-line",
+  "Travailler ensemble": "fr-icon-team-line",
+  "Calendrier et congés": "fr-icon-calendar-2-line",
+  "Écrits et courriers": "fr-icon-article-line",
+  "Annuaire et carte": "fr-icon-road-map-line",
+  "Boîte à outils": "fr-icon-tools-line",
+  "Pilotage et indicateurs": "fr-icon-line-chart-line",
+  "Confort et apparence": "fr-icon-palette-line",
+};
+export function iconeEtape(e: Pick<Etape, "icone" | "theme">): string {
+  return e.icone || ICONES_THEMES[e.theme] || "fr-icon-lightbulb-line";
+}
+
+/**
+ * §FEUILLE-DE-ROUTE-BLOC — Lit une étape préparée, collée d'un coup dans le formulaire :
+ *
+ *     Étape : Section EILE
+ *     Période : Début 2027
+ *     Statut : À venir
+ *     Thème : Écrits et courriers
+ *     Résumé : Reprendre RECAP_EILE…
+ *
+ * Les clés se reconnaissent sans accents ni majuscules ; une ligne sans clé prolonge la précédente,
+ * une clé inconnue est ignorée. Seuls les champs trouvés sont rendus.
+ */
+export function lireBlocEtape(source: string): Partial<Pick<Etape, "titre" | "resume" | "periode" | "statut" | "theme" | "icone">> {
+  const CLES: Record<string, "titre" | "resume" | "periode" | "statut" | "theme" | "icone"> = {
+    etape: "titre", titre: "titre", resume: "resume", description: "resume", periode: "periode", date: "periode", quand: "periode",
+    statut: "statut", etat: "statut", theme: "theme", icone: "icone",
+  };
+  const lu: Record<string, string> = {};
+  let derniere = "";
+  for (const brute of source.split(/\r?\n/)) {
+    const ligne = brute.trim();
+    if (!ligne) continue;
+    const m = /^([^:]{2,20}?)\s*:\s*(.*)$/.exec(ligne);
+    const champ = m ? CLES[sansAccents(m[1]).toLowerCase().replace(/[^a-z]/g, "")] : undefined;
+    if (m && champ) {
+      lu[champ] = m[2].trim();
+      derniere = champ;
+    } else if (m && !/^\s/.test(brute)) derniere = ""; // « Autre chose : … » : une clé inconnue, ignorée avec sa suite.
+    else if (derniere) lu[derniere] = `${lu[derniere]} ${ligne}`.trim();
+  }
+  const r: ReturnType<typeof lireBlocEtape> = {};
+  if (lu.titre) r.titre = lu.titre;
+  if (lu.resume) r.resume = lu.resume;
+  if (lu.periode) r.periode = lu.periode;
+  if (lu.statut) {
+    const s = STATUTS_ETAPE.find((x) => sansAccents(x).toLowerCase() === sansAccents(lu.statut).toLowerCase());
+    if (s) r.statut = s;
+  }
+  if (lu.theme) r.theme = THEMES_FONCTION.find((x) => sansAccents(x).toLowerCase() === sansAccents(lu.theme).toLowerCase()) ?? lu.theme;
+  if (/^fr-icon-[a-z0-9-]+$/.test(lu.icone ?? "")) r.icone = lu.icone;
+  return r;
+}
+
+/**
+ * Les étapes prévues par la charte d'expérience au 8 décembre 2026, proposées à l'administrateur
+ * quand la table est encore vide. Les périodes sont indicatives : à ajuster dans la page.
+ */
+export const ETAPES_INITIALES: Omit<Etape, "id" | "retour" | "suggereePar">[] = [
+  {
+    titre: "Section EILE", periode: "Début 2027", statut: "À venir", theme: "Écrits et courriers", icone: "fr-icon-global-line", ordre: 1,
+    resume: "Reprendre dans l'outil le suivi EILE : affectations et effectifs, créneaux, pièces et relances, emplois du temps, arrêtés et courriers.",
+  },
+  {
+    titre: "Secteurs rue par rue sur la carte", periode: "Courant 2027", statut: "Plus tard", theme: "Annuaire et carte", icone: "fr-icon-map-pin-2-line", ordre: 2,
+    resume: "Afficher les secteurs de collège des villes partagées, rue par rue, d'après les bases de sectorisation et la Base Adresse Nationale.",
+  },
+  {
+    titre: "Effectifs sur la carte", periode: "Courant 2027", statut: "Plus tard", theme: "Annuaire et carte", icone: "fr-icon-road-map-line", ordre: 3,
+    resume: "Une couche des effectifs (CM2 par commune, évolution d'une rentrée à l'autre) et l'export de la vue en image.",
+  },
+  {
+    titre: "Ce qui demande un serveur", periode: "Selon les moyens", statut: "Plus tard", theme: "Travailler ensemble", icone: "fr-icon-server-line", ordre: 4,
+    resume: "Un robot Tchap, le relais vers Albert et une sauvegarde automatique planifiée, sous réserve de l'avis du service informatique.",
+  },
+];

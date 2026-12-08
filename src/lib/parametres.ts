@@ -58,6 +58,8 @@ export interface Parametres {
   widgets: ReglagesWidgets;
   /** 0.25.0 : l'expérience (points, compteurs du jour), visible du seul agent. */
   experience: Experience;
+  /** 0.31.0 : la dernière version vue dans la feuille de route (vide : jamais ouverte). */
+  versionVue: string;
 }
 
 export const PARAMETRES_PAR_DEFAUT: Parametres = {
@@ -78,6 +80,7 @@ export const PARAMETRES_PAR_DEFAUT: Parametres = {
   correcteur: REGLAGES_CORRECTEUR_PAR_DEFAUT,
   widgets: WIDGETS_PAR_DEFAUT,
   experience: EXPERIENCE_VIDE,
+  versionVue: "",
 };
 
 const chaines = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
@@ -118,6 +121,7 @@ export function lireParametres(json: string): Parametres {
       return a && typeof a.jour === "string" && typeof a.id === "string" ? { jour: a.jour, moment: String(a.moment ?? ""), id: a.id } : null;
     })(),
     derniereVisite: typeof brut.derniereVisite === "string" ? brut.derniereVisite : "",
+    versionVue: typeof brut.versionVue === "string" && /^\d+(\.\d+)*$/.test(brut.versionVue) ? brut.versionVue : "",
     tirages: {
       accueil: lireEtat((brut.tirages as Record<string, unknown> | undefined)?.accueil),
       blagues: lireEtat((brut.tirages as Record<string, unknown> | undefined)?.blagues),

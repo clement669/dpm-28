@@ -8,6 +8,7 @@
  * une sauvegarde et une confirmation explicite, et laissent une trace au journal : principe 13 de
  * la charte. Ne les rendez jamais plus faciles qu'elles ne le sont.
  */
+import { DepuisIdee, FenetreEtape } from "../components/FenetreEtape";
 import { CSSProperties, useCallback, useEffect, useMemo, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { Avatar } from "../components/Avatar";
@@ -161,9 +162,11 @@ function Retours() {
   const [filtre, setFiltre] = useState("à traiter");
   const [reponses, setReponses] = useState<Record<number, string>>({});
   const [erreur, setErreur] = useState<unknown>(null);
+  // 0.31.0 : une idée qui devient une étape de la feuille de route (§FEUILLE-DE-ROUTE-FENETRE).
+  const [versRoute, setVersRoute] = useState<DepuisIdee | null>(null);
   if (!lignes) return <p className="texte-discret">Chargement…</p>;
   const liste = lignes
-    .map((l) => ({ id: l.id, type: texte(l.Type), texte: texte(l.Texte), page: texte(l.Page), contexte: texte(l.Contexte), auteur: texte(l.Auteur), quand: Number(l.CreeLe) || 0, statut: texte(l.Statut) || "Nouveau", reponse: texte(l.Reponse) }))
+    .map((l) => ({ id: l.id, type: texte(l.Type), texte: texte(l.Texte), page: texte(l.Page), contexte: texte(l.Contexte), auteur: texte(l.Auteur), quand: Number(l.CreeLe) || 0, statut: texte(l.Statut) || "Nouveau", reponse: texte(l.Reponse), pageConcernee: texte(l.PageConcernee), theme: texte(l.Theme), etape: Number(l.Etape) || 0 }))
     .filter((r) => filtre === "tous" || (filtre === "à traiter" ? r.statut !== "Traité" : r.statut === "Traité"))
     .sort((a, b) => b.quand - a.quand);
 
@@ -191,6 +194,16 @@ function Retours() {
           <option value="tous">Tous</option>
         </select>
       </div>
+      {versRoute && (
+        <FenetreEtape
+          idee={versRoute}
+          onFermer={() => setVersRoute(null)}
+          onEnregistree={() => {
+            setVersRoute(null);
+            setVersion((v) => v + 1);
+          }}
+        />
+      )}
       {liste.length === 0 && <p className="etat-vide">Aucun retour ici. Les agents en envoient depuis Paramètres → « Un avis, un souci ? ».</p>}
       <ul className="retours">
         {liste.map((r) => {
@@ -204,7 +217,24 @@ function Retours() {
                 <span className="badge">{r.type}</span>
                 <span className="texte-discret fr-text--xs">{r.quand ? horodatage(r.quand) : ""} · {r.page}</span>
               </div>
+              {(r.pageConcernee || r.theme) && (
+                <p className="retour__cadre fr-text--sm">
+                  {r.pageConcernee && <span><span className="fr-icon-file-line fr-icon--sm" aria-hidden="true" /> {r.pageConcernee}</span>}
+                  {r.theme && <span><span className="fr-icon-bookmark-line fr-icon--sm" aria-hidden="true" /> {r.theme}</span>}
+                </p>
+              )}
               <p className="retour__texte">{r.texte}</p>
+              {r.type === "Idée" && (
+                <p className="fr-mb-1w">
+                  {r.etape ? (
+                    <a className="fr-link fr-link--sm fr-icon-calendar-event-line fr-link--icon-left" href="#/feuille-de-route">Dans la feuille de route</a>
+                  ) : (
+                    <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary fr-btn--icon-left fr-icon-calendar-event-line" onClick={() => setVersRoute({ retour: r.id, auteur: r.auteur, texte: r.texte, theme: r.theme })}>
+                      Ajouter à la feuille de route
+                    </button>
+                  )}
+                </p>
+              )}
               {r.contexte && (
                 <details className="infos-techniques">
                   <summary>Contexte technique</summary>

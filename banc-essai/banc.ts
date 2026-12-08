@@ -442,6 +442,15 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
       ecole("2026-2027", "0289907G", "E.P.PU", "DU BOURG", "COURVILLE-SUR-EURE", { Milieu: "R", RuralEloigne: "RE", TER: "A", IPS: 104.6, RPI: "RPD101", RPIDetail: "COURVILLE (P 907G) - VILLEBON (M 0XXX)", PS: 8, MS: 9, GS: 7, EffMat: 24, ClMat: 1, MoyMat: 24, MoyMatHorsTPS: 24, CP: 6, CE1: 8, CE2: 7, CM1: 9, CM2: 6, EffElem: 36, ClElem: 2, MoyElem: 18, EffTotal: 60, ClTotal: 3, MoyEcole: 20 });
     }
   }
+  if (!avant(14)) {
+    // 0.31.0 : la feuille de route (étapes à venir et soutiens), la page et le thème d'une idée.
+    for (const c of ["PageConcernee", "Theme"]) ajouterColonne(table("Retours"), c, { type: "Text", isFormula: false });
+    ajouterColonne(table("Retours"), "Etape", { type: "Int", isFormula: false });
+    creerTableSimple("FeuilleDeRoute", [
+      ["Titre", "Text"], ["Resume", "Text"], ["Periode", "Text"], ["Statut", "Choice"], ["Theme", "Text"], ["Icone", "Text"], ["Ordre", "Numeric"], ["Retour", "Int"], ["SuggereePar", "Text"], ["CreeLe", "DateTime:Europe/Paris"],
+    ]);
+    creerTableSimple("Soutiens", [["Etape", "Int"], ["Auteur", "Text", "user.Email"], ["CreeLe", "DateTime:Europe/Paris"]]);
+  }
   const d = table("Dossiers");
   const t = table("Taches");
   const d1 = ajouterLigne(d, { Titre: "Carte scolaire 2027", Description: "Préparation des mesures de carte scolaire du second degré.", Type: "Annuel", BureauPilote: "2D", Responsable: moi, Echeance: jour(45), Avancement: "En cours", CreeLe: maintenant - 86400 * 20 });
@@ -506,6 +515,8 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
     if (params.get("theme")) reglages.theme = params.get("theme");
     // 0.25.0 : ?xp=59 pour partir d'une expérience donnée (un clic de plus passe au niveau 2).
     if (params.get("xp")) reglages.experience = { xp: Number(params.get("xp")), jour: "", compteurs: {} };
+    // 0.31.0 : ?vue=0.30.1 pour la dernière version vue dans la feuille de route (les suivantes sont « nouvelles »).
+    if (params.get("vue")) reglages.versionVue = params.get("vue");
     table("Agents").lignes.get(moi)!.Parametres = JSON.stringify(reglages);
     // Lot 11 : tableaux de congés, une indisponibilité, une fermeture, des événements (fictifs).
     const date = (a: number, mo: number, j: number) => Date.UTC(a, mo - 1, j) / 1000;
@@ -534,7 +545,19 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
     // Lot 9 : retours, erreurs, statistiques d'usage, un dossier d'une année passée à archiver.
     const r = table("Retours");
     ajouterLigne(r, { Type: "Souci", Texte: "La frise ne défile pas sur ma tablette.", Page: "#/mes-dossiers", Contexte: "Page : #/mes-dossiers\nVersion : 0.9.0\nÉcran : 1024 × 768", Auteur: "helene.morin@ac-orleans-tours.fr", CreeLe: maintenant - 7200, Statut: "Nouveau" });
-    ajouterLigne(r, { Type: "Idée", Texte: "Pourrait-on avoir un modèle pour la carte scolaire ?", Page: "#/", Contexte: "", Auteur: "julie.bernard@ac-orleans-tours.fr", CreeLe: maintenant - 86400 * 3, Statut: "En cours", Reponse: "Oui, c'est prévu avec les modèles annuels." });
+    const idee = ajouterLigne(r, { Type: "Idée", Texte: "Pourrait-on avoir un modèle pour la carte scolaire ?", Page: "#/", Contexte: "", Auteur: "julie.bernard@ac-orleans-tours.fr", CreeLe: maintenant - 86400 * 3, Statut: "En cours", Reponse: "Oui, c'est prévu avec les modèles annuels." });
+    if (etat === "complet") {
+      // 0.31.0 : des étapes à venir (fictives), dont une née d'une idée, et leurs soutiens.
+      ajouterLigne(r, { Type: "Idée", Texte: "Pouvoir imprimer le calendrier de la division pour l'afficher dans le bureau.", Page: "#/calendrier", Contexte: "", Auteur: "sophie.martin@ac-orleans-tours.fr", CreeLe: maintenant - 5400, Statut: "Nouveau", PageConcernee: "Calendrier", Theme: "Calendrier et congés" });
+      const fr = table("FeuilleDeRoute");
+      const eile = ajouterLigne(fr, { Titre: "Section EILE", Resume: "Reprendre dans l'outil le suivi EILE : affectations et effectifs, créneaux, pièces et relances, emplois du temps, arrêtés et courriers.", Periode: "Début 2027", Statut: "En cours", Theme: "Écrits et courriers", Icone: "fr-icon-global-line", Ordre: 1, CreeLe: maintenant - 86400 });
+      const modele = ajouterLigne(fr, { Titre: "Un modèle pour la carte scolaire", Resume: "Un modèle de dossier annuel tout prêt pour la carte scolaire, avec ses tâches et ses jalons habituels.", Periode: "Printemps 2027", Statut: "À venir", Theme: "Dossiers et tâches", Ordre: 2, Retour: idee, SuggereePar: "julie.bernard@ac-orleans-tours.fr", CreeLe: maintenant - 86400 });
+      ajouterLigne(fr, { Titre: "Secteurs rue par rue sur la carte", Resume: "Les secteurs de collège des villes partagées, rue par rue, d'après les bases de sectorisation et la Base Adresse Nationale.", Periode: "Courant 2027", Statut: "Plus tard", Theme: "Annuaire et carte", Icone: "fr-icon-map-pin-2-line", Ordre: 3, CreeLe: maintenant - 86400 });
+      r.lignes.get(idee)!.Etape = modele;
+      const so = table("Soutiens");
+      for (const a of ["helene.morin", "sophie.martin", "marc.durand"]) ajouterLigne(so, { Etape: eile, Auteur: `${a}@ac-orleans-tours.fr`, CreeLe: maintenant - 3600 });
+      ajouterLigne(so, { Etape: modele, Auteur: "helene.morin@ac-orleans-tours.fr", CreeLe: maintenant - 3600 });
+    }
     const e = table("Erreurs");
     ajouterLigne(e, { Cle: "e1", Message: "NetworkError when attempting to fetch resource.", Pile: "", Page: "#/dossiers/…", Version: "0.9.0 (abc1234)", Navigateur: "Mozilla/5.0 (iPhone)", Premiere: maintenant - 86400 * 2, Derniere: maintenant - 3600, Nombre: 3 });
     const u = table("Usage");

@@ -6,6 +6,27 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.31.0 — la feuille de route (8 décembre 2026)
+
+- **Feuille de route** (lien en bas de chaque page, signalé « nouveau » tant qu'une version n'y a pas
+  été vue ; aussi dans Rechercher partout) : une frise verticale. Le passé, lu dans ce journal des
+  versions, en trait plein aux couleurs de l'accent : une pastille par grande étape, avec sa date,
+  son lot, un résumé et ses versions à déplier ; **Vous êtes ici** ; puis l'avenir, en pointillés
+  et en gris, avec une période indicative. Ce qui est paru depuis votre dernière visite porte la
+  mention **Nouveau**.
+- **Moi aussi** sur chaque étape à venir : le nombre de personnes qui l'attendent (leurs noms pour
+  l'administrateur) ; elles sont prévenues quand l'étape est publiée.
+- **Suggérer une fonctionnalité** : la fenêtre « Un avis, un souci ? », sur Idée, avec la **page
+  concernée** (ou « Une nouvelle page ») et le **thème** (ou « Autre : … »), facultatifs.
+- Administrateur : **Ajouter une étape** (titre, période, statut, thème, icône, résumé), ou la
+  **coller** d'un bloc préparé « Étape : … / Période : … / Résumé : … » ; modifier, déplacer,
+  supprimer ; **Ajouter à la feuille de route** depuis une idée de l'espace technicien (auteur
+  crédité et prévenu) ; reprise des étapes prévues par la charte quand la liste est vide.
+- Dans Grist : tables **FeuilleDeRoute** et **Soutiens**, colonnes **PageConcernee**, **Theme** et
+  **Etape** dans Retours (« Mettre à jour le document » au premier lancement).
+- Aide : nouvel article « La feuille de route » ; « Espace technicien » et « Premiers pas » mis à
+  jour ; nouvelle capture.
+
 ## 0.30.1 — libellés du constat (8 décembre 2026)
 
 - Territoire éducatif rural nommé : Toury (T), Authon-du-Perche (A), Brezolles (B).

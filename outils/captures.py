@@ -299,6 +299,10 @@ async def main():
         await capturer("pilotage")
         await aller("#/indicateurs", 1800)
         await capturer("indicateurs")
+        # 0.31.0 : la feuille de route, ouverte sur « Vous êtes ici » (la 0.30 vue, la suite nouvelle).
+        await ouvrir("&vue=0.30.1")
+        await aller("#/feuille-de-route", 2000)
+        await capturer("feuille-de-route")
         await navigateur.close()
 
 

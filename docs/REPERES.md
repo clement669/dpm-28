@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-663 repères, en 89 domaines.
+671 repères, en 90 domaines.
 
 ## ACCUEIL
 
@@ -559,6 +559,16 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§EXTRACTION-GRILLE` | Version 0.21.8 : un tableau à filets (traits de la grille repérés sur | `src/lib/extraction.ts` |
 | `§EXTRACTION-TABLEAU` | Le plus grand tableau de la page : la plus longue suite de lignes à | `src/lib/extraction.ts` |
 
+## FEUILLE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§FEUILLE-DE-ROUTE` | Les règles de la feuille de route (version 0.31.0). | `src/lib/feuilleDeRoute.ts` |
+| `§FEUILLE-DE-ROUTE-BLOC` | Lit une étape préparée, collée d'un coup dans le formulaire : | `src/lib/feuilleDeRoute.ts` |
+| `§FEUILLE-DE-ROUTE-CHAPITRES` | Icône, lot et résumé de chaque numéro intermédiaire. À compléter à | `src/lib/feuilleDeRoute.ts` |
+| `§FEUILLE-DE-ROUTE-FENETRE` | Ajouter ou modifier une étape à venir (administrateur). | `src/components/FenetreEtape.tsx` |
+| `§FEUILLE-DE-ROUTE-PAGE` | La feuille de route : une frise verticale, du premier lot à ce qui vient. | `src/ecrans/FeuilleDeRoute.tsx` |
+
 ## FICHE
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1004,6 +1014,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-ETIQUETTES-JALONS-MINI` | Lot 3 : étiquettes, jalons, mini-tchat | `src/styles/app.css` |
 | `§STYLE-FAIRE-POUR-MOI` | Lot 5 : À faire pour moi | `src/styles/app.css` |
 | `§STYLE-FENETRE-DIALOGUE` | Fenêtre de dialogue | `src/styles/app.css` |
+| `§STYLE-FEUILLE-DE-ROUTE` | Version 0.31.0 : la frise verticale. Le passé en trait plein, aux couleurs | `src/styles/app.css` |
 | `§STYLE-FICHE-DOSSIER` | Fiche dossier | `src/styles/app.css` |
 | `§STYLE-FILTRES` | Filtres | `src/styles/app.css` |
 | `§STYLE-FRISE` | Frise | `src/styles/app.css` |
@@ -1068,12 +1079,14 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TECHNICIEN-PAGE` | L'espace technicien : retours, erreurs, usage, archives, export, sauvegarde et « en tant que ». | `src/ecrans/Technicien.tsx` |
 | `§TECHNICIEN-REGROUPER` | Regroupe les lignes de la veille et d'avant par jour, et efface les identifiants. | `src/technique/usage.ts` |
 | `§TECHNICIEN-RETOURS` | La fenêtre « Un avis, un souci ? » : idée, souci, question ou merci, adressés à l'administrateur. | `src/components/Retour.tsx` |
+| `§TECHNICIEN-RETOURS-PAGES` | 0.31.0 : les pages qu'une idée peut concerner. | `src/components/Retour.tsx` |
 | `§TECHNICIEN-USAGE` | Les statistiques d'usage anonymes (lot 9). | `src/technique/usage.ts` |
 
 ## TESTS
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§TESTS-0-31` | Tests de la version 0.31.0 : la feuille de route. | `src/lib/lot031.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |
 | `§TESTS-LOT11` | Tests du lot 11 : tableaux de congés, calendrier, reprise du fichier Excel. | `src/lib/lot11.test.ts` |

@@ -13,7 +13,8 @@ interface Props {
   onArticle?: (cible: string) => void;
 }
 
-function Ligne({ texte, onArticle }: { texte: string; onArticle?: (cible: string) => void }) {
+/** Une ligne de Markdown en ligne (gras, italique, liens) ; 0.31.0 : servie aussi à la feuille de route. */
+export function Ligne({ texte, onArticle }: { texte: string; onArticle?: (cible: string) => void }) {
   return (
     <>
       {enLigne(texte).map((x, i) => {

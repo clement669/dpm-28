@@ -10,6 +10,8 @@ L'espace de l'administrateur de l'outil : les retours de l'équipe, le journal d
 
 Chacun peut envoyer une idée, un souci, une question ou un merci depuis **Paramètres** → **Un avis ?** (ou depuis un message d'erreur). Le contexte technique est joint si la personne le souhaite. Vous répondez dans l'espace technicien : la personne est notifiée, et retrouve votre réponse dans la fenêtre des retours. Répondez à tous, même brièvement ; c'est ainsi que l'outil reste celui de l'équipe.
 
+Une idée porte, si la personne l'a précisé, la **page concernée** (ou « Une nouvelle page ») et son **thème**. **Ajouter à la feuille de route** en fait une étape à venir de la [feuille de route](aide:feuille-de-route#administrer) : la fenêtre se préremplit, l'idée passe « En cours », et son auteur est crédité et prévenu. Une idée déjà retenue porte le lien **Dans la feuille de route**.
+
 ## Le journal des erreurs {#erreurs}
 
 Les erreurs rencontrées par l'outil, **sans aucun nom** : une même erreur, sur la même page et la même version, est regroupée avec son nombre d'occurrences. Une erreur sans nouvelle occurrence depuis 60 jours disparaît d'elle-même.

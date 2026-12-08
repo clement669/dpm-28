@@ -92,6 +92,7 @@ const Profil = aPart(() => import("./ecrans/Profil"), "Profil");
 const Installer = aPart(() => import("./ecrans/Installer"), "Installer");
 const Diagnostic = aPart(() => import("./ecrans/Diagnostic"), "Diagnostic");
 const Equipe = aPart(() => import("./ecrans/Equipe"), "Equipe");
+const FeuilleDeRoute = aPart(() => import("./ecrans/FeuilleDeRoute"), "FeuilleDeRoute");
 import { compter, demarrerUsage } from "./technique/usage";
 import { Visite } from "./components/Visite";
 import { VueBureau } from "./ecrans/VueBureau";
@@ -384,6 +385,7 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         {route.page === "carte" && <Carte cible={route.cible} />}
         {route.page === "modeles" && <Modeles />}
         {route.page === "organigramme" && <Organigramme />}
+        {route.page === "feuille-de-route" && <FeuilleDeRoute />}
         {route.page === "correcteur" && <Correcteur />}
         {route.page === "procedures" && <Procedures key={route.id ?? 0} id={route.id} />}
         {route.page === "documents" && <Procedures key={`d${route.id ?? 0}`} id={route.id} nature="Document" />}
@@ -408,7 +410,13 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         </span>
         {/* 0.29.6 : les liens sur leur ligne, dont « Installer comme application », toujours à portée. */}
         <span className="pied__liens">
-          <a href="#/installer">Installer comme application</a> · <a href="#/organigramme">Organigramme</a> · <a href="#/aide/a-propos">À propos</a> · <a href="#/diagnostic">Diagnostic</a>
+          <a href="#/installer">Installer comme application</a> · <a href="#/organigramme">Organigramme</a> ·{" "}
+          {/* 0.31.0 : la feuille de route, signalée tant qu'une version n'y a pas été vue. */}
+          <a href="#/feuille-de-route">
+            Feuille de route
+            {m.parametres.versionVue !== __VERSION__ && !m.provisoire && <span className="pied__nouveau">nouveau</span>}
+          </a>{" "}
+          · <a href="#/aide/a-propos">À propos</a> · <a href="#/diagnostic">Diagnostic</a>
         </span>
         <span>
           Version {__VERSION__} · {__COMMIT__}
