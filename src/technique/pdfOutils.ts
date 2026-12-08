@@ -11,7 +11,7 @@
 import { degrees, PDFDocument, PDFFont, PDFPage, rgb, StandardFonts } from "pdf-lib";
 import { zipSync } from "fflate";
 import { appliquer, coinsProbables, homographie, Point, proportions } from "../lib/perspective";
-import { analyserPdf, dessinerPage, enJpeg, imageEnToile, ouvrirPdf, reduire, toile } from "./numerisation";
+import { analyserPdf, dessinerPage, enJpeg, imageEnToile, ouvrirPdf, reduire, toile, tourner } from "./numerisation";
 
 export type SurAvance = (message: string, part?: number) => void;
 
@@ -29,28 +29,40 @@ export async function nombrePages(octets: Uint8Array): Promise<number> {
 }
 
 /** Une image, posée sur une page A4 (couchée si l'image est plus large que haute), à pleine page. */
-async function ajouterImage(doc: PDFDocument, f: Blob, nom: string, taille?: [number, number]) {
+async function ajouterImage(doc: PDFDocument, f: Blob, nom: string, taille?: [number, number]): Promise<PDFPage> {
   let image;
   if (/jpe?g$/i.test(f.type) || /\.jpe?g$/i.test(nom)) image = await doc.embedJpg(await lireOctets(f));
   else if (/png$/i.test(f.type) || /\.png$/i.test(nom)) image = await doc.embedPng(await lireOctets(f));
-  else image = await doc.embedJpg(await enJpeg(await imageEnToile(f)));
+  else image = await doc.embedJpg(await enJpeg(await imageEnToile(f), 0.9));
   const [l, h] = taille ?? (image.width > image.height ? [A4[1], A4[0]] : A4);
   const page = doc.addPage([l, h]);
   const f2 = Math.min(l / image.width, h / image.height);
   page.drawImage(image, { x: (l - image.width * f2) / 2, y: (h - image.height * f2) / 2, width: image.width * f2, height: image.height * f2 });
+  return page;
 }
 
 /** §BOITE-PDF-ASSEMBLER — Des PDF et des images, dans l'ordre donné, en un seul PDF. */
-export async function assembler(fichiers: File[], surAvance: SurAvance = () => {}): Promise<Uint8Array> {
+/**
+ * 0.32.0 : `quarts` fait pivoter chaque fichier (toutes ses pages) d'autant de quarts de tour, par sa
+ * seule rotation d'affichage : l'image n'est ni redessinée ni recompressée.
+ */
+export async function assembler(fichiers: File[], surAvance: SurAvance = () => {}, quarts: number[] = []): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   for (let i = 0; i < fichiers.length; i++) {
     const f = fichiers[i];
+    const tour = (((quarts[i] ?? 0) % 4) + 4) % 4;
     surAvance(`Ajout de « ${f.name} » (${i + 1} sur ${fichiers.length})`, i / fichiers.length);
     if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) {
       const source = await charger(await lireOctets(f));
       const pages = await doc.copyPages(source, source.getPageIndices());
-      pages.forEach((p) => doc.addPage(p));
-    } else await ajouterImage(doc, f, f.name);
+      pages.forEach((p) => {
+        if (tour) p.setRotation(degrees((p.getRotation().angle + tour * 90) % 360));
+        doc.addPage(p);
+      });
+    } else {
+      const page = await ajouterImage(doc, f, f.name);
+      if (tour) page.setRotation(degrees(tour * 90));
+    }
   }
   return enregistrer(doc);
 }
@@ -218,14 +230,38 @@ export async function annoter(octets: Uint8Array, a: Annotation): Promise<Uint8A
 
 export type Rendu = "couleur" | "gris" | "noir-et-blanc";
 
+/** 200 et 300 points par pouce, sur le grand côté d'une A4. */
+const COTE_200 = 2339;
+const COTE_300 = 3508;
+
 /**
  * §BOITE-PDF-PHOTOS — Une photo de feuille, remise à plat d'après ses quatre coins (haut gauche,
- * haut droit, bas droit, bas gauche, en pixels de l'image), à 200 points par pouce pour une A4.
- * Chaque pixel de la feuille redressée va chercher sa couleur dans la photo (interpolation bilinéaire).
+ * haut droit, bas droit, bas gauche, en pixels de l'image). Chaque pixel de la feuille redressée va
+ * chercher sa couleur dans la photo (interpolation bilinéaire).
+ *
+ * 0.32.0 — pourquoi le PDF était moins lisible que la photo, et ce qui a changé :
+ * - la feuille était ramenée d'office à 200 points par pouce, même quand la photo en offrait plus :
+ *   elle garde désormais la finesse de la photo, entre 200 et 300 points par pouce (`cote` absent) ;
+ * - une forte réduction, faite point par point, crénelait les lettres : la photo est d'abord réduite
+ *   proprement (lissage de qualité) à la taille voulue, puis redressée ;
+ * - le rendu par défaut était en niveaux de gris, avec un simple étirement des niveaux : il est
+ *   désormais en couleur fidèle, avec l'éclairage égalisé (papier blanchi, ombres effacées), l'encre
+ *   renforcée et une légère accentuation (§BOITE-PDF-AMELIORER) ;
+ * - la page était enregistrée en JPEG à 80 % : 88 % désormais, et en PNG pour le noir et blanc.
  */
-export function redresserPhoto(source: HTMLCanvasElement, coins: Point[], rendu: Rendu, cote = 2339): HTMLCanvasElement {
-  const p = proportions(coins);
-  const f = cote / Math.max(p.largeur, p.hauteur);
+export function redresserPhoto(source: HTMLCanvasElement, coins: Point[], rendu: Rendu, cote?: number): HTMLCanvasElement {
+  let p = proportions(coins);
+  const naturel = Math.max(p.largeur, p.hauteur);
+  const cible = cote ?? Math.round(Math.min(COTE_300, Math.max(COTE_200, naturel)));
+  // Réduire d'abord, proprement, ce qui doit l'être beaucoup.
+  const r = naturel / cible;
+  if (r > 1.3) {
+    const f = 1.1 / r;
+    source = reduire(source, f);
+    coins = coins.map((k) => ({ x: k.x * f, y: k.y * f }));
+    p = proportions(coins);
+  }
+  const f = cible / Math.max(p.largeur, p.hauteur);
   const L = Math.round(p.largeur * f);
   const Hs = Math.round(p.hauteur * f);
   const H = homographie(
@@ -264,38 +300,132 @@ export function redresserPhoto(source: HTMLCanvasElement, coins: Point[], rendu:
       d[o + 3] = 255;
     }
   }
-  if (rendu !== "couleur") traiter(d, L, Hs, rendu);
+  if (rendu === "noir-et-blanc") traiter(d, L, Hs);
+  else ameliorer(d, L, Hs, rendu === "gris");
   ctx.putImageData(img, 0, 0);
   return sortie;
 }
 
 /**
- * Niveaux de gris : le papier blanchi et l'encre foncée (niveaux étirés entre le 2e et le 98e
- * centile). Noir et blanc : seuil local (moyenne d'un voisinage d'un douzième de la largeur), qui
- * efface les ombres d'une photo prise sous une lampe.
+ * §BOITE-PDF-AMELIORER — Version 0.32.0 : la couleur fidèle (ou les niveaux de gris) d'un document
+ * photographié, comme le ferait un scanner.
+ * 1. L'éclairage : le fond du papier est estimé sur une grille grossière (la moyenne des points les
+ *    plus clairs de chaque case, étendue aux cases voisines puis lissée), et chaque point est divisé
+ *    par ce fond : le papier devient blanc partout, les ombres et la teinte de la lampe s'effacent,
+ *    l'encre garde sa couleur (un tampon bleu reste bleu).
+ * 2. Les niveaux : le presque blanc devient blanc, l'encre est assombrie (courbe gamma).
+ * 3. Une légère accentuation (masque flou) affine le contour des lettres.
  */
-function traiter(d: Uint8ClampedArray, L: number, H: number, rendu: Rendu) {
+export function ameliorer(d: Uint8ClampedArray, L: number, H: number, gris = false) {
+  const n = L * H;
+  // 1. Le fond, sur une grille d'environ 48 cases sur le grand côté.
+  const pas = Math.max(4, Math.ceil(Math.max(L, H) / 48));
+  const gl = Math.ceil(L / pas);
+  const gh = Math.ceil(H / pas);
+  const moyenne = new Float32Array(gl * gh);
+  const nombre = new Float32Array(gl * gh);
+  for (let y = 0; y < H; y++) {
+    const cy = Math.floor(y / pas) * gl;
+    for (let x = 0, o = y * L * 4; x < L; x++, o += 4) {
+      const k = cy + Math.floor(x / pas);
+      moyenne[k] += d[o] * 0.299 + d[o + 1] * 0.587 + d[o + 2] * 0.114;
+      nombre[k]++;
+    }
+  }
+  for (let k = 0; k < moyenne.length; k++) moyenne[k] /= Math.max(1, nombre[k]);
+  // Les points plus clairs que la moyenne de leur case : le papier, pas l'encre.
+  let fond = new Float32Array(gl * gh * 3);
+  const compte = new Float32Array(gl * gh);
+  for (let y = 0; y < H; y++) {
+    const cy = Math.floor(y / pas) * gl;
+    for (let x = 0, o = y * L * 4; x < L; x++, o += 4) {
+      const k = cy + Math.floor(x / pas);
+      if (d[o] * 0.299 + d[o + 1] * 0.587 + d[o + 2] * 0.114 < moyenne[k]) continue;
+      fond[k * 3] += d[o];
+      fond[k * 3 + 1] += d[o + 1];
+      fond[k * 3 + 2] += d[o + 2];
+      compte[k]++;
+    }
+  }
+  for (let k = 0; k < compte.length; k++) for (let c = 0; c < 3; c++) fond[k * 3 + c] = compte[k] ? fond[k * 3 + c] / compte[k] : 255;
+  // Une case presque toute d'encre (un titre, une photo) prend le papier de la plus claire de ses voisines,
+  // puis la grille est lissée deux fois : le fond varie en douceur.
+  const voisins = (f: Float32Array, garder: (a: number, b: number) => number) => {
+    const g = new Float32Array(f.length);
+    for (let cy = 0; cy < gh; cy++)
+      for (let cx = 0; cx < gl; cx++)
+        for (let c = 0; c < 3; c++) {
+          let v = -1;
+          let somme = 0;
+          let n9 = 0;
+          for (let dy = -1; dy <= 1; dy++)
+            for (let dx = -1; dx <= 1; dx++) {
+              const x = cx + dx;
+              const y = cy + dy;
+              if (x < 0 || y < 0 || x >= gl || y >= gh) continue;
+              const w = f[(y * gl + x) * 3 + c];
+              v = v < 0 ? w : garder(v, w);
+              somme += w;
+              n9++;
+            }
+          g[(cy * gl + cx) * 3 + c] = garder === Math.max ? v : somme / n9;
+        }
+    return g;
+  };
+  fond = voisins(fond, Math.max);
+  fond = voisins(fond, (a) => a);
+  fond = voisins(fond, (a) => a);
+  // 2. Chaque point divisé par son fond (interpolé entre les centres des cases), puis les niveaux.
+  const NOIR = 30;
+  const BLANC = 238;
+  const courbe = new Uint8ClampedArray(256);
+  for (let v = 0; v < 256; v++) courbe[v] = Math.round(255 * Math.pow(Math.min(1, Math.max(0, (v - NOIR) / (BLANC - NOIR))), 1.25));
+  const lum = new Float32Array(n);
+  for (let y = 0; y < H; y++) {
+    const gy = Math.min(gh - 1, Math.max(0, y / pas - 0.5));
+    const y0 = Math.floor(gy);
+    const y1 = Math.min(gh - 1, y0 + 1);
+    const fy = gy - y0;
+    for (let x = 0, o = y * L * 4; x < L; x++, o += 4) {
+      const gx = Math.min(gl - 1, Math.max(0, x / pas - 0.5));
+      const x0 = Math.floor(gx);
+      const x1 = Math.min(gl - 1, x0 + 1);
+      const fx = gx - x0;
+      const v = [0, 0, 0];
+      for (let c = 0; c < 3; c++) {
+        const b = (fond[(y0 * gl + x0) * 3 + c] * (1 - fx) + fond[(y0 * gl + x1) * 3 + c] * fx) * (1 - fy) + (fond[(y1 * gl + x0) * 3 + c] * (1 - fx) + fond[(y1 * gl + x1) * 3 + c] * fx) * fy;
+        v[c] = Math.min(255, (d[o + c] * 255) / Math.max(40, b));
+      }
+      if (gris) v[0] = v[1] = v[2] = v[0] * 0.299 + v[1] * 0.587 + v[2] * 0.114;
+      d[o] = courbe[Math.round(v[0])];
+      d[o + 1] = courbe[Math.round(v[1])];
+      d[o + 2] = courbe[Math.round(v[2])];
+      lum[y * L + x] = d[o] * 0.299 + d[o + 1] * 0.587 + d[o + 2] * 0.114;
+    }
+  }
+  // 3. Accentuation : chaque point s'éloigne un peu de la moyenne de son voisinage (3 × 3).
+  const FORCE = 0.6;
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = 1; x < L - 1; x++) {
+      const k = y * L + x;
+      const flou = (lum[k - L - 1] + lum[k - L] + lum[k - L + 1] + lum[k - 1] + lum[k] + lum[k + 1] + lum[k + L - 1] + lum[k + L] + lum[k + L + 1]) / 9;
+      const ecart = (lum[k] - flou) * FORCE;
+      const o = k * 4;
+      d[o] += ecart;
+      d[o + 1] += ecart;
+      d[o + 2] += ecart;
+    }
+  }
+}
+
+/**
+ * Noir et blanc : seuil local (moyenne d'un voisinage d'un douzième de la largeur), qui efface les
+ * ombres d'une photo prise sous une lampe.
+ */
+function traiter(d: Uint8ClampedArray, L: number, H: number) {
   const n = L * H;
   const g = new Uint8Array(n);
   for (let k = 0, o = 0; k < n; k++, o += 4) g[k] = (d[o] * 299 + d[o + 1] * 587 + d[o + 2] * 114) / 1000;
-  if (rendu === "gris") {
-    const histo = new Array<number>(256).fill(0);
-    for (const v of g) histo[v]++;
-    let cumul = 0;
-    let bas = 0;
-    let haut = 255;
-    for (let i = 0; i < 256; i++) {
-      cumul += histo[i];
-      if (cumul < n * 0.02) bas = i;
-      if (cumul < n * 0.98) haut = i;
-    }
-    const e = 255 / Math.max(1, haut - bas);
-    for (let k = 0, o = 0; k < n; k++, o += 4) {
-      const v = Math.max(0, Math.min(255, (g[k] - bas) * e));
-      d[o] = d[o + 1] = d[o + 2] = v;
-    }
-    return;
-  }
   // Image intégrale : la somme d'un rectangle quelconque en quatre lectures.
   const integ = new Float64Array((L + 1) * (H + 1));
   for (let y = 0; y < H; y++) {
@@ -322,18 +452,27 @@ function traiter(d: Uint8ClampedArray, L: number, H: number, rendu: Rendu) {
 }
 
 /** Des feuilles redressées, en un PDF : une feuille presque A4 devient une page A4 exacte. */
-export async function feuillesEnPdf(feuilles: HTMLCanvasElement[], surAvance: SurAvance = () => {}): Promise<Uint8Array> {
+export async function feuillesEnPdf(feuilles: HTMLCanvasElement[], surAvance: SurAvance = () => {}, rendu: Rendu = "couleur"): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   for (let i = 0; i < feuilles.length; i++) {
     surAvance(`Page ${i + 1} sur ${feuilles.length}`, i / feuilles.length);
     const c = feuilles[i];
     const r = c.height / c.width;
     const taille: [number, number] = Math.abs(r - Math.SQRT2) < 0.01 ? A4 : Math.abs(1 / r - Math.SQRT2) < 0.01 ? [A4[1], A4[0]] : [A4[0], A4[0] * r];
-    const image = await doc.embedJpg(await enJpeg(c, 0.8));
+    // 0.32.0 : JPEG à 88 % (80 % avant) ; le noir et blanc en PNG, sans halo autour des lettres.
+    const image = rendu === "noir-et-blanc" ? await doc.embedPng(await enPng(c)) : await doc.embedJpg(await enJpeg(c, 0.88));
     doc.addPage(taille).drawImage(image, { x: 0, y: 0, width: taille[0], height: taille[1] });
   }
   return enregistrer(doc);
 }
+
+async function enPng(c: HTMLCanvasElement): Promise<Uint8Array> {
+  const blob = await new Promise<Blob>((ok, ko) => c.toBlob((b) => (b ? ok(b) : ko(new Error("Image impossible à produire"))), "image/png"));
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+/** 0.32.0 : une feuille tournée d'un ou plusieurs quarts de tour (sens horaire). */
+export const tournerFeuille = (c: HTMLCanvasElement, quart: number) => tourner(c, quart);
 
 /** Les coins probables de la feuille sur une photo, en fractions de l'image (0 à 1). */
 export function coinsDeLaFeuille(c: HTMLCanvasElement): Point[] {

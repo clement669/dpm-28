@@ -124,6 +124,7 @@ export const CHAPITRES: Record<string, { icone: string; lot?: string; resume: st
   "0.29": { icone: "fr-icon-search-line", lot: "19", titre: "Rechercher partout, et le confort", resume: "Ctrl K pour tout trouver, l'accessibilité, l'export PDF des écrits et une ouverture plus rapide." },
   "0.30": { icone: "fr-icon-team-line", titre: "Le constat des effectifs", resume: "Les effectifs de chaque école dans l'annuaire, importés du constat de rentrée." },
   "0.31": { icone: "fr-icon-calendar-event-line", titre: "La feuille de route", resume: "Ce que chaque version a apporté et ce qui se prépare, avec « Moi aussi » et vos suggestions." },
+  "0.32": { icone: "fr-icon-file-pdf-line", titre: "Des PDF plus nets, et cherchables", resume: "Des photos en PDF plus lisibles que l'original, la rotation partout et le texte reconnu de lui-même." },
 };
 
 /** Première lettre en capitale (« cartes » → « Cartes »). */

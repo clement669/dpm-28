@@ -4,7 +4,7 @@
  *
  * §DOCUMENTS-BLOC — Le bloc « Documents et liens » d'une fiche : liens, pièces jointes, glisser-déposer.
  */
-import { DragEvent, FormEvent, useRef, useState } from "react";
+import { DragEvent, FormEvent, useEffect, useRef, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { Dossier, Lien, PieceJointe } from "../donnees/modele";
 import { actionHistorique } from "../donnees/actions";
@@ -28,6 +28,9 @@ interface EnCours {
 
 /** Au-delà, même un PDF numérisé ne se prépare pas sur le poste (mémoire du navigateur). */
 const TAILLE_MAX_PREPARATION = 200 * 1024 * 1024;
+
+/** 0.32.0 : les pièces déjà essayées pendant cette ouverture de l'outil (on n'insiste pas). */
+const DEJA_ESSAYEES = new Set<number>();
 
 /**
  * « Documents et liens » d'un dossier : liens vers Docs, Tchap, Grist ou d'autres sites, et
@@ -117,7 +120,7 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
   };
 
   /** Un PDF joint avant la version 0.20.1 : on le relit, et on le remplace par sa version cherchable. */
-  const rendreCherchable = async (p: PieceJointe) => {
+  const rendreCherchable = async (p: PieceJointe, auto = false) => {
     setRelecture({ id: p.id, message: "Ouverture…" });
     try {
       const blob = await transport.lireFichier(p.fichier);
@@ -130,11 +133,25 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
       }
       await m.ecrireAvecSignal([["UpdateRecord", "PiecesJointes", p.id, valeurs]]);
     } catch (e) {
-      setErreur(e);
+      if (auto) console.warn("Lecture automatique du texte impossible :", e);
+      else setErreur(e);
     } finally {
       setRelecture(null);
     }
   };
+
+  /**
+   * §DOCUMENTS-TEXTE-AUTO — Version 0.32.0 : un PDF joint sans texte (avant la 0.20.1, ou dont la
+   * lecture avait échoué) est relu de lui-même, en arrière-plan, un à la fois, quand on ouvre le
+   * dossier : il devient cherchable sans que personne ait à cliquer.
+   */
+  const piecesSansTexte = elements.flatMap((x) => (x.type === "piece" && estPdf(x.piece) && x.piece.fichier > 0 && !x.piece.texte && !x.piece.traitement && !DEJA_ESSAYEES.has(x.piece.id) ? [x.piece] : []));
+  const prochaine = piecesSansTexte[0];
+  useEffect(() => {
+    if (!editable || m.provisoire || relecture || envois.length || !prochaine) return;
+    DEJA_ESSAYEES.add(prochaine.id);
+    void rendreCherchable(prochaine, true);
+  }, [prochaine?.id, editable, m.provisoire, relecture, envois.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const retirer = async (x: Element) => {
     setARetirer(null);

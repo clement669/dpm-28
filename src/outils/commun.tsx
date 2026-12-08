@@ -118,8 +118,47 @@ export function messageErreur(e: unknown): string {
   return `Le traitement n'a pas abouti : ${t}`;
 }
 
+type EtatTexte = { etat: "lecture"; message: string; part?: number } | { etat: "fait"; mots: number; redressees: number } | { etat: "rien" } | null;
+
+/**
+ * §BOITE-TEXTE-AUTO — Version 0.32.0 : tout PDF produit par la boîte à outils dont des pages n'ont
+ * pas de texte (une photo, un scan) le reçoit, en arrière-plan, sans toucher à ses images
+ * (§NUMERISATION-COUCHE-TEXTE) : on peut télécharger tout de suite, et le fichier devient cherchable
+ * dès que la lecture est finie (le bouton télécharge alors cette version).
+ */
+function useTexteAuto(octets: Uint8Array, actif: boolean) {
+  const [etat, setEtat] = useState<EtatTexte>(null);
+  const [lu, setLu] = useState<Uint8Array | null>(null);
+  useEffect(() => {
+    setEtat(null);
+    setLu(null);
+    if (!actif) return;
+    let vivant = true;
+    void (async () => {
+      try {
+        const n = await import("../technique/numerisation");
+        const r = await n.ajouterTexte(octets, (message, part) => vivant && setEtat({ etat: "lecture", message, part }));
+        if (!vivant) return;
+        if (!r) return setEtat(null);
+        setLu(r.octets);
+        const mots = r.texte.split(/\s+/).filter(Boolean).length;
+        setEtat(mots ? { etat: "fait", mots, redressees: r.pagesRedressees } : { etat: "rien" });
+      } catch (e) {
+        console.warn("Lecture du texte impossible :", e);
+        if (vivant) setEtat(null);
+      }
+    })();
+    return () => {
+      vivant = false;
+    };
+  }, [octets, actif]);
+  return { etat, lu };
+}
+
 /** §BOITE-RESULTAT — Le fichier produit : son nom, son poids, le bouton pour le télécharger. */
-export function Resultat({ octets, nom, type = "application/pdf", avant, children, onRecommencer }: { octets: Uint8Array; nom: string; type?: string; avant?: number; children?: ReactNode; onRecommencer?: () => void }) {
+export function Resultat({ octets: brut, nom, type = "application/pdf", avant, children, onRecommencer, texteAuto = true }: { octets: Uint8Array; nom: string; type?: string; avant?: number; children?: ReactNode; onRecommencer?: () => void; texteAuto?: boolean }) {
+  const texte = useTexteAuto(brut, texteAuto && type === "application/pdf");
+  const octets = texte.lu ?? brut;
   const gain = avant ? Math.round((1 - octets.length / avant) * 100) : 0;
   return (
     <div className="resultat-outil" role="status">
@@ -133,6 +172,17 @@ export function Resultat({ octets, nom, type = "application/pdf", avant, childre
           {avant ? (gain > 0 ? ` · ${gain} % plus léger (${tailleLisible(avant)} au départ)` : ` · ${tailleLisible(avant)} au départ`) : ""}
         </p>
         {children}
+        {texte.etat?.etat === "lecture" && (
+          <p className="fr-text--xs texte-discret fr-mb-0 fr-mt-1v resultat-outil__texte-auto" role="status">
+            <span className="fr-icon-refresh-line fr-icon--xs resultat-outil__tourne" aria-hidden="true" /> {texte.etat.message}… (vous pouvez déjà télécharger ; le fichier deviendra cherchable dans un instant)
+          </p>
+        )}
+        {texte.etat?.etat === "fait" && (
+          <p className="fr-text--xs fr-mb-0 fr-mt-1v resultat-outil__texte-ok" role="status">
+            <span className="fr-icon-search-line fr-icon--xs" aria-hidden="true" /> Texte reconnu ({texte.etat.mots} mots) : le PDF se cherche et se copie
+            {texte.etat.redressees ? ` ; ${texte.etat.redressees} page${texte.etat.redressees > 1 ? "s remises" : " remise"} à l'endroit` : ""}.
+          </p>
+        )}
       </div>
       <ul className="fr-btns-group fr-btns-group--inline-sm fr-btns-group--sm fr-btns-group--icon-left fr-mb-0">
         <li>

@@ -6,6 +6,25 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.32.0 — outils PDF et images : qualité, rotation, texte automatique (8 décembre 2026)
+
+- **Photos en PDF**, plus lisible que la photo : la finesse de la photo est gardée (de 200 à 300
+  points par pouce, au lieu de 200 d'office), la photo est réduite proprement avant d'être remise à
+  plat (plus de lettres crénelées), et le rendu par défaut devient **Couleur fidèle** : éclairage
+  égalisé (papier blanc, ombres et teinte de la lampe effacées), encre renforcée, légère
+  accentuation, couleurs gardées. JPEG à 88 % (80 % avant), PNG pour le noir et blanc.
+  **Pivoter à gauche / à droite** et **Toute la photo** (sans recadrage).
+- **Assembler** : vignette de chaque image, rotation d'un quart de tour par fichier, sans perte ;
+  images converties à 90 %.
+- **Pivoter et réorganiser les pages** (nouveau nom) : **Tout pivoter à gauche / à droite**.
+- **Texte automatique** : tout PDF produit par la boîte à outils dont des pages n'ont pas de texte
+  le reçoit en arrière-plan, sous ses images d'origine (rien n'est recompressé) ; une page lue
+  couchée ou à l'envers, avec assurance, est remise à l'endroit. Téléchargement possible sans attendre.
+- **Pièces jointes et registre** : un scan d'un poids raisonnable garde ses images d'origine et
+  reçoit seulement son texte (les scans lourds sont toujours allégés) ; les PDF joints sans texte
+  sont relus d'eux-mêmes, en arrière-plan, à l'ouverture du dossier.
+- Aide : « Boîte à outils » et « Les documents numérisés » mis à jour.
+
 ## 0.31.2 — retouches d'affichage (8 décembre 2026)
 
 - Plus de numéros « 1. », « 2. », « 3. » ajoutés d'office par le DSFR sur les listes mises en forme

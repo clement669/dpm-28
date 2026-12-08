@@ -55,7 +55,7 @@ export const OUTILS: Outil[] = [
   { id: "alleger", famille: "pdf", titre: "Alléger un PDF", resume: "Un PDF trop lourd pour un courriel, réduit sans perte visible.", icone: "fr-icon-download-line", accepte: ["pdf"] },
   { id: "assembler", famille: "pdf", titre: "Assembler des PDF", resume: "Plusieurs PDF ou images en un seul PDF, dans l'ordre voulu.", icone: "fr-icon-stack-line", accepte: ["pdf", "image"], plusieurs: true },
   { id: "decouper", famille: "pdf", titre: "Découper un PDF", resume: "Extraire des pages, ou faire un fichier par page ou par lot de pages.", icone: "fr-icon-scissors-cut-line", accepte: ["pdf"] },
-  { id: "reorganiser", famille: "pdf", titre: "Réorganiser les pages", resume: "Déplacer, pivoter ou supprimer des pages, sur leurs vignettes.", icone: "fr-icon-layout-grid-line", accepte: ["pdf"] },
+  { id: "reorganiser", famille: "pdf", titre: "Pivoter et réorganiser les pages", resume: "Pivoter tout le PDF ou une page, déplacer ou supprimer des pages, sur leurs vignettes.", icone: "fr-icon-layout-grid-line", accepte: ["pdf"] },
   { id: "photos", famille: "pdf", titre: "Photos en PDF", resume: "Des photos de documents prises au téléphone, recadrées, redressées, en un PDF propre.", icone: "fr-icon-camera-line", accepte: ["image"], plusieurs: true },
   { id: "masquer", famille: "pdf", titre: "Masquer des données", resume: "Effacer pour de bon des noms, des adresses, des numéros avant un envoi.", icone: "fr-icon-eye-off-line", accepte: ["pdf"] },
   { id: "annoter", famille: "pdf", titre: "Filigrane et numéros de page", resume: "« Document de travail », « Copie »… en filigrane, et la numérotation des pages.", icone: "fr-icon-drop-line", accepte: ["pdf"] },

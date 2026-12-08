@@ -4,14 +4,28 @@
  *
  * §BOITE-ASSEMBLER — Version 0.22.0 : plusieurs PDF ou images en un seul PDF (§BOITE-PDF-ASSEMBLER).
  * L'ordre se règle en glissant les fichiers, ou avec les flèches (au clavier aussi).
+ * 0.32.0 : une vignette pour chaque image, et un bouton pour faire pivoter un fichier (toutes ses
+ * pages) d'un quart de tour, sans perte (rotation d'affichage).
  */
 import { useState } from "react";
 import { tailleLisible } from "../lib/documents";
 import { genreFichier } from "../lib/boiteOutils";
-import { Avance, Depot, ProprietesOutil, Resultat, useTravail } from "./commun";
+import { Avance, Depot, ProprietesOutil, Resultat, useAdresseFichier, useTravail } from "./commun";
 
 let suivant = 0;
-const avecId = (f: File[]) => f.map((fichier) => ({ id: ++suivant, fichier }));
+const avecId = (f: File[]) => f.map((fichier) => ({ id: ++suivant, fichier, quart: 0 }));
+
+/** La vignette d'une image (ou l'icône d'un PDF), tournée comme elle le sera. */
+function Vignette({ fichier, quart }: { fichier: File; quart: number }) {
+  const image = genreFichier(fichier) === "image";
+  const url = useAdresseFichier(image ? fichier : null);
+  const style = quart ? { transform: `rotate(${quart * 90}deg)` } : undefined;
+  return (
+    <span className="liste-assemblage__vignette" aria-hidden="true">
+      {image && url ? <img src={url} alt="" style={style} /> : <span className={image ? "fr-icon-image-line" : "fr-icon-file-pdf-line"} style={style} />}
+    </span>
+  );
+}
 
 export default function Assembler({ fichiers }: ProprietesOutil) {
   const [liste, setListe] = useState(() => avecId(fichiers));
@@ -31,7 +45,7 @@ export default function Assembler({ fichiers }: ProprietesOutil) {
   const lancer = () =>
     void t.lancer(async (surAvance) => {
       const { assembler } = await import("../technique/pdfOutils");
-      setSortie(await assembler(liste.map((x) => x.fichier), surAvance));
+      setSortie(await assembler(liste.map((x) => x.fichier), surAvance, liste.map((x) => x.quart)));
     });
 
   return (
@@ -58,11 +72,24 @@ export default function Assembler({ fichiers }: ProprietesOutil) {
               onDragEnd={() => setTire(null)}
             >
               <span className="fr-icon-drag-move-2-line liste-assemblage__poignee" aria-hidden="true" />
-              <span className={genreFichier(x.fichier) === "pdf" ? "fr-icon-file-pdf-line" : "fr-icon-image-line"} aria-hidden="true" />
+              <Vignette fichier={x.fichier} quart={x.quart} />
               <span className="liste-assemblage__nom">
                 {x.fichier.name}
-                <span className="fr-hint-text">{tailleLisible(x.fichier.size)}</span>
+                <span className="fr-hint-text">
+                  {tailleLisible(x.fichier.size)}
+                  {x.quart ? ` · pivoté de ${x.quart * 90}°` : ""}
+                </span>
               </span>
+              <button
+                type="button"
+                className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-clockwise-line"
+                title="Pivoter d'un quart de tour"
+                aria-label={`Pivoter « ${x.fichier.name} » d'un quart de tour`}
+                onClick={() => {
+                  setListe(liste.map((y) => (y.id === x.id ? { ...y, quart: (y.quart + 1) % 4 } : y)));
+                  setSortie(null);
+                }}
+              />
               <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-arrow-up-line" title="Monter" aria-label={`Monter « ${x.fichier.name} »`} disabled={i === 0} onClick={() => deplacer(i, i - 1)} />
               <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-arrow-down-line" title="Descendre" aria-label={`Descendre « ${x.fichier.name} »`} disabled={i === liste.length - 1} onClick={() => deplacer(i, i + 1)} />
               <button

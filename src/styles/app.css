@@ -7555,3 +7555,15 @@ ol[class]:not(.fr-text--sm) { --ol-content: none; }
 .fiche__infos > div, .fiche__infos dd { min-width: 0; }
 /* 4. La barre du bas des courriers laisse la place au bouton rond de la messagerie. */
 .courriers-navigation { padding-right: 5.5rem; }
+
+/* §STYLE-OUTILS-0-32 — Version 0.32.0 : rotation, vignettes et texte reconnu dans la boîte à outils. */
+.liste-assemblage__vignette { display: inline-flex; flex: 0 0 2.75rem; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; overflow: hidden; border-radius: 0.25rem; background: var(--background-alt-grey); color: var(--text-mention-grey); }
+.liste-assemblage__vignette img { max-width: 100%; max-height: 100%; object-fit: contain; transition: transform 0.2s ease; }
+.liste-assemblage__vignette > span { transition: transform 0.2s ease; }
+.reorganiser-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 0.75rem; }
+.reorganiser-tete__tout { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.reorganiser-tete__tout .fr-btn { margin: 0; }
+.photos-bandeau__vignette img { transition: transform 0.2s ease; }
+.resultat-outil__texte-ok { color: var(--text-default-success); }
+.resultat-outil__tourne { display: inline-block; animation: tourne 1.2s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .resultat-outil__tourne { animation: none; } }

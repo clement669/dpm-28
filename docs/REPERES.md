@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-672 repères, en 90 domaines.
+679 repères, en 90 domaines.
 
 ## ACCUEIL
 
@@ -185,6 +185,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-PAGES` | Version 0.22.0 : les numéros de pages tels qu'on les tape (« 1-3, 5, 8- »). | `src/lib/pages.ts` |
 | `§BOITE-PDF` | Version 0.22.0 : les travaux sur les PDF de la boîte à outils. | `src/technique/pdfOutils.ts` |
 | `§BOITE-PDF-ALLEGER` | Un PDF « numérique » est réenregistré, sans perte (le texte reste du texte). | `src/technique/pdfOutils.ts` |
+| `§BOITE-PDF-AMELIORER` | Version 0.32.0 : la couleur fidèle (ou les niveaux de gris) d'un document | `src/technique/pdfOutils.ts` |
 | `§BOITE-PDF-ANNOTER` | Un filigrane en diagonale, et la numérotation des pages. | `src/technique/pdfOutils.ts` |
 | `§BOITE-PDF-ASSEMBLER` | Des PDF et des images, dans l'ordre donné, en un seul PDF. | `src/technique/pdfOutils.ts` |
 | `§BOITE-PDF-EXTRAIRE` | Les pages choisies (numérotées à partir de 1), dans l'ordre donné. | `src/technique/pdfOutils.ts` |
@@ -204,6 +205,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-TABLEAUX-COMMUN` | Version 0.24.0 : les pièces communes aux outils qui partent d'un | `src/outils/tableaux.tsx` |
 | `§BOITE-TABLEURS` | Version 0.24.0 : lire un tableau déposé dans la boîte à outils, qu'il soit un | `src/technique/tableurs.ts` |
 | `§BOITE-TEXTE` | Version 0.22.0 : le texte d'un scan, d'une photo ou d'un PDF, à copier ou à | `src/outils/Texte.tsx` |
+| `§BOITE-TEXTE-AUTO` | Version 0.32.0 : tout PDF produit par la boîte à outils dont des pages n'ont | `src/outils/commun.tsx` |
 
 ## BULLE
 
@@ -421,6 +423,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DOCUMENTS-BLOC` | Le bloc « Documents et liens » d'une fiche : liens, pièces jointes, glisser-déposer. | `src/components/Documents.tsx` |
 | `§DOCUMENTS-LIENS` | Les documents d'un dossier (lot 12) : liens (Docs, Tchap, Grist, sites…) et | `src/lib/documents.ts` |
 | `§DOCUMENTS-PREPARER` | Un PDF numérisé devient cherchable et léger avant l'envoi (§NUMERISATION-PREPARER). | `src/components/Documents.tsx` |
+| `§DOCUMENTS-TEXTE-AUTO` | Version 0.32.0 : un PDF joint sans texte (avant la 0.20.1, ou dont la | `src/components/Documents.tsx` |
 
 ## DONNEES
 
@@ -719,6 +722,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§NUMERISATION-ANALYSER` | Le PDF a-t-il son texte ? Moins de 30 caractères par page en moyenne : c'est un scan. | `src/technique/numerisation.ts` |
 | `§NUMERISATION-CASES` | Version 0.21.8 : sur un scan, chaque case d'un tableau à filets est lue à | `src/technique/numerisation.ts` |
 | `§NUMERISATION-CHERCHABLE` | Un PDF numérisé (ou une image) devient un PDF léger dont le texte | `src/technique/numerisation.ts` |
+| `§NUMERISATION-COUCHE-TEXTE` | Version 0.32.0 : le texte reconnu, posé sous les pages d'un PDF | `src/technique/numerisation.ts` |
 | `§NUMERISATION-DATES` | Les dates d'une note, à placer en jalons du dossier. | `src/components/Numerisation.tsx` |
 | `§NUMERISATION-FENETRES` | Tirer d'un document un tableau (vers Excel) ou des dates (vers les | `src/components/Numerisation.tsx` |
 | `§NUMERISATION-GRILLE` | Version 0.21.8 : les traits d'un tableau, repérés sur l'image d'une page. | `src/technique/grille.ts` |
@@ -778,6 +782,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§PDF-ASSEMBLER` | Un PDF numérisé, refait : plus léger, et dont le texte se sélectionne et se cherche. | `src/lib/pdfCherchable.ts` |
+| `§PDF-COUCHE-TEXTE` | Version 0.32.0 : pose le texte reconnu, invisible, sur les pages d'un PDF | `src/lib/pdfCherchable.ts` |
 
 ## PERSONNALISATION
 
@@ -1039,6 +1044,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-NOTIFICATIONS` | Lot 5 : notifications | `src/styles/app.css` |
 | `§STYLE-NUMERISATION` | Version 0.20.1 : lecture des documents, tableaux et dates extraits. | `src/styles/app.css` |
 | `§STYLE-ORGANIGRAMME` | L'organigramme : la tête, les bureaux, et les traits qui les relient | `src/styles/app.css` |
+| `§STYLE-OUTILS-0-32` | Version 0.32.0 : rotation, vignettes et texte reconnu dans la boîte à outils. | `src/styles/app.css` |
 | `§STYLE-PAGES-APPLICATION` | Lot 1 : pages de l'application | `src/styles/app.css` |
 | `§STYLE-PANNEAU-LATERAL` | Panneau latéral | `src/styles/app.css` |
 | `§STYLE-PARAMETRES` | Paramètres | `src/styles/app.css` |
@@ -1088,6 +1094,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§TESTS-0-31` | Tests de la version 0.31.0 : la feuille de route. | `src/lib/lot031.test.ts` |
+| `§TESTS-0-32` | Tests de la version 0.32.0 : couche de texte et rendu des photos de documents. | `src/lib/lot032.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |
 | `§TESTS-LOT11` | Tests du lot 11 : tableaux de congés, calendrier, reprise du fichier Excel. | `src/lib/lot11.test.ts` |

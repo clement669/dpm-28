@@ -70,7 +70,18 @@ export default function Reorganiser({ fichiers }: ProprietesOutil) {
       {t.erreur && <p className="fr-error-text">{t.erreur}</p>}
       {pages.length > 0 && (
         <>
-          <p className="fr-text--sm texte-discret">Glissez une page pour la déplacer. Les boutons de chaque page la font pivoter ou la retirent.</p>
+          <div className="reorganiser-tete">
+            <p className="fr-text--sm texte-discret fr-mb-0">Glissez une page pour la déplacer. Les boutons de chaque page la font pivoter ou la retirent.</p>
+            {/* 0.32.0 : tout le PDF d'un coup, sans perte (rotation d'affichage). */}
+            <span className="reorganiser-tete__tout">
+              <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary fr-icon-anticlockwise-line fr-btn--icon-left" onClick={() => changer(pages.map((x) => ({ ...x, rotation: x.rotation - 90 })))}>
+                Tout pivoter à gauche
+              </button>
+              <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary fr-icon-clockwise-line fr-btn--icon-left" onClick={() => changer(pages.map((x) => ({ ...x, rotation: x.rotation + 90 })))}>
+                Tout pivoter à droite
+              </button>
+            </span>
+          </div>
           <ol className="vignettes">
             {pages.map((p, i) => (
               <li

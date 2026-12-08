@@ -105,6 +105,10 @@ interface Lecture {
   toile: HTMLCanvasElement;
   /** Quarts de tour appliqués (0 à 3, sens horaire) pour la remettre à l'endroit. */
   quart: number;
+  /** 0.32.0 : vrai si ce sens est sûr (beaucoup de mots lus avec assurance). */
+  net: boolean;
+  /** 0.32.0 : l'inclinaison corrigée ensuite, en degrés (sens horaire à l'écran). */
+  angle: number;
 }
 
 /** Les mots reconnus, avec leur confiance (0 à 100). */
@@ -129,7 +133,9 @@ async function reconnaitre(w: Travailleur, c: HTMLCanvasElement) {
 const COTE_ESSAI = 1600;
 const motsSurs = (mots: { texte: string; confiance: number }[]) => mots.filter((m) => m.confiance >= 80 && /^[\p{L}'’-]{3,}$/u.test(m.texte)).length;
 
-function tourner(c: HTMLCanvasElement, quart: number): HTMLCanvasElement {
+/** Un quart de tour (ou plusieurs), dans le sens des aiguilles d'une montre. */
+export function tourner(c: HTMLCanvasElement, quart: number): HTMLCanvasElement {
+  quart = ((quart % 4) + 4) % 4;
   if (!quart) return c;
   const t = quart % 2 ? toile(c.height, c.width) : toile(c.width, c.height);
   const ctx = t.getContext("2d")!;
@@ -150,7 +156,7 @@ export function pivoter(c: HTMLCanvasElement, degres: number, relue = false): HT
   return t;
 }
 
-async function sensDeLecture(w: Travailleur, c: HTMLCanvasElement, prefere: number, surAvance?: SurAvance): Promise<number> {
+async function sensDeLecture(w: Travailleur, c: HTMLCanvasElement, prefere: number, surAvance?: SurAvance): Promise<{ quart: number; net: boolean }> {
   const petite = reduire(c, Math.min(1, COTE_ESSAI / Math.max(c.width, c.height)));
   const ordre = [prefere, ...[0, 2, 1, 3].filter((q) => q !== prefere)];
   let meilleur = { quart: prefere, score: -1 };
@@ -159,11 +165,11 @@ async function sensDeLecture(w: Travailleur, c: HTMLCanvasElement, prefere: numb
     const score = motsSurs(mots);
     const lisibles = mots.filter((m) => /\p{L}{3,}/u.test(m.texte)).length;
     // Un sens net : beaucoup de mots sûrs, et la plupart des mots le sont.
-    if (score >= 15 && score >= 0.5 * lisibles) return q;
+    if (score >= 15 && score >= 0.5 * lisibles) return { quart: q, net: true };
     if (score > meilleur.score) meilleur = { quart: q, score };
     surAvance?.("Recherche du sens de la page…");
   }
-  return meilleur.quart;
+  return { quart: meilleur.quart, net: false };
 }
 
 /** L'inclinaison (en degrés) qui rend les lignes de la page les plus nettes. */
@@ -189,12 +195,13 @@ export function inclinaison(c: HTMLCanvasElement): number {
 async function lire(image: HTMLCanvasElement | Blob, surAvance?: SurAvance, quartPrefere = 0): Promise<Lecture> {
   const w = await chargerTesseract(surAvance);
   const c = image instanceof HTMLCanvasElement ? image : await imageEnToile(image);
-  const quart = await sensDeLecture(w, c, quartPrefere, surAvance);
+  const { quart, net } = await sensDeLecture(w, c, quartPrefere, surAvance);
   let droite = tourner(c, quart);
-  const angle = inclinaison(droite);
+  let angle = inclinaison(droite);
   if (Math.abs(angle) >= 0.15) droite = pivoter(droite, angle);
+  else angle = 0;
   const r = await reconnaitre(w, droite);
-  return { texte: r.texte, mots: r.mots.map(({ confiance: _, ...m }) => m), toile: droite, quart };
+  return { texte: r.texte, mots: r.mots.map(({ confiance: _, ...m }) => m), toile: droite, quart, net, angle };
 }
 
 // ————————————————————————————————————————————————————————————— Pages
@@ -206,8 +213,9 @@ export function toile(l: number, h: number): HTMLCanvasElement {
   return c;
 }
 
-export async function dessinerPage(page: import("pdfjs-dist").PDFPageProxy, dpi: number): Promise<HTMLCanvasElement> {
-  const vue = page.getViewport({ scale: dpi / 72 });
+/** Une page dessinée ; 0.32.0 : `rotation` 0 la dessine sans la rotation d'affichage du PDF. */
+export async function dessinerPage(page: import("pdfjs-dist").PDFPageProxy, dpi: number, rotation?: number): Promise<HTMLCanvasElement> {
+  const vue = page.getViewport(rotation === undefined ? { scale: dpi / 72 } : { scale: dpi / 72, rotation });
   const c = toile(vue.width, vue.height);
   const ctx = c.getContext("2d")!;
   ctx.fillStyle = "#fff";
@@ -442,6 +450,55 @@ export async function texteDocument(source: Uint8Array | Blob, surAvance: SurAva
   return texte;
 }
 
+// ————————————————————————————————————————————————————————————— Couche de texte
+
+export interface CoucheTexte {
+  octets: Uint8Array;
+  texte: string;
+  /** Pages lues (celles qui n'avaient pas de texte). */
+  pagesLues: number;
+  /** Pages remises à l'endroit (lues couchées ou à l'envers). */
+  pagesRedressees: number;
+}
+
+/**
+ * §NUMERISATION-COUCHE-TEXTE — Version 0.32.0 : le texte reconnu, posé sous les pages d'un PDF
+ * qui n'en ont pas, SANS toucher à leurs images. C'est la différence avec rendreCherchable
+ * (§NUMERISATION-CHERCHABLE), qui refait les images pour alléger : ici, la qualité d'origine est
+ * gardée à l'identique. Une page lue couchée ou à l'envers, avec assurance, est remise à l'endroit
+ * par sa seule rotation d'affichage (sans rien redessiner). Rend null si toutes les pages ont déjà
+ * leur texte (rien à faire).
+ */
+export async function ajouterTexte(octets: Uint8Array, surAvance: SurAvance = () => {}, redresser = true): Promise<CoucheTexte | null> {
+  const doc = await ouvrirPdf(octets);
+  const lectures: import("../lib/pdfCherchable").LecturePage[] = [];
+  let texte = "";
+  let quart = 0;
+  for (let n = 1; n <= doc.numPages; n++) {
+    const page = await doc.getPage(n);
+    const existant = await textePage(page);
+    if (existant.replace(/\s/g, "").length >= 30) {
+      texte += `${existant}\n`;
+      page.cleanup();
+      continue;
+    }
+    surAvance(`Lecture du texte : page ${n} sur ${doc.numPages}`, (n - 1) / doc.numPages);
+    // Dessinée sans sa rotation d'affichage : les mots se rapportent alors à la page « brute ».
+    const c = await dessinerPage(page, RESOLUTION_LECTURE, 0);
+    const lu = await lire(c, surAvance, quart);
+    quart = lu.quart;
+    lectures.push({ index: n - 1, mots: lu.mots, largeurPx: c.width, hauteurPx: c.height, quart: lu.quart, angle: lu.angle, net: lu.net });
+    texte += `${lu.texte}\n`;
+    page.cleanup();
+  }
+  await doc.fermer();
+  if (!lectures.length) return null;
+  surAvance("Pose du texte", 1);
+  const { poserCoucheTexte } = await import("../lib/pdfCherchable");
+  const r = await poserCoucheTexte(octets, lectures, redresser);
+  return { octets: r.octets, texte: texte.trim(), pagesLues: lectures.length, pagesRedressees: r.redressees };
+}
+
 // ————————————————————————————————————————————————————————————— À l'ajout d'un document
 
 export interface Prepare {
@@ -473,6 +530,13 @@ export async function preparerFichier(f: File, surAvance: SurAvance = () => {}):
         return { fichier: new File([new Uint8Array(allege)], f.name, { type: "application/pdf" }), texte: a.texte, traitement: `Allégé · ${ko(f.size)} → ${ko(allege.length)}` };
       }
       return { fichier: f, texte: a.texte, traitement: "" };
+    }
+    // 0.32.0 : un scan de poids raisonnable garde ses images d'origine (qualité intacte) et reçoit
+    // seulement son texte ; un scan lourd (plus de 350 Ko par page) est refait, plus léger.
+    if (f.size / Math.max(1, a.pages) <= 350_000) {
+      const c = await ajouterTexte(octets, surAvance);
+      if (!c) return { fichier: f, texte: a.texte, traitement: "" };
+      return { fichier: new File([new Uint8Array(c.octets)], f.name, { type: "application/pdf" }), texte: c.texte, traitement: c.texte.trim() ? "Texte reconnu" : "Aucun texte reconnu" };
     }
     const r = await rendreCherchable(octets, f.name.replace(/\.pdf$/i, ""), surAvance);
     const garde = r.octets.length < f.size * 1.15 ? r.octets : null;

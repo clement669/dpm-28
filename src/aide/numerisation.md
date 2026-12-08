@@ -8,12 +8,12 @@ Un PDF sorti du copieur n'est qu'une suite d'images : on ne peut ni y chercher u
 
 Quand vous joignez un PDF à un dossier (ou la version signée d'un courrier au [registre](aide:registre#papillon)), l'outil regarde s'il contient déjà son texte :
 
-- **un PDF numérisé** est relu page par page. Il devient un PDF dont le texte se **sélectionne**, se **copie** et se **cherche** (Ctrl + F), et il est **allégé** : chaque page est gardée à 200 points par pouce, bien nette à l'écran comme à l'impression. Un scan à 300 ou 600 points par pouce perd souvent les trois quarts de son poids ;
+- **un PDF numérisé** est relu page par page. Il devient un PDF dont le texte se **sélectionne**, se **copie** et se **cherche** (Ctrl + F). S'il est d'un poids raisonnable, ses images restent **exactement celles d'origine** : seul le texte, invisible, est ajouté. S'il est lourd (plus de 350 Ko par page), il est aussi **allégé** : chaque page est refaite à 200 points par pouce, bien nette à l'écran comme à l'impression, et un scan à 300 ou 600 points par pouce perd souvent les trois quarts de son poids ;
 - **un PDF « numérique »** (produit par Word, par exemple) a déjà son texte : il est seulement allégé, s'il y gagne nettement.
 
 Une page numérisée **à l'envers ou couchée** est remise à l'endroit, et une page légèrement de travers est redressée : le PDF produit se lit droit. La ligne du document dit ce qui a été fait, par exemple « Texte reconnu · 8,4 Mo → 1,9 Mo ». Si la lecture échoue, le fichier part tel quel : un envoi n'est jamais bloqué. La toute première fois, l'outil charge sa bibliothèque de lecture (quelques secondes) ; ensuite, une page se lit en une ou deux secondes.
 
-> 💡 Pour un PDF joint avant cette version, le bouton **Rendre le texte cherchable** (icône de scanner, sur la ligne du document) fait la même chose après coup.
+> 💡 Un PDF joint sans texte (avant la version 0.20.1, ou dont la lecture avait échoué) est relu **de lui-même**, en arrière-plan, quand vous ouvrez le dossier : la ligne du document montre l'avancement, puis « Texte reconnu ». Le bouton **Rendre le texte cherchable** (icône de scanner) reste là pour le relancer à la main.
 
 ## Extraire un tableau {#tableau}
 

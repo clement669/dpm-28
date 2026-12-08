@@ -6,6 +6,10 @@
  * (§BOITE-PERSPECTIVE, §BOITE-PDF-PHOTOS). Pour chaque photo, l'outil propose les coins de la
  * feuille ; on les ajuste en les faisant glisser, l'aperçu suit. Rendu au choix : couleur, niveaux
  * de gris, ou noir et blanc (ombres effacées).
+ *
+ * 0.32.0 : couleur fidèle par défaut (papier blanchi, encre renforcée, §BOITE-PDF-AMELIORER),
+ * finesse de la photo gardée, chaque page pivotable d'un quart de tour, « Toute la photo » quand
+ * la feuille n'a pas été trouvée ; le PDF reçoit ensuite son texte (§BOITE-TEXTE-AUTO).
  */
 import { PointerEvent as EvenementPointeur, useEffect, useRef, useState } from "react";
 import type { Point } from "../lib/perspective";
@@ -20,19 +24,28 @@ interface Photo {
   hauteur: number;
   /** Coins de la feuille, en fractions de la photo : haut gauche, haut droit, bas droit, bas gauche. */
   coins: Point[];
+  /** 0.32.0 : quarts de tour donnés à la page (sens horaire). */
+  quart: number;
 }
+
+const TOUTE_LA_PHOTO: Point[] = [
+  { x: 0, y: 0 },
+  { x: 1, y: 0 },
+  { x: 1, y: 1 },
+  { x: 0, y: 1 },
+];
 
 let suivant = 0;
 const RENDUS: [Rendu, string][] = [
+  ["couleur", "Couleur fidèle (papier blanchi, texte renforcé)"],
   ["gris", "Niveaux de gris"],
-  ["noir-et-blanc", "Noir et blanc (ombres effacées)"],
-  ["couleur", "Couleur"],
+  ["noir-et-blanc", "Noir et blanc (le plus léger)"],
 ];
 
 export default function Photos({ fichiers }: ProprietesOutil) {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [choisie, setChoisie] = useState(0);
-  const [rendu, setRendu] = useState<Rendu>("gris");
+  const [rendu, setRendu] = useState<Rendu>("couleur");
   const [resultat, setResultat] = useState<string>("");
   const [sortie, setSortie] = useState<Uint8Array | null>(null);
   const [nom, setNom] = useState("Document photographié");
@@ -47,7 +60,7 @@ export default function Photos({ fichiers }: ProprietesOutil) {
       for (let i = 0; i < liste.length; i++) {
         surAvance(`Préparation des photos : ${i + 1} sur ${liste.length}`, i / liste.length);
         const { toile } = await p.apercuImage(liste[i], 1100);
-        nouvelles.push({ id: ++suivant, fichier: liste[i], apercu: toile.toDataURL("image/jpeg", 0.85), largeur: toile.width, hauteur: toile.height, coins: p.coinsDeLaFeuille(toile) });
+        nouvelles.push({ id: ++suivant, fichier: liste[i], apercu: toile.toDataURL("image/jpeg", 0.85), largeur: toile.width, hauteur: toile.height, coins: p.coinsDeLaFeuille(toile), quart: 0 });
       }
       setPhotos((avant) => [...avant, ...nouvelles]);
       setSortie(null);
@@ -71,8 +84,8 @@ export default function Photos({ fichiers }: ProprietesOutil) {
         c.width = photo.largeur;
         c.height = photo.hauteur;
         c.getContext("2d")!.drawImage(img, 0, 0);
-        const r = p.redresserPhoto(c, photo.coins.map((k) => ({ x: k.x * c.width, y: k.y * c.height })), rendu, 700);
-        if (vivant) setResultat(r.toDataURL("image/jpeg", 0.8));
+        const r = p.tournerFeuille(p.redresserPhoto(c, photo.coins.map((k) => ({ x: k.x * c.width, y: k.y * c.height })), rendu, 900), photo.quart);
+        if (vivant) setResultat(r.toDataURL("image/jpeg", 0.88));
       })();
     }, 250);
     return () => {
@@ -80,6 +93,12 @@ export default function Photos({ fichiers }: ProprietesOutil) {
       window.clearTimeout(delai);
     };
   }, [photo, rendu]);
+
+  /** Modifie la photo affichée (sa rotation, ses coins). */
+  const changerPhoto = (m: Partial<Photo>) => {
+    setPhotos(photos.map((p, i) => (i === choisie ? { ...p, ...m, quart: (((m.quart ?? p.quart) % 4) + 4) % 4 } : p)));
+    setSortie(null);
+  };
 
   const bouger = (e: EvenementPointeur) => {
     if (tire.current === null || !cadre.current) return;
@@ -97,9 +116,11 @@ export default function Photos({ fichiers }: ProprietesOutil) {
       for (let i = 0; i < photos.length; i++) {
         surAvance(`Redressement : photo ${i + 1} sur ${photos.length}`, i / photos.length);
         const { pleine } = await p.apercuImage(photos[i].fichier, 1);
-        feuilles.push(p.redresserPhoto(pleine, photos[i].coins.map((k) => ({ x: k.x * pleine.width, y: k.y * pleine.height })), rendu));
+        feuilles.push(p.tournerFeuille(p.redresserPhoto(pleine, photos[i].coins.map((k) => ({ x: k.x * pleine.width, y: k.y * pleine.height })), rendu), photos[i].quart));
+        // Laisser respirer l'affichage entre deux photos (la barre d'avancement avance vraiment).
+        await new Promise((ok) => window.setTimeout(ok, 0));
       }
-      setSortie(await p.feuillesEnPdf(feuilles, surAvance));
+      setSortie(await p.feuillesEnPdf(feuilles, surAvance, rendu));
     });
 
   if (!photos.length) return (
@@ -115,7 +136,7 @@ export default function Photos({ fichiers }: ProprietesOutil) {
         {photos.map((p, i) => (
           <li key={p.id}>
             <button type="button" className={`photos-bandeau__vignette${i === choisie ? " photos-bandeau__vignette--choisie" : ""}`} aria-pressed={i === choisie} aria-label={`Photo ${i + 1} : ${p.fichier.name}`} onClick={() => setChoisie(i)}>
-              <img src={p.apercu} alt="" />
+              <img src={p.apercu} alt="" style={p.quart ? { transform: `rotate(${p.quart * 90}deg)` } : undefined} />
               <span>{i + 1}</span>
             </button>
           </li>
@@ -161,6 +182,15 @@ export default function Photos({ fichiers }: ProprietesOutil) {
         </div>
       )}
       <div className="outil-actions">
+        <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary fr-icon-anticlockwise-line fr-btn--icon-left" onClick={() => changerPhoto({ quart: (photo?.quart ?? 0) + 3 })}>
+          Pivoter à gauche
+        </button>
+        <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary fr-icon-clockwise-line fr-btn--icon-left" onClick={() => changerPhoto({ quart: (photo?.quart ?? 0) + 1 })}>
+          Pivoter à droite
+        </button>
+        <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary fr-icon-fullscreen-line fr-btn--icon-left" title="Garder la photo entière, sans recadrage" onClick={() => changerPhoto({ coins: TOUTE_LA_PHOTO })}>
+          Toute la photo
+        </button>
         <button
           type="button"
           className="fr-btn fr-btn--sm fr-btn--tertiary fr-icon-delete-bin-line fr-btn--icon-left"
