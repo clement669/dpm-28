@@ -6,6 +6,20 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.35.1 — les seuils et les RPI (8 décembre 2026)
+
+- **Seuils d'ouverture et de fermeture** dans les réglages de la carte scolaire (icône à curseurs),
+  en élèves par classe : maternelle, élémentaire, primaire, et des seuils facultatifs pour les
+  écoles REP et REP+ ; une **marge de vigilance** pour les écoles proches d'un seuil.
+- Projections : colonne **Seuil** (ouverture, fermeture, ou « à 3 élèves » d'un seuil), chiffre clé
+  **À un seuil**, filtre **Seulement les écoles à un seuil**, lien **Saisir les seuils** tant qu'il
+  n'y en a pas.
+- La **simulation** d'une classe de plus ou de moins redit la situation face aux seuils.
+- **RPI comme un tout** : les écoles d'un RPI additionnées sur une ligne, jugées ensemble face aux
+  seuils, avec le détail de leurs niveaux et la liste de leurs écoles.
+- Onglet RPI : élèves par classe calculés sur les classes ordinaires (les regroupements ULIS à
+  part, dans le tableau comme dans la copie).
+
 ## 0.35.0 — les projections (8 décembre 2026)
 
 - Nouvel onglet **Projections** dans la carte scolaire : les écoles filtrées, projetées jusqu'à

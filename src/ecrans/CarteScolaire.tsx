@@ -26,6 +26,7 @@ import {
 } from "../lib/carteScolaire";
 import { Constat } from "../lib/constat";
 import { LIBELLES_NIVEAUX, NIVEAUX_HISTORIQUE, pourcentage } from "../lib/historique";
+import { CATEGORIES_SEUIL, CategorieSeuil, incoherent, lireSeuils } from "../lib/seuils";
 import { zonesSecteurs } from "../lib/secteurs";
 import { actualiserHistorique } from "../technique/historique";
 import { useFichesAnnuaire, BadgesEcole } from "./Annuaire";
@@ -57,7 +58,7 @@ interface Vue {
 }
 
 const CLE_VUE = "dpm-carte-scolaire";
-const VUE_DEFAUT: Vue = { periode: 3, ref: 0, filtres: FILTRES_VIDES, tri: "eleves", croissant: false, onglet: "ecoles", projection: { horizon: 1, fourchette: true, corriger: false } };
+const VUE_DEFAUT: Vue = { periode: 3, ref: 0, filtres: FILTRES_VIDES, tri: "eleves", croissant: false, onglet: "ecoles", projection: { horizon: 1, fourchette: true, corriger: false, rpi: false, seuilsSeuls: false } };
 
 /** La vue retenue sur le poste (période, rentrée, filtres, tri, onglet). */
 function useVue(): [Vue, (m: Partial<Vue>) => void] {
@@ -250,7 +251,7 @@ export function CarteScolaire() {
           </div>
 
           {vue.onglet === "projections" ? (
-            <OngletProjections ecoles={ensemble} pr={pr} options={vue.projection} onOptions={(o) => changer({ projection: { ...vue.projection, ...o } })} onMethode={() => setMethode(true)} />
+            <OngletProjections ecoles={ensemble} pr={pr} options={vue.projection} onOptions={(o) => changer({ projection: { ...vue.projection, ...o } })} onMethode={() => setMethode(true)} onReglages={() => setReglages(true)} />
           ) : vue.onglet === "ecoles" ? (
             visibles.length === 0 ? (
               <p className="etat-vide">Aucune école ne passe ces filtres.</p>
@@ -536,8 +537,8 @@ function TableauRpi({ lignes, rentree }: { lignes: ReturnType<typeof rpis>; rent
                     <th scope="col">Élémentaire</th>
                     <th scope="col">ULIS</th>
                     <th scope="col">Total</th>
-                    <th scope="col">Classes</th>
-                    <th scope="col" title="Élèves par classe, hors ULIS et UEMA">E/D</th>
+                    <th scope="col" title="Classes ordinaires, sans les regroupements ULIS">Classes</th>
+                    <th scope="col" title="Élèves par classe, sans les élèves d'ULIS et d'UEMA">E/D</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -552,7 +553,7 @@ function TableauRpi({ lignes, rentree }: { lignes: ReturnType<typeof rpis>; rent
                       <td className="cs-nombre">{nf(l.elementaire)}</td>
                       <td className="cs-nombre">{nf(l.ulis)}</td>
                       <td className="cs-nombre"><strong>{nf(l.eleves)}</strong></td>
-                      <td className="cs-nombre">{nf(l.classes)}</td>
+                      <td className="cs-nombre">{nf(l.divisions)}{l.classes > l.divisions ? <span className="texte-discret"> + {l.classes - l.divisions}</span> : null}</td>
                       <td className="cs-nombre">{nf(l.ed, 2)}</td>
                     </tr>
                   ))}
@@ -568,8 +569,8 @@ function TableauRpi({ lignes, rentree }: { lignes: ReturnType<typeof rpis>; rent
 
 function texteRpi(lignes: ReturnType<typeof rpis>): string {
   return enTexteTabule(
-    ["RPI", "Écoles", ...NIVEAUX_HISTORIQUE.map((n) => LIBELLES_NIVEAUX[n]), "Maternelle", "Élémentaire", "ULIS", "UEMA", "Total", "Classes", "E/D"],
-    lignes.map((l) => [l.code, l.ecoles.map((e) => `${e.nom} (${e.uai})`).join(" ; "), ...NIVEAUX_HISTORIQUE.map((n) => l.niveaux[n]), l.maternelle, l.elementaire, l.ulis, l.uema, l.eleves, l.classes, l.ed]),
+    ["RPI", "Écoles", ...NIVEAUX_HISTORIQUE.map((n) => LIBELLES_NIVEAUX[n]), "Maternelle", "Élémentaire", "ULIS", "UEMA", "Total", "Classes ordinaires", "Regroupements ULIS", "E/D"],
+    lignes.map((l) => [l.code, l.ecoles.map((e) => `${e.nom} (${e.uai})`).join(" ; "), ...NIVEAUX_HISTORIQUE.map((n) => l.niveaux[n]), l.maternelle, l.elementaire, l.ulis, l.uema, l.eleves, l.divisions, l.classes - l.divisions, l.ed]),
   );
 }
 
@@ -582,26 +583,85 @@ function ReglagesCarteScolaire({ onFermer }: { onFermer: () => void }) {
   const admin = estAdministrateur(m.moiReel) && !m.enTantQue;
   const actuels = lireReglagesCS(m.configuration[CLE_REGLAGES_CS]);
   const [seuil, setSeuil] = useState(String(actuels.seuilRangs));
+  const texte = (n: number | null) => (n === null ? "" : String(n).replace(".", ","));
+  const [seuils, setSeuils] = useState<Record<CategorieSeuil, { ouverture: string; fermeture: string }>>(
+    () => Object.fromEntries(CATEGORIES_SEUIL.map((c) => [c.cle, { ouverture: texte(actuels.seuils[c.cle].ouverture), fermeture: texte(actuels.seuils[c.cle].fermeture) }])) as Record<CategorieSeuil, { ouverture: string; fermeture: string }>,
+  );
+  const [vigilance, setVigilance] = useState(texte(actuels.vigilance));
   const [etat, setEtat] = useState("");
+  // Une valeur saisie mais illisible (hors de 1 à 50) est signalée plutôt qu'ignorée en silence.
+  const lus = lireSeuils(seuils);
+  const illisibles = CATEGORIES_SEUIL.flatMap((c) => (["ouverture", "fermeture"] as const).filter((k) => seuils[c.cle][k].trim() && lus[c.cle][k] === null).map((k) => `${c.cle}-${k}`));
+  const incoherents = CATEGORIES_SEUIL.filter((c) => incoherent(lus[c.cle])).map((c) => c.cle);
   const enregistrer = async () => {
     const n = Math.round(Number(seuil));
-    if (!Number.isFinite(n) || n < 0 || n > 500) return setEtat("Le seuil doit être un nombre entre 0 et 500.");
+    if (!Number.isFinite(n) || n < 0 || n > 500) return setEtat("La taille minimale doit être un nombre entre 0 et 500.");
+    if (illisibles.length) return setEtat("Un seuil doit être un nombre d'élèves par classe entre 1 et 50 (par exemple 26 ou 25,5).");
+    if (incoherents.length) return setEtat("Pour chaque ligne, le seuil de fermeture doit être inférieur au seuil d'ouverture.");
+    const v = Number(vigilance.replace(",", "."));
+    if (!Number.isFinite(v) || v < 0 || v > 5) return setEtat("La marge de vigilance doit être comprise entre 0 et 5 élèves par classe.");
     try {
-      await m.configurer(CLE_REGLAGES_CS, JSON.stringify({ ...actuels, seuilRangs: n }));
+      await m.configurer(CLE_REGLAGES_CS, JSON.stringify({ ...actuels, seuilRangs: n, seuils: lus, vigilance: v }));
       setEtat("Réglages enregistrés pour toute l'équipe.");
     } catch {
       setEtat("L'enregistrement a échoué. Réessayez.");
     }
   };
+  const champ = (c: CategorieSeuil, k: "ouverture" | "fermeture", libelle: string) => (
+    <input
+      className={`fr-input${illisibles.includes(`${c}-${k}`) || (incoherents.includes(c) && k === "fermeture") ? " fr-input--error" : ""}`}
+      inputMode="decimal"
+      aria-label={`${libelle} : seuil ${k === "ouverture" ? "d'ouverture" : "de fermeture"}`}
+      placeholder="—"
+      value={seuils[c][k]}
+      disabled={!admin}
+      onChange={(e) => setSeuils({ ...seuils, [c]: { ...seuils[c], [k]: e.target.value } })}
+    />
+  );
   return (
-    <PanneauLateral titre="Réglages de la carte scolaire" sousTitre="Communs à toute l'équipe" onFermer={onFermer}>
+    <PanneauLateral titre="Réglages de la carte scolaire" sousTitre="Communs à toute l'équipe" onFermer={onFermer} large>
       <div className="cs-reglages">
+        <h3 className="fr-h6 fr-mb-1w">Seuils d'ouverture et de fermeture</h3>
+        <p className="fr-text--sm">
+          En <strong>élèves par classe</strong> (sans les élèves d'ULIS ni d'UEMA, sur les classes ordinaires). Une école <strong>au-delà</strong> du seuil d'ouverture, ou <strong>en deçà</strong> du seuil de fermeture, est signalée dans les projections. Laissez vide un seuil que vous n'appliquez pas.
+        </p>
+        <table className="pj-taux cs-seuils">
+          <thead>
+            <tr>
+              <th scope="col">Écoles</th>
+              <th scope="col">Ouverture au-delà de</th>
+              <th scope="col">Fermeture en deçà de</th>
+            </tr>
+          </thead>
+          <tbody>
+            {CATEGORIES_SEUIL.map((c) => (
+              <tr key={c.cle} className={c.cle === "rep" ? "cs-seuils__ep" : ""}>
+                <th scope="row">
+                  {c.libelle}
+                  {c.cle === "rep" && <span className="fr-hint-text">Facultatif : l'emporte sur le genre d'école</span>}
+                </th>
+                <td>{champ(c.cle, "ouverture", c.libelle)}</td>
+                <td>{champ(c.cle, "fermeture", c.libelle)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {incoherents.length > 0 && <p className="fr-error-text fr-mt-0">Le seuil de fermeture doit être inférieur au seuil d'ouverture ({incoherents.map((c) => CATEGORIES_SEUIL.find((x) => x.cle === c)!.libelle).join(", ")}).</p>}
+        <div className="fr-input-group">
+          <label className="fr-label" htmlFor="cs-vigilance">
+            Marge de vigilance
+            <span className="fr-hint-text">En élèves par classe : une école à moins de cette marge d'un seuil est signalée « proche ». 1 par défaut ; 0 pour ne signaler que les seuils franchis.</span>
+          </label>
+          <input className="fr-input cs-reglages__court" id="cs-vigilance" inputMode="decimal" value={vigilance} onChange={(e) => setVigilance(e.target.value)} disabled={!admin} />
+        </div>
+
+        <h3 className="fr-h6 fr-mb-1w fr-mt-3w">Classements</h3>
         <div className="fr-input-group">
           <label className="fr-label" htmlFor="cs-seuil-rangs">
             Taille minimale d'une école classée
             <span className="fr-hint-text">Seules les écoles d'au moins ce nombre d'élèves figurent parmi les 10 plus fortes hausses ou baisses : dans une très petite école, quelques élèves font un fort pourcentage.</span>
           </label>
-          <input className="fr-input" id="cs-seuil-rangs" type="number" min={0} max={500} value={seuil} onChange={(e) => setSeuil(e.target.value)} disabled={!admin} />
+          <input className="fr-input cs-reglages__court" id="cs-seuil-rangs" type="number" min={0} max={500} value={seuil} onChange={(e) => setSeuil(e.target.value)} disabled={!admin} />
         </div>
         {admin ? (
           <button type="button" className="fr-btn" onClick={() => void enregistrer()}>Enregistrer</button>
@@ -609,7 +669,6 @@ function ReglagesCarteScolaire({ onFermer }: { onFermer: () => void }) {
           <p className="fr-text--sm texte-discret">Seul l'administrateur de l'outil modifie ces réglages.</p>
         )}
         {etat && <p className="fr-text--sm fr-mt-1w" role="status">{etat}</p>}
-        <p className="fr-text--sm texte-discret fr-mt-3w">Les seuils d'ouverture et de fermeture de classe, et les paramètres des projections, arrivent ici avec la prochaine version.</p>
       </div>
     </PanneauLateral>
   );

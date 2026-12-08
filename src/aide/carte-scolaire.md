@@ -53,14 +53,25 @@ L'onglet **Projections** prolonge les écoles filtrées jusqu'à l'une des trois
 - Le **tableau** : pour chaque école, sa dernière rentrée connue, la projection, l'écart, ses classes (sans les dispositifs ULIS ou UEMA) et ses élèves par classe **à classes constantes**. Les écoles qui baissent le plus viennent en premier.
 - **Fourchette** : affiche autour de chaque projection l'erreur passée de l'école (à défaut, celle du département), par rentrée projetée.
 - **Corriger du biais passé** : si les projections des rentrées passées prévoyaient en moyenne trop (ou pas assez) d'élèves, la projection est corrigée d'autant.
+- **RPI comme un tout** : les écoles d'un même RPI (d'après le dernier constat) sont additionnées sur une seule ligne, classes comprises, et jugées ensemble face aux seuils (ceux des écoles primaires). Un clic sur le RPI montre ses niveaux additionnés et la liste de ses écoles.
+- **Seulement les écoles à un seuil** : ne garde que les écoles au-delà d'un seuil ou proches de l'un d'eux (dès que des seuils sont saisis).
 
 Ces choix sont retenus sur votre poste avec le reste de la page.
+
+### Les seuils d'ouverture et de fermeture {#seuils}
+
+Une fois les seuils saisis dans les [réglages](#reglages), la colonne **Seuil** signale chaque école projetée :
+
+- **Ouverture** : ses élèves par classe dépassent le seuil d'ouverture ; **Fermeture** : ils sont en deçà du seuil de fermeture ;
+- **Ouverture à 3**, **Fermeture à 2** : l'école n'a pas franchi le seuil, mais elle en est proche (à moins de la marge de vigilance) ; le chiffre dit combien d'élèves de plus (ou de moins) la feraient basculer.
+
+Le survol du badge donne le détail. Le chiffre clé **À un seuil** compte ces écoles. Dans le détail d'une école, la **simulation** d'une classe de plus ou de moins redit aussitôt où elle en serait face à ses seuils.
 
 ### Le détail d'une école {#projection-ecole}
 
 Un clic sur le nom d'une école ouvre sa projection **niveau par niveau**, de la dernière rentrée connue à la rentrée choisie, avec :
 
-- **Simuler une classe de plus ou de moins** : les boutons − et + recalculent les élèves par classe ;
+- **Simuler une classe de plus ou de moins** : les boutons − et + recalculent les élèves par classe, et la situation face aux seuils ;
 - **D'où viennent les CP** : un camembert des grandes sections qui arrivent au CP, celles de l'école et celles des maternelles qui l'alimentent ;
 - **Les taux appliqués** : chaque passage d'un niveau au suivant, sa valeur, et d'où il vient (l'école elle-même, le département, ou 1 par défaut).
 
@@ -79,7 +90,15 @@ Le bouton **Méthode et paramètres** explique tout le calcul et donne les taux 
 
 ## Réglages {#reglages}
 
-Le bouton **Réglages** (l'icône à curseurs) ouvre les réglages de la page, communs à toute l'équipe ; seul l'administrateur de l'outil les modifie. Pour l'instant : la **taille minimale d'une école classée** parmi les 10 plus fortes hausses ou baisses (30 élèves par défaut).
+Le bouton **Réglages** (l'icône à curseurs) ouvre les réglages de la page, communs à toute l'équipe ; seul l'administrateur de l'outil les modifie.
+
+- **Seuils d'ouverture et de fermeture**, en élèves par classe (sans les élèves d'ULIS ni d'UEMA, sur les classes ordinaires) : une ligne par genre d'école (maternelle, élémentaire, primaire), et deux lignes facultatives pour les écoles **REP** et **REP+**, qui l'emportent sur le genre quand elles sont remplies (une valeur laissée vide reprend celle du genre). Laissez vide un seuil que vous n'appliquez pas ; les décimales sont permises (25,5). Le seuil de fermeture doit rester inférieur au seuil d'ouverture.
+- **Marge de vigilance** : en élèves par classe, l'écart sous lequel une école est dite « proche » d'un seuil (1 par défaut ; 0 pour ne signaler que les seuils franchis).
+- **Taille minimale d'une école classée** parmi les 10 plus fortes hausses ou baisses (30 élèves par défaut).
+
+![Les réglages de la carte scolaire](captures/carte-scolaire-reglages.png)
+
+Depuis l'onglet Projections, le lien **Saisir les seuils** ouvre directement ces réglages tant qu'aucun seuil n'est saisi.
 
 ## D'où viennent les chiffres {#sources}
 

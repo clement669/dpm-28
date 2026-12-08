@@ -306,11 +306,24 @@ async def main():
         await capturer("pilotage")
         await aller("#/indicateurs", 1800)
         await capturer("indicateurs")
-        # 0.34.0 : la carte scolaire (écoles fictives de 2009 à 2025, constat de 2026).
+        # 0.34.0 : la carte scolaire (écoles fictives de 2009 à 2025, constat de 2026), vue par
+        # l'administrateur, qui saisit les seuils (0.35.1).
+        await ouvrir("&admin=oui")
         await aller("#/carte-scolaire", 2500)
         await w.get_by_role("button", name="Filtres").click()
         await page.wait_for_timeout(400)
         await capturer("carte-scolaire")
+        await w.get_by_role("button", name="Filtres").click()
+        # 0.35.1 : les seuils d'ouverture et de fermeture, saisis dans les réglages.
+        await w.get_by_role("button", name="Réglages").click()
+        await page.wait_for_timeout(500)
+        for libelle, ouverture, fermeture in [("Maternelle", "27", "21"), ("Élémentaire", "26", "20"), ("Primaire", "24", "19"), ("REP", "22", "")]:
+            await w.get_by_label(f"{libelle} : seuil d'ouverture").fill(ouverture)
+            await w.get_by_label(f"{libelle} : seuil de fermeture").fill(fermeture)
+        await w.locator(".lateral").get_by_role("button", name="Enregistrer").evaluate("b => b.click()")
+        await page.wait_for_timeout(500)
+        await capturer("carte-scolaire-reglages")
+        await w.locator(".lateral").get_by_role("button", name="Fermer").first.click()
         # 0.35.0 : les projections, puis le détail d'une école.
         await w.get_by_role("tab", name="Projections").click()
         await page.wait_for_timeout(600)
@@ -318,6 +331,8 @@ async def main():
         await capturer("carte-scolaire-projections")
         await w.get_by_role("button", name="École élémentaire des Tilleuls").click()
         await page.wait_for_timeout(600)
+        await w.get_by_role("button", name="Une classe de moins").click()
+        await page.wait_for_timeout(200)
         await capturer("carte-scolaire-projection-ecole")
         await w.locator(".fenetre").get_by_role("button", name="Fermer").first.click()
         await w.get_by_role("tab", name="Écoles").click()

@@ -17,6 +17,7 @@
 import { Fiche } from "./annuaire";
 import { Constat, genreEcole } from "./constat";
 import { Annee, Badge, badgesEcole, NIVEAUX_HISTORIQUE, NiveauHistorique } from "./historique";
+import { lireSeuils, Seuils, SEUILS_VIDES, VIGILANCE_DEFAUT } from "./seuils";
 
 export type TypeEcole = "maternelle" | "elementaire" | "primaire" | "";
 export type Tendance = "hausse" | "baisse" | "stable";
@@ -316,6 +317,8 @@ export interface LigneRPI {
   uema: number;
   eleves: number;
   classes: number;
+  /** Les classes ordinaires, sans les regroupements ULIS. */
+  divisions: number;
   ed: number | null;
 }
 
@@ -335,6 +338,8 @@ export function rpis(constats: Constat[], rentree: string): LigneRPI[] {
       const classes = somme("clTotal");
       const ulis = somme("effULIS");
       const uema = somme("uema");
+      // Les classes ordinaires, sans les regroupements ULIS (que « Total Cl. » compte).
+      const divisions = cs.reduce((s, c) => s + ((c.clMat ?? 0) + (c.clElem ?? 0) || Math.max(0, (c.clTotal ?? 0) - (c.rgtULIS ?? ((c.effULIS ?? 0) > 0 ? 1 : 0)))), 0);
       return {
         code,
         detail: cs.find((c) => c.rpiDetail)?.rpiDetail ?? "",
@@ -346,7 +351,8 @@ export function rpis(constats: Constat[], rentree: string): LigneRPI[] {
         uema,
         eleves,
         classes,
-        ed: classes ? Math.round(((eleves - ulis - uema) / classes) * 100) / 100 : null,
+        divisions,
+        ed: divisions ? Math.round(((eleves - ulis - uema) / divisions) * 100) / 100 : null,
       };
     })
     .sort((a, b) => a.code.localeCompare(b.code, "fr", { numeric: true }));
@@ -366,15 +372,25 @@ export const CLE_REGLAGES_CS = "carteScolaire";
 export interface ReglagesCS {
   /** Taille minimale (en élèves) d'une école classée parmi les plus fortes hausses ou baisses. */
   seuilRangs: number;
+  /** 0.35.1 : les seuils d'ouverture et de fermeture (§SEUILS), et la marge de vigilance (élèves par classe). */
+  seuils: Seuils;
+  vigilance: number;
 }
 
-export const REGLAGES_CS_DEFAUT: ReglagesCS = { seuilRangs: 30 };
+export const REGLAGES_CS_DEFAUT: ReglagesCS = { seuilRangs: 30, seuils: SEUILS_VIDES, vigilance: VIGILANCE_DEFAUT };
 
 export function lireReglagesCS(brut: string | undefined): ReglagesCS {
   try {
     const o = JSON.parse(brut || "{}") as Partial<ReglagesCS>;
     const seuil = Number(o.seuilRangs);
-    return { ...REGLAGES_CS_DEFAUT, ...o, seuilRangs: Number.isFinite(seuil) && seuil >= 0 && seuil <= 500 ? Math.round(seuil) : REGLAGES_CS_DEFAUT.seuilRangs };
+    const vigilance = Number(o.vigilance);
+    return {
+      ...REGLAGES_CS_DEFAUT,
+      ...o,
+      seuilRangs: Number.isFinite(seuil) && seuil >= 0 && seuil <= 500 ? Math.round(seuil) : REGLAGES_CS_DEFAUT.seuilRangs,
+      seuils: lireSeuils(o.seuils),
+      vigilance: Number.isFinite(vigilance) && vigilance >= 0 && vigilance <= 5 ? vigilance : VIGILANCE_DEFAUT,
+    };
   } catch {
     return REGLAGES_CS_DEFAUT;
   }

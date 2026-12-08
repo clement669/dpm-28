@@ -2,12 +2,14 @@
  * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
  * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * §TESTS-0-35 — Tests de la version 0.35.0 : les projections de la carte scolaire.
+ * §TESTS-0-35 — Tests des versions 0.35 : les projections de la carte scolaire, les seuils, les RPI.
  */
 import { describe, expect, it } from "vitest";
 import { Constat } from "./constat";
 import { Annee, NiveauHistorique } from "./historique";
-import { biaisMoyen, contexte, controler, corriger, edDe, elevesDe, etatDepuisAnnee, marge, originesCP, projeter, tauxDepartement } from "./projections";
+import type { EcoleCS } from "./carteScolaire";
+import { biaisMoyen, construireLigne, contexte, controler, corriger, edDe, elevesDe, etatDepuisAnnee, marge, originesCP, projeter, tauxDepartement } from "./projections";
+import { aDesSeuils, diagnostic, incoherent, lireSeuils, seuilDe, SEUILS_VIDES, texteDiagnostic } from "./seuils";
 
 /** Une rentrée détaillée par niveau (comme celles des constats). */
 const annee = (an: number, niveaux: Partial<Record<NiveauHistorique, number>>, divisions = 4): Annee => {
@@ -82,5 +84,57 @@ describe("contrôle a posteriori", () => {
     expect(marge([], "X", 200)).toBe(10);
     const c = controler(series, constats, 2025, 2);
     expect(marge(c, "0289902B", 100)).toBe(Math.max(1, Math.abs(c[0].parEcole.get("0289902B")!)));
+  });
+});
+
+describe("seuils (0.35.1)", () => {
+  const s = lireSeuils({ elementaire: { ouverture: "26", fermeture: "20,5" }, rep: { ouverture: 24 }, primaire: { ouverture: 99, fermeture: "abc" } });
+  it("relit les seuils saisis et ignore les valeurs illisibles", () => {
+    expect(s.elementaire).toEqual({ ouverture: 26, fermeture: 20.5 });
+    expect(s.primaire).toEqual({ ouverture: null, fermeture: null });
+    expect(aDesSeuils(s)).toBe(true);
+    expect(aDesSeuils(SEUILS_VIDES)).toBe(false);
+    expect(incoherent({ ouverture: 20, fermeture: 21 })).toBe(true);
+  });
+  it("prend le seuil de l'éducation prioritaire s'il est rempli, celui du genre sinon", () => {
+    expect(seuilDe(s, "elementaire", "")).toEqual({ seuil: { ouverture: 26, fermeture: 20.5 }, categorie: "elementaire" });
+    expect(seuilDe(s, "elementaire", "REP")).toEqual({ seuil: { ouverture: 24, fermeture: 20.5 }, categorie: "rep" });
+    expect(seuilDe(s, "elementaire", "REP+")?.categorie).toBe("elementaire");
+    expect(seuilDe(s, "maternelle", "")).toBeNull();
+  });
+  it("dit où en est une école face à ses seuils", () => {
+    const e = s.elementaire;
+    // 4 classes : ouverture au-delà de 104 élèves, fermeture en deçà de 82.
+    expect(diagnostic(105, 4, e)).toEqual({ signal: "ouverture", eleves: 1, seuil: 26 });
+    expect(diagnostic(104, 4, e)).toEqual({ signal: "procheOuverture", eleves: 1, seuil: 26 });
+    expect(diagnostic(101, 4, e)).toEqual({ signal: "procheOuverture", eleves: 4, seuil: 26 });
+    expect(diagnostic(100, 4, e)).toBeNull();
+    expect(diagnostic(81, 4, e)).toEqual({ signal: "fermeture", eleves: 1, seuil: 20.5 });
+    expect(diagnostic(82, 4, e)).toEqual({ signal: "procheFermeture", eleves: 1, seuil: 20.5 });
+    expect(diagnostic(90, 4, e, 0)).toBeNull();
+    expect(texteDiagnostic({ signal: "procheFermeture", eleves: 2, seuil: 20.5 }).court).toBe("Fermeture à 2");
+  });
+});
+
+describe("lignes des projections (0.35.1)", () => {
+  const ctx = contexte(series, constats);
+  const p = projeter(ctx, 2026);
+  const ecole = (uai: string, type: "maternelle" | "elementaire", ep: "" | "REP" = "") => ({ uai, nom: uai, commune: "Chartres", type, ep, rpi: "RPI1" }) as unknown as EcoleCS;
+  const reglages = { seuils: lireSeuils({ primaire: { ouverture: 20 } }), vigilance: 1 };
+  it("additionne les écoles d'un RPI et lui applique le seuil des écoles primaires", () => {
+    const es = [ecole("0289901A", "maternelle"), ecole("0289902B", "elementaire")];
+    const l = construireLigne(es, es.map((e) => p.get(e.uai)!), { cible: 2026, controles: [] }, 0, { corriger: false }, reglages, "RPI1")!;
+    const seules = es.map((e) => construireLigne([e], [p.get(e.uai)!], { cible: 2026, controles: [] }, 0, { corriger: false }, reglages)!);
+    expect(l).toMatchObject({ cle: "rpi:RPI1", nom: "RPI RPI1", type: "primaire", divisions: 7, depart: 76 + 96 });
+    expect(l.projete).toBe(seules[0].projete + seules[1].projete);
+    expect(l.diag?.signal).toBe(l.ed! > 20 ? "ouverture" : l.ed! > 19 ? "procheOuverture" : undefined);
+    expect(seules[1].diag).toBeNull();
+  });
+  it("corrige du biais passé les élèves projetés", () => {
+    const e = ecole("0289902B", "elementaire");
+    const brut = construireLigne([e], [p.get(e.uai)!], { cible: 2026, controles: [] }, 0.1, { corriger: false }, reglages)!;
+    const corr = construireLigne([e], [p.get(e.uai)!], { cible: 2026, controles: [] }, 0.1, { corriger: true }, reglages)!;
+    expect(corr.projete).toBe(Math.round(brut.projete / 1.1));
+    expect(corr.brut).toBe(brut.projete);
   });
 });

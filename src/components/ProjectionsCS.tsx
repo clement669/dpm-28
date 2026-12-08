@@ -12,14 +12,16 @@
  * qui explique tout le calcul, avec les taux du département et le contrôle a posteriori.
  */
 import { useMemo, useState } from "react";
+import { useMagasin } from "../donnees/magasin";
 import { Series } from "../hooks/useSeries";
-import { EcoleCS } from "../lib/carteScolaire";
+import { CLE_REGLAGES_CS, EcoleCS, lireReglagesCS, ReglagesCS } from "../lib/carteScolaire";
 import { Constat } from "../lib/constat";
 import { LIBELLES_NIVEAUX, NIVEAUX_HISTORIQUE, pourcentage } from "../lib/historique";
 import {
-  biaisMoyen, CLES_TAUX, contexte, controler, Controle, corriger, edDe, elevesDe, EFFECTIF_MIN_TAUX, LIBELLES_TAUX, marge, originesCP, projeter, ProjectionEcole,
+  biaisMoyen, CLES_TAUX, construireLigne, contexte, controler, Controle, corriger, edDe, elevesDe, EFFECTIF_MIN_TAUX, LIBELLES_TAUX, LigneProj, originesCP, projeter, ProjectionEcole,
   TAUX_MAX, TAUX_MIN, tauxDepartement, TENDANCE_MAX,
 } from "../lib/projections";
+import { aDesSeuils, CATEGORIES_SEUIL, Diagnostic, diagnostic, seuilDe, texteDiagnostic } from "../lib/seuils";
 import { Fenetre } from "./Fenetre";
 import { PanneauLateral } from "./PanneauLateral";
 
@@ -31,6 +33,9 @@ export interface OptionsProjection {
   horizon: number;
   fourchette: boolean;
   corriger: boolean;
+  /** 0.35.1 : un RPI compté comme une seule école ; seulement les écoles à un seuil. */
+  rpi: boolean;
+  seuilsSeuls: boolean;
 }
 
 /** Les projections et le contrôle a posteriori, calculés une fois pour la page. */
@@ -53,36 +58,57 @@ export function useProjections(s: Series, constats: Constat[], horizon: number) 
 
 type Projections = ReturnType<typeof useProjections>;
 
-interface LigneProj {
-  ecole: EcoleCS;
-  p: ProjectionEcole;
-  depart: number;
-  projete: number;
-  marge: number;
-  ed: number | null;
+/** Le badge d'un diagnostic de seuil. */
+function BadgeSeuil({ d, muet = false }: { d: Diagnostic | null; muet?: boolean }) {
+  if (!d) return null;
+  const t = texteDiagnostic(d);
+  return (
+    <span className={`fr-badge fr-badge--sm fr-badge--no-icon ${t.classe}`} title={muet ? undefined : t.long} aria-hidden={muet || undefined}>
+      {t.court}
+      {!muet && <span className="fr-sr-only"> : {t.long}</span>}
+    </span>
+  );
 }
 
-export function OngletProjections({ ecoles, pr, options, onOptions, onMethode }: { ecoles: EcoleCS[]; pr: Projections; options: OptionsProjection; onOptions: (o: Partial<OptionsProjection>) => void; onMethode: () => void }) {
-  const [detail, setDetail] = useState<LigneProj | null>(null);
+export function OngletProjections({ ecoles, pr, options, onOptions, onMethode, onReglages }: { ecoles: EcoleCS[]; pr: Projections; options: OptionsProjection; onOptions: (o: Partial<OptionsProjection>) => void; onMethode: () => void; onReglages: () => void }) {
+  const m = useMagasin();
+  const reglages = lireReglagesCS(m.configuration[CLE_REGLAGES_CS]);
+  const avecSeuils = aDesSeuils(reglages.seuils);
+  const [detail, setDetail] = useState<string | null>(null);
   const [nombre, setNombre] = useState(50);
   const biais = biaisMoyen(pr.controles);
-  const lignes = useMemo(() => {
+  const toutes = useMemo(() => {
     const r: LigneProj[] = [];
+    const groupes = new Map<string, EcoleCS[]>();
     for (const e of ecoles) {
       const p = pr.projections.get(e.uai);
-      const fin = p?.annees.get(pr.cible);
-      const debut = p?.annees.get(p.base);
-      if (!p || !fin || !debut) continue;
-      const brut = elevesDe(fin);
-      const projete = options.corriger ? corriger(brut, biais) : brut;
-      r.push({ ecole: e, p, depart: elevesDe(debut), projete, marge: marge(pr.controles, e.uai, projete) * (pr.cible - p.base), ed: edDe(fin) });
+      if (!p || !p.annees.get(pr.cible)) continue;
+      if (options.rpi && e.rpi) groupes.set(e.rpi, [...(groupes.get(e.rpi) ?? []), e]);
+      else {
+        const l = construireLigne([e], [p], pr, biais, options, reglages);
+        if (l) r.push(l);
+      }
+    }
+    for (const [code, es] of groupes) {
+      const l = construireLigne(es, es.map((e) => pr.projections.get(e.uai)!), pr, biais, options, reglages, es.length > 1 ? code : "");
+      if (l) r.push(l);
     }
     return r.sort((a, b) => a.projete - a.depart - (b.projete - b.depart));
-  }, [ecoles, pr, options.corriger, biais]);
+  }, [ecoles, pr, options.corriger, options.rpi, biais, m.configuration[CLE_REGLAGES_CS]]);
+  const lignes = options.seuilsSeuls && avecSeuils ? toutes.filter((l) => l.diag) : toutes;
   const total = lignes.reduce((s, l) => s + l.projete, 0);
   const totalDepart = lignes.reduce((s, l) => s + l.depart, 0);
   const margeTotale = Math.round(total * (pr.controles.length ? pr.controles.reduce((s, c) => s + Math.abs(c.biais), 0) / pr.controles.length : 0.02) * options.horizon);
-  const estimees = lignes.filter((l) => l.p.annees.get(l.p.base)?.estime).length;
+  const estimees = lignes.filter((l) => l.estime).length;
+  const signales = toutes.filter((l) => l.diag);
+  const franchis = signales.filter((l) => l.diag!.signal === "ouverture" || l.diag!.signal === "fermeture").length;
+  const enRpi = ecoles.some((e) => e.rpi);
+  const ouverte = detail ? (toutes.find((l) => l.cle === detail) ?? (() => {
+    // Une école d'un RPI ouverte depuis le détail du RPI.
+    const e = ecoles.find((x) => x.uai === detail);
+    const p = e && pr.projections.get(e.uai);
+    return e && p ? construireLigne([e], [p], pr, biais, options, reglages) : null;
+  })()) : null;
 
   return (
     <section aria-label="Projections">
@@ -103,6 +129,18 @@ export function OngletProjections({ ecoles, pr, options, onOptions, onMethode }:
           <input type="checkbox" className="fr-toggle__input" id="pj-corriger" checked={options.corriger} onChange={(e) => onOptions({ corriger: e.target.checked })} disabled={!pr.controles.length} />
           <label className="fr-toggle__label" htmlFor="pj-corriger">Corriger du biais passé</label>
         </div>
+        {enRpi && (
+          <div className="fr-toggle fr-toggle--label-left pj-interrupteur">
+            <input type="checkbox" className="fr-toggle__input" id="pj-rpi" checked={options.rpi} onChange={(e) => onOptions({ rpi: e.target.checked })} />
+            <label className="fr-toggle__label" htmlFor="pj-rpi">RPI comme un tout</label>
+          </div>
+        )}
+        {avecSeuils && (
+          <div className="fr-toggle fr-toggle--label-left pj-interrupteur">
+            <input type="checkbox" className="fr-toggle__input" id="pj-seuils" checked={options.seuilsSeuls} onChange={(e) => onOptions({ seuilsSeuls: e.target.checked })} />
+            <label className="fr-toggle__label" htmlFor="pj-seuils">Seulement les écoles à un seuil</label>
+          </div>
+        )}
         <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary fr-btn--icon-left fr-icon-information-line" onClick={onMethode}>Méthode et paramètres</button>
       </div>
 
@@ -119,20 +157,35 @@ export function OngletProjections({ ecoles, pr, options, onOptions, onMethode }:
         </div>
         <div className="cs-chiffre">
           <span className="cs-chiffre__titre">Fiabilité passée</span>
-          <span className="cs-chiffre__valeur">{pr.controles.length ? `${nf(pr.controles[0].erreurRelative * 100, 1)} %` : "—"}</span>
+          <span className="cs-chiffre__valeur">{pr.controles.length ? `${nf(pr.controles[0].erreurRelative * 100, 1)}\u00a0%` : "—"}</span>
           <span className="cs-chiffre__ecart">
             {pr.controles.length ? <>erreur moyenne par école en {pr.controles[0].an} ; biais {signe(Math.round(biais * 1000) / 10, 1)} %</> : "pas encore de rentrée à comparer"}
           </span>
         </div>
-        <div className="cs-chiffre">
-          <span className="cs-chiffre__titre">Écoles projetées</span>
-          <span className="cs-chiffre__valeur">{nf(lignes.length)}</span>
-          <span className="cs-chiffre__ecart">{estimees ? `dont ${estimees} à maternelle estimée (sans constat)` : "toutes à partir d'un détail par niveau"}</span>
-        </div>
+        {avecSeuils ? (
+          <div className="cs-chiffre">
+            <span className="cs-chiffre__titre">À un seuil en {pr.cible}</span>
+            <span className="cs-chiffre__valeur">{nf(signales.length)}</span>
+            <span className="cs-chiffre__ecart">{signales.length ? `${franchis} au-delà d'un seuil, ${signales.length - franchis} proche${signales.length - franchis > 1 ? "s" : ""} (sur ${toutes.length})` : `sur ${toutes.length} ${options.rpi ? "écoles ou RPI" : "écoles"} projeté${toutes.length > 1 ? "s" : ""}`}</span>
+          </div>
+        ) : (
+          <div className="cs-chiffre">
+            <span className="cs-chiffre__titre">{options.rpi ? "Écoles ou RPI projetés" : "Écoles projetées"}</span>
+            <span className="cs-chiffre__valeur">{nf(lignes.length)}</span>
+            <span className="cs-chiffre__ecart">{estimees ? `dont ${estimees} à maternelle estimée (sans constat)` : "toutes à partir d'un détail par niveau"}</span>
+          </div>
+        )}
       </div>
 
+      {!avecSeuils && (
+        <p className="pj-invite fr-text--sm">
+          <span className="fr-icon-equalizer-line fr-icon--sm" aria-hidden="true" /> Pour repérer les écoles proches d'une ouverture ou d'une fermeture de classe, saisissez vos seuils dans les réglages de la page.
+          <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-ml-1w" onClick={onReglages}>Saisir les seuils</button>
+        </p>
+      )}
+
       {lignes.length === 0 ? (
-        <p className="etat-vide">Aucune école à projeter pour ces filtres.</p>
+        <p className="etat-vide">{options.seuilsSeuls && avecSeuils ? "Aucune école proche d'un seuil pour ces filtres." : "Aucune école à projeter pour ces filtres."}</p>
       ) : (
         <div className="fr-table fr-table--sm fr-table--no-caption cs-tableau">
           <div className="fr-table__wrapper">
@@ -148,30 +201,32 @@ export function OngletProjections({ ecoles, pr, options, onOptions, onMethode }:
                       <th scope="col">Écart</th>
                       <th scope="col" title="Classes ordinaires, sans les dispositifs ULIS et UEMA, à leur nombre de la dernière rentrée">Classes</th>
                       <th scope="col" title="Élèves par classe, à classes constantes, sans les élèves d'ULIS et d'UEMA">E/D projeté</th>
+                      {avecSeuils && <th scope="col">Seuil</th>}
                     </tr>
                   </thead>
                   <tbody>
                     {lignes.slice(0, nombre).map((l) => {
                       const d = l.projete - l.depart;
                       return (
-                        <tr key={l.ecole.uai}>
+                        <tr key={l.cle}>
                           <th scope="row">
-                            <button type="button" className="cs-tableau__ecole" onClick={() => setDetail(l)} title="Voir le détail de la projection">{l.ecole.nom}</button>
+                            <button type="button" className="cs-tableau__ecole" onClick={() => setDetail(l.cle)} title="Voir le détail de la projection">{l.nom}</button>
                             <span className="cs-tableau__commune">
-                              {l.ecole.commune}
-                              {l.p.annees.get(l.p.base)?.estime ? " · maternelle estimée" : ""}
+                              {l.rpi ? `${l.ecoles.length} écoles · ${l.commune}` : l.commune}
+                              {l.estime ? " · maternelle estimée" : ""}
                             </span>
                           </th>
                           <td className="cs-nombre">
-                            {nf(l.depart)} <span className="texte-discret">({l.p.base})</span>
+                            {nf(l.depart)} <span className="texte-discret">({l.baseTexte})</span>
                           </td>
                           <td className="cs-nombre">
                             <strong>{nf(l.projete)}</strong>
                             {options.fourchette && <span className="pj-marge"> ± {nf(l.marge)}</span>}
                           </td>
                           <td className={`cs-nombre${d > 0 ? " cs-hausse" : d < 0 ? " cs-baisse" : ""}`}>{signe(d)}</td>
-                          <td className="cs-nombre">{nf(l.p.annees.get(pr.cible)?.divisions)}</td>
+                          <td className="cs-nombre">{nf(l.divisions)}</td>
                           <td className="cs-nombre">{nf(l.ed, 1)}</td>
+                          {avecSeuils && <td><BadgeSeuil d={l.diag} /></td>}
                         </tr>
                       );
                     })}
@@ -190,7 +245,7 @@ export function OngletProjections({ ecoles, pr, options, onOptions, onMethode }:
       <p className="fr-text--xs texte-discret fr-mt-2w">
         Une projection est un calcul, pas une prévision : elle prolonge les passages d'un niveau à l'autre observés ces trois dernières années. Les écoles qui baissent le plus viennent en premier.
       </p>
-      {detail && <DetailProjection ligne={detail} pr={pr} ecoles={ecoles} options={options} onFermer={() => setDetail(null)} />}
+      {ouverte && <DetailProjection ligne={ouverte} pr={pr} ecoles={ecoles} options={options} reglages={reglages} onEcole={setDetail} onFermer={() => setDetail(null)} />}
     </section>
   );
 }
@@ -237,29 +292,37 @@ export function Camembert({ parts, titre }: { parts: { libelle: string; valeur: 
   );
 }
 
-function DetailProjection({ ligne: l, pr, ecoles, options, onFermer }: { ligne: LigneProj; pr: Projections; ecoles: EcoleCS[]; options: OptionsProjection; onFermer: () => void }) {
+function DetailProjection({ ligne: l, pr, ecoles, options, reglages, onEcole, onFermer }: { ligne: LigneProj; pr: Projections; ecoles: EcoleCS[]; options: OptionsProjection; reglages: ReglagesCS; onEcole: (cle: string) => void; onFermer: () => void }) {
   const [ecart, setEcart] = useState(0);
-  const ans = [...l.p.annees.keys()].sort((a, b) => a - b);
-  const niveaux = NIVEAUX_HISTORIQUE.filter((n) => ans.some((a) => (l.p.annees.get(a)!.niveaux[n] ?? 0) > 0));
-  const origines = originesCP(pr.ctx, pr.projections, l.ecole.uai, pr.cible);
+  const seule = l.projections.length === 1 ? l.projections[0] : null;
+  const ans = [...l.annees.keys()].sort((a, b) => a - b);
+  const niveaux = NIVEAUX_HISTORIQUE.filter((n) => ans.some((a) => (l.annees.get(a)!.niveaux[n] ?? 0) > 0));
+  // L'origine des futurs CP : les grandes sections qui arrivent dans les écoles du groupe.
+  const parOrigine = new Map<string, number>();
+  for (const p of l.projections) for (const o of originesCP(pr.ctx, pr.projections, p.uai, pr.cible)) parOrigine.set(o.uai, (parOrigine.get(o.uai) ?? 0) + o.gs);
+  const origines = [...parOrigine].map(([uai, gs]) => ({ uai, gs })).sort((a, b) => b.gs - a.gs);
   const nom = (uai: string) => ecoles.find((e) => e.uai === uai)?.nom ?? uai;
-  const fin = l.p.annees.get(pr.cible)!;
-  const divisions = (fin.divisions ?? 0) + ecart;
+  const fin = l.annees.get(pr.cible)!;
+  const divisions = (l.divisions ?? 0) + ecart;
   const dispositifs = (fin.classes ?? 0) - (fin.divisions ?? 0);
-  const edSimule = edDe(fin, divisions > 0 ? divisions : null);
-  const t = l.p.tendance;
+  const edSimule = divisions > 0 ? l.ordinaires / divisions : null;
+  const s = seuilDe(reglages.seuils, l.type, l.ep);
+  const diagSimule = s ? diagnostic(l.ordinaires, divisions, s.seuil, reglages.vigilance) : null;
+  const libelleSeuil = s ? CATEGORIES_SEUIL.find((c) => c.cle === s.categorie)!.libelle : "";
+  const t = seule?.tendance;
   return (
-    <Fenetre titre={`${l.ecole.nom} : projection jusqu'à ${pr.cible}`} onFermer={onFermer} large>
+    <Fenetre titre={`${l.nom} : projection jusqu'à ${pr.cible}`} onFermer={onFermer} large>
       <p className="fr-text--sm texte-discret">
-        Départ : rentrée {l.p.base} ({l.p.annees.get(l.p.base)!.estime ? "maternelle estimée, faute de constat" : "connue niveau par niveau"}).
-        {options.corriger ? " Les totaux du tableau de la page sont corrigés du biais passé ; ce détail montre le calcul brut." : ""}
+        {l.rpi ? <>Les {l.ecoles.length} écoles du RPI, additionnées. </> : null}
+        Départ : rentrée {l.baseTexte} ({l.estime ? "maternelle estimée, faute de constat" : "connue niveau par niveau"}).
+        {options.corriger ? ` Projection corrigée du biais passé : ${nf(l.projete)} élèves au lieu de ${nf(l.brut)} ; le tableau ci-dessous montre le calcul brut.` : ""}
       </p>
       <div className="fr-table fr-table--sm fr-table--no-caption dans-le-temps__tableau">
         <div className="fr-table__wrapper">
           <div className="fr-table__container">
             <div className="fr-table__content">
               <table>
-                <caption>Élèves par niveau, de {l.p.base} à {pr.cible}</caption>
+                <caption>Élèves par niveau, de {ans[0]} à {pr.cible}</caption>
                 <thead>
                   <tr>
                     <th scope="col">Rentrée</th>
@@ -272,7 +335,7 @@ function DetailProjection({ ligne: l, pr, ecoles, options, onFermer }: { ligne: 
                 </thead>
                 <tbody>
                   {ans.map((a) => {
-                    const e = l.p.annees.get(a)!;
+                    const e = l.annees.get(a)!;
                     return (
                       <tr key={a} className={e.projete ? "pj-projete" : ""}>
                         <th scope="row">{a}{e.projete ? " (projetée)" : ""}</th>
@@ -296,62 +359,95 @@ function DetailProjection({ ligne: l, pr, ecoles, options, onFermer }: { ligne: 
           <h3 className="fr-h6 fr-mb-1w">Simuler une classe de plus ou de moins</h3>
           <div className="pj-simulation">
             <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-icon-subtract-line" aria-label="Une classe de moins" disabled={divisions <= 1} onClick={() => setEcart(ecart - 1)} />
-            <span className="pj-simulation__valeur">
+            <span className="pj-simulation__valeur" aria-live="polite">
               <strong>{nf(divisions)}</strong> classe{divisions > 1 ? "s" : ""}
-              {ecart !== 0 && <span className="texte-discret"> ({signe(ecart)})</span>}
+              {ecart !== 0 && <span className="texte-discret"> ({ecart > 0 ? "ouverture" : "fermeture"}{Math.abs(ecart) > 1 ? ` de ${Math.abs(ecart)}` : ""})</span>}
             </span>
             <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-icon-add-line" aria-label="Une classe de plus" onClick={() => setEcart(ecart + 1)} />
           </div>
           {dispositifs > 0 && <p className="fr-text--xs texte-discret fr-mb-1w">Classes ordinaires, sans {dispositifs > 1 ? `les ${dispositifs} dispositifs` : "le dispositif"} ULIS ou UEMA.</p>}
-          <p className="fr-mb-0">
+          <p className="fr-mb-1w">
             En {pr.cible} : <strong>{nf(edSimule, 1)}</strong> élèves par classe
-            {ecart !== 0 && <span className="texte-discret"> (au lieu de {nf(edDe(fin), 1)})</span>}.
+            {ecart !== 0 && <span className="texte-discret"> (au lieu de {nf(l.ed, 1)})</span>}.
           </p>
+          {s ? (
+            <>
+              <p className="fr-text--sm fr-mb-1w">
+                {diagSimule ? <BadgeSeuil d={diagSimule} muet /> : <span className="fr-badge fr-badge--sm fr-badge--no-icon fr-badge--success">Entre les seuils</span>}{" "}
+                {diagSimule ? texteDiagnostic(diagSimule).long : null}
+              </p>
+              <p className="fr-text--xs texte-discret fr-mb-0">
+                Seuils ({libelleSeuil}) : {s.seuil.ouverture !== null ? `ouverture au-delà de ${nf(s.seuil.ouverture, 1)}` : "pas de seuil d'ouverture"}, {s.seuil.fermeture !== null ? `fermeture en deçà de ${nf(s.seuil.fermeture, 1)}` : "pas de seuil de fermeture"} élèves par classe.
+              </p>
+            </>
+          ) : (
+            <p className="fr-text--xs texte-discret fr-mb-0">Pas de seuil saisi pour ce genre d'école (réglages de la page).</p>
+          )}
         </section>
         {origines.length > 0 && (
           <section className="pj-detail__bloc">
             <h3 className="fr-h6 fr-mb-1w">D'où viennent les CP de {pr.cible}</h3>
-            <Camembert titre="Grandes sections qui arrivent au CP" parts={origines.map((o) => ({ libelle: o.uai === l.ecole.uai ? "Ses propres GS" : nom(o.uai), valeur: o.gs }))} />
-            <p className="fr-text--xs texte-discret fr-mb-0">Grandes sections de {pr.cible - 1} (connues ou projetées), multipliées par le taux GS → CP de l'école ({taux(l.p.taux["gs>cp"].valeur)}).</p>
+            <Camembert titre="Grandes sections qui arrivent au CP" parts={origines.map((o) => ({ libelle: l.ecoles.length === 1 && o.uai === l.ecoles[0].uai ? "Ses propres GS" : nom(o.uai), valeur: o.gs }))} />
+            <p className="fr-text--xs texte-discret fr-mb-0">
+              Grandes sections de {pr.cible - 1} (connues ou projetées){seule ? `, multipliées par le taux GS → CP de l'école (${taux(seule.taux["gs>cp"].valeur)})` : ", qui passent au CP de l'une des écoles du RPI"}.
+            </p>
           </section>
         )}
       </div>
 
-      <details className="pj-tiroir" open>
-        <summary>Les taux appliqués à cette école</summary>
-        <table className="pj-taux">
-          <thead>
-            <tr>
-              <th scope="col">Passage</th>
-              <th scope="col">Taux</th>
-              <th scope="col">D'où il vient</th>
-            </tr>
-          </thead>
-          <tbody>
-            {CLES_TAUX.filter((c) => niveaux.includes(c.split(">")[1] as never) || niveaux.includes(c.split(">")[0] as never)).map((c) => {
-              const x = l.p.taux[c];
+      {l.rpi ? (
+        <section className="pj-tiroir">
+          <h3 className="fr-h6 fr-mb-1w">Les écoles du RPI</h3>
+          <ul className="pj-rpi">
+            {l.projections.map((p) => {
+              const e = l.ecoles.find((x) => x.uai === p.uai)!;
+              const fe = p.annees.get(pr.cible)!;
               return (
-                <tr key={c}>
-                  <th scope="row">{LIBELLES_TAUX[c]}</th>
-                  <td className="cs-nombre">{taux(x.valeur)}</td>
-                  <td className="fr-text--sm">
-                    {x.source === "école"
-                      ? `de l'école : ${nf(x.arrivee)} élèves arrivés pour ${nf(x.depart)} au départ (rentrées ${x.rentrees.join(", ")})`
-                      : x.source === "département"
-                        ? `du département (l'école n'a pas ${EFFECTIF_MIN_TAUX} élèves au départ sur ses trois derniers passages)`
-                        : "par défaut : 1 (pas assez de données)"}
-                  </td>
-                </tr>
+                <li key={p.uai}>
+                  <button type="button" className="cs-tableau__ecole" onClick={() => onEcole(p.uai)}>{e.nom}</button>
+                  <span className="texte-discret"> ({e.commune})</span> : {nf(elevesDe(p.annees.get(p.base)!))} → <strong>{nf(elevesDe(fe))}</strong> élèves, {nf(fe.divisions)} classe{(fe.divisions ?? 0) > 1 ? "s" : ""}
+                </li>
               );
             })}
-            <tr>
-              <th scope="row">TPS et PS</th>
-              <td className="cs-nombre">{signe(Math.round(t.valeur * 1000) / 10, 1)} %/an</td>
-              <td className="fr-text--sm">{t.base === "aucune" ? "pas de tendance connue : effectif reconduit" : `tendance de ${t.base === "maternelle" ? "sa maternelle" : "ses élèves"} de ${t.de} à ${t.a}`}</td>
-            </tr>
-          </tbody>
-        </table>
-      </details>
+          </ul>
+        </section>
+      ) : seule && t ? (
+        <details className="pj-tiroir" open>
+          <summary>Les taux appliqués à cette école</summary>
+          <table className="pj-taux">
+            <thead>
+              <tr>
+                <th scope="col">Passage</th>
+                <th scope="col">Taux</th>
+                <th scope="col">D'où il vient</th>
+              </tr>
+            </thead>
+            <tbody>
+              {CLES_TAUX.filter((c) => niveaux.includes(c.split(">")[1] as never) || niveaux.includes(c.split(">")[0] as never)).map((c) => {
+                const x = seule.taux[c];
+                return (
+                  <tr key={c}>
+                    <th scope="row">{LIBELLES_TAUX[c]}</th>
+                    <td className="cs-nombre">{taux(x.valeur)}</td>
+                    <td className="fr-text--sm">
+                      {x.source === "école"
+                        ? `de l'école : ${nf(x.arrivee)} élèves arrivés pour ${nf(x.depart)} au départ (rentrées ${x.rentrees.join(", ")})`
+                        : x.source === "département"
+                          ? `du département (l'école n'a pas ${EFFECTIF_MIN_TAUX} élèves au départ sur ses trois derniers passages)`
+                          : "par défaut : 1 (pas assez de données)"}
+                    </td>
+                  </tr>
+                );
+              })}
+              <tr>
+                <th scope="row">TPS et PS</th>
+                <td className="cs-nombre">{signe(Math.round(t.valeur * 1000) / 10, 1)} %/an</td>
+                <td className="fr-text--sm">{t.base === "aucune" ? "pas de tendance connue : effectif reconduit" : `tendance de ${t.base === "maternelle" ? "sa maternelle" : "ses élèves"} de ${t.de} à ${t.a}`}</td>
+              </tr>
+            </tbody>
+          </table>
+        </details>
+      ) : null}
     </Fenetre>
   );
 }

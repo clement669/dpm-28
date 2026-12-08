@@ -32,7 +32,9 @@
  * réel. Il en sort un biais (la projection a-t-elle tendance à trop prévoir ?) et une erreur
  * moyenne, qui servent à corriger la projection ou à l'entourer d'une fourchette.
  */
+import type { EcoleCS, ReglagesCS, TypeEcole } from "./carteScolaire";
 import { Constat } from "./constat";
+import { diagnostic, Diagnostic, seuilDe } from "./seuils";
 import { Annee, NIVEAUX_HISTORIQUE, NiveauHistorique } from "./historique";
 
 export type Niveau = NiveauHistorique;
@@ -364,3 +366,98 @@ export const biaisMoyen = (controles: Controle[]) => (controles.length ? control
 
 /** Une projection corrigée du biais passé (si elle prévoyait 3 % de trop, on retire ces 3 %). */
 export const corriger = (projete: number, biais: number) => Math.round(projete / (1 + biais));
+
+// ---------------------------------------------------------------------------
+// Les lignes du tableau (école ou RPI)
+
+/** Les élèves des classes ordinaires (sans ULIS ni UEMA). */
+export const ordinairesDe = (e: Etat) => NIVEAUX_HISTORIQUE.reduce((s, n) => s + e.niveaux[n], 0);
+
+/** Plusieurs rentrées additionnées (les écoles d'un RPI). */
+export function sommeEtats(etats: Etat[]): Etat {
+  const niveaux = Object.fromEntries(NIVEAUX_HISTORIQUE.map((n) => [n, etats.reduce((s, e) => s + e.niveaux[n], 0)])) as Etat["niveaux"];
+  const total = (k: "classes" | "divisions") => (etats.every((e) => e[k] === null) ? null : etats.reduce((s, e) => s + (e[k] ?? 0), 0));
+  return { niveaux, ulis: etats.reduce((s, e) => s + e.ulis, 0), uema: etats.reduce((s, e) => s + e.uema, 0), classes: total("classes"), divisions: total("divisions"), estime: etats.some((e) => e.estime), projete: etats.some((e) => e.projete) };
+}
+
+/** Une ligne du tableau : une école, ou un RPI compté comme un tout. */
+export interface LigneProj {
+  cle: string;
+  nom: string;
+  commune: string;
+  rpi: string;
+  ecoles: EcoleCS[];
+  projections: ProjectionEcole[];
+  /** La dernière rentrée connue (la plus récente des écoles du groupe) et son libellé. */
+  base: number;
+  baseTexte: string;
+  /** Les rentrées connues puis projetées, additionnées. */
+  annees: Map<number, Etat>;
+  depart: number;
+  brut: number;
+  projete: number;
+  marge: number;
+  /** Élèves des classes ordinaires projetés (corrigés du biais si demandé) et classes ordinaires. */
+  ordinaires: number;
+  divisions: number | null;
+  ed: number | null;
+  type: TypeEcole;
+  ep: "" | "REP" | "REP+";
+  estime: boolean;
+  diag: Diagnostic | null;
+}
+
+/**
+ * §PROJECTIONS-LIGNES — Version 0.35.1 : une ligne du tableau des projections, pour une école ou
+ * pour les écoles d'un RPI additionnées (`rpi` : le code du RPI). Les élèves projetés peuvent être
+ * corrigés du biais passé ; le diagnostic de seuil porte sur les élèves des classes ordinaires.
+ */
+export function construireLigne(
+  ecoles: EcoleCS[],
+  projections: ProjectionEcole[],
+  pr: { cible: number; controles: Controle[] },
+  biais: number,
+  options: { corriger: boolean },
+  reglages: Pick<ReglagesCS, "seuils" | "vigilance">,
+  rpi = "",
+): LigneProj | null {
+  const bases = projections.map((p) => p.base);
+  const base = Math.max(...bases);
+  const annees = new Map<number, Etat>();
+  for (let an = projections.length > 1 ? base : Math.min(...bases); an <= pr.cible; an++) {
+    const etats = projections.map((p) => p.annees.get(an));
+    if (etats.every((e): e is Etat => !!e)) annees.set(an, projections.length > 1 ? sommeEtats(etats) : etats[0]);
+  }
+  const fin = annees.get(pr.cible);
+  if (!fin) return null;
+  const brut = elevesDe(fin);
+  const projete = options.corriger ? corriger(brut, biais) : brut;
+  const ordinaires = Math.round(ordinairesDe(fin) * (brut ? projete / brut : 1));
+  const types = new Set(ecoles.map((e) => e.type));
+  const type: TypeEcole = types.size === 1 ? [...types][0] : "primaire";
+  const ep = ecoles.some((e) => e.ep === "REP+") ? "REP+" : ecoles.some((e) => e.ep === "REP") ? "REP" : "";
+  const s = seuilDe(reglages.seuils, type, ep);
+  const premiere = ecoles[0];
+  return {
+    cle: rpi ? `rpi:${rpi}` : premiere.uai,
+    nom: rpi ? `RPI ${rpi}` : premiere.nom,
+    commune: [...new Set(ecoles.map((e) => e.commune))].join(", "),
+    rpi,
+    ecoles,
+    projections,
+    base,
+    baseTexte: Math.min(...bases) === base ? String(base) : `${Math.min(...bases)}-${base}`,
+    annees,
+    depart: projections.reduce((t, p) => t + elevesDe(p.annees.get(p.base)!), 0),
+    brut,
+    projete,
+    marge: projections.reduce((t, p) => t + marge(pr.controles, p.uai, elevesDe(p.annees.get(pr.cible)!)) * (pr.cible - p.base), 0),
+    ordinaires,
+    divisions: fin.divisions,
+    ed: fin.divisions ? Math.round((ordinaires / fin.divisions) * 100) / 100 : null,
+    type,
+    ep,
+    estime: projections.some((p) => p.annees.get(p.base)?.estime),
+    diag: s ? diagnostic(ordinaires, fin.divisions, s.seuil, reglages.vigilance) : null,
+  };
+}

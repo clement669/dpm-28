@@ -7712,3 +7712,16 @@ ol[class]:not(.fr-text--sm) { --ol-content: none; }
 .camembert__legende li { margin: 0.125rem 0; }
 .camembert__pastille { display: inline-block; width: 0.75rem; height: 0.75rem; margin-right: 0.375rem; border-radius: 3px; vertical-align: -1px; }
 .camembert__legende li::marker { content: none; }
+
+/* §STYLE-SEUILS — Version 0.35.1 : les seuils d'ouverture et de fermeture, les RPI projetés. */
+.pj-badge--proche { color: var(--text-default-grey); background: var(--background-contrast-grey); box-shadow: inset 0 0 0 1px var(--border-default-grey); }
+.pj-invite { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; margin: -0.5rem 0 1rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; background: var(--background-alt-grey); color: var(--text-mention-grey); }
+.pj-invite .fr-btn { margin: 0; }
+.pj-rpi { margin: 0; padding: 0; list-style: none; }
+.pj-rpi li { margin: 0.25rem 0; }
+.pj-rpi li::marker { content: none; }
+.cs-seuils td, .cs-seuils th { vertical-align: middle; }
+.cs-seuils .fr-input { max-width: 7rem; margin: 0; }
+.cs-seuils .fr-hint-text { display: block; font-weight: 400; }
+.cs-seuils__ep th, .cs-seuils__ep td { border-top: 2px solid var(--border-default-grey); }
+.cs-reglages__court { max-width: 9rem; }

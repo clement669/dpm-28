@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-704 repères, en 92 domaines.
+708 repères, en 93 domaines.
 
 ## ACCUEIL
 
@@ -849,6 +849,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PROJECTIONS` | Version 0.35.0 (lot 22) : la projection des effectifs des rentrées suivantes. | `src/lib/projections.ts` |
 | `§PROJECTIONS-CALCUL` | Projette toutes les écoles jusqu'à la rentrée `cible`, rentrée par rentrée | `src/lib/projections.ts` |
 | `§PROJECTIONS-CONTROLE` | Refait la projection de chacune des `combien` dernières rentrées connues à | `src/lib/projections.ts` |
+| `§PROJECTIONS-LIGNES` | Version 0.35.1 : une ligne du tableau des projections, pour une école ou | `src/lib/projections.ts` |
 | `§PROJECTIONS-ONGLET` | Version 0.35.0 : l'onglet « Projections » de la carte scolaire. | `src/components/ProjectionsCS.tsx` |
 
 ## PUBLICATION
@@ -990,6 +991,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§SESSION-REGLES` | Les règles des sessions : heure courante, clé unique, et connexions abandonnées | `src/lib/session.ts` |
 | `§SESSION-SIGNAL` | Signale régulièrement que le widget est toujours ouvert. Renvoie la fonction d'arrêt. | `src/grist/session.ts` |
 
+## SEUILS
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§SEUILS` | Version 0.35.1 (lot 22) : les seuils d'ouverture et de fermeture de classe. | `src/lib/seuils.ts` |
+| `§SEUILS-DIAGNOSTIC` | Où en est une école face à ses seuils, avec `eleves` élèves (classes | `src/lib/seuils.ts` |
+
 ## SITUATIONS
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1089,6 +1097,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-PROJECTIONS` | Version 0.35.0 : l'onglet Projections de la carte scolaire. | `src/styles/app.css` |
 | `§STYLE-RECHERCHE-PARTOUT` | Version 0.29.0 : Rechercher partout (Ctrl K), pour tout le monde. | `src/styles/app.css` |
 | `§STYLE-REGISTRE` | Version 0.20.0 : le registre du courrier départ, son circuit, le papillon. | `src/styles/app.css` |
+| `§STYLE-SEUILS` | Version 0.35.1 : les seuils d'ouverture et de fermeture, les RPI projetés. | `src/styles/app.css` |
 | `§STYLE-SITUATIONS` | Lot 5 : situations | `src/styles/app.css` |
 | `§STYLE-STATUT` | Version 0.29.1 : le statut choisi, en pastille sur l'avatar. | `src/styles/app.css` |
 | `§STYLE-TACHES` | Tâches | `src/styles/app.css` |
@@ -1129,7 +1138,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-31` | Tests de la version 0.31.0 : la feuille de route. | `src/lib/lot031.test.ts` |
 | `§TESTS-0-32` | Tests de la version 0.32.0 : couche de texte et rendu des photos de documents. | `src/lib/lot032.test.ts` |
 | `§TESTS-0-33` | Tests de la version 0.33.0 : la série historique des écoles. | `src/lib/lot033.test.ts` |
-| `§TESTS-0-35` | Tests de la version 0.35.0 : les projections de la carte scolaire. | `src/lib/lot035.test.ts` |
+| `§TESTS-0-35` | Tests des versions 0.35 : les projections de la carte scolaire, les seuils, les RPI. | `src/lib/lot035.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |
 | `§TESTS-LOT11` | Tests du lot 11 : tableaux de congés, calendrier, reprise du fichier Excel. | `src/lib/lot11.test.ts` |
