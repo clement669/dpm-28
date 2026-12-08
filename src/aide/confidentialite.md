@@ -47,6 +47,14 @@ Les liens et les pièces jointes d'un dossier s'affichent pour les personnes qui
 - Le **message du jour**, les **félicitations** et les **blagues** ne sont ni tracés ni visibles de la hiérarchie.
 - Les **indicateurs par personne** ne sont visibles que de la personne et de sa hiérarchie.
 
+## Ce qui est gardé sur votre poste {#poste}
+
+- Une **copie des données** que l'outil affiche, pour s'ouvrir tout de suite (depuis la version 0.29.12) : dans le navigateur de votre poste seulement, jamais envoyée ailleurs ; les messages de la messagerie y restent chiffrés. Elle est remplacée à chaque changement, oubliée au bout de sept jours sans ouverture, effacée quand vous vous déconnectez de l'outil ou que vous effacez les données du site dans votre navigateur.
+- Les **modifications faites pendant une coupure de réseau**, le temps de les envoyer.
+- L'**endroit où vous en étiez**, dans l'onglet seulement, pour reprendre après un redémarrage imprévu.
+
+Sur un poste partagé par plusieurs personnes, déconnectez-vous de l'outil (menu de votre profil) avant de laisser la place.
+
 ## Ce que voit l'administrateur de l'outil {#administrateur}
 
 Je suis, à ce jour, cet administrateur ; voici donc ce que je vois, et ce que je ne vois pas.

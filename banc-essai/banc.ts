@@ -167,7 +167,8 @@ function enColonnes(id: string) {
 
 const docApi: Record<string, (...args: Valeur[]) => Valeur> = {
   listTables: () => [...tables.keys()],
-  fetchTable: (id) => enColonnes(id as string),
+  // « ?lent=oui » : chaque lecture de table prend une seconde et demie, comme un vrai Grist chargé (0.29.12).
+  fetchTable: (id) => (params.get("lent") === "oui" ? (new Promise((ok) => setTimeout(() => ok(enColonnes(id as string)), 1500)) as unknown as Valeur) : enColonnes(id as string)),
   applyUserActions: (actions) => appliquer(actions as Valeur[][]),
   getDocName: () => "Banc d'essai",
   // Lot 12 : pièces jointes, servies par le serveur de développement (voir vite.config.ts).

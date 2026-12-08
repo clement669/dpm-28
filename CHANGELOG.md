@@ -6,6 +6,19 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.29.12 — ouverture immédiate (8 décembre 2026)
+
+- **Copie des données sur le poste** : à l'ouverture comme après un redémarrage imprévu, l'outil
+  affiche aussitôt les données de sa dernière ouverture, relit Grist pendant ce temps et passe aux
+  données fraîches dès qu'elles arrivent (fine barre bleue en haut de l'écran). Une modification
+  faite pendant cet instant attend les données fraîches, puis part. Au banc d'essai, avec un Grist
+  ralenti : page affichée en 1 s au lieu de 8,5 s.
+- Copie gardée dans la base du navigateur (IndexedDB), écrite d'un seul tenant (une coupure pendant
+  l'écriture laisse la précédente intacte), au plus toutes les deux secondes et seulement quand les
+  données changent ; ignorée après sept jours ou d'une version à l'autre ; effacée à la déconnexion.
+- Aide : « Ce qui est gardé sur votre poste » (Qui voit quoi).
+- Banc d'essai : `?lent=oui` simule un Grist lent (1,5 s par table).
+
 ## 0.29.11 — reprise après un redémarrage (7 décembre 2026)
 
 - Quand Grist recrée le cadre du widget (reconnexion, document rechargé) ou que le navigateur

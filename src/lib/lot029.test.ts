@@ -11,6 +11,7 @@ import { docxDepuisDocument, iconesDuDocument } from "./exportWord";
 import { chercherIcones } from "./icones";
 import { profilSRVB } from "./exportPdf";
 import { fautIlReprendre } from "./reprise";
+import { copieUtilisable } from "../donnees/copieLocale";
 import { readFileSync } from "node:fs";
 import { unzipSync, strFromU8 } from "fflate";
 
@@ -132,5 +133,16 @@ describe("reprise après un redémarrage (0.29.11)", () => {
     expect(fautIlReprendre(i(0, true), 3600_000, false)).toBe(true);
     expect(fautIlReprendre(i(0, true), 3 * 3600_000, false)).toBe(false);
     expect(fautIlReprendre(i(0), 5 * 3600_000, true)).toBe(true);
+  });
+});
+
+describe("copie des données sur le poste (0.29.12)", () => {
+  const c = (quand: number, version = "v1", document = "doc") => ({ document, version, quand, session: { email: "a@b.fr" }, donnees: { agents: [] } }) as never;
+  it("n'affiche qu'une copie récente, du même document et de la même version", () => {
+    expect(copieUtilisable(c(0), "doc", 1000, "v1")).toBe(true);
+    expect(copieUtilisable(c(0), "autre", 1000, "v1")).toBe(false);
+    expect(copieUtilisable(c(0, "v0"), "doc", 1000, "v1")).toBe(false);
+    expect(copieUtilisable(c(0), "doc", 8 * 24 * 3600_000, "v1")).toBe(false);
+    expect(copieUtilisable(null, "doc", 1000, "v1")).toBe(false);
   });
 });

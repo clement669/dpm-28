@@ -24,6 +24,7 @@
  * Le mode « en tant que » (vue d'une autre personne, pour l'administrateur) passe aussi par ici :
  * les écritures y sont refusées, à l'exception de quelques-unes sans conséquence.
  */
+import { garderCopie } from "./copieLocale";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { gestesDesEcritures } from "../lib/experience";
 import { experienceCourante, gagnerXp } from "../technique/experience";
@@ -124,6 +125,8 @@ export interface Magasin extends Donnees {
   /** Vrai si le widget est rattaché à « Signal » (mise à jour immédiate entre collègues). */
   enDirect: boolean;
   derniereLecture: number;
+  /** 0.29.12 : vrai tant que l'outil affiche la copie du poste, en attendant les données fraîches (§DONNEES-COPIE-LOCALE). */
+  provisoire: boolean;
   recharger(): Promise<void>;
   ecrire(actions: Action[]): Promise<unknown[]>;
   /** Écrit des actions sans trace dans l'historique (messages, lectures, étiquettes), en prévenant les collègues. */
@@ -284,8 +287,32 @@ export function useMagasin(): Magasin {
 }
 
 /** §DONNEES-FOURNISSEUR — Le composant qui porte le magasin et le met à disposition de tous les écrans. */
-export function FournisseurMagasin({ session, initiales, children }: { session: Session; initiales: Donnees; children: ReactNode }) {
+export function FournisseurMagasin({ session, initiales, provisoire = false, document: idDocument = "", children }: { session: Session; initiales: Donnees; provisoire?: boolean; document?: string; children: ReactNode }) {
   const [donnees, setDonnees] = useState<Donnees>(initiales);
+  /*
+   * §DONNEES-COPIE-RELAIS — 0.29.12 : l'outil peut s'ouvrir sur la copie du poste (provisoire) ; les
+   * données fraîches arrivent ensuite par les mêmes « initiales ». Une écriture demandée entre-temps
+   * attend les données fraîches (et la vraie session), puis part.
+   */
+  useEffect(() => {
+    setDonnees(initiales);
+    setDerniereLecture(Date.now());
+  }, [initiales]);
+  const provisoireRef = useRef(provisoire);
+  provisoireRef.current = provisoire;
+  const attenteReel = useRef<{ promesse: Promise<void>; resoudre: () => void } | null>(null);
+  if (!attenteReel.current) {
+    let resoudre = () => {};
+    const promesse = new Promise<void>((ok) => (resoudre = ok));
+    attenteReel.current = { promesse, resoudre };
+  }
+  useEffect(() => {
+    if (!provisoire) attenteReel.current?.resoudre();
+  }, [provisoire]);
+  // La copie du poste suit les données affichées (au plus toutes les deux secondes).
+  useEffect(() => {
+    if (!provisoire && idDocument) garderCopie(idDocument, session, donnees);
+  }, [provisoire, idDocument, session, donnees]);
   const [derniereLecture, setDerniereLecture] = useState(Date.now());
   const [enDirect, setEnDirect] = useState(false);
   const minuteur = useRef<number | undefined>(undefined);
@@ -376,6 +403,7 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
       if (actions.every((a) => SILENCIEUSES.has(String(a[1])))) return { retValues: [] as unknown[] };
       throw new ErreurLectureSeule();
     }
+    if (provisoireRef.current) await attenteReel.current?.promesse;
     const debut = performance.now();
     const r = await transport.appliquer(actions);
     compter(operationDe(actions), performance.now() - debut);
@@ -572,6 +600,7 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
       voirEnTantQue,
       enDirect,
       derniereLecture,
+      provisoire,
       recharger,
       ecrire,
       ecrireAvecSignal,
@@ -591,7 +620,7 @@ export function FournisseurMagasin({ session, initiales, children }: { session: 
       surDirect,
       actionDirect,
     }),
-    [surDirect, actionDirect, donnees, sessionEffective, moi, moiReel, enTantQue, voirEnTantQue, enDirect, derniereLecture, recharger, ecrire, ecrireAvecSignal, creer, modifier, supprimer, lireHistorique, parametres, parametresReels, avatars, enregistrerParametres, ajouterSituation, leverSituation, notifier, marquerLues, configurer],
+    [surDirect, actionDirect, donnees, sessionEffective, moi, moiReel, enTantQue, voirEnTantQue, enDirect, derniereLecture, provisoire, recharger, ecrire, ecrireAvecSignal, creer, modifier, supprimer, lireHistorique, parametres, parametresReels, avatars, enregistrerParametres, ajouterSituation, leverSituation, notifier, marquerLues, configurer],
   );
 
   return <ContexteMagasin.Provider value={valeur}>{children}</ContexteMagasin.Provider>;

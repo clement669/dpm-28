@@ -28,6 +28,8 @@ L'outil ne se recharge jamais de lui-même. Mais Grist recrée parfois son cadre
 
 Dans ces cas, l'outil **reprend là où vous en étiez**, sans rien vous demander : la même page, au même endroit de la page, et le texte du champ que vous étiez en train de remplir, curseur compris. Il le fait si l'outil tournait encore moins de 30 secondes plus tôt, ou s'il s'est arrêté pendant que vous étiez sur un autre onglet (jusqu'à deux heures). Au-delà, ou dans un nouvel onglet, il s'ouvre normalement sur l'accueil.
 
+L'outil s'ouvre d'ailleurs presque aussitôt, à chaque ouverture : il affiche d'abord la copie des données gardée sur votre poste (une fine barre bleue en haut de l'écran le signale), relit Grist pendant ce temps, et passe aux données fraîches dès qu'elles arrivent, une seconde ou deux plus tard. Si vous modifiez quelque chose pendant cet instant, la modification attend les données fraîches, puis part normalement ([ce qui est gardé sur le poste](aide:confidentialite#poste)).
+
 Ce qui est repris reste dans votre onglet : rien ne part vers Grist, rien ne reste quand vous fermez l'onglet, et jamais une clé ou un mot de passe. Ce que vous aviez enregistré, lui, ne se perd jamais : chaque modification part vers Grist (ou attend sur le poste si le réseau est coupé).
 
 Le **diagnostic technique** (Paramètres → Diagnostic) liste les derniers redémarrages de votre poste, avec leur cause probable : s'ils sont fréquents, faites-en une capture d'écran et signalez-le avec « Un avis, un souci ? ».

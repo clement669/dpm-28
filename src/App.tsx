@@ -105,6 +105,7 @@ import { libelleRole, nomAgent, trouverAgent } from "./lib/agents";
 import { peutGererEquipe } from "./lib/droits";
 import { useRoute } from "./navigation";
 import { remettreLaVue } from "./lib/reprise";
+import { lireCopie, oublierCopie } from "./donnees/copieLocale";
 
 /** Le temps qu'une page chargée à part arrive (une fraction de seconde, une fois par visite). */
 function ChargementPage() {
@@ -122,7 +123,7 @@ type Phase =
   | { nom: "erreur"; message: string }
   | { nom: "installation"; etat: EtatDocument; occupe: boolean; erreur?: string }
   | { nom: "bienvenue"; session: Session }
-  | { nom: "pret"; session: Session; donnees: Donnees }
+  | { nom: "pret"; session: Session; donnees: Donnees; provisoire?: boolean; document?: string }
   | { nom: "deconnecte" };
 
 /** Un message lisible, quelle que soit la forme de l'erreur reçue. */
@@ -156,6 +157,12 @@ export function App() {
         await transport.connecter();
         connecte.current = true;
       }
+      // 0.29.12 (§DONNEES-COPIE-LOCALE) : la copie du poste s'affiche tout de suite, pendant qu'on relit Grist.
+      const idDocument = await transport.adresseDocument().catch(() => "");
+      if (idDocument && !session.current) {
+        const copie = await lireCopie(idDocument);
+        if (copie) setPhase({ nom: "pret", session: copie.session, donnees: copie.donnees, provisoire: true, document: idDocument });
+      }
       const etat = await etatDocument();
       if (elementsManquants(etat).length > 0) {
         setPhase({ nom: "installation", etat, occupe: false });
@@ -170,7 +177,7 @@ export function App() {
         setPhase({ nom: "bienvenue", session: session.current });
         return;
       }
-      setPhase({ nom: "pret", session: session.current, donnees });
+      setPhase({ nom: "pret", session: session.current, donnees, document: idDocument });
       // Lot 13 : dates officielles des vacances (sans attendre : les dates connues servent en attendant).
       void actualiserCalendrierScolaire();
     } catch (e) {
@@ -218,6 +225,8 @@ export function App() {
     const s = session.current;
     session.current = null;
     setPhase({ nom: "deconnecte" });
+    // 0.29.12 : se déconnecter efface aussi la copie des données gardée sur le poste.
+    void transport.adresseDocument().then(oublierCopie, () => undefined);
     if (s) await fermerSession(s).catch(() => undefined);
   }
 
@@ -259,7 +268,7 @@ export function App() {
       );
     case "pret":
       return (
-        <FournisseurMagasin session={phase.session} initiales={phase.donnees}>
+        <FournisseurMagasin session={phase.session} initiales={phase.donnees} provisoire={phase.provisoire} document={phase.document}>
           <FournisseurCorrecteur>
             <FournisseurMessagerie>
               <Coquille onDeconnexion={() => void seDeconnecter()} />
@@ -307,6 +316,12 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
   return (
     <div className="page">
       <Apparence />
+      {/* 0.29.12 : la copie du poste est affichée ; les données fraîches arrivent (§DONNEES-COPIE-LOCALE). */}
+      {m.provisoire && (
+        <div className="maj-donnees" role="status">
+          <span className="fr-sr-only">Mise à jour des données…</span>
+        </div>
+      )}
       <BarreHaute
         nom={nomAgent(m.moi)}
         email={m.session.email}
