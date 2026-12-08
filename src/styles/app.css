@@ -7567,3 +7567,61 @@ ol[class]:not(.fr-text--sm) { --ol-content: none; }
 .resultat-outil__texte-ok { color: var(--text-default-success); }
 .resultat-outil__tourne { display: inline-block; animation: tourne 1.2s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .resultat-outil__tourne { animation: none; } }
+
+/* §STYLE-HISTORIQUE — Version 0.33.0 : l'école dans le temps (badges, évolution, courbe, tri). */
+.badges-ecole { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; margin-left: 0.375rem; vertical-align: 0.125rem; }
+.badge-ecole { display: inline-block; padding: 0 0.375rem; border-radius: 0.25rem; font-size: 0.6875rem; line-height: 1.125rem; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; }
+.badge-ecole--rep { background: var(--background-contrast-orange-terre-battue); color: var(--text-label-orange-terre-battue); }
+.badge-ecole--rep-plus { background: var(--background-contrast-pink-tuile); color: var(--text-label-pink-tuile); }
+.badge-ecole--ter { background: var(--background-contrast-green-emeraude); color: var(--text-label-green-emeraude); }
+.badge-ecole--r { background: var(--background-contrast-green-tilleul-verveine); color: var(--text-label-green-tilleul-verveine); }
+.badge-ecole--rpi { background: var(--background-contrast-blue-cumulus); color: var(--text-label-blue-cumulus); }
+.badge-ecole--unique { background: var(--background-contrast-purple-glycine); color: var(--text-label-purple-glycine); }
+.fiche-annuaire__badges .badges-ecole { margin-left: 0; }
+.ligne-annuaire__mesure { display: inline-block; margin-left: 0.5rem; padding: 0 0.375rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--background-alt-blue-france); color: var(--text-title-blue-france); }
+.ligne-annuaire__mesure--hausse { color: var(--text-default-success); background: var(--background-contrast-success); }
+.ligne-annuaire__mesure--baisse { color: var(--text-default-error); background: var(--background-contrast-error); }
+.annuaire-tete-liste { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 0.5rem; }
+.annuaire-tri { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.annuaire-tri label { margin: 0; color: var(--text-mention-grey); }
+.annuaire-tri .fr-select { width: auto; margin: 0; }
+.annuaire-tri .fr-btn { margin: 0; }
+.effectifs-ecole__tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; }
+.effectifs-ecole__tete .fr-btn { margin: 0; }
+.evolution { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; margin: -0.375rem 0 1rem; }
+.evolution__periode { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--background-contrast-grey); }
+.evolution__periode button { padding: 0.125rem 0.625rem; border: 0; border-radius: 999px; background: transparent; font-size: 0.75rem; font-weight: 500; color: var(--text-mention-grey); cursor: pointer; }
+.evolution__periode button[aria-pressed="true"] { background: var(--background-default-grey); color: var(--text-title-grey); box-shadow: 0 1px 2px rgba(0, 0, 18, 0.16); }
+.evolution__valeur { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.375rem; margin: 0; font-size: 0.875rem; }
+.evolution__valeur strong { font-size: 1rem; font-variant-numeric: tabular-nums; }
+.evolution__valeur [class*="fr-icon-"]::before { --icon-size: 1rem; }
+.evolution__valeur--hausse { color: var(--text-default-success); }
+.evolution__valeur--baisse { color: var(--text-default-error); }
+.evolution__valeur--stable, .evolution__valeur--vide { color: var(--text-mention-grey); }
+.evolution__detail { font-size: 0.8125rem; color: var(--text-mention-grey); }
+.evolution__rang { margin: 0; padding: 0.125rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+.evolution__rang--hausse { background: var(--background-contrast-success); color: var(--text-default-success); }
+.evolution__rang--baisse { background: var(--background-contrast-error); color: var(--text-default-error); }
+.courbe-ecole { margin: 0 0 1rem; }
+.courbe-ecole__choix { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 0.5rem; }
+.courbe-ecole__choix .fr-tag { margin: 0; }
+.courbe-ecole__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.courbe-ecole__grille line { stroke: var(--border-default-grey); stroke-width: 1; }
+.courbe-ecole__grille text, .courbe-ecole__an { font-size: 11px; fill: var(--text-mention-grey); font-variant-numeric: tabular-nums; }
+.courbe-ecole__ligne { fill: none; stroke: var(--accent-plein, var(--background-action-high-blue-france)); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; transition: d 0.6s cubic-bezier(0.33, 1, 0.68, 1); }
+.courbe-ecole__departement { fill: none; stroke: var(--text-mention-grey); stroke-width: 1.5; stroke-dasharray: 5 4; transition: d 0.6s cubic-bezier(0.33, 1, 0.68, 1); }
+.courbe-ecole__point { fill: var(--background-default-grey); stroke: var(--accent-plein, var(--background-action-high-blue-france)); stroke-width: 2; transition: cx 0.6s cubic-bezier(0.33, 1, 0.68, 1), cy 0.6s cubic-bezier(0.33, 1, 0.68, 1); }
+.courbe-ecole__point--constat { fill: var(--accent-plein, var(--background-action-high-blue-france)); }
+.courbe-ecole__survol line { stroke: var(--border-plain-grey); stroke-width: 1; }
+.courbe-ecole__survol circle { fill: none; stroke: var(--accent-plein, var(--background-action-high-blue-france)); stroke-width: 2; }
+.courbe-ecole__bulle, .courbe-ecole__legende { min-height: 1.5rem; margin-top: 0.25rem; font-size: 0.8125rem; }
+.courbe-ecole__legende { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; color: var(--text-mention-grey); }
+.courbe-ecole__pastille { display: inline-block; width: 0.625rem; height: 0.625rem; margin-right: 0.25rem; border: 2px solid var(--accent-plein, var(--background-action-high-blue-france)); border-radius: 50%; vertical-align: -1px; }
+.courbe-ecole__pastille--constat { background: var(--accent-plein, var(--background-action-high-blue-france)); }
+.courbe-ecole__tiret { display: inline-block; width: 1.25rem; margin-right: 0.25rem; border-top: 2px dashed var(--text-mention-grey); vertical-align: 3px; }
+@media (prefers-reduced-motion: reduce) { .courbe-ecole__ligne, .courbe-ecole__departement, .courbe-ecole__point { transition: none; } }
+.dans-le-temps__tableau { margin-bottom: 0.75rem; }
+.dans-le-temps__tableau td, .dans-le-temps__tableau th { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dans-le-temps__ecart { font-size: 0.75rem; font-weight: 700; }
+.dans-le-temps__ecart--hausse { color: var(--text-default-success); }
+.dans-le-temps__ecart--baisse { color: var(--text-default-error); }

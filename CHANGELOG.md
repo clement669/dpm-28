@@ -6,6 +6,23 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.33.0 — carte scolaire, premier temps : les écoles dans le temps (8 décembre 2026)
+
+- **Effectifs depuis 2009** : l'outil lit les effectifs publiés par la DEPP (data.education.gouv.fr,
+  « Effectifs d'élèves par niveau et nombre de classes par école »), de la rentrée 2009 à la
+  dernière publiée, pour toutes les écoles d'Eure-et-Loir, publiques et privées ; une copie est
+  gardée sur le poste et relue chaque semaine. Les constats importés s'y ajoutent et font foi pour
+  leur rentrée.
+- **Fiche d'une école** : l'évolution en pourcentage et en élèves, sur 1 an ou sur 3 ans ; le rang
+  parmi les 10 plus fortes hausses ou baisses du département (écoles d'au moins 30 élèves) ;
+  **Voir dans le temps** : courbe des élèves, des classes ou des élèves par classe (avec la moyenne
+  du département), et tableau rentrée par rentrée. Une école sans constat montre ses derniers
+  chiffres publiés.
+- **Liste de l'annuaire** : marques **rep**, **rep+**, **ter**, **r**, **RPI** et **classe
+  unique** ; **Trier par** nom, nombre d'élèves, élèves par classe ou évolution sur 3 ans, en ordre
+  croissant ou décroissant, la valeur affichée sur chaque ligne.
+- Aide : « L'annuaire » (tri, marques, l'école dans le temps, sources) ; nouvelle capture.
+
 ## 0.32.0 — outils PDF et images : qualité, rotation, texte automatique (8 décembre 2026)
 
 - **Photos en PDF**, plus lisible que la photo : la finesse de la photo est gardée (de 200 à 300

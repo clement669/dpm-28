@@ -11,7 +11,10 @@ Tout y est inventé, et je tiens à ce qu'il en reste ainsi, le dépôt étant p
 - `communes.json` : quatre communes dont les contours sont de simples rectangles, et non les
   vrais ; les noms et les codes INSEE, eux, sont réels, car ils sont publics ;
 - `ban.json` : une adresse inventée, telle que la renverrait la Base Adresse Nationale ;
-- `tuile.png` : une tuile de fond de carte de remplacement, répétée à l'infini.
+- `tuile.png` : une tuile de fond de carte de remplacement, répétée à l'infini ;
+- `effectifs.json` (0.33.0) : les effectifs de ces écoles inventées, de 2009 à 2025, tels que les
+  renverrait le jeu « Effectifs d'élèves par niveau et nombre de classes par école », plus une école
+  fermée en 2015 ; les tendances sont tirées au hasard (graine fixe).
 
 Si vous ajoutez des données ici, gardez la même règle : des noms de personnes et d'écoles
 inventés, jamais repris de la réalité.

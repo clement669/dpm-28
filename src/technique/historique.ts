@@ -1,0 +1,98 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §HISTORIQUE-SOURCE — Version 0.33.0 : la lecture des effectifs publiés par le ministère.
+ *
+ * Le jeu « Effectifs d'élèves par niveau et nombre de classes par école » (data.education.gouv.fr),
+ * restreint à l'Eure-et-Loir et aux seules colonnes utiles : environ 6 000 lignes (2009 à la
+ * dernière rentrée publiée), 3 Mo à la lecture. Le même site sert déjà l'annuaire et le calendrier
+ * scolaire : aucune nouvelle adresse extérieure, et l'outil ne lui envoie aucune donnée.
+ *
+ * Les chiffres ne changent qu'une fois par an : une copie compacte (environ 400 Ko) est gardée sur
+ * le poste et relue au plus une fois par semaine, ou sur demande (« Actualiser »).
+ */
+import { useEffect, useSyncExternalStore } from "react";
+import { COLONNES_OUVERTES, compacter, decompacter, LigneOuverte, lireEnregistrement } from "../lib/historique";
+
+export const SOURCE_HISTORIQUE = `https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-ecoles-effectifs-nb_classes/exports/json?select=${encodeURIComponent(
+  COLONNES_OUVERTES.join(","),
+)}&where=${encodeURIComponent('code_departement="28"')}`;
+
+export interface EtatHistorique {
+  lignes: LigneOuverte[];
+  luLe: number | null;
+  enCours: boolean;
+  erreur: string;
+}
+
+const CLE = "dpm-historique";
+const UNE_SEMAINE_MS = 7 * 86400000;
+const DELAI_MS = 45000;
+
+function lireCopie(): EtatHistorique | null {
+  try {
+    const c = JSON.parse(localStorage.getItem(CLE) ?? "null") as { lignes?: unknown[][]; luLe?: number } | null;
+    if (!c || !Array.isArray(c.lignes) || !c.lignes.length) return null;
+    return { lignes: c.lignes.map(decompacter).filter((l): l is LigneOuverte => l !== null), luLe: Number(c.luLe) || null, enCours: false, erreur: "" };
+  } catch {
+    return null;
+  }
+}
+
+let etat: EtatHistorique = lireCopie() ?? { lignes: [], luLe: null, enCours: false, erreur: "" };
+const abonnes = new Set<() => void>();
+let enCours: Promise<EtatHistorique> | null = null;
+const changer = (n: EtatHistorique) => {
+  etat = n;
+  abonnes.forEach((f) => f());
+};
+export const etatHistorique = () => etat;
+
+/** §HISTORIQUE-ACTUALISER — Relit le jeu (au plus une fois par semaine, sauf si l'on force). Ne lève jamais. */
+export function actualiserHistorique(forcer = false): Promise<EtatHistorique> {
+  if (!forcer && etat.lignes.length && etat.luLe && Date.now() - etat.luLe < UNE_SEMAINE_MS) return Promise.resolve(etat);
+  if (enCours) return enCours;
+  changer({ ...etat, enCours: true, erreur: "" });
+  const controle = new AbortController();
+  const minuteur = setTimeout(() => controle.abort(), DELAI_MS);
+  enCours = fetch(SOURCE_HISTORIQUE, { signal: controle.signal })
+    .then(async (r) => {
+      if (!r.ok) throw new Error(`réponse ${r.status}`);
+      const brut = (await r.json()) as Record<string, unknown>[];
+      const lignes = brut.map(lireEnregistrement).filter((l): l is LigneOuverte => l !== null);
+      if (!lignes.length) throw new Error("aucune ligne lisible");
+      const luLe = Date.now();
+      try {
+        localStorage.setItem(CLE, JSON.stringify({ lignes: lignes.map(compacter), luLe }));
+      } catch {
+        /* stockage plein : la copie ne durera que la session */
+      }
+      changer({ lignes, luLe, enCours: false, erreur: "" });
+      return etat;
+    })
+    .catch((e: unknown) => {
+      const message = e instanceof Error ? (e.name === "AbortError" ? "le site du ministère n'a pas répondu à temps" : e.message) : String(e);
+      changer({ ...etat, enCours: false, erreur: message });
+      return etat;
+    })
+    .finally(() => {
+      clearTimeout(minuteur);
+      enCours = null;
+    });
+  return enCours;
+}
+
+const abonner = (f: () => void) => {
+  abonnes.add(f);
+  return () => abonnes.delete(f);
+};
+
+/** Les données publiées, lues au besoin (la première fois, puis chaque semaine). */
+export function useHistoriqueOuvert(): EtatHistorique {
+  const e = useSyncExternalStore(abonner, etatHistorique, etatHistorique);
+  useEffect(() => {
+    void actualiserHistorique();
+  }, []);
+  return e;
+}

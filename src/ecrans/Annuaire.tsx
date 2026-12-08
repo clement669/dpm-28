@@ -9,6 +9,9 @@
  * flèche de retour les efface, et la donnée officielle reparaît.
  */
 import { EffectifsEcole } from "../components/EffectifsEcole";
+import { Series, useSeries } from "../hooks/useSeries";
+import { Badge, badgesEcole, evolution, pourcentage } from "../lib/historique";
+import { Constat } from "../lib/constat";
 import { ImportConstat } from "../components/ImportConstat";
 import { FormEvent, KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { BoutonsRepere } from "../components/Reperes";
@@ -31,6 +34,58 @@ import { actualiserAnnuaire, useAnnuaireOfficiel } from "../technique/annuaire";
 import { usePrefixeSortie } from "../technique/telephone";
 
 const PAR_PAGE = 60;
+
+/** §ANNUAIRE-TRI — 0.33.0 : les ordres de la liste ; « pertinence » garde celui de la recherche. */
+type Tri = "pertinence" | "nom" | "eleves" | "ed" | "evolution";
+const TRIS: { id: Tri; libelle: string }[] = [
+  { id: "pertinence", libelle: "Pertinence" },
+  { id: "nom", libelle: "Nom" },
+  { id: "eleves", libelle: "Nombre d'élèves" },
+  { id: "ed", libelle: "Élèves par classe (E/D)" },
+  { id: "evolution", libelle: "Évolution sur 3 ans" },
+];
+
+/** La valeur d'une école pour un tri chiffré (null : pas de chiffre, l'école va en fin de liste). */
+function mesureDe(f: Fiche, tri: Tri, s: Series): number | null {
+  const serie = f.uai ? s.parEcole.get(f.uai) : undefined;
+  const d = serie?.[serie.length - 1];
+  if (!d || d.an < s.derniere - 1) return null;
+  if (tri === "eleves") return d.eleves;
+  if (tri === "ed") return d.ed;
+  if (tri === "evolution") return evolution(serie!, 3)?.taux ?? null;
+  return null;
+}
+
+/** Le dernier constat de chaque école. */
+function derniersConstats(constats: Constat[]): Map<string, Constat> {
+  const r = new Map<string, Constat>();
+  for (const c of constats) {
+    const x = r.get(c.uai);
+    if (!x || c.rentree > x.rentree) r.set(c.uai, c);
+  }
+  return r;
+}
+
+/** Les badges d'une fiche (écoles seulement). */
+function badgesDe(f: Fiche, s: Series, constats: Map<string, Constat>): Badge[] {
+  if (f.categorie !== "ecole" || !f.uai) return [];
+  const serie = s.parEcole.get(f.uai);
+  return badgesEcole(f.educationPrioritaire, serie?.[serie.length - 1], constats.get(f.uai));
+}
+
+export function BadgesEcole({ badges }: { badges: Badge[] }) {
+  if (!badges.length) return null;
+  return (
+    <span className="badges-ecole">
+      {badges.map((b) => (
+        <span key={b.code} className={`badge-ecole badge-ecole--${b.code === "rep+" ? "rep-plus" : b.code}`} title={b.titre}>
+          {b.libelle}
+          <span className="fr-sr-only"> ({b.titre})</span>
+        </span>
+      ))}
+    </span>
+  );
+}
 export const icone = (c: Categorie) => CATEGORIES.find((x) => x.id === c)?.icone ?? "fr-icon-building-line";
 
 /** Fiches de l'annuaire : sources officielles complétées par l'équipe (annuaire et carte). */
@@ -54,15 +109,55 @@ export function Annuaire({ cle }: { cle?: string }) {
   const [importer, setImporter] = useState(false);
   const [importerConstat, setImporterConstat] = useState(false);
 
-  useEffect(() => setNombre(PAR_PAGE), [requete, categories]);
   const disparue = useFicheDisparue(cle);
 
   const fiches = useFichesAnnuaire();
+  // 0.33.0 : les séries historiques (badges, tris) et l'ordre choisi, retenu sur le poste.
+  const s = useSeries();
+  const constatsRecents = useMemo(() => derniersConstats(m.constats), [m.constats]);
+  const [tri, setTri] = useState<Tri>(() => {
+    try {
+      const t = localStorage.getItem("dpm-annuaire-tri") as Tri | null;
+      return t && TRIS.some((x) => x.id === t) ? t : "pertinence";
+    } catch {
+      return "pertinence";
+    }
+  });
+  const [croissant, setCroissant] = useState(() => {
+    try {
+      return localStorage.getItem("dpm-annuaire-ordre") === "croissant";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => setNombre(PAR_PAGE), [requete, categories, tri, croissant]);
+  const choisirTri = (t: Tri, c = croissant) => {
+    setTri(t);
+    setCroissant(c);
+    try {
+      localStorage.setItem("dpm-annuaire-tri", t);
+      localStorage.setItem("dpm-annuaire-ordre", c ? "croissant" : "decroissant");
+    } catch {
+      /* sans stockage, le choix vaut pour la session */
+    }
+  };
   // 0.26.0 : n'afficher que les favoris, ou une liste (§REPERES).
   const [liste, setListe] = useState(0);
   const listesFiches = useListesEtablissements(fiches);
   const dansListe = liste ? listesFiches.find((l) => l.id === liste)?.cles : undefined;
-  const resultats = useMemo(() => rechercher(dansListe ? fiches.filter((f) => dansListe.has(f.cle)) : fiches, requete, categories), [fiches, requete, categories, dansListe]);
+  const trouves = useMemo(() => rechercher(dansListe ? fiches.filter((f) => dansListe.has(f.cle)) : fiches, requete, categories), [fiches, requete, categories, dansListe]);
+  const resultats = useMemo(() => {
+    if (tri === "pertinence") return trouves;
+    const sens = croissant ? 1 : -1;
+    if (tri === "nom") return [...trouves].sort((a, b) => -sens * a.nom.localeCompare(b.nom, "fr"));
+    const valeurs = new Map(trouves.map((f) => [f.cle, mesureDe(f, tri, s)]));
+    return [...trouves].sort((a, b) => {
+      const va = valeurs.get(a.cle) ?? null;
+      const vb = valeurs.get(b.cle) ?? null;
+      if (va === null || vb === null) return va === null ? (vb === null ? 0 : 1) : -1;
+      return sens * (va - vb);
+    });
+  }, [trouves, tri, croissant, s]);
   const ouverte = cle ? fiches.find((f) => f.cle === cle) : undefined;
   const compte = (c: Categorie) => fiches.filter((f) => f.categorie === c).length;
   const basculer = (c: Categorie) => {
@@ -142,11 +237,33 @@ export function Annuaire({ cle }: { cle?: string }) {
         <p className="etat-vide">Aucun résultat pour « {requete} ». Essayez le nom de la commune, l'UAI ou un mot du nom.</p>
       ) : (
         <>
-          <p className="fr-text--sm texte-discret fr-mb-1w" role="status">
-            {resultats.length} résultat{resultats.length > 1 ? "s" : ""}{requete.trim() ? ` pour « ${requete.trim()} »` : ""}
-          </p>
+          <div className="annuaire-tete-liste">
+            <p className="fr-text--sm texte-discret fr-mb-0" role="status">
+              {resultats.length} résultat{resultats.length > 1 ? "s" : ""}{requete.trim() ? ` pour « ${requete.trim()} »` : ""}
+            </p>
+            <div className="annuaire-tri">
+              <label className="fr-text--sm" htmlFor="annuaire-tri">Trier par</label>
+              <select id="annuaire-tri" className="fr-select fr-select--sm" value={tri} onChange={(e) => choisirTri(e.target.value as Tri, e.target.value === "nom")}>
+                {TRIS.map((t) => <option key={t.id} value={t.id}>{t.libelle}</option>)}
+              </select>
+              {tri !== "pertinence" && (
+                <button
+                  type="button"
+                  className={`fr-btn fr-btn--sm fr-btn--tertiary fr-btn--icon-left ${croissant ? "fr-icon-arrow-up-line" : "fr-icon-arrow-down-line"}`}
+                  onClick={() => choisirTri(tri, !croissant)}
+                  title="Inverser l'ordre"
+                >
+                  {tri === "nom" ? (croissant ? "A → Z" : "Z → A") : croissant ? "Croissant" : "Décroissant"}
+                </button>
+              )}
+            </div>
+          </div>
           <ul className="annuaire-liste">
-            {resultats.slice(0, nombre).map((f) => <LigneAnnuaire key={f.cle} fiche={f} onOuvrir={() => ouvrir(f)} />)}
+            {resultats.slice(0, nombre).map((f) => {
+              const v = tri === "eleves" || tri === "ed" || tri === "evolution" ? mesureDe(f, tri, s) : null;
+              const mesure = v === null ? "" : tri === "eleves" ? `${v.toLocaleString("fr-FR")} élèves` : tri === "ed" ? `${v.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} par classe` : `${pourcentage(v)} sur 3 ans`;
+              return <LigneAnnuaire key={f.cle} fiche={f} badges={badgesDe(f, s, constatsRecents)} mesure={mesure} sens={tri === "evolution" && v !== null ? (v > 0 ? "hausse" : v < 0 ? "baisse" : "") : ""} onOuvrir={() => ouvrir(f)} />;
+            })}
           </ul>
           {resultats.length > nombre && (
             <button type="button" className="fr-btn fr-btn--tertiary fr-mt-2w" onClick={() => setNombre(nombre + PAR_PAGE)}>
@@ -267,7 +384,7 @@ function EtatSources() {
 }
 
 /** Une ligne de résultat : l'essentiel, et les actions directes (appeler, écrire). */
-function LigneAnnuaire({ fiche: f, onOuvrir }: { fiche: Fiche; onOuvrir: () => void }) {
+function LigneAnnuaire({ fiche: f, badges = [], mesure = "", sens = "", onOuvrir }: { fiche: Fiche; badges?: Badge[]; mesure?: string; sens?: string; onOuvrir: () => void }) {
   const r = f.responsable;
   const prefixe = usePrefixeSortie();
   return (
@@ -276,7 +393,11 @@ function LigneAnnuaire({ fiche: f, onOuvrir }: { fiche: Fiche; onOuvrir: () => v
       <button type="button" className="ligne-annuaire__principal" onClick={onOuvrir}>
         <span className={`ligne-annuaire__icone ${icone(f.categorie)}`} aria-hidden="true" />
         <span className="ligne-annuaire__texte">
-          <span className="ligne-annuaire__nom">{f.nom}</span>
+          <span className="ligne-annuaire__nom">
+            {f.nom}
+            <BadgesEcole badges={badges} />
+            {mesure && <span className={`ligne-annuaire__mesure${sens ? ` ligne-annuaire__mesure--${sens}` : ""}`}>{mesure}</span>}
+          </span>
           <span className="ligne-annuaire__sous">
             {f.nature}{f.statut === "Privé" ? " privé" + (f.nature.startsWith("École") ? "e" : "") : ""} · {f.commune}{f.codePostal ? ` (${f.codePostal})` : ""}
           </span>
@@ -314,6 +435,8 @@ export function FicheAnnuaire({ fiche: f, fiches, onFermer, onVoirCarte }: { fic
   const [copie, setCopie] = useState("");
   const [erreur, setErreur] = useState("");
   const lecture = Boolean(m.enTantQue);
+  const historique = useSeries();
+  const constatsFiche = useMemo(() => derniersConstats(m.constats.filter((c) => c.uai === f.uai)), [m.constats, f.uai]);
   const mairie = f.categorie !== "mairie" ? mairieDe(fiches, f.codeCommune) : undefined;
   const voisins = etablissementsDe(fiches, f.codeCommune).filter((x) => x.cle !== f.cle);
   // Collège(s) de secteur de la commune, d'après la dernière rentrée importée.
@@ -358,11 +481,12 @@ export function FicheAnnuaire({ fiche: f, fiches, onFermer, onVoirCarte }: { fic
   return (
     <PanneauLateral titre={f.nom} sousTitre={sousTitre} onFermer={onFermer} actions={<BoutonsRepere repere={repereFiche(f)} />}>
       <div className="fiche-annuaire">
-        {(f.uai || f.statut || f.educationPrioritaire || f.options.length > 0) && (
+        {(f.uai || f.statut || f.educationPrioritaire || f.options.length > 0 || f.categorie === "ecole") && (
         <div className="fiche-annuaire__badges">
           {f.uai && <button type="button" className="badge badge--neutre badge--bouton" title="Copier l'UAI" onClick={() => void copier(f.uai, "L'UAI est")}>UAI {f.uai}</button>}
           {f.statut && <span className="badge badge--neutre">{f.statut}</span>}
           {f.educationPrioritaire && <span className="badge badge--info">{f.educationPrioritaire}</span>}
+          <BadgesEcole badges={badgesDe(f, historique, constatsFiche).filter((b) => b.code !== "rep" && b.code !== "rep+" ? true : !f.educationPrioritaire)} />
           {f.options.map((o) => <span key={o} className="badge badge--neutre">{o}</span>)}
         </div>
         )}

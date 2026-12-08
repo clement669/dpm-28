@@ -10,6 +10,17 @@ Tapez quelques lettres : le nom, la commune, l'UAI, ou le nom d'une directrice o
 
 Les boutons **Écoles**, **Collèges**, **Lycées**, **Autres services** et **Mairies** restreignent la liste. Sur chaque ligne, le numéro de téléphone lance l'appel et l'enveloppe ouvre un courriel.
 
+**Trier par** range la liste par nom, par **nombre d'élèves**, par **élèves par classe (E/D)** ou par **évolution sur 3 ans** ; le bouton d'à côté passe de l'ordre décroissant au croissant. Pour un tri chiffré, la valeur s'affiche sur chaque ligne, et les établissements sans chiffre vont en fin de liste. L'ordre choisi est retenu sur le poste.
+
+À côté du nom d'une école, de petites marques la situent :
+
+- **rep** ou **rep+** : éducation prioritaire ;
+- **ter** : territoire éducatif rural ; **r** : école en milieu rural (ou rurale éloignée) ;
+- **RPI** : regroupement pédagogique intercommunal ;
+- **classe unique** : une seule classe à la dernière rentrée.
+
+Le territoire, le milieu et le RPI viennent du dernier constat importé ; le survol d'une marque en donne le sens.
+
 ## La fiche {#fiche}
 
 Un clic sur une ligne ouvre la fiche complète : direction ou maire, adresse avec un plan (fond de carte de l'IGN), téléphone, courriel, site, horaires d'ouverture des mairies, circonscription, et les liens vers la mairie de la commune et ses autres établissements.
@@ -50,6 +61,7 @@ Les sources officielles ne disent pas tout : les directeurs et directrices d'éc
 - **Mairies** : l'annuaire de l'administration de Service-Public (adresse, téléphone, courriel, horaires).
 - **Maires** : le Répertoire national des élus du ministère de l'Intérieur (civilité et nom ; la date de naissance n'est jamais lue).
 - **Directions d'école et compléments** : l'équipe elle-même (import d'un fichier par l'administrateur, puis corrections au fil de l'eau).
+- **Effectifs dans le temps** : le jeu « Effectifs d'élèves par niveau et nombre de classes par école » de la DEPP (data.education.gouv.fr, licence ouverte), de la rentrée 2009 à la dernière publiée, relevé chaque année à la mi-septembre ; écoles publiques et privées. La maternelle n'y est pas détaillée par niveau. Le constat importé fait foi pour sa rentrée. Cette source est relue une fois par semaine au plus.
 
 L'outil relit les sources officielles une fois par jour au plus et en garde une copie sur le poste : l'annuaire s'ouvre instantanément, même si un site ne répond pas. Le lien **Actualiser** les relit sur-le-champ.
 
@@ -67,6 +79,21 @@ Quand le **constat des effectifs** a été importé, la fiche d'une école montr
 Quand plusieurs rentrées ont été importées, des pastilles permettent de passer de l'une à l'autre.
 
 ![Les effectifs sur la fiche d'une école](captures/annuaire-effectifs.png)
+
+## L'école dans le temps {#dans-le-temps}
+
+Sous les trois chiffres, l'**évolution** des effectifs : en pourcentage et en élèves, **sur 1 an** ou **sur 3 ans** (le choix est retenu sur le poste). Une flèche verte monte, une rouge descend. Si l'école figure parmi les **10 plus fortes hausses ou baisses** du département, son rang s'affiche (« 2e plus forte baisse du département sur 3 ans »). Seules les écoles d'au moins 30 élèves sont classées : dans une très petite école, cinq élèves de plus font +40 %.
+
+Le bouton **Voir dans le temps** ouvre l'histoire de l'école depuis la rentrée 2009 :
+
+- une **courbe** des élèves, des classes ou des élèves par classe, à choisir d'un clic ; pour les élèves par classe, la moyenne du département en pointillés sert de repère ; le survol d'un point en donne la valeur ;
+- le **tableau** rentrée par rentrée : élèves (et l'écart avec la rentrée d'avant), classes, élèves par classe, maternelle, chaque niveau, ULIS, et la source.
+
+Une école sans constat importé (une école privée, par exemple) montre ses derniers chiffres publiés, avec la même évolution et le même bouton.
+
+![L'histoire d'une école depuis 2009](captures/annuaire-temps.png)
+
+> 💡 **Élèves par classe (E/D)** : élèves par division, c'est-à-dire par classe, comptés sans les élèves d'ULIS, d'UEEA ou d'UEMA, comme le fait la DEPP. Pour une rentrée de constat, c'est la moyenne du constat qui est reprise.
 
 ## Importer un constat des effectifs {#import-constat}
 

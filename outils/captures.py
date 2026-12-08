@@ -39,6 +39,7 @@ async def main():
                 await route.fulfill(status=200, content_type=type_, headers={"Access-Control-Allow-Origin": "*"}, body=(fixtures / fichier).read_bytes())
             return f
         await page.route(re.compile(r"https://data\.education\.gouv\.fr/.*fr-en-annuaire-education.*"), servir("education.json"))
+        await page.route(re.compile(r"https://data\.education\.gouv\.fr/.*fr-en-ecoles-effectifs-nb_classes.*"), servir("effectifs.json"))
         await page.route(re.compile(r"https://api-lannuaire\.service-public\.gouv\.fr/.*"), servir("mairies.json"))
         await page.route(re.compile(r"https://tabular-api\.data\.gouv\.fr/.*"), servir("maires.json"))
         await page.route(re.compile(r"https://data\.geopf\.fr/.*"), servir("tuile.png", "image/png"))
@@ -137,6 +138,12 @@ async def main():
         await w.locator(".effectifs-ecole").scroll_into_view_if_needed()
         await page.wait_for_timeout(400)
         await capturer("annuaire-effectifs")
+        # 0.33.0 : l'école dans le temps (données publiées fictives de 2009 à 2025, et le constat de 2026).
+        await w.get_by_role("button", name="Voir dans le temps").click()
+        await page.wait_for_timeout(1200)
+        await capturer("annuaire-temps")
+        await w.locator(".fenetre").get_by_role("button", name="Fermer").first.click()
+        await page.wait_for_timeout(400)
         # Lot 15 : la carte, couche des secteurs de collège, un secteur choisi
         await ouvrir("&secteurs=oui")
         await aller("#/carte/zone/secteurs/0289904D", 2500)

@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-679 repères, en 90 domaines.
+692 repères, en 91 domaines.
 
 ## ACCUEIL
 
@@ -74,6 +74,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ANNUAIRE-REGLES` | Lot 14 : l'annuaire des établissements scolaires et des mairies d'Eure-et-Loir. | `src/lib/annuaire.ts` |
 | `§ANNUAIRE-SOURCES` | Lot 14 : la lecture des sources officielles de l'annuaire. | `src/technique/annuaire.ts` |
 | `§ANNUAIRE-TELEPHONE` | Le lien d'appel d'un numéro, avec le 0 de sortie de MiCollab si le poste le demande. | `src/lib/annuaire.ts` |
+| `§ANNUAIRE-TRI` | 0.33.0 : les ordres de la liste ; « pertinence » garde celui de la recherche. | `src/ecrans/Annuaire.tsx` |
 
 ## ARCHIVES
 
@@ -585,6 +586,21 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§FILTRES-ETIQUETTES` | Le filtre par étiquette : un dossier est gardé s'il porte au moins une des étiquettes choisies. | `src/lib/filtres.ts` |
 | `§FILTRES-PUCES` | Les puces de filtre par étiquette, au-dessus des listes de dossiers. | `src/components/FiltreEtiquettes.tsx` |
 
+## HISTORIQUE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§HISTORIQUE` | Version 0.33.0 (lot 22, carte scolaire) : la série historique de chaque école. | `src/lib/historique.ts` |
+| `§HISTORIQUE-ACTUALISER` | Relit le jeu (au plus une fois par semaine, sauf si l'on force). Ne lève jamais. | `src/technique/historique.ts` |
+| `§HISTORIQUE-BADGES` | Les marques d'une école : éducation prioritaire (annuaire, constat ou données | `src/lib/historique.ts` |
+| `§HISTORIQUE-COURBE` | La courbe d'une école (une mesure à la fois ; le passage de l'une à l'autre est animé). | `src/components/HistoriqueEcole.tsx` |
+| `§HISTORIQUE-FENETRE` | « Voir dans le temps » : la courbe et le tableau rentrée par rentrée. | `src/components/HistoriqueEcole.tsx` |
+| `§HISTORIQUE-FICHE` | Version 0.33.0 : l'école dans le temps, sur sa fiche de l'annuaire. | `src/components/HistoriqueEcole.tsx` |
+| `§HISTORIQUE-HOOK` | Version 0.33.0 : les séries de toutes les écoles (données publiées + constats), | `src/hooks/useSeries.ts` |
+| `§HISTORIQUE-RANGS` | Les 10 plus fortes hausses et les 10 plus fortes baisses du département, en | `src/lib/historique.ts` |
+| `§HISTORIQUE-SERIES` | Les séries de toutes les écoles, chacune rangée par rentrée. | `src/lib/historique.ts` |
+| `§HISTORIQUE-SOURCE` | Version 0.33.0 : la lecture des effectifs publiés par le ministère. | `src/technique/historique.ts` |
+
 ## ICI
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1025,6 +1041,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-FILTRES` | Filtres | `src/styles/app.css` |
 | `§STYLE-FRISE` | Frise | `src/styles/app.css` |
 | `§STYLE-GENERAL` | La feuille de style du widget, une seule, rangée par lot dans l'ordre où les | `src/styles/app.css` |
+| `§STYLE-HISTORIQUE` | Version 0.33.0 : l'école dans le temps (badges, évolution, courbe, tri). | `src/styles/app.css` |
 | `§STYLE-HORS-LIGNE-DOCUMENTS` | Lot 12 : hors ligne, documents et liens, modèles | `src/styles/app.css` |
 | `§STYLE-INDICATEURS` | Lot 6 : indicateurs | `src/styles/app.css` |
 | `§STYLE-INSTALLER-APPLICATION` | Installer l'application | `src/styles/app.css` |
@@ -1095,6 +1112,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§TESTS-0-31` | Tests de la version 0.31.0 : la feuille de route. | `src/lib/lot031.test.ts` |
 | `§TESTS-0-32` | Tests de la version 0.32.0 : couche de texte et rendu des photos de documents. | `src/lib/lot032.test.ts` |
+| `§TESTS-0-33` | Tests de la version 0.33.0 : la série historique des écoles. | `src/lib/lot033.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |
 | `§TESTS-LOT11` | Tests du lot 11 : tableaux de congés, calendrier, reprise du fichier Excel. | `src/lib/lot11.test.ts` |

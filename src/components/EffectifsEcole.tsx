@@ -9,8 +9,14 @@
  * liens entre écoles : l'élémentaire qu'alimente une maternelle, les maternelles qui alimentent une
  * élémentaire. Quand plusieurs rentrées sont importées, on passe de l'une à l'autre, et l'écart avec
  * la précédente s'affiche.
+ *
+ * 0.33.0 (§HISTORIQUE-FICHE) : l'évolution sur un an ou trois ans, le rang dans le département et
+ * « Voir dans le temps » ; une école sans constat (privée, ou constat pas encore importé) montre
+ * ses derniers chiffres publiés.
  */
 import { useMemo, useState } from "react";
+import { useSeries } from "../hooks/useSeries";
+import { FenetreDansLeTemps, IndicateurEvolution } from "./HistoriqueEcole";
 import { useMagasin } from "../donnees/magasin";
 import { Fiche } from "../lib/annuaire";
 import { alimenteePar, Constat, constatsDe, genreEcole, niveauxDe, territoireRural } from "../lib/constat";
@@ -25,8 +31,37 @@ export function EffectifsEcole({ fiche: f, fiches }: { fiche: Fiche; fiches: Fic
   const m = useMagasin();
   const rentrees = useMemo(() => constatsDe(m.constats, f.uai), [m.constats, f.uai]);
   const [choix, setChoix] = useState(0);
+  const s = useSeries();
+  const [dansLeTemps, setDansLeTemps] = useState(false);
+  const serie = s.parEcole.get(f.uai);
   const c = rentrees[Math.min(choix, rentrees.length - 1)];
-  if (!f.uai || !c) return null;
+  if (!f.uai || (!c && !serie?.length)) return null;
+  const boutonTemps = (
+    <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary fr-btn--icon-left fr-icon-line-chart-line effectifs-ecole__temps" onClick={() => setDansLeTemps(true)} disabled={!serie?.length}>
+      Voir dans le temps
+    </button>
+  );
+  const fenetreTemps = dansLeTemps && <FenetreDansLeTemps nom={f.nom} uai={f.uai} series={s} onFermer={() => setDansLeTemps(false)} />;
+  if (!c) {
+    // Sans constat : la dernière rentrée publiée.
+    const d = serie![serie!.length - 1];
+    return (
+      <section className="fiche-annuaire__bloc effectifs-ecole" aria-labelledby="fa-effectifs">
+        <div className="effectifs-ecole__tete">
+          <h3 className="fiche-annuaire__titre" id="fa-effectifs">Effectifs</h3>
+          {boutonTemps}
+        </div>
+        <p className="fr-text--xs texte-discret fr-mb-1w">Données publiées par le ministère, rentrée {d.an}</p>
+        <div className="effectifs-ecole__chiffres">
+          <div><span className="effectifs-ecole__nombre">{nf(d.eleves)}</span><span className="effectifs-ecole__libelle">élèves</span></div>
+          <div><span className="effectifs-ecole__nombre">{nf(d.classes)}</span><span className="effectifs-ecole__libelle">classe{(d.classes ?? 0) > 1 ? "s" : ""}</span></div>
+          <div><span className="effectifs-ecole__nombre">{nf(d.ed, 2)}</span><span className="effectifs-ecole__libelle">élèves par classe</span></div>
+        </div>
+        <IndicateurEvolution uai={f.uai} series={s} />
+        {fenetreTemps}
+      </section>
+    );
+  }
   const precedent = rentrees.find((x) => x.rentree < c.rentree);
   const niveaux = niveauxDe(c);
   const max = Math.max(1, ...niveaux.map((n) => n.effectif));
@@ -58,7 +93,10 @@ export function EffectifsEcole({ fiche: f, fiches }: { fiche: Fiche; fiches: Fic
 
   return (
     <section className="fiche-annuaire__bloc effectifs-ecole" aria-labelledby="fa-effectifs">
-      <h3 className="fiche-annuaire__titre" id="fa-effectifs">Effectifs</h3>
+      <div className="effectifs-ecole__tete">
+        <h3 className="fiche-annuaire__titre" id="fa-effectifs">Effectifs</h3>
+        {boutonTemps}
+      </div>
       {rentrees.length > 1 && (
         <ul className="fr-tags-group effectifs-ecole__rentrees" aria-label="Rentrée">
           {rentrees.map((r, i) => (
@@ -85,6 +123,8 @@ export function EffectifsEcole({ fiche: f, fiches }: { fiche: Fiche; fiches: Fic
           <span className="effectifs-ecole__libelle">élèves par classe</span>
         </div>
       </div>
+
+      {serie && serie.length > 1 && <IndicateurEvolution uai={f.uai} series={s} />}
 
       {niveaux.length > 0 && (
         <table className="effectifs-ecole__niveaux">
@@ -157,6 +197,7 @@ export function EffectifsEcole({ fiche: f, fiches }: { fiche: Fiche; fiches: Fic
       <p className="fr-text--xs texte-discret fr-mb-0">
         Source : constat de rentrée {c.rentree}{c.source ? ` (${c.source})` : ""}{c.importeLe ? `, importé le ${new Date(c.importeLe * 1000).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}` : ""}.
       </p>
+      {fenetreTemps}
     </section>
   );
 }
