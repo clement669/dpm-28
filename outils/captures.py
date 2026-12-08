@@ -335,6 +335,16 @@ async def main():
         await page.wait_for_timeout(200)
         await capturer("carte-scolaire-projection-ecole")
         await w.locator(".fenetre").get_by_role("button", name="Fermer").first.click()
+        # 0.35.2 : les prévisions des directeurs (fictives) et une photo comparée.
+        await w.get_by_role("button", name="Photos").click()
+        await page.wait_for_timeout(400)
+        await w.locator("#pj-photo-nom").fill("Avant le comité technique")
+        await w.get_by_role("button", name="Prendre la photo de la rentrée 2027").evaluate("b => b.click()")
+        await page.wait_for_timeout(800)
+        await w.locator(".lateral").get_by_role("button", name="Fermer").first.click()
+        await page.wait_for_timeout(300)
+        await w.locator(".pj-outils").evaluate("e => { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -90); }")
+        await capturer("carte-scolaire-previsions")
         await w.get_by_role("tab", name="Écoles").click()
         # 0.31.0 : la feuille de route, ouverte sur « Vous êtes ici » (la 0.30 vue, la suite nouvelle).
         await ouvrir("&vue=0.30.1")

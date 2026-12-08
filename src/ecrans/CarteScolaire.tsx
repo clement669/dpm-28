@@ -58,7 +58,7 @@ interface Vue {
 }
 
 const CLE_VUE = "dpm-carte-scolaire";
-const VUE_DEFAUT: Vue = { periode: 3, ref: 0, filtres: FILTRES_VIDES, tri: "eleves", croissant: false, onglet: "ecoles", projection: { horizon: 1, fourchette: true, corriger: false, rpi: false, seuilsSeuls: false } };
+const VUE_DEFAUT: Vue = { periode: 3, ref: 0, filtres: FILTRES_VIDES, tri: "eleves", croissant: false, onglet: "ecoles", projection: { horizon: 1, fourchette: true, corriger: false, rpi: false, seuilsSeuls: false, photo: null, ecartsSeuls: false } };
 
 /** La vue retenue sur le poste (période, rentrée, filtres, tri, onglet). */
 function useVue(): [Vue, (m: Partial<Vue>) => void] {
@@ -588,6 +588,8 @@ function ReglagesCarteScolaire({ onFermer }: { onFermer: () => void }) {
     () => Object.fromEntries(CATEGORIES_SEUIL.map((c) => [c.cle, { ouverture: texte(actuels.seuils[c.cle].ouverture), fermeture: texte(actuels.seuils[c.cle].fermeture) }])) as Record<CategorieSeuil, { ouverture: string; fermeture: string }>,
   );
   const [vigilance, setVigilance] = useState(texte(actuels.vigilance));
+  const [ecartEleves, setEcartEleves] = useState(String(actuels.ecart.eleves));
+  const [ecartPart, setEcartPart] = useState(texte(Math.round(actuels.ecart.part * 1000) / 10));
   const [etat, setEtat] = useState("");
   // Une valeur saisie mais illisible (hors de 1 à 50) est signalée plutôt qu'ignorée en silence.
   const lus = lireSeuils(seuils);
@@ -600,8 +602,11 @@ function ReglagesCarteScolaire({ onFermer }: { onFermer: () => void }) {
     if (incoherents.length) return setEtat("Pour chaque ligne, le seuil de fermeture doit être inférieur au seuil d'ouverture.");
     const v = Number(vigilance.replace(",", "."));
     if (!Number.isFinite(v) || v < 0 || v > 5) return setEtat("La marge de vigilance doit être comprise entre 0 et 5 élèves par classe.");
+    const ee = Number(ecartEleves.replace(",", "."));
+    const ep = Number(ecartPart.replace(",", ".").replace("%", ""));
+    if (!Number.isFinite(ee) || ee < 0 || ee > 100 || !Number.isFinite(ep) || ep < 0 || ep > 100) return setEtat("L'écart signalé se donne en élèves (0 à 100) et en pourcentage (0 à 100).");
     try {
-      await m.configurer(CLE_REGLAGES_CS, JSON.stringify({ ...actuels, seuilRangs: n, seuils: lus, vigilance: v }));
+      await m.configurer(CLE_REGLAGES_CS, JSON.stringify({ ...actuels, seuilRangs: n, seuils: lus, vigilance: v, ecart: { eleves: Math.round(ee), part: ep / 100 } }));
       setEtat("Réglages enregistrés pour toute l'équipe.");
     } catch {
       setEtat("L'enregistrement a échoué. Réessayez.");
@@ -653,6 +658,19 @@ function ReglagesCarteScolaire({ onFermer }: { onFermer: () => void }) {
             <span className="fr-hint-text">En élèves par classe : une école à moins de cette marge d'un seuil est signalée « proche ». 1 par défaut ; 0 pour ne signaler que les seuils franchis.</span>
           </label>
           <input className="fr-input cs-reglages__court" id="cs-vigilance" inputMode="decimal" value={vigilance} onChange={(e) => setVigilance(e.target.value)} disabled={!admin} />
+        </div>
+
+        <h3 className="fr-h6 fr-mb-1w fr-mt-3w">Prévisions des directeurs</h3>
+        <p className="fr-text--sm fr-mb-1w">Un écart entre une prévision et la projection (ou le constat) est signalé s'il atteint ces deux valeurs à la fois : assez d'élèves, et une part assez grande de l'effectif.</p>
+        <div className="cs-reglages__ligne">
+          <div className="fr-input-group">
+            <label className="fr-label" htmlFor="cs-ecart-eleves">Au moins<span className="fr-hint-text">élèves (5 par défaut)</span></label>
+            <input className="fr-input cs-reglages__court" id="cs-ecart-eleves" inputMode="numeric" value={ecartEleves} onChange={(e) => setEcartEleves(e.target.value)} disabled={!admin} />
+          </div>
+          <div className="fr-input-group">
+            <label className="fr-label" htmlFor="cs-ecart-part">et au moins<span className="fr-hint-text">% de l'effectif (5 par défaut)</span></label>
+            <input className="fr-input cs-reglages__court" id="cs-ecart-part" inputMode="decimal" value={ecartPart} onChange={(e) => setEcartPart(e.target.value)} disabled={!admin} />
+          </div>
         </div>
 
         <h3 className="fr-h6 fr-mb-1w fr-mt-3w">Classements</h3>

@@ -9,6 +9,7 @@ import { Constat } from "./constat";
 import { Annee, NiveauHistorique } from "./historique";
 import type { EcoleCS } from "./carteScolaire";
 import { biaisMoyen, construireLigne, contexte, controler, corriger, edDe, elevesDe, etatDepuisAnnee, marge, originesCP, projeter, tauxDepartement } from "./projections";
+import { ecartNotable, lireFeuillePrevisions, nettoyerIntitule, nomComparable } from "./previsions";
 import { aDesSeuils, diagnostic, incoherent, lireSeuils, seuilDe, SEUILS_VIDES, texteDiagnostic } from "./seuils";
 
 /** Une rentrée détaillée par niveau (comme celles des constats). */
@@ -136,5 +137,59 @@ describe("lignes des projections (0.35.1)", () => {
     const corr = construireLigne([e], [p.get(e.uai)!], { cible: 2026, controles: [] }, 0.1, { corriger: true }, reglages)!;
     expect(corr.projete).toBe(Math.round(brut.projete / 1.1));
     expect(corr.brut).toBe(brut.projete);
+  });
+});
+
+describe("prévisions des directeurs (0.35.2)", () => {
+  const ecoles = [
+    { uai: "0289901A", nom: "École élémentaire des Tilleuls", commune: "Chartres" },
+    { uai: "0289902B", nom: "École maternelle Les Coquelicots", commune: "Chartres" },
+    { uai: "0289903C", nom: "École primaire Les Tilleuls", commune: "Lucé" },
+  ];
+  it("ramène un intitulé à sa donnée", () => {
+    expect(nettoyerIntitule("Prév. CP RS2027")).toBe("cp");
+    expect(nettoyerIntitule("Nombre de classes")).toBe("classes");
+    expect(nettoyerIntitule("Effectif total 2027")).toBe("total");
+    expect(nomComparable("E.E.PU DES TILLEULS")).toBe("des tilleuls");
+  });
+  it("lit un tableau simple, avec l'UAI et la rentrée dans le titre", () => {
+    const f = lireFeuillePrevisions([
+      ["Prévisions des directeurs - rentrée 2027", "", ""],
+      [],
+      ["UAI", "École", "Commune", "TPS", "PS", "MS", "GS", "CP", "CE1", "CE2", "CM1", "CM2", "ULIS", "Total", "Nb classes"],
+      ["0289901a", "Tilleuls", "Chartres", "", "", "", "", "25", "24", "22", "27", "25", "12", "135", "10"],
+      ["0289902B", "Coquelicots", "Chartres", "10", "25", "24", "26", "", "", "", "", "", "", "", "4"],
+      ["", "Total circonscription", "", "10", "25", "24", "26", "25", "24", "22", "27", "25", "12", "220", "14"],
+    ], ecoles)!;
+    expect(f.rentree).toBe(2027);
+    expect(f.lignes).toHaveLength(2);
+    expect(f.lignes[0]).toMatchObject({ uai: "0289901A", total: 135, classes: 10, ulis: 12, niveaux: { cp: 25, cm2: 25 } });
+    // Sans total donné : la somme des niveaux.
+    expect(f.lignes[1]).toMatchObject({ uai: "0289902B", total: 85, classes: 4 });
+    expect(f.orphelines).toEqual([]);
+  });
+  it("préfère les colonnes de prévision à celles du constat, sous un intitulé fusionné", () => {
+    const f = lireFeuillePrevisions([
+      ["", "", "Constat 2026", "", "", "Prévisions 2027", "", ""],
+      ["École", "Commune", "CP", "CE1", "Total", "CP", "CE1", "Total"],
+      ["E.E.PU DES TILLEULS", "CHARTRES", "24", "22", "46", "30", "24", "54"],
+      ["École primaire Les Tilleuls", "Lucé", "5", "6", "11", "7", "5", "12"],
+      ["École des Mimosas", "Dreux", "5", "6", "11", "7", "5", "12"],
+    ], ecoles, "Feuil1")!;
+    expect(f.rentree).toBe(2027);
+    expect(f.lignes.map((l) => [l.uai, l.total, l.niveaux.cp])).toEqual([["0289901A", 54, 30], ["0289903C", 12, 7]]);
+    expect(f.orphelines).toEqual(["École des Mimosas, Dreux"]);
+    expect(f.ignorees).toEqual(["CP", "CE1", "Total"]);
+  });
+  it("trouve un UAI écrit dans une autre colonne, et refuse une feuille sans effectifs", () => {
+    const f = lireFeuillePrevisions([["Établissement", "Effectif 2027"], ["Tilleuls (0289901A)", "131"]], [])!;
+    expect(f.lignes[0]).toMatchObject({ uai: "0289901A", total: 131 });
+    expect(lireFeuillePrevisions([["Nom", "Adresse"], ["Tilleuls", "rue"]], ecoles)).toBeNull();
+  });
+  it("juge un écart notable en élèves et en part", () => {
+    expect(ecartNotable(105, 100)).toBe(true);
+    expect(ecartNotable(104, 100)).toBe(false);
+    expect(ecartNotable(306, 300)).toBe(false);
+    expect(ecartNotable(10, 0)).toBe(true);
   });
 });

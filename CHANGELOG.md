@@ -6,6 +6,23 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.35.2 — les prévisions des directeurs et les photos (8 décembre 2026)
+
+- **Importer des prévisions** (onglet Projections) : le tableau Excel des prévisions des
+  directeurs, quel que soit son format. Colonnes reconnues par leur intitulé, même libre (« Prév.
+  CP 2027 », « Nombre de classes »), colonnes de prévision préférées à celles du constat, écoles
+  reconnues par leur UAI ou leur nom et leur commune, toutes les feuilles lues, rentrée détectée ;
+  aperçu avant enregistrement, remplacement école par école.
+- Colonne **Prévision** dans les projections, avec l'écart de la projection et la mise en avant des
+  **écarts notables** (seuil réglable en élèves et en pourcentage) ; interrupteur **Seulement les
+  écarts avec les prévisions** ; prévisions rappelées dans le détail d'une école.
+- Bandeau **Prévisions face au constat** : quand une rentrée prévue est connue, l'écart moyen des
+  prévisions et de la projection, et le détail école par école.
+- **Photos** : figer la projection de toutes les écoles pour une rentrée, la nommer, et comparer
+  le calcul du jour à une photo (colonne **Photo**) ; photos communes à l'équipe.
+- Dans Grist : tables **Previsions** et **PhotosCarteScolaire** (« Mettre à jour le document » au
+  premier lancement).
+
 ## 0.35.1 — les seuils et les RPI (8 décembre 2026)
 
 - **Seuils d'ouverture et de fermeture** dans les réglages de la carte scolaire (icône à curseurs),

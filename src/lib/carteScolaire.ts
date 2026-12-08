@@ -17,6 +17,7 @@
 import { Fiche } from "./annuaire";
 import { Constat, genreEcole } from "./constat";
 import { Annee, Badge, badgesEcole, NIVEAUX_HISTORIQUE, NiveauHistorique } from "./historique";
+import { ECART_DEFAUT, SeuilEcart } from "./previsions";
 import { lireSeuils, Seuils, SEUILS_VIDES, VIGILANCE_DEFAUT } from "./seuils";
 
 export type TypeEcole = "maternelle" | "elementaire" | "primaire" | "";
@@ -375,9 +376,21 @@ export interface ReglagesCS {
   /** 0.35.1 : les seuils d'ouverture et de fermeture (§SEUILS), et la marge de vigilance (élèves par classe). */
   seuils: Seuils;
   vigilance: number;
+  /** 0.35.2 : à partir de quel écart (en élèves ET en part) une prévision s'écarte notablement. */
+  ecart: SeuilEcart;
 }
 
-export const REGLAGES_CS_DEFAUT: ReglagesCS = { seuilRangs: 30, seuils: SEUILS_VIDES, vigilance: VIGILANCE_DEFAUT };
+export const REGLAGES_CS_DEFAUT: ReglagesCS = { seuilRangs: 30, seuils: SEUILS_VIDES, vigilance: VIGILANCE_DEFAUT, ecart: ECART_DEFAUT };
+
+function lireEcart(o: unknown): SeuilEcart {
+  const x = (o ?? {}) as Partial<SeuilEcart>;
+  const e = Number(x.eleves);
+  const p = Number(x.part);
+  return {
+    eleves: Number.isFinite(e) && e >= 0 && e <= 100 ? Math.round(e) : ECART_DEFAUT.eleves,
+    part: Number.isFinite(p) && p >= 0 && p <= 1 ? p : ECART_DEFAUT.part,
+  };
+}
 
 export function lireReglagesCS(brut: string | undefined): ReglagesCS {
   try {
@@ -390,6 +403,7 @@ export function lireReglagesCS(brut: string | undefined): ReglagesCS {
       seuilRangs: Number.isFinite(seuil) && seuil >= 0 && seuil <= 500 ? Math.round(seuil) : REGLAGES_CS_DEFAUT.seuilRangs,
       seuils: lireSeuils(o.seuils),
       vigilance: Number.isFinite(vigilance) && vigilance >= 0 && vigilance <= 5 ? vigilance : VIGILANCE_DEFAUT,
+      ecart: lireEcart(o.ecart),
     };
   } catch {
     return REGLAGES_CS_DEFAUT;

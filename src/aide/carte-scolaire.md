@@ -58,6 +58,33 @@ L'onglet **Projections** prolonge les écoles filtrées jusqu'à l'une des trois
 
 Ces choix sont retenus sur votre poste avec le reste de la page.
 
+### Les prévisions des directeurs {#previsions}
+
+**Importer des prévisions** lit le tableau Excel des prévisions des directeurs, tel que vous l'avez reçu ou consolidé : il n'a pas besoin d'un format précis.
+
+- Les **colonnes** sont reconnues par leur intitulé, même rédigé librement : « CP », « Prév. CP 2027 », « Nombre de classes », « Effectif total »… Si le tableau donne à la fois le constat de l'année et la prévision (par exemple sous deux intitulés fusionnés « Constat 2026 » et « Prévisions 2027 »), ce sont les colonnes de **prévision** qui sont retenues.
+- Les **écoles** sont reconnues par leur **UAI** ; à défaut, par leur **nom et leur commune**. Une ligne qui ne correspond à aucune école est signalée et laissée de côté : ajoutez son UAI au tableau pour la reprendre.
+- Toutes les **feuilles** du fichier sont lues (un onglet par circonscription, par exemple). La **rentrée** est lue dans le titre ou les intitulés ; vérifiez-la avant d'importer.
+- Rien n'est enregistré avant votre confirmation. Les prévisions déjà enregistrées pour les **mêmes écoles** et la même rentrée sont remplacées ; celles des autres écoles sont gardées.
+
+Une fois importées, et dès que vous projetez jusqu'à cette rentrée :
+
+- la colonne **Prévision** donne le total prévu par le directeur, et l'écart de la projection ; un **écart notable** est mis en avant (icône d'alerte et liseré) ;
+- le chiffre clé des élèves projetés rappelle le total des prévisions et le nombre d'écarts notables ; l'interrupteur **Seulement les écarts avec les prévisions** ne garde que ceux-là ;
+- le détail d'une école rappelle ses prévisions, celle de la rentrée projetée comme celles des années passées.
+
+Quand une rentrée prévue est ensuite **connue** (par les données publiées ou le constat), le bandeau **Prévisions face au constat** dit l'écart moyen entre prévisions et réalité, et celui de la projection pour comparer ; **Voir le détail** les donne école par école, les plus grands écarts d'abord.
+
+> 💡 Ce qui fait un « écart notable » se règle dans les [réglages](#reglages) : par défaut, au moins 5 élèves **et** au moins 5 % de l'effectif, pour ne pas alerter sur trois élèves dans une grande école.
+
+### Les photos {#photos}
+
+Une projection change dès qu'arrivent un constat ou des prévisions. Le bouton **Photos** permet de **figer** celle du moment : toutes les écoles (pas seulement celles des filtres), pour la rentrée projetée, avec la correction du biais si elle est active. Donnez-lui un nom parlant (« Avant le comité technique »).
+
+Le menu **Comparer à une photo** ajoute au tableau la colonne **Photo** : ce que la photo retenait, et l'écart de la projection du jour. Les photos sont communes à toute l'équipe ; on les supprime depuis le même tiroir.
+
+![Les prévisions et la photo comparée](captures/carte-scolaire-previsions.png)
+
 ### Les seuils d'ouverture et de fermeture {#seuils}
 
 Une fois les seuils saisis dans les [réglages](#reglages), la colonne **Seuil** signale chaque école projetée :
@@ -93,6 +120,7 @@ Le bouton **Méthode et paramètres** explique tout le calcul et donne les taux 
 Le bouton **Réglages** (l'icône à curseurs) ouvre les réglages de la page, communs à toute l'équipe ; seul l'administrateur de l'outil les modifie.
 
 - **Seuils d'ouverture et de fermeture**, en élèves par classe (sans les élèves d'ULIS ni d'UEMA, sur les classes ordinaires) : une ligne par genre d'école (maternelle, élémentaire, primaire), et deux lignes facultatives pour les écoles **REP** et **REP+**, qui l'emportent sur le genre quand elles sont remplies (une valeur laissée vide reprend celle du genre). Laissez vide un seuil que vous n'appliquez pas ; les décimales sont permises (25,5). Le seuil de fermeture doit rester inférieur au seuil d'ouverture.
+- **Prévisions des directeurs** : à partir de quel écart une prévision s'écarte notablement de la projection ou du constat (en élèves **et** en pourcentage de l'effectif ; 5 et 5 % par défaut).
 - **Marge de vigilance** : en élèves par classe, l'écart sous lequel une école est dite « proche » d'un seuil (1 par défaut ; 0 pour ne signaler que les seuils franchis).
 - **Taille minimale d'une école classée** parmi les 10 plus fortes hausses ou baisses (30 élèves par défaut).
 

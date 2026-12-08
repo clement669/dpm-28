@@ -877,6 +877,38 @@ export const TABLE_CONSTATS: DefTable = {
 };
 
 /**
+ * 0.35.2 : les prévisions d'effectifs des directeurs, une ligne par école et par rentrée (§PREVISIONS).
+ */
+export const TABLE_PREVISIONS: DefTable = {
+  id: "Previsions",
+  colonnes: [
+    /** « 2027-2028 ». */
+    { id: "Rentree", type: "Text" },
+    { id: "UAI", type: "Text" },
+    ...["TPS", "PS", "MS", "GS", "CP", "CE1", "CE2", "CM1", "CM2", "ULIS", "UEMA", "Total", "Classes"].map((id) => ({ id, type: "Numeric" })),
+    { id: "Source", type: "Text" },
+    { id: "ImporteLe", type: "DateTime:Europe/Paris" },
+    { id: "ImportePar", type: "Text" },
+  ],
+};
+
+/**
+ * 0.35.2 : les « photos » des projections de la carte scolaire (§PHOTOS) : une campagne figée, pour
+ * la comparer plus tard au calcul du moment. Le contenu est un JSON (une ligne par école).
+ */
+export const TABLE_PHOTOS: DefTable = {
+  id: "PhotosCarteScolaire",
+  colonnes: [
+    { id: "Nom", type: "Text" },
+    /** La rentrée projetée, « 2027-2028 ». */
+    { id: "Rentree", type: "Text" },
+    { id: "Contenu", type: "Text" },
+    { id: "CreeLe", type: "DateTime:Europe/Paris" },
+    { id: "CreePar", type: "Text" },
+  ],
+};
+
+/**
  * 0.31.0 : les étapes à venir de la feuille de route (§FEUILLE-DE-ROUTE), tenues par l'administrateur.
  * Le passé, lui, vient du journal des versions.
  */
@@ -966,6 +998,8 @@ export const TABLES: DefTable[] = [
   TABLE_CONSTATS,
   TABLE_FEUILLE_DE_ROUTE,
   TABLE_SOUTIENS,
+  TABLE_PREVISIONS,
+  TABLE_PHOTOS,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

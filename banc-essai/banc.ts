@@ -450,6 +450,24 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
       ["Titre", "Text"], ["Resume", "Text"], ["Periode", "Text"], ["Statut", "Choice"], ["Theme", "Text"], ["Icone", "Text"], ["Ordre", "Numeric"], ["Retour", "Int"], ["SuggereePar", "Text"], ["CreeLe", "DateTime:Europe/Paris"],
     ]);
     creerTableSimple("Soutiens", [["Etape", "Int"], ["Auteur", "Text", "user.Email"], ["CreeLe", "DateTime:Europe/Paris"]]);
+    // 0.35.2 : les prévisions des directeurs et les photos de la carte scolaire.
+    creerTableSimple("Previsions", [
+      ["Rentree", "Text"], ["UAI", "Text"], ...["TPS", "PS", "MS", "GS", "CP", "CE1", "CE2", "CM1", "CM2", "ULIS", "UEMA", "Total", "Classes"].map((c) => [c, "Numeric"] as [string, string]),
+      ["Source", "Text"], ["ImporteLe", "DateTime:Europe/Paris"], ["ImportePar", "Text"],
+    ]);
+    creerTableSimple("PhotosCarteScolaire", [["Nom", "Text"], ["Rentree", "Text"], ["Contenu", "Text"], ["CreeLe", "DateTime:Europe/Paris"], ["CreePar", "Text"]]);
+    if (etat === "complet") {
+      // Les prévisions (fictives) de la rentrée 2026, déjà connue par le constat : de quoi comparer.
+      const p = (UAI: string, Total: number, autres: Record<string, unknown> = {}) => ajouterLigne(table("Previsions"), { Rentree: "2026-2027", UAI, Total, Source: "Prévisions fictives (banc d'essai)", ImporteLe: maintenant - 86400 * 300, ...autres });
+      p("0289901A", 126, { CP: 22, CE1: 22, CE2: 25, CM1: 24, CM2: 23, ULIS: 10, Classes: 10 });
+      p("0289902B", 95, { TPS: 12, PS: 28, MS: 28, GS: 27, Classes: 4 });
+      p("0289906F", 100);
+      p("0289907G", 61);
+      // Et celles de 2027, pour deux écoles (l'une s'écarte notablement de la projection).
+      const q = (UAI: string, Total: number, autres: Record<string, unknown> = {}) => ajouterLigne(table("Previsions"), { Rentree: "2027-2028", UAI, Total, Source: "Prévisions fictives (banc d'essai)", ImporteLe: maintenant - 86400 * 5, ...autres });
+      q("0289901A", 141, { CP: 27, CE1: 25, CE2: 24, CM1: 28, CM2: 26, ULIS: 11, Classes: 10 });
+      q("0289902B", 79, { TPS: 8, PS: 22, MS: 24, GS: 25, Classes: 4 });
+    }
   }
   const d = table("Dossiers");
   const t = table("Taches");

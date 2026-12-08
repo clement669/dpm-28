@@ -13,6 +13,9 @@
  */
 import { useMemo, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
+import { useTablesCS } from "../hooks/useTablesCS";
+import { contenuPhoto, Photo, totalPhoto } from "../lib/photos";
+import { ecartNotable, Prevision, SeuilEcart } from "../lib/previsions";
 import { Series } from "../hooks/useSeries";
 import { CLE_REGLAGES_CS, EcoleCS, lireReglagesCS, ReglagesCS } from "../lib/carteScolaire";
 import { Constat } from "../lib/constat";
@@ -23,6 +26,8 @@ import {
 } from "../lib/projections";
 import { aDesSeuils, CATEGORIES_SEUIL, Diagnostic, diagnostic, seuilDe, texteDiagnostic } from "../lib/seuils";
 import { Fenetre } from "./Fenetre";
+import { ImportPrevisions } from "./ImportPrevisions";
+import { PanneauPhotos } from "./PhotosCS";
 import { PanneauLateral } from "./PanneauLateral";
 
 const nf = (n: number | null | undefined, d = 0) => (n === null || n === undefined ? "—" : n.toLocaleString("fr-FR", { maximumFractionDigits: d }));
@@ -36,6 +41,37 @@ export interface OptionsProjection {
   /** 0.35.1 : un RPI compté comme une seule école ; seulement les écoles à un seuil. */
   rpi: boolean;
   seuilsSeuls: boolean;
+  /** 0.35.2 : la photo à laquelle comparer (son id), et seulement les écarts notables avec les prévisions. */
+  photo: number | null;
+  ecartsSeuls: boolean;
+}
+
+/** La prévision d'une ligne : celle de l'école, ou la somme de celles des écoles du RPI (si toutes en ont une). */
+function previsionDe(l: LigneProj, parUai: Map<string, Prevision>): number | null {
+  let t = 0;
+  for (const e of l.ecoles) {
+    const p = parUai.get(e.uai);
+    if (!p) return null;
+    t += p.total;
+  }
+  return t;
+}
+
+/** Une valeur rapprochée d'une autre : « 131 » et, dessous, l'écart, mis en avant s'il est notable. */
+function Rapprochement({ valeur, reference, ecart, libelle }: { valeur: number | null; reference: number; ecart: SeuilEcart; libelle: string }) {
+  if (valeur === null) return <span className="texte-discret">—</span>;
+  const d = reference - valeur;
+  const notable = ecartNotable(reference, valeur, ecart);
+  return (
+    <>
+      {nf(valeur)}
+      {d !== 0 && (
+        <span className={`pj-ecart${notable ? " pj-ecart--notable" : ""}`} title={`La projection compte ${nf(Math.abs(d))} élève${Math.abs(d) > 1 ? "s" : ""} de ${d > 0 ? "plus" : "moins"} que ${libelle}${notable ? " : écart notable" : ""}.`}>
+          {notable && <span className="fr-icon-warning-fill fr-icon--xs" aria-hidden="true" />} projection {signe(d)}
+        </span>
+      )}
+    </>
+  );
 }
 
 /** Les projections et le contrôle a posteriori, calculés une fois pour la page. */
@@ -76,7 +112,16 @@ export function OngletProjections({ ecoles, pr, options, onOptions, onMethode, o
   const avecSeuils = aDesSeuils(reglages.seuils);
   const [detail, setDetail] = useState<string | null>(null);
   const [nombre, setNombre] = useState(50);
+  const [importer, setImporter] = useState(false);
+  const [panneauPhotos, setPanneauPhotos] = useState(false);
+  const [retourOuvert, setRetourOuvert] = useState(false);
+  const tables = useTablesCS();
   const biais = biaisMoyen(pr.controles);
+  // Les prévisions des directeurs pour la rentrée projetée, et la photo comparée.
+  const prevCible = useMemo(() => new Map(tables.previsions.filter((p) => p.rentree === pr.cible).map((p) => [p.uai, p])), [tables.previsions, pr.cible]);
+  const avecPrev = prevCible.size > 0;
+  const photo: Photo | undefined = tables.photos.find((p) => p.id === options.photo && p.rentree === pr.cible);
+  const photosCible = tables.photos.filter((p) => p.rentree === pr.cible);
   const toutes = useMemo(() => {
     const r: LigneProj[] = [];
     const groupes = new Map<string, EcoleCS[]>();
@@ -95,7 +140,38 @@ export function OngletProjections({ ecoles, pr, options, onOptions, onMethode, o
     }
     return r.sort((a, b) => a.projete - a.depart - (b.projete - b.depart));
   }, [ecoles, pr, options.corriger, options.rpi, biais, m.configuration[CLE_REGLAGES_CS]]);
-  const lignes = options.seuilsSeuls && avecSeuils ? toutes.filter((l) => l.diag) : toutes;
+  const lignes = toutes.filter(
+    (l) => (!options.seuilsSeuls || !avecSeuils || l.diag) && (!options.ecartsSeuls || !avecPrev || ((x) => x !== null && ecartNotable(l.projete, x, reglages.ecart))(previsionDe(l, prevCible))),
+  );
+  const ecartsPrev = toutes.filter((l) => ((x) => x !== null && ecartNotable(l.projete, x, reglages.ecart))(previsionDe(l, prevCible))).length;
+  // Les prévisions d'une rentrée déjà connue, face au réel (la plus récente).
+  const retour = useMemo(() => {
+    const ans = [...new Set(tables.previsions.map((p) => p.rentree))].filter((a) => a <= pr.derniere).sort((a, b) => b - a);
+    const an = ans[0];
+    if (!an) return null;
+    const visibles = new Set(ecoles.map((e) => e.uai));
+    const controle = pr.controles.find((c) => c.an === an);
+    const lignesR = tables.previsions
+      .filter((p) => p.rentree === an && visibles.has(p.uai))
+      .flatMap((p) => {
+        const e = ecoles.find((x) => x.uai === p.uai)!;
+        const reel = e.serie.find((a) => a.an === an)?.eleves;
+        if (reel === undefined) return [];
+        const erreurProjection = controle?.parEcole.get(p.uai);
+        return [{ ecole: e, prevu: p.total, reel, projete: erreurProjection === undefined ? null : reel + erreurProjection }];
+      })
+      .sort((a, b) => Math.abs(b.prevu - b.reel) - Math.abs(a.prevu - a.reel));
+    if (!lignesR.length) return null;
+    const moyenne = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length;
+    const avecProj = lignesR.filter((l) => l.projete !== null);
+    return {
+      an,
+      lignes: lignesR,
+      erreurPrev: moyenne(lignesR.map((l) => Math.abs(l.prevu - l.reel))),
+      erreurProj: avecProj.length ? moyenne(avecProj.map((l) => Math.abs(l.projete! - l.reel))) : null,
+      notables: lignesR.filter((l) => ecartNotable(l.prevu, l.reel, reglages.ecart)).length,
+    };
+  }, [tables.previsions, ecoles, pr.derniere, pr.controles, reglages.ecart]);
   const total = lignes.reduce((s, l) => s + l.projete, 0);
   const totalDepart = lignes.reduce((s, l) => s + l.depart, 0);
   const margeTotale = Math.round(total * (pr.controles.length ? pr.controles.reduce((s, c) => s + Math.abs(c.biais), 0) / pr.controles.length : 0.02) * options.horizon);
@@ -144,6 +220,41 @@ export function OngletProjections({ ecoles, pr, options, onOptions, onMethode, o
         <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary fr-btn--icon-left fr-icon-information-line" onClick={onMethode}>Méthode et paramètres</button>
       </div>
 
+      <div className="pj-outils">
+        <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-btn--icon-left fr-icon-upload-line" disabled={tables.manquantes} title={tables.manquantes ? "Mettez d'abord à jour le document Grist (tables Previsions et PhotosCarteScolaire)" : undefined} onClick={() => setImporter(true)}>
+          Importer des prévisions
+        </button>
+        <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-btn--icon-left fr-icon-camera-line" disabled={tables.manquantes} onClick={() => setPanneauPhotos(true)}>
+          Photos{tables.photos.length ? ` (${tables.photos.length})` : ""}
+        </button>
+        {photosCible.length > 0 && (
+          <div className="fr-select-group">
+            <label className="fr-label fr-text--sm" htmlFor="pj-photo">Comparer à une photo</label>
+            <select className="fr-select" id="pj-photo" value={photo?.id ?? ""} onChange={(e) => onOptions({ photo: e.target.value ? Number(e.target.value) : null })}>
+              <option value="">Aucune</option>
+              {photosCible.map((p) => <option key={p.id} value={p.id}>{p.nom} ({new Date(p.creeLe * 1000).toLocaleDateString("fr-FR")})</option>)}
+            </select>
+          </div>
+        )}
+        {avecPrev && (
+          <div className="fr-toggle fr-toggle--label-left pj-interrupteur">
+            <input type="checkbox" className="fr-toggle__input" id="pj-ecarts" checked={options.ecartsSeuls} onChange={(e) => onOptions({ ecartsSeuls: e.target.checked })} />
+            <label className="fr-toggle__label" htmlFor="pj-ecarts">Seulement les écarts avec les prévisions</label>
+          </div>
+        )}
+      </div>
+
+      {retour && (
+        <div className="pj-retour fr-text--sm">
+          <span className="fr-icon-arrow-go-back-line fr-icon--sm" aria-hidden="true" />
+          <span>
+            <strong>Prévisions {retour.an} face au constat</strong> : écart moyen de {nf(retour.erreurPrev, 1)} élève{retour.erreurPrev >= 2 ? "s" : ""} par école
+            {retour.erreurProj !== null ? ` (la projection : ${nf(retour.erreurProj, 1)})` : ""}, {retour.notables} écart{retour.notables > 1 ? "s" : ""} notable{retour.notables > 1 ? "s" : ""} sur {retour.lignes.length} école{retour.lignes.length > 1 ? "s" : ""}.
+          </span>
+          <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary" onClick={() => setRetourOuvert(true)}>Voir le détail</button>
+        </div>
+      )}
+
       <div className="cs-chiffres pj-chiffres">
         <div className="cs-chiffre pj-chiffre">
           <span className="cs-chiffre__titre">Élèves projetés en {pr.cible}</span>
@@ -154,6 +265,16 @@ export function OngletProjections({ ecoles, pr, options, onOptions, onMethode, o
           <span className={`cs-chiffre__ecart${total - totalDepart > 0 ? " cs-chiffre__ecart--hausse" : total - totalDepart < 0 ? " cs-chiffre__ecart--baisse" : ""}`}>
             <strong>{totalDepart ? pourcentage((total - totalDepart) / totalDepart) : ""}</strong> {signe(total - totalDepart)} par rapport à la dernière rentrée connue
           </span>
+          {avecPrev && (
+            <span className="cs-chiffre__ecart">
+              Prévisions des directeurs : {nf(lignes.reduce((s, l) => s + (previsionDe(l, prevCible) ?? 0), 0))} ({lignes.filter((l) => previsionDe(l, prevCible) !== null).length} école{lignes.filter((l) => previsionDe(l, prevCible) !== null).length > 1 ? "s" : ""}), {ecartsPrev} écart{ecartsPrev > 1 ? "s" : ""} notable{ecartsPrev > 1 ? "s" : ""}
+            </span>
+          )}
+          {photo && (
+            <span className="cs-chiffre__ecart">
+              Photo « {photo.nom} » : {nf(lignes.reduce((s, l) => s + (totalPhoto(photo, l.ecoles.map((e) => e.uai)) ?? 0), 0))}
+            </span>
+          )}
         </div>
         <div className="cs-chiffre">
           <span className="cs-chiffre__titre">Fiabilité passée</span>
@@ -185,7 +306,7 @@ export function OngletProjections({ ecoles, pr, options, onOptions, onMethode, o
       )}
 
       {lignes.length === 0 ? (
-        <p className="etat-vide">{options.seuilsSeuls && avecSeuils ? "Aucune école proche d'un seuil pour ces filtres." : "Aucune école à projeter pour ces filtres."}</p>
+        <p className="etat-vide">{options.seuilsSeuls && avecSeuils ? "Aucune école proche d'un seuil pour ces filtres." : options.ecartsSeuls && avecPrev ? "Aucun écart notable avec les prévisions pour ces filtres." : "Aucune école à projeter pour ces filtres."}</p>
       ) : (
         <div className="fr-table fr-table--sm fr-table--no-caption cs-tableau">
           <div className="fr-table__wrapper">
@@ -199,6 +320,8 @@ export function OngletProjections({ ecoles, pr, options, onOptions, onMethode, o
                       <th scope="col">Dernière rentrée</th>
                       <th scope="col">Projection {pr.cible}</th>
                       <th scope="col">Écart</th>
+                      {avecPrev && <th scope="col" title="Le total prévu par le directeur, et l'écart de la projection">Prévision</th>}
+                      {photo && <th scope="col" title={`La photo « ${photo.nom} », et l'écart de la projection du jour`}>Photo</th>}
                       <th scope="col" title="Classes ordinaires, sans les dispositifs ULIS et UEMA, à leur nombre de la dernière rentrée">Classes</th>
                       <th scope="col" title="Élèves par classe, à classes constantes, sans les élèves d'ULIS et d'UEMA">E/D projeté</th>
                       {avecSeuils && <th scope="col">Seuil</th>}
@@ -207,8 +330,9 @@ export function OngletProjections({ ecoles, pr, options, onOptions, onMethode, o
                   <tbody>
                     {lignes.slice(0, nombre).map((l) => {
                       const d = l.projete - l.depart;
+                      const prev = avecPrev ? previsionDe(l, prevCible) : null;
                       return (
-                        <tr key={l.cle}>
+                        <tr key={l.cle} className={prev !== null && ecartNotable(l.projete, prev, reglages.ecart) ? "pj-alerte" : undefined}>
                           <th scope="row">
                             <button type="button" className="cs-tableau__ecole" onClick={() => setDetail(l.cle)} title="Voir le détail de la projection">{l.nom}</button>
                             <span className="cs-tableau__commune">
@@ -224,6 +348,8 @@ export function OngletProjections({ ecoles, pr, options, onOptions, onMethode, o
                             {options.fourchette && <span className="pj-marge"> ± {nf(l.marge)}</span>}
                           </td>
                           <td className={`cs-nombre${d > 0 ? " cs-hausse" : d < 0 ? " cs-baisse" : ""}`}>{signe(d)}</td>
+                          {avecPrev && <td className="cs-nombre"><Rapprochement valeur={prev} reference={l.projete} ecart={reglages.ecart} libelle="la prévision du directeur" /></td>}
+                          {photo && <td className="cs-nombre"><Rapprochement valeur={totalPhoto(photo, l.ecoles.map((e) => e.uai))} reference={l.projete} ecart={reglages.ecart} libelle="la photo" /></td>}
                           <td className="cs-nombre">{nf(l.divisions)}</td>
                           <td className="cs-nombre">{nf(l.ed, 1)}</td>
                           {avecSeuils && <td><BadgeSeuil d={l.diag} /></td>}
@@ -245,7 +371,61 @@ export function OngletProjections({ ecoles, pr, options, onOptions, onMethode, o
       <p className="fr-text--xs texte-discret fr-mt-2w">
         Une projection est un calcul, pas une prévision : elle prolonge les passages d'un niveau à l'autre observés ces trois dernières années. Les écoles qui baissent le plus viennent en premier.
       </p>
-      {ouverte && <DetailProjection ligne={ouverte} pr={pr} ecoles={ecoles} options={options} reglages={reglages} onEcole={setDetail} onFermer={() => setDetail(null)} />}
+      {ouverte && <DetailProjection ligne={ouverte} pr={pr} ecoles={ecoles} options={options} reglages={reglages} previsions={tables.previsions} onEcole={setDetail} onFermer={() => setDetail(null)} />}
+      {importer && <ImportPrevisions ecoles={ecoles} existantes={tables.previsions} rentreeParDefaut={pr.derniere + 1} onFait={tables.recharger} onFermer={() => setImporter(false)} />}
+      {panneauPhotos && (
+        <PanneauPhotos
+          photos={tables.photos}
+          cible={pr.cible}
+          corrigee={options.corriger}
+          contenu={() => contenuPhoto(pr.projections, pr.cible, options.corriger, biais)}
+          comparee={photo?.id ?? null}
+          onComparer={(id) => onOptions({ photo: id })}
+          onFait={tables.recharger}
+          onFermer={() => setPanneauPhotos(false)}
+        />
+      )}
+      {retourOuvert && retour && (
+        <Fenetre titre={`Prévisions ${retour.an} face au constat`} onFermer={() => setRetourOuvert(false)} large>
+          <p className="fr-text--sm">
+            Pour chaque école des filtres : ce que prévoyait le directeur, ce qui a été constaté, et ce qu'aurait donné la projection à partir de la rentrée précédente. Les plus grands écarts d'abord ; un écart notable atteint {reglages.ecart.eleves} élèves et {nf(reglages.ecart.part * 100, 1)} % de l'effectif.
+          </p>
+          <div className="fr-table fr-table--sm fr-table--no-caption dans-le-temps__tableau">
+            <div className="fr-table__wrapper">
+              <div className="fr-table__container">
+                <div className="fr-table__content">
+                  <table>
+                    <caption>Prévisions {retour.an} et constat</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">École</th>
+                        <th scope="col">Prévu</th>
+                        <th scope="col">Constaté</th>
+                        <th scope="col">Écart</th>
+                        <th scope="col">Projection</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {retour.lignes.map((l) => {
+                        const notable = ecartNotable(l.prevu, l.reel, reglages.ecart);
+                        return (
+                          <tr key={l.ecole.uai} className={notable ? "pj-alerte" : undefined}>
+                            <th scope="row">{l.ecole.nom}<span className="cs-tableau__commune">{l.ecole.commune}</span></th>
+                            <td className="cs-nombre">{nf(l.prevu)}</td>
+                            <td className="cs-nombre"><strong>{nf(l.reel)}</strong></td>
+                            <td className={`cs-nombre${notable ? " pj-ecart--notable" : ""}`}>{signe(l.prevu - l.reel)}</td>
+                            <td className="cs-nombre">{l.projete === null ? "—" : <>{nf(l.projete)} <span className="texte-discret">({signe(l.projete - l.reel)})</span></>}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Fenetre>
+      )}
     </section>
   );
 }
@@ -292,7 +472,7 @@ export function Camembert({ parts, titre }: { parts: { libelle: string; valeur: 
   );
 }
 
-function DetailProjection({ ligne: l, pr, ecoles, options, reglages, onEcole, onFermer }: { ligne: LigneProj; pr: Projections; ecoles: EcoleCS[]; options: OptionsProjection; reglages: ReglagesCS; onEcole: (cle: string) => void; onFermer: () => void }) {
+function DetailProjection({ ligne: l, pr, ecoles, options, reglages, previsions, onEcole, onFermer }: { ligne: LigneProj; pr: Projections; ecoles: EcoleCS[]; options: OptionsProjection; reglages: ReglagesCS; previsions: Prevision[]; onEcole: (cle: string) => void; onFermer: () => void }) {
   const [ecart, setEcart] = useState(0);
   const seule = l.projections.length === 1 ? l.projections[0] : null;
   const ans = [...l.annees.keys()].sort((a, b) => a - b);
@@ -315,8 +495,33 @@ function DetailProjection({ ligne: l, pr, ecoles, options, reglages, onEcole, on
       <p className="fr-text--sm texte-discret">
         {l.rpi ? <>Les {l.ecoles.length} écoles du RPI, additionnées. </> : null}
         Départ : rentrée {l.baseTexte} ({l.estime ? "maternelle estimée, faute de constat" : "connue niveau par niveau"}).
-        {options.corriger ? ` Projection corrigée du biais passé : ${nf(l.projete)} élèves au lieu de ${nf(l.brut)} ; le tableau ci-dessous montre le calcul brut.` : ""}
+        {options.corriger && l.projete !== l.brut ? ` Projection corrigée du biais passé : ${nf(l.projete)} élèves au lieu de ${nf(l.brut)} ; le tableau ci-dessous montre le calcul brut.` : ""}
       </p>
+      {(() => {
+        // Les prévisions du directeur : celle de la rentrée projetée, et les passées face au constat.
+        const uais = new Set(l.ecoles.map((e) => e.uai));
+        const parAn = new Map<number, Prevision[]>();
+        for (const p of previsions) if (uais.has(p.uai)) parAn.set(p.rentree, [...(parAn.get(p.rentree) ?? []), p]);
+        const ans = [...parAn.keys()].filter((a) => parAn.get(a)!.length === uais.size).sort((a, b) => b - a);
+        if (!ans.length) return null;
+        return (
+          <ul className="fr-text--sm pj-previsions">
+            {ans.map((a) => {
+              const prevu = parAn.get(a)!.reduce((s, p) => s + p.total, 0);
+              const reels = l.ecoles.map((e) => e.serie.find((x) => x.an === a)?.eleves);
+              const reel = reels.every((x) => x !== undefined) ? reels.reduce((s, x) => s! + x!, 0)! : null;
+              const ref = a === pr.cible ? l.projete : reel;
+              const notable = ref !== null && ecartNotable(prevu, ref, reglages.ecart);
+              return (
+                <li key={a}>
+                  {notable && <span className="fr-icon-warning-fill fr-icon--xs pj-ecart--notable" aria-hidden="true" />} Prévision {l.rpi ? "des directeurs" : "du directeur"} pour {a} : <strong>{nf(prevu)}</strong> élèves
+                  {a === pr.cible ? <> ; la projection en compte {nf(l.projete)} ({signe(l.projete - prevu)} par rapport à la prévision){notable ? " : écart notable" : ""}.</> : reel !== null ? <> ; constaté : {nf(reel)} ({signe(reel - prevu)} par rapport à la prévision){notable ? " : écart notable" : ""}.</> : "."}
+                </li>
+              );
+            })}
+          </ul>
+        );
+      })()}
       <div className="fr-table fr-table--sm fr-table--no-caption dans-le-temps__tableau">
         <div className="fr-table__wrapper">
           <div className="fr-table__container">

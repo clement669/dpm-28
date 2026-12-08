@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-708 repères, en 93 domaines.
+716 repères, en 95 domaines.
 
 ## ACCUEIL
 
@@ -816,6 +816,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PERSONNALISATION-RACCOURCIS` | « Mes raccourcis » sur l'accueil, et l'étoile qui en ajoute un depuis une fiche. | `src/components/Raccourcis.tsx` |
 | `§PERSONNALISATION-REGLES` | La personnalisation visuelle (lot 10) : avatar, thème, couleur | `src/lib/personnalisation.ts` |
 
+## PHOTOS
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§PHOTOS` | Version 0.35.2 (lot 22) : les « photos » des projections de la carte scolaire. | `src/lib/photos.ts` |
+| `§PHOTOS-PANNEAU` | Version 0.35.2 : le tiroir des photos de la carte scolaire (§PHOTOS). On y | `src/components/PhotosCS.tsx` |
+
 ## PILOTAGE
 
 | Repère | De quoi il s'agit | Fichier |
@@ -823,6 +830,16 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PILOTAGE-CALCULS` | Les calculs de la tour de contrôle (une carte par personne encadrée) et des vues | `src/lib/pilotage.ts` |
 | `§PILOTAGE-ETAT-DIVISION` | L'état de la division, ouvert à tous : chiffres par bureau et dossiers en retard, en résumé. | `src/ecrans/EtatDivision.tsx` |
 | `§PILOTAGE-PAGE` | La tour de contrôle de l'encadrement : une carte par personne, sa charge, ses alertes, ses coups de main. | `src/ecrans/Pilotage.tsx` |
+
+## PREVISIONS
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§PREVISIONS` | Version 0.35.2 (lot 22) : les prévisions d'effectifs des directeurs d'école. | `src/lib/previsions.ts` |
+| `§PREVISIONS-ECARTS` | Un écart notable entre deux effectifs : au moins `eleves` élèves ET au moins | `src/lib/previsions.ts` |
+| `§PREVISIONS-HOOK` | Version 0.35.2 : les prévisions des directeurs et les photos de la carte | `src/hooks/useTablesCS.ts` |
+| `§PREVISIONS-IMPORT` | Version 0.35.2 : la fenêtre d'import des prévisions des directeurs | `src/components/ImportPrevisions.tsx` |
+| `§PREVISIONS-LECTURE` | Une feuille du tableau des prévisions. `ecoles` sert à retrouver une école | `src/lib/previsions.ts` |
 
 ## PROCEDURES
 
@@ -1091,6 +1108,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-PERSONNALISATION-VISUELLE` | Lot 10 : personnalisation visuelle | `src/styles/app.css` |
 | `§STYLE-PETITE-PAUSE` | Lot 7 : une petite pause | `src/styles/app.css` |
 | `§STYLE-PILOTAGE` | Pilotage | `src/styles/app.css` |
+| `§STYLE-PREVISIONS` | Version 0.35.2 : prévisions des directeurs et photos de la carte scolaire. | `src/styles/app.css` |
 | `§STYLE-PROCEDURES` | Version 0.20.2 : la bibliothèque de procédures, et l'édition à plusieurs. | `src/styles/app.css` |
 | `§STYLE-PROFIL-PANNEAUX` | Profil et panneaux | `src/styles/app.css` |
 | `§STYLE-PROGRESSION` | Progression | `src/styles/app.css` |
