@@ -7478,7 +7478,7 @@ a.mention:hover { background: var(--background-action-low-blue-france-hover); }
 .route > li:first-child::before { top: calc(var(--rail) / 2); }
 .route__etape--publiee::before { background: var(--accent-plein); }
 .route__etape--avenir::before, .route__etape--suite::before { background: repeating-linear-gradient(to bottom, var(--border-default-grey) 0 7px, transparent 7px 13px); }
-.route__etape--suite::before { bottom: auto; height: calc(var(--rail) / 2); }
+.route > li:last-child::before { bottom: auto; height: calc(var(--rail) / 2); }
 .route__noeud { position: absolute; z-index: 1; left: 0; top: 0; display: flex; align-items: center; justify-content: center; width: var(--rail); height: var(--rail); border-radius: 50%; }
 .route__etape--publiee .route__noeud { background: var(--accent-fond); color: var(--accent-texte); box-shadow: inset 0 0 0 2px var(--accent-plein), 0 0 0 4px var(--background-default-grey); }
 .route__etape--avenir .route__noeud, .route__etape--suite .route__noeud { background: var(--background-default-grey); color: var(--text-mention-grey); border: 2px dashed var(--border-default-grey); }
@@ -7488,7 +7488,7 @@ a.mention:hover { background: var(--background-action-low-blue-france-hover); }
 .route__etape--publiee .route__carte { box-shadow: 0 1px 2px rgba(0, 0, 18, 0.06); }
 .route__etape--avenir .route__carte { background: var(--background-alt-grey); border-style: dashed; }
 .route__carte--suite { background: transparent; border-style: dashed; }
-.route__etape--nouvelle .route__carte { border-color: var(--border-plain-yellow-tournesol); box-shadow: 0 0 0 1px var(--border-plain-yellow-tournesol); }
+.route__etape--nouvelle .route__carte { border-color: var(--background-flat-yellow-tournesol); box-shadow: 0 0 0 1px var(--background-flat-yellow-tournesol); }
 .route__etape--recente .route__noeud { box-shadow: inset 0 0 0 2px var(--accent-plein), 0 0 0 4px var(--background-default-grey), 0 0 0 7px var(--accent-fond); }
 .route__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; margin: 0 0 0.25rem; font-size: 0.8125rem; color: var(--text-mention-grey); }
 .route__meta .fr-badge { margin: 0; }
@@ -7514,8 +7514,8 @@ a.mention:hover { background: var(--background-action-low-blue-france-hover); }
 .route__admin { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; margin-left: auto; }
 .route__noms { color: var(--text-default-grey); }
 .route__ici { padding-bottom: 1.5rem; }
-.route__ici::before { bottom: 50%; background: var(--accent-plein); }
-.route__ici::after { content: ""; position: absolute; left: calc(var(--rail) / 2 - var(--trait) / 2); top: 50%; bottom: 0; width: var(--trait); background: repeating-linear-gradient(to bottom, var(--border-default-grey) 0 7px, transparent 7px 13px); }
+.route__ici::before { bottom: 50%; background: repeating-linear-gradient(to bottom, var(--border-default-grey) 0 7px, transparent 7px 13px); }
+.route__ici::after { content: ""; position: absolute; left: calc(var(--rail) / 2 - var(--trait) / 2); top: 50%; bottom: 0; width: var(--trait); background: var(--accent-plein); }
 .route__noeud--ici { background: var(--background-action-high-blue-france); color: var(--text-inverted-blue-france); animation: route-halo-ici 2.4s ease-in-out infinite; }
 .route__ici-texte { display: inline-flex; align-items: center; min-height: var(--rail); margin: 0; padding: 0 1rem; border-radius: 999px; background: var(--background-action-low-blue-france); color: var(--text-action-high-blue-france); scroll-margin: 40vh; }
 @keyframes route-halo { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 6px var(--accent-fond); } }

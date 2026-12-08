@@ -6,6 +6,11 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.31.1 — la frise monte vers l'avenir (8 décembre 2026)
+
+- Feuille de route dans l'autre sens : ce qui vient en haut (les étapes les plus lointaines tout en
+  haut, sous « Et ensuite ? »), puis « Vous êtes ici », puis le passé du plus récent au plus ancien.
+
 ## 0.31.0 — la feuille de route (8 décembre 2026)
 
 - **Feuille de route** (lien en bas de chaque page, signalé « nouveau » tant qu'une version n'y a pas

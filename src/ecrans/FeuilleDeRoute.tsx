@@ -4,11 +4,12 @@
  *
  * §FEUILLE-DE-ROUTE-PAGE — La feuille de route : une frise verticale, du premier lot à ce qui vient.
  *
- * En haut le passé, lu dans le journal des versions : un trait plein, aux couleurs de l'accent, et
- * une pastille par chapitre (0.15.x, 0.16.x…) qui se déplie sur ses versions. Puis le repère « Vous
- * êtes ici », où la page s'ouvre. En dessous l'avenir, lu dans la table FeuilleDeRoute : un trait
- * en pointillés et des tons gris, avec « Moi aussi » sur chaque étape, et pour finir une dernière
- * pastille qui invite à suggérer la suite.
+ * 0.31.1 : la frise se lit du futur (en haut) au passé (en bas). Tout en haut, une pastille invite
+ * à suggérer la suite ; puis l'avenir, lu dans la table FeuilleDeRoute : un trait en pointillés et
+ * des tons gris, avec « Moi aussi » sur chaque étape. Le repère « Vous êtes ici », où la page
+ * s'ouvre. En dessous le passé, lu dans le journal des versions, du plus récent au plus ancien : un
+ * trait plein, aux couleurs de l'accent, et une pastille par chapitre (0.15.x, 0.16.x…) qui se
+ * déplie sur ses versions.
  *
  * Ce qui a été publié depuis votre dernière visite porte la mention « Nouveau » ; la version vue
  * est retenue dans vos réglages (versionVue), et le pied de page signale les nouveautés.
@@ -70,9 +71,11 @@ export function FeuilleDeRoute() {
   const moi = normaliserEmail(m.session.email);
 
   // On s'ouvre sur « Vous êtes ici », et l'on retient la version vue.
+  // 0.31.1 : une fois les étapes à venir chargées (elles sont au-dessus et poussent le repère vers le bas).
+  const charge = etapes !== null;
   useEffect(() => {
-    ici.current?.scrollIntoView({ block: "center" });
-  }, []);
+    if (charge) ici.current?.scrollIntoView({ block: "center" });
+  }, [charge]);
   useEffect(() => {
     if (m.enTantQue || m.provisoire) return;
     if (comparerVersions(m.parametres.versionVue, __VERSION__) < 0) void m.enregistrerParametres({ ...m.parametres, versionVue: __VERSION__ }).catch(() => undefined);
@@ -127,33 +130,19 @@ export function FeuilleDeRoute() {
       </div>
       {erreur !== null && <MessageErreur erreur={erreur} onFermer={() => setErreur(null)} />}
 
-      <ol className="route" aria-label="Feuille de route, de la première version aux étapes à venir">
-        {passe.map((c, i) => <ChapitrePublie key={c.cle} chapitre={c} vue={vue} admin={estAdministrateur(m.moi)} dernier={i === passe.length - 1} />)}
-
-        <li className="route__ici" ref={ici}>
-          <span className="route__noeud route__noeud--ici" aria-hidden="true"><span className="fr-icon-map-pin-user-line" /></span>
-          <p className="route__ici-texte">
-            <strong>Vous êtes ici</strong>
-            {"\u00a0· version "}
-            {__VERSION__}
-          </p>
+      {/* 0.31.1 : le plus lointain en haut, le plus ancien en bas ; « Vous êtes ici » entre les deux. */}
+      <ol className="route" aria-label="Feuille de route, des étapes à venir à la première version">
+        <li className="route__etape route__etape--suite">
+          <span className="route__noeud" aria-hidden="true"><span className="fr-icon-question-line" /></span>
+          <div className="route__carte route__carte--suite">
+            <h2 className="route__titre">Et ensuite ?</h2>
+            <p className="fr-mb-1w">La suite se construit avec vous : une idée, une page qui manque, un geste à simplifier.</p>
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-btn--icon-left fr-icon-lightbulb-line" onClick={suggerer}>Suggérer une fonctionnalité</button>
+          </div>
         </li>
 
-        {etapes === null && <li className="route__etape route__etape--avenir"><span className="route__noeud" aria-hidden="true" /><p className="texte-discret">Chargement des étapes à venir…</p></li>}
-        {etapes !== null && avenir.length === 0 && (
-          <li className="route__etape route__etape--avenir">
-            <span className="route__noeud" aria-hidden="true"><span className="fr-icon-time-line" /></span>
-            <div className="route__carte">
-              <p className="fr-mb-1w">{admin ? "Aucune étape à venir n'est encore annoncée." : "Les prochaines étapes seront annoncées ici."}</p>
-              {admin && (
-                <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-btn--icon-left fr-icon-download-line" onClick={reprendre}>
-                  Reprendre les étapes prévues par la charte
-                </button>
-              )}
-            </div>
-          </li>
-        )}
-        {avenir.map((e, i) => {
+        {[...avenir].reverse().map((e) => {
+          const i = avenir.indexOf(e);
           const leurs = soutiens.filter((s) => s.etape === e.id);
           return (
             <EtapeAVenir
@@ -172,14 +161,31 @@ export function FeuilleDeRoute() {
           );
         })}
 
-        <li className="route__etape route__etape--suite">
-          <span className="route__noeud" aria-hidden="true"><span className="fr-icon-question-line" /></span>
-          <div className="route__carte route__carte--suite">
-            <h2 className="route__titre">Et ensuite ?</h2>
-            <p className="fr-mb-1w">La suite se construit avec vous : une idée, une page qui manque, un geste à simplifier.</p>
-            <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-btn--icon-left fr-icon-lightbulb-line" onClick={suggerer}>Suggérer une fonctionnalité</button>
-          </div>
+        {etapes === null && <li className="route__etape route__etape--avenir"><span className="route__noeud" aria-hidden="true" /><p className="texte-discret">Chargement des étapes à venir…</p></li>}
+        {etapes !== null && avenir.length === 0 && (
+          <li className="route__etape route__etape--avenir">
+            <span className="route__noeud" aria-hidden="true"><span className="fr-icon-time-line" /></span>
+            <div className="route__carte">
+              <p className="fr-mb-1w">{admin ? "Aucune étape à venir n'est encore annoncée." : "Les prochaines étapes seront annoncées ici."}</p>
+              {admin && (
+                <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-btn--icon-left fr-icon-download-line" onClick={reprendre}>
+                  Reprendre les étapes prévues par la charte
+                </button>
+              )}
+            </div>
+          </li>
+        )}
+
+        <li className="route__ici" ref={ici}>
+          <span className="route__noeud route__noeud--ici" aria-hidden="true"><span className="fr-icon-map-pin-user-line" /></span>
+          <p className="route__ici-texte">
+            <strong>Vous êtes ici</strong>
+            {"\u00a0· version "}
+            {__VERSION__}
+          </p>
         </li>
+
+        {[...passe].reverse().map((c, i) => <ChapitrePublie key={c.cle} chapitre={c} vue={vue} admin={estAdministrateur(m.moi)} dernier={i === 0} />)}
       </ol>
 
       {edition && (
@@ -300,8 +306,9 @@ function EtapeAVenir({ etape: e, soutiens, mien, admin, lectureSeule, peutMonter
           </span>
           {admin && (
             <span className="route__admin">
-              <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-arrow-up-line" title="Avancer" aria-label={`Avancer « ${e.titre} »`} disabled={!peutMonter} onClick={() => onDeplacer(-1)} />
-              <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-arrow-down-line" title="Reculer" aria-label={`Reculer « ${e.titre} »`} disabled={!peutDescendre} onClick={() => onDeplacer(1)} />
+              {/* La frise monte vers l'avenir : reculer une étape la fait monter, l'avancer la fait descendre. */}
+              <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-arrow-up-line" title="Reculer" aria-label={`Reculer « ${e.titre} »`} disabled={!peutDescendre} onClick={() => onDeplacer(1)} />
+              <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-arrow-down-line" title="Avancer" aria-label={`Avancer « ${e.titre} »`} disabled={!peutMonter} onClick={() => onDeplacer(-1)} />
               <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary fr-btn--icon-left fr-icon-edit-line" onClick={onModifier}>Modifier</button>
             </span>
           )}

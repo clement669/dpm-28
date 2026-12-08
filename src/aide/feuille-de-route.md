@@ -6,11 +6,11 @@ Ce que l'outil a appris, version après version, et ce qui se prépare. Lien **F
 
 ## Lire la frise {#frise}
 
-La frise se lit de haut en bas, de la toute première version à ce qui vient.
+La frise monte vers l'avenir : ce qui vient est en haut, le passé en dessous, du plus récent à la toute première version.
 
-- **Le trait plein**, aux couleurs de votre accent, réunit ce qui est publié : une pastille par grande étape, avec sa date, son lot et une phrase de résumé. **Le détail** (ou **Les N versions**) déplie chaque version et ce qu'elle a apporté.
+- **Le trait en pointillés**, en gris, réunit les étapes à venir, les plus lointaines en haut, avec une période indicative (« Début 2027 », « Printemps 2027 ») plutôt qu'une date : une promesse au jour près serait souvent démentie. Une étape **En cours** a sa pastille qui respire.
 - **Vous êtes ici** marque la version qui tourne sur votre poste ; la page s'ouvre à cet endroit.
-- **Le trait en pointillés**, en gris, mène aux étapes à venir, avec une période indicative (« Début 2027 », « Printemps 2027 ») plutôt qu'une date : une promesse au jour près serait souvent démentie. Une étape **En cours** a sa pastille qui respire.
+- **Le trait plein**, aux couleurs de votre accent, réunit ce qui est publié : une pastille par grande étape, avec sa date, son lot et une phrase de résumé. **Le détail** (ou **Les N versions**) déplie chaque version et ce qu'elle a apporté.
 
 > 💡 Ce qui a été publié depuis votre dernière visite porte la mention **Nouveau**, sur la grande étape comme sur chaque version dépliée.
 
@@ -20,7 +20,7 @@ Sur chaque étape à venir, **Moi aussi** dit que vous l'attendez ; un second cl
 
 ## Suggérer une fonctionnalité {#suggerer}
 
-Le bouton **Suggérer une fonctionnalité** (en haut de la page, et tout en bas de la frise) ouvre la fenêtre des retours, sur **Idée**. Vous pouvez y préciser :
+Le bouton **Suggérer une fonctionnalité** (en haut de la page, et tout en haut de la frise) ouvre la fenêtre des retours, sur **Idée**. Vous pouvez y préciser :
 
 - la **page concernée**, ou **Une nouvelle page** si l'idée n'a pas encore de place dans l'outil ;
 - le **thème** (dossiers, calendrier, écrits, carte…), ou **Autre** en quelques mots.
@@ -32,7 +32,7 @@ Les deux sont facultatifs : une phrase suffit. L'idée part à l'administrateur 
 Les étapes publiées viennent d'elles-mêmes du journal des versions : rien à saisir. Les étapes à venir sont les vôtres :
 
 - **Ajouter une étape** : titre, période, statut (En cours, À venir, Plus tard), thème, icône et résumé. Une étape préparée à l'avance se colle d'un coup dans **Coller une étape préparée** : chaque ligne « Étape : … », « Période : … », « Statut : … », « Thème : … », « Résumé : … » remplit son champ, il ne reste qu'à vérifier.
-- **Modifier** une étape, ou la **Supprimer** (en deux clics) ; les flèches l'avancent ou la reculent parmi celles du même statut.
+- **Modifier** une étape, ou la **Supprimer** (en deux clics) ; les flèches la déplacent parmi celles du même statut (vers le bas : plus tôt ; vers le haut : plus tard).
 - Une étape livrée passe au statut **Publiée** : elle quitte la frise des étapes à venir, et celles et ceux qui l'attendaient sont prévenus.
 - Depuis l'[espace technicien](aide:technicien#retours), **Ajouter à la feuille de route** transforme une idée de l'équipe en étape : l'idée passe « En cours » et son auteur est crédité et prévenu.
 
