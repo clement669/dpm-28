@@ -7941,6 +7941,39 @@ html.modale-ouverte, html.modale-ouverte body { overflow: hidden; overscroll-beh
 .fiche-cs__alerte { margin: 0 0 0.45cm; padding: 0.2cm 0.3cm; border-left: 3px solid #b34000; background: #fff4f3; font-size: 9pt; }
 .fiche-cs__bloc { margin-bottom: 0.45cm; }
 .fiche-cs__h2 { margin: 0 0 0.15cm; font-size: 11pt; color: #161616; }
+/* §STYLE-SCENARIOS — 0.40.0 : les scénarios de mesures et leur comparaison. */
+.sc-moi { padding: 0.5rem 0.75rem; border-left: 3px solid var(--border-default-blue-france); background: var(--background-alt-blue-france); font-size: 0.875rem; }
+.sc-entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }
+.sc-entete .fr-btn { margin: 0; }
+.sc-liste { margin: 0; padding: 0; list-style: none; }
+.sc-liste > li { padding: 0.75rem 0; border-top: 1px solid var(--border-default-grey); }
+.sc-liste__choisi { background: var(--background-alt-blue-france); }
+.sc-liste__commentaire { margin: 0.25rem 0 0 2rem; color: var(--text-mention-grey); }
+.sc-liste__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.5rem; margin: 0.5rem 0 0 2rem; }
+.sc-liste__actions .fr-btn { margin: 0; }
+.sc-defile { overflow-x: auto; }
+.sc-comparaison th[scope="col"] { min-width: 8rem; text-align: right; }
+.sc-comparaison th[scope="col"]:first-child { text-align: left; }
+.sc-comparaison__fort th, .sc-comparaison__fort td { font-weight: 700; }
+.sc-plus { color: var(--text-title-blue-france); }
+.sc-moins { color: var(--text-default-warning); }
+.sc-detail { display: block; font-size: 0.75rem; font-weight: 400; color: var(--text-mention-grey); }
+/* §STYLE-LISTE-MESURES — 0.40.0 : la liste des mesures (CTSD, CDEN), sur le modèle des fiches. */
+.lm-barre { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 0 0 1rem; }
+.lm-barre .fr-btn { margin: 0; }
+.lm-barre__espace { flex: 1; font-size: 0.875rem; color: var(--text-mention-grey); }
+.lm__bilan { grid-template-columns: repeat(4, 1fr); }
+.lm__table th[scope="row"] { width: 46%; }
+.lm__table th[scope="row"] strong { font-weight: 700; }
+.lm__discret { color: #666; font-weight: 400; }
+.lm__fragile, .lm__structure { display: block; font-size: 7.5pt; font-weight: 400; color: #666; }
+.lm__fragile { color: #6e445a; }
+.lm__table td { white-space: nowrap; }
+.lm__table td:last-child { white-space: normal; }
+.lm__mesure { font-weight: 700; }
+.lm__mesure--plus { color: #000091; }
+.lm__mesure--moins { color: #b34000; }
+.lm__memoire td, .lm__memoire th { color: #666; }
 .fiche-cs__table { width: 100%; border-collapse: collapse; font-size: 8.5pt; font-variant-numeric: tabular-nums; }
 .fiche-cs__table th, .fiche-cs__table td { padding: 0.07cm 0.12cm; border-bottom: 1px solid #ddd; text-align: right; vertical-align: top; }
 .fiche-cs__table th[scope="row"], .fiche-cs__table thead th:first-child { text-align: left; }

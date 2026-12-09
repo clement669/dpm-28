@@ -456,6 +456,8 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
       ["Source", "Text"], ["ImporteLe", "DateTime:Europe/Paris"], ["ImportePar", "Text"],
     ]);
     creerTableSimple("PhotosCarteScolaire", [["Nom", "Text"], ["Rentree", "Text"], ["Contenu", "Text"], ["CreeLe", "DateTime:Europe/Paris"], ["CreePar", "Text"]]);
+    // 0.40.0 : les scénarios de mesures, partagés (un scénario fictif d'une collègue inventée).
+    creerTableSimple("ScenariosCarteScolaire", [["Nom", "Text"], ["Rentree", "Text"], ["Mesures", "Text"], ["Reserve", "Numeric"], ["Commentaire", "Text"], ["ModifieLe", "DateTime:Europe/Paris"], ["ModifiePar", "Text"], ["CreePar", "Text"]]);
     if (etat === "complet") {
       // Les prévisions (fictives) de la rentrée 2026, déjà connue par le constat : de quoi comparer.
       const p = (UAI: string, Total: number, autres: Record<string, unknown> = {}) => ajouterLigne(table("Previsions"), { Rentree: "2026-2027", UAI, Total, Source: "Prévisions fictives (banc d'essai)", ImporteLe: maintenant - 86400 * 300, ...autres });
@@ -467,6 +469,7 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
       const q = (UAI: string, Total: number, autres: Record<string, unknown> = {}) => ajouterLigne(table("Previsions"), { Rentree: "2027-2028", UAI, Total, Source: "Prévisions fictives (banc d'essai)", ImporteLe: maintenant - 86400 * 5, ...autres });
       q("0289901A", 141, { CP: 27, CE1: 25, CE2: 24, CM1: 28, CM2: 26, ULIS: 11, Classes: 10 });
       q("0289902B", 79, { TPS: 8, PS: 22, MS: 24, GS: 25, Classes: 4 });
+      ajouterLigne(table("ScenariosCarteScolaire"), { Nom: "Hypothèse de Sophie", Rentree: "2027-2028", Mesures: JSON.stringify({ "0289902B": 1, "0289906F": 1 }), Reserve: -1, Commentaire: "Fictif : deux ouvertures, une classe gardée en réserve.", ModifieLe: maintenant - 86400 * 2, ModifiePar: "sophie.martin@ac-orleans-tours.fr", CreePar: "sophie.martin@ac-orleans-tours.fr" });
     }
   }
   const d = table("Dossiers");

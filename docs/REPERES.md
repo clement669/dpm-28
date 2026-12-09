@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-753 repères, en 104 domaines.
+761 repères, en 106 domaines.
 
 ## ACCUEIL
 
@@ -688,6 +688,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§INTERFACE-PANNEAU` | Le panneau qui glisse depuis la droite (discussions, fiches de l'annuaire). | `src/components/PanneauLateral.tsx` |
 | `§INTERFACE-VERROU` | Version 0.35.4 : tant qu'une fenêtre ou un panneau est ouvert, la page | `src/hooks/useVerrouDefilement.ts` |
 
+## LISTE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§LISTE-MESURES` | Version 0.40.0 (lot 22) : la liste des mesures, pour le CTSD et le CDEN. | `src/lib/listeMesures.ts` |
+| `§LISTE-MESURES-FENETRE` | Version 0.40.0 : la fenêtre « Liste des mesures » (§LISTE-MESURES). | `src/components/ListeMesuresCS.tsx` |
+
 ## LISTES
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1020,6 +1027,14 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§SAUVEGARDE-RAPPEL` | Lot 13 : la sauvegarde locale du document, et le rappel discret à l'administrateur | `src/lib/sauvegarde.ts` |
 
+## SCENARIOS
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§SCENARIOS` | Version 0.40.0 (lot 22) : les scénarios de mesures, partagés par l'équipe. | `src/lib/scenarios.ts` |
+| `§SCENARIOS-COMPARER` | La comparaison côte à côte : le bilan de chaque jeu de mesures (ouvertures, | `src/components/ScenariosCS.tsx` |
+| `§SCENARIOS-PANNEAU` | Version 0.40.0 : le tiroir des scénarios de mesures (§SCENARIOS), et leur | `src/components/ScenariosCS.tsx` |
+
 ## SCHEMA
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1158,6 +1173,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-JALONS` | Jalons | `src/styles/app.css` |
 | `§STYLE-JOURNAL` | Journal | `src/styles/app.css` |
 | `§STYLE-LANCEUR` | Version 0.29.6 : le menu des paramètres en familles et en vignettes, quatre par ligne. | `src/styles/app.css` |
+| `§STYLE-LISTE-MESURES` | 0.40.0 : la liste des mesures (CTSD, CDEN), sur le modèle des fiches. | `src/styles/app.css` |
 | `§STYLE-MES-REGLAGES` | Mes réglages | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE` | Version 0.27.0 (lot 17b) : la messagerie flottante. | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE-ANNONCES` | Version 0.28.4 : l'arrivée d'un message. | `src/styles/app.css` |
@@ -1186,6 +1202,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-PROJECTIONS` | Version 0.35.0 : l'onglet Projections de la carte scolaire. | `src/styles/app.css` |
 | `§STYLE-RECHERCHE-PARTOUT` | Version 0.29.0 : Rechercher partout (Ctrl K), pour tout le monde. | `src/styles/app.css` |
 | `§STYLE-REGISTRE` | Version 0.20.0 : le registre du courrier départ, son circuit, le papillon. | `src/styles/app.css` |
+| `§STYLE-SCENARIOS` | 0.40.0 : les scénarios de mesures et leur comparaison. | `src/styles/app.css` |
 | `§STYLE-SEUILS` | Version 0.35.1 : les seuils d'ouverture et de fermeture, les RPI projetés. | `src/styles/app.css` |
 | `§STYLE-SITUATIONS` | Lot 5 : situations | `src/styles/app.css` |
 | `§STYLE-STATUT` | Version 0.29.1 : le statut choisi, en pastille sur l'avatar. | `src/styles/app.css` |
@@ -1239,6 +1256,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-36` | Tests des versions 0.36 : les séries des courbes en plein écran, les collèges, l'évolution sur la carte (0.37). | `src/lib/lot036.test.ts` |
 | `§TESTS-0-38` | Tests de la version 0.38.1 : le fichier de présentation autonome, hors ligne. | `src/lib/lot038.test.ts` |
 | `§TESTS-0-39` | Tests des versions 0.39 : écoles fragiles, structures pédagogiques, marge par école. | `src/lib/lot039.test.ts` |
+| `§TESTS-0-40` | Tests des versions 0.40 : la liste des mesures et les scénarios partagés. | `src/lib/lot040.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |
 | `§TESTS-LOT11` | Tests du lot 11 : tableaux de congés, calendrier, reprise du fichier Excel. | `src/lib/lot11.test.ts` |

@@ -340,7 +340,7 @@ export function CarteScolaire() {
           {vue.onglet === "colleges" ? (
             <OngletColleges liste={s.colleges} pc={pc} cible={pr.cible} secteursImportes={m.secteurs.some((x) => x.uai)} />
           ) : vue.onglet === "projections" ? (
-            <OngletProjections ecoles={ensemble} ecolesHisto={ensembleHisto} toutes={lignesPj} completes={completes} pr={pr} options={vue.projection} reglages={reglagesCS} onOptions={projection} onMesure={mesurer} onMethode={() => setMethode(true)} onReglages={() => setReglages(true)} onFiche={(uai) => setFiche({ type: "ecole", uai })} />
+            <OngletProjections ecoles={ensemble} ecolesHisto={ensembleHisto} toutes={lignesPj} completes={completes} pr={pr} options={vue.projection} reglages={reglagesCS} onOptions={projection} onMesure={mesurer} onMethode={() => setMethode(true)} onReglages={() => setReglages(true)} onFiche={(uai) => setFiche({ type: "ecole", uai })} titreEnsemble={titreEnsemble} />
           ) : vue.onglet === "ecoles" ? (
             visibles.length === 0 ? (
               <p className="etat-vide">Aucune école ne passe ces filtres.</p>

@@ -6,6 +6,18 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.40.0 — la liste des mesures et les scénarios (9 décembre 2026)
+
+- **Liste des mesures** (onglet Projections) : les mesures simulées comme un document de séance
+  (CTSD, CDEN), par circonscription : classes et élèves par classe avant → après, seuil,
+  fragilité, prévision, structure après la mesure ; bilan en tête. Écoles à un seuil sans mesure
+  « pour mémoire » à la demande. **Excel**, **Copier** ou **PDF**.
+- **Scénarios** partagés par l'équipe : enregistrer ses mesures sous un nom, charger celles d'un
+  collègue, mettre à jour, **comparer** jusqu'à trois scénarios et ses mesures côte à côte (bilan,
+  puis les écoles où ils diffèrent). Recalculés sur la projection du jour.
+- À faire dans Grist : **Mettre à jour le document** (Paramètres) crée la table
+  `ScenariosCarteScolaire`.
+
 ## 0.39.0 — des mesures plus justes (9 décembre 2026)
 
 - **Écoles fragiles** dans les projections : REP+, REP, rural éloigné, rural, territoire éducatif

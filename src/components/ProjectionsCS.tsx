@@ -13,8 +13,10 @@
  */
 import { Fragilite, seuilAssoupli, texteCriteres } from "../lib/fragilite";
 import { classesNecessaires, effectifsStructure, LIBELLES_STRUCTURE, raisonStructure, repartir, Structure } from "../lib/structures";
-import { BandeauClasses } from "./EnveloppeCS";
-import { useMemo, useState } from "react";
+import { BandeauClasses, calculerEnveloppe } from "./EnveloppeCS";
+import { FenetreListeMesures } from "./ListeMesuresCS";
+import { CalculScenario, PanneauScenarios } from "./ScenariosCS";
+import { useCallback, useMemo, useState } from "react";
 import { useTablesCS } from "../hooks/useTablesCS";
 import { contenuPhoto, Photo, totalPhoto } from "../lib/photos";
 import { ecartNotable, Prevision, SeuilEcart } from "../lib/previsions";
@@ -25,7 +27,7 @@ import { Constat } from "../lib/constat";
 import { LIBELLES_NIVEAUX, NIVEAUX_HISTORIQUE, pourcentage } from "../lib/historique";
 import {
   biaisMoyen, CLES_TAUX, construireLigne, contexte, controler, Controle, corriger, edDe, elevesDe, EFFECTIF_MIN_TAUX, LIBELLES_TAUX, LigneProj, originesCP, projeter, ProjectionEcole,
-  TAUX_MAX, TAUX_MIN, tauxDepartement, TENDANCE_MAX, justesseEcole,
+  TAUX_MAX, TAUX_MIN, tauxDepartement, TENDANCE_MAX, justesseEcole, lignesProjection,
 } from "../lib/projections";
 import { aDesSeuils, CATEGORIES_SEUIL, Diagnostic, seuilDe, texteDiagnostic } from "../lib/seuils";
 import { CourbeProjection, PointCourbe } from "./CourbeProjection";
@@ -164,7 +166,7 @@ function BadgeSeuil({ d, muet = false }: { d: Diagnostic | null; muet?: boolean 
   );
 }
 
-export function OngletProjections({ ecoles, ecolesHisto, toutes, completes, pr, options, reglages, onOptions, onMesure, onMethode, onReglages, onFiche }: {
+export function OngletProjections({ ecoles, ecolesHisto, toutes, completes, pr, options, reglages, onOptions, onMesure, onMethode, onReglages, onFiche, titreEnsemble = "Eure-et-Loir" }: {
   ecoles: EcoleCS[];
   /** Les mêmes écoles, avec celles fermées depuis (pour le passé de la courbe). */
   ecolesHisto: EcoleCS[];
@@ -182,6 +184,8 @@ export function OngletProjections({ ecoles, ecolesHisto, toutes, completes, pr, 
   onReglages: () => void;
   /** 0.38.0 : la fiche PDF d'une école. */
   onFiche: (uai: string) => void;
+  /** 0.40.0 : ce que montrent les filtres (« Eure-et-Loir », « Circonscription de… »), pour la liste des mesures. */
+  titreEnsemble?: string;
 }) {
   const avecSeuils = aDesSeuils(reglages.seuils);
   const [detail, setDetail] = useState<string | null>(null);
@@ -189,8 +193,19 @@ export function OngletProjections({ ecoles, ecolesHisto, toutes, completes, pr, 
   const [importer, setImporter] = useState(false);
   const [panneauPhotos, setPanneauPhotos] = useState(false);
   const [retourOuvert, setRetourOuvert] = useState(false);
+  const [listeMesures, setListeMesures] = useState(false);
+  const [panneauScenarios, setPanneauScenarios] = useState(false);
   const tables = useTablesCS();
   const biais = biaisMoyen(pr.controles);
+  // 0.40.0 : un jeu de mesures recalculé sur la projection du jour (comparaison des scénarios).
+  const calculerScenario = useCallback<CalculScenario>(
+    (mesures, reserve) => {
+      const ls = lignesProjection(ecoles, pr, biais, options, reglages, mesures);
+      const env = calculerEnveloppe(ecolesHisto, completes, ls, pr.cible, reserve);
+      return { lignes: ls, classes: env.projetees, ed: env.ed };
+    },
+    [ecoles, ecolesHisto, completes, pr, biais, options, reglages],
+  );
   // Les prévisions des directeurs pour la rentrée projetée, et la photo comparée.
   const prevCible = useMemo(() => new Map(tables.previsions.filter((p) => p.rentree === pr.cible).map((p) => [p.uai, p])), [tables.previsions, pr.cible]);
   const avecPrev = prevCible.size > 0;
@@ -273,6 +288,12 @@ export function OngletProjections({ ecoles, ecolesHisto, toutes, completes, pr, 
       </div>
 
       <div className="pj-outils">
+        <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-btn--icon-left fr-icon-stack-line" onClick={() => setPanneauScenarios(true)}>
+          Scénarios{tables.scenarios.filter((x) => x.rentree === pr.cible).length ? ` (${tables.scenarios.filter((x) => x.rentree === pr.cible).length})` : ""}
+        </button>
+        <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-btn--icon-left fr-icon-list-ordered" onClick={() => setListeMesures(true)}>
+          Liste des mesures{toutes.some((l) => l.mesure) ? ` (${toutes.filter((l) => l.mesure).length})` : ""}
+        </button>
         <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-btn--icon-left fr-icon-upload-line" disabled={tables.manquantes} title={tables.manquantes ? "Mettez d'abord à jour le document Grist (tables Previsions et PhotosCarteScolaire)" : undefined} onClick={() => setImporter(true)}>
           Importer des prévisions
         </button>
@@ -535,6 +556,30 @@ export function OngletProjections({ ecoles, ecolesHisto, toutes, completes, pr, 
             </div>
           </div>
         </Fenetre>
+      )}
+      {panneauScenarios && (
+        <PanneauScenarios
+          scenarios={tables.scenarios}
+          cible={pr.cible}
+          mesures={options.mesures}
+          reserve={options.reserve}
+          manquante={tables.sansScenarios}
+          calculer={calculerScenario}
+          onCharger={(x) => onOptions({ mesures: { ...x.mesures }, reserve: x.reserve })}
+          onFait={tables.recharger}
+          onFermer={() => setPanneauScenarios(false)}
+        />
+      )}
+      {listeMesures && (
+        <FenetreListeMesures
+          lignes={toutes}
+          cible={pr.cible}
+          reserve={options.reserve}
+          mention={reglages.mention}
+          ensemble={titreEnsemble}
+          prevision={(l) => previsionDe(l, prevCible)}
+          onFermer={() => setListeMesures(false)}
+        />
       )}
       <BandeauClasses ensemble={ecolesHisto} completes={completes} lignes={toutes} cible={pr.cible} reserve={options.reserve} />
     </section>

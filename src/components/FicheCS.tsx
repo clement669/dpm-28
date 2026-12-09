@@ -56,7 +56,7 @@ interface Donnees {
 // ---------------------------------------------------------------------------
 // Les morceaux d'une fiche
 
-function EnTete({ titre, sousTitre, mention }: { titre: string; sousTitre: string; mention: string }) {
+export function EnTete({ titre, sousTitre, mention }: { titre: string; sousTitre: string; mention: string }) {
   return (
     <header className="fiche-cs__tete">
       <div className="fiche-cs__institution">

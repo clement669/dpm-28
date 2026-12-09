@@ -909,6 +909,25 @@ export const TABLE_PHOTOS: DefTable = {
 };
 
 /**
+ * 0.40.0 : les scénarios de mesures de la carte scolaire (§SCENARIOS), partagés par l'équipe : les
+ * ouvertures et fermetures simulées (JSON, UAI → nombre de classes) et l'ajustement global.
+ */
+export const TABLE_SCENARIOS: DefTable = {
+  id: "ScenariosCarteScolaire",
+  colonnes: [
+    { id: "Nom", type: "Text" },
+    /** La rentrée visée, « 2027-2028 ». */
+    { id: "Rentree", type: "Text" },
+    { id: "Mesures", type: "Text" },
+    { id: "Reserve", type: "Numeric" },
+    { id: "Commentaire", type: "Text" },
+    { id: "ModifieLe", type: "DateTime:Europe/Paris" },
+    { id: "ModifiePar", type: "Text" },
+    { id: "CreePar", type: "Text" },
+  ],
+};
+
+/**
  * 0.31.0 : les étapes à venir de la feuille de route (§FEUILLE-DE-ROUTE), tenues par l'administrateur.
  * Le passé, lui, vient du journal des versions.
  */
@@ -1000,6 +1019,7 @@ export const TABLES: DefTable[] = [
   TABLE_SOUTIENS,
   TABLE_PREVISIONS,
   TABLE_PHOTOS,
+  TABLE_SCENARIOS,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

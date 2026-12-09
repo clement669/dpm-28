@@ -168,6 +168,33 @@ Quand une rentrée prévue est ensuite **connue** (par les données publiées ou
 
 > 💡 Ce qui fait un « écart notable » se règle dans les [réglages](#reglages) : par défaut, au moins 5 élèves **et** au moins 5 % de l'effectif, pour ne pas alerter sur trois élèves dans une grande école.
 
+### La liste des mesures {#liste-mesures}
+
+Le bouton **Liste des mesures** de l'onglet Projections présente les mesures simulées comme un document de séance (CTSD, CDEN) : une ligne par école, regroupées par circonscription, avec ce qui justifie la mesure :
+
+- la mesure (ouverture, fermeture), les élèves projetés, les classes et les élèves par classe **avant → après** ;
+- le seuil, la [fragilité](#fragiles) et la prévision du directeur ;
+- la [structure des classes](#structures) après la mesure.
+
+En tête, le bilan : ouvertures, fermetures, ajustement global et solde. **Ajouter les écoles à un seuil sans mesure** les fait figurer « pour mémoire ». La liste porte sur les écoles filtrées.
+
+![La liste des mesures](captures/carte-scolaire-liste-mesures.png)
+
+Trois façons de la sortir de l'outil : **Excel** (un classeur avec la liste et une feuille « Bilan »), **Copier** (pour la coller dans un tableur ou un document), **PDF** (page A4, en clair, avec la mention de diffusion).
+
+### Les scénarios {#scenarios}
+
+Vos mesures simulées restent sur votre poste tant que vous les essayez. Le bouton **Scénarios** les **nomme et les partage** avec l'équipe (« Hypothèse basse », « Proposition au DASEN »…) :
+
+- **Enregistrer mes mesures comme scénario**, avec un commentaire facultatif ;
+- **Charger** un scénario : ses mesures remplacent les vôtres, que vous pouvez ensuite modifier ;
+- **Mettre à jour avec mes mesures** : le scénario prend vos mesures du moment (après confirmation) ;
+- **Comparer** : vos mesures et jusqu'à trois scénarios cochés, côte à côte. Le bilan de chacun (ouvertures, fermetures, solde, classes, élèves par classe, écoles encore à un seuil), puis les seules écoles où ils diffèrent.
+
+![La comparaison des scénarios](captures/carte-scolaire-scenarios.png)
+
+Un scénario ne garde que les mesures, pour une rentrée : comparé ou chargé, il est recalculé sur la projection du jour (derniers constats et prévisions compris). Pour figer aussi la projection, prenez une [photo](#photos). La table des scénarios se crée avec « Mettre à jour le document » (Paramètres).
+
 ### Les photos {#photos}
 
 Une projection change dès qu'arrivent un constat ou des prévisions. Le bouton **Photos** permet de **figer** celle du moment : toutes les écoles (pas seulement celles des filtres), pour la rentrée projetée, avec la correction du biais si elle est active. Donnez-lui un nom parlant (« Avant le comité technique »).
