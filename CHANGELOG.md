@@ -6,6 +6,17 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.36.1 — les collèges (9 décembre 2026)
+
+- Onglet **Collèges** dans la carte scolaire : les collèges depuis 2019 (effectifs publiés par
+  niveau, SEGPA et ULIS comprises) et leur projection jusqu'à la rentrée choisie.
+  - **6e** d'après les CM2 des communes du secteur (connus ou projetés école par école), pondérés
+    par les secteurs importés et le taux d'arrivée observé du collège ; 5e à 3e par glissement.
+  - Chiffres clés, courbe, justesse vérifiée sur la dernière rentrée publiée.
+  - Détail d'un collège : niveaux, courbe, **d'où viennent les 6e** (par commune), taux appliqués.
+- Courbes en plein écran : **Établissements : Écoles ou Collèges** (élèves, 6e à 3e, SEGPA, ULIS ;
+  l'ensemble, des communes ou des collèges).
+
 ## 0.36.0 — les courbes en plein écran (9 décembre 2026)
 
 - Bouton **Courbes** (et **Plein écran** sur la courbe de la page) : les courbes de la carte

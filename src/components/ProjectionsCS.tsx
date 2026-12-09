@@ -532,7 +532,7 @@ export function OngletProjections({ ecoles, ecolesHisto, toutes, completes, pr, 
 const COULEURS = ["var(--background-action-high-blue-france)", "var(--background-flat-green-emeraude)", "var(--background-flat-orange-terre-battue)", "var(--background-flat-purple-glycine)", "var(--background-flat-yellow-moutarde)", "var(--background-flat-pink-tuile)"];
 
 /** Un camembert (anneau) en SVG : les parts, dans l'ordre. */
-export function Camembert({ parts, titre }: { parts: { libelle: string; valeur: number }[]; titre: string }) {
+export function Camembert({ parts, titre, unite = "GS" }: { parts: { libelle: string; valeur: number }[]; titre: string; unite?: string }) {
   const total = parts.reduce((s, p) => s + p.valeur, 0);
   if (!total) return null;
   let angle = -Math.PI / 2;
@@ -552,7 +552,7 @@ export function Camembert({ parts, titre }: { parts: { libelle: string; valeur: 
       <svg viewBox="0 0 120 120" role="img" aria-label={`${titre} : ${parts.map((p) => `${p.libelle} ${Math.round((p.valeur / total) * 100)} %`).join(", ")}`}>
         {arcs}
         <text x="60" y="58" textAnchor="middle" className="camembert__total">{nf(total)}</text>
-        <text x="60" y="72" textAnchor="middle" className="camembert__unite">GS</text>
+        <text x="60" y="72" textAnchor="middle" className="camembert__unite">{unite}</text>
       </svg>
       <figcaption>
         <ul className="camembert__legende">

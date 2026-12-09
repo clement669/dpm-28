@@ -41,6 +41,7 @@ async def main():
         await page.route(re.compile(r"https://data\.education\.gouv\.fr/.*fr-en-annuaire-education.*"), servir("education.json"))
         await page.route(re.compile(r"https://data\.education\.gouv\.fr/.*fr-en-ecoles-effectifs-nb_classes.*"), servir("effectifs.json"))
         await page.route(re.compile(r"https://data\.education\.gouv\.fr/.*fr-en-etablissements-fermes.*"), servir("fermees.json"))
+        await page.route(re.compile(r"https://data\.education\.gouv\.fr/.*fr-en-college-effectifs-niveau-sexe-lv.*"), servir("colleges.json"))
         await page.route(re.compile(r"https://api-lannuaire\.service-public\.gouv\.fr/.*"), servir("mairies.json"))
         await page.route(re.compile(r"https://tabular-api\.data\.gouv\.fr/.*"), servir("maires.json"))
         await page.route(re.compile(r"https://data\.geopf\.fr/.*"), servir("tuile.png", "image/png"))
@@ -309,7 +310,7 @@ async def main():
         await capturer("indicateurs")
         # 0.34.0 : la carte scolaire (écoles fictives de 2009 à 2025, constat de 2026), vue par
         # l'administrateur, qui saisit les seuils (0.35.1).
-        await ouvrir("&admin=oui")
+        await ouvrir("&admin=oui&secteurs=oui")
         await aller("#/carte-scolaire", 2500)
         await w.get_by_role("button", name="Filtres").click()
         await page.wait_for_timeout(400)
@@ -365,6 +366,16 @@ async def main():
         await capturer("carte-scolaire-courbes")
         await page.keyboard.press("Escape")
         await page.wait_for_timeout(300)
+        # 0.36.1 : les collèges et leur projection, puis le détail d'un collège.
+        await w.get_by_role("tab", name="Collèges").click()
+        await page.wait_for_timeout(700)
+        await w.locator(".cs-onglets").evaluate("e => { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -90); }")
+        await capturer("carte-scolaire-colleges")
+        await w.get_by_role("button", name="Collège Les Trois Ponts").click()
+        await page.wait_for_timeout(600)
+        await w.locator(".fenetre .pj-detail").scroll_into_view_if_needed()
+        await capturer("carte-scolaire-college")
+        await w.locator(".fenetre").get_by_role("button", name="Fermer").first.click()
         await w.get_by_role("tab", name="Écoles").click()
         # 0.31.0 : la feuille de route, ouverte sur « Vous êtes ici » (la 0.30 vue, la suite nouvelle).
         await ouvrir("&vue=0.30.1")

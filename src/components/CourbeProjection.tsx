@@ -26,7 +26,8 @@ function graduer(min: number, max: number): number[] {
   const etendue = Math.max(1, max - min);
   const brut = etendue / 4;
   const p = 10 ** Math.floor(Math.log10(brut));
-  const pas = [1, 2, 2.5, 5, 10].map((x) => x * p).find((x) => x >= brut) ?? 10 * p;
+  // Pas de demi-unités pour des effectifs : 1, 2, 5, 10…
+  const pas = Math.max(1, [1, 2, 5, 10].map((x) => x * p).find((x) => x >= brut) ?? 10 * p);
   const bas = Math.floor(min / pas) * pas;
   const r: number[] = [];
   for (let v = bas; v < max + pas; v += pas) r.push(Math.round(v * 100) / 100);

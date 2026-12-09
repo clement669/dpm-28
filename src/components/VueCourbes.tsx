@@ -21,17 +21,32 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useVerrouDefilement } from "../hooks/useVerrouDefilement";
 import type { EcoleCS } from "../lib/carteScolaire";
 import { COULEURS_SERIES, enBase100, MESURES_COURBES, MesureCourbe, PointSerie, serieEnsemble, SERIES_MAX } from "../lib/courbes";
+import { AnneeCollege, College, LIBELLES_COLLEGE, NIVEAUX_COLLEGE, NiveauCollege, totalCollege } from "../lib/colleges";
 import { Controle, LigneProj } from "../lib/projections";
+import type { ProjectionsColleges } from "./CollegesCS";
 
-type Dimension = "ensemble" | "circonscription" | "commune" | "ecole";
-const DIMENSIONS: { cle: Dimension; libelle: string }[] = [
-  { cle: "ensemble", libelle: "L'ensemble" },
-  { cle: "circonscription", libelle: "Circonscriptions" },
-  { cle: "commune", libelle: "Communes" },
-  { cle: "ecole", libelle: "Écoles" },
+type Dimension = "ensemble" | "circonscription" | "commune" | "ecole" | "college";
+type Degre = "ecoles" | "colleges";
+const DIMENSIONS: { cle: Dimension; libelle: string; degres: Degre[] }[] = [
+  { cle: "ensemble", libelle: "L'ensemble", degres: ["ecoles", "colleges"] },
+  { cle: "circonscription", libelle: "Circonscriptions", degres: ["ecoles"] },
+  { cle: "commune", libelle: "Communes", degres: ["ecoles", "colleges"] },
+  { cle: "ecole", libelle: "Écoles", degres: ["ecoles"] },
+  { cle: "college", libelle: "Collèges", degres: ["colleges"] },
 ];
+/** 0.36.1 : les mesures des collèges. */
+type MesureCollege = "total" | NiveauCollege | "segpa" | "ulis";
+const MESURES_COLLEGES: { cle: MesureCollege; libelle: string }[] = [
+  { cle: "total", libelle: "Élèves" },
+  ...NIVEAUX_COLLEGE.map((n) => ({ cle: n as MesureCollege, libelle: LIBELLES_COLLEGE[n] })),
+  { cle: "segpa", libelle: "SEGPA" },
+  { cle: "ulis", libelle: "ULIS" },
+];
+const valeurCollege = (a: AnneeCollege, m: MesureCollege) => (m === "total" ? totalCollege(a) : m === "segpa" ? a.segpa : m === "ulis" ? a.ulis : a.niveaux[m]);
 
 interface Reglages {
+  degre: Degre;
+  mesureCollege: MesureCollege;
   mesure: MesureCourbe;
   dimension: Dimension;
   choix: Partial<Record<Dimension, string[]>>;
@@ -41,7 +56,7 @@ interface Reglages {
   depuis: number;
 }
 const CLE = "dpm-courbes";
-const DEFAUT: Reglages = { mesure: "eleves", dimension: "ensemble", choix: {}, projection: true, fourchette: true, base100: false, depuis: 0 };
+const DEFAUT: Reglages = { degre: "ecoles", mesureCollege: "total", mesure: "eleves", dimension: "ensemble", choix: {}, projection: true, fourchette: true, base100: false, depuis: 0 };
 
 function useReglages(): [Reglages, (r: Partial<Reglages>) => void] {
   const [r, setR] = useState<Reglages>(() => {
@@ -84,7 +99,7 @@ interface Serie {
   points: PointSerie[];
 }
 
-export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, filtre, onFermer }: {
+export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, filtre, colleges, pc, onFermer }: {
   /** Les écoles de la page (filtres appliqués), fermées depuis comprises. */
   ecoles: EcoleCS[];
   /** Les lignes projetées des écoles ouvertes, une par école (mesures simulées comprises). */
@@ -94,6 +109,9 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
   corriger: boolean;
   biais: number;
   filtre: boolean;
+  /** 0.36.1 : les collèges (tout le département) et leurs projections. */
+  colleges: College[];
+  pc: ProjectionsColleges;
   onFermer: () => void;
 }) {
   useVerrouDefilement();
@@ -121,39 +139,73 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
       }
       return [...m].map(([k, x]) => ({ cle: k, libelle: x.libelle, ecoles: x.ecoles, taille: taille(x.ecoles) })).sort((a, b) => b.taille - a.taille);
     };
+    const tailleC = (cs: College[]) => cs.reduce((s, c) => s + (c.serie.length ? totalCollege(c.serie[c.serie.length - 1]) : 0), 0);
+    const grouperC = (cle: (c: College) => string, libelle: (c: College) => string) => {
+      const m = new Map<string, { libelle: string; colleges: College[] }>();
+      for (const c of colleges) {
+        const k = cle(c);
+        const x = m.get(k) ?? { libelle: libelle(c), colleges: [] };
+        x.colleges.push(c);
+        m.set(k, x);
+      }
+      return [...m].map(([k, x]) => ({ cle: k, libelle: x.libelle, ecoles: [] as EcoleCS[], colleges: x.colleges, taille: tailleC(x.colleges) })).sort((a, b) => b.taille - a.taille);
+    };
+    if (r.degre === "colleges")
+      return {
+        ensemble: [{ cle: "ensemble", libelle: "Collèges du département", ecoles: [] as EcoleCS[], colleges, taille: tailleC(colleges) }],
+        commune: grouperC((c) => c.commune.toLocaleLowerCase("fr"), (c) => c.commune),
+        college: grouperC((c) => c.uai, (c) => `${c.nom} (${c.commune})`),
+        circonscription: [],
+        ecole: [],
+      };
     return {
+      college: [],
       ensemble: [{ cle: "ensemble", libelle: filtre ? "Écoles filtrées" : "Département", ecoles, taille: taille(ecoles) }],
       circonscription: grouper((e) => e.circonscription, (e) => e.circonscription),
       // Par le nom de la commune (l'école fermée et l'école ouverte d'une même commune n'ont pas toujours le même code).
       commune: grouper((e) => (e.commune || e.codeCommune).toLocaleLowerCase("fr"), (e) => e.commune || e.codeCommune),
       ecole: grouper((e) => e.uai, (e) => `${e.nom}${e.commune ? ` (${e.commune})` : ""}`),
     };
-  }, [ecoles, filtre, derniere]);
+  }, [ecoles, filtre, derniere, colleges, r.degre]);
 
-  const liste = entites[r.dimension];
+  const dimension: Dimension = DIMENSIONS.find((d) => d.cle === r.dimension)?.degres.includes(r.degre) ? r.dimension : "ensemble";
+  const liste = (entites as Record<Dimension, { cle: string; libelle: string; ecoles: EcoleCS[]; colleges?: College[]; taille: number }[]>)[dimension];
   const choisis = (() => {
-    if (r.dimension === "ensemble") return ["ensemble"];
-    const c = (r.choix[r.dimension] ?? []).filter((k) => liste.some((x) => x.cle === k));
-    if (c.length || r.choix[r.dimension]) return c;
-    // Par défaut : les plus grandes circonscriptions ou communes ; aucune école.
-    return r.dimension === "ecole" ? [] : liste.slice(0, r.dimension === "circonscription" ? SERIES_MAX : 4).map((x) => x.cle);
+    if (dimension === "ensemble") return ["ensemble"];
+    const c = (r.choix[dimension] ?? []).filter((k) => liste.some((x) => x.cle === k));
+    if (c.length || r.choix[dimension]) return c;
+    // Par défaut : les plus grandes circonscriptions ou communes ; aucune école ni aucun collège.
+    return dimension === "ecole" || dimension === "college" ? [] : liste.slice(0, dimension === "circonscription" ? SERIES_MAX : 4).map((x) => x.cle);
   })();
-  const choisir = (c: string[]) => changer({ choix: { ...r.choix, [r.dimension]: c } });
+  const choisir = (c: string[]) => changer({ choix: { ...r.choix, [dimension]: c } });
 
   // La couleur suit l'entité (sa place dans le choix), jamais son rang de taille.
   const series: Serie[] = useMemo(() => {
     const parUai = new Map(lignes.map((l) => [l.ecoles[0].uai, l]));
     return choisis.map((k, i) => {
       const x = liste.find((y) => y.cle === k)!;
+      if (r.degre === "colleges") {
+        // Les collèges : rentrées publiées (depuis 2019), puis leurs projections.
+        const cs = x.colleges ?? [];
+        const ans = [...new Set(cs.flatMap((c) => c.serie.map((a) => a.an)))].sort((a, b) => a - b);
+        const pts: PointSerie[] = ans.map((an) => ({ an, valeur: cs.reduce((s, c) => s + (c.serie.find((a) => a.an === an) ? valeurCollege(c.serie.find((a) => a.an === an)!, r.mesureCollege) : 0), 0), nature: "publiee" as const }));
+        if (r.projection && ans.length)
+          for (let an = ans[ans.length - 1] + 1; an <= pr.cible; an++) {
+            const etats = cs.map((c) => pc.projections.get(c.uai)?.annees.get(an));
+            if (etats.every((e): e is AnneeCollege => !!e)) pts.push({ an, valeur: etats.reduce((s, e) => s + valeurCollege(e, r.mesureCollege), 0), nature: "projetee" });
+          }
+        const vus = pts.filter((p) => !r.depuis || p.an >= derniere - r.depuis);
+        return { cle: k, libelle: x.libelle, couleur: COULEURS_SERIES[i % COULEURS_SERIES.length], points: r.base100 ? enBase100(vus) : vus };
+      }
       const ls = x.ecoles.map((e) => parUai.get(e.uai)).filter((l): l is LigneProj => !!l);
       const pts = serieEnsemble(x.ecoles, ls, completes, pr, { projection: r.projection, fourchette: r.fourchette, corriger }, biais, r.mesure).filter((p) => !r.depuis || p.an >= derniere - r.depuis);
       return { cle: k, libelle: x.libelle, couleur: COULEURS_SERIES[i % COULEURS_SERIES.length], points: r.base100 ? enBase100(pts) : pts };
     });
-  }, [choisis.join("|"), liste, lignes, completes, pr, r.projection, r.fourchette, r.mesure, r.base100, r.depuis, corriger, biais, derniere]);
+  }, [choisis.join("|"), liste, lignes, completes, pr, r.projection, r.fourchette, r.mesure, r.base100, r.depuis, corriger, biais, derniere, r.degre, r.mesureCollege, pc]);
 
-  const mesure = MESURES_COURBES.find((m) => m.cle === r.mesure)!;
+  const mesure = r.degre === "colleges" ? { ...MESURES_COLLEGES.find((m) => m.cle === r.mesureCollege)!, unite: "élèves" } : MESURES_COURBES.find((m) => m.cle === r.mesure)!;
   const unite = r.base100 ? "(base 100)" : mesure.unite;
-  const decimales = r.mesure === "ed" || r.base100 ? 1 : 0;
+  const decimales = (r.degre === "ecoles" && r.mesure === "ed") || r.base100 ? 1 : 0;
   const ans = [...new Set(series.flatMap((s) => s.points.map((p) => p.an)))].sort((a, b) => a - b);
 
   // Le dessin s'ajuste à la largeur réelle : les textes gardent leur taille.
@@ -220,28 +272,41 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
       <header className="courbes__tete">
         <div>
           <h2 id="courbes-titre" className="fr-h4 fr-mb-0">Courbes de la carte scolaire</h2>
-          <p className="fr-text--sm texte-discret fr-mb-0">{filtre ? "Les écoles filtrées sur la page" : "Toutes les écoles du département"}, depuis {x0 || "2009"}{r.projection ? `, projetées jusqu'à ${pr.cible}` : ""}.</p>
+          <p className="fr-text--sm texte-discret fr-mb-0">{r.degre === "colleges" ? "Les collèges du département" : filtre ? "Les écoles filtrées sur la page" : "Toutes les écoles du département"}, depuis {x0 || "2009"}{r.projection ? `, projetés jusqu'à ${pr.cible}` : ""}.</p>
         </div>
         <button type="button" className="fr-btn fr-btn--tertiary-no-outline fr-icon-close-line" title="Fermer (Échap)" aria-label="Fermer" onClick={onFermer} />
       </header>
 
       <div className="courbes__reglages">
+        <div className="courbes__champ">
+          <span className="fr-label">Établissements</span>
+          <div className="cs-barre__periode courbes__segments" role="group" aria-label="Établissements">
+            <button type="button" aria-pressed={r.degre === "ecoles"} onClick={() => changer({ degre: "ecoles" })}>Écoles</button>
+            <button type="button" aria-pressed={r.degre === "colleges"} onClick={() => changer({ degre: "colleges" })} disabled={!colleges.length} title={colleges.length ? undefined : "Les effectifs des collèges ne sont pas encore lus"}>Collèges</button>
+          </div>
+        </div>
         <div className="fr-select-group courbes__champ">
           <label className="fr-label" htmlFor="courbes-mesure">Mesure</label>
-          <select className="fr-select" id="courbes-mesure" value={r.mesure} onChange={(e) => changer({ mesure: e.target.value as MesureCourbe })}>
-            <optgroup label="Ensemble">
-              {MESURES_COURBES.filter((x) => x.groupe === "principal").map((x) => <option key={x.cle} value={x.cle}>{x.libelle}</option>)}
-            </optgroup>
-            <optgroup label="Par niveau">
-              {MESURES_COURBES.filter((x) => x.groupe === "niveau").map((x) => <option key={x.cle} value={x.cle}>{x.libelle}</option>)}
-            </optgroup>
-          </select>
+          {r.degre === "colleges" ? (
+            <select className="fr-select" id="courbes-mesure" value={r.mesureCollege} onChange={(e) => changer({ mesureCollege: e.target.value as MesureCollege })}>
+              {MESURES_COLLEGES.map((x) => <option key={x.cle} value={x.cle}>{x.libelle}</option>)}
+            </select>
+          ) : (
+            <select className="fr-select" id="courbes-mesure" value={r.mesure} onChange={(e) => changer({ mesure: e.target.value as MesureCourbe })}>
+              <optgroup label="Ensemble">
+                {MESURES_COURBES.filter((x) => x.groupe === "principal").map((x) => <option key={x.cle} value={x.cle}>{x.libelle}</option>)}
+              </optgroup>
+              <optgroup label="Par niveau">
+                {MESURES_COURBES.filter((x) => x.groupe === "niveau").map((x) => <option key={x.cle} value={x.cle}>{x.libelle}</option>)}
+              </optgroup>
+            </select>
+          )}
         </div>
         <div className="courbes__champ">
           <span className="fr-label">Comparer</span>
           <div className="cs-barre__periode courbes__segments" role="group" aria-label="Comparer">
-            {DIMENSIONS.map((d) => (
-              <button key={d.cle} type="button" aria-pressed={r.dimension === d.cle} onClick={() => changer({ dimension: d.cle })}>{d.libelle}</button>
+            {DIMENSIONS.filter((d) => d.degres.includes(r.degre)).map((d) => (
+              <button key={d.cle} type="button" aria-pressed={dimension === d.cle} onClick={() => changer({ dimension: d.cle })}>{d.libelle}</button>
             ))}
           </div>
         </div>
@@ -269,7 +334,7 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
         </div>
       </div>
 
-      {r.dimension !== "ensemble" && (
+      {dimension !== "ensemble" && (
         <div className="courbes__choix">
           <ul className="courbes__puces" aria-label="Courbes affichées">
             {choisis.map((k, i) => (
@@ -285,7 +350,7 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
               <input
                 className="fr-input"
                 type="search"
-                placeholder={r.dimension === "ecole" ? "Ajouter une école (nom, commune ou UAI)" : r.dimension === "commune" ? "Ajouter une commune" : "Ajouter une circonscription"}
+                placeholder={dimension === "ecole" ? "Ajouter une école (nom, commune ou UAI)" : dimension === "college" ? "Ajouter un collège" : dimension === "commune" ? "Ajouter une commune" : "Ajouter une circonscription"}
                 aria-label="Ajouter une courbe"
                 value={recherche}
                 onChange={(e) => setRecherche(e.target.value)}
@@ -320,7 +385,7 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
 
       <div className="courbes__graphique" ref={cadre}>
         {series.length === 0 || !ans.length ? (
-          <p className="etat-vide">{r.dimension === "ecole" ? "Ajoutez une ou plusieurs écoles pour les voir dans le temps." : "Rien à montrer pour ces choix."}</p>
+          <p className="etat-vide">{dimension === "ecole" ? "Ajoutez une ou plusieurs écoles pour les voir dans le temps." : dimension === "college" ? "Ajoutez un ou plusieurs collèges pour les voir dans le temps." : "Rien à montrer pour ces choix."}</p>
         ) : (
           <>
             <svg
@@ -411,7 +476,10 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
 
       <div className="courbes__pied">
         <p className="fr-text--xs texte-discret fr-mb-0">
-          {mesure.libelle} {r.base100 ? "ramenés à 100 pour la première rentrée affichée" : `en ${unite}`}. Rentrées publiées par le ministère (écoles fermées depuis comprises), puis la dernière rentrée connue (constat) et la projection{corriger ? " corrigée du biais passé" : ""}, mesures simulées comprises.
+          {mesure.libelle} {r.base100 ? "ramenés à 100 pour la première rentrée affichée" : `en ${unite}`}.{" "}
+          {r.degre === "colleges"
+            ? "Rentrées publiées par le ministère depuis 2019, puis la projection (6e d'après les CM2 des communes du secteur, glissement des cohortes)."
+            : `Rentrées publiées par le ministère (écoles fermées depuis comprises), puis la dernière rentrée connue (constat) et la projection${corriger ? " corrigée du biais passé" : ""}, mesures simulées comprises.`}
         </p>
         <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary fr-btn--icon-left fr-icon-table-line" aria-expanded={tableau} onClick={() => setTableau(!tableau)}>
           {tableau ? "Masquer le tableau" : "Voir le tableau"}

@@ -2,10 +2,11 @@
  * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
  * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * §TESTS-0-36 — Tests de la version 0.36 : les séries des courbes en plein écran.
+ * §TESTS-0-36 — Tests des versions 0.36 : les séries des courbes en plein écran, les collèges.
  */
 import { describe, expect, it } from "vitest";
 import type { EcoleCS } from "./carteScolaire";
+import { colleges, compacterCollege, decompacterCollege, lireCollege, partsSecteurs, projeterColleges, totalCollege } from "./colleges";
 import { COULEURS_SERIES, enBase100, serieEnsemble, valeurAnnees } from "./courbes";
 import type { Annee } from "./historique";
 
@@ -33,5 +34,38 @@ describe("courbes (0.36.0)", () => {
   it("garde six couleurs dans un ordre fixe", () => {
     expect(COULEURS_SERIES).toHaveLength(6);
     expect(new Set(COULEURS_SERIES).size).toBe(6);
+  });
+});
+
+describe("collèges (0.36.1)", () => {
+  const lignes = [2022, 2023, 2024].map((an, i) =>
+    lireCollege({ rentree_scolaire: String(an), numero_college: "0289904D", code_commune: "28085", commune: "NOGENT-LE-ROTROU", denomination_principale: "COLLEGE", patronyme: "LES TROIS PONTS", secteur: "PUBLIC", rep: 0, nombre_d_eleves_total_segpa: 10, nombre_d_eleves_total_ulis: 5, nombre_total_de_6emes: 40 + i, nombre_total_de_5emes: 40, nombre_total_de_4emes: 40, nombre_total_de_3emes: 40 })!,
+  );
+  it("lit un collège, écarte un lycée, et met les noms en casse", () => {
+    expect(lignes[0]).toMatchObject({ uai: "0289904D", an: 2022, nom: "Collège Les Trois Ponts", commune: "Nogent-le-Rotrou", secteur: "Public", n6: 40 });
+    expect(lireCollege({ rentree_scolaire: "2024", numero_college: "0289905E", denomination_principale: "LYCEE POLYVALENT" })).toBeNull();
+    expect(decompacterCollege(compacterCollege(lignes[0]))).toEqual(lignes[0]);
+  });
+  const liste = colleges(lignes);
+  it("tire les 6e des CM2 du secteur, avec le taux d'arrivée observé", () => {
+    const parts = partsSecteurs([
+      { annee: "2026", codeCommune: "A", commune: "COMMUNE A (écoles)", uai: "0289904D", effectif: 30 },
+      { annee: "2026", codeCommune: "A", commune: "COMMUNE A (écoles)", uai: "", effectif: 10 },
+      { annee: "2026", codeCommune: "B", commune: "B", uai: "0289904D", effectif: 20 },
+    ]);
+    expect(parts.get("0289904D")).toEqual([{ codeCommune: "A", commune: "Commune A", part: 0.75 }, { codeCommune: "B", commune: "B", part: 1 }]);
+    // CM2 : 40 dans A, 20 dans B chaque année → 50 attendus ; 6e réelles 41 en moyenne sur 2022-2024 (40, 41, 42).
+    const cm2 = (code: string) => (code === "A" ? 40 : 20);
+    const p = projeterColleges(liste, parts, cm2, 2026).get("0289904D")!;
+    expect(p.arrivee!.valeur).toBeCloseTo(123 / 150, 5);
+    expect(p.annees.get(2025)!.niveaux.n6).toBe(Math.round(50 * (123 / 150)));
+    expect(p.annees.get(2025)!.niveaux.n5).toBe(Math.round(42 * p.passages["n6>n5"]));
+    expect(totalCollege(p.annees.get(2026)!)).toBeGreaterThan(0);
+    expect(p.origines.get(2026)).toEqual([{ codeCommune: "A", commune: "Commune A", cm2: 30 }, { codeCommune: "B", commune: "B", cm2: 20 }]);
+  });
+  it("garde la moyenne des 6e sans secteur", () => {
+    const p = projeterColleges(liste, new Map(), () => null, 2025).get("0289904D")!;
+    expect(p.arrivee).toBeNull();
+    expect(p.annees.get(2025)!.niveaux.n6).toBe(41);
   });
 });

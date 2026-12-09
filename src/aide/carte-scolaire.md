@@ -55,6 +55,23 @@ Le bouton **Courbes**, en haut de la page (ou **Plein écran** sur la courbe), o
 
 Survolez la courbe (ou, au clavier, utilisez les flèches gauche et droite) : une bulle donne, pour la rentrée visée, la valeur de chaque courbe. **Voir le tableau** donne tous les chiffres. Échap ou la croix referme la vue ; vos choix sont retenus sur votre poste.
 
+## Les collèges {#colleges}
+
+L'onglet **Collèges** donne les collèges du département depuis la rentrée 2019 (effectifs publiés par le ministère, SEGPA et ULIS comprises), et leur projection jusqu'à la rentrée choisie dans l'onglet Projections.
+
+![Les collèges](captures/carte-scolaire-colleges.png)
+
+- Les **6e** d'un collège public viennent des **CM2 des communes de son secteur** l'année d'avant (connus, ou projetés école par école), pondérés par la part de chaque commune qui va dans ce collège, d'après les secteurs importés sur la carte. Le tout est multiplié par le **taux d'arrivée** du collège : ses 6e réelles divisées par les CM2 attendus, sur ses trois dernières rentrées ; il tient compte des élèves qui partent vers le privé ou hors du département.
+- Les **5e, 4e et 3e** glissent d'une année à l'autre avec les taux de passage du collège.
+- Un collège sans secteur connu (un collège privé, ou tant que les secteurs ne sont pas importés) garde la moyenne de ses trois dernières 6e.
+- La **justesse** est vérifiée comme pour les écoles : la dernière rentrée publiée, projetée à partir de la précédente et comparée au réel.
+
+Un clic sur un collège ouvre son détail : ses niveaux année par année, sa courbe, **d'où viennent ses 6e** (les CM2 attendus de chaque commune du secteur) et les taux appliqués.
+
+![Le détail d'un collège](captures/carte-scolaire-college.png)
+
+Dans les **courbes en plein écran**, **Établissements : Collèges** compare l'ensemble des collèges, des communes ou des collèges choisis (élèves, 6e à 3e, SEGPA, ULIS).
+
 ## Les classes du premier degré {#classes}
 
 Le bloc **Classes du premier degré** compte les classes de maternelle et d'élémentaire, sans les dispositifs ULIS ou UEMA : c'est l'ordre de grandeur des postes d'enseignant devant élèves (ETP), donc de l'**enveloppe** nécessaire. Il porte sur l'ensemble filtré (le département sans filtre).

@@ -13,6 +13,7 @@
  * le poste et relue au plus une fois par semaine, ou sur demande (« Actualiser »).
  */
 import { useEffect, useSyncExternalStore } from "react";
+import { COLONNES_COLLEGES, compacterCollege, decompacterCollege, LigneCollege, lireCollege } from "../lib/colleges";
 import { COLONNES_FERMEES, COLONNES_OUVERTES, compacter, decompacter, Fermee, LigneOuverte, lireEnregistrement, lireFermee } from "../lib/historique";
 
 export const SOURCE_HISTORIQUE = `https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-ecoles-effectifs-nb_classes/exports/json?select=${encodeURIComponent(
@@ -24,9 +25,15 @@ export const SOURCE_FERMEES = `https://data.education.gouv.fr/api/explore/v2.1/c
   COLONNES_FERMEES.join(","),
 )}&where=${encodeURIComponent('code_departement="028"')}`;
 
+/** 0.36.1 : les effectifs des collèges d'Eure-et-Loir par niveau (depuis 2019). */
+export const SOURCE_COLLEGES = `https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-college-effectifs-niveau-sexe-lv/exports/json?select=${encodeURIComponent(
+  COLONNES_COLLEGES.join(","),
+)}&where=${encodeURIComponent('code_dept="28"')}`;
+
 export interface EtatHistorique {
   lignes: LigneOuverte[];
   fermees: Fermee[];
+  colleges: LigneCollege[];
   luLe: number | null;
   enCours: boolean;
   erreur: string;
@@ -38,16 +45,24 @@ const DELAI_MS = 45000;
 
 function lireCopie(): EtatHistorique | null {
   try {
-    const c = JSON.parse(localStorage.getItem(CLE) ?? "null") as { lignes?: unknown[][]; fermees?: Fermee[]; luLe?: number } | null;
+    const c = JSON.parse(localStorage.getItem(CLE) ?? "null") as { lignes?: unknown[][]; fermees?: Fermee[]; colleges?: unknown[][]; luLe?: number } | null;
     if (!c || !Array.isArray(c.lignes) || !c.lignes.length) return null;
-    // Une copie d'avant 0.35.4 n'a pas les écoles fermées : elle est relue tout de suite.
-    return { lignes: c.lignes.map(decompacter).filter((l): l is LigneOuverte => l !== null), fermees: Array.isArray(c.fermees) ? c.fermees : [], luLe: Array.isArray(c.fermees) ? Number(c.luLe) || null : null, enCours: false, erreur: "" };
+    // Une copie d'avant 0.36.1 n'a pas les écoles fermées ou les collèges : elle est relue tout de suite.
+    const complete = Array.isArray(c.fermees) && Array.isArray(c.colleges);
+    return {
+      lignes: c.lignes.map(decompacter).filter((l): l is LigneOuverte => l !== null),
+      fermees: Array.isArray(c.fermees) ? c.fermees : [],
+      colleges: Array.isArray(c.colleges) ? c.colleges.map(decompacterCollege).filter((l): l is LigneCollege => l !== null) : [],
+      luLe: complete ? Number(c.luLe) || null : null,
+      enCours: false,
+      erreur: "",
+    };
   } catch {
     return null;
   }
 }
 
-let etat: EtatHistorique = lireCopie() ?? { lignes: [], fermees: [], luLe: null, enCours: false, erreur: "" };
+let etat: EtatHistorique = lireCopie() ?? { lignes: [], fermees: [], colleges: [], luLe: null, enCours: false, erreur: "" };
 const abonnes = new Set<() => void>();
 let enCours: Promise<EtatHistorique> | null = null;
 const changer = (n: EtatHistorique) => {
@@ -67,20 +82,23 @@ export function actualiserHistorique(forcer = false): Promise<EtatHistorique> {
   const fermees = fetch(SOURCE_FERMEES, { signal: controle.signal })
     .then(async (r) => (r.ok ? ((await r.json()) as Record<string, unknown>[]).map(lireFermee).filter((f): f is Fermee => f !== null) : etat.fermees))
     .catch(() => etat.fermees);
+  const colleges = fetch(SOURCE_COLLEGES, { signal: controle.signal })
+    .then(async (r) => (r.ok ? ((await r.json()) as Record<string, unknown>[]).map(lireCollege).filter((l): l is LigneCollege => l !== null) : etat.colleges))
+    .catch(() => etat.colleges);
   enCours = fetch(SOURCE_HISTORIQUE, { signal: controle.signal })
     .then(async (r) => {
       if (!r.ok) throw new Error(`réponse ${r.status}`);
       const brut = (await r.json()) as Record<string, unknown>[];
       const lignes = brut.map(lireEnregistrement).filter((l): l is LigneOuverte => l !== null);
       if (!lignes.length) throw new Error("aucune ligne lisible");
-      const f = await fermees;
+      const [f, c] = await Promise.all([fermees, colleges]);
       const luLe = Date.now();
       try {
-        localStorage.setItem(CLE, JSON.stringify({ lignes: lignes.map(compacter), fermees: f, luLe }));
+        localStorage.setItem(CLE, JSON.stringify({ lignes: lignes.map(compacter), fermees: f, colleges: c.map(compacterCollege), luLe }));
       } catch {
         /* stockage plein : la copie ne durera que la session */
       }
-      changer({ lignes, fermees: f, luLe, enCours: false, erreur: "" });
+      changer({ lignes, fermees: f, colleges: c, luLe, enCours: false, erreur: "" });
       return etat;
     })
     .catch((e: unknown) => {

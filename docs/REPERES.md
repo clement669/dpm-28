@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-730 repères, en 98 domaines.
+733 repères, en 99 domaines.
 
 ## ACCUEIL
 
@@ -271,6 +271,14 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§COLLABORATION` | Le moteur de l'édition à plusieurs (règle commune : §PROCEDURES-JOURNAL). | `src/lib/collaboration.ts` |
+
+## COLLEGES
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§COLLEGES` | Version 0.36.1 (lot 22) : les collèges dans le temps, et leurs projections. | `src/lib/colleges.ts` |
+| `§COLLEGES-CONTROLE` | La justesse, rejouée : la dernière rentrée connue projetée à partir de la | `src/lib/colleges.ts` |
+| `§COLLEGES-ONGLET` | Version 0.36.1 : l'onglet « Collèges » de la carte scolaire. | `src/components/CollegesCS.tsx` |
 
 ## CONGES
 
@@ -1185,7 +1193,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-32` | Tests de la version 0.32.0 : couche de texte et rendu des photos de documents. | `src/lib/lot032.test.ts` |
 | `§TESTS-0-33` | Tests de la version 0.33.0 : la série historique des écoles. | `src/lib/lot033.test.ts` |
 | `§TESTS-0-35` | Tests des versions 0.35 : les projections de la carte scolaire, les seuils, les RPI. | `src/lib/lot035.test.ts` |
-| `§TESTS-0-36` | Tests de la version 0.36 : les séries des courbes en plein écran. | `src/lib/lot036.test.ts` |
+| `§TESTS-0-36` | Tests des versions 0.36 : les séries des courbes en plein écran, les collèges. | `src/lib/lot036.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |
 | `§TESTS-LOT11` | Tests du lot 11 : tableaux de congés, calendrier, reprise du fichier Excel. | `src/lib/lot11.test.ts` |

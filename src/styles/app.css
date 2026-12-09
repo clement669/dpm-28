@@ -7872,3 +7872,4 @@ html.modale-ouverte, html.modale-ouverte body { overflow: hidden; overscroll-beh
 .courbes__tableau { margin: 0; }
 @media (max-width: 36em) { .courbes { padding: 0.75rem; } .courbes__champ .fr-select { min-width: 0; width: 100%; } }
 .courbes__reglages .fr-select-group.courbes__champ { margin-bottom: 0; }
+.cs-colleges__recherche { max-width: 20rem; margin: 0; }

@@ -38,7 +38,7 @@ Les liens et les pièces jointes d'un dossier s'affichent pour les personnes qui
 ## Ce qui sort de l'outil {#sorties}
 
 - **Calendrier scolaire** : l'outil lit les dates des vacances sur le site du ministère (data.education.gouv.fr). Il ne lui envoie aucune donnée de la division.
-- **Effectifs des écoles dans le temps** : l'outil lit sur le même site les effectifs publiés par école depuis 2009 (des chiffres agrégés, sans aucun nom d'élève), et la liste des écoles fermées du département (commune, nature, date de fermeture). Il ne lui envoie aucune donnée de la division.
+- **Effectifs des écoles dans le temps** : l'outil lit sur le même site les effectifs publiés par école depuis 2009 (des chiffres agrégés, sans aucun nom d'élève), la liste des écoles fermées du département (commune, nature, date de fermeture) et les effectifs des collèges par niveau. Il ne lui envoie aucune donnée de la division.
 - **Courriels** : « Envoyer par courriel » ouvre votre propre messagerie avec un texte prêt ; l'outil n'envoie rien de lui-même, et c'est vous qui choisissez les destinataires.
 - **Sauvegardes** : le document téléchargé par l'administrateur contient toutes les données de la division, noms compris. Il se range dans un dossier à accès restreint du partage réseau, comme les autres fichiers de travail de la division.
 

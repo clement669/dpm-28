@@ -16,6 +16,7 @@ import { ReactNode, useEffect, useMemo, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { FenetreDansLeTemps, CourbeEcole } from "../components/HistoriqueEcole";
 import { PanneauLateral } from "../components/PanneauLateral";
+import { OngletColleges, useColleges } from "../components/CollegesCS";
 import { EnveloppeClasses } from "../components/EnveloppeCS";
 import { Fenetre } from "../components/Fenetre";
 import { VueCourbes } from "../components/VueCourbes";
@@ -48,7 +49,7 @@ const PERIODES: { ans: number; libelle: string }[] = [
 ];
 
 type Colonne = "nom" | "circonscription" | "eleves" | "taux" | "delta" | "classes" | "ed" | "deltaEd";
-type Onglet = "ecoles" | "rpi" | "projections";
+type Onglet = "ecoles" | "rpi" | "projections" | "colleges";
 
 interface Vue {
   periode: number;
@@ -144,6 +145,8 @@ export function CarteScolaire() {
   const completes = useMemo(() => rentrees.filter((r) => r.complete).map((r) => r.an).sort((a, b) => a - b), [rentrees]);
   const mvts = useMemo(() => mouvements(ensembleHisto, ecoles, completes, de, ref), [ensembleHisto, ecoles, completes, de, ref]);
   const [voirMouvements, setVoirMouvements] = useState(false);
+  // 0.36.1 : les collèges, projetés jusqu'à la même rentrée que les écoles.
+  const pc = useColleges(s.colleges, ecoles, pr.projections, m.secteurs, pr.cible);
   // 0.36.0 : la vue en courbes plein écran, avec une ligne projetée par école (sans regroupement des RPI).
   const [courbes, setCourbes] = useState(false);
   const lignesEcoles = useMemo(
@@ -302,7 +305,10 @@ export function CarteScolaire() {
             <button type="button" role="tab" aria-selected={vue.onglet === "projections"} onClick={() => changer({ onglet: "projections" })}>
               <span className="fr-icon-calendar-event-line fr-icon--sm" aria-hidden="true" /> Projections <span className="cs-onglets__compte">{pr.cible || "—"}</span>
             </button>
-            {vue.onglet !== "projections" && <span className="cs-onglets__actions">
+            <button type="button" role="tab" aria-selected={vue.onglet === "colleges"} onClick={() => changer({ onglet: "colleges" })}>
+              <span className="fr-icon-building-line fr-icon--sm" aria-hidden="true" /> Collèges <span className="cs-onglets__compte">{s.colleges.length || "—"}</span>
+            </button>
+            {vue.onglet !== "projections" && vue.onglet !== "colleges" && <span className="cs-onglets__actions">
               {copie && <span className="fr-text--xs texte-discret" role="status">{copie}</span>}
               <button
                 type="button"
@@ -314,7 +320,9 @@ export function CarteScolaire() {
             </span>}
           </div>
 
-          {vue.onglet === "projections" ? (
+          {vue.onglet === "colleges" ? (
+            <OngletColleges liste={s.colleges} pc={pc} cible={pr.cible} secteursImportes={m.secteurs.some((x) => x.uai)} />
+          ) : vue.onglet === "projections" ? (
             <OngletProjections ecoles={ensemble} ecolesHisto={ensembleHisto} toutes={lignesPj} completes={completes} pr={pr} options={vue.projection} reglages={reglagesCS} onOptions={projection} onMesure={mesurer} onMethode={() => setMethode(true)} onReglages={() => setReglages(true)} />
           ) : vue.onglet === "ecoles" ? (
             visibles.length === 0 ? (
@@ -349,6 +357,8 @@ export function CarteScolaire() {
           corriger={vue.projection.corriger}
           biais={biaisMoyen(pr.controles)}
           filtre={nombreFiltres(vue.filtres) > 0}
+          colleges={s.colleges}
+          pc={pc}
           onFermer={() => setCourbes(false)}
         />
       )}
