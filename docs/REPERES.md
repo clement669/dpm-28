@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-733 repères, en 99 domaines.
+735 repères, en 99 domaines.
 
 ## ACCUEIL
 
@@ -241,6 +241,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CARTE-CALCULS` | Lot 15 : les calculs géographiques, purs et testés. | `src/lib/geo.ts` |
 | `§CARTE-COMMUNE-CITEE` | La commune d'Eure-et-Loir citée dans une adresse tapée, pour limiter la recherche de la BAN. | `src/lib/geo.ts` |
 | `§CARTE-COMMUNES` | Charge les contours des communes (au plus une fois par mois, sauf si l'on force). | `src/technique/geo.ts` |
+| `§CARTE-EVOLUTION` | Version 0.37.0 (lot 22) : l'évolution des écoles sur la carte. | `src/lib/evolutionCarte.ts` |
 | `§CARTE-LIENS` | Lit la fin d'un lien vers la carte : « fiche/… », « commune/…[/couche] », « zone/couche/… ». | `src/lib/carte.ts` |
 | `§CARTE-LIRE-COMMUNES` | Le GeoJSON de geo.api.gouv.fr devient une liste de communes aux contours simplifiés (≈ 30 m). | `src/lib/geo.ts` |
 | `§CARTE-PAGE` | L'outil Carte (lot 15 bis) : la carte pleine page et son panneau. | `src/ecrans/Carte.tsx` |
@@ -1081,6 +1082,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-CALENDRIER` | Calendrier | `src/styles/app.css` |
 | `§STYLE-CALENDRIER-FRISE-TRANSITIONS` | Lot 4 : calendrier, frise, transitions, réglages, installation | `src/styles/app.css` |
 | `§STYLE-CARTE` | Lot 15 : l'outil Carte, ses zones colorées et leurs étiquettes | `src/styles/app.css` |
+| `§STYLE-CARTE-EVOLUTION` | Version 0.37.0 : l'évolution des écoles sur la carte. | `src/styles/app.css` |
 | `§STYLE-CARTE-SCOLAIRE` | Version 0.34.0 : la page « Carte scolaire ». | `src/styles/app.css` |
 | `§STYLE-CARTES-DOSSIERS` | Cartes de dossiers | `src/styles/app.css` |
 | `§STYLE-CELEBRATION-ERREURS` | Lot 7 : célébration et erreurs | `src/styles/app.css` |
@@ -1193,7 +1195,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-32` | Tests de la version 0.32.0 : couche de texte et rendu des photos de documents. | `src/lib/lot032.test.ts` |
 | `§TESTS-0-33` | Tests de la version 0.33.0 : la série historique des écoles. | `src/lib/lot033.test.ts` |
 | `§TESTS-0-35` | Tests des versions 0.35 : les projections de la carte scolaire, les seuils, les RPI. | `src/lib/lot035.test.ts` |
-| `§TESTS-0-36` | Tests des versions 0.36 : les séries des courbes en plein écran, les collèges. | `src/lib/lot036.test.ts` |
+| `§TESTS-0-36` | Tests des versions 0.36 : les séries des courbes en plein écran, les collèges, l'évolution sur la carte (0.37). | `src/lib/lot036.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |
 | `§TESTS-LOT11` | Tests du lot 11 : tableaux de congés, calendrier, reprise du fichier Excel. | `src/lib/lot11.test.ts` |

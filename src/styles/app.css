@@ -7873,3 +7873,16 @@ html.modale-ouverte, html.modale-ouverte body { overflow: hidden; overscroll-beh
 @media (max-width: 36em) { .courbes { padding: 0.75rem; } .courbes__champ .fr-select { min-width: 0; width: 100%; } }
 .courbes__reglages .fr-select-group.courbes__champ { margin-bottom: 0; }
 .cs-colleges__recherche { max-width: 20rem; margin: 0; }
+
+/* §STYLE-CARTE-EVOLUTION — Version 0.37.0 : l'évolution des écoles sur la carte. */
+.contour-commune.contour-commune--evolution { fill-opacity: 0.72; }
+.contour-commune.contour-commune--evolution:hover, .contour-commune.contour-commune--evolution.zone--survol { fill-opacity: 0.88; }
+.triangle-evolution { display: flex; align-items: center; justify-content: center; background: none; border: 0; filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.95)) drop-shadow(0 1px 1px rgba(0, 0, 18, 0.35)); cursor: pointer; }
+.triangle-evolution svg { display: block; }
+.legende-evolution { position: absolute; left: 0.75rem; bottom: 1.5rem; z-index: 500; display: flex; flex-direction: column; gap: 0.25rem; min-width: 12rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; background: var(--background-default-grey); box-shadow: 0 2px 8px rgba(0, 0, 18, 0.18); font-size: 0.75rem; pointer-events: none; }
+.legende-evolution__barre { display: block; height: 0.625rem; border-radius: 0.25rem; }
+.legende-evolution__graduations { display: flex; justify-content: space-between; color: var(--text-mention-grey); font-variant-numeric: tabular-nums; }
+.legende-evolution__note { color: var(--text-mention-grey); font-style: italic; }
+.legende-evolution__triangles { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
+.legende-evolution__triangles svg { vertical-align: middle; }
+.carte-outil__evo .cs-barre__periode { flex-wrap: wrap; }

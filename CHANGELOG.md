@@ -6,6 +6,15 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.37.0 — l'évolution des écoles sur la carte (9 décembre 2026)
+
+- Bloc **Évolution des écoles** dans la carte : les **élèves** (en pourcentage) ou les **élèves
+  par classe** (en écart), sur trois rentrées.
+  - **Dégradé par commune** (écoles additionnées, fermées comprises), avec un **lissage** facultatif
+    par les communes voisines ; couleurs divergentes, du bleu (hausse) à l'orangé (baisse).
+  - **Triangles par école**, orientés et dimensionnés selon l'évolution.
+  - Légende sur la carte ; chiffres au survol d'une commune ou d'une école.
+
 ## 0.36.1 — les collèges (9 décembre 2026)
 
 - Onglet **Collèges** dans la carte scolaire : les collèges depuis 2019 (effectifs publiés par

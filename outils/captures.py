@@ -152,6 +152,13 @@ async def main():
         await w.locator("label", has_text="Secteurs de collège").click()
         await page.wait_for_timeout(2500)
         await capturer("carte")
+        # 0.37.0 : l'évolution des élèves sur trois ans, en dégradé par commune lissé.
+        await w.locator("label", has_text="Communes").first.click()
+        await w.locator("label", has_text="Élèves").filter(has_text="pourcentage").click()
+        await w.locator("label", has_text="Lisser avec les communes voisines").click()
+        await page.wait_for_timeout(1500)
+        await capturer("carte-evolution")
+        await w.locator("label", has_text="Aucune").first.click()
         # Lot 16 : les courriers, rédigés sur leur feuille, à partir d'un modèle de l'équipe.
         await ouvrir()
         await aller("#/courriers", 2500)

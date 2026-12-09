@@ -2,11 +2,12 @@
  * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
  * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
  *
- * §TESTS-0-36 — Tests des versions 0.36 : les séries des courbes en plein écran, les collèges.
+ * §TESTS-0-36 — Tests des versions 0.36 : les séries des courbes en plein écran, les collèges, l'évolution sur la carte (0.37).
  */
 import { describe, expect, it } from "vitest";
 import type { EcoleCS } from "./carteScolaire";
 import { colleges, compacterCollege, decompacterCollege, lireCollege, partsSecteurs, projeterColleges, totalCollege } from "./colleges";
+import { couleurEvolution, evolutionsCommunes, lisser, texteEvolution, triangleEvolution } from "./evolutionCarte";
 import { COULEURS_SERIES, enBase100, serieEnsemble, valeurAnnees } from "./courbes";
 import type { Annee } from "./historique";
 
@@ -67,5 +68,31 @@ describe("collèges (0.36.1)", () => {
     const p = projeterColleges(liste, new Map(), () => null, 2025).get("0289904D")!;
     expect(p.arrivee).toBeNull();
     expect(p.annees.get(2025)!.niveaux.n6).toBe(41);
+  });
+});
+
+describe("évolution sur la carte (0.37.0)", () => {
+  const ecole = (uai: string, codeCommune: string, effectifs: Record<number, [number, number]>) =>
+    ({ uai, codeCommune, serie: Object.entries(effectifs).map(([an, [eleves, divisions]]) => ({ an: Number(an), eleves, divisions, ed: eleves / divisions, source: "ouvert" })) }) as unknown as EcoleCS;
+  const es = [ecole("A", "1", { 2022: [100, 4], 2025: [110, 4] }), ecole("B", "1", { 2022: [50, 2] }), ecole("C", "2", { 2022: [200, 8], 2025: [180, 8] })];
+  it("additionne les écoles d'une commune, fermées comprises", () => {
+    const m = evolutionsCommunes(es, 2022, 2025, "eleves");
+    expect(m.get("1")!.valeur).toBeCloseTo(110 / 150 - 1, 6);
+    expect(m.get("2")!.valeur).toBeCloseTo(-0.1, 6);
+    expect(evolutionsCommunes(es, 2022, 2025, "ed").get("2")!.valeur).toBeCloseTo(-2.5, 6);
+  });
+  it("lisse avec les voisines, pondéré par les élèves", () => {
+    const m = evolutionsCommunes(es, 2022, 2025, "eleves");
+    const l = lisser(m, new Map([["1", new Set(["2"])], ["2", new Set(["1"])], ["3", new Set(["2"])]]), ["1", "2", "3"]);
+    expect(l.get("3")).toBeCloseTo(-0.1, 6);
+    expect(l.get("1")).toBeCloseTo((m.get("1")!.valeur * 220 + -0.1 * 180) / 400, 6);
+  });
+  it("colore du bleu à l'orangé et dessine un triangle", () => {
+    expect(couleurEvolution(0, 0.15)).toBe("rgb(229, 229, 229)");
+    expect(couleurEvolution(1, 0.15)).toBe("rgb(38, 72, 154)");
+    expect(couleurEvolution(-1, 0.15)).toBe("rgb(169, 70, 0)");
+    expect(triangleEvolution(0.1, 0.15).html).toContain("M12 3");
+    expect(triangleEvolution(-0.1, 0.15).html).toContain("M12 21");
+    expect(texteEvolution(-0.042, "eleves")).toBe("−4,2 %");
   });
 });

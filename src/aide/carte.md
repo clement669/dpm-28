@@ -26,6 +26,22 @@ Une seule couche de zones à la fois, à choisir dans le panneau :
 
 > 💡 Deux zones voisines n'ont jamais la même couleur. Les couleurs n'ont pas d'autre sens : c'est le nom, au survol ou sur la carte, qui fait foi.
 
+## L'évolution des écoles {#evolution}
+
+Le bloc **Évolution des écoles** montre comment les écoles ont évolué sur trois rentrées, de la dernière rentrée publiée à celle d'il y a trois ans :
+
+- **Élèves** : la variation du nombre d'élèves, en pourcentage ;
+- **Élèves par classe** : l'écart du nombre d'élèves par classe (sans les élèves d'ULIS ni d'UEMA).
+
+Deux présentations :
+
+- **Dégradé par commune** : chaque commune prend la couleur de ses écoles additionnées, du bleu (hausse) à l'orangé (baisse), en passant par le gris (stable). Les écoles fermées entre-temps comptent, pour qu'un regroupement ne passe pas pour une hausse. **Lisser avec les communes voisines** fait la moyenne de chaque commune et de ses voisines, pondérée par les élèves : on voit la tendance d'un territoire plutôt que les sauts d'une petite commune.
+- **Triangles par école** : un triangle vers le haut pour une hausse, vers le bas pour une baisse, d'autant plus grand que l'évolution est forte ; un petit rond pour une école stable. Les triangles remplacent les points des écoles.
+
+L'échelle des couleurs s'arrête à ±15 % (±2 élèves par classe) : au-delà, la couleur ne fonce plus. Le survol d'une commune ou d'un triangle donne les chiffres. Une légende, en bas à gauche de la carte, rappelle l'échelle.
+
+![L'évolution des élèves, lissée](captures/carte-evolution.png)
+
 ## Établissements et mairies {#points}
 
 Les cases du panneau affichent ou masquent les écoles, collèges, lycées, autres services et mairies ; la pastille de couleur tient lieu de légende. Vos choix sont retenus sur le poste, de même que la couche de zones.

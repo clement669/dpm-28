@@ -128,6 +128,7 @@ export const CHAPITRES: Record<string, { icone: string; lot?: string; resume: st
   "0.34": { icone: "fr-icon-school-line", lot: "22", titre: "La carte scolaire", resume: "Une page pour filtrer, comparer et additionner les écoles du département, et les RPI pour l'enquête CUE." },
   "0.35": { icone: "fr-icon-calendar-event-line", lot: "22", titre: "Les projections", resume: "Les effectifs des rentrées suivantes, école par école, avec leur fiabilité passée et l'origine des futurs CP." },
   "0.36": { icone: "fr-icon-line-chart-line", lot: "22", titre: "Les courbes en plein écran", resume: "Comparer dans le temps l'ensemble, des circonscriptions, des communes ou des écoles, projection comprise." },
+  "0.37": { icone: "fr-icon-map-pin-2-line", lot: "22", titre: "L'évolution des écoles sur la carte", resume: "Les élèves et les élèves par classe sur trois ans, en dégradé par commune ou en triangles par école." },
   "0.32": { icone: "fr-icon-file-pdf-line", titre: "Des PDF plus nets, et cherchables", resume: "Des photos en PDF plus lisibles que l'original, la rotation partout et le texte reconnu de lui-même." },
 };
 

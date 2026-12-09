@@ -36,6 +36,9 @@ import { usePrefixeSortie } from "../technique/telephone";
 import { FicheAnnuaire, icone, useFichesAnnuaire } from "./Annuaire";
 import { BoutonsRepere } from "../components/Reperes";
 import { Repere, repereCommune, repereFiche, reperePoint, repereVue } from "../lib/reperes";
+import { useSeries } from "../hooks/useSeries";
+import { construireEcoles, derniersConstatsParEcole, rentreesDisponibles } from "../lib/carteScolaire";
+import { BORNES, couleurEvolution, DEGRADE_LEGENDE, evolutionDe, EvolutionZone, evolutionsCommunes, lisser, MesureEvolution, texteEvolution, triangleEvolution } from "../lib/evolutionCarte";
 
 /**
  * Lot 15 bis : la carte, outil à part entière. Fond « Plan IGN » (Géoplateforme), contours des
@@ -52,6 +55,10 @@ const TITRE_ZONE: Record<Couche, string> = { aucune: "", secteurs: "Collège de 
 const TITRES_ZONES: Record<Couche, string> = { aucune: "", secteurs: "Collèges de secteur", circonscriptions: "Circonscriptions", bassins: "Bassins de formation" };
 
 const CLE_COUCHE = "dpm-carte-couche";
+/** 0.37.0 : l'évolution des écoles sur trois ans (mesure, présentation, lissage). */
+const CLE_EVOLUTION = "dpm-carte-evolution";
+type Evolution = "aucune" | MesureEvolution;
+type ModeEvolution = "degrade" | "triangles";
 const CLE_CATEGORIES = "dpm-carte-categories";
 const lireReglage = (cle: string, defaut: string) => {
   try {
@@ -93,6 +100,29 @@ export function Carte({ cible }: { cible?: string }) {
   const [selection, setSelection] = useState<Selection | null>(depart.selection);
   const [ficheComplete, setFicheComplete] = useState(false);
   const [importer, setImporter] = useState(false);
+  // 0.37.0 : l'évolution des écoles (§CARTE-EVOLUTION).
+  const [evo, setEvo] = useState<{ mesure: Evolution; mode: ModeEvolution; lisser: boolean }>(() => {
+    try {
+      return { mesure: "aucune", mode: "degrade", lisser: false, ...(JSON.parse(lireReglage(CLE_EVOLUTION, "{}")) as object) };
+    } catch {
+      return { mesure: "aucune", mode: "degrade", lisser: false };
+    }
+  });
+  const changerEvo = (x: Partial<typeof evo>) => {
+    const n = { ...evo, ...x };
+    setEvo(n);
+    ecrireReglage(CLE_EVOLUTION, JSON.stringify(n));
+  };
+  const s = useSeries();
+  const ecolesCS = useMemo(
+    () => (evo.mesure === "aucune" ? [] : construireEcoles(fiches, s.parEcole, derniersConstatsParEcole(m.constats), new Map(), s.derniere, { fermees: s.fermees, communeDe: s.communeDe })),
+    [evo.mesure, fiches, s, m.constats],
+  );
+  const periodeEvo = useMemo(() => {
+    const completes = rentreesDisponibles(ecolesCS).filter((r) => r.complete).map((r) => r.an);
+    const a = completes.length ? Math.max(...completes) : 0;
+    return { de: a - 3, a };
+  }, [ecolesCS]);
 
   const cadre = useRef<HTMLDivElement>(null);
   const panneau = useRef<HTMLDivElement>(null);
@@ -122,9 +152,18 @@ export function Carte({ cible }: { cible?: string }) {
     }
     return r;
   }, [zones]);
+  // L'évolution de chaque commune (lissée si demandé), et la couleur qui en découle.
+  const evoCommunes = useMemo(
+    () => (evo.mesure === "aucune" || !periodeEvo.a ? new Map<string, EvolutionZone>() : evolutionsCommunes(ecolesCS, periodeEvo.de, periodeEvo.a, evo.mesure)),
+    [evo.mesure, ecolesCS, periodeEvo],
+  );
+  const valeursAffichees = useMemo(() => {
+    if (evo.mesure === "aucune" || evo.mode !== "degrade") return new Map<string, number>();
+    return evo.lisser ? lisser(evoCommunes, voisines, communes.map((c) => c.code)) : new Map([...evoCommunes].map(([k, v]) => [k, v.valeur]));
+  }, [evo, evoCommunes, voisines, communes]);
   // Les gestionnaires d'événements de Leaflet lisent toujours les dernières valeurs.
-  const etat = useRef({ zones, membres, couche });
-  etat.current = { zones, membres, couche };
+  const etat = useRef({ zones, membres, couche, evo, evoCommunes, valeursAffichees, periodeEvo });
+  etat.current = { zones, membres, couche, evo, evoCommunes, valeursAffichees, periodeEvo };
 
   const choisir = (s: Selection | null) => {
     setSelection(s);
@@ -186,7 +225,19 @@ export function Carte({ cible }: { cible?: string }) {
       const calque = L.geoJSON({ type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: x.polygones } } as GeoJSON.Feature, {
         style: () => ({ className: "contour-commune", weight: 0.8, fillOpacity: 1 }),
       }).getLayers()[0] as L.Path;
-      calque.bindTooltip(() => infobulle(x, etat.current.zones.get(x.code) ?? [], etat.current.couche), { sticky: true, direction: "top", className: "infobulle-carte" });
+      calque.bindTooltip(() => {
+        const e = etat.current;
+        let texte = infobulle(x, e.zones.get(x.code) ?? [], e.couche);
+        if (e.evo.mesure !== "aucune") {
+          const v = e.evoCommunes.get(x.code);
+          const l = e.valeursAffichees.get(x.code);
+          texte += v
+            ? `<br>${e.evo.mesure === "eleves" ? `Élèves ${e.periodeEvo.de}-${e.periodeEvo.a} : ${v.de.toLocaleString("fr-FR")} → ${v.a.toLocaleString("fr-FR")}` : `Élèves par classe ${e.periodeEvo.de}-${e.periodeEvo.a} : ${(v.edDe ?? 0).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} → ${(v.edA ?? 0).toLocaleString("fr-FR", { maximumFractionDigits: 1 })}`} (<strong>${texteEvolution(v.valeur, e.evo.mesure)}</strong>)`
+            : "<br>Pas d'école publiée";
+          if (e.evo.mode === "degrade" && e.evo.lisser && l !== undefined) texte += `<br>Avec les communes voisines : ${texteEvolution(l, e.evo.mesure)}`;
+        }
+        return texte;
+      }, { sticky: true, direction: "top", className: "infobulle-carte" });
       calque.on("mouseover", () => survol(x.code, true));
       calque.on("mouseout", () => survol(x.code, false));
       calque.on("click", () => {
@@ -216,7 +267,11 @@ export function Carte({ cible }: { cible?: string }) {
         "contour-commune leaflet-interactive",
         couche === "aucune" ? "" : zs.length === 0 ? "zone zone--sans" : zs.length > 1 ? "zone zone--partagee" : `zone zone--c${couleurs.get(zs[0].cle) ?? 0}`,
         choisies.has(code) ? "zone--choisie" : "",
+        valeursAffichees.has(code) ? "contour-commune--evolution" : "",
       ].filter(Boolean).join(" "));
+      // 0.37.0 : le dégradé de l'évolution l'emporte sur la couleur de zone.
+      const v = valeursAffichees.get(code);
+      (el as SVGElement).style.fill = v === undefined || evo.mesure === "aucune" ? "" : couleurEvolution(v, BORNES[evo.mesure]);
     }
     const etiquettes = coucheEtiquettes.current;
     if (!etiquettes) return;
@@ -236,7 +291,35 @@ export function Carte({ cible }: { cible?: string }) {
       const p = x ? centreCommune(x) : null;
       if (p) poser(p.lat, p.lon, `${x!.nom} : ${zs.length} ${couche === "secteurs" ? "collèges" : "zones"}`, "etiquette-zone--partagee");
     }
-  }, [zones, couleurs, membres, couche, parCode, selection, communes]);
+  }, [zones, couleurs, membres, couche, parCode, selection, communes, valeursAffichees, evo.mesure]);
+
+  // 0.37.0 : les triangles d'évolution, sur les écoles (à la place de leurs points).
+  const coucheTriangles = useRef<L.LayerGroup | null>(null);
+  useEffect(() => {
+    const c = carte.current;
+    if (!c) return;
+    coucheTriangles.current?.remove();
+    coucheTriangles.current = null;
+    if (evo.mesure === "aucune" || evo.mode !== "triangles" || !periodeEvo.a) return;
+    const groupe = L.layerGroup().addTo(c);
+    const parUai = new Map(ecolesCS.map((e) => [e.uai, e]));
+    for (const f of fiches) {
+      if (f.categorie !== "ecole" || f.lat === null || f.lon === null) continue;
+      const e = parUai.get(f.uai);
+      const v = e ? evolutionDe([e], periodeEvo.de, periodeEvo.a, evo.mesure) : null;
+      if (!v) continue;
+      const t = triangleEvolution(v.valeur, BORNES[evo.mesure]);
+      const m = L.marker([f.lat, f.lon], { icon: L.divIcon({ className: "triangle-evolution", html: t.html, iconSize: [t.taille, t.taille], iconAnchor: [t.taille / 2, t.taille / 2] }), keyboard: false });
+      const detail = evo.mesure === "eleves" ? `${v.de} → ${v.a} élèves` : `${(v.edDe ?? 0).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} → ${(v.edA ?? 0).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} élèves par classe`;
+      m.bindTooltip(`<strong>${echapper(f.nom)}</strong><br>${echapper(f.commune)}<br>${periodeEvo.de}-${periodeEvo.a} : ${detail} (<strong>${texteEvolution(v.valeur, evo.mesure)}</strong>)`, { direction: "top", offset: [0, -t.taille / 2], className: "infobulle-carte" });
+      m.on("click", () => choisir({ type: "fiche", cle: f.cle }));
+      m.addTo(groupe);
+    }
+    coucheTriangles.current = groupe;
+    return () => {
+      groupe.remove();
+    };
+  }, [evo.mesure, evo.mode, ecolesCS, fiches, periodeEvo]);
 
   // Les points des catégories affichées.
   useEffect(() => {
@@ -246,13 +329,14 @@ export function Carte({ cible }: { cible?: string }) {
     points.current.clear();
     for (const f of fiches) {
       if (f.lat === null || f.lon === null || !visibles.has(f.categorie)) continue;
+      if (f.categorie === "ecole" && evo.mesure !== "aucune" && evo.mode === "triangles") continue;
       const p = L.circleMarker([f.lat, f.lon], { radius: RAYONS[f.categorie], className: `point-carte point-carte--${f.categorie}`, weight: 1.5, fillOpacity: 0.9 });
       p.bindTooltip(`<strong>${echapper(f.nom)}</strong><br>${echapper(f.commune)}`, { direction: "top", offset: [0, -4], className: "infobulle-carte" });
       p.on("click", () => choisir({ type: "fiche", cle: f.cle }));
       p.addTo(groupe);
       points.current.set(f.cle, p);
     }
-  }, [fiches, visibles]);
+  }, [fiches, visibles, evo.mesure, evo.mode]);
 
   // Point de la fiche choisie mis en avant.
   useEffect(() => {
@@ -360,6 +444,28 @@ export function Carte({ cible }: { cible?: string }) {
 
       <div className="carte-outil__cadre">
         <div ref={cadre} className="carte-outil__carte" role="region" aria-label="Carte des établissements, des mairies et des zones d'Eure-et-Loir" />
+        {evo.mesure !== "aucune" && periodeEvo.a > 0 && (
+          <div className="legende-evolution" aria-hidden="true">
+            <strong>{evo.mesure === "eleves" ? "Élèves" : "Élèves par classe"}, {periodeEvo.de}-{periodeEvo.a}</strong>
+            {evo.mode === "degrade" ? (
+              <>
+                <span className="legende-evolution__barre" style={{ background: DEGRADE_LEGENDE }} />
+                <span className="legende-evolution__graduations">
+                  <span>{texteEvolution(-BORNES[evo.mesure], evo.mesure).replace(" par classe", "")}</span>
+                  <span>0</span>
+                  <span>{texteEvolution(BORNES[evo.mesure], evo.mesure).replace(" par classe", "")}</span>
+                </span>
+                {evo.lisser && <span className="legende-evolution__note">lissé avec les communes voisines</span>}
+              </>
+            ) : (
+              <span className="legende-evolution__triangles">
+                <span dangerouslySetInnerHTML={{ __html: triangleEvolution(BORNES[evo.mesure], BORNES[evo.mesure]).html }} /> hausse
+                <span dangerouslySetInnerHTML={{ __html: triangleEvolution(-BORNES[evo.mesure], BORNES[evo.mesure]).html }} /> baisse
+                <span className="legende-evolution__note">taille : ampleur</span>
+              </span>
+            )}
+          </div>
+        )}
         {!communes.length && erreurCommunes && (
           <p className="carte-outil__avertissement fr-text--sm" role="status">Les contours des communes ne répondent pas pour l'instant : la carte s'affiche sans les communes ni les zones.</p>
         )}
@@ -407,6 +513,41 @@ export function Carte({ cible }: { cible?: string }) {
                 Aucun secteur n'est encore enregistré.{" "}
                 {admin ? <button type="button" className="fr-link" onClick={() => setImporter(true)}>Importer le fichier « Montants CM2 par secteur de CLG »</button> : "Un administrateur peut importer le fichier « Montants CM2 par secteur de CLG »."}
               </p>
+            </div>
+          )}
+        </fieldset>
+
+        <fieldset className="fr-fieldset carte-outil__bloc" aria-labelledby={`${idPanneau}-evolution`}>
+          <legend className="fr-fieldset__legend fr-text--md fr-mb-1w" id={`${idPanneau}-evolution`}>
+            Évolution des écoles{periodeEvo.a > 0 && evo.mesure !== "aucune" ? `, ${periodeEvo.de}-${periodeEvo.a}` : " sur 3 ans"}
+          </legend>
+          {(
+            [
+              ["aucune", "Aucune", ""],
+              ["eleves", "Élèves", "En pourcentage, sur trois rentrées"],
+              ["ed", "Élèves par classe", "En écart, sur trois rentrées"],
+            ] as const
+          ).map(([id, libelle, aide]) => (
+            <div className="fr-fieldset__element fr-mb-1v" key={id}>
+              <div className="fr-radio-group fr-radio-group--sm">
+                <input type="radio" id={`${idPanneau}-evo-${id}`} name={`${idPanneau}-evo`} checked={evo.mesure === id} onChange={() => changerEvo({ mesure: id })} />
+                <label className="fr-label" htmlFor={`${idPanneau}-evo-${id}`}>{libelle}{aide && <span className="fr-hint-text">{aide}</span>}</label>
+              </div>
+            </div>
+          ))}
+          {evo.mesure !== "aucune" && (
+            <div className="fr-fieldset__element carte-outil__evo">
+              <div className="cs-barre__periode" role="group" aria-label="Présentation">
+                <button type="button" aria-pressed={evo.mode === "degrade"} onClick={() => changerEvo({ mode: "degrade" })}>Dégradé par commune</button>
+                <button type="button" aria-pressed={evo.mode === "triangles"} onClick={() => changerEvo({ mode: "triangles" })}>Triangles par école</button>
+              </div>
+              {evo.mode === "degrade" && (
+                <div className="fr-checkbox-group fr-checkbox-group--sm fr-mt-1w">
+                  <input type="checkbox" id={`${idPanneau}-lisser`} checked={evo.lisser} onChange={(e) => changerEvo({ lisser: e.target.checked })} />
+                  <label className="fr-label" htmlFor={`${idPanneau}-lisser`}>Lisser avec les communes voisines<span className="fr-hint-text">Montre la tendance d'un territoire plutôt que les sauts d'une petite commune</span></label>
+                </div>
+              )}
+              {!periodeEvo.a && <p className="fr-text--xs texte-discret fr-mb-0">Lecture des effectifs publiés…</p>}
             </div>
           )}
         </fieldset>

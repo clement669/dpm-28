@@ -494,3 +494,13 @@ export function mouvements(ecoles: EcoleCS[], toutes: EcoleCS[], completes: numb
   }
   return r.sort((a, b) => b.an - a.an || a.ecole.commune.localeCompare(b.ecole.commune, "fr"));
 }
+
+/** Le dernier constat de chaque école. */
+export function derniersConstatsParEcole(constats: Constat[]): Map<string, Constat> {
+  const r = new Map<string, Constat>();
+  for (const c of constats) {
+    const x = r.get(c.uai);
+    if (!x || c.rentree > x.rentree) r.set(c.uai, c);
+  }
+  return r;
+}
