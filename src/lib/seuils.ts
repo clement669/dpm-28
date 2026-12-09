@@ -77,14 +77,30 @@ export interface Diagnostic {
   eleves: number;
   /** Le seuil en jeu, en élèves par classe. */
   seuil: number;
+  /** 0.39.0 : le seuil avant la tolérance d'une école fragile, quand elle l'a abaissé (§FRAGILITE). */
+  seuilBase?: number;
+  /**
+   * 0.39.0 : ce que dit la structure pédagogique (§STRUCTURES). « fermetureImpossible » : la moyenne
+   * appelle une fermeture, mais aucune répartition en une classe de moins ne tient ;
+   * « ouvertureNecessaire » : les classes actuelles ne suffisent pas à répartir les niveaux.
+   */
+  structure?: "fermetureImpossible" | "ouvertureNecessaire";
+  raison?: string;
 }
 
 /**
  * §SEUILS-DIAGNOSTIC — Où en est une école face à ses seuils, avec `eleves` élèves (classes
  * ordinaires) et `classes` classes ordinaires. Null si rien à signaler.
  */
-export function diagnostic(eleves: number, classes: number | null, s: Seuil, vigilance = VIGILANCE_DEFAUT): Diagnostic | null {
+export function diagnostic(eleves: number, classes: number | null, s: Seuil, vigilance = VIGILANCE_DEFAUT, base?: Seuil): Diagnostic | null {
   if (!classes || classes <= 0) return null;
+  const d = diagnosticBrut(eleves, classes, s, vigilance);
+  if (!d || !base) return d;
+  const b = d.signal === "ouverture" || d.signal === "procheOuverture" ? base.ouverture : base.fermeture;
+  return b !== null && b !== d.seuil ? { ...d, seuilBase: b } : d;
+}
+
+function diagnosticBrut(eleves: number, classes: number, s: Seuil, vigilance: number): Diagnostic | null {
   const ed = eleves / classes;
   if (s.ouverture !== null) {
     const limite = s.ouverture * classes;
@@ -104,6 +120,18 @@ const pl = (n: number) => `${n} élève${n > 1 ? "s" : ""}`;
 
 /** Le diagnostic en mots (pour un badge et son infobulle). */
 export function texteDiagnostic(d: Diagnostic): { court: string; long: string; classe: string } {
+  if (d.structure === "ouvertureNecessaire")
+    return { court: "Ouverture (structure)", long: `Sous le seuil d'ouverture, mais les classes actuelles ne suffisent pas : ${d.raison}.`, classe: "fr-badge--info" };
+  const t0 = texteDiagnosticBrut(d);
+  const t =
+    d.structure === "fermetureImpossible"
+      ? { court: d.signal === "fermeture" ? "Fermeture à revoir" : `${t0.court} (à revoir)`, long: `${t0.long} Mais avec une classe de moins, ${d.raison} : la fermeture serait difficile à organiser.`, classe: "pj-badge--proche" }
+      : t0;
+  if (d.seuilBase === undefined) return t;
+  return { ...t, long: `${t.long} Seuil abaissé de ${d.seuilBase.toLocaleString("fr-FR")} à ${d.seuil.toLocaleString("fr-FR")} pour une école fragile.` };
+}
+
+function texteDiagnosticBrut(d: Diagnostic): { court: string; long: string; classe: string } {
   const s = d.seuil.toLocaleString("fr-FR");
   switch (d.signal) {
     case "ouverture":

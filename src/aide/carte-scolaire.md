@@ -113,10 +113,12 @@ La projection se règle **en direct** :
 
 - **Mesures simulées** : chaque ouverture ou fermeture de classe simulée dans une école (boutons − et + de la colonne **Classes** de l'onglet Projections, ou du détail d'une école) s'y ajoute aussitôt. **Voir les mesures** ouvre l'onglet Projections sur les seules écoles concernées.
 - **Ajustement global** : un curseur pour les classes non encore affectées à une école (réserve, moyens à répartir…), de −30 à +30.
-- **Suivre les seuils** (dès que des [seuils](#reglages) sont saisis) : une ouverture pour chaque école au-delà du seuil d'ouverture, une fermeture pour chaque école en deçà du seuil de fermeture ; les mesures déjà simulées ne sont pas touchées. Recliquez pour les écoles qui restent au-delà d'un seuil après une première mesure.
+- **Suivre les seuils** (dès que des [seuils](#reglages) sont saisis) : une ouverture pour chaque école au-delà du seuil d'ouverture (ou dont la [structure](#structures) l'exige), une fermeture pour chaque école en deçà du seuil de fermeture, sauf si la fermeture est « à revoir » ; les mesures déjà simulées ne sont pas touchées. Recliquez pour les écoles qui restent au-delà d'un seuil après une première mesure.
 - **Tout annuler** remet les mesures et l'ajustement à zéro.
 
 Les mesures sont retenues sur votre poste ; une [photo](#photos) les garde aussi, pour les retrouver ou les partager avec l'équipe.
+
+Dans l'onglet Projections, un **bandeau collé au bas de l'écran** redit ce total pendant qu'on fait défiler le tableau : les classes de la rentrée projetée (≈ les postes devant élèves), l'écart avec la dernière rentrée connue, le solde des mesures (ouvertures, fermetures, ajustement) et les élèves par classe qui en résultent. Il porte sur toutes les écoles filtrées, même quand **Afficher seulement** en masque une partie.
 
 > 💡 **Élèves par classe (E/D)** : élèves par division, comme le fait la DEPP : sans les élèves d'ULIS, d'UEEA ou d'UEMA, et sans ces dispositifs dans les classes (le ministère et le constat comptent chaque regroupement ULIS comme une classe). Les données publiées ne disant pas combien de regroupements a une école, on en compte un dès qu'elle a des élèves d'ULIS ; le constat, lui, le précise. Pour plusieurs écoles, c'est le total de leurs élèves divisé par le total de leurs classes.
 
@@ -139,7 +141,7 @@ L'onglet **Projections** prolonge les écoles filtrées jusqu'à l'une des trois
 - Les **chiffres** : les élèves projetés de l'ensemble et leur écart avec la dernière rentrée connue ; la **justesse du calcul** (voir ci-dessous) ; le nombre d'écoles projetées, ou celles qui sont à un seuil.
 - La **courbe** des élèves de l'ensemble : les rentrées publiées depuis 2009, la dernière rentrée connue, puis la projection en pointillés, avec la fourchette en bande claire. Le détail d'une école a la même courbe, pour elle seule.
 - Le **tableau** : pour chaque école, sa dernière rentrée connue, la projection, l'écart, ses classes (sans les dispositifs ULIS ou UEMA) et ses élèves par classe **à classes constantes**. Les écoles qui baissent le plus viennent en premier.
-- **Fourchette** : affiche autour de chaque projection l'erreur passée de l'école (à défaut, celle du département), par rentrée projetée.
+- **Fourchette** : affiche autour de chaque projection la marge propre de l'école (son erreur passée, voir [la justesse du calcul](#justesse)), par rentrée projetée.
 - **Corriger du biais passé** : si les projections des rentrées passées prévoyaient en moyenne trop (ou pas assez) d'élèves, la projection est corrigée d'autant.
 - **RPI comme un tout** : les écoles d'un même RPI (d'après le dernier constat) sont additionnées sur une seule ligne, classes comprises, et jugées ensemble face aux seuils (ceux des écoles primaires). Un clic sur le RPI montre ses niveaux additionnés et la liste de ses écoles.
 - La colonne **Classes** porte les boutons − et + : chaque clic simule une fermeture ou une ouverture de classe, et recalcule les élèves par classe (« au lieu de… »), le seuil et le total des [classes du premier degré](#classes).
@@ -183,11 +185,46 @@ Une fois les seuils saisis dans les [réglages](#reglages), la colonne **Seuil**
 
 Le survol du badge donne le détail. Le chiffre clé **À un seuil** compte ces écoles. Dans le détail d'une école, la **simulation** d'une classe de plus ou de moins redit aussitôt où elle en serait face à ses seuils.
 
+### Les écoles fragiles {#fragiles}
+
+Une école rurale éloignée, en territoire éducatif rural ou au public défavorisé mérite plus de tolérance avant une fermeture. L'outil repère ces **critères de fragilité** :
+
+- **REP+**, **REP** (éducation prioritaire) ;
+- **Rural éloigné**, **Rural** (colonnes U/R et Rural éloigné du constat) ;
+- **TER** : territoire éducatif rural ;
+- **IPS faible** : un indice de position sociale sous le seuil réglé (90 par défaut).
+
+Le constat importé fait foi ; à défaut, l'IPS et les territoires éducatifs ruraux viennent des données publiées (data.education.gouv.fr). Sous le nom d'une école fragile, une étiquette mauve donne ses critères et la tolérance appliquée (« Rural éloigné, TER · −2 ») ; **Afficher seulement les écoles fragiles** ne garde qu'elles.
+
+Chaque critère apporte une **tolérance**, en élèves par classe : les seuils de l'école sont abaissés d'autant (le seuil d'ouverture aussi, si on le choisit). Les tolérances s'additionnent, jusqu'à un plafond. Par défaut : rural éloigné 1, rural 0,5, TER 1, IPS faible 1, plafond 2 ; REP et REP+ à 0, puisqu'ils ont déjà leurs propres seuils. Tout se règle dans les [réglages](#reglages). Le badge du seuil le dit au survol (« seuil abaissé de 19 à 17 pour une école fragile »), comme le détail de l'école et sa fiche.
+
+### La structure des classes {#structures}
+
+La moyenne d'élèves par classe ne suffit pas : une école de 3 PS, 20 MS, 15 GS… et 2 CM2 a une moyenne basse, mais on ne fait pas une classe « PS-CM2 ». Pour chaque école projetée, l'outil cherche donc une **répartition réaliste** des élèves dans ses classes :
+
+- une classe réunit des **niveaux voisins** (PS-MS, CE2-CM1-CM2…), 3 au plus par défaut ; davantage seulement quand le nombre de classes l'impose (une classe unique réunit tous ses niveaux) ;
+- un niveau peut se partager entre deux classes (une partie des CE1 en CP-CE1, l'autre en CE1-CE2) ;
+- une classe ne dépasse pas l'**effectif maximal** : 28 élèves, 25 pour un cours à trois niveaux ou plus ;
+- en éducation prioritaire, la GS, le CP et le CE1 sont **dédoublés** (classes d'un seul niveau, 12 élèves au plus), si on le garde ;
+- parmi les répartitions possibles, la plus équilibrée, avec le moins de cours multiples (une classe à cheval sur la maternelle et l'élémentaire compte double).
+
+Ce que cela change dans la colonne **Seuil** :
+
+- **Fermeture à revoir** : la moyenne est sous le seuil de fermeture, mais aucune répartition en une classe de moins ne respecte ces règles ; **Suivre les seuils** ne la propose pas ;
+- **Ouverture (structure)** : la moyenne reste sous le seuil d'ouverture, mais les classes actuelles ne suffisent pas à répartir les niveaux.
+
+Le détail d'une école montre la répartition proposée (avec la mesure simulée), puis avec une classe de moins et une de plus, et le nombre de classes que demandent les règles. Une classe presque pleine est en orangé ; le survol d'une classe donne ses élèves niveau par niveau.
+
+![La structure des classes d'une école](captures/carte-scolaire-structure.png)
+
+> 💡 Les règles (niveaux par classe, effectifs maximaux, dédoublement) se changent dans les [réglages](#reglages). La répartition part des élèves projetés ; quand la maternelle n'est connue qu'en total (sans constat), elle est répartie à parts égales et la structure est à lire avec prudence.
+
 ### Le détail d'une école {#projection-ecole}
 
 Un clic sur le nom d'une école ouvre sa projection **niveau par niveau**, de la dernière rentrée connue à la rentrée choisie, avec :
 
 - **Simuler une classe de plus ou de moins** : les boutons − et + recalculent les élèves par classe et la situation face aux seuils ; c'est la même mesure que dans le tableau, reprise dans le total des classes du premier degré ;
+- **Structure des classes** : la répartition proposée des élèves dans les classes (voir [la structure des classes](#structures)) ;
 - **D'où viennent les CP** : un camembert des grandes sections qui arrivent au CP, celles de l'école et celles des maternelles qui l'alimentent ;
 - **Les taux appliqués** : chaque passage d'un niveau au suivant, sa valeur, et d'où il vient (l'école elle-même, le département, ou 1 par défaut).
 
@@ -199,6 +236,8 @@ Pour savoir ce que vaut le calcul, il est **rejoué sur le passé** : l'outil se
 
 - **± N élèves par école** : l'écart moyen entre l'effectif projeté et l'effectif réel d'une école. Les écarts des écoles ne se compensent pas : c'est la précision à attendre pour une école prise seule.
 - **Sur le total** : l'écart du total projeté avec le total réel, en pourcentage. Là, les écarts se compensent : le total est bien plus juste que chaque école. « 1,6 % trop bas » veut dire que le calcul prévoyait 1,6 % d'élèves de moins qu'il n'y en a eu.
+
+Le calcul est rejoué sur les **cinq** dernières rentrées connues. Chaque école a ainsi **sa propre marge** (la fourchette du tableau et des courbes) : son écart moyen passé, tempéré par l'écart habituel d'une école de sa taille tant qu'elle a peu de rentrées vérifiées (avec deux rentrées, moitié-moitié ; avec cinq, surtout l'école). Le détail d'une école donne ses écarts rentrée par rentrée et la marge retenue, et prévient si la projection s'est toujours trompée dans le même sens (« toujours en dessous du réel »).
 
 ### La méthode {#methode}
 
@@ -219,6 +258,8 @@ Le bouton **Réglages** (l'icône à curseurs) ouvre les réglages de la page, c
 - **Mention de diffusion** : le texte porté en tête des fiches PDF et des présentations (vide : aucune) ; trois propositions d'un clic.
 - **Prévisions des directeurs** : à partir de quel écart une prévision s'écarte notablement de la projection ou du constat (en élèves **et** en pourcentage de l'effectif ; 5 et 5 % par défaut).
 - **Marge de vigilance** : en élèves par classe, l'écart sous lequel une école est dite « proche » d'un seuil (1 par défaut ; 0 pour ne signaler que les seuils franchis).
+- **Écoles fragiles** : la tolérance de chaque critère, en élèves par classe, le seuil d'IPS faible, le plafond de la tolérance, et si elle abaisse aussi le seuil d'ouverture (voir [les écoles fragiles](#fragiles)).
+- **Structure des classes** : les niveaux par classe au plus, les effectifs maximaux (un ou deux niveaux ; trois niveaux ou plus), le dédoublement en éducation prioritaire et son effectif (voir [la structure des classes](#structures)).
 - **Taille minimale d'une école classée** parmi les 10 plus fortes hausses ou baisses (30 élèves par défaut).
 
 ![Les réglages de la carte scolaire](captures/carte-scolaire-reglages.png)

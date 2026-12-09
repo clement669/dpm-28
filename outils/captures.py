@@ -42,6 +42,8 @@ async def main():
         await page.route(re.compile(r"https://data\.education\.gouv\.fr/.*fr-en-ecoles-effectifs-nb_classes.*"), servir("effectifs.json"))
         await page.route(re.compile(r"https://data\.education\.gouv\.fr/.*fr-en-etablissements-fermes.*"), servir("fermees.json"))
         await page.route(re.compile(r"https://data\.education\.gouv\.fr/.*fr-en-college-effectifs-niveau-sexe-lv.*"), servir("colleges.json"))
+        await page.route(re.compile(r"https://data\.education\.gouv\.fr/.*fr-en-ips-ecoles-ap2022.*"), servir("ips.json"))
+        await page.route(re.compile(r"https://data\.education\.gouv\.fr/.*fr-en-territoires-educatifs-ruraux.*"), servir("ter.json"))
         await page.route(re.compile(r"https://api-lannuaire\.service-public\.gouv\.fr/.*"), servir("mairies.json"))
         await page.route(re.compile(r"https://tabular-api\.data\.gouv\.fr/.*"), servir("maires.json"))
         await page.route(re.compile(r"https://data\.geopf\.fr/.*"), servir("tuile.png", "image/png"))
@@ -350,6 +352,10 @@ async def main():
         await w.get_by_role("button", name="Une classe de moins").click()
         await page.wait_for_timeout(200)
         await capturer("carte-scolaire-projection-ecole")
+        # 0.39.0 : la structure des classes de la même école.
+        await w.locator(".pj-structure").evaluate("e => e.scrollIntoView({ block: 'center' })")
+        await page.wait_for_timeout(300)
+        await capturer("carte-scolaire-structure")
         await w.locator(".fenetre").get_by_role("button", name="Fermer").first.click()
         # 0.35.2 : les prévisions des directeurs (fictives) et une photo comparée.
         await w.get_by_role("button", name="Photos").click()

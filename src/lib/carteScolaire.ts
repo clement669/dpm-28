@@ -14,6 +14,8 @@
  * importé (écoles publiques seulement) reste au choix, signalée « partielle » : additionnée telle
  * quelle, elle ferait croire à une chute des effectifs.
  */
+import { FRAGILITE_DEFAUT, lireFragilite, ReglagesFragilite } from "./fragilite";
+import { lireStructures, ReglagesStructures, STRUCTURES_DEFAUT } from "./structures";
 import { Fiche } from "./annuaire";
 import { Constat, genreEcole } from "./constat";
 import { Annee, Badge, badgesEcole, NIVEAUX_HISTORIQUE, NiveauHistorique, Fermee, nomFermee } from "./historique";
@@ -37,6 +39,8 @@ export interface EcoleCS {
   type: TypeEcole;
   ep: "" | "REP" | "REP+";
   rural: boolean;
+  /** 0.39.0 : école rurale éloignée (constat). */
+  ruralEloigne: boolean;
   ter: boolean;
   rpi: string;
   ips: number | null;
@@ -64,6 +68,12 @@ function typeDepuisNature(nature: string): TypeEcole {
   return "";
 }
 
+/** 0.39.0 : le contexte publié des écoles (IPS de la dernière rentrée, territoires éducatifs ruraux). */
+export interface ContexteOuvert {
+  ips: Map<string, number>;
+  ter: Set<string>;
+}
+
 /**
  * Les écoles de la page. `secteursParCommune` : code INSEE → libellés des collèges de secteur ;
  * `derniere` : la dernière rentrée connue (une école sans donnée à cette rentrée ni à la précédente
@@ -75,7 +85,7 @@ export function construireEcoles(
   constats: Map<string, Constat>,
   secteursParCommune: Map<string, string[]>,
   derniere: number,
-  infos: { fermees?: Map<string, Fermee>; communeDe?: Map<string, string> } = {},
+  infos: { fermees?: Map<string, Fermee>; communeDe?: Map<string, string>; contexte?: ContexteOuvert } = {},
 ): EcoleCS[] {
   const r: EcoleCS[] = [];
   const vues = new Set<string>();
@@ -113,9 +123,11 @@ export function construireEcoles(
       type: genre || (f ? typeDepuisNature(f.nature) : "") || (fermee ? typeDepuisNature(fermee.nature) : "") || typeDepuisSerie(serie),
       ep,
       rural: !!c && (c.milieu.toUpperCase() === "R" || !!c.ruralEloigne),
-      ter: !!c?.ter,
+      ruralEloigne: !!c?.ruralEloigne,
+      // 0.39.0 : le constat fait foi ; à défaut, les données publiées (territoires éducatifs ruraux, IPS).
+      ter: c ? !!c.ter || !!infos.contexte?.ter.has(uai) : !!infos.contexte?.ter.has(uai),
       rpi: c?.rpi ?? "",
-      ips: c?.ips ?? null,
+      ips: c?.ips ?? infos.contexte?.ips.get(uai) ?? null,
       aConstat: !!c,
       ouverte: !!f || (!!d && d.an >= derniere - 1),
       badges: badgesEcole(f?.educationPrioritaire ?? "", d, c),
@@ -398,11 +410,15 @@ export interface ReglagesCS {
   ecart: SeuilEcart;
   /** 0.38.0 : la mention de diffusion des fiches et des exports (vide : aucune). */
   mention: string;
+  /** 0.39.0 : les écoles fragiles et la tolérance de leurs seuils (§FRAGILITE). */
+  fragilite: ReglagesFragilite;
+  /** 0.39.0 : les règles de la structure pédagogique (niveaux par classe, effectifs maximaux, §STRUCTURES). */
+  structures: ReglagesStructures;
 }
 
 export const MENTION_DEFAUT = "Document de travail — diffusion restreinte";
 
-export const REGLAGES_CS_DEFAUT: ReglagesCS = { seuilRangs: 30, seuils: SEUILS_VIDES, vigilance: VIGILANCE_DEFAUT, ecart: ECART_DEFAUT, mention: "Document de travail — diffusion restreinte" };
+export const REGLAGES_CS_DEFAUT: ReglagesCS = { seuilRangs: 30, seuils: SEUILS_VIDES, vigilance: VIGILANCE_DEFAUT, ecart: ECART_DEFAUT, mention: "Document de travail — diffusion restreinte", fragilite: FRAGILITE_DEFAUT, structures: STRUCTURES_DEFAUT };
 
 function lireEcart(o: unknown): SeuilEcart {
   const x = (o ?? {}) as Partial<SeuilEcart>;
@@ -427,6 +443,8 @@ export function lireReglagesCS(brut: string | undefined): ReglagesCS {
       vigilance: Number.isFinite(vigilance) && vigilance >= 0 && vigilance <= 5 ? vigilance : VIGILANCE_DEFAUT,
       ecart: lireEcart(o.ecart),
       mention: typeof o.mention === "string" ? o.mention.slice(0, 120) : REGLAGES_CS_DEFAUT.mention,
+      fragilite: lireFragilite(o.fragilite),
+      structures: lireStructures(o.structures),
     };
   } catch {
     return REGLAGES_CS_DEFAUT;

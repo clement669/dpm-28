@@ -169,3 +169,39 @@ export function EnveloppeClasses({ ensemble, completes, ref, de, libellePeriode,
     </section>
   );
 }
+
+/**
+ * §ENVELOPPE-BANDEAU — Version 0.39.0 : les classes du premier degré, toujours visibles dans l'onglet
+ * Projections. Le bloc du haut de la page disparaît dès qu'on fait défiler le tableau ; ce bandeau,
+ * collé au bas de l'écran, redit en direct le total (≈ les postes devant élèves) à chaque mesure.
+ */
+export function BandeauClasses({ ensemble, completes, lignes, cible, reserve }: { ensemble: EcoleCS[]; completes: number[]; lignes: LigneProj[]; cible: number; reserve: number }) {
+  const env = useMemo(() => calculerEnveloppe(ensemble, completes, lignes, cible, reserve), [ensemble, completes, lignes, cible, reserve]);
+  if (!lignes.length) return null;
+  const ecart = env.projetees - env.connues;
+  const net = env.ouvertures - env.fermetures + reserve;
+  const nf = (n: number | null, d = 0) => (n === null ? "—" : n.toLocaleString("fr-FR", { maximumFractionDigits: d }));
+  const sg = (n: number) => (n === 0 ? "±0" : `${n > 0 ? "+" : "−"}${nf(Math.abs(n))}`);
+  return (
+    <div className="env-bandeau" role="status" aria-live="polite" aria-label="Classes du premier degré">
+      <span className="env-bandeau__principal">
+        <span className="fr-icon-team-line fr-icon--sm" aria-hidden="true" />
+        <strong>{nf(env.projetees)}</strong> classes en {cible}
+        <span className="env-bandeau__discret"> ≈ postes devant élèves</span>
+      </span>
+      <span>
+        <strong className={ecart > 0 ? "cs-hausse" : ecart < 0 ? "cs-baisse" : ""}>{sg(ecart)}</strong> par rapport à {env.annee || "la dernière rentrée"}
+      </span>
+      <span>
+        Mesures : <strong>{sg(net)}</strong>
+        <span className="env-bandeau__discret">
+          {" "}({env.ouvertures} ouverture{env.ouvertures > 1 ? "s" : ""}, {env.fermetures} fermeture{env.fermetures > 1 ? "s" : ""}{reserve ? `, ajustement ${sg(reserve)}` : ""})
+        </span>
+      </span>
+      <span>
+        <strong>{nf(env.ed, 1)}</strong> élèves par classe
+        {env.mesures !== 0 && env.edSansMesures !== null && <span className="env-bandeau__discret"> (sans les mesures : {nf(env.edSansMesures, 1)})</span>}
+      </span>
+    </div>
+  );
+}

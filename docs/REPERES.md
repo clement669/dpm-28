@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-742 repères, en 102 domaines.
+753 repères, en 104 domaines.
 
 ## ACCUEIL
 
@@ -544,6 +544,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§ENVELOPPE` | Version 0.35.3 : les classes du premier degré, l'enveloppe à prévoir. | `src/components/EnveloppeCS.tsx` |
+| `§ENVELOPPE-BANDEAU` | Version 0.39.0 : les classes du premier degré, toujours visibles dans l'onglet | `src/components/EnveloppeCS.tsx` |
 
 ## EQUIPE
 
@@ -626,6 +627,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§FILTRES-ETIQUETTES` | Le filtre par étiquette : un dossier est gardé s'il porte au moins une des étiquettes choisies. | `src/lib/filtres.ts` |
 | `§FILTRES-PUCES` | Les puces de filtre par étiquette, au-dessus des listes de dossiers. | `src/components/FiltreEtiquettes.tsx` |
+
+## FRAGILITE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§FRAGILITE` | Version 0.39.0 (lot 22) : les écoles fragiles, et la tolérance de leurs seuils. | `src/lib/fragilite.ts` |
+| `§FRAGILITE-MARQUE` | 0.39.0 : les critères de fragilité d'une école, en une étiquette discrète. | `src/components/ProjectionsCS.tsx` |
 
 ## HISTORIQUE
 
@@ -911,8 +919,10 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PROJECTIONS` | Version 0.35.0 (lot 22) : la projection des effectifs des rentrées suivantes. | `src/lib/projections.ts` |
 | `§PROJECTIONS-CALCUL` | Projette toutes les écoles jusqu'à la rentrée `cible`, rentrée par rentrée | `src/lib/projections.ts` |
 | `§PROJECTIONS-CONTROLE` | Refait la projection de chacune des `combien` dernières rentrées connues à | `src/lib/projections.ts` |
+| `§PROJECTIONS-JUSTESSE-ECOLE` | 0.39.1 : la justesse passée de l'école dans son détail : ses écarts | `src/components/ProjectionsCS.tsx` |
 | `§PROJECTIONS-LIGNES` | Version 0.35.1 : une ligne du tableau des projections, pour une école ou | `src/lib/projections.ts` |
 | `§PROJECTIONS-LIGNES-TOUTES` | Version 0.35.3 : les lignes de toutes les écoles projetées (un RPI | `src/lib/projections.ts` |
+| `§PROJECTIONS-MARGE-ECOLE` | 0.39.1 : la justesse passée d'une école, et la marge qui en découle. | `src/lib/projections.ts` |
 | `§PROJECTIONS-ONGLET` | Version 0.35.0 : l'onglet « Projections » de la carte scolaire. | `src/components/ProjectionsCS.tsx` |
 
 ## PUBLICATION
@@ -1078,6 +1088,14 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STATUT` | Version 0.29.1 (lot 19) : le statut que chacun choisit, s'il le veut. | `src/lib/statut.ts` |
 | `§STATUT-CHOIX` | Version 0.29.1 (lot 19) : choisir son statut, depuis son avatar. | `src/components/Statut.tsx` |
 
+## STRUCTURES
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§STRUCTURES` | Version 0.39.0 (lot 22) : la structure pédagogique d'une école. | `src/lib/structures.ts` |
+| `§STRUCTURES-DETAIL` | 0.39.0 : la structure pédagogique d'une école dans le détail de sa projection : | `src/components/ProjectionsCS.tsx` |
+| `§STRUCTURES-LIMITE` | Le nombre de niveaux admis par classe : le maximum réglé, ou davantage quand l'école n'a pas assez | `src/lib/structures.ts` |
+
 ## STYLE
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1119,6 +1137,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-ECRITS-PDF` | Version 0.29.9 : la copie de la feuille, hors de l'écran, d'où l'on tire le PDF. | `src/styles/app.css` |
 | `§STYLE-ELEMENTS-DATES` | Éléments datés | `src/styles/app.css` |
 | `§STYLE-ENVELOPPE` | Version 0.35.3 : les classes du premier degré et les mesures simulées. | `src/styles/app.css` |
+| `§STYLE-ENVELOPPE-BANDEAU` | 0.39.0 : le total des classes, collé au bas de l'écran dans l'onglet Projections. | `src/styles/app.css` |
 | `§STYLE-EQUIPE` | Équipe | `src/styles/app.css` |
 | `§STYLE-ESPACE-TECHNICIEN` | Lot 9 : espace technicien | `src/styles/app.css` |
 | `§STYLE-ETAT-DIVISION` | État de la division | `src/styles/app.css` |
@@ -1170,6 +1189,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-SEUILS` | Version 0.35.1 : les seuils d'ouverture et de fermeture, les RPI projetés. | `src/styles/app.css` |
 | `§STYLE-SITUATIONS` | Lot 5 : situations | `src/styles/app.css` |
 | `§STYLE-STATUT` | Version 0.29.1 : le statut choisi, en pastille sur l'avatar. | `src/styles/app.css` |
+| `§STYLE-STRUCTURES` | 0.39.0 : la structure des classes dans le détail d'une projection. | `src/styles/app.css` |
 | `§STYLE-TACHES` | Tâches | `src/styles/app.css` |
 | `§STYLE-TUILES-ACCUEIL` | Tuiles de l'accueil | `src/styles/app.css` |
 | `§STYLE-VERROU` | Version 0.35.4 : fenêtres et panneaux défilent seuls, la page derrière reste immobile (téléphone compris). | `src/styles/app.css` |
@@ -1218,6 +1238,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-35` | Tests des versions 0.35 : les projections de la carte scolaire, les seuils, les RPI. | `src/lib/lot035.test.ts` |
 | `§TESTS-0-36` | Tests des versions 0.36 : les séries des courbes en plein écran, les collèges, l'évolution sur la carte (0.37). | `src/lib/lot036.test.ts` |
 | `§TESTS-0-38` | Tests de la version 0.38.1 : le fichier de présentation autonome, hors ligne. | `src/lib/lot038.test.ts` |
+| `§TESTS-0-39` | Tests des versions 0.39 : écoles fragiles, structures pédagogiques, marge par école. | `src/lib/lot039.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |
 | `§TESTS-LOT11` | Tests du lot 11 : tableaux de congés, calendrier, reprise du fichier Excel. | `src/lib/lot11.test.ts` |

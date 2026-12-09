@@ -115,7 +115,7 @@ export function Carte({ cible }: { cible?: string }) {
   };
   const s = useSeries();
   const ecolesCS = useMemo(
-    () => (evo.mesure === "aucune" ? [] : construireEcoles(fiches, s.parEcole, derniersConstatsParEcole(m.constats), new Map(), s.derniere, { fermees: s.fermees, communeDe: s.communeDe })),
+    () => (evo.mesure === "aucune" ? [] : construireEcoles(fiches, s.parEcole, derniersConstatsParEcole(m.constats), new Map(), s.derniere, { fermees: s.fermees, communeDe: s.communeDe, contexte: s.contexte })),
     [evo.mesure, fiches, s, m.constats],
   );
   const periodeEvo = useMemo(() => {

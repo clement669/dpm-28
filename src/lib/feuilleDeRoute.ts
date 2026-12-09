@@ -130,6 +130,7 @@ export const CHAPITRES: Record<string, { icone: string; lot?: string; resume: st
   "0.36": { icone: "fr-icon-line-chart-line", lot: "22", titre: "Les courbes en plein écran", resume: "Comparer dans le temps l'ensemble, des circonscriptions, des communes ou des écoles, projection comprise." },
   "0.37": { icone: "fr-icon-map-pin-2-line", lot: "22", titre: "L'évolution des écoles sur la carte", resume: "Les élèves et les élèves par classe sur trois ans, en dégradé par commune ou en triangles par école." },
   "0.38": { icone: "fr-icon-file-pdf-line", lot: "22", titre: "Les fiches et la présentation", resume: "Les fiches du département, d'une circonscription ou d'une école en PDF, et la carte scolaire à présenter." },
+  "0.39": { icone: "fr-icon-shield-line", lot: "22", titre: "Des mesures plus justes", resume: "Les écoles fragiles et leur tolérance, la structure réelle des classes (niveaux voisins), le total des classes toujours visible." },
   "0.32": { icone: "fr-icon-file-pdf-line", titre: "Des PDF plus nets, et cherchables", resume: "Des photos en PDF plus lisibles que l'original, la rotation partout et le texte reconnu de lui-même." },
 };
 

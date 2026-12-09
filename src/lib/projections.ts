@@ -32,6 +32,8 @@
  * réel. Il en sort un biais (la projection a-t-elle tendance à trop prévoir ?) et une erreur
  * moyenne, qui servent à corriger la projection ou à l'entourer d'une fourchette.
  */
+import { effectifsStructure, raisonStructure, repartir, Structure, STRUCTURES_DEFAUT } from "./structures";
+import { Fragilite, FRAGILITE_DEFAUT, fragiliteDe, seuilAssoupli } from "./fragilite";
 import type { EcoleCS, ReglagesCS, TypeEcole } from "./carteScolaire";
 import { Constat } from "./constat";
 import { diagnostic, Diagnostic, seuilDe } from "./seuils";
@@ -355,10 +357,38 @@ export function controler(series: Map<string, Annee[]>, constats: Constat[], der
 
 /** La marge d'une école : son erreur absolue moyenne passée, sinon l'erreur relative moyenne du département. */
 export function marge(controles: Controle[], uai: string, projete: number): number {
-  const e = controles.map((c) => c.parEcole.get(uai)).filter((x): x is number => x !== undefined);
-  if (e.length) return Math.max(1, Math.round(e.reduce((s, x) => s + Math.abs(x), 0) / e.length));
+  return justesseEcole(controles, uai, projete).marge;
+}
+
+/** §PROJECTIONS-MARGE-ECOLE — 0.39.1 : la justesse passée d'une école, et la marge qui en découle. */
+export interface JustesseEcole {
+  /** Les écarts passés de l'école (projeté − réel), de la rentrée la plus récente à la plus ancienne. */
+  ecarts: { an: number; ecart: number }[];
+  /** L'écart moyen (en valeur absolue) de l'école seule, ou null sans contrôle. */
+  propre: number | null;
+  /** L'écart attendu d'une école de cette taille (erreur relative moyenne du département × effectif). */
+  commune: number;
+  /** La marge retenue : l'école seule, tempérée par l'écart commun quand elle a peu de contrôles. */
+  marge: number;
+  /** « dessous » ou « dessus » si tous ses contrôles (3 au moins) se trompent dans le même sens. */
+  sens: "dessous" | "dessus" | null;
+}
+
+/**
+ * La marge d'une école : son propre écart passé, rejoué sur les dernières rentrées (§PROJECTIONS-
+ * CONTROLE). Avec peu de contrôles, une moyenne d'un ou deux écarts est fragile : je la tempère par
+ * l'écart attendu d'une école de cette taille, avec un poids n / (n + 2) pour l'école (2 contrôles :
+ * moitié-moitié ; 5 contrôles : 5/7 pour l'école).
+ */
+export function justesseEcole(controles: Controle[], uai: string, projete: number): JustesseEcole {
+  const ecarts = controles.map((c) => ({ an: c.an, ecart: c.parEcole.get(uai) })).filter((x): x is { an: number; ecart: number } => x.ecart !== undefined);
   const rel = controles.length ? controles.reduce((s, c) => s + c.erreurRelative, 0) / controles.length : 0.05;
-  return Math.max(1, Math.round(projete * rel));
+  const commune = Math.max(1, Math.round(projete * rel));
+  if (!ecarts.length) return { ecarts, propre: null, commune, marge: commune, sens: null };
+  const propre = ecarts.reduce((s, x) => s + Math.abs(x.ecart), 0) / ecarts.length;
+  const w = ecarts.length / (ecarts.length + 2);
+  const sens = ecarts.length >= 3 && ecarts.every((x) => x.ecart < 0) ? "dessous" : ecarts.length >= 3 && ecarts.every((x) => x.ecart > 0) ? "dessus" : null;
+  return { ecarts, propre: Math.round(propre * 10) / 10, commune, marge: Math.max(1, Math.round(w * propre + (1 - w) * commune)), sens };
 }
 
 /** Le biais moyen des contrôles (0 s'il n'y en a pas). */
@@ -405,6 +435,10 @@ export interface LigneProj {
   ep: "" | "REP" | "REP+";
   estime: boolean;
   diag: Diagnostic | null;
+  /** 0.39.0 : les critères de fragilité et la tolérance appliquée aux seuils (§FRAGILITE). */
+  fragilite: Fragilite;
+  /** 0.39.0 : la répartition des élèves de la rentrée projetée dans ses classes (§STRUCTURES). */
+  structure: Structure | null;
   /** 0.35.3 : la mesure simulée (classes ouvertes ou fermées), les classes et le E/D sans elle. */
   mesure: number;
   divisionsAvant: number | null;
@@ -425,7 +459,7 @@ export function lignesProjection(
   pr: { cible: number; controles: Controle[]; projections: Map<string, ProjectionEcole> },
   biais: number,
   options: { corriger: boolean; rpi: boolean },
-  reglages: Pick<ReglagesCS, "seuils" | "vigilance">,
+  reglages: Pick<ReglagesCS, "seuils" | "vigilance"> & Partial<Pick<ReglagesCS, "fragilite" | "structures">>,
   mesures: Mesures,
 ): LigneProj[] {
   const r: LigneProj[] = [];
@@ -455,7 +489,7 @@ export function mesuresDesSeuils(lignes: LigneProj[]): Mesures {
   for (const l of lignes) {
     if (l.mesure || !l.diag) continue;
     if (l.diag.signal === "ouverture") r[l.porteur] = 1;
-    else if (l.diag.signal === "fermeture" && (l.divisions ?? 0) > 1) r[l.porteur] = -1;
+    else if (l.diag.signal === "fermeture" && !l.diag.structure && (l.divisions ?? 0) > 1) r[l.porteur] = -1;
   }
   return r;
 }
@@ -483,7 +517,7 @@ export function construireLigne(
   pr: { cible: number; controles: Controle[] },
   biais: number,
   options: { corriger: boolean },
-  reglages: Pick<ReglagesCS, "seuils" | "vigilance">,
+  reglages: Pick<ReglagesCS, "seuils" | "vigilance"> & Partial<Pick<ReglagesCS, "fragilite" | "structures">>,
   rpi = "",
   mesure = 0,
 ): LigneProj | null {
@@ -510,6 +544,22 @@ export function construireLigne(
   const type: TypeEcole = types.size === 1 ? [...types][0] : "primaire";
   const ep = ecoles.some((e) => e.ep === "REP+") ? "REP+" : ecoles.some((e) => e.ep === "REP") ? "REP" : "";
   const s = seuilDe(reglages.seuils, type, ep);
+  const frag = fragiliteDe(ecoles, reglages.fragilite ?? FRAGILITE_DEFAUT);
+  // La structure pédagogique (§STRUCTURES) : la répartition en `divisions` classes, et ce qu'elle
+  // change au diagnostic de la moyenne.
+  const rs = reglages.structures ?? STRUCTURES_DEFAUT;
+  const prioritaire = ep !== "";
+  const eff = effectifsStructure(fin.niveaux);
+  const nb = fin.divisions ?? 0;
+  const structure = nb > 0 ? repartir(eff, nb, rs, prioritaire) : null;
+  let diag = s ? diagnostic(ordinaires, fin.divisions, seuilAssoupli(s.seuil, frag, reglages.fragilite ?? FRAGILITE_DEFAUT), reglages.vigilance, s.seuil) : null;
+  if (s && diag && (diag.signal === "fermeture" || diag.signal === "procheFermeture") && nb > 1) {
+    const moins = repartir(eff, nb - 1, rs, prioritaire);
+    if (!moins?.tient) diag = { ...diag, structure: "fermetureImpossible", raison: raisonStructure(moins, nb - 1, rs) };
+  }
+  if (s && nb > 0 && !structure?.tient && (!diag || diag.signal !== "ouverture")) {
+    diag = { signal: "ouverture", eleves: 0, seuil: diag?.seuil ?? s.seuil.ouverture ?? 0, structure: "ouvertureNecessaire", raison: raisonStructure(structure, nb, rs) };
+  }
   const premiere = ecoles[0];
   return {
     cle: rpi ? `rpi:${rpi}` : premiere.uai,
@@ -535,6 +585,8 @@ export function construireLigne(
     type,
     ep,
     estime: projections.some((p) => p.annees.get(p.base)?.estime),
-    diag: s ? diagnostic(ordinaires, fin.divisions, s.seuil, reglages.vigilance) : null,
+    diag,
+    fragilite: frag,
+    structure,
   };
 }

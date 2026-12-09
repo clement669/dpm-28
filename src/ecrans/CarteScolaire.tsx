@@ -22,6 +22,8 @@ import { Fenetre } from "../components/Fenetre";
 import { VueCourbes } from "../components/VueCourbes";
 import { CibleFiche, FenetreFiches } from "../components/FicheCS";
 import { PresentationCS } from "../components/PresentationCS";
+import { CRITERES_FRAGILITE, CritereFragilite, lireFragilite } from "../lib/fragilite";
+import { lireStructures } from "../lib/structures";
 import { useTablesCS } from "../hooks/useTablesCS";
 import { MethodeProjections, OngletProjections, OptionsProjection, useProjections } from "../components/ProjectionsCS";
 import { useMagasin } from "../donnees/magasin";
@@ -118,7 +120,7 @@ export function CarteScolaire() {
     const z = annee ? zonesSecteurs(m.secteurs, annee, fiches) : new Map();
     return new Map([...z].map(([commune, zs]) => [commune, zs.map((x: { court: string }) => x.court)]));
   }, [m.secteurs, fiches]);
-  const ecoles = useMemo(() => construireEcoles(fiches, s.parEcole, derniersConstats(m.constats), secteursParCommune, s.derniere, { fermees: s.fermees, communeDe: s.communeDe }), [fiches, s, m.constats, secteursParCommune]);
+  const ecoles = useMemo(() => construireEcoles(fiches, s.parEcole, derniersConstats(m.constats), secteursParCommune, s.derniere, { fermees: s.fermees, communeDe: s.communeDe, contexte: s.contexte }), [fiches, s, m.constats, secteursParCommune]);
   const rentrees = useMemo(() => rentreesDisponibles(ecoles), [ecoles]);
   const ref = rentrees.some((r) => r.an === vue.ref) ? vue.ref : rentreeParDefaut(rentrees);
   const premiere = rentrees.length ? rentrees[rentrees.length - 1].an : ref;
@@ -772,6 +774,14 @@ function ReglagesCarteScolaire({ onFermer }: { onFermer: () => void }) {
   const [ecartEleves, setEcartEleves] = useState(String(actuels.ecart.eleves));
   const [mention, setMention] = useState(actuels.mention);
   const [ecartPart, setEcartPart] = useState(texte(Math.round(actuels.ecart.part * 1000) / 10));
+  // 0.39.0 : les écoles fragiles (§FRAGILITE).
+  const [tolerances, setTolerances] = useState<Record<CritereFragilite, string>>(() => Object.fromEntries(CRITERES_FRAGILITE.map((c) => [c.cle, texte(actuels.fragilite.tolerances[c.cle])])) as Record<CritereFragilite, string>);
+  const [ipsFaible, setIpsFaible] = useState(texte(actuels.fragilite.ipsFaible));
+  const [plafond, setPlafond] = useState(texte(actuels.fragilite.plafond));
+  const [fragOuvertures, setFragOuvertures] = useState(actuels.fragilite.ouvertures);
+  // 0.39.0 : la structure pédagogique (§STRUCTURES).
+  const [st, setSt] = useState(() => ({ niveauxMax: String(actuels.structures.niveauxMax), effectifMax: String(actuels.structures.effectifMax), effectifMaxMulti: String(actuels.structures.effectifMaxMulti), effectifDedouble: String(actuels.structures.effectifDedouble) }));
+  const [dedoublement, setDedoublement] = useState(actuels.structures.dedoublement);
   const [etat, setEtat] = useState("");
   // Une valeur saisie mais illisible (hors de 1 à 50) est signalée plutôt qu'ignorée en silence.
   const lus = lireSeuils(seuils);
@@ -787,8 +797,17 @@ function ReglagesCarteScolaire({ onFermer }: { onFermer: () => void }) {
     const ee = Number(ecartEleves.replace(",", "."));
     const ep = Number(ecartPart.replace(",", ".").replace("%", ""));
     if (!Number.isFinite(ee) || ee < 0 || ee > 100 || !Number.isFinite(ep) || ep < 0 || ep > 100) return setEtat("L'écart signalé se donne en élèves (0 à 100) et en pourcentage (0 à 100).");
+    const nb = (x: string) => Number(x.replace(",", "."));
+    if (CRITERES_FRAGILITE.some((c) => !(nb(tolerances[c.cle] || "0") >= 0 && nb(tolerances[c.cle] || "0") <= 5))) return setEtat("Une tolérance se donne en élèves par classe, de 0 à 5 (par exemple 1 ou 0,5).");
+    if (!(nb(plafond) >= 0 && nb(plafond) <= 10)) return setEtat("Le plafond de la tolérance se donne en élèves par classe, de 0 à 10.");
+    if (!(nb(ipsFaible) >= 40 && nb(ipsFaible) <= 160)) return setEtat("Le seuil d'IPS faible doit être compris entre 40 et 160.");
+    const ent = (x: string, a: number, b: number) => Number.isInteger(Number(x)) && Number(x) >= a && Number(x) <= b;
+    if (!ent(st.niveauxMax, 1, 9)) return setEtat("Le nombre de niveaux par classe doit être un entier de 1 à 9.");
+    if (!ent(st.effectifMax, 5, 40) || !ent(st.effectifMaxMulti, 5, 40) || !ent(st.effectifDedouble, 5, 30)) return setEtat("Les effectifs maximaux d'une classe sont des nombres entiers d'élèves (5 à 40).");
+    const structures = lireStructures({ ...st, dedoublement });
+    const fragilite = lireFragilite({ tolerances: Object.fromEntries(CRITERES_FRAGILITE.map((c) => [c.cle, tolerances[c.cle] || "0"])), ipsFaible, plafond, ouvertures: fragOuvertures });
     try {
-      await m.configurer(CLE_REGLAGES_CS, JSON.stringify({ ...actuels, seuilRangs: n, seuils: lus, vigilance: v, ecart: { eleves: Math.round(ee), part: ep / 100 }, mention: mention.trim() }));
+      await m.configurer(CLE_REGLAGES_CS, JSON.stringify({ ...actuels, seuilRangs: n, seuils: lus, vigilance: v, ecart: { eleves: Math.round(ee), part: ep / 100 }, mention: mention.trim(), fragilite, structures }));
       setEtat("Réglages enregistrés pour toute l'équipe.");
     } catch {
       setEtat("L'enregistrement a échoué. Réessayez.");
@@ -840,6 +859,78 @@ function ReglagesCarteScolaire({ onFermer }: { onFermer: () => void }) {
             <span className="fr-hint-text">En élèves par classe : une école à moins de cette marge d'un seuil est signalée « proche ». 1 par défaut ; 0 pour ne signaler que les seuils franchis.</span>
           </label>
           <input className="fr-input cs-reglages__court" id="cs-vigilance" inputMode="decimal" value={vigilance} onChange={(e) => setVigilance(e.target.value)} disabled={!admin} />
+        </div>
+
+        <h3 className="fr-h6 fr-mb-1w fr-mt-3w">Écoles fragiles</h3>
+        <p className="fr-text--sm fr-mb-1w">
+          Une école fragile bénéficie d'une <strong>tolérance</strong> : ses seuils sont abaissés d'autant d'élèves par classe. Les tolérances de ses critères s'additionnent, jusqu'au plafond. Un critère à 0 reste repéré dans les projections, sans changer les seuils. Les critères viennent du constat importé, ou à défaut des données publiées (IPS, territoires éducatifs ruraux).
+        </p>
+        <table className="pj-taux cs-seuils">
+          <thead>
+            <tr>
+              <th scope="col">Critère</th>
+              <th scope="col">Tolérance (élèves par classe)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {CRITERES_FRAGILITE.map((c) => (
+              <tr key={c.cle}>
+                <th scope="row">
+                  {c.libelle}
+                  {c.cle.startsWith("rep") && <span className="fr-hint-text">Déjà pris en compte si les seuils REP sont remplis</span>}
+                  {c.cle === "rural" && <span className="fr-hint-text">S'ajoute au « rural éloigné »</span>}
+                </th>
+                <td>
+                  <input className="fr-input" inputMode="decimal" aria-label={`Tolérance : ${c.libelle}`} value={tolerances[c.cle]} placeholder="0" disabled={!admin} onChange={(e) => setTolerances({ ...tolerances, [c.cle]: e.target.value })} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="cs-reglages__ligne">
+          <div className="fr-input-group">
+            <label className="fr-label" htmlFor="cs-ips-faible">IPS faible sous<span className="fr-hint-text">90 par défaut (IPS moyen du public : environ 100)</span></label>
+            <input className="fr-input cs-reglages__court" id="cs-ips-faible" inputMode="decimal" value={ipsFaible} onChange={(e) => setIpsFaible(e.target.value)} disabled={!admin} />
+          </div>
+          <div className="fr-input-group">
+            <label className="fr-label" htmlFor="cs-plafond">Tolérance au plus<span className="fr-hint-text">élèves par classe (2 par défaut)</span></label>
+            <input className="fr-input cs-reglages__court" id="cs-plafond" inputMode="decimal" value={plafond} onChange={(e) => setPlafond(e.target.value)} disabled={!admin} />
+          </div>
+        </div>
+        <div className="fr-toggle fr-toggle--label-left">
+          <input type="checkbox" className="fr-toggle__input" id="cs-frag-ouvertures" checked={fragOuvertures} onChange={(e) => setFragOuvertures(e.target.checked)} disabled={!admin} />
+          <label className="fr-toggle__label" htmlFor="cs-frag-ouvertures">Abaisser aussi le seuil d'ouverture</label>
+          <p className="fr-hint-text">Sinon, la tolérance ne retarde que les fermetures.</p>
+        </div>
+
+        <h3 className="fr-h6 fr-mb-1w fr-mt-3w">Structure des classes</h3>
+        <p className="fr-text--sm fr-mb-1w">
+          La moyenne d'élèves par classe ne dit pas si une répartition réaliste existe : une classe ne réunit que des <strong>niveaux voisins</strong>, en nombre limité. Une fermeture que la moyenne appelle est dite « à revoir » si aucune répartition en une classe de moins ne respecte ces règles ; une ouverture est signalée si les classes actuelles ne suffisent pas.
+        </p>
+        <div className="cs-reglages__ligne">
+          <div className="fr-input-group">
+            <label className="fr-label" htmlFor="cs-niveaux-max">Niveaux par classe au plus<span className="fr-hint-text">3 par défaut ; davantage admis quand le nombre de classes l'impose (classe unique)</span></label>
+            <input className="fr-input cs-reglages__court" id="cs-niveaux-max" inputMode="numeric" value={st.niveauxMax} onChange={(e) => setSt({ ...st, niveauxMax: e.target.value })} disabled={!admin} />
+          </div>
+          <div className="fr-input-group">
+            <label className="fr-label" htmlFor="cs-effectif-max">Effectif maximal<span className="fr-hint-text">classe d'un ou deux niveaux (28 par défaut)</span></label>
+            <input className="fr-input cs-reglages__court" id="cs-effectif-max" inputMode="numeric" value={st.effectifMax} onChange={(e) => setSt({ ...st, effectifMax: e.target.value })} disabled={!admin} />
+          </div>
+          <div className="fr-input-group">
+            <label className="fr-label" htmlFor="cs-effectif-multi">et<span className="fr-hint-text">cours à trois niveaux ou plus (25 par défaut)</span></label>
+            <input className="fr-input cs-reglages__court" id="cs-effectif-multi" inputMode="numeric" value={st.effectifMaxMulti} onChange={(e) => setSt({ ...st, effectifMaxMulti: e.target.value })} disabled={!admin} />
+          </div>
+        </div>
+        <div className="cs-reglages__ligne">
+          <div className="fr-toggle fr-toggle--label-left">
+            <input type="checkbox" className="fr-toggle__input" id="cs-dedoublement" checked={dedoublement} onChange={(e) => setDedoublement(e.target.checked)} disabled={!admin} />
+            <label className="fr-toggle__label" htmlFor="cs-dedoublement">Dédoublement en éducation prioritaire</label>
+            <p className="fr-hint-text">GS, CP et CE1 en classes d'un seul niveau.</p>
+          </div>
+          <div className="fr-input-group">
+            <label className="fr-label" htmlFor="cs-effectif-dedouble">de<span className="fr-hint-text">élèves au plus (12 par défaut)</span></label>
+            <input className="fr-input cs-reglages__court" id="cs-effectif-dedouble" inputMode="numeric" value={st.effectifDedouble} onChange={(e) => setSt({ ...st, effectifDedouble: e.target.value })} disabled={!admin || !dedoublement} />
+          </div>
         </div>
 
         <h3 className="fr-h6 fr-mb-1w fr-mt-3w">Prévisions des directeurs</h3>

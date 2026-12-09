@@ -15,6 +15,7 @@
  * pouce). La mention de diffusion (« Document de travail — diffusion restreinte » par défaut) se
  * règle dans les réglages de la page ; vide, elle disparaît.
  */
+import { texteCriteres } from "../lib/fragilite";
 import { useMemo, useRef, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import type { EcoleCS, ReglagesCS } from "../lib/carteScolaire";
@@ -225,6 +226,12 @@ function FicheEcole({ d, e, l, mention }: { d: Donnees; e: EcoleCS; l: LigneProj
         {l && <Chiffre titre={`Classes en ${d.pr.cible}`} valeur={nf(l.divisions)} detail={`${nf(l.ed, 1)} élèves par classe${l.mesure ? ` (mesure simulée : ${signe(l.mesure)})` : ""}`} />}
         {prev && <Chiffre titre={`Prévision du directeur ${d.pr.cible}`} valeur={nf(prev.total)} detail={l ? `projection ${signe(l.projete - prev.total)}` : undefined} />}
       </section>
+      {l && l.fragilite.criteres.length > 0 && (
+        <p className="fiche-cs__legende">
+          École fragile : {texteCriteres(l.fragilite.criteres)}
+          {l.fragilite.tolerance ? ` (seuils abaissés de ${nf(l.fragilite.tolerance, 1)} élève${l.fragilite.tolerance > 1 ? "s" : ""} par classe)` : ""}.
+        </p>
+      )}
       {l?.diag && s && (
         <p className="fiche-cs__alerte">
           <strong>{texteDiagnostic(l.diag).court}</strong> — {texteDiagnostic(l.diag).long}

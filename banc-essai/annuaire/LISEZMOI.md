@@ -19,7 +19,10 @@ Tout y est inventé, et je tiens à ce qu'il en reste ainsi, le dépôt étant p
   de Chartres (et une 3e de lycée, à écarter), tels que les renverrait le jeu « Effectifs d'élèves
   par niveau, sexe et langue des collèges » ;
 - `fermees.json` (0.35.4) : l'école fermée de `effectifs.json` (et un collège, à écarter), telle
-  que la décrirait le jeu « Établissements fermés ».
+  que la décrirait le jeu « Établissements fermés » ;
+- `ips.json` (0.39.0) : un IPS inventé pour les écoles inventées, sur deux rentrées (dont un IPS
+  « NS », non significatif, à écarter), tel que le renverrait le jeu « IPS des écoles » ;
+- `ter.json` (0.39.0) : une école inventée dans un territoire éducatif rural inventé.
 
 Si vous ajoutez des données ici, gardez la même règle : des noms de personnes et d'écoles
 inventés, jamais repris de la réalité.

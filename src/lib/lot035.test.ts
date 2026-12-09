@@ -88,7 +88,12 @@ describe("contrôle a posteriori", () => {
     expect(biaisMoyen([])).toBe(0);
     expect(marge([], "X", 200)).toBe(10);
     const c = controler(series, constats, 2025, 2);
-    expect(marge(c, "0289902B", 100)).toBe(Math.max(1, Math.abs(c[0].parEcole.get("0289902B")!)));
+    // 0.39.1 : l'écart propre de l'école, tempéré par l'écart d'une école de cette taille (§PROJECTIONS-MARGE-ECOLE).
+    const ecarts = c.map((x) => x.parEcole.get("0289902B")).filter((x): x is number => x !== undefined);
+    const propre = ecarts.reduce((t, x) => t + Math.abs(x), 0) / ecarts.length;
+    const commune = Math.max(1, Math.round(100 * (c.reduce((t, x) => t + x.erreurRelative, 0) / c.length)));
+    const w = ecarts.length / (ecarts.length + 2);
+    expect(marge(c, "0289902B", 100)).toBe(Math.max(1, Math.round(w * propre + (1 - w) * commune)));
   });
 });
 
@@ -213,7 +218,10 @@ describe("mesures et enveloppe de classes (0.35.3)", () => {
     expect(e1.annees.get(2026)!.divisions).toBe(5);
     expect(e1.annees.get(2025)!.divisions).toBe(4);
     expect(e0.diag?.signal).toBe("ouverture");
-    expect(mesuresDesSeuils([m0, e0])).toEqual({ "0289902B": 1, "0289901A": -1 });
+    // 0.39.0 : la maternelle (79 élèves, 3 classes) est sous son seuil fictif de fermeture (30), mais
+    // 79 élèves en 2 classes ne tiennent pas (§STRUCTURES) : la fermeture n'est plus suggérée.
+    expect(m0.diag?.structure).toBe("fermetureImpossible");
+    expect(mesuresDesSeuils([m0, e0])).toEqual({ "0289902B": 1 });
     expect(mesuresDesSeuils([e1])).toEqual({});
   });
   it("porte la mesure d'un RPI sur l'école qui a le plus de classes", () => {

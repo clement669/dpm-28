@@ -11,6 +11,9 @@
  * simulation d'une classe de plus ou de moins. Le bouton « Méthode et paramètres » ouvre le tiroir
  * qui explique tout le calcul, avec les taux du département et le contrôle a posteriori.
  */
+import { Fragilite, seuilAssoupli, texteCriteres } from "../lib/fragilite";
+import { classesNecessaires, effectifsStructure, LIBELLES_STRUCTURE, raisonStructure, repartir, Structure } from "../lib/structures";
+import { BandeauClasses } from "./EnveloppeCS";
 import { useMemo, useState } from "react";
 import { useTablesCS } from "../hooks/useTablesCS";
 import { contenuPhoto, Photo, totalPhoto } from "../lib/photos";
@@ -22,7 +25,7 @@ import { Constat } from "../lib/constat";
 import { LIBELLES_NIVEAUX, NIVEAUX_HISTORIQUE, pourcentage } from "../lib/historique";
 import {
   biaisMoyen, CLES_TAUX, construireLigne, contexte, controler, Controle, corriger, edDe, elevesDe, EFFECTIF_MIN_TAUX, LIBELLES_TAUX, LigneProj, originesCP, projeter, ProjectionEcole,
-  TAUX_MAX, TAUX_MIN, tauxDepartement, TENDANCE_MAX,
+  TAUX_MAX, TAUX_MIN, tauxDepartement, TENDANCE_MAX, justesseEcole,
 } from "../lib/projections";
 import { aDesSeuils, CATEGORIES_SEUIL, Diagnostic, seuilDe, texteDiagnostic } from "../lib/seuils";
 import { CourbeProjection, PointCourbe } from "./CourbeProjection";
@@ -49,6 +52,8 @@ export interface OptionsProjection {
   /** 0.35.2 : la photo à laquelle comparer (son id), et seulement les écarts notables avec les prévisions. */
   photo: number | null;
   ecartsSeuls: boolean;
+  /** 0.39.0 : seulement les écoles fragiles (§FRAGILITE). */
+  fragilesSeules?: boolean;
 }
 
 /**
@@ -140,7 +145,7 @@ export function useProjections(s: Series, constats: Constat[], horizon: number) 
       derniere,
       projections: derniere ? projeter(ctx, cible) : new Map<string, ProjectionEcole>(),
       departement: tauxDepartement(ctx),
-      controles: derniere ? controler(s.parEcole, constats, derniere, 3) : [],
+      controles: derniere ? controler(s.parEcole, constats, derniere, 5) : [],
     };
   }, [s, constats, horizon]);
 }
@@ -193,7 +198,7 @@ export function OngletProjections({ ecoles, ecolesHisto, toutes, completes, pr, 
   const photosCible = tables.photos.filter((p) => p.rentree === pr.cible);
   const triees = useMemo(() => [...toutes].sort((a, b) => a.projete - a.depart - (b.projete - b.depart)), [toutes]);
   const lignes = triees.filter(
-    (l) => (!options.mesuresSeules || l.mesure) && (!options.seuilsSeuls || !avecSeuils || l.diag) && (!options.ecartsSeuls || !avecPrev || ((x) => x !== null && ecartNotable(l.projete, x, reglages.ecart))(previsionDe(l, prevCible))),
+    (l) => (!options.fragilesSeules || l.fragilite.criteres.length > 0) && (!options.mesuresSeules || l.mesure) && (!options.seuilsSeuls || !avecSeuils || l.diag) && (!options.ecartsSeuls || !avecPrev || ((x) => x !== null && ecartNotable(l.projete, x, reglages.ecart))(previsionDe(l, prevCible))),
   );
   const ecartsPrev = toutes.filter((l) => ((x) => x !== null && ecartNotable(l.projete, x, reglages.ecart))(previsionDe(l, prevCible))).length;
   // Les prévisions d'une rentrée déjà connue, face au réel (la plus récente).
@@ -286,7 +291,7 @@ export function OngletProjections({ ecoles, ecolesHisto, toutes, completes, pr, 
         <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary fr-btn--icon-left fr-icon-information-line pj-outils__methode" onClick={onMethode}>Méthode et paramètres</button>
       </div>
 
-      {(avecSeuils || avecPrev || toutes.some((l) => l.mesure) || options.mesuresSeules) && (
+      {(avecSeuils || avecPrev || toutes.some((l) => l.mesure || l.fragilite.criteres.length) || options.mesuresSeules) && (
         <div className="pj-seulement" role="group" aria-label="Afficher seulement">
           <span className="cs-barre__libelle">Afficher seulement</span>
           <ul className="fr-tags-group">
@@ -298,6 +303,9 @@ export function OngletProjections({ ecoles, ecolesHisto, toutes, completes, pr, 
             )}
             {avecPrev && (
               <li><button type="button" className="fr-tag fr-tag--sm" aria-pressed={options.ecartsSeuls} onClick={() => onOptions({ ecartsSeuls: !options.ecartsSeuls })}>les écarts avec les prévisions</button></li>
+            )}
+            {(toutes.some((l) => l.fragilite.criteres.length) || options.fragilesSeules) && (
+              <li><button type="button" className="fr-tag fr-tag--sm" aria-pressed={!!options.fragilesSeules} onClick={() => onOptions({ fragilesSeules: !options.fragilesSeules })}>les écoles fragiles</button></li>
             )}
           </ul>
         </div>
@@ -424,6 +432,7 @@ export function OngletProjections({ ecoles, ecolesHisto, toutes, completes, pr, 
                               {l.rpi ? `${l.ecoles.length} écoles · ${l.commune}` : l.commune}
                               {l.estime ? " · maternelle estimée" : ""}
                             </span>
+                            {l.fragilite.criteres.length > 0 && <MarqueFragilite f={l.fragilite} />}
                           </th>
                           <td className="cs-nombre">
                             {nf(l.depart)} <span className="texte-discret">({l.baseTexte})</span>
@@ -527,6 +536,7 @@ export function OngletProjections({ ecoles, ecolesHisto, toutes, completes, pr, 
           </div>
         </Fenetre>
       )}
+      <BandeauClasses ensemble={ecolesHisto} completes={completes} lignes={toutes} cible={pr.cible} reserve={options.reserve} />
     </section>
   );
 }
@@ -602,6 +612,7 @@ function DetailProjection({ ligne: l, pr, ecoles, options, reglages, previsions,
         Départ : rentrée {l.baseTexte} ({l.estime ? "maternelle estimée, faute de constat" : "connue niveau par niveau"}).
         {options.corriger && l.projete !== l.brut ? ` Projection corrigée du biais passé : ${nf(l.projete)} élèves au lieu de ${nf(l.brut)} ; le tableau ci-dessous montre le calcul brut.` : ""}
       </p>
+      {!l.rpi && <JustesseDetail l={l} pr={pr} />}
       {(() => {
         // Les prévisions du directeur : celle de la rentrée projetée, et les passées face au constat.
         const uais = new Set(l.ecoles.map((e) => e.uai));
@@ -696,6 +707,19 @@ function DetailProjection({ ligne: l, pr, ecoles, options, reglages, previsions,
           ) : (
             <p className="fr-text--xs texte-discret fr-mb-0">Pas de seuil saisi pour ce genre d'école (réglages de la page).</p>
           )}
+          {l.fragilite.criteres.length > 0 && (
+            <p className="fr-text--xs fr-mb-0 fr-mt-1w">
+              <MarqueFragilite f={l.fragilite} />{" "}
+              {l.fragilite.tolerance > 0 && s
+                ? `Tolérance de ${nf(l.fragilite.tolerance, 1)} élève${l.fragilite.tolerance > 1 ? "s" : ""} par classe : ${(() => {
+                    const a = seuilAssoupli(s.seuil, l.fragilite, reglages.fragilite);
+                    return [a.ouverture !== null && a.ouverture !== s.seuil.ouverture ? `ouverture au-delà de ${nf(a.ouverture, 1)}` : "", a.fermeture !== null ? `fermeture en deçà de ${nf(a.fermeture, 1)}` : ""].filter(Boolean).join(", ");
+                  })()}.`
+                : l.fragilite.tolerance > 0
+                  ? `Tolérance de ${nf(l.fragilite.tolerance, 1)} élève${l.fragilite.tolerance > 1 ? "s" : ""} par classe sur les seuils, quand ils seront saisis.`
+                  : "Repérée, sans tolérance sur les seuils (réglages de la page)."}
+            </p>
+          )}
         </section>
         {origines.length > 0 && (
           <section className="pj-detail__bloc">
@@ -707,6 +731,8 @@ function DetailProjection({ ligne: l, pr, ecoles, options, reglages, previsions,
           </section>
         )}
       </div>
+
+      <StructureClasses l={l} cible={pr.cible} reglages={reglages} />
 
       {l.rpi ? (
         <section className="pj-tiroir">
@@ -847,5 +873,108 @@ export function MethodeProjections({ pr, onFermer }: { pr: Projections; onFermer
         </ul>
       </div>
     </PanneauLateral>
+  );
+}
+
+/** §FRAGILITE-MARQUE — 0.39.0 : les critères de fragilité d'une école, en une étiquette discrète. */
+export function MarqueFragilite({ f }: { f: Fragilite }) {
+  const t = texteCriteres(f.criteres);
+  return (
+    <span className="pj-fragile" title={`École fragile : ${t}${f.tolerance ? ` (tolérance de ${f.tolerance.toLocaleString("fr-FR")} élève${f.tolerance > 1 ? "s" : ""} par classe)` : ""}`}>
+      <span className="fr-icon-shield-line fr-icon--xs" aria-hidden="true" />
+      {t}
+      {f.tolerance > 0 && <span className="pj-fragile__tol"> · −{f.tolerance.toLocaleString("fr-FR")}</span>}
+    </span>
+  );
+}
+
+/**
+ * §STRUCTURES-DETAIL — 0.39.0 : la structure pédagogique d'une école dans le détail de sa projection :
+ * la répartition proposée avec ses classes (mesure comprise), puis avec une classe de moins et une de
+ * plus, et le nombre de classes que demandent les règles (§STRUCTURES).
+ */
+function StructureClasses({ l, cible, reglages }: { l: LigneProj; cible: number; reglages: ReglagesCS }) {
+  const fin = l.annees.get(cible);
+  const nb = l.divisions ?? 0;
+  const calc = useMemo(() => {
+    if (!fin || nb <= 0) return null;
+    const eff = effectifsStructure(fin.niveaux);
+    const prio = l.ep !== "";
+    return {
+      eff,
+      moins: nb > 1 ? repartir(eff, nb - 1, reglages.structures, prio) : null,
+      plus: repartir(eff, nb + 1, reglages.structures, prio),
+      necessaires: classesNecessaires(eff, reglages.structures, prio),
+    };
+  }, [fin, nb, l.ep, reglages.structures]);
+  if (!calc || !fin) return null;
+  const ligne = (titre: string, n: number, st: Structure | null) => (
+    <div className="pj-structure__ligne">
+      <span className="pj-structure__titre">
+        {titre} <span className="texte-discret">({n} classe{n > 1 ? "s" : ""})</span>
+      </span>
+      {st ? (
+        <ol className="pj-structure__classes">
+          {st.classes.map((c, k) => {
+            const charge = c.eleves >= (c.parts.length >= 3 ? reglages.structures.effectifMaxMulti : reglages.structures.effectifMax) - 1;
+            return (
+              <li key={k} className={`pj-structure__classe${charge ? " pj-structure__classe--charge" : ""}${c.parts.length > reglages.structures.niveauxMax ? " pj-structure__classe--large" : ""}`} title={c.parts.map((p) => `${LIBELLES_STRUCTURE[p.niveau]} : ${p.eleves}`).join(", ")}>
+                <span className="pj-structure__niveaux">{c.parts.map((p) => LIBELLES_STRUCTURE[p.niveau]).join("-")}</span>
+                <strong>{c.eleves}</strong>
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <span className="pj-structure__impossible">Impossible : {raisonStructure(st, n, reglages.structures)}.</span>
+      )}
+      {st && !st.tient && <span className="pj-structure__impossible">À revoir : {raisonStructure(st, n, reglages.structures)}.</span>}
+    </div>
+  );
+  return (
+    <section className="pj-structure" aria-label="Structure des classes">
+      <h3 className="fr-h6 fr-mb-1w">Structure des classes en {cible}</h3>
+      <p className="fr-text--xs texte-discret fr-mb-1w">
+        Les élèves projetés répartis en classes de niveaux voisins ({reglages.structures.niveauxMax} niveaux au plus, sauf classe unique ; {reglages.structures.effectifMax} élèves au plus, {reglages.structures.effectifMaxMulti} en cours à trois niveaux
+        {l.ep && reglages.structures.dedoublement ? ` ; GS, CP et CE1 dédoublés à ${reglages.structures.effectifDedouble}` : ""}). Un niveau peut se partager entre deux classes. Les règles se changent dans les réglages de la page.
+      </p>
+      {ligne(l.mesure ? "Avec la mesure" : "Telle quelle", nb, l.structure)}
+      {nb > 1 && ligne("Avec une classe de moins", nb - 1, calc.moins)}
+      {ligne("Avec une classe de plus", nb + 1, calc.plus)}
+      <p className="fr-text--sm fr-mb-0 fr-mt-1w">
+        {calc.necessaires === null ? "Aucune répartition ne respecte ces règles." : (
+          <>
+            Selon ces règles, il faut au moins <strong>{calc.necessaires} classe{calc.necessaires > 1 ? "s" : ""}</strong>
+            {calc.necessaires < nb ? ` : ${nb - calc.necessaires} de moins que prévu.` : calc.necessaires > nb ? ` : ${calc.necessaires - nb} de plus que prévu.` : ", autant que prévu."}
+          </>
+        )}
+      </p>
+    </section>
+  );
+}
+
+/**
+ * §PROJECTIONS-JUSTESSE-ECOLE — 0.39.1 : la justesse passée de l'école dans son détail : ses écarts
+ * rentrée par rentrée et la marge qui en découle (§PROJECTIONS-MARGE-ECOLE).
+ */
+function JustesseDetail({ l, pr }: { l: LigneProj; pr: Projections }) {
+  const j = justesseEcole(pr.controles, l.ecoles[0].uai, elevesDe(l.annees.get(pr.cible)!));
+  const h = pr.cible - l.base;
+  if (!j.ecarts.length)
+    return <p className="fr-text--sm pj-justesse">Pas encore de rentrée passée pour vérifier cette école : sa marge est celle d'une école de cette taille, <strong>± {nf(j.commune)}</strong> élèves par an.</p>;
+  return (
+    <p className="fr-text--sm pj-justesse">
+      <strong>Justesse passée de l'école</strong> : rejouée sur {j.ecarts.length} rentrée{j.ecarts.length > 1 ? "s" : ""}, la projection s'écartait du réel de{" "}
+      {j.ecarts.map((x, k) => (
+        <span key={x.an}>
+          {k ? ", " : ""}
+          <strong>{signe(x.ecart)}</strong> en {x.an}
+        </span>
+      ))}
+      <span className="texte-discret"> (+ : projection trop haute)</span>
+      . Marge retenue : <strong>± {nf(j.marge)}</strong> élève{j.marge > 1 ? "s" : ""} par an{h > 1 ? `, soit ± ${nf(j.marge * h)} à ${h} ans` : ""}
+      <span className="texte-discret"> (± {nf(j.commune)} pour une école de cette taille)</span>.
+      {j.sens && <> Toujours <strong>{j.sens === "dessous" ? "en dessous" : "au-dessus"}</strong> du réel : à garder en tête.</>}
+    </p>
   );
 }

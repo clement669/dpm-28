@@ -6,6 +6,27 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.39.0 — des mesures plus justes (9 décembre 2026)
+
+- **Écoles fragiles** dans les projections : REP+, REP, rural éloigné, rural, territoire éducatif
+  rural, IPS faible. Le constat fait foi ; à défaut, l'IPS et les TER viennent des données
+  publiées. Étiquette sous le nom de l'école, filtre **Afficher seulement les écoles fragiles**.
+  - Une **tolérance** par critère, en élèves par classe, abaisse les seuils de l'école
+    (additionnée, plafonnée ; l'ouverture aussi si on le choisit). Réglable dans les réglages.
+- **Structure des classes** : pour chaque école, la répartition réaliste des élèves en classes de
+  niveaux voisins (3 niveaux au plus sauf classe unique, 28 élèves ou 25 en cours triple,
+  dédoublement de la GS, du CP et du CE1 en éducation prioritaire), dans le détail de l'école avec
+  une classe de moins et une de plus.
+  - **Fermeture à revoir** quand aucune répartition en une classe de moins ne tient ;
+    **Ouverture (structure)** quand les classes actuelles ne suffisent pas. « Suivre les seuils »
+    en tient compte.
+- **Marge propre à chaque école** : la justesse est rejouée sur cinq rentrées ; la fourchette d'une
+  école part de ses propres écarts, tempérés par l'écart habituel d'une école de sa taille quand
+  elle a peu de rentrées vérifiées. Le détail d'une école donne ses écarts année par année et
+  signale une projection qui se trompe toujours dans le même sens.
+- **Bandeau des classes** collé au bas de l'onglet Projections : le total des classes (≈ postes
+  devant élèves), l'écart, le solde des mesures et les élèves par classe, en direct.
+
 ## 0.38.1 — présenter la carte scolaire (9 décembre 2026)
 
 - Bouton **Présenter** dans la carte scolaire : les vues clés en grand, une à la fois (titre,
