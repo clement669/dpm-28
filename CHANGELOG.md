@@ -6,6 +6,17 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.41.0 — les naissances par commune (9 décembre 2026)
+
+- La **PS** et la **TPS** projetées suivent les **naissances domiciliées de la commune** de l'école
+  (trois et deux ans plus tôt), tempérées par le département pour une petite commune. Faute de
+  naissances connues, la tendance de l'école prend le relais.
+- Les naissances sont lues par le navigateur auprès de l'**Insee** (API Melodi, ouverte), une fois par
+  mois ; **Actualiser** et **Importer un fichier de l'Insee** (si le site n'est pas joignable) dans
+  « Méthode et paramètres ». La justesse du calcul est rejouée avec les naissances.
+- Le détail d'une école montre le rapport des naissances appliqué à sa PS.
+- À faire dans Grist : **Mettre à jour le document** crée la table `Naissances` (pour l'import).
+
 ## 0.40.0 — la liste des mesures et les scénarios (9 décembre 2026)
 
 - **Liste des mesures** (onglet Projections) : les mesures simulées comme un document de séance

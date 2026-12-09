@@ -7753,6 +7753,10 @@ ol[class]:not(.fr-text--sm) { --ol-content: none; }
 .env { margin: 0 0 1.5rem; }
 /* 0.39.1 : la justesse passée d'une école (§PROJECTIONS-JUSTESSE-ECOLE). */
 .pj-justesse { margin: 0 0 1rem; padding: 0.5rem 0.75rem; border-left: 3px solid var(--border-default-blue-france); background: var(--background-alt-grey); }
+/* 0.41.0 : les naissances dans « Méthode et paramètres » (§NAISSANCES-BLOC). */
+.pj-naissances { margin: 1.5rem 0; padding: 1rem 1.25rem; border: 1px solid var(--border-default-grey); border-radius: 0.75rem; }
+.pj-naissances__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.pj-naissances__actions .fr-btn { margin: 0; }
 /* §STYLE-STRUCTURES — 0.39.0 : la structure des classes dans le détail d'une projection. */
 .pj-structure { margin: 1.5rem 0 0; padding: 1rem 1.25rem; border: 1px solid var(--border-default-grey); border-radius: 0.5rem; }
 .pj-structure__ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; padding: 0.375rem 0; border-top: 1px solid var(--border-default-grey); }

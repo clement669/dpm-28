@@ -457,6 +457,8 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
     ]);
     creerTableSimple("PhotosCarteScolaire", [["Nom", "Text"], ["Rentree", "Text"], ["Contenu", "Text"], ["CreeLe", "DateTime:Europe/Paris"], ["CreePar", "Text"]]);
     // 0.40.0 : les scénarios de mesures, partagés (un scénario fictif d'une collègue inventée).
+    // 0.41.0 : les naissances importées à la main (vide : le banc lit l'Insee, simulé).
+    creerTableSimple("Naissances", [["Commune", "Text"], ["Annee", "Int"], ["Naissances", "Numeric"], ["ImporteLe", "DateTime:Europe/Paris"], ["ImportePar", "Text"]]);
     creerTableSimple("ScenariosCarteScolaire", [["Nom", "Text"], ["Rentree", "Text"], ["Mesures", "Text"], ["Reserve", "Numeric"], ["Commentaire", "Text"], ["ModifieLe", "DateTime:Europe/Paris"], ["ModifiePar", "Text"], ["CreePar", "Text"]]);
     if (etat === "complet") {
       // Les prévisions (fictives) de la rentrée 2026, déjà connue par le constat : de quoi comparer.

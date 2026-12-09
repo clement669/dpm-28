@@ -15,6 +15,8 @@ import { Fragilite, seuilAssoupli, texteCriteres } from "../lib/fragilite";
 import { classesNecessaires, effectifsStructure, LIBELLES_STRUCTURE, raisonStructure, repartir, Structure } from "../lib/structures";
 import { BandeauClasses, calculerEnveloppe } from "./EnveloppeCS";
 import { FenetreListeMesures } from "./ListeMesuresCS";
+import type { Naissances, Rapport } from "../lib/naissances";
+import { BlocNaissances } from "./NaissancesCS";
 import { CalculScenario, PanneauScenarios } from "./ScenariosCS";
 import { useCallback, useMemo, useState } from "react";
 import { useTablesCS } from "../hooks/useTablesCS";
@@ -135,9 +137,11 @@ function Rapprochement({ valeur, reference, ecart, libelle }: { valeur: number |
 }
 
 /** Les projections et le contrôle a posteriori, calculés une fois pour la page. */
-export function useProjections(s: Series, constats: Constat[], horizon: number) {
+export function useProjections(s: Series, constats: Constat[], horizon: number, naissances?: Naissances) {
   return useMemo(() => {
-    const ctx = contexte(s.parEcole, constats);
+    // 0.41.0 : les naissances par commune, pour la PS et la TPS (§PROJECTIONS-NAISSANCES).
+    const nais = naissances && naissances.size ? { n: naissances, communeDe: s.communeDe } : undefined;
+    const ctx = contexte(s.parEcole, constats, Infinity, nais);
     const bases = [...ctx.etats.values()].map((m) => Math.max(...m.keys()));
     const derniere = bases.length ? Math.max(...bases) : 0;
     const cible = derniere + horizon;
@@ -147,9 +151,10 @@ export function useProjections(s: Series, constats: Constat[], horizon: number) 
       derniere,
       projections: derniere ? projeter(ctx, cible) : new Map<string, ProjectionEcole>(),
       departement: tauxDepartement(ctx),
-      controles: derniere ? controler(s.parEcole, constats, derniere, 5) : [],
+      controles: derniere ? controler(s.parEcole, constats, derniere, 5, nais) : [],
+      naissances: naissances ?? new Map(),
     };
-  }, [s, constats, horizon]);
+  }, [s, constats, horizon, naissances]);
 }
 
 type Projections = ReturnType<typeof useProjections>;
@@ -823,10 +828,20 @@ function DetailProjection({ ligne: l, pr, ecoles, options, reglages, previsions,
                   </tr>
                 );
               })}
+              {[...(seule?.naissancesPS ?? new Map<number, Rapport>())].map(([an, r]) => (
+                <tr key={`n${an}`}>
+                  <th scope="row">PS {an}</th>
+                  <td className="cs-nombre">{taux(r.valeur)}</td>
+                  <td className="fr-text--sm">
+                    naissances de {l.commune} : {nf(r.de)} en {an - 4}, {nf(r.a)} en {an - 3}
+                    {r.de < 40 ? `, tempérées par le département (${taux(r.departement)})` : ""}
+                  </td>
+                </tr>
+              ))}
               <tr>
-                <th scope="row">TPS et PS</th>
+                <th scope="row">{seule?.naissancesPS.size ? "Sinon, TPS et PS" : "TPS et PS"}</th>
                 <td className="cs-nombre">{signe(Math.round(t.valeur * 1000) / 10, 1)} %/an</td>
-                <td className="fr-text--sm">{t.base === "aucune" ? "pas de tendance connue : effectif reconduit" : `tendance de ${t.base === "maternelle" ? "sa maternelle" : "ses élèves"} de ${t.de} à ${t.a}`}</td>
+                <td className="fr-text--sm">{t.base === "aucune" ? "pas de tendance connue : effectif reconduit" : `tendance de ${t.base === "maternelle" ? "sa maternelle" : "ses élèves"} de ${t.de} à ${t.a}`}{seule?.naissancesPS.size ? " (rentrées sans naissances connues)" : ""}</td>
               </tr>
             </tbody>
           </table>
@@ -849,10 +864,12 @@ export function MethodeProjections({ pr, onFermer }: { pr: Projections; onFermer
           <li><strong>Glissement des cohortes</strong> : les élèves d'un niveau passent au suivant, multipliés par le <strong>taux de passage</strong> de l'école, calculé sur ses trois derniers passages additionnés (élèves arrivés au niveau suivant ÷ élèves au départ).</li>
           <li>Un taux qui repose sur moins de {EFFECTIF_MIN_TAUX} élèves n'est pas fiable : on prend celui du <strong>département</strong> (ci-dessous), et à défaut 1. Un taux est tenu entre {taux(TAUX_MIN)} et {taux(TAUX_MAX)}.</li>
           <li><strong>GS → CP</strong> : le CP d'une école vient de ses propres grandes sections et de celles des <strong>maternelles qui l'alimentent</strong> (colonne « ALIMENTE » du dernier constat).</li>
-          <li><strong>TPS et PS</strong> prolongent la tendance annuelle de la maternelle de l'école (à défaut, de tous ses élèves) sur ses trois dernières rentrées, tenue entre −{TENDANCE_MAX * 100} % et +{TENDANCE_MAX * 100} % par an.</li>
+          <li><strong>TPS et PS</strong> suivent les <strong>naissances de la commune</strong> de l'école, trois ans plus tôt pour la PS, deux pour la TPS (voir ci-dessous). Faute de naissances connues, elles prolongent la tendance annuelle de la maternelle de l'école (à défaut, de tous ses élèves) sur ses trois dernières rentrées, tenue entre −{TENDANCE_MAX * 100} % et +{TENDANCE_MAX * 100} % par an.</li>
           <li><strong>ULIS, UEMA et classes</strong> restent à leur niveau de la dernière rentrée.</li>
           <li>Une école sans constat (privée, par exemple) n'a pas sa maternelle détaillée dans les données publiées : son total est réparti également entre PS, MS et GS (« maternelle estimée »). Une élémentaire dont on ne sait pas qui l'alimente garde la moyenne de ses trois derniers CP, prolongée par sa tendance.</li>
         </ol>
+
+        <BlocNaissances utilisees={pr.naissances} />
 
         <h3 className="fr-h6">Les taux du département</h3>
         <table className="pj-taux">

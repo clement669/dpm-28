@@ -266,13 +266,23 @@ Pour savoir ce que vaut le calcul, il est **rejoué sur le passé** : l'outil se
 
 Le calcul est rejoué sur les **cinq** dernières rentrées connues. Chaque école a ainsi **sa propre marge** (la fourchette du tableau et des courbes) : son écart moyen passé, tempéré par l'écart habituel d'une école de sa taille tant qu'elle a peu de rentrées vérifiées (avec deux rentrées, moitié-moitié ; avec cinq, surtout l'école). Le détail d'une école donne ses écarts rentrée par rentrée et la marge retenue, et prévient si la projection s'est toujours trompée dans le même sens (« toujours en dessous du réel »).
 
+### Les naissances {#naissances}
+
+Les enfants qui entrent en petite section à la rentrée 2027 sont nés en 2024. La PS projetée d'une école suit donc les **naissances domiciliées de sa commune** (Insee, au domicile de la mère) : si la commune a eu 10 % de naissances de moins en 2024 qu'en 2023, la PS de 2027 est 10 % plus petite que celle de 2026. Pour une petite commune, quelques naissances font de grands écarts : son rapport est tempéré par celui du département, d'autant plus qu'elle a peu de naissances (et tenu entre 0,6 et 1,6). La TPS suit de même les naissances de deux ans plus tôt.
+
+Les naissances sont lues par votre navigateur auprès de l'Insee (API Melodi, données ouvertes, sans compte), une fois par mois ; **Méthode et paramètres** dit d'où elles viennent, les années couvertes, et permet de les **actualiser**. Si le site de l'Insee n'est pas joignable depuis votre réseau, téléchargez sur insee.fr le fichier des naissances par commune (.csv ou .xlsx) et **importez-le** au même endroit : il sert alors à toute l'équipe (table Naissances, créée par « Mettre à jour le document »).
+
+![Les naissances dans « Méthode et paramètres »](captures/carte-scolaire-naissances.png)
+
+Le détail d'une école montre, rentrée par rentrée, le rapport appliqué à sa PS et les naissances dont il vient. Quand les naissances d'une année ne sont pas encore publiées (la projection à trois ans, par exemple), la tendance de l'école prend le relais. La [justesse du calcul](#justesse) tient compte des naissances : elle est rejouée avec les naissances connues à l'époque.
+
 ### La méthode {#methode}
 
 Le bouton **Méthode et paramètres** explique tout le calcul et donne les taux du département et le contrôle a posteriori. En bref :
 
 1. Les élèves d'un niveau passent au suivant, multipliés par le **taux de passage** de l'école, calculé sur ses trois derniers passages additionnés. Un taux qui repose sur moins de 10 élèves est remplacé par celui du département.
 2. Le **CP** vient des grandes sections de l'école et de celles des maternelles qui l'alimentent (colonne « ALIMENTE » du dernier constat importé).
-3. La **TPS** et la **PS** prolongent la tendance de la maternelle de l'école sur trois ans (entre −15 % et +15 % par an).
+3. La **TPS** et la **PS** suivent les **naissances de la commune** de l'école, trois ans plus tôt pour la PS (deux pour la TPS) : voir [les naissances](#naissances). Faute de naissances connues, elles prolongent la tendance de la maternelle de l'école sur trois ans (entre −15 % et +15 % par an).
 4. Les ULIS, l'UEMA et les classes restent à leur niveau de la dernière rentrée.
 
 > 💡 La maternelle n'est détaillée par niveau que dans les constats importés. Pour une école sans constat (une école privée, par exemple), son effectif de maternelle est réparti également entre PS, MS et GS : la projection est alors marquée « maternelle estimée ». Plus vous importerez de constats, plus les taux de la maternelle seront justes.

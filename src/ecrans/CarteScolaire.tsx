@@ -24,6 +24,8 @@ import { CibleFiche, FenetreFiches } from "../components/FicheCS";
 import { PresentationCS } from "../components/PresentationCS";
 import { CRITERES_FRAGILITE, CritereFragilite, lireFragilite } from "../lib/fragilite";
 import { lireStructures } from "../lib/structures";
+import { fusionner } from "../lib/naissances";
+import { useNaissancesInsee } from "../technique/naissances";
 import { useTablesCS } from "../hooks/useTablesCS";
 import { MethodeProjections, OngletProjections, OptionsProjection, useProjections } from "../components/ProjectionsCS";
 import { useMagasin } from "../donnees/magasin";
@@ -113,7 +115,11 @@ export function CarteScolaire() {
   const [copie, setCopie] = useState("");
   const [nombre, setNombre] = useState(50);
   const [methode, setMethode] = useState(false);
-  const pr = useProjections(s, m.constats, vue.projection.horizon);
+  // 0.41.0 : les naissances par commune, lues auprès de l'Insee et, à défaut, importées (§NAISSANCES).
+  const nInsee = useNaissancesInsee();
+  const tablesCS = useTablesCS();
+  const naissances = useMemo(() => fusionner(nInsee.naissances, tablesCS.naissances.n), [nInsee.naissances, tablesCS.naissances.n]);
+  const pr = useProjections(s, m.constats, vue.projection.horizon, naissances);
 
   const secteursParCommune = useMemo(() => {
     const annee = m.secteurs.reduce((a, x) => (x.annee > a ? x.annee : a), "");
@@ -163,7 +169,6 @@ export function CarteScolaire() {
     : vue.filtres.circonscriptions.length === 1 && nombreFiltres(vue.filtres) === 1
       ? `Circonscription de ${vue.filtres.circonscriptions[0]}`
       : `Sélection de ${ensemble.length} école${ensemble.length > 1 ? "s" : ""}`;
-  const tablesCS = useTablesCS();
   const lignesEcoles = useMemo(
     () => (courbes ? lignesProjection(ensemble, pr, biaisMoyen(pr.controles), { corriger: vue.projection.corriger, rpi: false }, reglagesCS, vue.projection.mesures) : []),
     [courbes, ensemble, pr, vue.projection.corriger, vue.projection.mesures, m.configuration[CLE_REGLAGES_CS]],

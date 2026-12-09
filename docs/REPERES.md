@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-761 repères, en 106 domaines.
+768 repères, en 107 domaines.
 
 ## ACCUEIL
 
@@ -770,6 +770,16 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MOMENTS-PAQUES` | La date de Pâques (algorithme de Meeus), dont dépendent trois jours fériés. | `src/lib/moments.ts` |
 | `§MOMENTS-TEMPS` | Le temps qui passe : vacances scolaires (zone B, académie d'Orléans-Tours), jours | `src/lib/moments.ts` |
 
+## NAISSANCES
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§NAISSANCES` | Version 0.41.0 (lot 22) : les naissances par commune, pour projeter la petite section. | `src/lib/naissances.ts` |
+| `§NAISSANCES-ACTUALISER` | Relit les naissances (au plus une fois par mois, sauf si l'on force). Ne lève jamais. | `src/technique/naissances.ts` |
+| `§NAISSANCES-BLOC` | Version 0.41.0 : les naissances par commune dans « Méthode et paramètres » : | `src/components/NaissancesCS.tsx` |
+| `§NAISSANCES-RAPPORT` | Le rapport des naissances entre deux années pour une ou plusieurs communes | `src/lib/naissances.ts` |
+| `§NAISSANCES-SOURCE` | Version 0.41.0 : la lecture des naissances par commune auprès de l'Insee. | `src/technique/naissances.ts` |
+
 ## NAVIGATION
 
 | Repère | De quoi il s'agit | Fichier |
@@ -930,6 +940,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PROJECTIONS-LIGNES` | Version 0.35.1 : une ligne du tableau des projections, pour une école ou | `src/lib/projections.ts` |
 | `§PROJECTIONS-LIGNES-TOUTES` | Version 0.35.3 : les lignes de toutes les écoles projetées (un RPI | `src/lib/projections.ts` |
 | `§PROJECTIONS-MARGE-ECOLE` | 0.39.1 : la justesse passée d'une école, et la marge qui en découle. | `src/lib/projections.ts` |
+| `§PROJECTIONS-NAISSANCES` | 0.41.0 : le rapport des naissances de la commune de l'école entre les | `src/lib/projections.ts` |
 | `§PROJECTIONS-ONGLET` | Version 0.35.0 : l'onglet « Projections » de la carte scolaire. | `src/components/ProjectionsCS.tsx` |
 
 ## PUBLICATION
@@ -1257,6 +1268,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-38` | Tests de la version 0.38.1 : le fichier de présentation autonome, hors ligne. | `src/lib/lot038.test.ts` |
 | `§TESTS-0-39` | Tests des versions 0.39 : écoles fragiles, structures pédagogiques, marge par école. | `src/lib/lot039.test.ts` |
 | `§TESTS-0-40` | Tests des versions 0.40 : la liste des mesures et les scénarios partagés. | `src/lib/lot040.test.ts` |
+| `§TESTS-0-41` | Tests des versions 0.41 : les naissances par commune, les collèges par Secto. | `src/lib/lot041.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |
 | `§TESTS-LOT11` | Tests du lot 11 : tableaux de congés, calendrier, reprise du fichier Excel. | `src/lib/lot11.test.ts` |

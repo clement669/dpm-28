@@ -22,7 +22,9 @@ Tout y est inventé, et je tiens à ce qu'il en reste ainsi, le dépôt étant p
   que la décrirait le jeu « Établissements fermés » ;
 - `ips.json` (0.39.0) : un IPS inventé pour les écoles inventées, sur deux rentrées (dont un IPS
   « NS », non significatif, à écarter), tel que le renverrait le jeu « IPS des écoles » ;
-- `ter.json` (0.39.0) : une école inventée dans un territoire éducatif rural inventé.
+- `ter.json` (0.39.0) : une école inventée dans un territoire éducatif rural inventé ;
+- `naissances.json` (0.41.0) : des naissances inventées, de 2008 à 2024, pour quatre communes, telles
+  que les renverrait l'API Melodi de l'Insee (jeu « Nombre de naissances par commune »).
 
 Si vous ajoutez des données ici, gardez la même règle : des noms de personnes et d'écoles
 inventés, jamais repris de la réalité.

@@ -17,9 +17,10 @@
  *    élémentaire vient des grandes sections des maternelles qui l'alimentent (colonne « ALIMENTE »
  *    du constat), et de ses propres grandes sections pour une école primaire. Le taux de passage
  *    GS → CP est calculé de la même façon, sur ces grandes sections additionnées.
- * 3. **TPS et PS** n'ont pas de niveau d'avant : elles prolongent la tendance de l'école, c'est-à-dire
- *    l'évolution annuelle moyenne de sa maternelle (ou, à défaut, de tous ses élèves) sur les trois
- *    dernières rentrées, tenue entre −15 % et +15 % par an.
+ * 3. **TPS et PS** n'ont pas de niveau d'avant : depuis 0.41.0, elles suivent les naissances de la
+ *    commune de l'école (§PROJECTIONS-NAISSANCES) ; à défaut, elles prolongent la tendance de
+ *    l'école, c'est-à-dire l'évolution annuelle moyenne de sa maternelle (ou, à défaut, de tous ses
+ *    élèves) sur les trois dernières rentrées, tenue entre −15 % et +15 % par an.
  * 4. Les ULIS et UEMA restent au niveau de la dernière rentrée ; le nombre de classes aussi (une
  *    ouverture ou une fermeture se simule à part).
  *
@@ -32,6 +33,7 @@
  * réel. Il en sort un biais (la projection a-t-elle tendance à trop prévoir ?) et une erreur
  * moyenne, qui servent à corriger la projection ou à l'entourer d'une fourchette.
  */
+import { Naissances, Rapport, rapportNaissances, totalParAn } from "./naissances";
 import { effectifsStructure, raisonStructure, repartir, Structure, STRUCTURES_DEFAUT } from "./structures";
 import { Fragilite, FRAGILITE_DEFAUT, fragiliteDe, seuilAssoupli } from "./fragilite";
 import type { EcoleCS, ReglagesCS, TypeEcole } from "./carteScolaire";
@@ -130,10 +132,12 @@ export interface ContexteProjection {
   series: Map<string, Annee[]>;
   /** Ne voir que les rentrées jusqu'à celle-ci (contrôle a posteriori). */
   jusqua: number;
+  /** 0.41.0 : les naissances par commune et la commune de chaque école (§NAISSANCES), si on les a. */
+  naissances?: { n: Naissances; departement: Map<number, number>; communeDe: Map<string, string> };
 }
 
 /** Le contexte, à partir des séries et du dernier constat (pour savoir qui alimente qui). */
-export function contexte(series: Map<string, Annee[]>, constats: Constat[], jusqua = Infinity): ContexteProjection {
+export function contexte(series: Map<string, Annee[]>, constats: Constat[], jusqua = Infinity, naissances?: { n: Naissances; communeDe: Map<string, string> }): ContexteProjection {
   const etats = new Map<string, Map<number, Etat>>();
   const uemaDe = new Map<string, number>();
   for (const c of constats) uemaDe.set(`${c.uai}|${c.rentree.slice(0, 4)}`, c.uema ?? 0);
@@ -154,7 +158,27 @@ export function contexte(series: Map<string, Annee[]>, constats: Constat[], jusq
     alimente.set(c.uai, c.alimente);
     alimentees.set(c.alimente, [...(alimentees.get(c.alimente) ?? []), c.uai]);
   }
-  return { etats, alimentees, alimente, series: new Map([...series].map(([u, s]) => [u, s.filter((a) => a.an <= jusqua)])), jusqua };
+  return {
+    etats,
+    alimentees,
+    alimente,
+    series: new Map([...series].map(([u, s]) => [u, s.filter((a) => a.an <= jusqua)])),
+    jusqua,
+    naissances: naissances && naissances.n.size ? { ...naissances, departement: totalParAn(naissances.n) } : undefined,
+  };
+}
+
+/**
+ * §PROJECTIONS-NAISSANCES — 0.41.0 : le rapport des naissances de la commune de l'école entre les
+ * générations qui entrent en PS (ou en TPS) à deux rentrées qui se suivent. Null sans naissances
+ * pour ces années : la tendance de l'école prend alors le relais.
+ */
+export function rapportEntree(ctx: ContexteProjection, uai: string, rentree: number, niveau: "ps" | "tps"): Rapport | null {
+  const x = ctx.naissances;
+  const commune = x?.communeDe.get(uai);
+  if (!x || !commune) return null;
+  const age = niveau === "ps" ? 3 : 2;
+  return rapportNaissances(x.n, [commune], rentree - 1 - age, rentree - age, x.departement);
 }
 
 /** Les grandes sections qui arrivent au CP d'une école, une rentrée donnée (les siennes et celles des maternelles qui l'alimentent). */
@@ -249,6 +273,8 @@ export interface ProjectionEcole {
   annees: Map<number, Etat>;
   taux: Record<CleTaux, Taux>;
   tendance: ReturnType<typeof tendance>;
+  /** 0.41.0 : le rapport des naissances appliqué à la PS de chaque rentrée projetée (§PROJECTIONS-NAISSANCES). */
+  naissancesPS: Map<number, Rapport>;
 }
 
 /**
@@ -266,7 +292,7 @@ export function projeter(ctx: ContexteProjection, cible: number): Map<string, Pr
     if (base < plusRecente - 1) continue;
     etats.set(uai, new Map([[base, m.get(base)!]]));
     const taux = Object.fromEntries(CLES_TAUX.map((c) => [c, tauxEcole(ctx, uai, c, departement)])) as Record<CleTaux, Taux>;
-    r.set(uai, { uai, base, annees: etats.get(uai)!, taux, tendance: tendance(ctx, uai) });
+    r.set(uai, { uai, base, annees: etats.get(uai)!, taux, tendance: tendance(ctx, uai), naissancesPS: new Map() });
   }
   const debut = Math.min(...[...r.values()].map((p) => p.base));
   for (let an = debut; an < cible; an++) {
@@ -275,8 +301,12 @@ export function projeter(ctx: ContexteProjection, cible: number): Map<string, Pr
       if (!e || p.annees.has(an + 1)) continue;
       const n = vide();
       const g = 1 + p.tendance.valeur;
-      n.tps = Math.round(e.niveaux.tps * g);
-      n.ps = Math.round(e.niveaux.ps * g);
+      // TPS et PS : les naissances de la commune quand on les a, sinon la tendance de l'école.
+      const rPs = rapportEntree(ctx, p.uai, an + 1, "ps");
+      const rTps = rapportEntree(ctx, p.uai, an + 1, "tps");
+      if (rPs) p.naissancesPS.set(an + 1, rPs);
+      n.tps = Math.round(e.niveaux.tps * (rTps?.valeur ?? g));
+      n.ps = Math.round(e.niveaux.ps * (rPs?.valeur ?? g));
       for (const [de, vers] of PASSAGES) n[vers] = Math.round(e.niveaux[de] * p.taux[`${de}>${vers}` as CleTaux].valeur);
       // GS → CP : ses propres GS et celles des maternelles qui l'alimentent (projetées au besoin).
       const sources = gsVers(ctx, p.uai, an, etats);
@@ -329,10 +359,11 @@ export interface Controle {
  * §PROJECTIONS-CONTROLE — Refait la projection de chacune des `combien` dernières rentrées connues à
  * partir de la précédente, avec les seules données de l'époque, et la compare au réel.
  */
-export function controler(series: Map<string, Annee[]>, constats: Constat[], derniere: number, combien = 3): Controle[] {
+export function controler(series: Map<string, Annee[]>, constats: Constat[], derniere: number, combien = 3, naissances?: { n: Naissances; communeDe: Map<string, string> }): Controle[] {
   const r: Controle[] = [];
   for (let an = derniere; an > derniere - combien; an--) {
-    const ctx = contexte(series, constats.filter((c) => Number(c.rentree.slice(0, 4)) <= an - 1), an - 1);
+    // Les naissances des années utiles (an − 3 et avant) étaient déjà connues à la rentrée an − 1.
+    const ctx = contexte(series, constats.filter((c) => Number(c.rentree.slice(0, 4)) <= an - 1), an - 1, naissances);
     const p = projeter(ctx, an);
     const parEcole = new Map<string, number>();
     let projete = 0;

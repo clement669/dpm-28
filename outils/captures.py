@@ -44,6 +44,7 @@ async def main():
         await page.route(re.compile(r"https://data\.education\.gouv\.fr/.*fr-en-college-effectifs-niveau-sexe-lv.*"), servir("colleges.json"))
         await page.route(re.compile(r"https://data\.education\.gouv\.fr/.*fr-en-ips-ecoles-ap2022.*"), servir("ips.json"))
         await page.route(re.compile(r"https://data\.education\.gouv\.fr/.*fr-en-territoires-educatifs-ruraux.*"), servir("ter.json"))
+        await page.route(re.compile(r"https://api\.insee\.fr/melodi/.*"), servir("naissances.json"))
         await page.route(re.compile(r"https://api-lannuaire\.service-public\.gouv\.fr/.*"), servir("mairies.json"))
         await page.route(re.compile(r"https://tabular-api\.data\.gouv\.fr/.*"), servir("maires.json"))
         await page.route(re.compile(r"https://data\.geopf\.fr/.*"), servir("tuile.png", "image/png"))
@@ -357,6 +358,14 @@ async def main():
         await page.wait_for_timeout(300)
         await capturer("carte-scolaire-structure")
         await w.locator(".fenetre").get_by_role("button", name="Fermer").first.click()
+        # 0.41.0 : les naissances par commune, dans « Méthode et paramètres ».
+        await w.get_by_role("button", name="Méthode et paramètres").click()
+        await page.wait_for_timeout(700)
+        await w.locator(".pj-naissances").evaluate("e => e.scrollIntoView({ block: 'center' })")
+        await page.wait_for_timeout(300)
+        await capturer("carte-scolaire-naissances")
+        await w.locator(".lateral").get_by_role("button", name="Fermer").first.click()
+        await page.wait_for_timeout(300)
         # 0.40.0 : la liste des mesures, puis les scénarios et leur comparaison.
         await w.get_by_role("button", name="Liste des mesures").click()
         await page.wait_for_timeout(800)

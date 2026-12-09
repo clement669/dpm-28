@@ -928,6 +928,21 @@ export const TABLE_SCENARIOS: DefTable = {
 };
 
 /**
+ * 0.41.0 : les naissances par commune importées à la main (§NAISSANCES), quand l'Insee n'est pas
+ * joignable depuis le réseau : une ligne par commune et par année.
+ */
+export const TABLE_NAISSANCES: DefTable = {
+  id: "Naissances",
+  colonnes: [
+    { id: "Commune", type: "Text" },
+    { id: "Annee", type: "Int" },
+    { id: "Naissances", type: "Numeric" },
+    { id: "ImporteLe", type: "DateTime:Europe/Paris" },
+    { id: "ImportePar", type: "Text" },
+  ],
+};
+
+/**
  * 0.31.0 : les étapes à venir de la feuille de route (§FEUILLE-DE-ROUTE), tenues par l'administrateur.
  * Le passé, lui, vient du journal des versions.
  */
@@ -1020,6 +1035,7 @@ export const TABLES: DefTable[] = [
   TABLE_PREVISIONS,
   TABLE_PHOTOS,
   TABLE_SCENARIOS,
+  TABLE_NAISSANCES,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

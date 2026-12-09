@@ -13,6 +13,7 @@ import { transport } from "../donnees/transport";
 import { Photo, versPhoto } from "../lib/photos";
 import { Prevision, versPrevision } from "../lib/previsions";
 import { Scenario, versScenario } from "../lib/scenarios";
+import type { Naissances } from "../lib/naissances";
 
 export function useTablesCS() {
   const m = useMagasin();
@@ -22,6 +23,8 @@ export function useTablesCS() {
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
   const [manquantes, setManquantes] = useState(false);
   const [sansScenarios, setSansScenarios] = useState(false);
+  const [naissances, setNaissances] = useState<{ n: Naissances; ids: number[] }>({ n: new Map(), ids: [] });
+  const [sansNaissances, setSansNaissances] = useState(false);
   useEffect(() => {
     let actif = true;
     Promise.all([transport.lireTable("Previsions"), transport.lireTable("PhotosCarteScolaire")])
@@ -42,10 +45,28 @@ export function useTablesCS() {
         setSansScenarios(false);
       })
       .catch(() => actif && setSansScenarios(true));
+    // 0.41.0 : les naissances importées à la main (§NAISSANCES).
+    transport
+      .lireTable("Naissances")
+      .then((l) => {
+        if (!actif) return;
+        const n: Naissances = new Map();
+        for (const x of l as { id: number; Commune?: unknown; Annee?: unknown; Naissances?: unknown }[]) {
+          const c = String(x.Commune ?? "");
+          const a = Number(x.Annee);
+          const v = Number(x.Naissances);
+          if (!c || !a || !Number.isFinite(v)) continue;
+          if (!n.has(c)) n.set(c, new Map());
+          n.get(c)!.set(a, v);
+        }
+        setNaissances({ n, ids: l.map((x) => Number((x as { id: number }).id)) });
+        setSansNaissances(false);
+      })
+      .catch(() => actif && setSansNaissances(true));
     return () => {
       actif = false;
     };
   }, [version, m.derniereLecture]);
   const recharger = useCallback(() => setVersion((v) => v + 1), []);
-  return { previsions, photos, scenarios, manquantes, sansScenarios, recharger };
+  return { previsions, photos, scenarios, manquantes, sansScenarios, naissances, sansNaissances, recharger };
 }

@@ -132,6 +132,7 @@ export const CHAPITRES: Record<string, { icone: string; lot?: string; resume: st
   "0.38": { icone: "fr-icon-file-pdf-line", lot: "22", titre: "Les fiches et la présentation", resume: "Les fiches du département, d'une circonscription ou d'une école en PDF, et la carte scolaire à présenter." },
   "0.39": { icone: "fr-icon-shield-line", lot: "22", titre: "Des mesures plus justes", resume: "Les écoles fragiles et leur tolérance, la structure réelle des classes (niveaux voisins), le total des classes toujours visible." },
   "0.40": { icone: "fr-icon-stack-line", lot: "22", titre: "La liste des mesures et les scénarios", resume: "Les mesures en document de séance (Excel, PDF), et des scénarios partagés à comparer côte à côte." },
+  "0.41": { icone: "fr-icon-parent-line", lot: "22", titre: "Les naissances et Secto", resume: "La petite section projetée d'après les naissances de la commune, et les 6e d'après la sectorisation de Secto." },
   "0.32": { icone: "fr-icon-file-pdf-line", titre: "Des PDF plus nets, et cherchables", resume: "Des photos en PDF plus lisibles que l'original, la rotation partout et le texte reconnu de lui-même." },
 };
 
