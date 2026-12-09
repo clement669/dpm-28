@@ -20,6 +20,8 @@ import { OngletColleges, useColleges } from "../components/CollegesCS";
 import { EnveloppeClasses } from "../components/EnveloppeCS";
 import { Fenetre } from "../components/Fenetre";
 import { VueCourbes } from "../components/VueCourbes";
+import { CibleFiche, FenetreFiches } from "../components/FicheCS";
+import { useTablesCS } from "../hooks/useTablesCS";
 import { MethodeProjections, OngletProjections, OptionsProjection, useProjections } from "../components/ProjectionsCS";
 import { useMagasin } from "../donnees/magasin";
 import { useSeries } from "../hooks/useSeries";
@@ -149,6 +151,9 @@ export function CarteScolaire() {
   const pc = useColleges(s.colleges, ecoles, pr.projections, m.secteurs, pr.cible);
   // 0.36.0 : la vue en courbes plein écran, avec une ligne projetée par école (sans regroupement des RPI).
   const [courbes, setCourbes] = useState(false);
+  // 0.38.0 : les fiches PDF (département, circonscription, école).
+  const [fiche, setFiche] = useState<CibleFiche | null>(null);
+  const tablesCS = useTablesCS();
   const lignesEcoles = useMemo(
     () => (courbes ? lignesProjection(ensemble, pr, biaisMoyen(pr.controles), { corriger: vue.projection.corriger, rpi: false }, reglagesCS, vue.projection.mesures) : []),
     [courbes, ensemble, pr, vue.projection.corriger, vue.projection.mesures, m.configuration[CLE_REGLAGES_CS]],
@@ -185,6 +190,7 @@ export function CarteScolaire() {
         </div>
         <div className="entete-page__boutons">
           <button type="button" className="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-line-chart-line" onClick={() => setCourbes(true)}>Courbes</button>
+          <button type="button" className="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-file-pdf-line" onClick={() => setFiche({ type: vue.filtres.circonscriptions.length === 1 ? "circonscription" : "departement", nom: vue.filtres.circonscriptions[0] ?? "" } as CibleFiche)}>Fiches</button>
           <button type="button" className="fr-btn fr-btn--tertiary fr-btn--icon-left fr-icon-equalizer-line" onClick={() => setReglages(true)}>Réglages</button>
         </div>
       </div>
@@ -323,7 +329,7 @@ export function CarteScolaire() {
           {vue.onglet === "colleges" ? (
             <OngletColleges liste={s.colleges} pc={pc} cible={pr.cible} secteursImportes={m.secteurs.some((x) => x.uai)} />
           ) : vue.onglet === "projections" ? (
-            <OngletProjections ecoles={ensemble} ecolesHisto={ensembleHisto} toutes={lignesPj} completes={completes} pr={pr} options={vue.projection} reglages={reglagesCS} onOptions={projection} onMesure={mesurer} onMethode={() => setMethode(true)} onReglages={() => setReglages(true)} />
+            <OngletProjections ecoles={ensemble} ecolesHisto={ensembleHisto} toutes={lignesPj} completes={completes} pr={pr} options={vue.projection} reglages={reglagesCS} onOptions={projection} onMesure={mesurer} onMethode={() => setMethode(true)} onReglages={() => setReglages(true)} onFiche={(uai) => setFiche({ type: "ecole", uai })} />
           ) : vue.onglet === "ecoles" ? (
             visibles.length === 0 ? (
               <p className="etat-vide">Aucune école ne passe ces filtres.</p>
@@ -360,6 +366,22 @@ export function CarteScolaire() {
           colleges={s.colleges}
           pc={pc}
           onFermer={() => setCourbes(false)}
+        />
+      )}
+      {fiche && (
+        <FenetreFiches
+          cibleInitiale={fiche}
+          ecoles={ecoles}
+          ecolesHisto={filtrer(lignes, { ...FILTRES_VIDES, fermees: true }).map((l) => l.ecole)}
+          completes={completes}
+          pr={pr}
+          options={vue.projection}
+          reglages={reglagesCS}
+          previsions={tablesCS.previsions}
+          mesures={vue.projection.mesures}
+          colleges={s.colleges}
+          pc={pc}
+          onFermer={() => setFiche(null)}
         />
       )}
       {voirMouvements && (
@@ -724,6 +746,7 @@ function ReglagesCarteScolaire({ onFermer }: { onFermer: () => void }) {
   );
   const [vigilance, setVigilance] = useState(texte(actuels.vigilance));
   const [ecartEleves, setEcartEleves] = useState(String(actuels.ecart.eleves));
+  const [mention, setMention] = useState(actuels.mention);
   const [ecartPart, setEcartPart] = useState(texte(Math.round(actuels.ecart.part * 1000) / 10));
   const [etat, setEtat] = useState("");
   // Une valeur saisie mais illisible (hors de 1 à 50) est signalée plutôt qu'ignorée en silence.
@@ -741,7 +764,7 @@ function ReglagesCarteScolaire({ onFermer }: { onFermer: () => void }) {
     const ep = Number(ecartPart.replace(",", ".").replace("%", ""));
     if (!Number.isFinite(ee) || ee < 0 || ee > 100 || !Number.isFinite(ep) || ep < 0 || ep > 100) return setEtat("L'écart signalé se donne en élèves (0 à 100) et en pourcentage (0 à 100).");
     try {
-      await m.configurer(CLE_REGLAGES_CS, JSON.stringify({ ...actuels, seuilRangs: n, seuils: lus, vigilance: v, ecart: { eleves: Math.round(ee), part: ep / 100 } }));
+      await m.configurer(CLE_REGLAGES_CS, JSON.stringify({ ...actuels, seuilRangs: n, seuils: lus, vigilance: v, ecart: { eleves: Math.round(ee), part: ep / 100 }, mention: mention.trim() }));
       setEtat("Réglages enregistrés pour toute l'équipe.");
     } catch {
       setEtat("L'enregistrement a échoué. Réessayez.");
@@ -805,6 +828,20 @@ function ReglagesCarteScolaire({ onFermer }: { onFermer: () => void }) {
           <div className="fr-input-group">
             <label className="fr-label" htmlFor="cs-ecart-part">et au moins<span className="fr-hint-text">% de l'effectif (5 par défaut)</span></label>
             <input className="fr-input cs-reglages__court" id="cs-ecart-part" inputMode="decimal" value={ecartPart} onChange={(e) => setEcartPart(e.target.value)} disabled={!admin} />
+          </div>
+        </div>
+
+        <h3 className="fr-h6 fr-mb-1w fr-mt-3w">Fiches et exports</h3>
+        <div className="fr-input-group">
+          <label className="fr-label" htmlFor="cs-mention">
+            Mention de diffusion
+            <span className="fr-hint-text">En tête des fiches PDF et des présentations. Laissez vide pour n'en mettre aucune.</span>
+          </label>
+          <input className="fr-input" id="cs-mention" value={mention} maxLength={120} onChange={(e) => setMention(e.target.value)} disabled={!admin} />
+          <div className="fiches-mentions">
+            {["Document de travail — diffusion restreinte", "Document de travail", "Diffusion interne"].map((x) => (
+              <button key={x} type="button" className="fr-tag fr-tag--sm" aria-pressed={mention === x} disabled={!admin} onClick={() => setMention(x)}>{x}</button>
+            ))}
           </div>
         </div>
 

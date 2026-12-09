@@ -396,9 +396,13 @@ export interface ReglagesCS {
   vigilance: number;
   /** 0.35.2 : à partir de quel écart (en élèves ET en part) une prévision s'écarte notablement. */
   ecart: SeuilEcart;
+  /** 0.38.0 : la mention de diffusion des fiches et des exports (vide : aucune). */
+  mention: string;
 }
 
-export const REGLAGES_CS_DEFAUT: ReglagesCS = { seuilRangs: 30, seuils: SEUILS_VIDES, vigilance: VIGILANCE_DEFAUT, ecart: ECART_DEFAUT };
+export const MENTION_DEFAUT = "Document de travail — diffusion restreinte";
+
+export const REGLAGES_CS_DEFAUT: ReglagesCS = { seuilRangs: 30, seuils: SEUILS_VIDES, vigilance: VIGILANCE_DEFAUT, ecart: ECART_DEFAUT, mention: "Document de travail — diffusion restreinte" };
 
 function lireEcart(o: unknown): SeuilEcart {
   const x = (o ?? {}) as Partial<SeuilEcart>;
@@ -422,6 +426,7 @@ export function lireReglagesCS(brut: string | undefined): ReglagesCS {
       seuils: lireSeuils(o.seuils),
       vigilance: Number.isFinite(vigilance) && vigilance >= 0 && vigilance <= 5 ? vigilance : VIGILANCE_DEFAUT,
       ecart: lireEcart(o.ecart),
+      mention: typeof o.mention === "string" ? o.mention.slice(0, 120) : REGLAGES_CS_DEFAUT.mention,
     };
   } catch {
     return REGLAGES_CS_DEFAUT;

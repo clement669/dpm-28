@@ -6,6 +6,19 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.38.0 — les fiches en PDF (9 décembre 2026)
+
+- Bouton **Fiches** dans la carte scolaire : la fiche du **département**, d'une
+  **circonscription** ou d'une **école**, prévisualisée puis téléchargée en **PDF** (vrai texte,
+  courbes en images nettes, page A4, toujours en clair).
+  - Chiffres clés, courbe depuis 2009 prolongée par la projection, détail par circonscription,
+    par école ou par niveau ; prévision du directeur et seuils pour une école ; collèges pour le
+    département.
+  - **Fiche PDF** dans le détail d'une école (onglet Projections).
+- **Mention de diffusion** réglable (réglages de la page), en tête des fiches.
+- Export PDF des documents et des procédures : le texte en Marianne (en-têtes, titres) sortait
+  invisible dans le PDF ; il s'affiche désormais.
+
 ## 0.37.0 — l'évolution des écoles sur la carte (9 décembre 2026)
 
 - Bloc **Évolution des écoles** dans la carte : les **élèves** (en pourcentage) ou les **élèves

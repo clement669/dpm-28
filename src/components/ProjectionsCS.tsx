@@ -159,7 +159,7 @@ function BadgeSeuil({ d, muet = false }: { d: Diagnostic | null; muet?: boolean 
   );
 }
 
-export function OngletProjections({ ecoles, ecolesHisto, toutes, completes, pr, options, reglages, onOptions, onMesure, onMethode, onReglages }: {
+export function OngletProjections({ ecoles, ecolesHisto, toutes, completes, pr, options, reglages, onOptions, onMesure, onMethode, onReglages, onFiche }: {
   ecoles: EcoleCS[];
   /** Les mêmes écoles, avec celles fermées depuis (pour le passé de la courbe). */
   ecolesHisto: EcoleCS[];
@@ -175,6 +175,8 @@ export function OngletProjections({ ecoles, ecolesHisto, toutes, completes, pr, 
   onMesure: (l: LigneProj, delta: number) => void;
   onMethode: () => void;
   onReglages: () => void;
+  /** 0.38.0 : la fiche PDF d'une école. */
+  onFiche: (uai: string) => void;
 }) {
   const avecSeuils = aDesSeuils(reglages.seuils);
   const [detail, setDetail] = useState<string | null>(null);
@@ -466,7 +468,10 @@ export function OngletProjections({ ecoles, ecolesHisto, toutes, completes, pr, 
       <p className="fr-text--xs texte-discret fr-mt-2w">
         Une projection est un calcul, pas une prévision : elle prolonge les passages d'un niveau à l'autre observés ces trois dernières années. Les écoles qui baissent le plus viennent en premier.
       </p>
-      {ouverte && <DetailProjection ligne={ouverte} pr={pr} ecoles={ecoles} options={options} reglages={reglages} previsions={tables.previsions} onMesure={onMesure} onEcole={setDetail} onFermer={() => setDetail(null)} />}
+      {ouverte && <DetailProjection ligne={ouverte} pr={pr} ecoles={ecoles} options={options} reglages={reglages} previsions={tables.previsions} onMesure={onMesure} onEcole={setDetail} onFiche={(uai) => {
+        setDetail(null);
+        onFiche(uai);
+      }} onFermer={() => setDetail(null)} />}
       {importer && <ImportPrevisions ecoles={ecoles} existantes={tables.previsions} rentreeParDefaut={pr.derniere + 1} onFait={tables.recharger} onFermer={() => setImporter(false)} />}
       {panneauPhotos && (
         <PanneauPhotos
@@ -568,7 +573,7 @@ export function Camembert({ parts, titre, unite = "GS" }: { parts: { libelle: st
   );
 }
 
-function DetailProjection({ ligne: l, pr, ecoles, options, reglages, previsions, onMesure, onEcole, onFermer }: { ligne: LigneProj; pr: Projections; ecoles: EcoleCS[]; options: OptionsProjection; reglages: ReglagesCS; previsions: Prevision[]; onMesure: (l: LigneProj, delta: number) => void; onEcole: (cle: string) => void; onFermer: () => void }) {
+function DetailProjection({ ligne: l, pr, ecoles, options, reglages, previsions, onMesure, onEcole, onFiche, onFermer }: { ligne: LigneProj; pr: Projections; ecoles: EcoleCS[]; options: OptionsProjection; reglages: ReglagesCS; previsions: Prevision[]; onMesure: (l: LigneProj, delta: number) => void; onEcole: (cle: string) => void; onFiche: (uai: string) => void; onFermer: () => void }) {
   // 0.35.3 : la simulation est la mesure de l'école, partagée avec le tableau et l'enveloppe de classes.
   const ecart = l.mesure;
   const seule = l.projections.length === 1 ? l.projections[0] : null;
@@ -589,6 +594,9 @@ function DetailProjection({ ligne: l, pr, ecoles, options, reglages, previsions,
   const t = seule?.tendance;
   return (
     <Fenetre titre={`${l.nom} : projection jusqu'à ${pr.cible}`} onFermer={onFermer} large>
+      {!l.rpi && (
+        <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-btn--icon-left fr-icon-file-pdf-line pj-fiche" onClick={() => onFiche(l.ecoles[0].uai)}>Fiche PDF</button>
+      )}
       <p className="fr-text--sm texte-discret">
         {l.rpi ? <>Les {l.ecoles.length} écoles du RPI, additionnées. </> : null}
         Départ : rentrée {l.baseTexte} ({l.estime ? "maternelle estimée, faute de constat" : "connue niveau par niveau"}).

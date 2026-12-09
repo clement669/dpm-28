@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-735 repères, en 99 domaines.
+737 repères, en 100 domaines.
 
 ## ACCUEIL
 
@@ -614,6 +614,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§FICHE-COURRIERS` | Version 0.20.0 : les courriers du dossier au registre du courrier départ, | `src/ecrans/FicheDossier.tsx` |
 
+## FICHES
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§FICHES` | Version 0.38.0 (lot 22) : les fiches de la carte scolaire, en PDF. | `src/components/FicheCS.tsx` |
+
 ## FILTRES
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1115,6 +1121,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-FENETRE-DIALOGUE` | Fenêtre de dialogue | `src/styles/app.css` |
 | `§STYLE-FEUILLE-DE-ROUTE` | Version 0.31.0 : la frise verticale. Le passé en trait plein, aux couleurs | `src/styles/app.css` |
 | `§STYLE-FICHE-DOSSIER` | Fiche dossier | `src/styles/app.css` |
+| `§STYLE-FICHES` | Version 0.38.0 : les fiches de la carte scolaire, toujours en clair, à la largeur d'une page A4. | `src/styles/app.css` |
 | `§STYLE-FILTRES` | Filtres | `src/styles/app.css` |
 | `§STYLE-FRISE` | Frise | `src/styles/app.css` |
 | `§STYLE-GENERAL` | La feuille de style du widget, une seule, rangée par lot dans l'ordre où les | `src/styles/app.css` |

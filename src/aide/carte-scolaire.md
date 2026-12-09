@@ -72,6 +72,20 @@ Un clic sur un collège ouvre son détail : ses niveaux année par année, sa co
 
 Dans les **courbes en plein écran**, **Établissements : Collèges** compare l'ensemble des collèges, des communes ou des collèges choisis (élèves, 6e à 3e, SEGPA, ULIS).
 
+## Les fiches en PDF {#fiches}
+
+Le bouton **Fiches**, en haut de la page, prépare une fiche d'une page ou deux, à télécharger en PDF :
+
+- **Département** : les chiffres clés, la courbe des élèves depuis 2009 prolongée par la projection, une ligne par circonscription, et les collèges ;
+- **Circonscription** : les mêmes chiffres, et une ligne par école (élèves, évolution sur trois ans, projection, classes, élèves par classe, seuil) ;
+- **École** : ses chiffres, sa projection et la prévision du directeur, sa situation face aux seuils, sa courbe et ses effectifs par niveau. Le bouton **Fiche PDF** du détail d'une école (onglet Projections) l'ouvre directement.
+
+![La fiche d'une école](captures/carte-scolaire-fiche.png)
+
+La fiche ne dépend pas des filtres de la page ; elle reprend la rentrée projetée, la fourchette, la correction du biais et les mesures simulées de l'onglet Projections. Elle est toujours en clair, à la largeur d'une page A4. Le PDF contient du vrai texte (il se cherche et se copie) ; les courbes y sont des images nettes.
+
+La **mention de diffusion** (« Document de travail — diffusion restreinte » par défaut) figure en tête de chaque fiche ; elle se règle dans les [réglages](#reglages), et disparaît si on la laisse vide.
+
 ## Les classes du premier degré {#classes}
 
 Le bloc **Classes du premier degré** compte les classes de maternelle et d'élémentaire, sans les dispositifs ULIS ou UEMA : c'est l'ordre de grandeur des postes d'enseignant devant élèves (ETP), donc de l'**enveloppe** nécessaire. Il porte sur l'ensemble filtré (le département sans filtre).
@@ -190,6 +204,7 @@ Le bouton **Méthode et paramètres** explique tout le calcul et donne les taux 
 Le bouton **Réglages** (l'icône à curseurs) ouvre les réglages de la page, communs à toute l'équipe ; seul l'administrateur de l'outil les modifie.
 
 - **Seuils d'ouverture et de fermeture**, en élèves par classe (sans les élèves d'ULIS ni d'UEMA, sur les classes ordinaires) : une ligne par genre d'école (maternelle, élémentaire, primaire), et deux lignes facultatives pour les écoles **REP** et **REP+**, qui l'emportent sur le genre quand elles sont remplies (une valeur laissée vide reprend celle du genre). Laissez vide un seuil que vous n'appliquez pas ; les décimales sont permises (25,5). Le seuil de fermeture doit rester inférieur au seuil d'ouverture.
+- **Mention de diffusion** : le texte porté en tête des fiches PDF et des présentations (vide : aucune) ; trois propositions d'un clic.
 - **Prévisions des directeurs** : à partir de quel écart une prévision s'écarte notablement de la projection ou du constat (en élèves **et** en pourcentage de l'effectif ; 5 et 5 % par défaut).
 - **Marge de vigilance** : en élèves par classe, l'écart sous lequel une école est dite « proche » d'un seuil (1 par défaut ; 0 pour ne signaler que les seuils franchis).
 - **Taille minimale d'une école classée** parmi les 10 plus fortes hausses ou baisses (30 élèves par défaut).

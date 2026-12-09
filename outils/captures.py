@@ -383,6 +383,16 @@ async def main():
         await w.locator(".fenetre .pj-detail").scroll_into_view_if_needed()
         await capturer("carte-scolaire-college")
         await w.locator(".fenetre").get_by_role("button", name="Fermer").first.click()
+        # 0.38.0 : la fiche d'une école, prête à télécharger en PDF.
+        await w.get_by_role("button", name="Fiches").click()
+        await page.wait_for_timeout(600)
+        await w.locator(".fiches-choix").get_by_role("button", name="École").click()
+        await w.locator(".fiches-choix input[type=search]").fill("tilleuls")
+        await page.wait_for_timeout(300)
+        await w.locator(".courbes__suggestions button").first.click()
+        await page.wait_for_timeout(800)
+        await capturer("carte-scolaire-fiche")
+        await w.locator(".fenetre").get_by_role("button", name="Fermer").first.click()
         await w.get_by_role("tab", name="Écoles").click()
         # 0.31.0 : la feuille de route, ouverte sur « Vous êtes ici » (la 0.30 vue, la suite nouvelle).
         await ouvrir("&vue=0.30.1")

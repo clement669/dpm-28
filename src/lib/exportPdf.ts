@@ -27,10 +27,13 @@
  */
 import fontkit from "@pdf-lib/fontkit";
 import { PDFArray, PDFDocument, PDFFont, PDFHexString, PDFName, PDFPage, PDFString, rgb } from "pdf-lib";
-import marianneRegulier from "@gouvfr/dsfr/dist/fonts/Marianne-Regular.woff2?url";
-import marianneGras from "@gouvfr/dsfr/dist/fonts/Marianne-Bold.woff2?url";
-import marianneItalique from "@gouvfr/dsfr/dist/fonts/Marianne-Regular_Italic.woff2?url";
-import marianneGrasItalique from "@gouvfr/dsfr/dist/fonts/Marianne-Bold_Italic.woff2?url";
+// 0.38.0 : Marianne en WOFF et non en WOFF2. Le découpage des polices (pour n'intégrer que les
+// lettres utilisées) ne sait pas relire les glyphes d'un WOFF2 : le texte en Marianne sortait
+// invisible dans le PDF. Le WOFF garde les glyphes tels quels.
+import marianneRegulier from "@gouvfr/dsfr/dist/fonts/Marianne-Regular.woff?url";
+import marianneGras from "@gouvfr/dsfr/dist/fonts/Marianne-Bold.woff?url";
+import marianneItalique from "@gouvfr/dsfr/dist/fonts/Marianne-Regular_Italic.woff?url";
+import marianneGrasItalique from "@gouvfr/dsfr/dist/fonts/Marianne-Bold_Italic.woff?url";
 import liberationRegulier from "../polices/LiberationSans-Regular.ttf?url";
 import liberationGras from "../polices/LiberationSans-Bold.ttf?url";
 import liberationItalique from "../polices/LiberationSans-Italic.ttf?url";

@@ -7886,3 +7886,43 @@ html.modale-ouverte, html.modale-ouverte body { overflow: hidden; overscroll-beh
 .legende-evolution__triangles { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
 .legende-evolution__triangles svg { vertical-align: middle; }
 .carte-outil__evo .cs-barre__periode { flex-wrap: wrap; }
+
+/* §STYLE-FICHES — Version 0.38.0 : les fiches de la carte scolaire, toujours en clair, à la largeur d'une page A4. */
+.fiches-choix { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-bottom: 0.75rem; }
+.fiches-choix__liste { width: auto; max-width: 18rem; margin: 0; }
+.fiches-choix__pdf { margin: 0 0 0 auto !important; }
+.fiches-mentions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.pj-fiche { float: right; margin: 0 0 0.5rem 1rem !important; }
+.fiches-apercu { overflow-x: auto; padding: 1rem; border-radius: 0.5rem; background: #e5e5e5; }
+.fiche-cs {
+  --background-action-high-blue-france: #000091; --text-title-blue-france: #000091; --text-action-high-blue-france: #000091;
+  --text-default-grey: #3a3a3a; --text-title-grey: #161616; --text-mention-grey: #666; --border-default-grey: #ddd; --border-plain-grey: #3a3a3a;
+  --background-default-grey: #fff; --background-alt-grey: #f6f6f6; --background-alt-blue-france: #f5f5fe; --background-contrast-grey: #eee;
+  box-sizing: border-box; width: 21cm; margin: 0 auto; padding: 1.4cm 1.5cm 1.2cm; background: #fff; color: #3a3a3a; font-size: 10pt; line-height: 1.4;
+  box-shadow: 0 2px 10px rgba(0, 0, 18, 0.18); color-scheme: light;
+}
+.fiche-cs__tete { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1rem; margin-bottom: 0.6cm; padding-top: 0.15cm; padding-bottom: 0.35cm; border-bottom: 2px solid #000091; }
+.fiche-cs__institution { display: flex; flex-direction: column; font-size: 8.5pt; font-weight: 700; line-height: 1.35; color: #161616; }
+.fiche-cs__division { margin-top: 0.15rem; font-weight: 400; color: #666; }
+.fiche-cs__date { display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem; font-size: 8.5pt; color: #666; }
+.fiche-cs__mention { padding: 0.1rem 0.4rem; border: 1px solid #b34000; border-radius: 0.2rem; color: #b34000; font-weight: 700; font-size: 8pt; }
+.fiche-cs__titre { grid-column: 1 / -1; margin: 0.3cm 0 0; font-size: 18pt; line-height: 1.2; color: #000091; }
+.fiche-cs__sous-titre { grid-column: 1 / -1; margin: 0; font-size: 9.5pt; color: #666; }
+.fiche-cs__chiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3cm; margin-bottom: 0.45cm; }
+.fiche-cs__chiffre { display: flex; flex-direction: column; padding: 0.25cm 0.3cm; border-radius: 0.15cm; background: #f5f5fe; }
+.fiche-cs__chiffre-titre { font-size: 8pt; color: #666; }
+.fiche-cs__chiffre-valeur { font-size: 16pt; font-weight: 700; color: #000091; line-height: 1.25; }
+.fiche-cs__chiffre-detail { font-size: 8pt; color: #3a3a3a; }
+.fiche-cs__alerte { margin: 0 0 0.45cm; padding: 0.2cm 0.3cm; border-left: 3px solid #b34000; background: #fff4f3; font-size: 9pt; }
+.fiche-cs__bloc { margin-bottom: 0.45cm; }
+.fiche-cs__h2 { margin: 0 0 0.15cm; font-size: 11pt; color: #161616; }
+.fiche-cs__table { width: 100%; border-collapse: collapse; font-size: 8.5pt; font-variant-numeric: tabular-nums; }
+.fiche-cs__table th, .fiche-cs__table td { padding: 0.07cm 0.12cm; border-bottom: 1px solid #ddd; text-align: right; vertical-align: top; }
+.fiche-cs__table th[scope="row"], .fiche-cs__table thead th:first-child { text-align: left; }
+.fiche-cs__table thead th { font-size: 7.5pt; color: #666; border-bottom: 1.5px solid #3a3a3a; }
+.fiche-cs__projete { background: #f5f5fe; font-style: italic; }
+.fiche-cs__commune { display: block; font-size: 7.5pt; font-weight: 400; color: #666; }
+.fiche-cs__note { margin: 0.1cm 0 0; font-size: 8pt; color: #666; }
+.fiche-cs__pied { margin-top: 0.5cm; padding-top: 0.2cm; border-top: 1px solid #ddd; font-size: 7.5pt; color: #666; }
+.fiche-cs .courbe-pj__legende { display: none; }
+.fiche-cs__legende { margin: 0; font-size: 7.5pt; color: #666; }
