@@ -41,6 +41,20 @@ Les écoles fermées depuis comptent dans les totaux d'une rentrée passée et d
 
 > 💡 Les écoles privées **hors contrat** ne figurent pas dans les effectifs publiés par le ministère : elles ne comptent dans aucun chiffre de la page, ni comme ouvertures.
 
+## Les courbes en plein écran {#courbes}
+
+Le bouton **Courbes**, en haut de la page (ou **Plein écran** sur la courbe), ouvre les courbes sur tout l'écran. Elles portent sur les écoles de la page, filtres compris.
+
+![Les courbes en plein écran](captures/carte-scolaire-courbes.png)
+
+- **Mesure** : élèves, classes, élèves par classe, ou un niveau (maternelle, élémentaire, CP à CM2, ULIS).
+- **Comparer** : l'ensemble, ou jusqu'à six circonscriptions, communes ou écoles. Les plus grandes circonscriptions et communes sont proposées d'emblée ; ajoutez ou retirez les autres d'un clic (le champ « Ajouter… » cherche par nom, commune ou UAI). Chaque courbe garde sa couleur tant qu'elle reste affichée.
+- **Depuis** : 2009, les 10 ou les 5 dernières années.
+- **Projection** et **Fourchette** : la suite en pointillés jusqu'à la rentrée projetée (onglet Projections), avec les mesures simulées, et la bande de la fourchette.
+- **Base 100** : chaque courbe vaut 100 à sa première rentrée ; on compare alors des évolutions (une commune qui perd 20 % de ses élèves), et non des tailles.
+
+Survolez la courbe (ou, au clavier, utilisez les flèches gauche et droite) : une bulle donne, pour la rentrée visée, la valeur de chaque courbe. **Voir le tableau** donne tous les chiffres. Échap ou la croix referme la vue ; vos choix sont retenus sur votre poste.
+
 ## Les classes du premier degré {#classes}
 
 Le bloc **Classes du premier degré** compte les classes de maternelle et d'élémentaire, sans les dispositifs ULIS ou UEMA : c'est l'ordre de grandeur des postes d'enseignant devant élèves (ETP), donc de l'**enveloppe** nécessaire. Il porte sur l'ensemble filtré (le département sans filtre).

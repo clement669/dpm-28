@@ -6,6 +6,18 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.36.0 — les courbes en plein écran (9 décembre 2026)
+
+- Bouton **Courbes** (et **Plein écran** sur la courbe de la page) : les courbes de la carte
+  scolaire sur tout l'écran, pour les écoles de la page (filtres compris).
+  - **Mesure** : élèves, classes, élèves par classe, maternelle, élémentaire, CP à CM2, ULIS.
+  - **Comparer** l'ensemble, ou jusqu'à six circonscriptions, communes ou écoles (recherche par
+    nom, commune ou UAI) ; couleurs dans un ordre fixe, vérifiées pour les daltonismes.
+  - **Projection** et **Fourchette** jusqu'à la rentrée projetée, mesures simulées comprises ;
+    **Base 100** pour comparer des évolutions ; période depuis 2009, 10 ou 5 ans.
+  - Bulle de lecture au survol (ou aux flèches du clavier), étiquettes en bout de courbe, légende,
+    **Voir le tableau** ; les courbes glissent d'une mesure à l'autre.
+
 ## 0.35.4 — courbes, justesse, écoles fermées, fenêtres sur téléphone (9 décembre 2026)
 
 - **Courbes des projections** : celle des élèves de l'ensemble dans l'onglet Projections, et celle

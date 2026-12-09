@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-725 repères, en 97 domaines.
+729 repères, en 98 domaines.
 
 ## ACCUEIL
 
@@ -339,6 +339,14 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§COURBE-PROJECTION` | Version 0.35.4 : une courbe qui se prolonge dans l'avenir. | `src/components/CourbeProjection.tsx` |
+
+## COURBES
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§COURBES` | Version 0.36.0 (lot 22) : les séries de la vue en courbes plein écran. | `src/lib/courbes.ts` |
+| `§COURBES-SERIE` | La série d'un ensemble d'écoles : les rentrées publiées (`completes`, écoles | `src/lib/courbes.ts` |
+| `§COURBES-VUE` | Version 0.36.0 (lot 22) : la vue en courbes plein écran de la carte scolaire. | `src/components/VueCourbes.tsx` |
 
 ## COURRIEL
 
@@ -1076,6 +1084,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-CORRECTEUR` | Lot 18 : soulignements, bulle de correction, zones corrigées, page du correcteur. | `src/styles/app.css` |
 | `§STYLE-CORRECTIONS-0-31-2` | Version 0.31.2 : trois défauts d'affichage relevés par Clément. | `src/styles/app.css` |
 | `§STYLE-COURBE-PROJECTION` | Version 0.35.4 : les courbes prolongées par la projection. | `src/styles/app.css` |
+| `§STYLE-COURBES-VUE` | Version 0.36.0 : la vue en courbes plein écran. | `src/styles/app.css` |
 | `§STYLE-COURRIERS` | Lot 16 : la page des courriers, sa feuille A4, son ruban et ses étiquettes | `src/styles/app.css` |
 | `§STYLE-COURRIERS-SUGGESTIONS` | Version 0.18.1 : la palette, le sélecteur de champ, le modèle Word au clic, les conflits | `src/styles/app.css` |
 | `§STYLE-CURSEUR-TON` | Lot 7 : curseur de ton | `src/styles/app.css` |

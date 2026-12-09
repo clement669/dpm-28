@@ -18,6 +18,7 @@ import { FenetreDansLeTemps, CourbeEcole } from "../components/HistoriqueEcole";
 import { PanneauLateral } from "../components/PanneauLateral";
 import { EnveloppeClasses } from "../components/EnveloppeCS";
 import { Fenetre } from "../components/Fenetre";
+import { VueCourbes } from "../components/VueCourbes";
 import { MethodeProjections, OngletProjections, OptionsProjection, useProjections } from "../components/ProjectionsCS";
 import { useMagasin } from "../donnees/magasin";
 import { useSeries } from "../hooks/useSeries";
@@ -143,6 +144,12 @@ export function CarteScolaire() {
   const completes = useMemo(() => rentrees.filter((r) => r.complete).map((r) => r.an).sort((a, b) => a - b), [rentrees]);
   const mvts = useMemo(() => mouvements(ensembleHisto, ecoles, completes, de, ref), [ensembleHisto, ecoles, completes, de, ref]);
   const [voirMouvements, setVoirMouvements] = useState(false);
+  // 0.36.0 : la vue en courbes plein écran, avec une ligne projetée par école (sans regroupement des RPI).
+  const [courbes, setCourbes] = useState(false);
+  const lignesEcoles = useMemo(
+    () => (courbes ? lignesProjection(ensemble, pr, biaisMoyen(pr.controles), { corriger: vue.projection.corriger, rpi: false }, reglagesCS, vue.projection.mesures) : []),
+    [courbes, ensemble, pr, vue.projection.corriger, vue.projection.mesures, m.configuration[CLE_REGLAGES_CS]],
+  );
   const projection = (o: Partial<OptionsProjection>) => changer({ projection: { ...vue.projection, ...o } });
   const mesurer = (l: LigneProj, delta: number) => projection({ mesures: changerMesure(vue.projection.mesures, l, delta) });
   const visibles = useMemo(() => trier(filtrees.filter((l) => l.a || vue.filtres.fermees), vue.tri, vue.croissant), [filtrees, vue.tri, vue.croissant, vue.filtres.fermees]);
@@ -174,6 +181,7 @@ export function CarteScolaire() {
           <p className="texte-intro texte-discret fr-mb-0">Les écoles d'Eure-et-Loir dans le temps : effectifs, classes, élèves par classe, depuis la rentrée 2009.</p>
         </div>
         <div className="entete-page__boutons">
+          <button type="button" className="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-line-chart-line" onClick={() => setCourbes(true)}>Courbes</button>
           <button type="button" className="fr-btn fr-btn--tertiary fr-btn--icon-left fr-icon-equalizer-line" onClick={() => setReglages(true)}>Réglages</button>
         </div>
       </div>
@@ -280,6 +288,7 @@ export function CarteScolaire() {
           />
 
           <section className="bloc cs-courbe" aria-label="Évolution de l'ensemble">
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-fullscreen-line cs-courbe__plein" onClick={() => setCourbes(true)}>Plein écran</button>
             <CourbeEcole serie={courbe} edDepartement={s.edDepartement} largeur={1100} />
           </section>
 
@@ -331,6 +340,18 @@ export function CarteScolaire() {
       )}
 
       {reglages && <ReglagesCarteScolaire onFermer={() => setReglages(false)} />}
+      {courbes && (
+        <VueCourbes
+          ecoles={ensembleHisto}
+          lignes={lignesEcoles}
+          completes={completes}
+          pr={pr}
+          corriger={vue.projection.corriger}
+          biais={biaisMoyen(pr.controles)}
+          filtre={nombreFiltres(vue.filtres) > 0}
+          onFermer={() => setCourbes(false)}
+        />
+      )}
       {voirMouvements && (
         <Fenetre titre={`Écoles fermées et ouvertes, ${libellePeriode}`} onFermer={() => setVoirMouvements(false)} large>
           <p className="fr-text--sm">

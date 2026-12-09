@@ -353,6 +353,18 @@ async def main():
         await page.wait_for_timeout(300)
         await w.locator(".pj-outils").evaluate("e => { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -90); }")
         await capturer("carte-scolaire-previsions")
+        # 0.36.0 : la vue en courbes plein écran, trois communes comparées en base 100.
+        await w.get_by_role("button", name="Courbes", exact=True).click()
+        await page.wait_for_timeout(800)
+        await w.locator(".courbes").get_by_role("button", name="Communes").click()
+        await w.locator("#courbes-base100").check(force=True)
+        await page.wait_for_timeout(700)
+        svg = await w.locator(".courbes__graphique svg").bounding_box()
+        await page.mouse.move(svg["x"] + svg["width"] * 0.55, svg["y"] + 120)
+        await page.wait_for_timeout(400)
+        await capturer("carte-scolaire-courbes")
+        await page.keyboard.press("Escape")
+        await page.wait_for_timeout(300)
         await w.get_by_role("tab", name="Écoles").click()
         # 0.31.0 : la feuille de route, ouverte sur « Vous êtes ici » (la 0.30 vue, la suite nouvelle).
         await ouvrir("&vue=0.30.1")
