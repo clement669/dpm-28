@@ -29,7 +29,7 @@
   .aide { color: var(--gris); font-size: .8rem; margin-bottom: .35rem; }
   input { font: inherit; padding: .5rem .75rem; border: 0; border-bottom: 2px solid #3a3a3a; border-radius: .25rem .25rem 0 0; background: #eee; }
   input:focus { outline: 2px solid #0a76f6; outline-offset: 2px; }
-  .actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+  .champ.actions { flex-direction: row; gap: 1rem; align-items: center; flex-wrap: wrap; }
   button { font: inherit; font-weight: 600; padding: .55rem 1.25rem; border-radius: 0; cursor: pointer; border: 1px solid var(--bleu); }
   button.principal { background: var(--bleu); color: #fff; }
   button.principal:hover { background: #1212ff; }
@@ -249,8 +249,9 @@ function verdict(e) {
   let t, classe;
   if (ok("grist-cle")) {
     const seulPs = !voies("grist-cle").includes("logiciel");
-    t = `<strong>La voie est libre pour un Pilotage DPM hors navigateur.</strong> Grist reconnaît votre clé depuis ce poste${seulPs ? ", mais seulement par PowerShell : le logiciel devra passer par la pile réseau de Windows (proxy automatique)" : ""}.`;
-    t += ok("albert") ? " Albert répond aussi." : " Albert ne répond pas (voir le détail).";
+    t = `<strong>La voie est libre pour un Pilotage DPM hors navigateur.</strong> Grist reconnaît votre clé depuis ce poste${seulPs ? ", mais seulement par PowerShell : le logiciel devra passer par la pile réseau de Windows, comme Edge et Excel" : ""}.`;
+    const albertCle = $("cle-albert").value.trim();
+    t += !ok("albert") ? " Albert ne répond pas (voir le détail)." : albertCle ? " Albert répond aussi." : " Albert est joignable (avec sa clé, le diagnostic dira s'il répond vraiment).";
     classe = "ok";
   } else if (ok("grist-reseau")) {
     t = "<strong>Grist est joignable, mais la clé n'a pas été acceptée</strong> (ou n'a pas été saisie) : voir le détail.";
@@ -267,12 +268,21 @@ function verdict(e) {
 
 $("formulaire").addEventListener("submit", lancer);
 $("copier").addEventListener("click", async () => {
+  const texte = rapport.join("\n");
+  let copie = false;
   try {
-    await navigator.clipboard.writeText(rapport.join("\n"));
-    $("etat").textContent = "Rapport copié : collez-le dans la conversation.";
+    await navigator.clipboard.writeText(texte);
+    copie = true;
   } catch {
-    $("etat").textContent = "La copie a échoué : faites une capture d'écran.";
+    // Ancienne méthode, si le presse-papiers moderne est refusé.
+    const z = document.createElement("textarea");
+    z.value = texte;
+    document.body.appendChild(z);
+    z.select();
+    copie = document.execCommand("copy");
+    z.remove();
   }
+  $("etat").textContent = copie ? "Rapport copié : collez-le dans la conversation." : "La copie a échoué : faites une capture d'écran.";
 });
 dessiner({});
 infosPoste();
