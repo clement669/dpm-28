@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-772 repères, en 108 domaines.
+777 repères, en 109 domaines.
 
 ## ACCUEIL
 
@@ -910,6 +910,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PREVISIONS-HOOK` | Version 0.35.2 : les prévisions des directeurs et les photos de la carte | `src/hooks/useTablesCS.ts` |
 | `§PREVISIONS-IMPORT` | Version 0.35.2 : la fenêtre d'import des prévisions des directeurs | `src/components/ImportPrevisions.tsx` |
 | `§PREVISIONS-LECTURE` | Une feuille du tableau des prévisions. `ecoles` sert à retrouver une école | `src/lib/previsions.ts` |
+| `§PREVISIONS-ONDE` | Version 0.42.0 : l'extraction « Consultation des prévisions au niveau | `src/lib/previsions.ts` |
 
 ## PROCEDURES
 
@@ -1232,6 +1233,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-VERROU` | Version 0.35.4 : fenêtres et panneaux défilent seuls, la page derrière reste immobile (téléphone compris). | `src/styles/app.css` |
 | `§STYLE-VISIO-COURRIEL-CALENDRIER` | Lot 13 : visio, courriel, calendrier officiel, sauvegarde | `src/styles/app.css` |
 | `§STYLE-VISITE-GUIDEE` | Lot 8 : visite guidée | `src/styles/app.css` |
+| `§STYLE-ZOOM-ANNEES` | 0.42.0 : le curseur des rentrées sous l'axe (§ZOOM-ANNEES). | `src/styles/app.css` |
 
 ## SVG
 
@@ -1278,6 +1280,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-39` | Tests des versions 0.39 : écoles fragiles, structures pédagogiques, marge par école. | `src/lib/lot039.test.ts` |
 | `§TESTS-0-40` | Tests des versions 0.40 : la liste des mesures et les scénarios partagés. | `src/lib/lot040.test.ts` |
 | `§TESTS-0-41` | Tests des versions 0.41 : les naissances par commune, les collèges par Secto. | `src/lib/lot041.test.ts` |
+| `§TESTS-0-42` | Tests de la version 0.42 : le zoom des courbes, l'extraction ONDE des prévisions. | `src/lib/lot042.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |
 | `§TESTS-LOT11` | Tests du lot 11 : tableaux de congés, calendrier, reprise du fichier Excel. | `src/lib/lot11.test.ts` |
@@ -1320,3 +1323,10 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§WIDGETS-SORTIE` | Le temps avant l'heure de sortie de la division (réglée dans « Gérer l'équipe »). | `src/lib/widgets.ts` |
 | `§WIDGETS-VACANCES` | Jours avant les prochaines vacances (ou la reprise, pendant). | `src/lib/widgets.ts` |
 | `§WIDGETS-WEEKEND` | Le temps avant le week-end, compté jusqu'à l'heure de sortie du vendredi. | `src/lib/widgets.ts` |
+
+## ZOOM
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§ZOOM-ANNEES` | Version 0.42.0 : zoomer sur les années d'une courbe, directement sur son axe. | `src/components/CurseurAnnees.tsx` |
+| `§ZOOM-FENETRE` | L'intervalle affiché, d'après les rentrées disponibles (triées) et le choix : une | `src/components/CurseurAnnees.tsx` |

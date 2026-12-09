@@ -17,6 +17,7 @@
  *  - Les courbes glissent d'une mesure à l'autre (transition des tracés).
  *  - Les choix sont retenus sur le poste (`dpm-courbes`).
  */
+import { CurseurAnnees, fenetreAnnees, useZoom, versZoom } from "./CurseurAnnees";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useVerrouDefilement } from "../hooks/useVerrouDefilement";
 import type { EcoleCS } from "../lib/carteScolaire";
@@ -180,7 +181,7 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
   const choisir = (c: string[]) => changer({ choix: { ...r.choix, [dimension]: c } });
 
   // La couleur suit l'entité (sa place dans le choix), jamais son rang de taille.
-  const series: Serie[] = useMemo(() => {
+  const seriesToutes: Serie[] = useMemo(() => {
     const parUai = new Map(lignes.map((l) => [l.ecoles[0].uai, l]));
     return choisis.map((k, i) => {
       const x = liste.find((y) => y.cle === k)!;
@@ -194,14 +195,22 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
             const etats = cs.map((c) => pc.projections.get(c.uai)?.annees.get(an));
             if (etats.every((e): e is AnneeCollege => !!e)) pts.push({ an, valeur: etats.reduce((s, e) => s + valeurCollege(e, r.mesureCollege), 0), nature: "projetee" });
           }
-        const vus = pts.filter((p) => !r.depuis || p.an >= derniere - r.depuis);
-        return { cle: k, libelle: x.libelle, couleur: COULEURS_SERIES[i % COULEURS_SERIES.length], points: r.base100 ? enBase100(vus) : vus };
+        return { cle: k, libelle: x.libelle, couleur: COULEURS_SERIES[i % COULEURS_SERIES.length], points: pts };
       }
       const ls = x.ecoles.map((e) => parUai.get(e.uai)).filter((l): l is LigneProj => !!l);
-      const pts = serieEnsemble(x.ecoles, ls, completes, pr, { projection: r.projection, fourchette: r.fourchette, corriger }, biais, r.mesure).filter((p) => !r.depuis || p.an >= derniere - r.depuis);
-      return { cle: k, libelle: x.libelle, couleur: COULEURS_SERIES[i % COULEURS_SERIES.length], points: r.base100 ? enBase100(pts) : pts };
+      const pts = serieEnsemble(x.ecoles, ls, completes, pr, { projection: r.projection, fourchette: r.fourchette, corriger }, biais, r.mesure);
+      return { cle: k, libelle: x.libelle, couleur: COULEURS_SERIES[i % COULEURS_SERIES.length], points: pts };
     });
-  }, [choisis.join("|"), liste, lignes, completes, pr, r.projection, r.fourchette, r.mesure, r.base100, r.depuis, corriger, biais, derniere, r.degre, r.mesureCollege, pc]);
+  }, [choisis.join("|"), liste, lignes, completes, pr, r.projection, r.fourchette, r.mesure, corriger, biais, r.degre, r.mesureCollege, pc]);
+
+  // 0.42.0 : les rentrées affichées, choisies sur l'axe (§ZOOM-ANNEES) ; la base 100 part de la première.
+  const [zoom, setZoom] = useZoom(`courbes-${r.degre}`);
+  const tousAns = [...new Set(seriesToutes.flatMap((x) => x.points.map((p) => p.an)))].sort((a, b) => a - b);
+  const fenetre = tousAns.length ? fenetreAnnees(tousAns, zoom) : null;
+  const series: Serie[] = seriesToutes.map((x) => {
+    const vus = fenetre ? x.points.filter((p) => p.an >= fenetre.debut && p.an <= fenetre.fin) : x.points;
+    return { ...x, points: r.base100 ? enBase100(vus) : vus };
+  });
 
   const mesure = r.degre === "colleges" ? { ...MESURES_COLLEGES.find((m) => m.cle === r.mesureCollege)!, unite: "élèves" } : MESURES_COURBES.find((m) => m.cle === r.mesure)!;
   const unite = r.base100 ? "(base 100)" : mesure.unite;
@@ -223,7 +232,7 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
   const [vise, setVise] = useState<number | null>(null);
 
   const etroit = taille.l < 640;
-  const m = { g: etroit ? 44 : 64, d: series.length <= 4 && !etroit ? 170 : 20, h: 16, b: 34 };
+  const m = { g: etroit ? 44 : 64, d: series.length <= 4 && !etroit ? 170 : 48, h: 16, b: 52 };
   const valeurs = series.flatMap((s) => s.points.flatMap((p) => [p.valeur, p.bas ?? p.valeur, p.haut ?? p.valeur]));
   const graduations = valeurs.length ? graduer(Math.min(...valeurs), Math.max(...valeurs)) : [0, 1];
   const yBas = graduations[0];
@@ -313,9 +322,12 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
         <div className="courbes__champ">
           <span className="fr-label">Depuis</span>
           <div className="cs-barre__periode courbes__segments" role="group" aria-label="Depuis">
-            {[[0, "2009"], [10, "10 ans"], [5, "5 ans"]].map(([v, l]) => (
-              <button key={v} type="button" aria-pressed={r.depuis === v} onClick={() => changer({ depuis: v as number })}>{l}</button>
-            ))}
+            {[[0, tousAns[0] ? String(tousAns[0]) : "Tout"], [10, "10 ans"], [5, "5 ans"]].map(([v, l]) => {
+              const debut = v ? derniere - (v as number) : null;
+              return (
+                <button key={v} type="button" aria-pressed={(zoom.debut ?? null) === debut && zoom.fin === null} onClick={() => setZoom({ debut, fin: null })}>{l}</button>
+              );
+            })}
           </div>
         </div>
         <div className="courbes__interrupteurs">
@@ -407,8 +419,9 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
                 </g>
               ))}
               {ans.filter((_, i) => i % pasX === (ans.length - 1) % pasX).map((a) => (
-                <text key={a} x={X(a)} y={taille.h - 10} textAnchor="middle" className="courbes__axe">{a}</text>
+                <text key={a} x={X(a)} y={taille.h - 28} textAnchor="middle" className="courbes__axe">{a}</text>
               ))}
+              {fenetre && tousAns.length > 2 && <CurseurAnnees ans={tousAns} fenetre={fenetre} x={X} gauche={m.g} droite={taille.l - m.d} y={taille.h - 10} onChange={(d, f) => setZoom(versZoom(tousAns, d, f))} classe="zoom" />}
               {r.projection && (() => {
                 // La zone projetée, à peine teintée.
                 const debut = Math.min(...series.flatMap((s) => s.points.filter((p) => p.nature === "projetee").map((p) => p.an)));
@@ -423,7 +436,8 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
                   ? `M${X(ancre.an)},${Y(ancre.valeur)} ${proj.map((p) => `L${X(p.an)},${Y(p.haut!)}`).join(" ")} ${[...proj].reverse().map((p) => `L${X(p.an)},${Y(p.bas!)}`).join(" ")} Z`
                   : "";
                 return (
-                  <g key={s.cle} style={{ color: s.couleur }}>
+                  // Le zoom redessine la courbe d'un coup (pas de glissement des points, qui décrocheraient du trait).
+                  <g key={`${s.cle}:${fenetre?.debut}-${fenetre?.fin}`} style={{ color: s.couleur }}>
                     {bande && <path d={bande} className="courbes__bande" />}
                     <path d={chemin(passe)} className="courbes__ligne" />
                     {suite.length > 1 && <path d={chemin(suite)} className="courbes__ligne courbes__ligne--suite" />}

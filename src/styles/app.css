@@ -7843,6 +7843,16 @@ html.modale-ouverte, html.modale-ouverte body { overflow: hidden; overscroll-beh
 .courbe-pj__valeur { font-size: 13px; font-weight: 700; fill: var(--text-title-blue-france); }
 .courbe-pj__legende { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: 0.75rem; color: var(--text-mention-grey); }
 .courbe-pj__legende > span { display: inline-flex; align-items: center; gap: 0.375rem; }
+/* §STYLE-ZOOM-ANNEES — 0.42.0 : le curseur des rentrées sous l'axe (§ZOOM-ANNEES). */
+.zoom__rail { stroke: var(--border-default-grey); stroke-width: 3; stroke-linecap: round; }
+.zoom__plage { stroke: var(--border-active-blue-france); stroke-width: 3; stroke-linecap: round; opacity: 0.55; }
+.zoom__poignee { fill: var(--background-default-grey); stroke: var(--border-active-blue-france); stroke-width: 2.5; cursor: ew-resize; touch-action: none; transition: r 0.12s ease; }
+.zoom__poignee:hover, .zoom__poignee:focus-visible { r: 9; fill: var(--background-action-low-blue-france); outline: none; }
+.zoom__poignee:focus-visible { stroke-width: 3.5; }
+.zoom__dehors { font-size: 12px; fill: var(--text-mention-grey); cursor: pointer; }
+.zoom__dehors:hover { fill: var(--text-action-high-blue-france); text-decoration: underline; }
+.courbe-pj__tout { margin-left: auto; padding: 0; border: 0; background: none; color: var(--text-action-high-blue-france); font: inherit; text-decoration: underline; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .zoom__poignee { transition: none; } }
 .courbe-pj__pastille { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--background-action-high-blue-france); }
 .courbe-pj__pastille--connue { background: var(--background-default-grey); box-shadow: inset 0 0 0 2px var(--background-action-high-blue-france); }
 .courbe-pj__pastille--bande { width: 1rem; border-radius: 0.125rem; background: var(--background-action-high-blue-france); opacity: 0.2; }

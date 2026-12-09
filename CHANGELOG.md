@@ -6,6 +6,18 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.42.0 — le zoom des courbes, l'extraction ONDE (9 décembre 2026)
+
+- **Zoomer sur des années** : sous l'axe de chaque courbe (projections, détail d'une école, collèges,
+  courbes en plein écran), deux ronds à faire glisser donnent la première et la dernière rentrée
+  affichées ; l'échelle s'ajuste aux années visibles. La rentrée suivante est écrite juste au-delà,
+  pour élargir d'un clic ; **Tout afficher** remet tout. Clavier : flèches, Page préc./suiv., Début, Fin.
+  Le zoom est retenu sur le poste ; fiches PDF et présentation le reprennent.
+- **Importer des prévisions** lit l'**extraction d'ONDE** (.csv) telle quelle : niveaux hors ULIS,
+  ULIS, dispositifs et total ; rentrée déduite de la période de traitement ; validations directeur,
+  IEN et DASEN comptées ; écoles sans saisie écartées ; élèves de maternelle sur la ligne ULIS signalés.
+- Sur un téléphone, la courbe des projections prend la largeur de l'écran.
+
 ## 0.41.1 — les 6e d'après Secto (9 décembre 2026)
 
 - **Importer Secto** (onglet Collèges) : un ou plusieurs classeurs Secto (bassin, ou départemental

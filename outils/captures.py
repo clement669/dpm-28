@@ -348,6 +348,16 @@ async def main():
         await page.wait_for_timeout(600)
         await w.locator(".cs-onglets").evaluate("e => { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -90); }")
         await capturer("carte-scolaire-projections")
+        # 0.42.0 : le zoom des années, sur la courbe des projections (la rentrée suivante écrite au-delà).
+        courbe = w.locator(".courbe-pj").first
+        await courbe.locator(".zoom__poignee").first.focus()
+        for _ in range(7):
+            await page.keyboard.press("ArrowRight")
+        await page.wait_for_timeout(600)
+        await courbe.screenshot(path=str(SORTIE / "carte-scolaire-zoom.png"), animations="disabled")
+        print("capture : carte-scolaire-zoom")
+        await courbe.locator(".courbe-pj__tout").click()
+        await page.wait_for_timeout(300)
         await w.get_by_role("button", name="École élémentaire des Tilleuls", exact=True).click()
         await page.wait_for_timeout(600)
         await w.get_by_role("button", name="Une classe de moins").click()

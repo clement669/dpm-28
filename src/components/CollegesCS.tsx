@@ -173,7 +173,7 @@ export function OngletColleges({ liste, pc, cible, secteursImportes, affectation
       </div>
       <section className="bloc pj-courbe" aria-label="Collégiens dans le temps">
         <h3 className="fr-h6 fr-mb-1w">Collégiens {visibles.length === liste.length ? "du département" : "des collèges affichés"}, jusqu'à {cible}</h3>
-        <CourbeProjection titre="Collégiens dans le temps" unite="élèves" points={courbeColleges(visibles, pc, cible)} />
+        <CourbeProjection titre="Collégiens dans le temps" unite="élèves" points={courbeColleges(visibles, pc, cible)} usage="colleges" />
       </section>
       <div className="fr-table fr-table--sm fr-table--no-caption cs-tableau">
         <div className="fr-table__wrapper">
@@ -260,7 +260,7 @@ function DetailCollege({ college: c, p, pc, cible, onFermer }: { college: Colleg
           </div>
         </div>
       </div>
-      <CourbeProjection titre={`Élèves de ${c.nom}`} unite="élèves" hauteur={170} largeur={840} points={courbeColleges([c], pc, cible)} />
+      <CourbeProjection titre={`Élèves de ${c.nom}`} unite="élèves" hauteur={170} largeur={840} points={courbeColleges([c], pc, cible)} usage="colleges" />
       {p?.secto && (
         <p className="fr-text--sm pj-justesse">
           <strong>Secto</strong> : {p.secto.affectes.toLocaleString("fr-FR")} élèves de CM2 affectés à ce collège pour la rentrée {p.secto.rentree}, multipliés par le taux d'arrivée{" "}

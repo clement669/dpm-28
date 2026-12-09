@@ -13,6 +13,7 @@ import { useMagasin } from "../donnees/magasin";
 import { EcoleCS } from "../lib/carteScolaire";
 import { COLONNES_PREVISIONS, FeuillePrevisions, lireFeuillePrevisions, LignePrevision, Prevision, versLigneGrist } from "../lib/previsions";
 import { lireClasseurBrut } from "../technique/importConges";
+import { lireCsv } from "../lib/naissances";
 import { Fenetre } from "./Fenetre";
 
 const LIBELLES: Record<string, string> = Object.fromEntries(COLONNES_PREVISIONS.map((c) => [c.cle, c.colonne || (c.cle === "nom" ? "Nom" : "Commune")]));
@@ -39,7 +40,9 @@ export function ImportPrevisions({ ecoles, existantes, rentreeParDefaut, onFait,
     }
     try {
       const connues = ecoles.map((e) => ({ uai: e.uai, nom: e.nom, commune: e.commune }));
-      const lues = lireClasseurBrut(octets)
+      // 0.42.0 : un CSV (l'extraction d'ONDE, par exemple) se lit comme une feuille.
+      const feuillesBrutes = /\.(csv|txt)$/i.test(f.name) ? [{ nom: f.name, lignes: lireCsv(decoderTexte(octets)) }] : lireClasseurBrut(octets);
+      const lues = feuillesBrutes
         .map((x) => ({ nom: x.nom, ...lireFeuillePrevisions(x.lignes, connues, x.nom) }))
         .filter((x): x is FeuillePrevisions & { nom: string } => Array.isArray(x.lignes));
       if (!lues.some((x) => x.lignes.length)) {
@@ -54,7 +57,7 @@ export function ImportPrevisions({ ecoles, existantes, rentreeParDefaut, onFait,
       const r = lues.map((x) => x.rentree).find((x) => x !== null);
       setRentree(String(r ?? rentreeParDefaut));
     } catch {
-      setErreur("Ce fichier n'a pas pu être lu. Il faut un classeur Excel (.xlsx ou .xlsm).");
+      setErreur("Ce fichier n'a pas pu être lu. Il faut un classeur Excel (.xlsx ou .xlsm) ou un fichier .csv (l'extraction d'ONDE, par exemple).");
     }
   };
 
@@ -75,6 +78,7 @@ export function ImportPrevisions({ ecoles, existantes, rentreeParDefaut, onFait,
       ignorees: [...new Set(feuilles.flatMap((f) => f.ignorees))],
       orphelines: feuilles.flatMap((f) => f.orphelines),
       eleves: lignes.reduce((s, l) => s + l.total, 0),
+      onde: feuilles.find((f) => f.format === "onde"),
       remplacees: existantes.filter((p) => p.rentree === an && lignes.some((l) => l.uai === p.uai)),
     };
   }, [feuilles, lignes, ecoles, existantes, an]);
@@ -107,12 +111,12 @@ export function ImportPrevisions({ ecoles, existantes, rentreeParDefaut, onFait,
   return (
     <Fenetre titre="Importer les prévisions des directeurs" onFermer={onFermer} large>
       <p className="fr-text--sm">
-        Choisissez le <strong>tableau Excel des prévisions</strong>, tel que vous l'avez : une ligne par école, avec son UAI ou son nom, et ses effectifs prévus par niveau ou au total. Les colonnes sont reconnues par leur intitulé, même rédigé librement (« Prév. CP 2027 », « Nombre de classes »…) ; toutes les feuilles du fichier sont lues.
+        Choisissez l'<strong>extraction des prévisions d'ONDE</strong> (« Consultation des prévisions au niveau départemental », .csv, telle quelle) ou votre <strong>tableau Excel des prévisions</strong> : une ligne par école, avec son UAI ou son nom, et ses effectifs prévus par niveau ou au total. Les colonnes sont reconnues par leur intitulé, même rédigé librement (« Prév. CP 2027 », « Nombre de classes »…) ; toutes les feuilles du fichier sont lues.
         Rien n'est enregistré avant votre confirmation.
       </p>
       <div className="fr-upload-group fr-mb-2w">
-        <label className="fr-label" htmlFor="import-previsions">Fichier Excel<span className="fr-hint-text">.xlsx ou .xlsm (un fichier .xls est à enregistrer d'abord au format .xlsx)</span></label>
-        <input className="fr-upload" type="file" id="import-previsions" accept=".xlsx,.xlsm,.xls" onChange={(e) => {
+        <label className="fr-label" htmlFor="import-previsions">Fichier des prévisions<span className="fr-hint-text">.csv (extraction ONDE), .xlsx ou .xlsm (un fichier .xls est à enregistrer d'abord au format .xlsx)</span></label>
+        <input className="fr-upload" type="file" id="import-previsions" accept=".csv,.txt,.xlsx,.xlsm,.xls" onChange={(e) => {
           void lire(e.target.files?.[0]);
           e.target.value = "";
         }} />
@@ -129,7 +133,20 @@ export function ImportPrevisions({ ecoles, existantes, rentreeParDefaut, onFait,
             {fichier}{feuilles.length > 1 ? ` (${feuilles.filter((f) => f.lignes.length).length} feuilles)` : ""} : <strong>{pl(lignes.length, "école")}</strong>, {bilan.eleves.toLocaleString("fr-FR")} élèves prévus.
           </p>
           <ul className="fr-text--sm">
-            <li>Colonnes reconnues : {bilan.reconnues.map((c) => LIBELLES[c]).join(", ")}.</li>
+            {bilan.onde ? (
+              <>
+                <li>Extraction ONDE reconnue : élèves hors ULIS par niveau, ULIS, dispositifs (UEMA, UEEA…) et total ; rentrée {bilan.onde.rentree ?? "à préciser"} (l'année qui suit la période de traitement).</li>
+                {bilan.onde.validations && (
+                  <li>
+                    Validées par le directeur : {bilan.onde.validations.directeur} sur {bilan.onde.validations.ecoles} ; par l'IEN : {bilan.onde.validations.ien} ; par le DASEN : {bilan.onde.validations.dasen}.
+                  </li>
+                )}
+                {(bilan.onde.nonSaisies?.length ?? 0) > 0 && <li className="texte-discret">{pl(bilan.onde.nonSaisies!.length, "école")} sans prévision saisie dans ONDE, laissée{bilan.onde.nonSaisies!.length > 1 ? "s" : ""} de côté : {bilan.onde.nonSaisies!.slice(0, 4).join(", ")}{bilan.onde.nonSaisies!.length > 4 ? "…" : ""}.</li>}
+                {(bilan.onde.alertes?.length ?? 0) > 0 && bilan.onde.alertes!.map((a) => <li key={a} className="texte-erreur">{a}.</li>)}
+              </>
+            ) : (
+              <li>Colonnes reconnues : {bilan.reconnues.map((c) => LIBELLES[c]).join(", ")}.</li>
+            )}
             {bilan.ignorees.length > 0 && <li className="texte-discret">Colonnes en double laissées de côté (je retiens celles qui parlent de prévision ou de l'année la plus lointaine) : {bilan.ignorees.slice(0, 8).join(", ")}{bilan.ignorees.length > 8 ? "…" : ""}.</li>}
             {bilan.inconnues.length > 0 && <li>{pl(bilan.inconnues.length, "école")} absente{bilan.inconnues.length > 1 ? "s" : ""} de la carte scolaire (gardée{bilan.inconnues.length > 1 ? "s" : ""} quand même) : {bilan.inconnues.slice(0, 4).map((l) => l.libelle || l.uai).join(", ")}{bilan.inconnues.length > 4 ? "…" : ""}.</li>}
             {bilan.orphelines.length > 0 && <li className="texte-erreur">{pl(bilan.orphelines.length, "ligne")} sans école reconnue, laissée{bilan.orphelines.length > 1 ? "s" : ""} de côté : {bilan.orphelines.slice(0, 5).join(" ; ")}{bilan.orphelines.length > 5 ? "…" : ""}. Ajoutez l'UAI dans le tableau pour les reprendre.</li>}
@@ -151,4 +168,13 @@ export function ImportPrevisions({ ecoles, existantes, rentreeParDefaut, onFait,
       </ul>
     </Fenetre>
   );
+}
+
+/** Un CSV en texte : UTF-8 (avec ou sans marque), sinon Windows-1252 (les exports d'ONDE et d'Excel). */
+function decoderTexte(octets: Uint8Array): string {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(octets).replace(/^\uFEFF/, "");
+  } catch {
+    return new TextDecoder("windows-1252").decode(octets);
+  }
 }

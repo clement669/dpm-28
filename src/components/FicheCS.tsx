@@ -138,7 +138,7 @@ function FicheEnsemble({ d, titre, sousTitre, mention, ecolesHisto, lignes, deta
       </section>
       <section className="fiche-cs__bloc">
         <h2 className="fiche-cs__h2">Élèves depuis {d.completes[0]}, projetés jusqu'à {d.pr.cible}</h2>
-        <CourbeProjection titre={`Élèves : ${titre}`} unite="élèves" points={courbe} hauteur={170} largeur={700} />
+        <CourbeProjection titre={`Élèves : ${titre}`} unite="élèves" points={courbe} hauteur={170} largeur={700} fixe />
         <p className="fiche-cs__legende">Trait plein : rentrées publiées ; pointillés : projection{d.options.fourchette ? ", avec sa fourchette en bande claire" : ""}.</p>
       </section>
       <section className="fiche-cs__bloc">
@@ -240,7 +240,7 @@ function FicheEcole({ d, e, l, mention }: { d: Donnees; e: EcoleCS; l: LigneProj
       {l && (
         <section className="fiche-cs__bloc">
           <h2 className="fiche-cs__h2">Élèves dans le temps</h2>
-          <CourbeProjection titre={`Élèves de ${e.nom}`} unite="élèves" points={courbeLigne(l, d.pr, d.options, biais)} hauteur={160} largeur={700} />
+          <CourbeProjection titre={`Élèves de ${e.nom}`} unite="élèves" points={courbeLigne(l, d.pr, d.options, biais)} hauteur={160} largeur={700} fixe />
           <p className="fiche-cs__legende">Trait plein : rentrées connues (points creux : constat) ; pointillés : projection{d.options.fourchette ? ", avec sa fourchette en bande claire" : ""}.</p>
         </section>
       )}

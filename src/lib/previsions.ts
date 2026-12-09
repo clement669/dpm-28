@@ -82,6 +82,12 @@ export interface FeuillePrevisions {
   ignorees: string[];
   /** Les lignes d'école non rattachées à une école connue. */
   orphelines: string[];
+  /** 0.42.0 : extraction ONDE — les écoles sans prévision saisie, et les validations. */
+  nonSaisies?: string[];
+  validations?: { directeur: number; ien: number; dasen: number; ecoles: number };
+  /** Ce qui ressemble à une erreur de saisie (des élèves de maternelle sur la ligne ULIS…). */
+  alertes?: string[];
+  format?: "onde";
 }
 
 /** Ce que l'on sait d'une école pour la retrouver par son nom. */
@@ -160,6 +166,9 @@ const NIVEAUX_ET_TOTAL: ClePrevision[] = [...NIVEAUX_HISTORIQUE, "total"];
  * écrite). Null si la feuille ne ressemble pas à un tableau de prévisions.
  */
 export function lireFeuillePrevisions(lignes: string[][], ecoles: EcoleConnue[], titre = ""): FeuillePrevisions | null {
+  // 0.42.0 : l'extraction des prévisions d'ONDE a sa propre forme (§PREVISIONS-ONDE).
+  const onde = lireExtractionOnde(lignes, ecoles);
+  if (onde) return onde;
   // La ligne d'intitulés : celle où je reconnais le plus de niveaux.
   let meilleure = -1;
   let score = 0;
@@ -288,4 +297,105 @@ export const ECART_DEFAUT: SeuilEcart = { eleves: 5, part: 0.05 };
 export function ecartNotable(valeur: number, reference: number, s: SeuilEcart = ECART_DEFAUT): boolean {
   const d = Math.abs(valeur - reference);
   return d >= s.eleves && (reference > 0 ? d / reference >= s.part : true);
+}
+
+// ---------------------------------------------------------------------------
+/**
+ * §PREVISIONS-ONDE — Version 0.42.0 : l'extraction « Consultation des prévisions au niveau
+ * départemental pour l'année suivante » d'ONDE, telle quelle (CSV ou classeur).
+ *
+ * Quatre lignes d'en-tête (titre, périodes de traitement, secteur), deux lignes de regroupements,
+ * puis la ligne d'intitulés : UAI, sigle, dénomination, commune, circonscription, trois validations
+ * (directeur, IEN, DASEN : O ou N), une colonne sans titre qui dit la nature de la ligne, les niveaux
+ * TPS à CM2, puis les dispositifs (UEMA, UEEA…). Chaque école a trois lignes :
+ * - « Hors ULIS » : les élèves des classes ordinaires, niveau par niveau ;
+ * - « ULIS » : les élèves de l'ULIS, par niveau d'inscription (additionnés) ;
+ * - « Total » : les deux, et les dispositifs.
+ * Une école dont rien n'est saisi (cellules vides) est signalée, pas importée. La rentrée est l'année
+ * qui suit la période de traitement (« pour l'année suivante »).
+ */
+export function lireExtractionOnde(lignes: string[][], ecoles: EcoleConnue[] = []): FeuillePrevisions | null {
+  // ONDE ne donne qu'une dénomination générique (« ECOLE PRIMAIRE PUBLIQUE ») : le nom connu de l'école est plus parlant.
+  const connue = new Map(ecoles.map((e) => [e.uai.toUpperCase(), e]));
+  const norme = (t: unknown) => intitule(String(t ?? ""));
+  const h = lignes.slice(0, 30).findIndex((l) => l.some((c) => norme(c) === "uai") && l.some((c) => norme(c) === "sigle"));
+  if (h < 0) return null;
+  const tete = lignes[h].map(norme);
+  const iUai = tete.indexOf("uai");
+  // La colonne qui dit la nature de la ligne : celle où l'on lit « Hors ULIS », « ULIS », « Total ».
+  const iNature = tete.findIndex((_, j) => lignes.slice(h + 1, h + 40).some((l) => norme(l[j]) === "hors ulis"));
+  if (iUai < 0 || iNature < 0) return null;
+  const iNiveau = new Map(NIVEAUX_HISTORIQUE.map((n) => [n, tete.indexOf(n)]));
+  if ([...iNiveau.values()].some((j) => j < 0)) return null;
+  const dernierNiveau = Math.max(...iNiveau.values());
+  // Après CM2 : les élèves d'un niveau indéterminé (sous « Ordinaire », comptés au total seulement),
+  // puis les dispositifs (UEMA, UEEA, UEE : la colonne UEMA du modèle).
+  const groupes = lignes[h - 2] ?? [];
+  const groupe = (j: number) => {
+    for (let k = j; k >= 0; k--) if (norme(groupes[k])) return norme(groupes[k]);
+    return "";
+  };
+  const iApres = tete.map((_, j) => j).filter((j) => j > dernierNiveau);
+  const iDispositifs = iApres.filter((j) => groupe(j) !== "ordinaire");
+  const iIndetermines = iApres.filter((j) => groupe(j) === "ordinaire");
+  const iValid = ["directeur", "ien", "dasen"].map((q) => tete.findIndex((t) => t.includes("valide") && t.includes(q)));
+  const iNom = tete.findIndex((t) => t === "denomination" || t === "nom");
+  const iCommune = tete.indexOf("commune");
+  const nb = (v: unknown) => {
+    const t = String(v ?? "").replace(/\s/g, "").replace(",", ".");
+    return t === "" ? null : Number.isFinite(Number(t)) ? Number(t) : null;
+  };
+  const parUai = new Map<string, { nature: Map<string, string[]>; libelle: string; valid: boolean[] }>();
+  for (const l of lignes.slice(h + 1)) {
+    const uai = (String(l[iUai] ?? "").toUpperCase().match(UAI) ?? [])[1];
+    if (!uai) continue;
+    const e = connue.get(uai);
+    const x = parUai.get(uai) ?? { nature: new Map(), libelle: (e ? [e.nom, e.commune] : [l[iNom], l[iCommune]]).filter(Boolean).join(", "), valid: iValid.map((j) => j >= 0 && /^o/i.test(String(l[j] ?? ""))) };
+    x.nature.set(norme(l[iNature]), l);
+    parUai.set(uai, x);
+  }
+  const sortie: LignePrevision[] = [];
+  const nonSaisies: string[] = [];
+  const alertes: string[] = [];
+  const v = { directeur: 0, ien: 0, dasen: 0, ecoles: 0 };
+  for (const [uai, x] of parUai) {
+    const hors = x.nature.get("hors ulis");
+    const ulisL = x.nature.get("ulis");
+    const total = x.nature.get("total");
+    const somme = (l: string[] | undefined, js: number[]) => js.reduce((s, j) => s + (nb(l?.[j]) ?? 0), 0);
+    const saisie = [hors, ulisL, total].some((l) => l && [...iNiveau.values(), ...iApres].some((j) => nb(l[j]) !== null));
+    if (!saisie) {
+      nonSaisies.push(`${x.libelle} (${uai})`);
+      continue;
+    }
+    v.ecoles++;
+    if (x.valid[0]) v.directeur++;
+    if (x.valid[1]) v.ien++;
+    if (x.valid[2]) v.dasen++;
+    const niveaux: Partial<Record<NiveauHistorique, number>> = {};
+    for (const [n, j] of iNiveau) niveaux[n] = nb(hors?.[j]) ?? 0;
+    const ulis = somme(ulisL, [...iNiveau.values()]);
+    // L'ULIS école accueille des élèves d'élémentaire : de la maternelle sur sa ligne est une erreur probable.
+    const ulisMaternelle = somme(ulisL, (["tps", "ps", "ms", "gs"] as const).map((n) => iNiveau.get(n)!));
+    if (ulisMaternelle) alertes.push(`${x.libelle} (${uai}) : ${ulisMaternelle} élève${ulisMaternelle > 1 ? "s" : ""} de maternelle sur la ligne ULIS, comptés en ULIS — à vérifier dans ONDE`);
+    const dispositifs = somme(total ?? hors, iDispositifs);
+    const tout = total ? somme(total, [...iNiveau.values(), ...iApres]) : Object.values(niveaux).reduce((s, n) => s + (n ?? 0), 0) + ulis + dispositifs + somme(hors, iIndetermines);
+    sortie.push({ uai, niveaux, ulis, uema: dispositifs, total: tout, classes: null, libelle: x.libelle || uai });
+  }
+  // « Période de traitement directeurs;03/11/2026 » : les prévisions portent sur l'année suivante.
+  const entete = lignes.slice(0, h).flat().join(" ");
+  const dates = [...entete.matchAll(/\b\d{2}\/\d{2}\/(20\d\d)\b/g)].map((m) => Number(m[1]));
+  const suivante = /annee suivante/.test(norme(entete));
+  const ans = annees(entete);
+  return {
+    rentree: dates.length ? Math.max(...dates) + (suivante ? 1 : 0) : ans.length ? Math.max(...ans) : null,
+    lignes: sortie,
+    reconnues: ["uai", "nom", "commune", ...NIVEAUX_HISTORIQUE, "ulis", "uema", "total"],
+    ignorees: [],
+    orphelines: [],
+    nonSaisies,
+    validations: v,
+    alertes,
+    format: "onde",
+  };
 }

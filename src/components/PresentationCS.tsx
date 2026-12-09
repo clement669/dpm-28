@@ -30,6 +30,7 @@ import { aDesSeuils, texteDiagnostic } from "../lib/seuils";
 import { svgAutonome } from "../lib/svgStyles";
 import { courbeColleges, ProjectionsColleges } from "./CollegesCS";
 import { CourbeProjection } from "./CourbeProjection";
+import { useZoom } from "./CurseurAnnees";
 import { calculerEnveloppe } from "./EnveloppeCS";
 import { courbeEnsemble, OptionsProjection, useProjections } from "./ProjectionsCS";
 
@@ -62,6 +63,8 @@ export function PresentationCS({ titreEnsemble, ecolesHisto, lignes, completes, 
   onFermer: () => void;
 }) {
   useVerrouDefilement();
+  // 0.42.0 : les courbes reprennent le zoom choisi dans l'outil (§ZOOM-ANNEES).
+  const [zoom] = useZoom("projections");
   const [i, setI] = useState(0);
   const [etat, setEtat] = useState("");
   const racine = useRef<HTMLDivElement>(null);
@@ -108,8 +111,8 @@ export function PresentationCS({ titreEnsemble, ecolesHisto, lignes, completes, 
       {
         cle: "eleves",
         titre: "Les élèves dans le temps",
-        sousTitre: `De ${completes[0]} à ${ref}, puis la projection jusqu'à ${pr.cible}`,
-        contenu: <CourbeProjection titre="Élèves dans le temps" unite="élèves" largeur={1150} hauteur={400} points={courbeEnsemble(lignes, completes, pr, options, biais, ecolesHisto)} />,
+        sousTitre: `De ${Math.max(completes[0], zoom.debut ?? 0)} à ${ref}, puis la projection jusqu'à ${pr.cible}`,
+        contenu: <CourbeProjection titre="Élèves dans le temps" unite="élèves" largeur={1150} hauteur={400} points={courbeEnsemble(lignes, completes, pr, options, biais, ecolesHisto)} fixe />,
       },
       {
         cle: "classes",
@@ -117,7 +120,7 @@ export function PresentationCS({ titreEnsemble, ecolesHisto, lignes, completes, 
         sousTitre: "Maternelle et élémentaire, sans les dispositifs ULIS ou UEMA : l'ordre de grandeur des postes",
         contenu: (
           <div className="pres__courbe-cote">
-            <CourbeProjection titre="Classes du premier degré" unite="classes" largeur={820} hauteur={380} points={env.points.map((p) => ({ an: p.an, valeur: p.classes, nature: p.nature }))} />
+            <CourbeProjection titre="Classes du premier degré" unite="classes" largeur={820} hauteur={380} points={env.points.map((p) => ({ an: p.an, valeur: p.classes, nature: p.nature }))} fixe />
             <div className="pres__chiffres">
               <Chiffre titre={`Rentrée ${ref}`} valeur={nf(t.divisions)} />
               <Chiffre titre={`Projection ${pr.cible}`} valeur={nf(env.projetees)} detail={<>{signe(env.projetees - env.connues)} · {nf(env.ed, 1)} élèves par classe</>} />
@@ -201,7 +204,7 @@ export function PresentationCS({ titreEnsemble, ecolesHisto, lignes, completes, 
         sousTitre: `Collégiens depuis ${colleges[0]?.serie[0]?.an ?? 2019}, et la projection jusqu'à ${pr.cible}`,
         contenu: (
           <div className="pres__courbe-cote">
-            <CourbeProjection titre="Collégiens dans le temps" unite="élèves" largeur={820} hauteur={380} points={courbeColleges(colleges, pc, pr.cible)} />
+            <CourbeProjection titre="Collégiens dans le temps" unite="élèves" largeur={820} hauteur={380} points={courbeColleges(colleges, pc, pr.cible)} fixe usage="colleges" />
             <div className="pres__chiffres">
               <Chiffre titre={`Collégiens ${base}`} valeur={nf(tc)} detail={<>{colleges.length} collèges</>} />
               <Chiffre titre={`Projection ${pr.cible}`} valeur={nf(pcib)} detail={<><span className={sens(pcib - tc)}>{signe(pcib - tc)}</span> par rapport à {base}</>} />
@@ -212,7 +215,7 @@ export function PresentationCS({ titreEnsemble, ecolesHisto, lignes, completes, 
       });
     }
     return r;
-  }, [ecolesHisto, lignes, completes, pr, options, reglages, colleges, pc, avecColleges, ref, biais, titreEnsemble, date]);
+  }, [ecolesHisto, lignes, completes, pr, options, reglages, colleges, pc, avecColleges, ref, biais, titreEnsemble, date, zoom]);
 
   const n = diapos.length;
   const aller = useCallback((k: number) => setI(Math.max(0, Math.min(n - 1, k))), [n]);

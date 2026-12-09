@@ -49,7 +49,7 @@ Le bouton **Courbes**, en haut de la page (ou **Plein écran** sur la courbe), o
 
 - **Mesure** : élèves, classes, élèves par classe, ou un niveau (maternelle, élémentaire, CP à CM2, ULIS).
 - **Comparer** : l'ensemble, ou jusqu'à six circonscriptions, communes ou écoles. Les plus grandes circonscriptions et communes sont proposées d'emblée ; ajoutez ou retirez les autres d'un clic (le champ « Ajouter… » cherche par nom, commune ou UAI). Chaque courbe garde sa couleur tant qu'elle reste affichée.
-- **Depuis** : 2009, les 10 ou les 5 dernières années.
+- **Depuis** : 2009, les 10 ou les 5 dernières années. Pour un intervalle plus fin, faites glisser les **ronds** sous l'axe des années (voir [le zoom](#zoom)).
 - **Projection** et **Fourchette** : la suite en pointillés jusqu'à la rentrée projetée (onglet Projections), avec les mesures simulées, et la bande de la fourchette.
 - **Base 100** : chaque courbe vaut 100 à sa première rentrée ; on compare alors des évolutions (une commune qui perd 20 % de ses élèves), et non des tailles.
 
@@ -144,6 +144,17 @@ L'onglet **RPI** donne une ligne par regroupement pédagogique intercommunal, d'
 
 **Copier le tableau** copie l'onglet affiché, tel qu'il est filtré et trié : collez-le dans un tableur.
 
+### Zoomer sur des années {#zoom}
+
+Sous l'axe des années de chaque courbe (projections, détail d'une école, collèges, courbes en plein écran), un trait porte **deux ronds** : la première et la dernière rentrée affichées. **Faites-les glisser** pour resserrer la courbe sur les années qui vous intéressent ; l'échelle des élèves s'ajuste aux seules années visibles.
+
+![Une courbe resserrée sur les dernières rentrées](captures/carte-scolaire-zoom.png)
+
+- Quand l'intervalle ne va pas jusqu'au bout, la **rentrée suivante** est écrite juste au-delà du trait (« ‹ 2016 », « 2028 › »), sans sa valeur : cliquez-la, ou glissez le rond vers elle, pour élargir d'une année.
+- Au clavier : Tab jusqu'à un rond, puis les flèches (une année), Page précédente ou suivante (cinq années), Début et Fin (le bout).
+- **Tout afficher** remet toutes les années. Trois rentrées au moins restent toujours affichées.
+- Le zoom est retenu sur votre poste et vaut pour toutes les courbes de la même sorte (les projections et le détail des écoles, par exemple). Une borne laissée au bout suit l'horizon : projeter une année plus loin l'ajoute à la courbe. Les fiches PDF et la présentation reprennent l'intervalle choisi.
+
 ## Les projections {#projections}
 
 L'onglet **Projections** prolonge les écoles filtrées jusqu'à l'une des trois rentrées suivantes (**Projeter jusqu'à**). Une projection est un **calcul**, pas une prévision : elle reconduit ce qui s'est passé ces trois dernières années.
@@ -163,7 +174,9 @@ Ces choix sont retenus sur votre poste avec le reste de la page.
 
 ### Les prévisions des directeurs {#previsions}
 
-**Importer des prévisions** lit le tableau Excel des prévisions des directeurs, tel que vous l'avez reçu ou consolidé : il n'a pas besoin d'un format précis.
+**Importer des prévisions** lit l'**extraction d'ONDE** ou le tableau Excel des prévisions des directeurs, tel que vous l'avez reçu ou consolidé : il n'a pas besoin d'un format précis.
+
+- **L'extraction d'ONDE** (« Consultation des prévisions au niveau départemental pour l'année suivante », fichier .csv) se choisit telle quelle, sans l'ouvrir ni la retoucher. Pour chaque école, la ligne « Hors ULIS » donne les niveaux, la ligne « ULIS » l'effectif de l'ULIS (tous niveaux additionnés), et la ligne « Total » les dispositifs (UEMA, UEEA…) et le total. La rentrée est l'année qui suit la période de traitement. Le bilan dit combien d'écoles ont été validées par le directeur, l'IEN et le DASEN ; les écoles sans aucune saisie sont citées et laissées de côté, et des élèves de maternelle inscrits sur la ligne ULIS sont signalés (une erreur de saisie probable, à vérifier dans ONDE).
 
 - Les **colonnes** sont reconnues par leur intitulé, même rédigé librement : « CP », « Prév. CP 2027 », « Nombre de classes », « Effectif total »… Si le tableau donne à la fois le constat de l'année et la prévision (par exemple sous deux intitulés fusionnés « Constat 2026 » et « Prévisions 2027 »), ce sont les colonnes de **prévision** qui sont retenues.
 - Les **écoles** sont reconnues par leur **UAI** ; à défaut, par leur **nom et leur commune**. Une ligne qui ne correspond à aucune école est signalée et laissée de côté : ajoutez son UAI au tableau pour la reprendre.

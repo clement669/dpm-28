@@ -8,8 +8,11 @@
  * en pointillés : les rentrées projetées. Autour des rentrées projetées, une bande claire
  * montre la fourchette quand elle est demandée. Un point se survole (ou se touche) pour lire sa
  * valeur. Sert aux élèves de l'ensemble et d'une école (onglet Projections) et aux classes du
- * premier degré (§ENVELOPPE).
+ * premier degré (§ENVELOPPE). Depuis 0.42.0, deux poignées sous l'axe resserrent les rentrées
+ * affichées (§ZOOM-ANNEES).
  */
+import { useEffect, useRef, useState } from "react";
+import { CurseurAnnees, fenetreAnnees, useZoom, versZoom } from "./CurseurAnnees";
 const nf = (n: number) => n.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
 
 export interface PointCourbe {
@@ -34,12 +37,37 @@ function graduer(min: number, max: number): number[] {
   return r;
 }
 
-export function CourbeProjection({ points, unite, titre, hauteur = 190, largeur = 1100 }: { points: PointCourbe[]; unite: string; titre: string; hauteur?: number; largeur?: number }) {
-  if (points.length < 2) return null;
+export function CourbeProjection({ points: tous, unite, titre, hauteur = 190, largeur = 1100, fixe = false, usage = "projections" }: {
+  points: PointCourbe[];
+  unite: string;
+  titre: string;
+  hauteur?: number;
+  largeur?: number;
+  /** 0.42.0 : sans curseur des années (fiches PDF, présentation) ; le zoom choisi s'applique quand même. */
+  fixe?: boolean;
+  /** Les courbes d'un même usage partagent leur zoom (§ZOOM-ANNEES). */
+  usage?: string;
+}) {
+  const [zoom, setZoom] = useZoom(usage);
+  // 0.42.0 : à l'écran, le dessin prend la largeur réelle (sur un téléphone, les poignées restent à la taille du doigt).
+  const cadre = useRef<HTMLElement>(null);
+  const [ecran, setEcran] = useState<number | null>(null);
+  useEffect(() => {
+    const el = cadre.current;
+    if (fixe || !el || typeof ResizeObserver === "undefined") return;
+    const o = new ResizeObserver(() => setEcran(el.clientWidth > 0 ? Math.max(300, el.clientWidth) : null));
+    o.observe(el);
+    return () => o.disconnect();
+  }, [fixe, tous.length >= 2]);
+  if (tous.length < 2) return null;
+  // 0.42.0 : l'intervalle de rentrées choisi sur l'axe (§ZOOM-ANNEES).
+  const ans = tous.map((p) => p.an);
+  const fenetre = fenetreAnnees(ans, zoom);
+  const points = tous.filter((p) => p.an >= fenetre.debut && p.an <= fenetre.fin);
   // La largeur du dessin, proche de sa largeur à l'écran, garde des textes lisibles.
-  const L = largeur;
-  const H = hauteur;
-  const m = { g: 60, d: 28, h: 30, b: 30 };
+  const L = fixe ? largeur : (ecran ?? largeur);
+  const H = hauteur + (fixe ? 0 : 16);
+  const m = { g: 60, d: fixe ? 28 : 56, h: 30, b: fixe ? 30 : 46 };
   const valeurs = points.flatMap((p) => [p.valeur, p.bas ?? p.valeur, p.haut ?? p.valeur]);
   const graduations = graduer(Math.min(...valeurs), Math.max(...valeurs));
   const bas = graduations[0];
@@ -58,13 +86,13 @@ export function CourbeProjection({ points, unite, titre, hauteur = 190, largeur 
   const bande = projetes.length
     ? `M${x(ancre.an).toFixed(1)},${y(ancre.valeur).toFixed(1)} ${projetes.map((p) => `L${x(p.an).toFixed(1)},${y(p.haut!).toFixed(1)}`).join(" ")} ${[...projetes].reverse().map((p) => `L${x(p.an).toFixed(1)},${y(p.bas!).toFixed(1)}`).join(" ")} Z`
     : "";
-  const pas = Math.ceil(points.length / 12);
+  const pas = Math.ceil(points.length / Math.max(2, Math.min(12, Math.floor((L - m.g - m.d) / 56))));
   const etiquettes = points.filter((_, i) => i % pas === (points.length - 1) % pas);
   const libelle = (p: PointCourbe) =>
     `${p.an} : ${nf(p.valeur)} ${unite}${p.nature === "projetee" ? ` (projection${p.bas !== undefined ? `, de ${nf(p.bas)} à ${nf(p.haut!)}` : ""})` : p.nature === "connue" ? " (constat)" : ""}`;
   const dernier = points[points.length - 1];
   return (
-    <figure className="courbe-pj">
+    <figure className="courbe-pj" ref={cadre}>
       <svg viewBox={`0 0 ${L} ${H}`} role="img" aria-label={`${titre} : ${points.map(libelle).join(" ; ")}`}>
         {graduations.map((v) => (
           <g key={v}>
@@ -73,8 +101,9 @@ export function CourbeProjection({ points, unite, titre, hauteur = 190, largeur 
           </g>
         ))}
         {etiquettes.map((p) => (
-          <text key={p.an} x={x(p.an)} y={H - 8} textAnchor="middle" className="courbe-pj__axe">{p.an}</text>
+          <text key={p.an} x={x(p.an)} y={fixe ? H - 8 : H - 26} textAnchor="middle" className="courbe-pj__axe">{p.an}</text>
         ))}
+        {!fixe && <CurseurAnnees ans={ans} fenetre={fenetre} x={x} gauche={m.g} droite={L - m.d} y={H - 10} onChange={(d, f) => setZoom(versZoom(ans, d, f))} classe="zoom" />}
         {bande && <path d={bande} className="courbe-pj__bande" />}
         {passe.length > 1 && <path d={chemin(passe)} className="courbe-pj__trait" />}
         {suite.length > 1 && <path d={chemin(suite)} className="courbe-pj__trait courbe-pj__trait--suite" />}
@@ -96,6 +125,11 @@ export function CourbeProjection({ points, unite, titre, hauteur = 190, largeur 
         {points.some((p) => p.nature === "connue") && <span><span className="courbe-pj__pastille courbe-pj__pastille--connue" aria-hidden="true" /> Constat</span>}
         <span><span className="courbe-pj__tirets" aria-hidden="true" /> Projection</span>
         {projetes.length > 0 && <span><span className="courbe-pj__pastille courbe-pj__pastille--bande" aria-hidden="true" /> Fourchette</span>}
+        {!fixe && !fenetre.complete && (
+          <button type="button" className="courbe-pj__tout" onClick={() => setZoom({ debut: null, fin: null })}>
+            Tout afficher ({ans[0]}–{ans[ans.length - 1]})
+          </button>
+        )}
       </figcaption>
     </figure>
   );
