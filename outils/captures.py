@@ -45,6 +45,7 @@ async def main():
         await page.route(re.compile(r"https://data\.education\.gouv\.fr/.*fr-en-ips-ecoles-ap2022.*"), servir("ips.json"))
         await page.route(re.compile(r"https://data\.education\.gouv\.fr/.*fr-en-territoires-educatifs-ruraux.*"), servir("ter.json"))
         await page.route(re.compile(r"https://api\.insee\.fr/melodi/.*"), servir("naissances.json"))
+        await page.route(re.compile(r"https://data\.statistiques\.developpement-durable\.gouv\.fr/dido/.*"), servir("logements.json"))
         await page.route(re.compile(r"https://api-lannuaire\.service-public\.gouv\.fr/.*"), servir("mairies.json"))
         await page.route(re.compile(r"https://tabular-api\.data\.gouv\.fr/.*"), servir("maires.json"))
         await page.route(re.compile(r"https://data\.geopf\.fr/.*"), servir("tuile.png", "image/png"))
@@ -371,7 +372,7 @@ async def main():
         # 0.41.0 : les naissances par commune, dans « Méthode et paramètres ».
         await w.get_by_role("button", name="Méthode et paramètres").click()
         await page.wait_for_timeout(700)
-        await w.locator(".pj-naissances").evaluate("e => e.scrollIntoView({ block: 'center' })")
+        await w.locator(".pj-naissances").first.evaluate("e => e.scrollIntoView({ block: 'center' })")
         await page.wait_for_timeout(300)
         await capturer("carte-scolaire-naissances")
         await w.locator(".lateral").get_by_role("button", name="Fermer").first.click()
@@ -414,6 +415,16 @@ async def main():
         await page.mouse.move(svg["x"] + svg["width"] * 0.55, svg["y"] + 120)
         await page.wait_for_timeout(400)
         await capturer("carte-scolaire-courbes")
+        # 0.43.0 : les naissances (trois ans plus tôt) superposées aux mêmes communes.
+        await w.locator(".courbes").get_by_role("group", name="Superposer").get_by_role("button", name="Naissances").click()
+        await page.wait_for_timeout(900)
+        svg = await w.locator(".courbes__graphique svg").bounding_box()
+        await page.mouse.move(svg["x"] + svg["width"] * 0.6, svg["y"] + 120)
+        await page.wait_for_timeout(400)
+        await capturer("carte-scolaire-superposition")
+        await w.locator(".courbes").get_by_role("group", name="Superposer").get_by_role("button", name="Rien").click()
+        await w.locator("#courbes-base100").uncheck(force=True)
+        await page.wait_for_timeout(300)
         await page.keyboard.press("Escape")
         await page.wait_for_timeout(300)
         # 0.36.1 : les collèges et leur projection, puis le détail d'un collège.

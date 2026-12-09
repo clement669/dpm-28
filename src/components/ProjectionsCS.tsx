@@ -16,6 +16,7 @@ import { classesNecessaires, effectifsStructure, LIBELLES_STRUCTURE, raisonStruc
 import { BandeauClasses, calculerEnveloppe } from "./EnveloppeCS";
 import { FenetreListeMesures } from "./ListeMesuresCS";
 import type { Naissances, Rapport } from "../lib/naissances";
+import { BlocLogements } from "./LogementsCS";
 import { BlocNaissances } from "./NaissancesCS";
 import { CalculScenario, PanneauScenarios } from "./ScenariosCS";
 import { useCallback, useMemo, useState } from "react";
@@ -870,6 +871,7 @@ export function MethodeProjections({ pr, onFermer }: { pr: Projections; onFermer
         </ol>
 
         <BlocNaissances utilisees={pr.naissances} />
+        <BlocLogements />
 
         <h3 className="fr-h6">Les taux du département</h3>
         <table className="pj-taux">

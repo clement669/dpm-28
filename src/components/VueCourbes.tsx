@@ -18,8 +18,11 @@
  *  - Les choix sont retenus sur le poste (`dpm-courbes`).
  */
 import { CurseurAnnees, fenetreAnnees, useZoom, versZoom } from "./CurseurAnnees";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useVerrouDefilement } from "../hooks/useVerrouDefilement";
+import type { Naissances } from "../lib/naissances";
+import { caler, CONTEXTES, Contexte, decalageNaissances, serieContexte } from "../lib/superposition";
+import { useLogementsSitadel } from "../technique/logements";
 import type { EcoleCS } from "../lib/carteScolaire";
 import { COULEURS_SERIES, enBase100, MESURES_COURBES, MesureCourbe, PointSerie, serieEnsemble, SERIES_MAX } from "../lib/courbes";
 import { AnneeCollege, College, LIBELLES_COLLEGE, NIVEAUX_COLLEGE, NiveauCollege, totalCollege } from "../lib/colleges";
@@ -55,9 +58,11 @@ interface Reglages {
   fourchette: boolean;
   base100: boolean;
   depuis: number;
+  /** 0.43.0 : la courbe de contexte superposée (§SUPERPOSITION). */
+  superposer: Contexte;
 }
 const CLE = "dpm-courbes";
-const DEFAUT: Reglages = { degre: "ecoles", mesureCollege: "total", mesure: "eleves", dimension: "ensemble", choix: {}, projection: true, fourchette: true, base100: false, depuis: 0 };
+const DEFAUT: Reglages = { degre: "ecoles", mesureCollege: "total", mesure: "eleves", dimension: "ensemble", choix: {}, projection: true, fourchette: true, base100: false, depuis: 0, superposer: "" };
 
 function useReglages(): [Reglages, (r: Partial<Reglages>) => void] {
   const [r, setR] = useState<Reglages>(() => {
@@ -98,9 +103,11 @@ interface Serie {
   libelle: string;
   couleur: string;
   points: PointSerie[];
+  /** Les communes de la courbe et leur poids (null : tout le département), pour la superposition. */
+  communes?: Map<string, number> | null;
 }
 
-export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, filtre, colleges, pc, onFermer }: {
+export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, filtre, colleges, pc, naissances, onFermer }: {
   /** Les écoles de la page (filtres appliqués), fermées depuis comprises. */
   ecoles: EcoleCS[];
   /** Les lignes projetées des écoles ouvertes, une par école (mesures simulées comprises). */
@@ -113,6 +120,8 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
   /** 0.36.1 : les collèges (tout le département) et leurs projections. */
   colleges: College[];
   pc: ProjectionsColleges;
+  /** 0.43.0 : les naissances par commune (Insee, importées), pour la superposition. */
+  naissances: Naissances;
   onFermer: () => void;
 }) {
   useVerrouDefilement();
@@ -195,26 +204,43 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
             const etats = cs.map((c) => pc.projections.get(c.uai)?.annees.get(an));
             if (etats.every((e): e is AnneeCollege => !!e)) pts.push({ an, valeur: etats.reduce((s, e) => s + valeurCollege(e, r.mesureCollege), 0), nature: "projetee" });
           }
-        return { cle: k, libelle: x.libelle, couleur: COULEURS_SERIES[i % COULEURS_SERIES.length], points: pts };
+        // Les communes du secteur de chaque collège (avec leur part), à défaut celle du collège.
+        const communes = dimension === "ensemble" ? null : new Map<string, number>();
+        if (communes)
+          for (const c of cs) {
+            const parts = pc.parts.get(c.uai) ?? [];
+            if (parts.length) for (const p of parts) communes.set(p.codeCommune, (communes.get(p.codeCommune) ?? 0) + p.part);
+            else if (c.codeCommune) communes.set(c.codeCommune, 1);
+          }
+        return { cle: k, libelle: x.libelle, couleur: COULEURS_SERIES[i % COULEURS_SERIES.length], points: pts, communes };
       }
       const ls = x.ecoles.map((e) => parUai.get(e.uai)).filter((l): l is LigneProj => !!l);
       const pts = serieEnsemble(x.ecoles, ls, completes, pr, { projection: r.projection, fourchette: r.fourchette, corriger }, biais, r.mesure);
-      return { cle: k, libelle: x.libelle, couleur: COULEURS_SERIES[i % COULEURS_SERIES.length], points: pts };
+      const communes = dimension === "ensemble" && !filtre ? null : new Map(x.ecoles.filter((e) => e.codeCommune).map((e) => [e.codeCommune, 1]));
+      return { cle: k, libelle: x.libelle, couleur: COULEURS_SERIES[i % COULEURS_SERIES.length], points: pts, communes };
     });
-  }, [choisis.join("|"), liste, lignes, completes, pr, r.projection, r.fourchette, r.mesure, corriger, biais, r.degre, r.mesureCollege, pc]);
+  }, [choisis.join("|"), liste, lignes, completes, pr, r.projection, r.fourchette, r.mesure, corriger, biais, r.degre, r.mesureCollege, pc, dimension, filtre]);
 
   // 0.42.0 : les rentrées affichées, choisies sur l'axe (§ZOOM-ANNEES) ; la base 100 part de la première.
   const [zoom, setZoom] = useZoom(`courbes-${r.degre}`);
+  // 0.43.0 : la courbe de contexte (naissances, logements) impose la base 100 (§SUPERPOSITION).
+  const logements = useLogementsSitadel();
+  const contexte = CONTEXTES.find((c) => c.cle === r.superposer) ?? null;
+  const sourceContexte = !contexte ? null : contexte.cle === "naissances" ? naissances : contexte.cle === "autorises" ? logements.logements.autorises : logements.logements.commences;
+  const decalage = contexte?.cle === "naissances" ? decalageNaissances(r.degre) : 0;
+  const base100 = r.base100 || !!contexte;
   const tousAns = [...new Set(seriesToutes.flatMap((x) => x.points.map((p) => p.an)))].sort((a, b) => a - b);
   const fenetre = tousAns.length ? fenetreAnnees(tousAns, zoom) : null;
   const series: Serie[] = seriesToutes.map((x) => {
     const vus = fenetre ? x.points.filter((p) => p.an >= fenetre.debut && p.an <= fenetre.fin) : x.points;
-    return { ...x, points: r.base100 ? enBase100(vus) : vus };
+    return { ...x, points: base100 ? enBase100(vus) : vus };
   });
+  const superposees = new Map(series.map((x) => [x.cle, contexte && sourceContexte?.size ? caler(serieContexte(sourceContexte, x.communes ?? null, x.points.map((p) => p.an), decalage), x.points) : []]));
+  const contexteVide = !!contexte && ![...superposees.values()].some((x) => x.length > 1);
 
   const mesure = r.degre === "colleges" ? { ...MESURES_COLLEGES.find((m) => m.cle === r.mesureCollege)!, unite: "élèves" } : MESURES_COURBES.find((m) => m.cle === r.mesure)!;
-  const unite = r.base100 ? "(base 100)" : mesure.unite;
-  const decimales = (r.degre === "ecoles" && r.mesure === "ed") || r.base100 ? 1 : 0;
+  const unite = base100 ? "(base 100)" : mesure.unite;
+  const decimales = (r.degre === "ecoles" && r.mesure === "ed") || base100 ? 1 : 0;
   const ans = [...new Set(series.flatMap((s) => s.points.map((p) => p.an)))].sort((a, b) => a - b);
 
   // Le dessin s'ajuste à la largeur réelle : les textes gardent leur taille.
@@ -233,7 +259,7 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
 
   const etroit = taille.l < 640;
   const m = { g: etroit ? 44 : 64, d: series.length <= 4 && !etroit ? 170 : 48, h: 16, b: 52 };
-  const valeurs = series.flatMap((s) => s.points.flatMap((p) => [p.valeur, p.bas ?? p.valeur, p.haut ?? p.valeur]));
+  const valeurs = [...series.flatMap((s) => s.points.flatMap((p) => [p.valeur, p.bas ?? p.valeur, p.haut ?? p.valeur])), ...[...superposees.values()].flat().map((p) => p.indice)];
   const graduations = valeurs.length ? graduer(Math.min(...valeurs), Math.max(...valeurs)) : [0, 1];
   const yBas = graduations[0];
   const yHaut = graduations[graduations.length - 1];
@@ -330,6 +356,15 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
             })}
           </div>
         </div>
+        <div className="courbes__champ">
+          <span className="fr-label">Superposer</span>
+          <div className="cs-barre__periode courbes__segments" role="group" aria-label="Superposer">
+            <button type="button" aria-pressed={!contexte} onClick={() => changer({ superposer: "" })}>Rien</button>
+            {CONTEXTES.map((c) => (
+              <button key={c.cle} type="button" aria-pressed={contexte?.cle === c.cle} onClick={() => changer({ superposer: c.cle })}>{c.libelle}</button>
+            ))}
+          </div>
+        </div>
         <div className="courbes__interrupteurs">
           {(
             [
@@ -339,12 +374,22 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
             ] as const
           ).map(([k, l]) => (
             <div key={k} className="fr-toggle fr-toggle--label-left pj-interrupteur">
-              <input type="checkbox" className="fr-toggle__input" id={`courbes-${k}`} checked={r[k]} disabled={k === "fourchette" && !r.projection} onChange={(e) => changer({ [k]: e.target.checked })} />
+              <input type="checkbox" className="fr-toggle__input" id={`courbes-${k}`} checked={k === "base100" ? base100 : r[k]} disabled={(k === "fourchette" && !r.projection) || (k === "base100" && !!contexte)} title={k === "base100" && contexte ? "Une courbe superposée se lit en base 100" : undefined} onChange={(e) => changer({ [k]: e.target.checked })} />
               <label className="fr-toggle__label" htmlFor={`courbes-${k}`}>{l}</label>
             </div>
           ))}
         </div>
       </div>
+
+      {contexte && contexteVide && (
+        <p className="fr-text--sm courbes__note" role="status">
+          {contexte.cle === "naissances"
+            ? "Les naissances ne sont pas connues pour ces communes et ces années : elles se lisent auprès de l'Insee, ou s'importent, dans « Méthode et paramètres » (onglet Projections)."
+            : logements.enCours
+              ? "Lecture des logements neufs auprès du SDES…"
+              : `Les logements neufs ne sont pas connus pour ces communes et ces années${logements.erreur ? ` (${logements.erreur})` : ""} : ils se lisent auprès du SDES, ou s'importent, dans « Méthode et paramètres » (onglet Projections).`}
+        </p>
+      )}
 
       {dimension !== "ensemble" && (
         <div className="courbes__choix">
@@ -406,7 +451,7 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
               viewBox={`0 0 ${taille.l} ${taille.h}`}
               role="img"
               tabIndex={0}
-              aria-label={`${mesure.libelle} ${r.base100 ? "en base 100 " : ""}: ${series.map((s) => `${s.libelle}, de ${nf(s.points[0]?.valeur ?? 0, decimales)} en ${s.points[0]?.an} à ${nf(s.points[s.points.length - 1]?.valeur ?? 0, decimales)} en ${s.points[s.points.length - 1]?.an}`).join(" ; ")}. Flèches gauche et droite pour lire une rentrée.`}
+              aria-label={`${mesure.libelle} ${base100 ? "en base 100 " : ""}: ${series.map((s) => `${s.libelle}, de ${nf(s.points[0]?.valeur ?? 0, decimales)} en ${s.points[0]?.an} à ${nf(s.points[s.points.length - 1]?.valeur ?? 0, decimales)} en ${s.points[s.points.length - 1]?.an}`).join(" ; ")}. Flèches gauche et droite pour lire une rentrée.`}
               onPointerMove={(e) => pointer(e.clientX, e.currentTarget)}
               onPointerLeave={() => setVise(null)}
               onKeyDown={clavier}
@@ -414,7 +459,7 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
             >
               {graduations.map((v) => (
                 <g key={v}>
-                  <line x1={m.g} x2={taille.l - m.d} y1={Y(v)} y2={Y(v)} className={`courbes__grille${r.base100 && v === 100 ? " courbes__grille--repere" : ""}`} />
+                  <line x1={m.g} x2={taille.l - m.d} y1={Y(v)} y2={Y(v)} className={`courbes__grille${base100 && v === 100 ? " courbes__grille--repere" : ""}`} />
                   <text x={m.g - 8} y={Y(v) + 4} textAnchor="end" className="courbes__axe">{nf(v, decimales && v % 1 ? 1 : 0)}</text>
                 </g>
               ))}
@@ -441,6 +486,7 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
                     {bande && <path d={bande} className="courbes__bande" />}
                     <path d={chemin(passe)} className="courbes__ligne" />
                     {suite.length > 1 && <path d={chemin(suite)} className="courbes__ligne courbes__ligne--suite" />}
+                    {(superposees.get(s.cle)?.length ?? 0) > 1 && <path d={chemin(superposees.get(s.cle)!.map((p) => ({ an: p.an, valeur: p.indice, nature: "publiee" as const })))} className="courbes__contexte" />}
                     {s.points.map((p) => (
                       <circle key={p.an} cx={X(p.an)} cy={Y(p.valeur)} r={vise === p.an ? 5.5 : 4} className={`courbes__point courbes__point--${p.nature}`} />
                     ))}
@@ -466,7 +512,13 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
                       <span className="courbes__trait" style={{ background: s.couleur }} aria-hidden="true" />
                       <strong>{nf(p!.valeur, decimales)}</strong>
                       {p!.bas !== undefined && <span className="texte-discret"> ({nf(p!.bas, decimales)} – {nf(p!.haut!, decimales)})</span>}
-                      <span className="courbes__bulle-nom">{s.libelle}</span>
+                      <span className="courbes__bulle-nom">
+                        {s.libelle}
+                        {(() => {
+                          const c = contexte && superposees.get(s.cle)?.find((p) => p.an === vise);
+                          return c ? <span className="courbes__bulle-contexte"> · {contexte!.court} {c.source} : {nf(c.valeur)}</span> : null;
+                        })()}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -476,7 +528,7 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
         )}
       </div>
 
-      {series.length > 1 && (
+      {(series.length > 1 || (contexte && !contexteVide)) && (
         <ul className="courbes__legende" aria-label="Légende">
           {series.map((s) => (
             <li key={s.cle}>
@@ -485,12 +537,21 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
             </li>
           ))}
           {r.projection && <li className="texte-discret"><span className="courbes__tirets" aria-hidden="true" /> projection</li>}
+          {contexte && !contexteVide && <li className="texte-discret"><span className="courbes__pointilles" aria-hidden="true" /> {contexte.court}{decalage ? ` (${decalage} ans plus tôt)` : ""}</li>}
         </ul>
       )}
 
       <div className="courbes__pied">
         <p className="fr-text--xs texte-discret fr-mb-0">
-          {mesure.libelle} {r.base100 ? "ramenés à 100 pour la première rentrée affichée" : `en ${unite}`}.{" "}
+          {mesure.libelle} {base100 ? "ramenés à 100 pour la première rentrée affichée" : `en ${unite}`}.{" "}
+          {contexte && !contexteVide && (
+            <>
+              En pointillés fins, les {contexte.court}{" "}
+              {decalage ? `${decalage} ans avant la rentrée (l'âge d'entrée en ${r.degre === "colleges" ? "6e" : "petite section"})` : "de l'année civile de la rentrée"}
+              , dans les mêmes communes{r.degre === "colleges" ? " (celles du secteur, pour la part qui va au collège)" : ""} ; chaque courbe part du même point que celle des élèves à leur première rentrée commune.{" "}
+              {contexte.cle === "naissances" ? "Source : Insee (naissances domiciliées)." : "Source : SDES, Sitadel."}{" "}
+            </>
+          )}
           {r.degre === "colleges"
             ? "Rentrées publiées par le ministère depuis 2019, puis la projection (6e d'après les CM2 des communes du secteur, glissement des cohortes)."
             : `Rentrées publiées par le ministère (écoles fermées depuis comprises), puis la dernière rentrée connue (constat) et la projection${corriger ? " corrigée du biais passé" : ""}, mesures simulées comprises.`}
@@ -509,7 +570,12 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
                   <thead>
                     <tr>
                       <th scope="col">Rentrée</th>
-                      {series.map((s) => <th key={s.cle} scope="col">{s.libelle}</th>)}
+                      {series.map((s) => (
+                        <Fragment key={s.cle}>
+                          <th scope="col">{s.libelle}</th>
+                          {contexte && !contexteVide && <th scope="col">{contexte.libelle}{decalage ? ` (${decalage} ans avant)` : ""}{series.length > 1 ? ` — ${s.libelle}` : ""}</th>}
+                        </Fragment>
+                      ))}
                     </tr>
                   </thead>
                   <tbody>
@@ -518,7 +584,13 @@ export function VueCourbes({ ecoles, lignes, completes, pr, corriger, biais, fil
                         <th scope="row">{a}</th>
                         {series.map((s) => {
                           const p = s.points.find((x) => x.an === a);
-                          return <td key={s.cle} className="cs-nombre">{p ? nf(p.valeur, decimales) : "—"}{p?.bas !== undefined ? <span className="texte-discret"> ({nf(p.bas, decimales)} – {nf(p.haut!, decimales)})</span> : null}</td>;
+                          const c = contexte && !contexteVide ? superposees.get(s.cle)?.find((x) => x.an === a) : undefined;
+                          return (
+                            <Fragment key={s.cle}>
+                              <td className="cs-nombre">{p ? nf(p.valeur, decimales) : "—"}{p?.bas !== undefined ? <span className="texte-discret"> ({nf(p.bas, decimales)} – {nf(p.haut!, decimales)})</span> : null}</td>
+                              {contexte && !contexteVide && <td className="cs-nombre">{c ? <>{nf(c.valeur)} <span className="texte-discret">({c.source})</span></> : "—"}</td>}
+                            </Fragment>
+                          );
                         })}
                       </tr>
                     ))}

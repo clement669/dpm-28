@@ -28,3 +28,6 @@ Tout y est inventé, et je tiens à ce qu'il en reste ainsi, le dépôt étant p
 
 Si vous ajoutez des données ici, gardez la même règle : des noms de personnes et d'écoles
 inventés, jamais repris de la réalité.
+- `logements.json` (0.43.0) : des logements autorisés et commencés inventés, de 2002 à 2025, pour les
+  quatre mêmes communes (un quartier neuf à Lucé de 2019 à 2021), tels que les renverrait la plateforme
+  DiDo du SDES (fichier « Données annuelles communales - Logements », type « Tous Logements »).

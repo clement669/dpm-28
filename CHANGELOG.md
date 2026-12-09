@@ -6,6 +6,16 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.43.0 — naissances et logements neufs superposés aux courbes (9 décembre 2026)
+
+- **Logements neufs** : les logements autorisés et commencés de chaque commune depuis 2002 (Sitadel,
+  SDES), lus sur la plateforme ouverte DiDo une fois par mois, gardés sur le poste ; « Actualiser » et
+  import du fichier DiDo en secours dans « Méthode et paramètres ».
+- **Superposer** (courbes plein écran) : les naissances (décalées de 3 ans pour les écoles, de 11 ans
+  pour les collèges), les logements autorisés ou commencés des mêmes communes, en pointillés fins sur
+  chaque courbe. Lecture en base 100, la courbe de contexte partant du même point que celle des élèves ;
+  vrais nombres dans la bulle et le tableau. Collèges : communes du secteur, à leur part.
+
 ## 0.42.0 — le zoom des courbes, l'extraction ONDE (9 décembre 2026)
 
 - **Zoomer sur des années** : sous l'axe de chaque courbe (projections, détail d'une école, collèges,

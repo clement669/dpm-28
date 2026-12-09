@@ -381,6 +381,7 @@ export function CarteScolaire() {
           filtre={nombreFiltres(vue.filtres) > 0}
           colleges={s.colleges}
           pc={pc}
+          naissances={naissances}
           onFermer={() => setCourbes(false)}
         />
       )}

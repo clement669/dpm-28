@@ -52,6 +52,7 @@ Le bouton **Courbes**, en haut de la page (ou **Plein écran** sur la courbe), o
 - **Depuis** : 2009, les 10 ou les 5 dernières années. Pour un intervalle plus fin, faites glisser les **ronds** sous l'axe des années (voir [le zoom](#zoom)).
 - **Projection** et **Fourchette** : la suite en pointillés jusqu'à la rentrée projetée (onglet Projections), avec les mesures simulées, et la bande de la fourchette.
 - **Base 100** : chaque courbe vaut 100 à sa première rentrée ; on compare alors des évolutions (une commune qui perd 20 % de ses élèves), et non des tailles.
+- **Superposer** : les naissances, les logements autorisés ou les logements commencés des mêmes communes, en pointillés fins sur chaque courbe (voir ci-dessous).
 
 Survolez la courbe (ou, au clavier, utilisez les flèches gauche et droite) : une bulle donne, pour la rentrée visée, la valeur de chaque courbe. **Voir le tableau** donne tous les chiffres. Échap ou la croix referme la vue ; vos choix sont retenus sur votre poste.
 
@@ -143,6 +144,19 @@ L'onglet **Écoles** donne une ligne par école : ses marques (rep, ter, RPI…)
 L'onglet **RPI** donne une ligne par regroupement pédagogique intercommunal, d'après le dernier constat importé : les écoles qui le composent, et leurs effectifs additionnés, niveau par niveau, avec les classes et les élèves par classe. C'est le tableau à remplir pour l'enquête CUE.
 
 **Copier le tableau** copie l'onglet affiché, tel qu'il est filtré et trié : collez-le dans un tableur.
+
+### Superposer les naissances ou les logements neufs {#superposer}
+
+**Superposer** pose sur chaque courbe d'élèves, dans sa couleur et en **pointillés fins**, une courbe de contexte pour **les mêmes communes** :
+
+- **Naissances** : les naissances domiciliées (Insee), **décalées de l'âge d'entrée**. Pour les écoles, un enfant né en 2023 entre en petite section à la rentrée 2026 : la courbe des naissances est donc posée trois ans plus loin. Pour les collèges, onze ans plus loin (l'entrée en 6e). On voit d'un coup d'œil si les effectifs suivent les naissances, ou s'en écartent (une école qui attire, un quartier qui vieillit).
+- **Logements autorisés** (permis délivrés) et **logements commencés** (mis en chantier) : les logements neufs de la base Sitadel (voir [les logements neufs](#logements)), à leur année civile. Une poussée de constructions se lit ensuite, souvent un ou deux ans plus tard, dans les effectifs.
+
+Élèves, naissances et logements ne se comptent pas à la même échelle. Plutôt qu'un second axe, la vue passe en **base 100** (l'interrupteur est alors grisé) et la courbe de contexte **part du même point** que la courbe des élèves à leur première rentrée commune : ce qui compte, c'est l'écart qui se creuse ensuite. La bulle et **Voir le tableau** donnent les vrais nombres (naissances de telle année, logements de telle année).
+
+Pour une courbe de collèges, les communes sont celles de son secteur, chacune pour la part de ses élèves qui va au collège ; pour l'ensemble du département non filtré, toutes les communes d'Eure-et-Loir.
+
+![Les naissances superposées aux élèves de trois communes](captures/carte-scolaire-superposition.png)
 
 ### Zoomer sur des années {#zoom}
 
@@ -301,6 +315,12 @@ Les naissances sont lues par votre navigateur auprès de l'Insee (API Melodi, do
 
 Le détail d'une école montre, rentrée par rentrée, le rapport appliqué à sa PS et les naissances dont il vient. Quand les naissances d'une année ne sont pas encore publiées (la projection à trois ans, par exemple), la tendance de l'école prend le relais. La [justesse du calcul](#justesse) tient compte des naissances : elle est rejouée avec les naissances connues à l'époque.
 
+### Les logements neufs {#logements}
+
+Les logements **autorisés** (permis de construire délivrés) et **commencés** (mis en chantier), commune par commune depuis 2002, viennent de **Sitadel**, la base du service statistique du ministère de la Transition écologique (SDES) — et non de l'Insee. Ils sont lus par votre navigateur sur la plateforme ouverte **DiDo** du SDES, une fois par mois, et gardés sur votre poste. Les mises en chantier de l'année la plus récente ne sont pas encore connues : elles manquent plutôt que de valoir zéro.
+
+Ils ne changent pas la projection : ils servent à la [superposition des courbes](#superposer). **Méthode et paramètres** dit les années couvertes et permet de les **actualiser** ; si le site n'est pas joignable depuis votre réseau, le lien donné au même endroit télécharge le fichier des communes d'Eure-et-Loir, à **importer** ensuite (la copie reste sur votre poste).
+
 ### La méthode {#methode}
 
 Le bouton **Méthode et paramètres** explique tout le calcul et donne les taux du département et le contrôle a posteriori. En bref :
@@ -330,4 +350,4 @@ Depuis l'onglet Projections, le lien **Saisir les seuils** ouvre directement ces
 
 ## D'où viennent les chiffres {#sources}
 
-Les effectifs publiés par la DEPP (data.education.gouv.fr, « Effectifs d'élèves par niveau et nombre de classes par école », licence ouverte), relevés chaque année à la mi-septembre, de la rentrée 2009 à la dernière publiée, pour les écoles publiques et privées ; et les constats de rentrée importés dans l'annuaire, qui font foi pour leur rentrée. Les données publiées ne détaillent pas la maternelle par niveau : ce détail vient du constat. Voir aussi [les sources de l'annuaire](aide:annuaire#sources).
+Les effectifs publiés par la DEPP (data.education.gouv.fr, « Effectifs d'élèves par niveau et nombre de classes par école », licence ouverte), relevés chaque année à la mi-septembre, de la rentrée 2009 à la dernière publiée, pour les écoles publiques et privées ; et les constats de rentrée importés dans l'annuaire, qui font foi pour leur rentrée. Les naissances domiciliées par commune viennent de l'Insee (état civil) ; les logements autorisés et commencés, de Sitadel (SDES, « Logements autorisés et commencés, séries annuelles communales », licence ouverte). Les données publiées ne détaillent pas la maternelle par niveau : ce détail vient du constat. Voir aussi [les sources de l'annuaire](aide:annuaire#sources).

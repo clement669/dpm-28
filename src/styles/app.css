@@ -7894,6 +7894,11 @@ html.modale-ouverte, html.modale-ouverte body { overflow: hidden; overscroll-beh
 .courbes__avenir { fill: var(--background-alt-grey); }
 .courbes__ligne { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; transition: d 0.5s ease; }
 .courbes__ligne--suite { stroke-dasharray: 6 5; }
+/* §STYLE-SUPERPOSITION — 0.43.0 : la courbe de contexte (naissances, logements), en pointillés ronds, sans points. */
+.courbes__contexte { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-dasharray: 0.1 5; stroke-linecap: round; opacity: 0.85; pointer-events: none; }
+.courbes__pointilles { display: inline-block; width: 1.25rem; height: 0; border-top: 3px dotted currentColor; vertical-align: middle; }
+.courbes__bulle-contexte { font-style: italic; }
+.courbes__note { margin: 0 0 0.75rem; padding: 0.5rem 0.75rem; border-left: 3px solid var(--border-plain-info); background: var(--background-contrast-info); }
 .courbes__bande { fill: currentColor; opacity: 0.12; transition: d 0.5s ease; }
 .courbes__point { fill: currentColor; stroke: var(--background-default-grey); stroke-width: 2; transition: cx 0.5s ease, cy 0.5s ease, r 0.15s ease; }
 .courbes__point--connue, .courbes__point--projetee { fill: var(--background-default-grey); stroke: currentColor; }

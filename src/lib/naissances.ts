@@ -26,25 +26,25 @@ export const POIDS_NAISSANCES = 20;
 export const RAPPORT_MIN = 0.6;
 export const RAPPORT_MAX = 1.6;
 
-const commune = (v: unknown): string => {
+export const commune = (v: unknown): string => {
   const t = String(v ?? "").trim().toUpperCase();
   // « 2025-COM-28085 » (Melodi), « COM-28085 », « 28085 », « 28085.0 » (tableur).
   const m = /(?:^|-)(\d[\dAB]\d{3})(?:\.0+)?$/.exec(t);
   return m ? m[1] : "";
 };
-const nombre = (v: unknown): number | null => {
+export const nombre = (v: unknown): number | null => {
   const n = Number(String(v ?? "").replace(/\s/g, "").replace(",", "."));
   return String(v ?? "").trim() !== "" && Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
 };
 
-function ajouter(r: Naissances, code: string, an: number, n: number) {
+export function ajouter(r: Naissances, code: string, an: number, n: number) {
   if (!code || !Number.isInteger(an) || an < 1990 || an > 2100) return;
   if (!r.has(code)) r.set(code, new Map());
   r.get(code)!.set(an, n);
 }
 
 /** Garde les communes d'un département (« 28 »), ou toutes si vide. */
-const duDepartement = (code: string, dep: string) => !dep || code.startsWith(dep);
+export const duDepartement = (code: string, dep: string) => !dep || code.startsWith(dep);
 
 /**
  * La réponse JSON de l'API Melodi : `observations` = [{ dimensions: { GEO, TIME_PERIOD, … },

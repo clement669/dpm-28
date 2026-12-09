@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-777 repères, en 109 domaines.
+784 repères, en 111 domaines.
 
 ## ACCUEIL
 
@@ -701,6 +701,15 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§LISTES` | Version 0.26.0 (lot 17a) : « Mes listes ». | `src/ecrans/Listes.tsx` |
 
+## LOGEMENTS
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§LOGEMENTS` | Version 0.43.0 (lot 22) : les logements neufs par commune (Sitadel). | `src/lib/logements.ts` |
+| `§LOGEMENTS-ACTUALISER` | Relit les logements (au plus une fois par mois, sauf si l'on force). Ne lève jamais. | `src/technique/logements.ts` |
+| `§LOGEMENTS-BLOC` | Version 0.43.0 : les logements neufs par commune dans « Méthode et paramètres » : | `src/components/LogementsCS.tsx` |
+| `§LOGEMENTS-SOURCE` | Version 0.43.0 : la lecture des logements neufs par commune auprès du SDES. | `src/technique/logements.ts` |
+
 ## MESSAGERIE
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1228,12 +1237,19 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-SITUATIONS` | Lot 5 : situations | `src/styles/app.css` |
 | `§STYLE-STATUT` | Version 0.29.1 : le statut choisi, en pastille sur l'avatar. | `src/styles/app.css` |
 | `§STYLE-STRUCTURES` | 0.39.0 : la structure des classes dans le détail d'une projection. | `src/styles/app.css` |
+| `§STYLE-SUPERPOSITION` | 0.43.0 : la courbe de contexte (naissances, logements), en pointillés ronds, sans points. | `src/styles/app.css` |
 | `§STYLE-TACHES` | Tâches | `src/styles/app.css` |
 | `§STYLE-TUILES-ACCUEIL` | Tuiles de l'accueil | `src/styles/app.css` |
 | `§STYLE-VERROU` | Version 0.35.4 : fenêtres et panneaux défilent seuls, la page derrière reste immobile (téléphone compris). | `src/styles/app.css` |
 | `§STYLE-VISIO-COURRIEL-CALENDRIER` | Lot 13 : visio, courriel, calendrier officiel, sauvegarde | `src/styles/app.css` |
 | `§STYLE-VISITE-GUIDEE` | Lot 8 : visite guidée | `src/styles/app.css` |
 | `§STYLE-ZOOM-ANNEES` | 0.42.0 : le curseur des rentrées sous l'axe (§ZOOM-ANNEES). | `src/styles/app.css` |
+
+## SUPERPOSITION
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§SUPERPOSITION` | Version 0.43.0 (lot 22) : une courbe de contexte (naissances, logements neufs) | `src/lib/superposition.ts` |
 
 ## SVG
 
@@ -1281,6 +1297,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-40` | Tests des versions 0.40 : la liste des mesures et les scénarios partagés. | `src/lib/lot040.test.ts` |
 | `§TESTS-0-41` | Tests des versions 0.41 : les naissances par commune, les collèges par Secto. | `src/lib/lot041.test.ts` |
 | `§TESTS-0-42` | Tests de la version 0.42 : le zoom des courbes, l'extraction ONDE des prévisions. | `src/lib/lot042.test.ts` |
+| `§TESTS-0-43` | Tests de la version 0.43 : les logements neufs (Sitadel), la superposition des courbes. | `src/lib/lot043.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |
 | `§TESTS-LOT11` | Tests du lot 11 : tableaux de congés, calendrier, reprise du fichier Excel. | `src/lib/lot11.test.ts` |
