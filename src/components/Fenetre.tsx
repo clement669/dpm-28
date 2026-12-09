@@ -5,12 +5,14 @@
  * §INTERFACE-FENETRE — La fenêtre de dialogue de l'outil : Échap ou un clic sur le fond la referment.
  */
 import { ReactNode, useEffect, useRef } from "react";
+import { useVerrouDefilement } from "../hooks/useVerrouDefilement";
 
 /** Fenêtre de dialogue : se ferme avec Échap ou un clic sur le fond. */
 export function Fenetre({ titre, onFermer, children, large = false }: { titre: string; onFermer: () => void; children: ReactNode; large?: boolean }) {
   const boite = useRef<HTMLDivElement>(null);
   const fermer = useRef(onFermer);
   fermer.current = onFermer;
+  useVerrouDefilement();
   // Une seule fois à l'ouverture : le focus ne saute pas à chaque saisie.
   useEffect(() => {
     const touche = (e: KeyboardEvent) => e.key === "Escape" && fermer.current();

@@ -12,18 +12,19 @@
  * Le bouton à curseurs, en haut à droite, ouvre les réglages propres à la page (communs à toute
  * l'équipe).
  */
-import { useEffect, useMemo, useState } from "react";
+import { ReactNode, useEffect, useMemo, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { FenetreDansLeTemps, CourbeEcole } from "../components/HistoriqueEcole";
 import { PanneauLateral } from "../components/PanneauLateral";
 import { EnveloppeClasses } from "../components/EnveloppeCS";
+import { Fenetre } from "../components/Fenetre";
 import { MethodeProjections, OngletProjections, OptionsProjection, useProjections } from "../components/ProjectionsCS";
 import { useMagasin } from "../donnees/magasin";
 import { useSeries } from "../hooks/useSeries";
 import { estAdministrateur } from "../lib/agents";
 import {
   CLE_REGLAGES_CS, construireEcoles, enTexteTabule, FILTRES_VIDES, filtrer, FiltresCS, ligne, LigneCS, lireReglagesCS, nombreFiltres, rentreeParDefaut,
-  rentreesDisponibles, rpis, serieAgregee, statistiques, Tendance, totaux, TypeEcole,
+  mouvements, rentreesDisponibles, rpis, serieAgregee, statistiques, Tendance, totaux, TypeEcole,
 } from "../lib/carteScolaire";
 import { Constat } from "../lib/constat";
 import { LIBELLES_NIVEAUX, NIVEAUX_HISTORIQUE, pourcentage } from "../lib/historique";
@@ -112,7 +113,7 @@ export function CarteScolaire() {
     const z = annee ? zonesSecteurs(m.secteurs, annee, fiches) : new Map();
     return new Map([...z].map(([commune, zs]) => [commune, zs.map((x: { court: string }) => x.court)]));
   }, [m.secteurs, fiches]);
-  const ecoles = useMemo(() => construireEcoles(fiches, s.parEcole, derniersConstats(m.constats), secteursParCommune, s.derniere), [fiches, s, m.constats, secteursParCommune]);
+  const ecoles = useMemo(() => construireEcoles(fiches, s.parEcole, derniersConstats(m.constats), secteursParCommune, s.derniere, { fermees: s.fermees, communeDe: s.communeDe }), [fiches, s, m.constats, secteursParCommune]);
   const rentrees = useMemo(() => rentreesDisponibles(ecoles), [ecoles]);
   const ref = rentrees.some((r) => r.an === vue.ref) ? vue.ref : rentreeParDefaut(rentrees);
   const premiere = rentrees.length ? rentrees[rentrees.length - 1].an : ref;
@@ -122,14 +123,17 @@ export function CarteScolaire() {
   const lignes = useMemo(() => ecoles.map((e) => ligne(e, ref, de)), [ecoles, ref, de]);
   const filtrees = useMemo(() => filtrer(lignes, vue.filtres), [lignes, vue.filtres]);
   const ensemble = useMemo(() => filtrees.map((l) => l.ecole), [filtrees]);
-  const tRef = useMemo(() => totaux(ensemble, ref), [ensemble, ref]);
-  const tDe = useMemo(() => totaux(ensemble, de), [ensemble, de]);
+  // 0.35.4 : les totaux d'une rentrée passée et les courbes comptent aussi les écoles fermées
+  // depuis (sinon le passé paraît plus petit qu'il n'était, et les évolutions sont faussées).
+  const ensembleHisto = useMemo(() => filtrer(lignes, { ...vue.filtres, fermees: true }).map((l) => l.ecole), [lignes, vue.filtres]);
+  const tRef = useMemo(() => totaux(ensembleHisto, ref), [ensembleHisto, ref]);
+  const tDe = useMemo(() => totaux(ensembleHisto, de), [ensembleHisto, de]);
   const stats = useMemo(() => statistiques(filtrees, ref, de), [filtrees, ref, de]);
   // Les rentrées partielles (constat seul) ne sont pas additionnées dans la courbe : elles feraient croire à une chute.
   const courbe = useMemo(() => {
     const completes = new Set(rentrees.filter((r) => r.complete).map((r) => r.an));
-    return serieAgregee(ensemble).filter((a) => completes.has(a.an));
-  }, [ensemble, rentrees]);
+    return serieAgregee(ensembleHisto).filter((a) => completes.has(a.an));
+  }, [ensembleHisto, rentrees]);
   // 0.35.3 : les lignes projetées des écoles filtrées, mesures simulées comprises (onglet Projections et enveloppe de classes).
   const reglagesCS = lireReglagesCS(m.configuration[CLE_REGLAGES_CS]);
   const lignesPj = useMemo(
@@ -137,6 +141,8 @@ export function CarteScolaire() {
     [ensemble, pr, vue.projection.corriger, vue.projection.rpi, vue.projection.mesures, m.configuration[CLE_REGLAGES_CS]],
   );
   const completes = useMemo(() => rentrees.filter((r) => r.complete).map((r) => r.an).sort((a, b) => a - b), [rentrees]);
+  const mvts = useMemo(() => mouvements(ensembleHisto, ecoles, completes, de, ref), [ensembleHisto, ecoles, completes, de, ref]);
+  const [voirMouvements, setVoirMouvements] = useState(false);
   const projection = (o: Partial<OptionsProjection>) => changer({ projection: { ...vue.projection, ...o } });
   const mesurer = (l: LigneProj, delta: number) => projection({ mesures: changerMesure(vue.projection.mesures, l, delta) });
   const visibles = useMemo(() => trier(filtrees.filter((l) => l.a || vue.filtres.fermees), vue.tri, vue.croissant), [filtrees, vue.tri, vue.croissant, vue.filtres.fermees]);
@@ -222,7 +228,26 @@ export function CarteScolaire() {
             <Chiffre titre="Élèves" valeur={nf(tRef.eleves)} ecart={tDe.eleves ? pourcentage((tRef.eleves - tDe.eleves) / tDe.eleves) : ""} detail={`${signe(tRef.eleves - tDe.eleves)} ${libellePeriode}`} sens={tRef.eleves - tDe.eleves} />
             <Chiffre titre="Classes" valeur={nf(tRef.divisions)} ecart={signe(tRef.divisions - tDe.divisions)} detail={`${libellePeriode}${tRef.classes > tRef.divisions ? ` · et ${nf(tRef.classes - tRef.divisions)} ULIS` : ""}`} sens={tRef.divisions - tDe.divisions} neutre />
             <Chiffre titre="Élèves par classe" valeur={nf(tRef.ed, 2)} ecart={tRef.ed !== null && tDe.ed !== null ? signe(Math.round((tRef.ed - tDe.ed) * 100) / 100, 2) : ""} detail={`${libellePeriode} · hors ULIS`} sens={0} neutre />
-            <Chiffre titre="Écoles" valeur={nf(tRef.ecoles)} ecart={signe(tRef.ecoles - tDe.ecoles)} detail={`${stats.fermetures ? `${stats.fermetures} fermée${stats.fermetures > 1 ? "s" : ""}` : "aucune fermeture"}${stats.ouvertures ? `, ${stats.ouvertures} ouverte${stats.ouvertures > 1 ? "s" : ""}` : ""} ${libellePeriode}`} sens={0} neutre />
+            {(() => {
+              const f = mvts.filter((x) => x.sens === "fermeture");
+              const o = mvts.filter((x) => x.sens === "ouverture");
+              const reg = f.filter((x) => x.partenaire).length;
+              const texte = [
+                f.length ? `${f.length} fermeture${f.length > 1 ? "s" : ""}${reg ? ` (dont ${reg} regroupement${reg > 1 ? "s" : ""})` : ""}` : "",
+                o.length ? `${o.length} ouverture${o.length > 1 ? "s" : ""}` : "",
+              ].filter(Boolean).join(", ") || "ni fermeture ni ouverture";
+              return (
+                <Chiffre
+                  titre="Écoles"
+                  valeur={nf(tRef.ecoles)}
+                  ecart={signe(tRef.ecoles - tDe.ecoles)}
+                  detail={`${libellePeriode} : ${texte}`}
+                  sens={0}
+                  neutre
+                  action={mvts.length ? <button type="button" className="lien-bouton pj-comment" onClick={() => setVoirMouvements(true)}>Voir lesquelles</button> : undefined}
+                />
+              );
+            })()}
           </section>
 
           <section className="cs-stats" aria-label="Statistiques de l'ensemble">
@@ -236,7 +261,7 @@ export function CarteScolaire() {
           </section>
 
           <EnveloppeClasses
-            ensemble={ensemble}
+            ensemble={ensembleHisto}
             completes={completes}
             ref={ref}
             de={de}
@@ -281,7 +306,7 @@ export function CarteScolaire() {
           </div>
 
           {vue.onglet === "projections" ? (
-            <OngletProjections ecoles={ensemble} toutes={lignesPj} pr={pr} options={vue.projection} reglages={reglagesCS} onOptions={projection} onMesure={mesurer} onMethode={() => setMethode(true)} onReglages={() => setReglages(true)} />
+            <OngletProjections ecoles={ensemble} ecolesHisto={ensembleHisto} toutes={lignesPj} completes={completes} pr={pr} options={vue.projection} reglages={reglagesCS} onOptions={projection} onMesure={mesurer} onMethode={() => setMethode(true)} onReglages={() => setReglages(true)} />
           ) : vue.onglet === "ecoles" ? (
             visibles.length === 0 ? (
               <p className="etat-vide">Aucune école ne passe ces filtres.</p>
@@ -306,6 +331,54 @@ export function CarteScolaire() {
       )}
 
       {reglages && <ReglagesCarteScolaire onFermer={() => setReglages(false)} />}
+      {voirMouvements && (
+        <Fenetre titre={`Écoles fermées et ouvertes, ${libellePeriode}`} onFermer={() => setVoirMouvements(false)} large>
+          <p className="fr-text--sm">
+            École par école, d'après les effectifs publiés : une école est <strong>fermée</strong> à la première rentrée où elle n'apparaît plus, <strong>ouverte</strong> à la première où elle apparaît. Quand une autre école de la même commune reprend au moins la moitié de ses élèves la même rentrée, c'est très probablement un <strong>regroupement</strong> administratif (une maternelle et une élémentaire devenues une école primaire, par exemple) plutôt qu'une fermeture de locaux.
+          </p>
+          <div className="fr-table fr-table--sm fr-table--no-caption dans-le-temps__tableau">
+            <div className="fr-table__wrapper">
+              <div className="fr-table__container">
+                <div className="fr-table__content">
+                  <table>
+                    <caption>Écoles fermées et ouvertes</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Rentrée</th>
+                        <th scope="col">École</th>
+                        <th scope="col">Élèves</th>
+                        <th scope="col">Ce qui s'est passé</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {mvts.map((x) => (
+                        <tr key={`${x.ecole.uai}-${x.sens}`}>
+                          <th scope="row">{x.an}</th>
+                          <td>
+                            {x.ecole.nom}
+                            <span className="cs-tableau__commune">{x.ecole.commune || "commune inconnue"} · {x.ecole.uai}</span>
+                          </td>
+                          <td className="cs-nombre">{nf(x.eleves)}</td>
+                          <td className="fr-text--sm">
+                            {x.sens === "fermeture"
+                              ? x.partenaire
+                                ? <><span className="fr-badge fr-badge--sm fr-badge--no-icon">Regroupement</span> élèves repris par {x.partenaire.nom}</>
+                                : <span className="fr-badge fr-badge--sm fr-badge--no-icon fr-badge--warning">Fermeture</span>
+                              : x.partenaire
+                                ? <><span className="fr-badge fr-badge--sm fr-badge--no-icon">Scission</span> élèves venus de {x.partenaire.nom}</>
+                                : <span className="fr-badge fr-badge--sm fr-badge--no-icon fr-badge--info">Ouverture</span>}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p className="fr-text--xs texte-discret">Les écoles privées hors contrat n'apparaissent pas dans les effectifs publiés par le ministère : elles ne comptent ni ici, ni dans les autres chiffres de la page.</p>
+        </Fenetre>
+      )}
       {methode && <MethodeProjections pr={pr} onFermer={() => setMethode(false)} />}
       {dansLeTemps && <FenetreDansLeTemps nom={dansLeTemps.nom} uai={dansLeTemps.uai} series={s} onFermer={() => setDansLeTemps(null)} />}
     </>
@@ -314,7 +387,7 @@ export function CarteScolaire() {
 
 const part = (n: number, sur: number) => (sur ? `${Math.round((n / sur) * 100)} %` : "—");
 
-function Chiffre({ titre, valeur, ecart, detail, sens, neutre = false }: { titre: string; valeur: string; ecart: string; detail: string; sens: number; neutre?: boolean }) {
+function Chiffre({ titre, valeur, ecart, detail, sens, neutre = false, action }: { titre: string; valeur: string; ecart: string; detail: string; sens: number; neutre?: boolean; action?: ReactNode }) {
   const ton = neutre || !sens ? "" : sens > 0 ? " cs-chiffre__ecart--hausse" : " cs-chiffre__ecart--baisse";
   return (
     <div className="cs-chiffre">
@@ -322,6 +395,7 @@ function Chiffre({ titre, valeur, ecart, detail, sens, neutre = false }: { titre
       <span className="cs-chiffre__valeur">{valeur}</span>
       <span className={`cs-chiffre__ecart${ton}`}>
         {ecart && <strong>{ecart}</strong>} {detail}
+        {action && <> {action}</>}
       </span>
     </div>
   );

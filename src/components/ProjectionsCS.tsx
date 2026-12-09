@@ -17,7 +17,7 @@ import { contenuPhoto, Photo, totalPhoto } from "../lib/photos";
 import { ecartNotable, Prevision, SeuilEcart } from "../lib/previsions";
 import type { Mesures } from "../lib/projections";
 import { Series } from "../hooks/useSeries";
-import { EcoleCS, ReglagesCS } from "../lib/carteScolaire";
+import { EcoleCS, ReglagesCS, totaux } from "../lib/carteScolaire";
 import { Constat } from "../lib/constat";
 import { LIBELLES_NIVEAUX, NIVEAUX_HISTORIQUE, pourcentage } from "../lib/historique";
 import {
@@ -25,6 +25,7 @@ import {
   TAUX_MAX, TAUX_MIN, tauxDepartement, TENDANCE_MAX,
 } from "../lib/projections";
 import { aDesSeuils, CATEGORIES_SEUIL, Diagnostic, seuilDe, texteDiagnostic } from "../lib/seuils";
+import { CourbeProjection, PointCourbe } from "./CourbeProjection";
 import { Fenetre } from "./Fenetre";
 import { ImportPrevisions } from "./ImportPrevisions";
 import { PanneauPhotos } from "./PhotosCS";
@@ -48,6 +49,54 @@ export interface OptionsProjection {
   /** 0.35.2 : la photo à laquelle comparer (son id), et seulement les écarts notables avec les prévisions. */
   photo: number | null;
   ecartsSeuls: boolean;
+}
+
+/**
+ * La courbe d'un ensemble de lignes : les rentrées publiées (totaux des écoles), la dernière rentrée
+ * connue si elle est plus récente, puis chaque rentrée projetée, avec la fourchette si demandée.
+ */
+export function courbeEnsemble(lignes: LigneProj[], completes: number[], pr: { cible: number; controles: Controle[] }, options: { fourchette: boolean; corriger: boolean }, biais: number, ecolesHisto?: EcoleCS[]): PointCourbe[] {
+  if (!lignes.length) return [];
+  const ecoles = ecolesHisto ?? lignes.flatMap((l) => l.ecoles);
+  const points: PointCourbe[] = completes.map((an) => ({ an, valeur: totaux(ecoles, an).eleves, nature: "publiee" }));
+  let base = 0;
+  let connus = 0;
+  for (const l of lignes)
+    for (const p of l.projections) {
+      base = Math.max(base, p.base);
+      connus += elevesDe(p.annees.get(p.base)!);
+    }
+  if (!completes.includes(base)) points.push({ an: base, valeur: connus, nature: "connue" });
+  const ecartTotal = pr.controles.length ? pr.controles.reduce((s, c) => s + Math.abs(c.biais), 0) / pr.controles.length : 0.02;
+  for (let an = base + 1; an <= pr.cible; an++) {
+    const brut = lignes.reduce((s, l) => s + elevesDe(l.annees.get(an) ?? l.annees.get(pr.cible)!), 0);
+    const valeur = options.corriger ? corriger(brut, biais) : brut;
+    const m = Math.round(valeur * ecartTotal * (an - base));
+    points.push({ an, valeur, nature: "projetee", ...(options.fourchette ? { bas: valeur - m, haut: valeur + m } : {}) });
+  }
+  return points;
+}
+
+/** La courbe d'une ligne (une école, ou les écoles d'un RPI additionnées). */
+export function courbeLigne(l: LigneProj, pr: { cible: number }, options: { fourchette: boolean; corriger: boolean }, biais: number): PointCourbe[] {
+  const parAn = new Map<number, { valeur: number; constat: boolean; n: number }>();
+  for (const e of l.ecoles)
+    for (const a of e.serie) {
+      const x = parAn.get(a.an) ?? { valeur: 0, constat: false, n: 0 };
+      parAn.set(a.an, { valeur: x.valeur + a.eleves, constat: x.constat || a.source === "constat", n: x.n + 1 });
+    }
+  const points: PointCourbe[] = [...parAn]
+    .filter(([an, x]) => x.n === l.ecoles.length && an <= l.base)
+    .sort((a, b) => a[0] - b[0])
+    .map(([an, x]) => ({ an, valeur: x.valeur, nature: x.constat ? "connue" : "publiee" }));
+  for (const [an, e] of [...l.annees].sort((a, b) => a[0] - b[0])) {
+    if (!e.projete || an <= l.base) continue;
+    const brut = elevesDe(e);
+    const valeur = options.corriger ? corriger(brut, biais) : brut;
+    const m = Math.round(l.marge * ((an - l.base) / Math.max(1, pr.cible - l.base)));
+    points.push({ an, valeur, nature: "projetee", ...(options.fourchette ? { bas: valeur - m, haut: valeur + m } : {}) });
+  }
+  return points;
 }
 
 /** La prévision d'une ligne : celle de l'école, ou la somme de celles des écoles du RPI (si toutes en ont une). */
@@ -110,8 +159,12 @@ function BadgeSeuil({ d, muet = false }: { d: Diagnostic | null; muet?: boolean 
   );
 }
 
-export function OngletProjections({ ecoles, toutes, pr, options, reglages, onOptions, onMesure, onMethode, onReglages }: {
+export function OngletProjections({ ecoles, ecolesHisto, toutes, completes, pr, options, reglages, onOptions, onMesure, onMethode, onReglages }: {
   ecoles: EcoleCS[];
+  /** Les mêmes écoles, avec celles fermées depuis (pour le passé de la courbe). */
+  ecolesHisto: EcoleCS[];
+  /** Les rentrées publiées pour toutes les écoles (pour la courbe de l'ensemble). */
+  completes: number[];
   /** Les lignes de toutes les écoles filtrées projetées, mesures comprises (§PROJECTIONS-LIGNES-TOUTES). */
   toutes: LigneProj[];
   pr: Projections;
@@ -173,6 +226,8 @@ export function OngletProjections({ ecoles, toutes, pr, options, reglages, onOpt
   const totalDepart = lignes.reduce((s, l) => s + l.depart, 0);
   const margeTotale = Math.round(total * (pr.controles.length ? pr.controles.reduce((s, c) => s + Math.abs(c.biais), 0) / pr.controles.length : 0.02) * options.horizon);
   const estimees = lignes.filter((l) => l.estime).length;
+  // 0.35.4 : la courbe de l'ensemble (lignes affichées), passé publié puis projection et fourchette.
+  const courbe = useMemo(() => courbeEnsemble(lignes, completes, pr, options, biais, lignes.length === toutes.length ? ecolesHisto : undefined), [lignes, toutes.length, ecolesHisto, completes, pr, options, biais]);
   const signales = toutes.filter((l) => l.diag);
   const franchis = signales.filter((l) => l.diag!.signal === "ouverture" || l.diag!.signal === "fermeture").length;
   const enRpi = ecoles.some((e) => e.rpi);
@@ -278,13 +333,34 @@ export function OngletProjections({ ecoles, toutes, pr, options, reglages, onOpt
             </span>
           )}
         </div>
-        <div className="cs-chiffre">
-          <span className="cs-chiffre__titre">Fiabilité passée</span>
-          <span className="cs-chiffre__valeur">{pr.controles.length ? `${nf(pr.controles[0].erreurRelative * 100, 1)}\u00a0%` : "—"}</span>
-          <span className="cs-chiffre__ecart">
-            {pr.controles.length ? <>erreur moyenne par école en {pr.controles[0].an} ; biais {signe(Math.round(biais * 1000) / 10, 1)} %</> : "pas encore de rentrée à comparer"}
-          </span>
-        </div>
+        {(() => {
+          // 0.35.4 : la justesse du calcul, dite en clair. Le calcul est rejoué sur la dernière
+          // rentrée connue à partir des seules données d'avant, puis comparé au réel : ce n'est pas
+          // la comparaison avec les prévisions des directeurs.
+          const c = pr.controles[0];
+          if (!c) {
+            return (
+              <div className="cs-chiffre">
+                <span className="cs-chiffre__titre">Justesse du calcul</span>
+                <span className="cs-chiffre__valeur">—</span>
+                <span className="cs-chiffre__ecart">pas encore de rentrée sur laquelle le vérifier</span>
+              </div>
+            );
+          }
+          const b = Math.round(c.biais * 1000) / 10;
+          return (
+            <div className="cs-chiffre">
+              <span className="cs-chiffre__titre">Justesse du calcul, vérifiée sur {c.an}</span>
+              <span className="cs-chiffre__valeur">
+                ± {nf(c.erreurMoyenne, 0)}<span className="pj-marge"> élèves par école</span>
+              </span>
+              <span className="cs-chiffre__ecart">
+                Sur le total : {b === 0 ? "juste" : `${nf(Math.abs(b), 1)} % ${b > 0 ? "trop haut" : "trop bas"}`}.{" "}
+                <button type="button" className="lien-bouton pj-comment" onClick={onMethode}>Comment c'est vérifié ?</button>
+              </span>
+            </div>
+          );
+        })()}
         {avecSeuils ? (
           <div className="cs-chiffre">
             <span className="cs-chiffre__titre">À un seuil en {pr.cible}</span>
@@ -299,6 +375,11 @@ export function OngletProjections({ ecoles, toutes, pr, options, reglages, onOpt
           </div>
         )}
       </div>
+
+      <section className="bloc pj-courbe" aria-label="Élèves dans le temps">
+        <h3 className="fr-h6 fr-mb-1w">Élèves {lignes.length === toutes.length ? "de l'ensemble" : "des écoles affichées"}, jusqu'à {pr.cible}</h3>
+        <CourbeProjection titre="Élèves dans le temps" unite="élèves" points={courbe} />
+      </section>
 
       {!avecSeuils && (
         <p className="pj-invite fr-text--sm">
@@ -575,6 +656,8 @@ function DetailProjection({ ligne: l, pr, ecoles, options, reglages, previsions,
         </div>
       </div>
 
+      <CourbeProjection titre={`Élèves de ${l.nom}`} unite="élèves" hauteur={170} largeur={840} points={courbeLigne(l, pr, options, biaisMoyen(pr.controles))} />
+
       <div className="pj-detail">
         <section className="pj-detail__bloc">
           <h3 className="fr-h6 fr-mb-1w">Simuler une classe de plus ou de moins</h3>
@@ -716,8 +799,14 @@ export function MethodeProjections({ pr, onFermer }: { pr: Projections; onFermer
         </table>
         <p className="fr-text--xs texte-discret">PS → MS, MS → GS et GS → CP demandent le détail de la maternelle : ils se calculent dès que deux constats successifs ont été importés.</p>
 
-        <h3 className="fr-h6">Le contrôle a posteriori</h3>
-        <p className="fr-text--sm">Chaque rentrée déjà connue est projetée à partir de la précédente, avec les seules données de l'époque, puis comparée au réel.</p>
+        <h3 className="fr-h6">La justesse du calcul</h3>
+        <p className="fr-text--sm">
+          Pour savoir ce que vaut le calcul, je le <strong>rejoue sur le passé</strong> : je me place à la rentrée précédente, je ne garde que les données connues à ce moment-là, je projette la rentrée suivante, et je compare ce résultat aux effectifs réellement constatés. Ce n'est pas la comparaison avec les prévisions des directeurs (elle a son propre bandeau, une fois les prévisions importées) : c'est le calcul jugé sur pièces.
+        </p>
+        <ul className="fr-text--sm">
+          <li><strong>Erreur par école</strong> : l'écart moyen, en valeur absolue, entre l'effectif projeté et l'effectif réel de chaque école. Les écarts des écoles ne se compensent pas : c'est la précision à attendre pour <em>une</em> école.</li>
+          <li><strong>Écart sur le total</strong> : l'écart du total projeté avec le total réel. Là, les écarts se compensent : le total est bien plus juste que chaque école prise seule. Un écart négatif veut dire que le calcul prévoyait un peu trop bas.</li>
+        </ul>
         {pr.controles.length ? (
           <table className="pj-taux">
             <thead>
@@ -725,8 +814,8 @@ export function MethodeProjections({ pr, onFermer }: { pr: Projections; onFermer
                 <th scope="col">Rentrée</th>
                 <th scope="col">Projeté</th>
                 <th scope="col">Réel</th>
-                <th scope="col">Biais</th>
-                <th scope="col">Erreur moyenne par école</th>
+                <th scope="col">Écart sur le total</th>
+                <th scope="col">Erreur par école</th>
               </tr>
             </thead>
             <tbody>
@@ -745,8 +834,8 @@ export function MethodeProjections({ pr, onFermer }: { pr: Projections; onFermer
           <p className="fr-text--sm texte-discret">Pas encore de rentrée à comparer.</p>
         )}
         <ul className="fr-text--sm">
-          <li><strong>Fourchette</strong> : chaque projection s'entoure de l'erreur moyenne passée de l'école (à défaut, de l'erreur moyenne du département), multipliée par le nombre de rentrées projetées. Pour le total, c'est le biais moyen passé, en valeur absolue.</li>
-          <li><strong>Corriger du biais passé</strong> : la projection est divisée par (1 + biais moyen) ; avec un biais de {signe(Math.round(biais * 1000) / 10, 1)} %, une projection de 100 élèves devient {nf(corriger(100, biais))}.</li>
+          <li><strong>Fourchette</strong> : chaque projection s'entoure de l'erreur passée de l'école (à défaut, de l'erreur moyenne du département), multipliée par le nombre de rentrées projetées. Pour le total, c'est l'écart moyen passé sur le total, en valeur absolue.</li>
+          <li><strong>Corriger du biais passé</strong> : si le calcul prévoyait en moyenne trop bas (ou trop haut), la projection est relevée (ou abaissée) d'autant. Avec un écart moyen de {signe(Math.round(biais * 1000) / 10, 1)} % sur le total, une projection de 100 élèves devient {nf(corriger(100, biais))}.</li>
         </ul>
       </div>
     </PanneauLateral>

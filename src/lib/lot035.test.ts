@@ -7,8 +7,11 @@
 import { describe, expect, it } from "vitest";
 import { Constat } from "./constat";
 import { Annee, NiveauHistorique } from "./historique";
+import { mouvements } from "./carteScolaire";
 import type { EcoleCS } from "./carteScolaire";
+import { lireFermee, nomFermee } from "./historique";
 import { calculerEnveloppe } from "../components/EnveloppeCS";
+import { courbeEnsemble, courbeLigne } from "../components/ProjectionsCS";
 import { biaisMoyen, changerMesure, construireLigne, lignesProjection, mesuresDesSeuils, contexte, controler, corriger, edDe, elevesDe, etatDepuisAnnee, marge, originesCP, projeter, tauxDepartement } from "./projections";
 import { ecartNotable, lireFeuillePrevisions, nettoyerIntitule, nomComparable } from "./previsions";
 import { aDesSeuils, diagnostic, incoherent, lireSeuils, seuilDe, SEUILS_VIDES, texteDiagnostic } from "./seuils";
@@ -225,5 +228,53 @@ describe("mesures et enveloppe de classes (0.35.3)", () => {
     expect(env.historique).toEqual([{ an: 2023, classes: 7, nature: "publiee" }, { an: 2024, classes: 7, nature: "publiee" }]);
     expect(env).toMatchObject({ connues: 7, annee: 2025, sansMesures: 7, mesures: -1, ouvertures: 1, fermetures: 2, projetees: 9 });
     expect(env.points.map((x) => [x.an, x.classes, x.nature])).toEqual([[2023, 7, "publiee"], [2024, 7, "publiee"], [2025, 7, "connue"], [2026, 9, "projetee"]]);
+  });
+});
+
+describe("écoles fermées et mouvements (0.35.4)", () => {
+  it("lit une école fermée et lui donne un nom", () => {
+    const f = lireFermee({ numero_uai: "0289909j", nature_uai_libe: "ECOLE MATERNELLE", date_fermeture: "2013-08-31", code_commune: "28085", libelle_commune: "Chartres" })!;
+    expect(f).toMatchObject({ uai: "0289909J", fermeture: 2013, codeCommune: "28085" });
+    expect(nomFermee(f)).toBe("École maternelle (fermée), Chartres");
+    expect(lireFermee({ numero_uai: "0289950Z", nature_uai_libe: "COLLEGE" })).toBeNull();
+  });
+  const ecole = (uai: string, codeCommune: string, effectifs: Record<number, number>) =>
+    ({ uai, nom: uai, commune: "C", codeCommune, serie: Object.entries(effectifs).map(([an, eleves]) => ({ an: Number(an), eleves, source: "ouvert" })) }) as unknown as EcoleCS;
+  // Une maternelle fermée en 2021 dont les élèves passent à l'élémentaire voisine ; une école fermée sans repreneur ; une école ouverte.
+  const mat = ecole("A", "1", { 2018: 60, 2019: 60, 2020: 58 });
+  const elem = ecole("B", "1", { 2018: 100, 2019: 100, 2020: 101, 2021: 160, 2022: 158 });
+  const seule = ecole("C", "2", { 2018: 12, 2019: 11, 2020: 10, 2021: 9 });
+  const nouvelle = ecole("D", "3", { 2021: 40, 2022: 45 });
+  const toutes = [mat, elem, seule, nouvelle];
+  const completes = [2018, 2019, 2020, 2021, 2022];
+  it("repère école par école les fermetures, les ouvertures et les regroupements", () => {
+    const m = mouvements(toutes, toutes, completes, 2018, 2022);
+    expect(m.map((x) => [x.ecole.uai, x.sens, x.an, x.eleves, x.partenaire?.uai ?? null])).toEqual([
+      ["C", "fermeture", 2022, 9, null],
+      ["A", "fermeture", 2021, 58, "B"],
+      ["D", "ouverture", 2021, 40, null],
+    ]);
+    // Seulement la période demandée.
+    expect(mouvements(toutes, toutes, completes, 2021, 2022).map((x) => x.ecole.uai)).toEqual(["C"]);
+  });
+});
+
+describe("courbes des projections (0.35.4)", () => {
+  const ctx = contexte(series, constats);
+  const p = projeter(ctx, 2027);
+  const e = { uai: "0289902B", nom: "B", commune: "C", type: "elementaire", ep: "", rpi: "", serie: series.get("0289902B") } as unknown as EcoleCS;
+  const pr = { cible: 2027, controles: [], projections: p };
+  const [l] = lignesProjection([e], pr, 0, { corriger: false, rpi: false }, { seuils: SEUILS_VIDES, vigilance: 1 }, {});
+  it("prolonge le passé d'une école par ses rentrées projetées, avec la fourchette", () => {
+    const c = courbeLigne(l, pr, { fourchette: true, corriger: false }, 0);
+    expect(c.map((x) => [x.an, x.nature])).toEqual([[2023, "connue"], [2024, "connue"], [2025, "connue"], [2026, "projetee"], [2027, "projetee"]]);
+    const fin = c[c.length - 1];
+    expect(fin.valeur).toBe(l.projete);
+    expect(fin.haut! - fin.valeur).toBe(Math.round(l.marge));
+    expect(courbeLigne(l, pr, { fourchette: false, corriger: false }, 0)[4].bas).toBeUndefined();
+  });
+  it("additionne l'ensemble : rentrées publiées, dernière connue, projections", () => {
+    const c = courbeEnsemble([l], [2023, 2024], pr, { fourchette: false, corriger: false }, 0);
+    expect(c.map((x) => [x.an, x.valeur, x.nature])).toEqual([[2023, 100, "publiee"], [2024, 98, "publiee"], [2025, 96, "connue"], [2026, elevesDe(l.annees.get(2026)!), "projetee"], [2027, l.projete, "projetee"]]);
   });
 });

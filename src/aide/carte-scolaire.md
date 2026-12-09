@@ -31,6 +31,16 @@ Pour l'ensemble filtré, à la rentrée de référence :
 - les **statistiques** : écoles en hausse, en baisse et stables ; part en éducation prioritaire ; part d'écoles rurales, en TER et en RPI (parmi les écoles du dernier constat) ; classes uniques ; IPS le plus bas et le plus haut, leur écart et la médiane (d'après le constat) ;
 - la **courbe** de l'ensemble depuis 2009 : élèves, classes ou élèves par classe, à choisir d'un clic (avec la moyenne du département en pointillés pour les élèves par classe).
 
+### Les écoles fermées et ouvertes {#fermetures}
+
+Le chiffre **Écoles** dit combien d'écoles ont fermé ou ouvert sur la période, et **Voir lesquelles** en donne la liste. Le compte se fait **école par école**, d'après les effectifs publiés : une école est fermée à la première rentrée où elle n'apparaît plus, ouverte à la première où elle apparaît. Le nom de l'école fermée, sa commune et sa nature viennent du jeu des établissements fermés du ministère.
+
+Beaucoup de fermetures sont des **regroupements** administratifs : une maternelle et une élémentaire qui deviennent une école primaire, par exemple. Quand une autre école de la même commune reprend au moins la moitié des élèves de l'école disparue, la même rentrée, la liste l'indique, avec le nom de l'école qui les a repris. De même, une ouverture dont les élèves viennent pour moitié au moins d'une école de la commune est marquée **scission**.
+
+Les écoles fermées depuis comptent dans les totaux d'une rentrée passée et dans les courbes : sans elles, le passé paraîtrait plus petit qu'il n'était. Elles restent aussi dans le tableau des écoles pour une rentrée de référence où elles existaient encore.
+
+> 💡 Les écoles privées **hors contrat** ne figurent pas dans les effectifs publiés par le ministère : elles ne comptent dans aucun chiffre de la page, ni comme ouvertures.
+
 ## Les classes du premier degré {#classes}
 
 Le bloc **Classes du premier degré** compte les classes de maternelle et d'élémentaire, sans les dispositifs ULIS ou UEMA : c'est l'ordre de grandeur des postes d'enseignant devant élèves (ETP), donc de l'**enveloppe** nécessaire. Il porte sur l'ensemble filtré (le département sans filtre).
@@ -69,7 +79,8 @@ L'onglet **Projections** prolonge les écoles filtrées jusqu'à l'une des trois
 
 ![Les projections](captures/carte-scolaire-projections.png)
 
-- Les **chiffres** : les élèves projetés de l'ensemble et leur écart avec la dernière rentrée connue ; la **fiabilité passée** (l'erreur moyenne par école quand on projette une rentrée déjà connue) ; le nombre d'écoles projetées.
+- Les **chiffres** : les élèves projetés de l'ensemble et leur écart avec la dernière rentrée connue ; la **justesse du calcul** (voir ci-dessous) ; le nombre d'écoles projetées, ou celles qui sont à un seuil.
+- La **courbe** des élèves de l'ensemble : les rentrées publiées depuis 2009, la dernière rentrée connue, puis la projection en pointillés, avec la fourchette en bande claire. Le détail d'une école a la même courbe, pour elle seule.
 - Le **tableau** : pour chaque école, sa dernière rentrée connue, la projection, l'écart, ses classes (sans les dispositifs ULIS ou UEMA) et ses élèves par classe **à classes constantes**. Les écoles qui baissent le plus viennent en premier.
 - **Fourchette** : affiche autour de chaque projection l'erreur passée de l'école (à défaut, celle du département), par rentrée projetée.
 - **Corriger du biais passé** : si les projections des rentrées passées prévoyaient en moyenne trop (ou pas assez) d'élèves, la projection est corrigée d'autant.
@@ -124,6 +135,13 @@ Un clic sur le nom d'une école ouvre sa projection **niveau par niveau**, de la
 - **Les taux appliqués** : chaque passage d'un niveau au suivant, sa valeur, et d'où il vient (l'école elle-même, le département, ou 1 par défaut).
 
 ![Le détail d'une projection](captures/carte-scolaire-projection-ecole.png)
+
+### La justesse du calcul {#justesse}
+
+Pour savoir ce que vaut le calcul, il est **rejoué sur le passé** : l'outil se place à la rentrée précédente, ne garde que les données connues à ce moment-là, projette la rentrée suivante, et compare le résultat aux effectifs réellement constatés. Ce n'est pas la comparaison avec les prévisions des directeurs (elle a son propre bandeau, une fois les prévisions importées).
+
+- **± N élèves par école** : l'écart moyen entre l'effectif projeté et l'effectif réel d'une école. Les écarts des écoles ne se compensent pas : c'est la précision à attendre pour une école prise seule.
+- **Sur le total** : l'écart du total projeté avec le total réel, en pourcentage. Là, les écarts se compensent : le total est bien plus juste que chaque école. « 1,6 % trop bas » veut dire que le calcul prévoyait 1,6 % d'élèves de moins qu'il n'y en a eu.
 
 ### La méthode {#methode}
 

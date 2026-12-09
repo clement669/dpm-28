@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-719 repères, en 96 domaines.
+725 repères, en 97 domaines.
 
 ## ACCUEIL
 
@@ -248,6 +248,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CARTE-REGLES` | Lot 15 bis : les règles de l'outil Carte, sans interface. | `src/lib/carte.ts` |
 | `§CARTE-REPERE-VUE` | La vue du moment, comme repère : centre, zoom, zones, catégories, sélection. | `src/ecrans/Carte.tsx` |
 | `§CARTE-SCOLAIRE` | Version 0.34.0 (lot 22) : les règles de la page « Carte scolaire ». | `src/lib/carteScolaire.ts` |
+| `§CARTE-SCOLAIRE-MOUVEMENTS` | Version 0.35.4 : les écoles ouvertes et fermées sur une période. | `src/lib/carteScolaire.ts` |
 | `§CARTE-SCOLAIRE-PAGE` | Version 0.34.0 (lot 22) : la page « Carte scolaire ». | `src/ecrans/CarteScolaire.tsx` |
 | `§CARTE-SCOLAIRE-REGLAGES` | Les réglages de la page, communs à l'équipe (l'administrateur les modifie). | `src/ecrans/CarteScolaire.tsx` |
 | `§CARTE-SCOLAIRE-RPI` | Les RPI d'une rentrée de constat, une ligne par RPI : les écoles qui le | `src/lib/carteScolaire.ts` |
@@ -332,6 +333,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CORRECTEUR-PAGE` | La page du correcteur : ses règles, le dictionnaire de la division, les contestations. | `src/ecrans/Correcteur.tsx` |
 | `§CORRECTEUR-RELECTURE` | Relecture, un instant après la dernière frappe. Le résultat n'est posé que | `src/components/EditeurCourrier.tsx` |
 | `§CORRECTEUR-ZONE` | Une zone de saisie ordinaire (textarea ou input), soulignée. | `src/components/Correcteur.tsx` |
+
+## COURBE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§COURBE-PROJECTION` | Version 0.35.4 : une courbe qui se prolonge dans l'avenir. | `src/components/CourbeProjection.tsx` |
 
 ## COURRIEL
 
@@ -606,6 +613,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§HISTORIQUE-BADGES` | Les marques d'une école : éducation prioritaire (annuaire, constat ou données | `src/lib/historique.ts` |
 | `§HISTORIQUE-COURBE` | La courbe d'une école (une mesure à la fois ; le passage de l'une à l'autre est animé). | `src/components/HistoriqueEcole.tsx` |
 | `§HISTORIQUE-FENETRE` | « Voir dans le temps » : la courbe et le tableau rentrée par rentrée. | `src/components/HistoriqueEcole.tsx` |
+| `§HISTORIQUE-FERMEES` | Version 0.35.4 : les établissements fermés (jeu « fr-en-etablissements-fermes »). | `src/lib/historique.ts` |
 | `§HISTORIQUE-FICHE` | Version 0.33.0 : l'école dans le temps, sur sa fiche de l'annuaire. | `src/components/HistoriqueEcole.tsx` |
 | `§HISTORIQUE-HOOK` | Version 0.33.0 : les séries de toutes les écoles (données publiées + constats), | `src/hooks/useSeries.ts` |
 | `§HISTORIQUE-RANGS` | Les 10 plus fortes hausses et les 10 plus fortes baisses du département, en | `src/lib/historique.ts` |
@@ -647,6 +655,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§INTERFACE-FENETRE` | La fenêtre de dialogue de l'outil : Échap ou un clic sur le fond la referment. | `src/components/Fenetre.tsx` |
 | `§INTERFACE-PANNEAU` | Le panneau qui glisse depuis la droite (discussions, fiches de l'annuaire). | `src/components/PanneauLateral.tsx` |
+| `§INTERFACE-VERROU` | Version 0.35.4 : tant qu'une fenêtre ou un panneau est ouvert, la page | `src/hooks/useVerrouDefilement.ts` |
 
 ## LISTES
 
@@ -1066,6 +1075,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-COPIE-LOCALE` | Version 0.29.12 : une fine barre en haut de l'écran, le temps que les données | `src/styles/app.css` |
 | `§STYLE-CORRECTEUR` | Lot 18 : soulignements, bulle de correction, zones corrigées, page du correcteur. | `src/styles/app.css` |
 | `§STYLE-CORRECTIONS-0-31-2` | Version 0.31.2 : trois défauts d'affichage relevés par Clément. | `src/styles/app.css` |
+| `§STYLE-COURBE-PROJECTION` | Version 0.35.4 : les courbes prolongées par la projection. | `src/styles/app.css` |
 | `§STYLE-COURRIERS` | Lot 16 : la page des courriers, sa feuille A4, son ruban et ses étiquettes | `src/styles/app.css` |
 | `§STYLE-COURRIERS-SUGGESTIONS` | Version 0.18.1 : la palette, le sélecteur de champ, le modèle Word au clic, les conflits | `src/styles/app.css` |
 | `§STYLE-CURSEUR-TON` | Lot 7 : curseur de ton | `src/styles/app.css` |
@@ -1128,6 +1138,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-STATUT` | Version 0.29.1 : le statut choisi, en pastille sur l'avatar. | `src/styles/app.css` |
 | `§STYLE-TACHES` | Tâches | `src/styles/app.css` |
 | `§STYLE-TUILES-ACCUEIL` | Tuiles de l'accueil | `src/styles/app.css` |
+| `§STYLE-VERROU` | Version 0.35.4 : fenêtres et panneaux défilent seuls, la page derrière reste immobile (téléphone compris). | `src/styles/app.css` |
 | `§STYLE-VISIO-COURRIEL-CALENDRIER` | Lot 13 : visio, courriel, calendrier officiel, sauvegarde | `src/styles/app.css` |
 | `§STYLE-VISITE-GUIDEE` | Lot 8 : visite guidée | `src/styles/app.css` |
 

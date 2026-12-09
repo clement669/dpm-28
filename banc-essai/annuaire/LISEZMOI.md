@@ -15,6 +15,8 @@ Tout y est inventé, et je tiens à ce qu'il en reste ainsi, le dépôt étant p
 - `effectifs.json` (0.33.0) : les effectifs de ces écoles inventées, de 2009 à 2025, tels que les
   renverrait le jeu « Effectifs d'élèves par niveau et nombre de classes par école », plus une école
   fermée en 2015 ; les tendances sont tirées au hasard (graine fixe).
+- `fermees.json` (0.35.4) : l'école fermée de `effectifs.json` (et un collège, à écarter), telle
+  que la décrirait le jeu « Établissements fermés ».
 
 Si vous ajoutez des données ici, gardez la même règle : des noms de personnes et d'écoles
 inventés, jamais repris de la réalité.

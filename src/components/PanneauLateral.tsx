@@ -5,9 +5,11 @@
  * §INTERFACE-PANNEAU — Le panneau qui glisse depuis la droite (discussions, fiches de l'annuaire).
  */
 import { ReactNode, useEffect } from "react";
+import { useVerrouDefilement } from "../hooks/useVerrouDefilement";
 
 /** Panneau qui glisse depuis la droite (discussion d'une tâche ou d'un jalon). Échap le ferme. */
 export function PanneauLateral({ titre, sousTitre, onFermer, children, large = false, actions }: { titre: string; sousTitre?: string; onFermer: () => void; children: ReactNode; large?: boolean; actions?: ReactNode }) {
+  useVerrouDefilement();
   useEffect(() => {
     const touche = (e: KeyboardEvent) => e.key === "Escape" && onFermer();
     document.addEventListener("keydown", touche);

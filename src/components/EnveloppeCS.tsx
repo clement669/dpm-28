@@ -21,6 +21,7 @@
  */
 import { useMemo } from "react";
 import { EcoleCS, totaux } from "../lib/carteScolaire";
+import { CourbeProjection } from "./CourbeProjection";
 import { pourcentage } from "../lib/historique";
 import { LigneProj, Mesures, mesuresDesSeuils } from "../lib/projections";
 
@@ -69,57 +70,6 @@ export function calculerEnveloppe(ensemble: EcoleCS[], completes: number[], lign
     ed: projetees ? Math.round((ordinaires / projetees) * 100) / 100 : null,
     edSansMesures: sansMesures ? Math.round((ordinaires / sansMesures) * 100) / 100 : null,
   };
-}
-
-/** La courbe des classes : rentrées publiées en trait plein, la suite en pointillés. */
-function CourbeClasses({ points }: { points: PointEnveloppe[] }) {
-  if (points.length < 2) return null;
-  const L = 1100;
-  const H = 190;
-  const m = { g: 56, d: 24, h: 30, b: 30 };
-  const min = Math.min(...points.map((p) => p.classes));
-  const max = Math.max(...points.map((p) => p.classes));
-  // Une marge autour des valeurs, arrondie à un pas lisible.
-  const pas = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500].find((x) => (max - min) / x <= 4) ?? 1000;
-  const bas = Math.floor(min / pas) * pas - (min % pas === 0 ? pas : 0);
-  const haut = Math.max(Math.ceil(max / pas) * pas, bas + pas);
-  const graduations: number[] = [];
-  for (let v = bas; v <= haut; v += pas) graduations.push(v);
-  const x0 = points[0].an;
-  const x1 = points[points.length - 1].an;
-  const x = (an: number) => m.g + ((an - x0) / Math.max(1, x1 - x0)) * (L - m.g - m.d);
-  const y = (v: number) => H - m.b - ((v - bas) / (haut - bas)) * (H - m.h - m.b);
-  const publies = points.filter((p) => p.nature === "publiee");
-  const suite = points.filter((p, i) => p.nature !== "publiee" || (i === publies.length - 1 && points.length > publies.length));
-  const chemin = (ps: PointEnveloppe[]) => ps.map((p, i) => `${i ? "L" : "M"}${x(p.an).toFixed(1)},${y(p.classes).toFixed(1)}`).join(" ");
-  const etiquettes = points.filter((_, i) => points.length <= 12 || i % 2 === (points.length - 1) % 2);
-  const libelle = (p: PointEnveloppe) => `${p.an} : ${nf(p.classes)} classes${p.nature === "projetee" ? " (projection, avec les mesures simulées)" : p.nature === "connue" ? " (dernière rentrée connue)" : ""}`;
-  return (
-    <svg className="env-courbe" viewBox={`0 0 ${L} ${H}`} role="img" aria-label={`Classes du premier degré : ${points.map(libelle).join(" ; ")}`}>
-      {graduations.map((v) => (
-        <g key={v}>
-          <line x1={m.g} x2={L - m.d} y1={y(v)} y2={y(v)} className="env-courbe__grille" />
-          <text x={m.g - 8} y={y(v) + 4} textAnchor="end" className="env-courbe__axe">{nf(v)}</text>
-        </g>
-      ))}
-      {etiquettes.map((p) => (
-        <text key={p.an} x={x(p.an)} y={H - 8} textAnchor="middle" className="env-courbe__axe">{p.an}</text>
-      ))}
-      <path d={chemin(publies)} className="env-courbe__trait" />
-      {suite.length > 1 && <path d={chemin(suite)} className="env-courbe__trait env-courbe__trait--suite" />}
-      {points.map((p) => (
-        <circle key={p.an} cx={x(p.an)} cy={y(p.classes)} r={p.nature === "publiee" ? 4 : 5} className={`env-courbe__point env-courbe__point--${p.nature}`}>
-          <title>{libelle(p)}</title>
-        </circle>
-      ))}
-      {(() => {
-        const d = points[points.length - 1];
-        return d.nature === "projetee" ? (
-          <text x={x(d.an) - 10} y={y(d.classes) - 12} textAnchor="end" className="env-courbe__valeur">{nf(d.classes)}</text>
-        ) : null;
-      })()}
-    </svg>
-  );
 }
 
 export function EnveloppeClasses({ ensemble, completes, ref, de, libellePeriode, lignes, cible, mesures, reserve, filtre, onReserve, onMesures, onVoirMesures }: {
@@ -181,7 +131,7 @@ export function EnveloppeClasses({ ensemble, completes, ref, de, libellePeriode,
           </span>
         </div>
       </div>
-      <CourbeClasses points={env.points} />
+      <CourbeProjection titre="Classes du premier degré" unite="classes" points={env.points.map((p) => ({ an: p.an, valeur: p.classes, nature: p.nature }))} />
       <div className="env__mesures">
         <div className="env__resume">
           <strong>Mesures simulées</strong>{" "}

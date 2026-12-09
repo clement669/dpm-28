@@ -16,7 +16,7 @@
  */
 import { Fiche } from "./annuaire";
 import { Constat, genreEcole } from "./constat";
-import { Annee, Badge, badgesEcole, NIVEAUX_HISTORIQUE, NiveauHistorique } from "./historique";
+import { Annee, Badge, badgesEcole, NIVEAUX_HISTORIQUE, NiveauHistorique, Fermee, nomFermee } from "./historique";
 import { ECART_DEFAUT, SeuilEcart } from "./previsions";
 import { lireSeuils, Seuils, SEUILS_VIDES, VIGILANCE_DEFAUT } from "./seuils";
 
@@ -75,13 +75,26 @@ export function construireEcoles(
   constats: Map<string, Constat>,
   secteursParCommune: Map<string, string[]>,
   derniere: number,
+  infos: { fermees?: Map<string, Fermee>; communeDe?: Map<string, string> } = {},
 ): EcoleCS[] {
   const r: EcoleCS[] = [];
   const vues = new Set<string>();
+  // 0.35.4 : pour une école sans fiche (fermée), sa commune et sa circonscription d'après les écoles
+  // ouvertes de la même commune (la circonscription la plus fréquente).
+  const parCommune = new Map<string, { commune: string; circos: Map<string, number> }>();
+  for (const f of fiches) {
+    if (f.categorie !== "ecole" || !f.codeCommune) continue;
+    const x = parCommune.get(f.codeCommune) ?? { commune: f.commune, circos: new Map<string, number>() };
+    if (f.circonscription) x.circos.set(f.circonscription, (x.circos.get(f.circonscription) ?? 0) + 1);
+    parCommune.set(f.codeCommune, x);
+  }
+  const circoDe = (code: string) => [...(parCommune.get(code)?.circos ?? new Map<string, number>())].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
   const faire = (uai: string, f: Fiche | undefined) => {
     vues.add(uai);
     const serie = parEcole.get(uai) ?? [];
     const c = constats.get(uai);
+    const fermee = f ? undefined : infos.fermees?.get(uai);
+    const code = f?.codeCommune || infos.communeDe?.get(uai) || fermee?.codeCommune || "";
     const d = serie[serie.length - 1];
     const ep = (() => {
       const t = `${f?.educationPrioritaire ?? ""} ${c?.educationPrioritaire ?? ""} ${d?.rep ?? ""}`.toUpperCase();
@@ -90,14 +103,14 @@ export function construireEcoles(
     const genre = c ? genreEcole(c.type) : "";
     r.push({
       uai,
-      nom: f?.nom ?? (c ? c.nom : `École fermée (${uai})`),
+      nom: f?.nom ?? (c ? c.nom : fermee ? nomFermee(fermee) : `École fermée (${uai})`),
       cle: f?.cle ?? "",
-      commune: f?.commune ?? c?.commune ?? "",
-      codeCommune: f?.codeCommune ?? "",
-      circonscription: f?.circonscription ?? c?.circo ?? "",
-      secteurs: f?.codeCommune ? secteursParCommune.get(f.codeCommune) ?? [] : [],
+      commune: f?.commune || c?.commune || fermee?.commune || parCommune.get(code)?.commune || "",
+      codeCommune: code,
+      circonscription: f?.circonscription || c?.circo || circoDe(code),
+      secteurs: code ? secteursParCommune.get(code) ?? [] : [],
       statut: f?.statut || d?.secteur || "",
-      type: genre || (f ? typeDepuisNature(f.nature) : "") || typeDepuisSerie(serie),
+      type: genre || (f ? typeDepuisNature(f.nature) : "") || (fermee ? typeDepuisNature(fermee.nature) : "") || typeDepuisSerie(serie),
       ep,
       rural: !!c && (c.milieu.toUpperCase() === "R" || !!c.ruralEloigne),
       ter: !!c?.ter,
@@ -185,7 +198,8 @@ const sansAccents = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toL
 export function filtrer(lignes: LigneCS[], f: FiltresCS): LigneCS[] {
   const q = sansAccents(f.recherche.trim());
   return lignes.filter(({ ecole: e, a, tendance }) => {
-    if (!f.fermees && !e.ouverte) return false;
+    // Une école fermée depuis reste montrée pour une rentrée où elle existait encore (0.35.4).
+    if (!f.fermees && !e.ouverte && !a) return false;
     if (q && !sansAccents(`${e.nom} ${e.commune} ${e.uai}`).includes(q)) return false;
     if (f.circonscriptions.length && !f.circonscriptions.includes(e.circonscription)) return false;
     if (f.secteur && !e.secteurs.includes(f.secteur)) return false;
@@ -412,4 +426,71 @@ export function lireReglagesCS(brut: string | undefined): ReglagesCS {
   } catch {
     return REGLAGES_CS_DEFAUT;
   }
+}
+
+// ---------------------------------------------------------------------------
+/**
+ * §CARTE-SCOLAIRE-MOUVEMENTS — Version 0.35.4 : les écoles ouvertes et fermées sur une période.
+ *
+ * École par école (et non en comparant le nombre d'UAI d'une rentrée à l'autre) : une école est
+ * fermée à la rentrée où elle disparaît des données publiées, ouverte à celle où elle y apparaît
+ * (après la première rentrée publiée). Seules les rentrées publiées comptent : une rentrée connue
+ * par le seul constat n'a pas les écoles privées.
+ *
+ * Beaucoup de « fermetures » sont des regroupements administratifs (une maternelle et une
+ * élémentaire qui deviennent une école primaire) : si une autre école de la même commune gagne, la
+ * même rentrée, au moins la moitié des élèves de l'école disparue, je le signale comme un
+ * regroupement, en nommant l'école qui les a repris. De même, une « ouverture » dont les élèves
+ * viennent pour moitié au moins d'une école de la commune est une scission.
+ */
+export interface Mouvement {
+  ecole: EcoleCS;
+  sens: "fermeture" | "ouverture";
+  /** La rentrée de la fermeture (première sans l'école) ou de l'ouverture (première avec). */
+  an: number;
+  /** Les élèves de l'école l'année d'avant sa fermeture, ou à son ouverture. */
+  eleves: number;
+  /** L'école qui a repris (ou cédé) au moins la moitié de ces élèves : un regroupement (ou une scission). */
+  partenaire: EcoleCS | null;
+}
+
+export function mouvements(ecoles: EcoleCS[], toutes: EcoleCS[], completes: number[], de: number, ref: number): Mouvement[] {
+  if (!completes.length) return [];
+  const publiees = new Set(completes);
+  const premiere = Math.min(...completes);
+  const derniere = Math.max(...completes);
+  const elevesA = (e: EcoleCS, an: number) => e.serie.find((a) => a.an === an && publiees.has(an))?.eleves;
+  const partenaire = (e: EcoleCS, an: number, eleves: number, sens: 1 | -1): EcoleCS | null => {
+    if (!e.codeCommune) return null;
+    let meilleur: EcoleCS | null = null;
+    let gain = 0;
+    for (const x of toutes) {
+      if (x.uai === e.uai || x.codeCommune !== e.codeCommune) continue;
+      const avant = elevesA(x, an - 1);
+      const apres = elevesA(x, an);
+      if (avant === undefined || apres === undefined) continue;
+      const g = (apres - avant) * sens;
+      if (g > gain) {
+        gain = g;
+        meilleur = x;
+      }
+    }
+    return meilleur && gain >= eleves * 0.5 ? meilleur : null;
+  };
+  const r: Mouvement[] = [];
+  for (const e of ecoles) {
+    const ans = e.serie.filter((a) => publiees.has(a.an)).map((a) => a.an);
+    if (!ans.length) continue;
+    const fin = Math.max(...ans);
+    const debut = Math.min(...ans);
+    if (fin < derniere && fin + 1 > de && fin + 1 <= ref) {
+      const eleves = elevesA(e, fin) ?? 0;
+      r.push({ ecole: e, sens: "fermeture", an: fin + 1, eleves, partenaire: partenaire(e, fin + 1, eleves, 1) });
+    }
+    if (debut > premiere && debut > de && debut <= ref) {
+      const eleves = elevesA(e, debut) ?? 0;
+      r.push({ ecole: e, sens: "ouverture", an: debut, eleves, partenaire: partenaire(e, debut, eleves, -1) });
+    }
+  }
+  return r.sort((a, b) => b.an - a.an || a.ecole.commune.localeCompare(b.ecole.commune, "fr"));
 }

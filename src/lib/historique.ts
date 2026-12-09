@@ -291,3 +291,45 @@ export function pourcentage(taux: number): string {
   const v = Math.abs(taux * 100).toLocaleString("fr-FR", { maximumFractionDigits: Math.abs(taux) < 0.1 ? 1 : 0 });
   return `${taux > 0 ? "+" : "−"}${v} %`;
 }
+
+// ---------------------------------------------------------------------------
+// §HISTORIQUE-FERMEES — Version 0.35.4 : les établissements fermés (jeu « fr-en-etablissements-fermes »).
+// Les effectifs publiés ne donnent ni le nom ni la commune d'une école fermée : ce jeu donne sa
+// commune, sa nature (maternelle, élémentaire) et sa date de fermeture.
+
+export interface Fermee {
+  uai: string;
+  /** « ECOLE MATERNELLE », « ECOLE DE NIVEAU ELEMENTAIRE »… */
+  nature: string;
+  codeCommune: string;
+  commune: string;
+  /** La première rentrée sans l'école (fermeture au 31 août 2013 → 2013). */
+  fermeture: number | null;
+  nom: string;
+}
+
+export const COLONNES_FERMEES = ["numero_uai", "appellation_officielle", "patronyme_uai", "date_fermeture", "nature_uai_libe", "code_commune", "libelle_commune"] as const;
+
+export function lireFermee(r: Record<string, unknown>): Fermee | null {
+  const uai = String(r.numero_uai ?? "").trim().toUpperCase();
+  const nature = String(r.nature_uai_libe ?? "").toUpperCase();
+  if (!/^\d{7}[A-Z]$/.test(uai) || !nature.includes("ECOLE")) return null;
+  const date = String(r.date_fermeture ?? "");
+  const an = Number(date.slice(0, 4));
+  return {
+    uai,
+    nature,
+    codeCommune: String(r.code_commune ?? ""),
+    commune: String(r.libelle_commune ?? ""),
+    // Une fermeture au 31 août est effective à la rentrée de la même année.
+    fermeture: an > 1990 ? (Number(date.slice(5, 7)) >= 9 ? an + 1 : an) : null,
+    nom: String(r.appellation_officielle ?? r.patronyme_uai ?? "").trim(),
+  };
+}
+
+/** Le nom d'une école fermée : le sien s'il est connu, sinon sa nature et sa commune. */
+export function nomFermee(f: Fermee): string {
+  if (f.nom) return f.nom;
+  const nature = f.nature.includes("MATERNELLE") ? "École maternelle" : f.nature.includes("ELEMENTAIRE") ? "École élémentaire" : f.nature.includes("PRIMAIRE") ? "École primaire" : "École";
+  return `${nature} (fermée)${f.commune ? `, ${f.commune}` : ""}`;
+}

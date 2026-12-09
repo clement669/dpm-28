@@ -40,6 +40,7 @@ async def main():
             return f
         await page.route(re.compile(r"https://data\.education\.gouv\.fr/.*fr-en-annuaire-education.*"), servir("education.json"))
         await page.route(re.compile(r"https://data\.education\.gouv\.fr/.*fr-en-ecoles-effectifs-nb_classes.*"), servir("effectifs.json"))
+        await page.route(re.compile(r"https://data\.education\.gouv\.fr/.*fr-en-etablissements-fermes.*"), servir("fermees.json"))
         await page.route(re.compile(r"https://api-lannuaire\.service-public\.gouv\.fr/.*"), servir("mairies.json"))
         await page.route(re.compile(r"https://tabular-api\.data\.gouv\.fr/.*"), servir("maires.json"))
         await page.route(re.compile(r"https://data\.geopf\.fr/.*"), servir("tuile.png", "image/png"))

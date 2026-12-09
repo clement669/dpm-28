@@ -6,6 +6,22 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.35.4 — courbes, justesse, écoles fermées, fenêtres sur téléphone (9 décembre 2026)
+
+- **Courbes des projections** : celle des élèves de l'ensemble dans l'onglet Projections, et celle
+  d'une école dans son détail ; le passé en trait plein, la projection en pointillés, la fourchette
+  en bande claire. Les classes du premier degré utilisent la même courbe.
+- **Justesse du calcul** au lieu de « Fiabilité passée » : « ± N élèves par école » et l'écart sur
+  le total, dits en clair, avec « Comment c'est vérifié ? » (le calcul rejoué sur la dernière
+  rentrée connue, comparé au constat ; pas aux prévisions des directeurs).
+- **Écoles fermées et ouvertes** comptées école par école (première rentrée sans l'école, première
+  avec), avec leur nom, leur commune et leur nature (jeu des établissements fermés du ministère),
+  et les **regroupements** et scissions repérés ; liste par **Voir lesquelles**.
+- Les totaux d'une rentrée passée et les courbes comptent les écoles **fermées depuis** : le passé
+  n'est plus sous-estimé (les évolutions sur la période en sont corrigées).
+- **Fenêtres et panneaux sur téléphone** : la page derrière ne défile plus ; c'est la fenêtre qui
+  défile, jusqu'en bas.
+
 ## 0.35.3 — les classes du premier degré (9 décembre 2026)
 
 - Nouveau bloc **Classes du premier degré** dans la carte scolaire : les classes de maternelle et

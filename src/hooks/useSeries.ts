@@ -8,7 +8,7 @@
 import { useMemo } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { CLE_REGLAGES_CS, lireReglagesCS } from "../lib/carteScolaire";
-import { Annee, derniereRentree, edDepartement, Rang, rangs, series } from "../lib/historique";
+import { Annee, derniereRentree, edDepartement, Rang, rangs, series, Fermee } from "../lib/historique";
 import { useHistoriqueOuvert } from "../technique/historique";
 
 
@@ -20,6 +20,9 @@ export interface Series {
   /** Le seuil des classements : une école plus petite n'y figure pas (§HISTORIQUE-RANGS ; réglable, 30 par défaut). */
   seuilRangs: number;
   edDepartement: Map<number, number>;
+  /** 0.35.4 : les écoles fermées (jeu des établissements fermés), et le code INSEE de la commune de chaque école publiée. */
+  fermees: Map<string, Fermee>;
+  communeDe: Map<string, string>;
   luLe: number | null;
   enCours: boolean;
   erreur: string;
@@ -38,6 +41,8 @@ export function useSeries(): Series {
       rangs3: rangs(parEcole, 3, seuil),
       seuilRangs: seuil,
       edDepartement: edDepartement(parEcole),
+      fermees: new Map(ouvert.fermees.map((f) => [f.uai, f])),
+      communeDe: new Map([...ouvert.lignes].sort((a, b) => a.an - b.an).map((l) => [l.uai, l.commune])),
       luLe: ouvert.luLe,
       enCours: ouvert.enCours,
       erreur: ouvert.erreur,
