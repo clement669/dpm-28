@@ -24,6 +24,7 @@ import { LIBELLES_NIVEAUX, NIVEAUX_HISTORIQUE, pourcentage } from "../lib/histor
 import { biaisMoyen, edDe, elevesDe, Etat, etatDepuisAnnee, LigneProj, lignesProjection, Mesures } from "../lib/projections";
 import type { Prevision } from "../lib/previsions";
 import { seuilDe, texteDiagnostic } from "../lib/seuils";
+import { svgEnImage } from "../lib/svgStyles";
 import { CourbeProjection } from "./CourbeProjection";
 import { courbeEnsemble, courbeLigne, OptionsProjection } from "./ProjectionsCS";
 import { Fenetre } from "./Fenetre";
@@ -276,33 +277,6 @@ function FicheEcole({ d, e, l, mention }: { d: Donnees; e: EcoleCS; l: LigneProj
 
 // ---------------------------------------------------------------------------
 // Les courbes en images, pour le PDF
-
-const PROPRIETES = ["fill", "fill-opacity", "stroke", "stroke-width", "stroke-dasharray", "stroke-linejoin", "stroke-linecap", "opacity", "font-size", "font-weight", "font-family"];
-
-/** Un SVG de la page, avec ses styles calculés recopiés, en image (data URL). */
-function svgEnImage(svg: SVGSVGElement): HTMLImageElement {
-  const copie = svg.cloneNode(true) as SVGSVGElement;
-  const sources = [svg, ...svg.querySelectorAll("*")];
-  const cibles = [copie, ...copie.querySelectorAll("*")];
-  sources.forEach((el, i) => {
-    const s = getComputedStyle(el);
-    const c = cibles[i] as SVGElement;
-    c.removeAttribute("class");
-    const style = PROPRIETES.map((p) => `${p}:${s.getPropertyValue(p)}`).join(";");
-    c.setAttribute("style", style);
-  });
-  const r = svg.getBoundingClientRect();
-  copie.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-  copie.setAttribute("width", String(Math.round(r.width)));
-  copie.setAttribute("height", String(Math.round(r.height)));
-  const img = document.createElement("img");
-  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(copie))}`;
-  img.width = Math.round(r.width);
-  img.height = Math.round(r.height);
-  img.alt = svg.getAttribute("aria-label") ?? "";
-  img.style.display = "block";
-  return img;
-}
 
 /** Le PDF de la fiche affichée. */
 async function telecharger(fiche: HTMLElement, titre: string, auteur: string) {

@@ -86,6 +86,18 @@ La fiche ne dépend pas des filtres de la page ; elle reprend la rentrée projet
 
 La **mention de diffusion** (« Document de travail — diffusion restreinte » par défaut) figure en tête de chaque fiche ; elle se règle dans les [réglages](#reglages), et disparaît si on la laisse vide.
 
+## Présenter {#presenter}
+
+Le bouton **Présenter**, en haut de la page, montre la carte scolaire en grand, une vue à la fois, pour une réunion ou un écran partagé : le titre, les chiffres clés, les élèves dans le temps, les classes du premier degré, les circonscriptions, les écoles à un seuil et, pour le département entier, les collèges.
+
+![Le mode présentation](captures/carte-scolaire-presentation.png)
+
+- **Passer d'une vue à l'autre** : les flèches du clavier (ou Page suivante, Espace), les boutons **Précédente** et **Suivante**, les points sous la vue ; sur une tablette, en glissant du doigt.
+- **Plein écran** : tout l'écran est pris par la vue ; Échap en sort, puis quitte la présentation.
+- La présentation porte sur l'ensemble filtré (une circonscription, par exemple) et reprend les réglages de l'onglet Projections (rentrée projetée, mesures simulées).
+
+**Emporter pour présenter** enregistre un fichier HTML qui contient la présentation entière : les mêmes vues, les mêmes courbes, la police Marianne et la mention de diffusion. Il s'ouvre d'un double clic dans n'importe quel navigateur, **sans réseau ni connexion à Grist** : on peut le copier sur l'ordinateur d'une salle de réunion ou l'envoyer par messagerie. Il ne contient que des chiffres agrégés et des noms d'écoles. La touche F y bascule en plein écran.
+
 ## Les classes du premier degré {#classes}
 
 Le bloc **Classes du premier degré** compte les classes de maternelle et d'élémentaire, sans les dispositifs ULIS ou UEMA : c'est l'ordre de grandeur des postes d'enseignant devant élèves (ETP), donc de l'**enveloppe** nécessaire. Il porte sur l'ensemble filtré (le département sans filtre).

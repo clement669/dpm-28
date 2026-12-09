@@ -393,6 +393,15 @@ async def main():
         await page.wait_for_timeout(800)
         await capturer("carte-scolaire-fiche")
         await w.locator(".fenetre").get_by_role("button", name="Fermer").first.click()
+        # 0.38.1 : le mode présentation, sur la vue des classes du premier degré.
+        await w.get_by_role("button", name="Présenter").click()
+        await page.wait_for_timeout(700)
+        for _ in range(3):
+            await page.keyboard.press("ArrowRight")
+        await page.wait_for_timeout(600)
+        await capturer("carte-scolaire-presentation")
+        await page.keyboard.press("Escape")
+        await page.wait_for_timeout(300)
         await w.get_by_role("tab", name="Écoles").click()
         # 0.31.0 : la feuille de route, ouverte sur « Vous êtes ici » (la 0.30 vue, la suite nouvelle).
         await ouvrir("&vue=0.30.1")

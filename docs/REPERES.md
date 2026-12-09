@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-737 repères, en 100 domaines.
+742 repères, en 102 domaines.
 
 ## ACCUEIL
 
@@ -869,6 +869,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PILOTAGE-ETAT-DIVISION` | L'état de la division, ouvert à tous : chiffres par bureau et dossiers en retard, en résumé. | `src/ecrans/EtatDivision.tsx` |
 | `§PILOTAGE-PAGE` | La tour de contrôle de l'encadrement : une carte par personne, sa charge, ses alertes, ses coups de main. | `src/ecrans/Pilotage.tsx` |
 
+## PRESENTATION
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§PRESENTATION` | Version 0.38.1 (lot 22) : la carte scolaire à présenter. | `src/components/PresentationCS.tsx` |
+| `§PRESENTATION-AUTONOME` | Le fichier « Emporter pour présenter ». | `src/components/PresentationCS.tsx` |
+
 ## PREVISIONS
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1152,6 +1159,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-PERSONNALISATION-VISUELLE` | Lot 10 : personnalisation visuelle | `src/styles/app.css` |
 | `§STYLE-PETITE-PAUSE` | Lot 7 : une petite pause | `src/styles/app.css` |
 | `§STYLE-PILOTAGE` | Pilotage | `src/styles/app.css` |
+| `§STYLE-PRESENTATION` | Version 0.38.1 : le mode présentation de la carte scolaire. | `src/styles/presentation.css` |
 | `§STYLE-PREVISIONS` | Version 0.35.2 : prévisions des directeurs et photos de la carte scolaire. | `src/styles/app.css` |
 | `§STYLE-PROCEDURES` | Version 0.20.2 : la bibliothèque de procédures, et l'édition à plusieurs. | `src/styles/app.css` |
 | `§STYLE-PROFIL-PANNEAUX` | Profil et panneaux | `src/styles/app.css` |
@@ -1167,6 +1175,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-VERROU` | Version 0.35.4 : fenêtres et panneaux défilent seuls, la page derrière reste immobile (téléphone compris). | `src/styles/app.css` |
 | `§STYLE-VISIO-COURRIEL-CALENDRIER` | Lot 13 : visio, courriel, calendrier officiel, sauvegarde | `src/styles/app.css` |
 | `§STYLE-VISITE-GUIDEE` | Lot 8 : visite guidée | `src/styles/app.css` |
+
+## SVG
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§SVG-AUTONOME` | Version 0.38.1 : un dessin SVG de la page, détaché de la feuille de style. | `src/lib/svgStyles.ts` |
 
 ## TCHAT
 
@@ -1203,6 +1217,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-33` | Tests de la version 0.33.0 : la série historique des écoles. | `src/lib/lot033.test.ts` |
 | `§TESTS-0-35` | Tests des versions 0.35 : les projections de la carte scolaire, les seuils, les RPI. | `src/lib/lot035.test.ts` |
 | `§TESTS-0-36` | Tests des versions 0.36 : les séries des courbes en plein écran, les collèges, l'évolution sur la carte (0.37). | `src/lib/lot036.test.ts` |
+| `§TESTS-0-38` | Tests de la version 0.38.1 : le fichier de présentation autonome, hors ligne. | `src/lib/lot038.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |
 | `§TESTS-LOT11` | Tests du lot 11 : tableaux de congés, calendrier, reprise du fichier Excel. | `src/lib/lot11.test.ts` |

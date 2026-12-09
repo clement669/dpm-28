@@ -21,6 +21,7 @@ import { EnveloppeClasses } from "../components/EnveloppeCS";
 import { Fenetre } from "../components/Fenetre";
 import { VueCourbes } from "../components/VueCourbes";
 import { CibleFiche, FenetreFiches } from "../components/FicheCS";
+import { PresentationCS } from "../components/PresentationCS";
 import { useTablesCS } from "../hooks/useTablesCS";
 import { MethodeProjections, OngletProjections, OptionsProjection, useProjections } from "../components/ProjectionsCS";
 import { useMagasin } from "../donnees/magasin";
@@ -153,6 +154,13 @@ export function CarteScolaire() {
   const [courbes, setCourbes] = useState(false);
   // 0.38.0 : les fiches PDF (département, circonscription, école).
   const [fiche, setFiche] = useState<CibleFiche | null>(null);
+  // 0.38.1 : le mode présentation (et le fichier autonome « Emporter pour présenter »).
+  const [presenter, setPresenter] = useState(false);
+  const titreEnsemble = !nombreFiltres(vue.filtres)
+    ? "Eure-et-Loir"
+    : vue.filtres.circonscriptions.length === 1 && nombreFiltres(vue.filtres) === 1
+      ? `Circonscription de ${vue.filtres.circonscriptions[0]}`
+      : `Sélection de ${ensemble.length} école${ensemble.length > 1 ? "s" : ""}`;
   const tablesCS = useTablesCS();
   const lignesEcoles = useMemo(
     () => (courbes ? lignesProjection(ensemble, pr, biaisMoyen(pr.controles), { corriger: vue.projection.corriger, rpi: false }, reglagesCS, vue.projection.mesures) : []),
@@ -191,6 +199,7 @@ export function CarteScolaire() {
         <div className="entete-page__boutons">
           <button type="button" className="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-line-chart-line" onClick={() => setCourbes(true)}>Courbes</button>
           <button type="button" className="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-file-pdf-line" onClick={() => setFiche({ type: vue.filtres.circonscriptions.length === 1 ? "circonscription" : "departement", nom: vue.filtres.circonscriptions[0] ?? "" } as CibleFiche)}>Fiches</button>
+          <button type="button" className="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-slideshow-line" onClick={() => setPresenter(true)} disabled={!s.parEcole.size}>Présenter</button>
           <button type="button" className="fr-btn fr-btn--tertiary fr-btn--icon-left fr-icon-equalizer-line" onClick={() => setReglages(true)}>Réglages</button>
         </div>
       </div>
@@ -366,6 +375,21 @@ export function CarteScolaire() {
           colleges={s.colleges}
           pc={pc}
           onFermer={() => setCourbes(false)}
+        />
+      )}
+      {presenter && (
+        <PresentationCS
+          titreEnsemble={titreEnsemble}
+          ecolesHisto={ensembleHisto}
+          lignes={lignesPj}
+          completes={completes}
+          pr={pr}
+          options={vue.projection}
+          reglages={reglagesCS}
+          colleges={s.colleges}
+          pc={pc}
+          avecColleges={!nombreFiltres(vue.filtres)}
+          onFermer={() => setPresenter(false)}
         />
       )}
       {fiche && (

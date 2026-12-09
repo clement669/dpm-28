@@ -1,0 +1,107 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §STYLE-PRESENTATION — Version 0.38.1 : le mode présentation de la carte scolaire.
+ *
+ * Cette feuille sert deux fois : dans l'outil, et telle quelle dans le fichier « Emporter pour
+ * présenter », qui l'embarque avec les polices Marianne. Elle ne dépend donc d'aucune autre : ses
+ * couleurs (celles du système de design de l'État, en clair) sont posées sur .pres, et les dessins
+ * des courbes y sont repris. Une diapositive mesure 1280 × 720 points et s'agrandit ou se réduit
+ * d'un bloc pour remplir l'écran.
+ */
+.pres {
+  --background-action-high-blue-france: #000091; --text-title-blue-france: #000091; --text-action-high-blue-france: #000091;
+  --text-default-grey: #3a3a3a; --text-title-grey: #161616; --text-mention-grey: #666; --border-default-grey: #ddd; --border-plain-grey: #3a3a3a;
+  --background-default-grey: #fff; --background-alt-grey: #f6f6f6; --background-alt-blue-france: #f5f5fe; --background-contrast-grey: #eee;
+  position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; background: #1e1e1e; color: #3a3a3a;
+  font-family: Marianne, arial, sans-serif; color-scheme: light; -webkit-font-smoothing: antialiased;
+}
+.pres *, .pres *::before, .pres *::after { box-sizing: border-box; }
+.pres__scene { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.pres__diapos { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center center; }
+.pres__diapo { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 44px 64px 34px; background: #fff; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45); opacity: 0; visibility: hidden; transform: translateX(24px); transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s linear 0.35s; }
+.pres__diapo--active { opacity: 1; visibility: visible; transform: none; transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s; }
+.pres__diapo--avant { transform: translateX(-24px); }
+.pres__bandeau { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; font-size: 13px; line-height: 1.35; color: #666; }
+.pres__institution { display: flex; flex-direction: column; font-weight: 700; color: #161616; }
+.pres__institution span:last-child { font-weight: 400; color: #666; }
+.pres__mention { padding: 3px 10px; border: 1.5px solid #b34000; border-radius: 4px; color: #b34000; font-weight: 700; }
+.pres__titre { margin: 26px 0 6px; font-size: 40px; line-height: 1.15; font-weight: 700; color: #000091; }
+.pres__sous-titre { margin: 0 0 22px; font-size: 20px; color: #666; }
+.pres__corps { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.pres__pied { display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid #ddd; font-size: 12px; color: #666; }
+/* La page de titre. */
+.pres__diapo--titre .pres__corps { justify-content: center; }
+.pres__grand-titre { margin: 0; font-size: 64px; line-height: 1.05; font-weight: 700; color: #000091; }
+.pres__grand-sous-titre { margin: 18px 0 0; font-size: 28px; color: #3a3a3a; }
+.pres__filet { width: 120px; height: 6px; margin: 30px 0; background: #000091; }
+.pres__date { font-size: 20px; color: #666; }
+/* Les chiffres. */
+.pres__chiffres { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+.pres__chiffres--3 { grid-template-columns: repeat(3, 1fr); }
+.pres__chiffre { display: flex; flex-direction: column; gap: 4px; padding: 22px 26px; border-radius: 14px; background: #f5f5fe; }
+.pres__chiffre-titre { font-size: 18px; color: #666; }
+.pres__chiffre-valeur { font-size: 52px; line-height: 1.1; font-weight: 700; color: #000091; font-variant-numeric: tabular-nums; }
+.pres__chiffre-detail { font-size: 18px; color: #3a3a3a; }
+/* Une hausse n'est ni bonne ni mauvaise en soi : le sens se lit au signe, pas à une couleur de jugement. */
+.pres__hausse, .pres__baisse { color: #161616; font-weight: 700; }
+/* Les courbes (reprises de l'outil). */
+.pres .courbe-pj { margin: 0; }
+.pres .courbe-pj svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pres .courbe-pj__grille { stroke: #ddd; stroke-width: 1; }
+.pres .courbe-pj__axe { font-size: 12px; fill: #666; }
+.pres .courbe-pj__trait { fill: none; stroke: #000091; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.pres .courbe-pj__trait--suite { stroke-dasharray: 6 5; }
+.pres .courbe-pj__bande { fill: #000091; opacity: 0.12; }
+.pres .courbe-pj__zone { fill: transparent; }
+.pres .courbe-pj__point { fill: #000091; stroke: #fff; stroke-width: 2; }
+.pres .courbe-pj__point--connue, .pres .courbe-pj__point--projetee { fill: #fff; stroke: #000091; }
+.pres .courbe-pj__point--projetee { stroke-dasharray: 2 2; }
+.pres .courbe-pj__valeur { font-size: 14px; font-weight: 700; fill: #000091; }
+.pres .courbe-pj__legende { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 6px; font-size: 15px; color: #666; }
+.pres .courbe-pj__legende > span { display: inline-flex; align-items: center; gap: 8px; }
+.pres .courbe-pj__pastille { width: 12px; height: 12px; border-radius: 50%; background: #000091; }
+.pres .courbe-pj__pastille--connue { background: #fff; box-shadow: inset 0 0 0 2px #000091; }
+.pres .courbe-pj__pastille--bande { width: 20px; border-radius: 2px; background: rgba(0, 0, 145, 0.2); }
+.pres .courbe-pj__tirets { width: 22px; border-top: 2px dashed #000091; }
+.pres__courbe-cote { display: grid; grid-template-columns: 1fr 300px; gap: 30px; align-items: center; }
+.pres__courbe-cote .pres__chiffres { grid-template-columns: 1fr; gap: 14px; }
+.pres__courbe-cote .pres__chiffre { padding: 14px 18px; }
+.pres__courbe-cote .pres__chiffre-valeur { font-size: 38px; }
+/* Les barres (circonscriptions). */
+.pres__barres { display: flex; flex-direction: column; gap: 9px; margin: 0; padding: 0; list-style: none; }
+.pres__barre { display: grid; grid-template-columns: 260px 110px 1fr 90px; align-items: center; gap: 16px; font-size: 18px; }
+.pres__barre-nom { font-weight: 700; color: #161616; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pres__barre-eleves { text-align: right; font-variant-numeric: tabular-nums; color: #3a3a3a; }
+.pres__barre-axe { position: relative; height: 22px; }
+.pres__barre-axe::before { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: #929292; }
+.pres__barre-trait { position: absolute; top: 3px; height: 16px; border-radius: 3px; }
+.pres__barre-valeur { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pres__note { margin: 14px 0 0; font-size: 15px; color: #666; }
+/* Les seuils. */
+.pres__colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; }
+.pres__colonne h3 { margin: 0 0 10px; font-size: 24px; color: #161616; }
+.pres__liste { margin: 0; padding: 0; list-style: none; font-size: 18px; }
+.pres__liste li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid #ddd; }
+.pres__liste li span:last-child { color: #666; white-space: nowrap; }
+/* La barre de commande. */
+.pres__commandes { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; padding: 10px 16px; color: #cecece; font-size: 14px; }
+.pres__commandes button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 1px solid #555; border-radius: 6px; background: #2a2a2a; color: #f6f6f6; font: inherit; cursor: pointer; }
+.pres__commandes button:hover:not(:disabled) { background: #3a3a3a; }
+.pres__commandes button:disabled { opacity: 0.4; cursor: default; }
+.pres__commandes button:focus-visible { outline: 2px solid #8585f6; outline-offset: 2px; }
+.pres__compteur { min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
+.pres__points { display: flex; gap: 6px; }
+.pres__points button { width: 10px; height: 10px; min-height: 0; padding: 0; border-radius: 50%; border: 0; background: #555; }
+.pres__points button[aria-current="true"] { background: #f6f6f6; }
+.pres__espace { flex: 1; }
+@media (max-width: 720px) { .pres__points, .pres__espace:empty { display: none; } .pres__commandes { gap: 8px; } }
+@media (prefers-reduced-motion: reduce) { .pres__diapo, .pres__diapo--active { transition: none; } }
+@media print {
+  .pres { position: static; background: #fff; }
+  .pres__commandes { display: none; }
+  .pres__scene { overflow: visible; }
+  .pres__diapos { position: static; transform: none !important; width: auto; height: auto; }
+  .pres__diapo { position: relative; width: 1280px; height: 720px; opacity: 1; visibility: visible; transform: none; box-shadow: none; page-break-after: always; break-after: page; }
+}
