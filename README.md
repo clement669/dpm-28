@@ -36,6 +36,8 @@ ouverts et sans clé :
 - le calendrier scolaire officiel et l'annuaire de l'éducation (data.education.gouv.fr) ;
 - l'annuaire de Service-Public et le Répertoire national des élus (data.gouv.fr) ;
 - le fond de carte de l'IGN (data.geopf.fr) et les contours des communes (geo.api.gouv.fr).
+- les naissances par commune (Insee, API Melodi) et les logements neufs par commune (service
+  statistique du ministère de la Transition écologique, plateforme DiDo).
 
 Rien ne leur est envoyé, à une exception près, que je tiens à signaler : la recherche de la carte
 transmet à la Base Adresse Nationale (api-adresse.data.gouv.fr) le texte d'une **adresse** tapée,
