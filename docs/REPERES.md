@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-768 repères, en 107 domaines.
+772 repères, en 108 domaines.
 
 ## ACCUEIL
 
@@ -1080,6 +1080,15 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§SECTEURS-LIRE-FICHIER` | Lit une feuille du fichier : collège reporté, commune, effectif de CM2. | `src/lib/secteurs.ts` |
 | `§SECTEURS-REGLES` | Lot 15 : les secteurs de collège par commune, et les zones de la carte. | `src/lib/secteurs.ts` |
 | `§SECTEURS-ZONES` | Les collèges de secteur de chaque commune, pour une rentrée. | `src/lib/secteurs.ts` |
+
+## SECTO
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§SECTO` | Version 0.41.1 (lot 22) : les 6e attendues d'après les fichiers de sectorisation (Secto). | `src/lib/secto.ts` |
+| `§SECTO-IMPORT` | Version 0.41.1 : l'import des fichiers Secto dans l'onglet Collèges (§SECTO). | `src/components/ImportSecto.tsx` |
+| `§SECTO-LIRE` | Les affectations d'un classeur Secto (ses feuilles en lignes de cellules). Une feuille | `src/lib/secto.ts` |
+| `§SECTO-RAPPROCHER` | Le collège publié qui correspond à un libellé de Secto : les mots du nom en | `src/lib/secto.ts` |
 
 ## SESSION
 

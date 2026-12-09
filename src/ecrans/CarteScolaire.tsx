@@ -157,7 +157,7 @@ export function CarteScolaire() {
   const mvts = useMemo(() => mouvements(ensembleHisto, ecoles, completes, de, ref), [ensembleHisto, ecoles, completes, de, ref]);
   const [voirMouvements, setVoirMouvements] = useState(false);
   // 0.36.1 : les collèges, projetés jusqu'à la même rentrée que les écoles.
-  const pc = useColleges(s.colleges, ecoles, pr.projections, m.secteurs, pr.cible);
+  const pc = useColleges(s.colleges, ecoles, pr.projections, m.secteurs, pr.cible, tablesCS.affectations);
   // 0.36.0 : la vue en courbes plein écran, avec une ligne projetée par école (sans regroupement des RPI).
   const [courbes, setCourbes] = useState(false);
   // 0.38.0 : les fiches PDF (département, circonscription, école).
@@ -343,7 +343,7 @@ export function CarteScolaire() {
           </div>
 
           {vue.onglet === "colleges" ? (
-            <OngletColleges liste={s.colleges} pc={pc} cible={pr.cible} secteursImportes={m.secteurs.some((x) => x.uai)} />
+            <OngletColleges liste={s.colleges} pc={pc} cible={pr.cible} secteursImportes={m.secteurs.some((x) => x.uai)} affectations={tablesCS.affectations} sansSecto={tablesCS.sansSecto} onRecharger={tablesCS.recharger} />
           ) : vue.onglet === "projections" ? (
             <OngletProjections ecoles={ensemble} ecolesHisto={ensembleHisto} toutes={lignesPj} completes={completes} pr={pr} options={vue.projection} reglages={reglagesCS} onOptions={projection} onMesure={mesurer} onMethode={() => setMethode(true)} onReglages={() => setReglages(true)} onFiche={(uai) => setFiche({ type: "ecole", uai })} titreEnsemble={titreEnsemble} />
           ) : vue.onglet === "ecoles" ? (

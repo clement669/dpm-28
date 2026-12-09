@@ -6,6 +6,15 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.41.1 — les 6e d'après Secto (9 décembre 2026)
+
+- **Importer Secto** (onglet Collèges) : un ou plusieurs classeurs Secto (bassin, ou départemental
+  avec sa feuille CM2) ; les élèves de CM2 affectés à chaque collège donnent les **6e de la rentrée
+  suivante** (× le taux d'arrivée du collège). Libellés rapprochés des collèges publiés, à corriger
+  au besoin. Seuls les nombres par collège sont enregistrés.
+- Le détail d'un collège dit quand ses 6e viennent de Secto.
+- À faire dans Grist : **Mettre à jour le document** crée la table `AffectationsSecto`.
+
 ## 0.41.0 — les naissances par commune (9 décembre 2026)
 
 - La **PS** et la **TPS** projetées suivent les **naissances domiciliées de la commune** de l'école

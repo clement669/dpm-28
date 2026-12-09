@@ -9,6 +9,8 @@
  * (§COLLEGES-PROJECTION), les autres niveaux par glissement. Un clic sur un collège ouvre son
  * détail : niveaux, courbe, d'où viennent ses futurs 6e, taux appliqués.
  */
+import { AffectationSecto, attendusSecto } from "../lib/secto";
+import { FenetreImportSecto } from "./ImportSecto";
 import { useMemo, useState } from "react";
 import type { EcoleCS } from "../lib/carteScolaire";
 import { College, controlerColleges, LIBELLES_COLLEGE, NIVEAUX_COLLEGE, partsSecteurs, ProjectionCollege, projeterColleges, totalCollege } from "../lib/colleges";
@@ -50,12 +52,16 @@ export function cm2ParCommune(ecoles: EcoleCS[], projections: Map<string, Projec
 }
 
 /** Les projections des collèges, calculées une fois pour la page. */
-export function useColleges(liste: College[], ecoles: EcoleCS[], projections: Map<string, ProjectionEcole>, secteurs: Secteur[], cible: number) {
+export function useColleges(liste: College[], ecoles: EcoleCS[], projections: Map<string, ProjectionEcole>, secteurs: Secteur[], cible: number, affectations: AffectationSecto[] = []) {
   return useMemo(() => {
     const parts = partsSecteurs(secteurs);
     const cm2 = cm2ParCommune(ecoles, projections);
-    return { parts, projections: projeterColleges(liste, parts, cm2, cible), controle: controlerColleges(liste, parts, cm2) };
-  }, [liste, ecoles, projections, secteurs, cible]);
+    // 0.41.1 : les affectations de Secto de la première rentrée à venir (§SECTO).
+    const base = Math.max(0, ...liste.map((c) => c.serie[c.serie.length - 1]?.an ?? 0));
+    const rentree = Math.min(...affectations.map((a) => a.rentree).filter((a) => a > base), Infinity);
+    const secto = Number.isFinite(rentree) ? { rentree, attendus: attendusSecto(affectations, rentree) } : undefined;
+    return { parts, projections: projeterColleges(liste, parts, cm2, cible, secto), controle: controlerColleges(liste, parts, cm2), secto };
+  }, [liste, ecoles, projections, secteurs, cible, affectations]);
 }
 
 export type ProjectionsColleges = ReturnType<typeof useColleges>;
@@ -80,8 +86,18 @@ export function courbeColleges(liste: College[], pc: ProjectionsColleges, cible:
   return points;
 }
 
-export function OngletColleges({ liste, pc, cible, secteursImportes }: { liste: College[]; pc: ProjectionsColleges; cible: number; secteursImportes: boolean }) {
+export function OngletColleges({ liste, pc, cible, secteursImportes, affectations = [], sansSecto = false, onRecharger }: {
+  liste: College[];
+  pc: ProjectionsColleges;
+  cible: number;
+  secteursImportes: boolean;
+  /** 0.41.1 : les affectations des fichiers Secto (§SECTO), et de quoi les relire après un import. */
+  affectations?: AffectationSecto[];
+  sansSecto?: boolean;
+  onRecharger?: () => void;
+}) {
   const [recherche, setRecherche] = useState("");
+  const [importSecto, setImportSecto] = useState(false);
   const [detail, setDetail] = useState<College | null>(null);
   const [prives, setPrives] = useState(true);
   const q = recherche.trim().toLocaleLowerCase("fr").normalize("NFD").replace(/\p{M}/gu, "");
@@ -112,7 +128,25 @@ export function OngletColleges({ liste, pc, cible, secteursImportes }: { liste: 
           <input type="checkbox" className="fr-toggle__input" id="cl-prives" checked={prives} onChange={(e) => setPrives(e.target.checked)} />
           <label className="fr-toggle__label" htmlFor="cl-prives">Collèges privés</label>
         </div>
+        <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-btn--icon-left fr-icon-upload-line" onClick={() => setImportSecto(true)}>
+          Importer Secto{pc.secto ? ` (${pc.secto.attendus.size} collèges)` : ""}
+        </button>
       </div>
+      {pc.secto && (
+        <p className="pj-invite fr-text--sm">
+          <span className="fr-icon-checkbox-circle-line fr-icon--sm" aria-hidden="true" /> Les 6e de {pc.secto.rentree} viennent de <strong>Secto</strong> pour {pc.secto.attendus.size} collège{pc.secto.attendus.size > 1 ? "s" : ""} ({[...pc.secto.attendus.values()].reduce((a, b) => a + b, 0).toLocaleString("fr-FR")} élèves de CM2 affectés), et des parts de commune pour les autres.
+        </p>
+      )}
+      {importSecto && (
+        <FenetreImportSecto
+          colleges={liste}
+          rentreeParDefaut={Math.max(0, ...liste.map((c) => c.serie[c.serie.length - 1]?.an ?? 0)) + 1}
+          affectations={affectations}
+          manquante={sansSecto}
+          onFait={() => onRecharger?.()}
+          onFermer={() => setImportSecto(false)}
+        />
+      )}
       {!secteursImportes && (
         <p className="pj-invite fr-text--sm">
           <span className="fr-icon-map-pin-2-line fr-icon--sm" aria-hidden="true" /> Sans secteurs de collège importés (sur la carte), les 6e de chaque collège sont projetées par la moyenne de ses trois dernières rentrées. Importez les secteurs pour les projeter d'après les CM2 des communes de chaque secteur.
@@ -227,6 +261,13 @@ function DetailCollege({ college: c, p, pc, cible, onFermer }: { college: Colleg
         </div>
       </div>
       <CourbeProjection titre={`Élèves de ${c.nom}`} unite="élèves" hauteur={170} largeur={840} points={courbeColleges([c], pc, cible)} />
+      {p?.secto && (
+        <p className="fr-text--sm pj-justesse">
+          <strong>Secto</strong> : {p.secto.affectes.toLocaleString("fr-FR")} élèves de CM2 affectés à ce collège pour la rentrée {p.secto.rentree}, multipliés par le taux d'arrivée{" "}
+          {p.secto.tauxPropre ? `du collège (${taux(p.secto.taux)})` : `moyen des collèges (${taux(p.secto.taux)}), faute de secteur connu`} :{" "}
+          <strong>{Math.round(p.secto.affectes * p.secto.taux).toLocaleString("fr-FR")} élèves de 6e</strong> attendus. Les parts de commune ci-dessous ne servent plus pour cette rentrée.
+        </p>
+      )}
       <div className="pj-detail">
         {origines.length > 0 && (
           <section className="pj-detail__bloc">

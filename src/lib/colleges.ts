@@ -144,6 +144,11 @@ export interface ProjectionCollege {
   secteur: PartSecteur[];
   /** Pour chaque rentrée projetée, les CM2 attendus de chaque commune du secteur (pour le camembert). */
   origines: Map<number, { codeCommune: string; commune: string; cm2: number }[]>;
+  /**
+   * 0.41.1 : les élèves de CM2 affectés au collège par Secto pour une rentrée (§SECTO), et le taux
+   * d'arrivée appliqué (celui du collège, à défaut la moyenne des collèges).
+   */
+  secto: { rentree: number; affectes: number; taux: number; tauxPropre: boolean } | null;
 }
 
 /** Les parts de secteur de chaque collège, d'après les secteurs importés (la dernière année). */
@@ -170,7 +175,20 @@ export function partsSecteurs(secteurs: { annee: string; codeCommune: string; co
  * Projette chaque collège jusqu'à `cible`. `cm2` donne les CM2 d'une commune à une rentrée (connus
  * ou projetés, null si inconnus).
  */
-export function projeterColleges(liste: College[], parts: Map<string, PartSecteur[]>, cm2: (codeCommune: string, an: number) => number | null, cible: number): Map<string, ProjectionCollege> {
+export function projeterColleges(
+  liste: College[],
+  parts: Map<string, PartSecteur[]>,
+  cm2: (codeCommune: string, an: number) => number | null,
+  cible: number,
+  secto?: { rentree: number; attendus: Map<string, number> },
+): Map<string, ProjectionCollege> {
+  // 0.41.1 : avec Secto, les 6e d'une rentrée viennent des CM2 affectés au collège ; un collège sans
+  // taux d'arrivée propre prend la moyenne de ceux qui en ont un (premier passage, sans Secto).
+  let tauxMoyen = 0.9;
+  if (secto?.attendus.size) {
+    const t = [...projeterColleges(liste, parts, cm2, cible).values()].map((p) => p.arrivee?.valeur).filter((x): x is number => x !== undefined);
+    if (t.length) tauxMoyen = t.reduce((a, b) => a + b, 0) / t.length;
+  }
   const r = new Map<string, ProjectionCollege>();
   for (const c of liste) {
     if (!c.serie.length) continue;
@@ -219,10 +237,12 @@ export function projeterColleges(liste: College[], parts: Map<string, PartSecteu
     })();
     const annees = new Map(parAn);
     const origines = new Map<number, { codeCommune: string; commune: string; cm2: number }[]>();
+    const affectes = secto && secto.rentree > base ? secto.attendus.get(c.uai) : undefined;
+    const sectoC = affectes !== undefined ? { rentree: secto!.rentree, affectes, taux: arrivee?.valeur ?? tauxMoyen, tauxPropre: !!arrivee } : null;
     for (let an = base + 1; an <= cible; an++) {
       const p = annees.get(an - 1)!;
       const x = arrivee ? attendus(an) : null;
-      const n6 = x !== null && arrivee ? Math.round(x * arrivee.valeur) : Math.round(moyenne6);
+      const n6 = sectoC && an === sectoC.rentree ? Math.round(sectoC.affectes * sectoC.taux) : x !== null && arrivee ? Math.round(x * arrivee.valeur) : Math.round(moyenne6);
       if (x !== null) origines.set(an, secteur.map((s) => ({ codeCommune: s.codeCommune, commune: s.commune, cm2: Math.round((cm2(s.codeCommune, an - 1) ?? 0) * s.part) })));
       annees.set(an, {
         an,
@@ -232,7 +252,7 @@ export function projeterColleges(liste: College[], parts: Map<string, PartSecteu
         projete: true,
       });
     }
-    r.set(c.uai, { uai: c.uai, base, annees, arrivee, passages, secteur, origines });
+    r.set(c.uai, { uai: c.uai, base, annees, arrivee, passages, secteur, origines, secto: sectoC });
   }
   return r;
 }

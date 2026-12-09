@@ -70,6 +70,18 @@ Un clic sur un collège ouvre son détail : ses niveaux année par année, sa co
 
 ![Le détail d'un collège](captures/carte-scolaire-college.png)
 
+### Les 6e d'après Secto {#secto}
+
+Les parts de commune donnent une bonne idée des 6e à venir ; **Secto** fait mieux : il affecte chaque élève de CM2 à son collège de secteur d'après son adresse. Le bouton **Importer Secto** de l'onglet Collèges lit un ou plusieurs classeurs Secto, une fois l'affectation faite :
+
+- un **fichier de bassin** (une feuille par école) ou **départemental** (sa feuille CM2 ; les feuilles CM1, CE2 et les copies « -28 » sont écartées) ;
+- l'outil compte les élèves affectés à chaque collège, et rapproche chaque libellé de Secto d'un collège publié, par son nom et sa commune ; un libellé qui ne se rapproche pas (un collège en projet, par exemple) se choisit à la main, sinon il n'est pas compté ;
+- vous indiquez la **rentrée des 6e** (celle qui suit l'année des CM2).
+
+![L'import d'un fichier Secto](captures/carte-scolaire-secto.png)
+
+Pour cette rentrée, les 6e d'un collège couvert par Secto deviennent ses **élèves affectés × son taux d'arrivée** (à défaut de secteur connu, le taux moyen des collèges) ; les autres collèges gardent les parts de commune. Le détail d'un collège le dit. **Seuls les nombres d'élèves par collège sont enregistrés** (table AffectationsSecto, créée par « Mettre à jour le document ») : ni nom, ni INE, ni adresse ne quittent le classeur. Importez tous les fichiers de bassin qui touchent un collège : sinon, il serait sous-estimé. Réimporter un fichier du même nom remplace le précédent.
+
 Dans les **courbes en plein écran**, **Établissements : Collèges** compare l'ensemble des collèges, des communes ou des collèges choisis (élèves, 6e à 3e, SEGPA, ULIS).
 
 ## Les fiches en PDF {#fiches}

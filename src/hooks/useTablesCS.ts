@@ -14,6 +14,7 @@ import { Photo, versPhoto } from "../lib/photos";
 import { Prevision, versPrevision } from "../lib/previsions";
 import { Scenario, versScenario } from "../lib/scenarios";
 import type { Naissances } from "../lib/naissances";
+import { AffectationSecto, versAffectation } from "../lib/secto";
 
 export function useTablesCS() {
   const m = useMagasin();
@@ -25,6 +26,8 @@ export function useTablesCS() {
   const [sansScenarios, setSansScenarios] = useState(false);
   const [naissances, setNaissances] = useState<{ n: Naissances; ids: number[] }>({ n: new Map(), ids: [] });
   const [sansNaissances, setSansNaissances] = useState(false);
+  const [affectations, setAffectations] = useState<AffectationSecto[]>([]);
+  const [sansSecto, setSansSecto] = useState(false);
   useEffect(() => {
     let actif = true;
     Promise.all([transport.lireTable("Previsions"), transport.lireTable("PhotosCarteScolaire")])
@@ -63,10 +66,19 @@ export function useTablesCS() {
         setSansNaissances(false);
       })
       .catch(() => actif && setSansNaissances(true));
+    // 0.41.1 : les affectations des fichiers Secto (§SECTO).
+    transport
+      .lireTable("AffectationsSecto")
+      .then((l) => {
+        if (!actif) return;
+        setAffectations(l.map((x) => versAffectation(x as never)).filter((a) => a.rentree && a.college));
+        setSansSecto(false);
+      })
+      .catch(() => actif && setSansSecto(true));
     return () => {
       actif = false;
     };
   }, [version, m.derniereLecture]);
   const recharger = useCallback(() => setVersion((v) => v + 1), []);
-  return { previsions, photos, scenarios, manquantes, sansScenarios, naissances, sansNaissances, recharger };
+  return { previsions, photos, scenarios, manquantes, sansScenarios, naissances, sansNaissances, affectations, sansSecto, recharger };
 }

@@ -41,3 +41,52 @@ describe("Naissances (§NAISSANCES)", () => {
     expect(anneesCouvertes(n)).toEqual([2024]);
   });
 });
+
+import { colleges as collegesDe, projeterColleges } from "./colleges";
+import { attendusSecto, lireSecto, rapprocherCollege, versAffectation } from "./secto";
+
+describe("Secto (§SECTO)", () => {
+  const ecole = (nom: string, lignes: string[][]) => ({ nom, lignes: [["Adresse", "Cp", "Commune", "CLG AFFECTATION", "", "", "", "", "école :"], ...lignes] });
+  it("compte les affectations d'un fichier de bassin, sans la feuille Base", () => {
+    const r = lireSecto([
+      { nom: "Base", lignes: [["ÉTABLISSEMENT", "COMMUNE", "CP", "ADRESSE", "", "", "", "", "CLG AFFECTATION"], ["Les Lilas", "LUCE", "28110", "rue x", "", "", "", "", "Les Lilas"]] },
+      ecole("Ferry", [["1 rue a", "28110", "LUCE", "Les Lilas"], ["2 rue b", "28110", "LUCE", "Les Lilas"], ["3 rue c", "28110", "LUCE", "0"], ["4 rue d", "28110", "Lucé", "Jean Zay"]]),
+      ecole("Zay", [["5 rue e", "28110", "LUCE", "Jean Zay"]]),
+    ]);
+    expect([...r.parCollege]).toEqual([["Les Lilas", 2], ["Jean Zay", 2]]);
+    expect(r).toMatchObject({ eleves: 4, feuilles: ["Ferry", "Zay"], ecartees: ["Base"] });
+  });
+  it("ne lit que la feuille CM2 d'un fichier départemental", () => {
+    const tete = ["INE", "Adresse", "Cp", "Commune", "NOM-ECOLE", "UAI ACTUEL", "CLG AFFECTATION"];
+    const r = lireSecto([
+      { nom: "CM2", lignes: [tete, ["x", "a", "28200", "CHATEAUDUN", "E", "U", "ANATOLE FRANCE"], ["y", "b", "28200", "CHATEAUDUN", "E", "U", ""]] },
+      { nom: "CM1", lignes: [tete, ["z", "c", "28200", "CHATEAUDUN", "E", "U", "ANATOLE FRANCE"]] },
+      { nom: "CM2-28", lignes: [tete, ["x", "a", "28200", "CHATEAUDUN", "E", "U", "ANATOLE FRANCE"]] },
+    ]);
+    expect([...r.parCollege]).toEqual([["ANATOLE FRANCE", 1]]);
+    expect(r.ecartees).toEqual(["CM1", "CM2-28"]);
+  });
+  it("rapproche un libellé d'un collège publié, la commune départageant", () => {
+    const cs = [
+      { uai: "A", nom: "Collège Jean Moulin", commune: "Chartres" },
+      { uai: "B", nom: "Collège Jean Moulin", commune: "Dreux" },
+      { uai: "C", nom: "Collège Les Petits Sentiers", commune: "Lucé" },
+    ];
+    expect(rapprocherCollege("Les Petits Sentiers", new Set(["luce"]), cs)).toBe("C");
+    expect(rapprocherCollege("Jean Moulin", new Set(["dreux"]), cs)).toBe("B");
+    expect(rapprocherCollege("Jean Moulin", undefined, cs)).toBeNull();
+    expect(rapprocherCollege("Collège du Bois", undefined, cs)).toBeNull();
+  });
+  it("additionne les fichiers et remplace les 6e de la rentrée par les affectés × taux d'arrivée", () => {
+    const a = [versAffectation({ Rentree: "2026-2027", UAICollege: "0280001a", College: "X", Eleves: 80 }), versAffectation({ Rentree: "2026-2027", UAICollege: "0280001A", College: "X", Eleves: 20 }), versAffectation({ Rentree: "2027-2028", UAICollege: "0280001A", College: "X", Eleves: 5 })];
+    const att = attendusSecto(a, 2026);
+    expect([...att]).toEqual([["0280001A", 100]]);
+    const ligne = (an: number) => ({ uai: "0280001A", an, nom: "Collège X", commune: "C", codeCommune: "28000", secteur: "Public" as const, rep: false, niveaux: { n6: 90, n5: 90, n4: 90, n3: 90 }, segpa: 0, ulis: 0 });
+    const liste = collegesDe([2023, 2024, 2025].map(ligne) as never);
+    const p = projeterColleges(liste, new Map(), () => null, 2027, { rentree: 2026, attendus: att }).get("0280001A")!;
+    // Sans secteur, le taux d'arrivée est la moyenne des collèges, à défaut 0,9.
+    expect(p.secto).toMatchObject({ rentree: 2026, affectes: 100, taux: 0.9, tauxPropre: false });
+    expect(p.annees.get(2026)!.niveaux.n6).toBe(90);
+    expect(p.annees.get(2027)!.niveaux.n5).toBe(90);
+  });
+});

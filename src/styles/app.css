@@ -7945,6 +7945,9 @@ html.modale-ouverte, html.modale-ouverte body { overflow: hidden; overscroll-beh
 .fiche-cs__alerte { margin: 0 0 0.45cm; padding: 0.2cm 0.3cm; border-left: 3px solid #b34000; background: #fff4f3; font-size: 9pt; }
 .fiche-cs__bloc { margin-bottom: 0.45cm; }
 .fiche-cs__h2 { margin: 0 0 0.15cm; font-size: 11pt; color: #161616; }
+/* 0.41.1 : l'import des fichiers Secto (§SECTO-IMPORT). */
+.secto-fichier { margin: 1.5rem 0 0; padding: 1rem 1.25rem; border: 1px solid var(--border-default-grey); border-radius: 0.75rem; }
+.secto-fichier .fr-select { margin: 0; }
 /* §STYLE-SCENARIOS — 0.40.0 : les scénarios de mesures et leur comparaison. */
 .sc-moi { padding: 0.5rem 0.75rem; border-left: 3px solid var(--border-default-blue-france); background: var(--background-alt-blue-france); font-size: 0.875rem; }
 .sc-entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }

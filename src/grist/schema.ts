@@ -943,6 +943,25 @@ export const TABLE_NAISSANCES: DefTable = {
 };
 
 /**
+ * 0.41.1 : les élèves de CM2 affectés à chaque collège par un fichier Secto (§SECTO) : des nombres
+ * seulement, une ligne par fichier, collège et rentrée.
+ */
+export const TABLE_AFFECTATIONS_SECTO: DefTable = {
+  id: "AffectationsSecto",
+  colonnes: [
+    /** La rentrée des 6e, « 2027-2028 ». */
+    { id: "Rentree", type: "Text" },
+    /** Le libellé du collège dans Secto, et le collège publié qui lui correspond. */
+    { id: "College", type: "Text" },
+    { id: "UAICollege", type: "Text" },
+    { id: "Eleves", type: "Numeric" },
+    { id: "Fichier", type: "Text" },
+    { id: "ImporteLe", type: "DateTime:Europe/Paris" },
+    { id: "ImportePar", type: "Text" },
+  ],
+};
+
+/**
  * 0.31.0 : les étapes à venir de la feuille de route (§FEUILLE-DE-ROUTE), tenues par l'administrateur.
  * Le passé, lui, vient du journal des versions.
  */
@@ -1036,6 +1055,7 @@ export const TABLES: DefTable[] = [
   TABLE_PHOTOS,
   TABLE_SCENARIOS,
   TABLE_NAISSANCES,
+  TABLE_AFFECTATIONS_SECTO,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

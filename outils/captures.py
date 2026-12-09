@@ -409,6 +409,16 @@ async def main():
         # 0.36.1 : les collèges et leur projection, puis le détail d'un collège.
         await w.get_by_role("tab", name="Collèges").click()
         await page.wait_for_timeout(700)
+        # 0.41.1 : les 6e d'après un fichier Secto (fictif), importé avant la capture des collèges.
+        await w.get_by_role("button", name="Importer Secto").click()
+        await page.wait_for_timeout(500)
+        await w.locator("#secto-fichiers").set_input_files(os.path.abspath("banc-essai/secto/Secto fictif.xlsx"))
+        await page.wait_for_timeout(900)
+        await capturer("carte-scolaire-secto")
+        await w.locator(".fenetre").get_by_role("button", name="Enregistrer pour la rentrée").click()
+        await page.wait_for_timeout(1200)
+        await w.locator(".fenetre").get_by_role("button", name="Fermer").first.click()
+        await page.wait_for_timeout(500)
         await w.locator(".cs-onglets").evaluate("e => { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -90); }")
         await capturer("carte-scolaire-colleges")
         await w.get_by_role("button", name="Collège Les Trois Ponts").click()
