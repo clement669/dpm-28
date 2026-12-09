@@ -1,0 +1,29 @@
+# §POSTE-DIAGNOSTIC — Le petit logiciel Windows qui vérifie, sur un poste de la DSDEN, ce dont aurait
+# besoin une version de Pilotage DPM hors du navigateur (voir ../LISEZMOI.md).
+[package]
+name = "pilotage-dpm-diagnostic"
+version = "0.1.0"
+description = "Pilotage DPM : diagnostic du poste (Grist par clé API, Albert, proxy)"
+authors = ["Clément Gagnot"]
+license = "AGPL-3.0-or-later"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# TLS par défaut : sous Windows, celui du système (SChannel), qui fait confiance aux certificats
+# du poste, y compris ceux d'un proxy de l'administration qui inspecterait le trafic.
+reqwest = { version = "0.12", features = ["json"] }
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

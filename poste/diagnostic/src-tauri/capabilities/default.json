@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "La fenêtre du diagnostic : seulement les commandes du logiciel lui-même.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

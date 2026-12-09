@@ -1,0 +1,36 @@
+# §POSTE-DIAGNOSTIC-CI — Fabrique le .exe du diagnostic du poste (poste/diagnostic) sur un Windows de
+# GitHub, à chaque modification de ce dossier ou à la demande. Le fichier se télécharge dans l'onglet
+# Actions, en bas de la page de l'exécution (« Pilotage-DPM-diagnostic »). Il n'est ni installé ni
+# signé : c'est un simple programme, qui s'appuie sur WebView2 (Edge), déjà présent sous Windows 10 et 11.
+name: Diagnostic du poste (.exe)
+
+on:
+  push:
+    branches: [main]
+    paths: ["poste/diagnostic/**", ".github/workflows/diagnostic-poste.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: poste/diagnostic/src-tauri
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fabriquer le .exe
+        working-directory: poste/diagnostic
+        run: npx --yes @tauri-apps/cli@2 build --no-bundle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pilotage-DPM-diagnostic
+          path: poste/diagnostic/src-tauri/target/release/pilotage-dpm-diagnostic.exe
+          if-no-files-found: error
+          retention-days: 30
