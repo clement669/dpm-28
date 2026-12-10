@@ -26,6 +26,7 @@ import { actualiserAnnuaire } from "../technique/annuaire";
 import { actualiserCommunes } from "../technique/geo";
 import { connuJusquA } from "../lib/calendrierScolaire";
 import { texteJour, depuisIso } from "../lib/conges";
+import { majVerifier, versionLogiciel } from "../poste/pont";
 
 const ATTENTE: EtatVerification = { statut: "attente", message: "Vérification en cours…" };
 
@@ -44,13 +45,21 @@ export function Diagnostic() {
   const [carte, setCarte] = useState(ATTENTE);
   const [sauvegarde, setSauvegarde] = useState(ATTENTE);
   const [direct, setDirect] = useState(ATTENTE);
+  const [windows, setWindows] = useState<{ version: string; nouvelle: string | null } | null | undefined>(undefined);
   const reseau = useReseau();
 
   useEffect(() => {
     verifierPolice().then(setPolice);
     verifierIcones().then(setIcones);
     setRessources(verifierRessources());
-    lireVersionEnLigne().then(setEnLigne);
+    // §DIAGNOSTIC-POSTE — Dans le logiciel pour Windows, le cœur de l'outil voyage dans le logiciel : pas de
+    // version en ligne à comparer, mais la version du logiciel et la mise à jour qu'il trouve (§POSTE-MAJ).
+    if (__POSTE__) {
+      setEnLigne(null);
+      Promise.all([versionLogiciel(), majVerifier().catch(() => null)])
+        .then(([version, maj]) => setWindows({ version, nouvelle: maj?.version ?? null }))
+        .catch(() => setWindows(null));
+    } else lireVersionEnLigne().then(setEnLigne);
     transport
       .testerFichiers()
       .then((n) => setFichiers({ statut: "ok", message: `L'outil peut lire et joindre des fichiers (${n} pièce${n > 1 ? "s" : ""} jointe${n > 1 ? "s" : ""} dans le document).` }))
@@ -86,7 +95,10 @@ export function Diagnostic() {
     transport
       .adresseDocument()
       .then(() =>
-        setSauvegarde({
+        setSauvegarde(__POSTE__ ? {
+          statut: "ok",
+          message: "Le document se télécharge depuis l'espace technicien : le logiciel l'enregistre dans votre dossier Téléchargements.",
+        } : {
           statut: "bloque",
           message: "Le document se télécharge depuis l'espace technicien, dans un nouvel onglet, avec votre session Grist : l'outil ne peut pas le vérifier lui-même. En cas de souci, menu du document Grist, « Télécharger ».",
         }),
@@ -100,8 +112,16 @@ export function Diagnostic() {
       .catch(() => setAdresse(null));
   }, []);
 
-  const versionEtat: EtatVerification =
-    enLigne === undefined
+  const coeur = `Cœur : ${__VERSION__} (${__COMMIT__}), construit le ${new Date(__DATE_CONSTRUCTION__).toLocaleString("fr-FR")}.`;
+  const versionEtat: EtatVerification = __POSTE__
+    ? windows === undefined
+      ? ATTENTE
+      : windows === null
+        ? { statut: "attention", message: `${coeur} Windows : version inconnue (le logiciel ne répond pas).` }
+        : windows.nouvelle
+          ? { statut: "attention", message: `${coeur} Windows : ${windows.version}. La version ${windows.nouvelle} est disponible : Paramètres › Poste › Mise à jour.` }
+          : { statut: "ok", message: `${coeur} Windows : ${windows.version}, la dernière publiée.` }
+    : enLigne === undefined
       ? ATTENTE
       : estPlusRecente(enLigne, __COMMIT__)
         ? { statut: "attention", message: `Version chargée : ${__VERSION__} (${__COMMIT__}). Une version plus récente est en ligne : ${enLigne!.version} (${enLigne!.commit}). Rechargez.` }
@@ -114,15 +134,22 @@ export function Diagnostic() {
       <p className="texte-intro">Ces vérifications aident à repérer un problème d'installation. En cas de carte orange ou rouge, faites une capture d'écran de cette page.</p>
       <section className="bloc fr-mt-0 fr-mb-3w">
         <h2 className="bloc__titre"><span className="fr-icon-refresh-line" aria-hidden="true" /> Recharger</h2>
-        <p className="fr-text--sm">
-          Si l'outil semble ne pas se mettre à jour (notamment l'application installée sur iPhone, qui reste en mémoire quand on la ferme),
-          rechargez-le ici.
-        </p>
+        {__POSTE__ ? (
+          <p className="fr-text--sm">
+            Si l'affichage semble figé ou incomplet, rechargez l'outil : il relit tout le document Grist. Les nouvelles versions du logiciel
+            arrivent, elles, par le bandeau « Mettre à jour » (ou Paramètres › Poste).
+          </p>
+        ) : (
+          <p className="fr-text--sm">
+            Si l'outil semble ne pas se mettre à jour (notamment l'application installée sur iPhone, qui reste en mémoire quand on la ferme),
+            rechargez-le ici.
+          </p>
+        )}
         <div className="boutons-recharge">
-          <button type="button" className="fr-btn fr-btn--icon-left fr-icon-refresh-line" onClick={() => void rechargerWidget()}>
-            Recharger l'outil (dernière version)
+          <button type="button" className="fr-btn fr-btn--icon-left fr-icon-refresh-line" onClick={() => (__POSTE__ ? window.location.reload() : void rechargerWidget())}>
+            {__POSTE__ ? "Recharger l'outil" : "Recharger l'outil (dernière version)"}
           </button>
-          <button
+          {!__POSTE__ && <button
             type="button"
             className="fr-btn fr-btn--secondary"
             onClick={() => {
@@ -138,12 +165,12 @@ export function Diagnostic() {
             }}
           >
             Recharger toute la page Grist
-          </button>
+          </button>}
         </div>
         {recharge && <p className="fr-error-text">{recharge}</p>}
       </section>
 
-      <Redemarrages />
+      {!__POSTE__ && <Redemarrages />}
 
       <section className="bloc fr-mb-3w">
         <h2 className="bloc__titre"><span className="fr-icon-sparkling-2-line" aria-hidden="true" /> Animations</h2>
@@ -157,8 +184,11 @@ export function Diagnostic() {
       </section>
 
       <div className="grille-verifs">
-        <Verification titre="Version" etat={versionEtat} />
-        <Verification titre="Liaison avec Grist" etat={{ statut: "ok", message: "Le widget communique avec le document, en accès complet." }} />
+        <Verification titre={__POSTE__ ? "Versions" : "Version"} etat={versionEtat} />
+        <Verification
+          titre="Liaison avec Grist"
+          etat={{ statut: "ok", message: __POSTE__ ? "Le logiciel communique avec le document par l'API de Grist, avec la clé gardée dans le coffre de Windows." : "Le widget communique avec le document, en accès complet." }}
+        />
         <Verification titre="Identification" etat={{ statut: "ok", message: `${m.session.nom || "?"} <${m.session.email}>, session n° ${m.session.ligne}.` }} />
         <Verification
           titre="Fiche agent"
@@ -167,7 +197,9 @@ export function Diagnostic() {
         <Verification
           titre="Mise à jour en direct"
           etat={
-            m.enDirect
+            __POSTE__
+              ? { statut: "ok", message: "Le logiciel interroge la table « Signal » toutes les 4 secondes : les modifications des collègues apparaissent presque aussitôt." }
+              : m.enDirect
               ? { statut: "ok", message: "Le widget est rattaché à la table « Signal » : les modifications des collègues apparaissent aussitôt." }
               : { statut: "attention", message: "Le widget n'est pas rattaché à la table « Signal » : l'affichage se met à jour toutes les 30 secondes seulement. Dans Grist, choisissez « Signal » comme données du widget (panneau de droite)." }
           }

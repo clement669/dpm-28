@@ -7,7 +7,7 @@
  * Chaque bouton rond ouvre un petit panneau ; un clic ailleurs ou la touche Échap le referme. Le menu
  * des paramètres est aussi le plan du site : toute nouvelle page doit y trouver sa place.
  */
-import { CommandesFenetre } from "../poste/CommandesFenetre";
+import { BoutonPleinEcran, CommandesFenetre } from "../poste/CommandesFenetre";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { Avatar } from "./Avatar";
 import { lancerVisite } from "./Visite";
@@ -73,7 +73,11 @@ function groupesParametres(administrateur?: boolean): { id: string; titre: strin
         { libelle: "Mes réglages", icone: "fr-icon-equalizer-line", adresse: "#/reglages" },
         { libelle: "Correcteur", long: "Le correcteur : règles et dictionnaire", icone: "fr-icon-quill-pen-line", adresse: "#/correcteur" },
         { libelle: "Organigramme", icone: "fr-icon-community-line", adresse: "#/organigramme" },
-        { libelle: "Installer", long: "Installer comme application", icone: "fr-icon-download-line", adresse: "#/installer" },
+        // §POSTE-PARAMETRES — Dans le logiciel pour Windows, « Installer » n'a pas de sens : à sa place, les réglages
+        // du poste (clés, plein écran fenêtré, mise à jour).
+        __POSTE__
+          ? { libelle: "Poste", long: "Réglages du poste : clés, plein écran fenêtré, mise à jour", icone: "fr-icon-computer-line", adresse: "#/reglages-poste" }
+          : { libelle: "Installer", long: "Installer comme application", icone: "fr-icon-download-line", adresse: "#/installer" },
       ],
     },
   ];
@@ -155,6 +159,7 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
 
       <div className="barre__actions" ref={zone}>
         {avant}
+        {__POSTE__ && <BoutonPleinEcran />}
         <button
           className={`rond ${nonLues ? "fr-icon-notification-3-fill rond--alerte" : "fr-icon-notification-3-line"}`}
           data-visite="cloche"

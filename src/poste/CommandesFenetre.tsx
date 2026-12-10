@@ -21,3 +21,23 @@ export function CommandesFenetre() {
     </div>
   );
 }
+
+/**
+ * §POSTE-BOUTON-PLEIN-ECRAN — Fenêtre ordinaire : un bouton rond dans l'en-tête, à côté de la cloche, pour
+ * passer en plein écran fenêtré sans avoir à connaître F11. En plein écran fenêtré, ce sont les commandes
+ * ci-dessus qui prennent le relais.
+ */
+export function BoutonPleinEcran() {
+  const [sansCadre, setSansCadre] = useState(estSansCadre);
+  useEffect(() => surSansCadre(setSansCadre), []);
+  if (sansCadre) return null;
+  return (
+    <button
+      type="button"
+      className="rond fr-icon-fullscreen-line"
+      title="Plein écran fenêtré (F11)"
+      aria-label="Passer en plein écran fenêtré"
+      onClick={() => void basculerSansCadre()}
+    />
+  );
+}

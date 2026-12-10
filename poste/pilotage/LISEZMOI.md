@@ -44,6 +44,10 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
 - **0.4.3 (10 déc. 2026)** : plein écran fenêtré (§POSTE-FENETRE) : sans barre de titre, fenêtre agrandie,
   barre des tâches visible ; F11 ou réglages du poste ; réduire, quitter ce mode et fermer au bout de
   l'en-tête (§POSTE-COMMANDES-FENETRE), qui sert aussi à déplacer la fenêtre (double-clic : agrandir).
+- **0.4.4 (10 déc. 2026)** : plein écran fenêtré plus facile à trouver : bouton rond dans l'en-tête
+  (§POSTE-BOUTON-PLEIN-ECRAN) et entrée « Poste » dans Paramètres, à la place d'« Installer »
+  (§POSTE-PARAMETRES). Diagnostic adapté au logiciel (§DIAGNOSTIC-POSTE) : versions du cœur et de Windows,
+  « Recharger l'outil » seul, messages Grist, Signal et sauvegarde propres au logiciel.
 
 ## Publier une nouvelle version
 

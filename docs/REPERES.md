@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-827 repères, en 114 domaines.
+830 repères, en 114 domaines.
 
 ## ACCUEIL
 
@@ -452,6 +452,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DIAGNOSTIC-CARTE` | Une carte de vérification du Diagnostic : titre, statut coloré, explication, action. | `src/components/Verification.tsx` |
 | `§DIAGNOSTIC-NAVIGATEUR` | Les vérifications faites dans le navigateur, pour la page Diagnostic : | `src/lib/navigateur.ts` |
 | `§DIAGNOSTIC-PAGE` | Le Diagnostic technique : toutes les vérifications utiles en cas de souci, ou au service informatique. | `src/ecrans/Diagnostic.tsx` |
+| `§DIAGNOSTIC-POSTE` | Dans le logiciel pour Windows, le cœur de l'outil voyage dans le logiciel : pas de | `src/ecrans/Diagnostic.tsx` |
 | `§DIAGNOSTIC-REDEMARRAGES` | Version 0.29.11 : les redémarrages de l'outil sur ce poste (§REPRISE). | `src/ecrans/Diagnostic.tsx` |
 | `§DIAGNOSTIC-RESSOURCES` | Les ressources chargées depuis une autre adresse que celle du widget. | `src/lib/diagnostic.ts` |
 
@@ -926,6 +927,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§POSTE-BARRE` | Dans le logiciel pour Windows, l'en-tête sert aussi à déplacer la fenêtre (double-clic : | `src/components/BarreHaute.tsx` |
+| `§POSTE-BOUTON-PLEIN-ECRAN` | Fenêtre ordinaire : un bouton rond dans l'en-tête, à côté de la cloche, pour | `src/poste/CommandesFenetre.tsx` |
 | `§POSTE-COMMANDES-FENETRE` | Les commandes de la fenêtre, au bout de l'en-tête, en plein écran fenêtré | `src/poste/CommandesFenetre.tsx` |
 | `§POSTE-DEFILEMENT` | Le défilement doux à la molette, dans le logiciel pour Windows seulement. | `src/poste/defilement.ts` |
 | `§POSTE-DEMARRAGE` | Le démarrage du logiciel du poste : les réglages d'abord s'il en manque, puis l'outil. | `src/poste/Poste.tsx` |
@@ -936,6 +938,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-LECTURES-VERDICT` | Ce que veut dire la réponse d'une vérification. | `src/lib/poste.ts` |
 | `§POSTE-MAJ` | Les mises à jour du logiciel, côté interface (§POSTE-PILOTAGE-MAJ pour le programme). | `src/poste/MiseAJour.tsx` |
 | `§POSTE-NAVIGATEUR` | Ce que le navigateur faisait pour l'outil, refait pour le logiciel du poste. | `src/poste/navigateur.ts` |
+| `§POSTE-PARAMETRES` | Dans le logiciel pour Windows, « Installer » n'a pas de sens : à sa place, les réglages | `src/components/BarreHaute.tsx` |
 | `§POSTE-PIED` | Dans le logiciel pour Windows, rien à installer : ses réglages à la place. | `src/App.tsx` |
 | `§POSTE-PILOTAGE-CI` | Fabrique Pilotage DPM pour Windows (poste/pilotage) sur un Windows de GitHub : d'abord | `.github/workflows/poste-pilotage.yml` |
 | `§POSTE-PILOTAGE-PUBLICATION` | Quand la version de tauri.conf.json est nouvelle (pas encore d'étiquette | `.github/workflows/poste-pilotage.yml` |
