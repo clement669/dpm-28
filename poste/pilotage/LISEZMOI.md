@@ -37,6 +37,10 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
 - **0.4.1 (10 déc. 2026)** : l'accueil profite du plein écran (à partir de 1440 px de large : toute la
   largeur, widgets à gauche contre le bord, tuiles sur quatre colonnes ; §STYLE-POSTE-PLEIN-ECRAN).
 
+- **0.4.2 (10 déc. 2026)** : défilement doux à la molette (Lenis, §POSTE-DEFILEMENT) ; coupé si Windows
+  réduit les animations, arrêté sous une fenêtre ouverte ; la carte et les zones qui défilent seules gardent
+  leur défilement (attribut `data-defilement-natif` pour en exclure d'autres).
+
 ## Publier une nouvelle version
 
 Changer la version dans `src-tauri/tauri.conf.json` **et** `src-tauri/Cargo.toml`, puis pousser : la CI
