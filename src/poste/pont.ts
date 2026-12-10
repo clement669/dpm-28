@@ -106,3 +106,14 @@ export const albertModeles = async (): Promise<unknown> => JSON.parse(await invo
 
 /** Une demande à Albert ; rend le texte de sa réponse. */
 export const albertDiscuter = (modele: string, messages: { role: string; content: string }[]) => invoquer<string>("albert_discuter", { modele, messages });
+
+// ---------------------------------------------------------------- §POSTE-PONT-MAJ — Mises à jour
+
+/** La version du logiciel (le programme), distincte de celle de l'interface. */
+export const versionLogiciel = () => invoquer<string>("version_logiciel");
+
+/** Une version plus récente, s'il y en a une (sa version et ses notes), sinon null. */
+export const majVerifier = () => invoquer<{ version: string; notes: string } | null>("maj_verifier");
+
+/** Télécharge et installe la mise à jour trouvée ; le logiciel redémarre de lui-même. */
+export const majInstaller = () => invoquer<void>("maj_installer");

@@ -11,6 +11,7 @@
  */
 import { FormEvent, ReactNode, useCallback, useEffect, useState } from "react";
 import { analyserAdresseDocument, Lecture, lireVerification, Verification } from "../lib/poste";
+import { SectionMiseAJour } from "./MiseAJour";
 import { enregistrerReglages, lireReglages, oublier, ReglagesPoste as Reglages, verifier } from "./pont";
 
 const VERIFICATIONS: { quoi: Verification; titre: string }[] = [
@@ -278,6 +279,8 @@ export function ReglagesPoste({ onOuvrir, dansLOutil = false }: { onOuvrir: (mod
           Vérifier à nouveau
         </button>
       </section>
+
+      <SectionMiseAJour />
 
       <div className={`fr-callout fr-mt-3w ${toutVert ? "fr-callout--green-emeraude" : ""}`}>
         <p className="fr-callout__text">

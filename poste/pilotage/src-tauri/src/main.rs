@@ -15,6 +15,7 @@ mod albert;
 mod coffre;
 mod fichiers;
 mod grist;
+mod maj;
 mod reseau;
 
 // La découverte du proxy par Windows, écrite pour le diagnostic du poste et partagée telle quelle.
@@ -328,10 +329,29 @@ async fn albert_discuter(modele: String, messages: Vec<albert::Message>, reseau:
     albert::discuter(&reseau, &modele, messages).await
 }
 
+/// La version du logiciel (celle de Cargo.toml et de tauri.conf.json).
+#[tauri::command]
+fn version_logiciel() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+
+/// §POSTE-PILOTAGE-MAJ-COMMANDES — Chercher une mise à jour, puis l'installer.
+#[tauri::command]
+async fn maj_verifier(app: AppHandle, reseau: State<'_, Reseau>, attente: State<'_, maj::EnAttente>) -> Result<Option<maj::Nouvelle>, String> {
+    maj::verifier(&app, &reseau, &attente).await
+}
+
+#[tauri::command]
+async fn maj_installer(app: AppHandle, attente: State<'_, maj::EnAttente>) -> Result<(), String> {
+    maj::installer(&app, &attente).await
+}
+
 fn main() {
     tauri::Builder::default()
         .manage(Reseau::default())
         .manage(Fichiers::default())
+        .manage(maj::EnAttente::default())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             reglages,
             enregistrer_reglages,
@@ -346,7 +366,10 @@ fn main() {
             ouvrir_chemin,
             ouvrir_lien,
             albert_modeles,
-            albert_discuter
+            albert_discuter,
+            version_logiciel,
+            maj_verifier,
+            maj_installer
         ])
         .run(tauri::generate_context!())
         .expect("Pilotage DPM n'a pas pu démarrer");

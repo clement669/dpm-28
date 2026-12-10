@@ -28,6 +28,24 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   Le modèle est choisi parmi ceux qu'Albert propose (gemma-4 d'abord). Rien n'est écrit dans le dossier :
   « Copier le résumé », ou « Placer les dates en jalons » (l'outil habituel, sans IA).
 
+- **0.4 (10 déc. 2026)** : un installeur (NSIS, dans le profil de l'agent, sans droits d'administrateur) et la
+  mise à jour depuis le logiciel (§POSTE-PILOTAGE-MAJ, §POSTE-MAJ) : un bandeau « Mettre à jour » quand une
+  version plus récente est publiée, et une section « Mises à jour » dans les réglages du poste. Le
+  téléchargement suit le proxy et le TLS de Windows ; l'installeur est vérifié par une signature propre au
+  projet (clé publique dans `tauri.conf.json`, clé privée dans le secret `TAURI_SIGNING_PRIVATE_KEY`).
+
+## Publier une nouvelle version
+
+Changer la version dans `src-tauri/tauri.conf.json` **et** `src-tauri/Cargo.toml`, puis pousser : la CI
+publie l'installeur dans les Releases (étiquette `poste-vX.Y.Z`) avec `latest.json`, et les postes équipés
+le proposent. Sans changement de version, rien n'est publié (l'installeur reste dans l'onglet Actions).
+L'interface est embarquée : une nouveauté du widget n'arrive aux postes qu'avec une nouvelle version.
+
+**Antivirus** (Trend Micro Apex One, géré par le serveur académique) : chaque version a une nouvelle
+empreinte, donc une réputation inconnue. Une liste blanche durable passe par une signature du code
+(certificat de l'académie) ou une exception par dossier d'installation
+(`%LOCALAPPDATA%\Pilotage DPM`), à demander au service informatique.
+
 ## Comment il marche
 
 - **Interface** : celle du widget, construite en mode « poste » (`npm run build:poste`, dans
@@ -51,13 +69,13 @@ le banc a une clé Albert et répond un résumé fictif.
 
 ## Fabrication
 
-Le .exe est fabriqué par GitHub (`.github/workflows/poste-pilotage.yml`) sur un Windows. Il se télécharge
-dans l'onglet **Actions** du dépôt : dernière exécution de « Pilotage DPM pour Windows (.exe) », section
-*Artifacts*, « Pilotage-DPM-Windows » (un .zip qui contient le .exe et son empreinte SHA-256, aussi
-affichée dans le résumé de l'exécution).
+Le logiciel et son installeur sont fabriqués par GitHub (`.github/workflows/poste-pilotage.yml`) sur un
+Windows. Première installation : l'installeur de la dernière version, dans les **Releases** du dépôt
+(`Pilotage-DPM_X.Y.Z_x64-setup.exe`). Chaque exécution laisse aussi, dans l'onglet **Actions**,
+« Pilotage-DPM-Windows » : l'installeur, le .exe seul et leurs empreintes SHA-256.
 
 En local (Windows, Rust et Node installés), depuis la racine du dépôt : `npm run build:poste`, puis
-`npx @tauri-apps/cli@2 build --no-bundle` dans ce dossier.
+`npx @tauri-apps/cli@2 build` dans ce dossier (avec la clé privée dans `TAURI_SIGNING_PRIVATE_KEY`).
 
 Au premier lancement, Windows (SmartScreen) et l'antivirus peuvent alerter : le .exe n'est pas signé.
 « Informations complémentaires », puis « Exécuter quand même ».

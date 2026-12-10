@@ -1,8 +1,12 @@
-# §POSTE-PILOTAGE-CI — Fabrique le .exe de Pilotage DPM pour Windows (poste/pilotage) sur un Windows de
-# GitHub : d'abord l'interface (npm run build:poste), puis le programme (Tauri 2). Le fichier se télécharge
-# dans l'onglet Actions, en bas de la page de l'exécution (« Pilotage-DPM-Windows »). Il n'est ni installé
-# ni signé : c'est un simple programme, qui s'appuie sur WebView2 (Edge), déjà présent sous Windows 10 et 11.
-# Il se refabrique à chaque changement du logiciel ou de l'interface (qu'il embarque), ou à la demande.
+# §POSTE-PILOTAGE-CI — Fabrique Pilotage DPM pour Windows (poste/pilotage) sur un Windows de GitHub : d'abord
+# l'interface (npm run build:poste), puis le programme et son installeur (Tauri 2, NSIS, sans droits
+# d'administrateur). L'installeur se télécharge dans l'onglet Actions (« Pilotage-DPM-Windows »).
+#
+# §POSTE-PILOTAGE-PUBLICATION — Quand la version de tauri.conf.json est nouvelle (pas encore d'étiquette
+# « poste-vX.Y.Z »), l'installeur est publié dans les Releases du dépôt, avec sa signature et latest.json :
+# c'est là que le logiciel cherche ses mises à jour (§POSTE-PILOTAGE-MAJ). La signature exige le secret
+# TAURI_SIGNING_PRIVATE_KEY (Settings > Secrets and variables > Actions) ; sans lui, l'installeur est
+# fabriqué sans signature de mise à jour, et rien n'est publié.
 name: Pilotage DPM pour Windows (.exe)
 
 on:
@@ -21,11 +25,15 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   windows:
     runs-on: windows-latest
+    env:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,23 +48,61 @@ jobs:
         run: |
           npm ci
           npm run build:poste
-      - name: Fabriquer le .exe
-        working-directory: poste/pilotage
-        run: npx --yes @tauri-apps/cli@2 build --no-bundle
-      # L'empreinte SHA-256 du .exe, affichée dans le résumé et jointe au .zip : elle permet au service
-      # informatique (ou à l'antivirus) de reconnaître ce fichier précis.
-      - name: Empreinte du .exe
+      - name: Fabriquer le logiciel et son installeur
         shell: pwsh
-        working-directory: poste/pilotage/src-tauri/target/release
+        working-directory: poste/pilotage
         run: |
-          $h = (Get-FileHash pilotage-dpm.exe -Algorithm SHA256).Hash
-          "pilotage-dpm.exe  SHA-256 : $h" | Out-File -Encoding ascii EMPREINTE-SHA256.txt
-          "Empreinte SHA-256 du .exe : ``$h``" >> $env:GITHUB_STEP_SUMMARY
+          if ($env:TAURI_SIGNING_PRIVATE_KEY) {
+            npx --yes @tauri-apps/cli@2 build
+          } else {
+            "Secret TAURI_SIGNING_PRIVATE_KEY absent : installeur sans signature de mise à jour, rien ne sera publié." >> $env:GITHUB_STEP_SUMMARY
+            '{"bundle":{"createUpdaterArtifacts":false}}' | Out-File -Encoding utf8NoBOM sans-maj.json
+            npx --yes @tauri-apps/cli@2 build --config sans-maj.json
+          }
+      # Des noms sans espace (GitHub remplace les espaces des fichiers publiés), et l'empreinte SHA-256 de
+      # chaque fichier : elle permet au service informatique (ou à l'antivirus) de reconnaître ce fichier précis.
+      - name: Ranger les fichiers
+        id: fichiers
+        shell: pwsh
+        run: |
+          $version = (Get-Content poste/pilotage/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          New-Item -ItemType Directory -Force sortie | Out-Null
+          $installeur = Get-ChildItem "poste/pilotage/src-tauri/target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
+          $nom = "Pilotage-DPM_${version}_x64-setup.exe"
+          Copy-Item $installeur.FullName "sortie/$nom"
+          if (Test-Path "$($installeur.FullName).sig") { Copy-Item "$($installeur.FullName).sig" "sortie/$nom.sig" }
+          Copy-Item poste/pilotage/src-tauri/target/release/pilotage-dpm.exe sortie/pilotage-dpm.exe
+          $empreintes = Get-ChildItem sortie/*.exe | ForEach-Object { "$($_.Name)  SHA-256 : $((Get-FileHash $_.FullName -Algorithm SHA256).Hash)" }
+          $empreintes | Out-File -Encoding ascii sortie/EMPREINTES-SHA256.txt
+          "Version $version" >> $env:GITHUB_STEP_SUMMARY
+          $empreintes | ForEach-Object { "- ``$_``" } >> $env:GITHUB_STEP_SUMMARY
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "nom=$nom" >> $env:GITHUB_OUTPUT
       - uses: actions/upload-artifact@v4
         with:
           name: Pilotage-DPM-Windows
-          path: |
-            poste/pilotage/src-tauri/target/release/pilotage-dpm.exe
-            poste/pilotage/src-tauri/target/release/EMPREINTE-SHA256.txt
+          path: sortie/
           if-no-files-found: error
           retention-days: 30
+      - name: Publier la version (si elle est nouvelle et signée)
+        shell: pwsh
+        run: |
+          $version = "${{ steps.fichiers.outputs.version }}"
+          $nom = "${{ steps.fichiers.outputs.nom }}"
+          $etiquette = "poste-v$version"
+          if (-not (Test-Path "sortie/$nom.sig")) { "Pas de signature : rien n'est publié."; exit 0 }
+          gh release view $etiquette 2>$null
+          if ($LASTEXITCODE -eq 0) { "La version $version est déjà publiée."; exit 0 }
+          $global:LASTEXITCODE = 0
+          $latest = [ordered]@{
+            version = $version
+            notes = "Pilotage DPM pour Windows $version"
+            pub_date = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+            platforms = @{ "windows-x86_64" = [ordered]@{
+              signature = (Get-Content "sortie/$nom.sig" -Raw).Trim()
+              url = "https://github.com/${{ github.repository }}/releases/download/$etiquette/$nom"
+            } }
+          }
+          $latest | ConvertTo-Json -Depth 5 | Out-File -Encoding utf8NoBOM sortie/latest.json
+          gh release create $etiquette "sortie/$nom" "sortie/$nom.sig" sortie/latest.json sortie/EMPREINTES-SHA256.txt --target $env:GITHUB_SHA --title "Pilotage DPM pour Windows $version" --notes "Installeur de Pilotage DPM pour Windows (sans droits d'administrateur). Les postes déjà équipés se mettent à jour depuis le logiciel." --latest
+          "Version $version publiée : https://github.com/${{ github.repository }}/releases/tag/$etiquette" >> $env:GITHUB_STEP_SUMMARY

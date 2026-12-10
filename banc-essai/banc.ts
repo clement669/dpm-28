@@ -877,6 +877,13 @@ const repondre = (statut: number, corps: unknown) => ({ statut, corps: JSON.stri
         case "albert_discuter":
           await new Promise((ok) => setTimeout(ok, 1200));
           return '```json\n{"resume":"Note fictive du banc d\'essai : la DSDEN demande aux écoles de saisir leurs prévisions d\'effectifs pour la rentrée 2027. Les directeurs valident dans ONDE, puis les IEN contrôlent.","points":["Saisie des prévisions dans ONDE","Validation par les directeurs puis les IEN"],"demandes":["Saisir les prévisions avant le 16 janvier 2027"],"cites":["École fictive des Tilleuls","Circonscription fictive Nord"]}\n```';
+        case "version_logiciel":
+          return "0.4.0";
+        case "maj_verifier":
+          return params.get("maj") === "oui" ? { version: "0.4.1", notes: "Corrections (banc d'essai)." } : null;
+        case "maj_installer":
+          await new Promise((ok) => setTimeout(ok, 1500));
+          return null;
         case "ouvrir_chemin":
         case "ouvrir_lien":
           console.info("[banc poste]", commande, args);

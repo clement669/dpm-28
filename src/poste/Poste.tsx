@@ -13,6 +13,7 @@ import { App } from "../App";
 import { installerNavigateurPoste } from "./navigateur";
 import { lireReglages } from "./pont";
 import { ReglagesPoste } from "./ReglagesPoste";
+import { BandeauMiseAJour } from "./MiseAJour";
 import { transport } from "../donnees/transport";
 
 const ADRESSE_REGLAGES = "#/reglages-poste";
@@ -61,6 +62,7 @@ export function Poste() {
       <div hidden={reglagesOuverts}>
         <App />
       </div>
+      {!reglagesOuverts && <BandeauMiseAJour />}
       {reglagesOuverts && (
         <ReglagesPoste
           dansLOutil

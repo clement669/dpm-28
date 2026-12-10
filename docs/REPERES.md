@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-818 repères, en 114 domaines.
+821 repères, en 114 domaines.
 
 ## ACCUEIL
 
@@ -930,13 +930,16 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-ECRAN-REGLAGES` | Les réglages du logiciel du poste : l'adresse du document, la clé Grist, la clé | `src/poste/ReglagesPoste.tsx` |
 | `§POSTE-LECTURES` | Pour le logiciel du poste (poste/pilotage) : lire l'adresse d'un document Grist, et | `src/lib/poste.ts` |
 | `§POSTE-LECTURES-VERDICT` | Ce que veut dire la réponse d'une vérification. | `src/lib/poste.ts` |
+| `§POSTE-MAJ` | Les mises à jour du logiciel, côté interface (§POSTE-PILOTAGE-MAJ pour le programme). | `src/poste/MiseAJour.tsx` |
 | `§POSTE-NAVIGATEUR` | Ce que le navigateur faisait pour l'outil, refait pour le logiciel du poste. | `src/poste/navigateur.ts` |
 | `§POSTE-PIED` | Dans le logiciel pour Windows, rien à installer : ses réglages à la place. | `src/App.tsx` |
-| `§POSTE-PILOTAGE-CI` | Fabrique le .exe de Pilotage DPM pour Windows (poste/pilotage) sur un Windows de | `.github/workflows/poste-pilotage.yml` |
+| `§POSTE-PILOTAGE-CI` | Fabrique Pilotage DPM pour Windows (poste/pilotage) sur un Windows de GitHub : d'abord | `.github/workflows/poste-pilotage.yml` |
+| `§POSTE-PILOTAGE-PUBLICATION` | Quand la version de tauri.conf.json est nouvelle (pas encore d'étiquette | `.github/workflows/poste-pilotage.yml` |
 | `§POSTE-PONT` | Le pont entre l'interface et le programme du logiciel du poste (poste/pilotage). | `src/poste/pont.ts` |
 | `§POSTE-PONT-ALBERT` | Albert | `src/poste/pont.ts` |
 | `§POSTE-PONT-FICHIERS` | Fichiers et liens | `src/poste/pont.ts` |
 | `§POSTE-PONT-GRIST` | Grist par la clé | `src/poste/pont.ts` |
+| `§POSTE-PONT-MAJ` | Mises à jour | `src/poste/pont.ts` |
 | `§POSTE-RESUME` | « Résumer avec Albert » : le résumé d'une pièce jointe, dans le logiciel pour Windows. | `src/poste/FenetreResume.tsx` |
 | `§POSTE-TRANSPORT` | Le second transport (§DONNEES-TRANSPORT) : Grist par la clé API, pour le logiciel | `src/poste/transportPoste.ts` |
 

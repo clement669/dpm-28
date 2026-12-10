@@ -2,7 +2,7 @@
 # lui-même à Grist (avec une clé API) et à Albert (voir ../LISEZMOI.md).
 [package]
 name = "pilotage-dpm"
-version = "0.3.0"
+version = "0.4.0"
 description = "Pilotage DPM sur le poste (Grist par clé API, Albert)"
 authors = ["Clément Gagnot"]
 license = "AGPL-3.0-or-later"
@@ -17,6 +17,9 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # TLS par défaut : sous Windows, celui du système (SChannel), qui fait confiance aux certificats du poste.
 reqwest = { version = "0.12", features = ["json", "multipart"] }
+# Les mises à jour : vérifiées par la signature du projet, téléchargées depuis les « Releases » GitHub.
+# TLS de Windows (comme le reste du logiciel), qui fait confiance aux certificats du poste.
+tauri-plugin-updater = { version = "2", default-features = false, features = ["native-tls", "zip"] }
 # Le coffre des clés. Hors Windows (compilation de contrôle seulement), un coffre en mémoire.
 keyring = "3"
 
