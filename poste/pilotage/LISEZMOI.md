@@ -57,6 +57,9 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
 - **0.6.0 (10 déc. 2026)** : lot B « en-tête et annuaire » : barre « Rechercher partout » dans l'en-tête dès
   75em (§RECHERCHE-ENTETE-POSTE, §STYLE-POSTE-RECHERCHE), annuaire en liste, grille, compacte ou tableau
   (§ANNUAIRE-VUES-POSTE, §STYLE-ANNUAIRE-VUES ; choix retenu sur le poste).
+- **0.6.1 (10 déc. 2026)** : carte en plus grand (cœur 0.44.1, §CARTE-AGRANDIR, §STYLE-CARTE-AGRANDIR) : élargie
+  d'emblée dans le logiciel, menu rabattable, plein écran avec menu flottant « verre » déplaçable ; survol
+  moins envahissant à fort zoom (§CARTE-SURVOL-PROCHE).
 
 ## Publier une nouvelle version
 

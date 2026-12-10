@@ -6,6 +6,14 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.44.1 — la carte en plus grand (10 décembre 2026)
+
+- **Carte** : le menu de gauche se rabat (bouton en haut à droite de la carte), et un **plein écran**
+  fait flotter le menu par-dessus la carte, déplaçable par sa poignée ; Échap pour revenir. Les
+  bascules glissent en douceur (sauf si le poste demande moins d'animations).
+- **Survol à fort zoom** : très près, la zone survolée n'assombrit plus toute la vue ; seul son
+  contour se renforce, avec un bref éclat au passage d'une zone à l'autre.
+
 ## 0.44.0 — rogner un PDF, redresser un scan (10 décembre 2026)
 
 - **Rogner un PDF** (boîte à outils, outils PDF) : un cadre posé sur l'aperçu de la page, dont on

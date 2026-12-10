@@ -15,6 +15,16 @@ Une adresse se reconnaît à son numéro ou à son type de voie (rue, avenue, pl
 - **Survolez** une commune ou un point : son nom s'affiche.
 - **Cliquez** : le détail s'affiche en tête du panneau (commune, zone, établissement ou adresse), avec des liens pour passer de l'un à l'autre. **Ouvrir la fiche complète** donne la fiche de l'annuaire, modifiable comme à l'accoutumée.
 - La croix du détail le referme. La molette ou les boutons + et − rapprochent et éloignent.
+- Très près (une ville, un quartier), la zone survolée n'est plus voilée : seul son contour se renforce, avec un bref éclat quand vous passez d'une zone à l'autre.
+
+## La carte en plus grand {#agrandir}
+
+Deux boutons en haut à droite de la carte :
+
+- **Masquer le menu** rabat le panneau de gauche : la carte prend toute la largeur. Le même bouton le fait revenir.
+- **Plein écran** : la carte occupe tout l'écran (tout le cadre de Grist dans le navigateur) ; le menu flotte par-dessus et se déplace par sa poignée **Déplacer**. **Échap** ou la croix ramènent à la vue habituelle.
+
+Dans le logiciel pour Windows, la carte est en outre élargie d'emblée et le menu flottant prend un aspect de verre dépoli.
 
 ## Les zones {#zones}
 

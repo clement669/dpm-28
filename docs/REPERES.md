@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-838 repères, en 114 domaines.
+843 repères, en 114 domaines.
 
 ## ACCUEIL
 
@@ -252,9 +252,11 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§CARTE-ADRESSE-OU-PAS` | Une adresse se reconnaît à un numéro ou à un type de voie ; seule celle-ci part vers la BAN. | `src/lib/carte.ts` |
+| `§CARTE-AGRANDIR` | Menu de gauche rabattable, carte en plein écran avec le menu flottant et déplaçable. | `src/ecrans/Carte.tsx` |
 | `§CARTE-ANCIENNES-COMMUNES` | Les anciennes communes (déléguées, associées), pour lire les fichiers d'avant les fusions. | `src/technique/geo.ts` |
 | `§CARTE-BAN` | Cherche une adresse dans la Base Adresse Nationale, limitée à la commune reconnue. | `src/technique/geo.ts` |
 | `§CARTE-CALCULS` | Lot 15 : les calculs géographiques, purs et testés. | `src/lib/geo.ts` |
+| `§CARTE-COMMANDES` | Menu rabattable et plein écran (§STYLE-CARTE-AGRANDIR). | `src/ecrans/Carte.tsx` |
 | `§CARTE-COMMUNE-CITEE` | La commune d'Eure-et-Loir citée dans une adresse tapée, pour limiter la recherche de la BAN. | `src/lib/geo.ts` |
 | `§CARTE-COMMUNES` | Charge les contours des communes (au plus une fois par mois, sauf si l'on force). | `src/technique/geo.ts` |
 | `§CARTE-EVOLUTION` | Version 0.37.0 (lot 22) : l'évolution des écoles sur la carte. | `src/lib/evolutionCarte.ts` |
@@ -272,6 +274,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CARTE-SCOLAIRE-STATISTIQUES` | Les chiffres de l'ensemble filtré, à la rentrée de référence. | `src/lib/carteScolaire.ts` |
 | `§CARTE-SIMPLIFIER` | La simplification de Douglas-Peucker, sans récursion : un contour allégé de ses points superflus. | `src/lib/geo.ts` |
 | `§CARTE-SOURCES` | Lot 15 : les communes d'Eure-et-Loir et la recherche d'adresses. | `src/technique/geo.ts` |
+| `§CARTE-SURVOL-PROCHE` | Très près (zoom 12 et plus), une zone couvre souvent toute la vue : la colorer au | `src/ecrans/Carte.tsx` |
 | `§CARTE-VOISINAGES` | Les communes voisines, à 150 m près, pour que deux zones contiguës n'aient pas la même couleur. | `src/lib/geo.ts` |
 
 ## CHIFFREMENT
@@ -1217,8 +1220,10 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-CALENDRIER` | Calendrier | `src/styles/app.css` |
 | `§STYLE-CALENDRIER-FRISE-TRANSITIONS` | Lot 4 : calendrier, frise, transitions, réglages, installation | `src/styles/app.css` |
 | `§STYLE-CARTE` | Lot 15 : l'outil Carte, ses zones colorées et leurs étiquettes | `src/styles/app.css` |
+| `§STYLE-CARTE-AGRANDIR` | La carte en plus grand (src/ecrans/Carte.tsx, §CARTE-AGRANDIR), dans le widget comme | `src/styles/app.css` |
 | `§STYLE-CARTE-EVOLUTION` | Version 0.37.0 : l'évolution des écoles sur la carte. | `src/styles/app.css` |
 | `§STYLE-CARTE-SCOLAIRE` | Version 0.34.0 : la page « Carte scolaire ». | `src/styles/app.css` |
+| `§STYLE-CARTE-SURVOL-PROCHE` | Très près (zoom 12 et plus, §CARTE-SURVOL-PROCHE) : au survol, un contour renforcé et un | `src/styles/app.css` |
 | `§STYLE-CARTES-DOSSIERS` | Cartes de dossiers | `src/styles/app.css` |
 | `§STYLE-CELEBRATION-ERREURS` | Lot 7 : célébration et erreurs | `src/styles/app.css` |
 | `§STYLE-CHARGEMENT-PAGE` | Version 0.29.3 : une page chargée à part, le temps d'arriver. | `src/styles/app.css` |

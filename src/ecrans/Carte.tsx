@@ -20,7 +20,9 @@
  */
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
+import { CSSProperties, KeyboardEvent, PointerEvent as EvenementPointeur, useEffect, useId, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { useVerrouDefilement } from "../hooks/useVerrouDefilement";
 import { BoutonAide } from "../components/Aide";
 import { tuileIGN } from "../components/CarteIGN";
 import { ImportSecteurs } from "../components/ImportSecteurs";
@@ -83,6 +85,38 @@ export function Carte({ cible }: { cible?: string }) {
   const admin = estAdministrateur(m.moiReel) && !m.enTantQue;
   const depart = useMemo(() => lireCible(cible), []); // eslint-disable-line react-hooks/exhaustive-deps
   const idPanneau = useId();
+  // §CARTE-AGRANDIR — Menu de gauche rabattable, carte en plein écran avec le menu flottant et déplaçable.
+  const [menuReplie, setMenuReplie] = useState(false);
+  const [pleinEcran, setPleinEcran] = useState(false);
+  const [posMenu, setPosMenu] = useState({ x: 64, y: 16 });
+  const menu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!pleinEcran) return;
+    const touche = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape" && !document.querySelector(".fenetre-fond")) transitionCarte(() => setPleinEcran(false));
+    };
+    document.addEventListener("keydown", touche);
+    return () => document.removeEventListener("keydown", touche);
+  }, [pleinEcran]);
+  const saisirMenu = (e: EvenementPointeur<HTMLDivElement>) => {
+    const boite = menu.current;
+    if (!boite) return;
+    e.preventDefault();
+    const depart = { x: e.clientX - posMenu.x, y: e.clientY - posMenu.y };
+    const bouger = (ev: globalThis.PointerEvent) => {
+      const l = boite.offsetWidth;
+      setPosMenu({
+        x: Math.min(Math.max(8, ev.clientX - depart.x), window.innerWidth - l - 8),
+        y: Math.min(Math.max(8, ev.clientY - depart.y), window.innerHeight - 48),
+      });
+    };
+    const lacher = () => {
+      window.removeEventListener("pointermove", bouger);
+      window.removeEventListener("pointerup", lacher);
+    };
+    window.addEventListener("pointermove", bouger);
+    window.addEventListener("pointerup", lacher);
+  };
 
   const [couche, setCouche] = useState<Couche>(() => depart.couche ?? (estCouche(lireReglage(CLE_COUCHE, "aucune")) ? (lireReglage(CLE_COUCHE, "aucune") as Couche) : "aucune"));
   const [visibles, setVisibles] = useState<Set<Categorie>>(() => {
@@ -196,7 +230,13 @@ export function Carte({ cible }: { cible?: string }) {
     coucheEtiquettes.current = L.layerGroup().addTo(c);
     couchePoints.current = L.layerGroup().addTo(c);
     // Les classes qui changent vont sur ce conteneur : Leaflet pose les siennes et React n'y touche pas.
-    const zoom = () => cadre.current?.classList.toggle("carte-outil__carte--proche", c.getZoom() >= 10);
+    // §CARTE-SURVOL-PROCHE — Très près (zoom 12 et plus), une zone couvre souvent toute la vue : la colorer au
+    // survol assombrirait l'écran. Elle n'y garde qu'un contour renforcé, et un bref éclat au passage d'une
+    // zone à l'autre (§STYLE-CARTE-SURVOL-PROCHE).
+    const zoom = () => {
+      cadre.current?.classList.toggle("carte-outil__carte--proche", c.getZoom() >= 10);
+      cadre.current?.classList.toggle("carte-outil__carte--tres-proche", c.getZoom() >= 12);
+    };
     c.on("zoomend", zoom);
     zoom();
     carte.current = c;
@@ -436,14 +476,15 @@ export function Carte({ cible }: { cible?: string }) {
   })();
 
   return (
-    <div className={`carte-outil carte-outil--${couche}`}>
-      <div className="carte-outil__recherche">
-        <h1 className="titre-page fr-mb-1w">Carte <BoutonAide cible="carte" /></h1>
-        <RechercheCarte fiches={fiches} communes={communes} onChoisir={(s) => choisir({ ...s, deplacer: true })} />
-      </div>
-
+    <div className={`carte-outil carte-outil--${couche}${menuReplie ? " carte-outil--menu-replie" : ""}${pleinEcran ? " carte-outil--plein-ecran" : ""}`}>
+      {pleinEcran && <VerrouPleinEcran />}
       <div className="carte-outil__cadre">
         <div ref={cadre} className="carte-outil__carte" role="region" aria-label="Carte des établissements, des mairies et des zones d'Eure-et-Loir" />
+        {/* §CARTE-COMMANDES — Menu rabattable et plein écran (§STYLE-CARTE-AGRANDIR). */}
+        <div className="carte-outil__commandes leaflet-bar">
+          <button type="button" className={menuReplie ? "fr-icon-layout-left-line" : "fr-icon-contract-left-line"} title={menuReplie ? "Afficher le menu" : "Masquer le menu"} aria-label={menuReplie ? "Afficher le menu" : "Masquer le menu"} aria-expanded={!menuReplie} aria-controls={idPanneau} onClick={() => setMenuReplie(!menuReplie)} />
+          <button type="button" className={pleinEcran ? "fr-icon-close-line" : "fr-icon-fullscreen-line"} title={pleinEcran ? "Quitter le plein écran (Échap)" : "Carte en plein écran"} aria-label={pleinEcran ? "Quitter le plein écran" : "Carte en plein écran"} aria-pressed={pleinEcran} onClick={() => transitionCarte(() => setPleinEcran(!pleinEcran))} />
+        </div>
         {evo.mesure !== "aucune" && periodeEvo.a > 0 && (
           <div className="legende-evolution" aria-hidden="true">
             <strong>{evo.mesure === "eleves" ? "Élèves" : "Élèves par classe"}, {periodeEvo.de}-{periodeEvo.a}</strong>
@@ -470,6 +511,17 @@ export function Carte({ cible }: { cible?: string }) {
           <p className="carte-outil__avertissement fr-text--sm" role="status">Les contours des communes ne répondent pas pour l'instant : la carte s'affiche sans les communes ni les zones.</p>
         )}
       </div>
+
+      <div className="carte-outil__menu" ref={menu} style={pleinEcran ? ({ "--menu-x": `${posMenu.x}px`, "--menu-y": `${posMenu.y}px` } as CSSProperties) : undefined}>
+        {pleinEcran && (
+          <div className="carte-outil__poignee" onPointerDown={saisirMenu} title="Faire glisser pour déplacer le menu">
+            <span className="fr-icon-drag-move-2-line fr-icon--sm" aria-hidden="true" /> Déplacer
+          </div>
+        )}
+        <div className="carte-outil__recherche">
+        <h1 className="titre-page fr-mb-1w">Carte <BoutonAide cible="carte" /></h1>
+        <RechercheCarte fiches={fiches} communes={communes} onChoisir={(s) => choisir({ ...s, deplacer: true })} />
+        </div>
 
       <div className="carte-outil__panneau" id={idPanneau} ref={panneau}>
         {detail && (
@@ -578,11 +630,34 @@ export function Carte({ cible }: { cible?: string }) {
           </button>
         )}
       </div>
+      </div>
+
 
       {ficheComplete && fiche && <FicheAnnuaire fiche={fiche} fiches={fiches} onFermer={() => setFicheComplete(false)} />}
       {importer && <ImportSecteurs fiches={fiches} onFermer={() => setImporter(false)} />}
     </div>
   );
+}
+
+/**
+ * Les bascules de la carte passent par une transition de vue quand le navigateur la connaît (WebView2,
+ * Chrome, Edge, Safari récent) et que le poste accepte les animations : la carte et le menu glissent
+ * vers leur nouvelle place. Sinon, la bascule est immédiate.
+ */
+function transitionCarte(changer: () => void) {
+  const sobre = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (sobre || !document.startViewTransition) return changer();
+  const racine = document.documentElement;
+  racine.classList.add("transition-carte");
+  const t = document.startViewTransition(() => flushSync(changer));
+  t.ready.catch(() => undefined);
+  void t.finished.catch(() => undefined).finally(() => racine.classList.remove("transition-carte"));
+}
+
+/** Pendant le plein écran, la page derrière ne défile pas. */
+function VerrouPleinEcran() {
+  useVerrouDefilement();
+  return null;
 }
 
 const echapper = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
