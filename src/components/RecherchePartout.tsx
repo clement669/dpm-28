@@ -237,6 +237,31 @@ export function useResultatsPartout(requete: string, fermer: () => void): Result
 }
 
 /** La loupe de la barre du haut, pour qui préfère la souris (ou n'a pas de clavier). */
-export function BoutonRecherche({ onOuvrir }: { onOuvrir: () => void }) {
-  return <button type="button" className="rond fr-icon-search-line" title="Rechercher partout (Ctrl K)" aria-label="Rechercher partout (Ctrl K)" aria-keyshortcuts="Control+K" onClick={onOuvrir} />;
+export function BoutonRecherche({ onOuvrir }: { onOuvrir: (texte?: string) => void }) {
+  const rond = <button type="button" className="rond fr-icon-search-line recherche-rond" title="Rechercher partout (Ctrl K)" aria-label="Rechercher partout (Ctrl K)" aria-keyshortcuts="Control+K" onClick={() => onOuvrir()} />;
+  if (!__POSTE__) return rond;
+  // §RECHERCHE-ENTETE-POSTE — Lot B du logiciel pour Windows : quand l'en-tête a la place (§STYLE-POSTE-RECHERCHE),
+  // une vraie barre de recherche remplace la loupe. Un clic ouvre « Rechercher partout » ; une lettre tapée
+  // alors qu'elle a le focus (Tab) l'ouvre avec cette lettre.
+  return (
+    <>
+      <button
+        type="button"
+        className="recherche-entete"
+        aria-keyshortcuts="Control+K"
+        onClick={() => onOuvrir()}
+        onKeyDown={(e) => {
+          if (e.key.length === 1 && e.key !== " " && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            e.preventDefault();
+            onOuvrir(e.key);
+          }
+        }}
+      >
+        <span className="fr-icon-search-line fr-icon--sm" aria-hidden="true" />
+        <span className="recherche-entete__texte">Rechercher partout…</span>
+        <kbd className="recherche-entete__touche" aria-hidden="true">Ctrl K</kbd>
+      </button>
+      {rond}
+    </>
+  );
 }

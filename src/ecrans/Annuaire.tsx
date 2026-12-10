@@ -32,6 +32,7 @@ import { zonesSecteurs } from "../lib/secteurs";
 import { aller, lienVers } from "../navigation";
 import { actualiserAnnuaire, useAnnuaireOfficiel } from "../technique/annuaire";
 import { usePrefixeSortie } from "../technique/telephone";
+import { OptionAffichage, SelecteurAffichage } from "../components/SelecteurAffichage";
 
 const PAR_PAGE = 60;
 
@@ -168,6 +169,14 @@ export function Annuaire({ cle }: { cle?: string }) {
   };
   const ouvrir = (f: Fiche) => aller({ page: "annuaire", cle: f.cle });
   const admin = estAdministrateur(m.moiReel) && !m.enTantQue;
+  const [vue, choisirVue] = useVueAnnuaire();
+  const mesureAffichee = (f: Fiche) => {
+    const v = tri === "eleves" || tri === "ed" || tri === "evolution" ? mesureDe(f, tri, s) : null;
+    return {
+      mesure: v === null ? "" : tri === "eleves" ? `${v.toLocaleString("fr-FR")} élèves` : tri === "ed" ? `${v.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} par classe` : `${pourcentage(v)} sur 3 ans`,
+      sens: tri === "evolution" && v !== null ? (v > 0 ? "hausse" : v < 0 ? "baisse" : "") : "",
+    };
+  };
 
   return (
     <>
@@ -256,15 +265,18 @@ export function Annuaire({ cle }: { cle?: string }) {
                   {tri === "nom" ? (croissant ? "A → Z" : "Z → A") : croissant ? "Croissant" : "Décroissant"}
                 </button>
               )}
+              {__POSTE__ && <SelecteurAffichage valeur={vue} onChanger={choisirVue} options={VUES_ANNUAIRE} />}
             </div>
           </div>
-          <ul className="annuaire-liste">
-            {resultats.slice(0, nombre).map((f) => {
-              const v = tri === "eleves" || tri === "ed" || tri === "evolution" ? mesureDe(f, tri, s) : null;
-              const mesure = v === null ? "" : tri === "eleves" ? `${v.toLocaleString("fr-FR")} élèves` : tri === "ed" ? `${v.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} par classe` : `${pourcentage(v)} sur 3 ans`;
-              return <LigneAnnuaire key={f.cle} fiche={f} badges={badgesDe(f, s, constatsRecents)} mesure={mesure} sens={tri === "evolution" && v !== null ? (v > 0 ? "hausse" : v < 0 ? "baisse" : "") : ""} onOuvrir={() => ouvrir(f)} />;
-            })}
-          </ul>
+          {vue === "tableau" ? (
+            <TableauAnnuaire fiches={resultats.slice(0, nombre)} mesure={mesureAffichee} onOuvrir={ouvrir} />
+          ) : (
+            <ul className={`annuaire-liste${vue === "liste" ? "" : ` annuaire-liste--${vue}`}`}>
+              {resultats.slice(0, nombre).map((f) => (
+                <LigneAnnuaire key={f.cle} fiche={f} badges={badgesDe(f, s, constatsRecents)} {...mesureAffichee(f)} onOuvrir={() => ouvrir(f)} />
+              ))}
+            </ul>
+          )}
           {resultats.length > nombre && (
             <button type="button" className="fr-btn fr-btn--tertiary fr-mt-2w" onClick={() => setNombre(nombre + PAR_PAGE)}>
               Afficher les {Math.min(PAR_PAGE, resultats.length - nombre)} suivants ({resultats.length - nombre} restants)
@@ -278,6 +290,92 @@ export function Annuaire({ cle }: { cle?: string }) {
       {importer && <ImportAnnuaire fiches={fiches} onFermer={() => setImporter(false)} />}
       {importerConstat && <ImportConstat fiches={fiches} onFermer={() => setImporterConstat(false)} />}
     </>
+  );
+}
+
+/**
+ * §ANNUAIRE-VUES-POSTE — Lot B du logiciel pour Windows : l'annuaire en liste (comme dans le widget), en
+ * grille de cartes, en liste compacte ou en tableau. Le choix est retenu sur le poste. Dans le widget,
+ * le sélecteur n'apparaît pas et la liste reste la seule vue.
+ */
+type VueAnnuaire = "liste" | "grille" | "compacte" | "tableau";
+const VUES_ANNUAIRE: OptionAffichage<VueAnnuaire>[] = [
+  { valeur: "liste", libelle: "Liste", icone: "fr-icon-list-unordered" },
+  { valeur: "grille", libelle: "Grille", icone: "fr-icon-layout-grid-line" },
+  { valeur: "compacte", libelle: "Compacte", icone: "fr-icon-align-justify" },
+  { valeur: "tableau", libelle: "Tableau", icone: "fr-icon-table-line" },
+];
+const CLE_VUE = "dpm-poste-annuaire-vue";
+
+function useVueAnnuaire(): [VueAnnuaire, (v: VueAnnuaire) => void] {
+  const [vue, setVue] = useState<VueAnnuaire>(() => {
+    if (!__POSTE__) return "liste";
+    try {
+      const v = localStorage.getItem(CLE_VUE) as VueAnnuaire | null;
+      return v && VUES_ANNUAIRE.some((o) => o.valeur === v) ? v : "liste";
+    } catch {
+      return "liste";
+    }
+  });
+  const choisir = (v: VueAnnuaire) => {
+    setVue(v);
+    try {
+      localStorage.setItem(CLE_VUE, v);
+    } catch {
+      /* le choix vaut pour la session */
+    }
+  };
+  return [vue, choisir];
+}
+
+/** La vue Tableau : une ligne par fiche, le nom ouvre la fiche. */
+function TableauAnnuaire({ fiches, mesure, onOuvrir }: { fiches: Fiche[]; mesure: (f: Fiche) => { mesure: string; sens: string }; onOuvrir: (f: Fiche) => void }) {
+  const prefixe = usePrefixeSortie();
+  const avecMesure = fiches.some((f) => mesure(f).mesure);
+  return (
+    <div className="fr-table fr-table--sm fr-table--no-caption tableau-annuaire">
+      <div className="fr-table__wrapper">
+        <div className="fr-table__container">
+          <div className="fr-table__content">
+            <table>
+              <caption>Annuaire</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Nom</th>
+                  <th scope="col">Nature</th>
+                  <th scope="col">Commune</th>
+                  <th scope="col">Responsable</th>
+                  <th scope="col">Téléphone</th>
+                  <th scope="col">Courriel</th>
+                  {avecMesure && <th scope="col">Mesure</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {fiches.map((f) => {
+                  const r = f.responsable;
+                  const m = mesure(f);
+                  return (
+                    <tr key={f.cle} className={`tableau-annuaire__ligne--${f.categorie}`}>
+                      <td>
+                        <button type="button" className="tableau-annuaire__nom" onClick={() => onOuvrir(f)}>
+                          <span className={`${icone(f.categorie)} fr-icon--sm`} aria-hidden="true" /> {f.nom}
+                        </button>
+                      </td>
+                      <td>{f.nature}{f.statut === "Privé" ? " privé" + (f.nature.startsWith("École") ? "e" : "") : ""}</td>
+                      <td>{f.commune}{f.codePostal ? ` (${f.codePostal})` : ""}</td>
+                      <td>{r ? `${r.civilite ? formuleAppel(f, r.civilite) : r.fonction}${r.nom ? ` · ${r.nom}` : ""}` : ""}</td>
+                      <td className="tableau-annuaire__nowrap">{f.telephone && <a href={lienAppel(f.telephone, prefixe)} title={`Appeler le ${f.telephone}`}>{f.telephone}</a>}</td>
+                      <td>{f.courriel && <a href={`mailto:${f.courriel}`}>{f.courriel}</a>}</td>
+                      {avecMesure && <td className="tableau-annuaire__nowrap">{m.mesure && <span className={`ligne-annuaire__mesure${m.sens ? ` ligne-annuaire__mesure--${m.sens}` : ""}`}>{m.mesure}</span>}</td>}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 

@@ -13,10 +13,17 @@ const OPTIONS: { valeur: Affichage; libelle: string; icone: string }[] = [
   { valeur: "frise", libelle: "Frise", icone: "fr-icon-time-line" },
 ];
 
+export interface OptionAffichage<T extends string> {
+  valeur: T;
+  libelle: string;
+  icone: string;
+}
+
 /**
  * Choix de l'affichage : une pastille glisse sous l'option choisie avec un léger rebond.
+ * Par défaut Liste, Calendrier, Frise ; d'autres options peuvent être données (annuaire du logiciel).
  */
-export function SelecteurAffichage({ valeur, onChanger }: { valeur: Affichage; onChanger: (a: Affichage) => void }) {
+export function SelecteurAffichage<T extends string = Affichage>({ valeur, onChanger, options = OPTIONS as unknown as OptionAffichage<T>[] }: { valeur: T; onChanger: (a: T) => void; options?: OptionAffichage<T>[] }) {
   const boutons = useRef<Record<string, HTMLButtonElement | null>>({});
   const [pastille, setPastille] = useState<{ x: number; l: number } | null>(null);
 
@@ -28,7 +35,7 @@ export function SelecteurAffichage({ valeur, onChanger }: { valeur: Affichage; o
   return (
     <div className="selecteur-affichage" role="radiogroup" aria-label="Affichage" style={{ "--x": `${pastille?.x ?? 0}px`, "--l": `${pastille?.l ?? 0}px` } as CSSProperties}>
       {pastille && <span className="selecteur-affichage__pastille" aria-hidden="true" />}
-      {OPTIONS.map((o) => (
+      {options.map((o) => (
         <button
           key={o.valeur}
           ref={(el) => {

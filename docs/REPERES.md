@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-834 repères, en 114 domaines.
+838 repères, en 114 domaines.
 
 ## ACCUEIL
 
@@ -83,6 +83,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ANNUAIRE-SOURCES` | Lot 14 : la lecture des sources officielles de l'annuaire. | `src/technique/annuaire.ts` |
 | `§ANNUAIRE-TELEPHONE` | Le lien d'appel d'un numéro, avec le 0 de sortie de MiCollab si le poste le demande. | `src/lib/annuaire.ts` |
 | `§ANNUAIRE-TRI` | 0.33.0 : les ordres de la liste ; « pertinence » garde celui de la recherche. | `src/ecrans/Annuaire.tsx` |
+| `§ANNUAIRE-VUES-POSTE` | Lot B du logiciel pour Windows : l'annuaire en liste (comme dans le widget), en | `src/ecrans/Annuaire.tsx` |
 
 ## ARCHIVES
 
@@ -1014,6 +1015,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§RECHERCHE-CLASSEMENT` | Un score : 0 si un mot manque, plus haut si le titre commence par un mot. | `src/components/RecherchePartout.tsx` |
+| `§RECHERCHE-ENTETE-POSTE` | Lot B du logiciel pour Windows : quand l'en-tête a la place (§STYLE-POSTE-RECHERCHE), | `src/components/RecherchePartout.tsx` |
 | `§RECHERCHE-PARTOUT` | Depuis 0.29.0 (lot 19), Ctrl + K (ou la loupe de la barre du haut) est pour | `src/components/Console.tsx` |
 | `§RECHERCHE-SOURCES` | Version 0.29.0 (lot 19) : ce que « Rechercher partout » sait trouver. | `src/components/RecherchePartout.tsx` |
 
@@ -1206,6 +1208,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-AFFECTATION-DANS-FICHE` | Affectation dans la fiche | `src/styles/app.css` |
 | `§STYLE-AIDE-CONTEXTUELLE` | Lot 8 : aide contextuelle | `src/styles/app.css` |
 | `§STYLE-ANNUAIRE` | Lot 14 : annuaire | `src/styles/app.css` |
+| `§STYLE-ANNUAIRE-VUES` | Lot B : les vues Grille, Compacte et Tableau de l'annuaire (logiciel pour Windows). | `src/styles/app.css` |
 | `§STYLE-AVANCEMENT-CERCLE-ANNULATION` | Avancement + cercle d'annulation | `src/styles/app.css` |
 | `§STYLE-BADGES` | Badges | `src/styles/app.css` |
 | `§STYLE-BARRE-HAUT` | Barre du haut | `src/styles/app.css` |
@@ -1284,6 +1287,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-POSTE-FENETRE` | Les commandes de la fenêtre en plein écran fenêtré (src/poste/CommandesFenetre.tsx) | `src/styles/app.css` |
 | `§STYLE-POSTE-FLUIDITE` | Lot A du logiciel pour Windows (src/poste/fluidite.ts). Tout est coupé si le poste | `src/styles/app.css` |
 | `§STYLE-POSTE-PLEIN-ECRAN` | Dans le logiciel pour Windows (html.poste), l'accueil profite du grand écran : | `src/styles/app.css` |
+| `§STYLE-POSTE-RECHERCHE` | Lot B : la barre de recherche de l'en-tête (logiciel pour Windows), à la façon d'un | `src/styles/app.css` |
 | `§STYLE-POSTE-RESUME` | Le résumé d'une pièce jointe par Albert (src/poste/FenetreResume.tsx) | `src/styles/app.css` |
 | `§STYLE-PRESENTATION` | Version 0.38.1 : le mode présentation de la carte scolaire. | `src/styles/presentation.css` |
 | `§STYLE-PREVISIONS` | Version 0.35.2 : prévisions des directeurs et photos de la carte scolaire. | `src/styles/app.css` |

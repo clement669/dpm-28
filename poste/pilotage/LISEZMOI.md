@@ -54,6 +54,9 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   entre les pages (View Transitions, par §NAVIGATION-ENVELOPPE), fenêtres, panneaux et menus qui s'effacent
   en douceur (copie inerte le temps de la sortie), listes qui glissent (auto-animate, MIT), survols adoucis.
   Rien si Windows demande moins d'animations.
+- **0.6.0 (10 déc. 2026)** : lot B « en-tête et annuaire » : barre « Rechercher partout » dans l'en-tête dès
+  75em (§RECHERCHE-ENTETE-POSTE, §STYLE-POSTE-RECHERCHE), annuaire en liste, grille, compacte ou tableau
+  (§ANNUAIRE-VUES-POSTE, §STYLE-ANNUAIRE-VUES ; choix retenu sur le poste).
 
 ## Publier une nouvelle version
 

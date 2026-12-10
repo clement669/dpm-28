@@ -25,8 +25,9 @@ import { useResultatsPartout } from "./RecherchePartout";
 
 const EVENEMENT = "dpm:console";
 
-export function ouvrirConsole() {
-  window.dispatchEvent(new Event(EVENEMENT));
+/** Ouvre « Rechercher partout », éventuellement avec un début de texte (barre de l'en-tête du logiciel). */
+export function ouvrirConsole(texte = "") {
+  window.dispatchEvent(new CustomEvent(EVENEMENT, { detail: texte }));
 }
 
 interface Commande {
@@ -56,9 +57,9 @@ export function Console() {
   const admin = estAdministrateur(m.moiReel);
 
   useEffect(() => {
-    const ouvrir = () => {
+    const ouvrir = (e?: Event) => {
       setOuverte(true);
-      setRequete("");
+      setRequete(e instanceof CustomEvent && typeof e.detail === "string" ? e.detail : "");
       setChoix(0);
       setAConfirmer(null);
       setResultat("");
