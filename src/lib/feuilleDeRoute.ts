@@ -135,6 +135,7 @@ export const CHAPITRES: Record<string, { icone: string; lot?: string; resume: st
   "0.41": { icone: "fr-icon-parent-line", lot: "22", titre: "Les naissances et Secto", resume: "La petite section projetée d'après les naissances de la commune, et les 6e d'après la sectorisation de Secto." },
   "0.42": { icone: "fr-icon-zoom-in-line", lot: "22", titre: "Zoomer et importer ONDE", resume: "Deux ronds sous l'axe pour resserrer chaque courbe sur les années utiles, et l'extraction des prévisions d'ONDE importée telle quelle." },
   "0.43": { icone: "fr-icon-home-4-line", lot: "22", titre: "Naissances et logements neufs", resume: "Les naissances et les logements neufs des communes posés sur les courbes d'élèves, pour lire ce qui fait bouger les effectifs." },
+  "0.44": { icone: "fr-icon-crop-line", titre: "Rogner et redresser un PDF", resume: "Les marges d'un PDF retirées sans perte, et les pages d'un scan de travers remises à plat, plus nettes." },
   "0.32": { icone: "fr-icon-file-pdf-line", titre: "Des PDF plus nets, et cherchables", resume: "Des photos en PDF plus lisibles que l'original, la rotation partout et le texte reconnu de lui-même." },
 };
 

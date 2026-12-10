@@ -11,6 +11,7 @@
 import { degrees, PDFDocument, PDFFont, PDFPage, rgb, StandardFonts } from "pdf-lib";
 import { zipSync } from "fflate";
 import { appliquer, coinsProbables, homographie, Point, proportions } from "../lib/perspective";
+import { boiteRognee, Cadre, estPageEntiere, margesBlanches } from "../lib/rognage";
 import { analyserPdf, dessinerPage, enJpeg, imageEnToile, ouvrirPdf, reduire, toile, tourner } from "./numerisation";
 
 export type SurAvance = (message: string, part?: number) => void;
@@ -249,7 +250,7 @@ const COTE_300 = 3508;
  *   renforcée et une légère accentuation (§BOITE-PDF-AMELIORER) ;
  * - la page était enregistrée en JPEG à 80 % : 88 % désormais, et en PNG pour le noir et blanc.
  */
-export function redresserPhoto(source: HTMLCanvasElement, coins: Point[], rendu: Rendu, cote?: number): HTMLCanvasElement {
+export function redresserPhoto(source: HTMLCanvasElement, coins: Point[], rendu: Rendu, cote?: number, nettete: Nettete = "normale"): HTMLCanvasElement {
   let p = proportions(coins);
   const naturel = Math.max(p.largeur, p.hauteur);
   const cible = cote ?? Math.round(Math.min(COTE_300, Math.max(COTE_200, naturel)));
@@ -301,7 +302,7 @@ export function redresserPhoto(source: HTMLCanvasElement, coins: Point[], rendu:
     }
   }
   if (rendu === "noir-et-blanc") traiter(d, L, Hs);
-  else ameliorer(d, L, Hs, rendu === "gris");
+  else ameliorer(d, L, Hs, rendu === "gris", nettete);
   ctx.putImageData(img, 0, 0);
   return sortie;
 }
@@ -315,8 +316,15 @@ export function redresserPhoto(source: HTMLCanvasElement, coins: Point[], rendu:
  *    l'encre garde sa couleur (un tampon bleu reste bleu).
  * 2. Les niveaux : le presque blanc devient blanc, l'encre est assombrie (courbe gamma).
  * 3. Une légère accentuation (masque flou) affine le contour des lettres.
+ *
+ * §BOITE-PDF-NETTETE — Version 0.44.0 : l'accentuation « forte », pour une photo un peu floue ou
+ * un scan baveux. Le voisinage passe de 3 × 3 à 5 × 5 points et l'écart est doublé : le contour
+ * des lettres épaissies par le flou redevient franc. Ce n'est pas une remise au point (il y
+ * faudrait une IA, impossible dans le widget) : un texte illisible le reste.
  */
-export function ameliorer(d: Uint8ClampedArray, L: number, H: number, gris = false) {
+export type Nettete = "normale" | "forte";
+
+export function ameliorer(d: Uint8ClampedArray, L: number, H: number, gris = false, nettete: Nettete = "normale") {
   const n = L * H;
   // 1. Le fond, sur une grille d'environ 48 cases sur le grand côté.
   const pas = Math.max(4, Math.ceil(Math.max(L, H) / 48));
@@ -403,12 +411,27 @@ export function ameliorer(d: Uint8ClampedArray, L: number, H: number, gris = fal
       lum[y * L + x] = d[o] * 0.299 + d[o + 1] * 0.587 + d[o + 2] * 0.114;
     }
   }
-  // 3. Accentuation : chaque point s'éloigne un peu de la moyenne de son voisinage (3 × 3).
-  const FORCE = 0.6;
-  for (let y = 1; y < H - 1; y++) {
-    for (let x = 1; x < L - 1; x++) {
+  // 3. Accentuation : chaque point s'éloigne un peu de la moyenne de son voisinage (3 × 3, ou
+  // 5 × 5 en accentuation forte), calculée sur une image intégrale (quatre lectures par point).
+  const r = nettete === "forte" ? 2 : 1;
+  const FORCE = nettete === "forte" ? 1.2 : 0.6;
+  const integ = new Float64Array((L + 1) * (H + 1));
+  for (let y = 0; y < H; y++) {
+    let ligne = 0;
+    for (let x = 0; x < L; x++) {
+      ligne += lum[y * L + x];
+      integ[(y + 1) * (L + 1) + x + 1] = integ[y * (L + 1) + x + 1] + ligne;
+    }
+  }
+  const aire = (2 * r + 1) ** 2;
+  for (let y = r; y < H - r; y++) {
+    for (let x = r; x < L - r; x++) {
       const k = y * L + x;
-      const flou = (lum[k - L - 1] + lum[k - L] + lum[k - L + 1] + lum[k - 1] + lum[k] + lum[k + 1] + lum[k + L - 1] + lum[k + L] + lum[k + L + 1]) / 9;
+      const x0 = x - r;
+      const x1 = x + r + 1;
+      const y0 = y - r;
+      const y1 = y + r + 1;
+      const flou = (integ[y1 * (L + 1) + x1] - integ[y0 * (L + 1) + x1] - integ[y1 * (L + 1) + x0] + integ[y0 * (L + 1) + x0]) / aire;
       const ecart = (lum[k] - flou) * FORCE;
       const o = k * 4;
       d[o] += ecart;
@@ -523,3 +546,74 @@ export async function imagePage(octets: Uint8Array, n: number, hauteur: number):
     await pdf.fermer();
   }
 }
+
+// ————————————————————————————————————————————————————————————— Rogner, redresser une page de PDF
+
+/**
+ * §BOITE-PDF-ROGNER — Version 0.44.0 : rogne chaque page d'après son cadre (§ROGNAGE), sans
+ * redessiner quoi que ce soit : seule la zone visible de la page change (CropBox, et MediaBox pour
+ * les logiciels qui ne lisent qu'elle). Le texte reste sélectionnable, la qualité intacte. La partie
+ * retirée reste cachée dans le fichier : pour effacer des données, il faut « Masquer des données ».
+ * `cadreDe` donne le cadre de la page n (à partir de 1), ou null pour la laisser telle quelle.
+ */
+export async function rogner(octets: Uint8Array, cadreDe: (n: number) => Cadre | null): Promise<Uint8Array> {
+  const doc = await charger(octets);
+  doc.getPages().forEach((page, i) => {
+    const c = cadreDe(i + 1);
+    if (!c || estPageEntiere(c)) return;
+    const b = boiteRognee(c, page.getCropBox(), page.getRotation().angle);
+    page.setMediaBox(b.x, b.y, b.width, b.height);
+    page.setCropBox(b.x, b.y, b.width, b.height);
+  });
+  return enregistrer(doc);
+}
+
+/**
+ * Les marges blanches de chaque page (§ROGNAGE), sur un petit dessin de la page (environ 400 points
+ * sur le grand côté : assez pour une marge, et rapide même sur un long document).
+ */
+export async function margesDesPages(octets: Uint8Array, surAvance: SurAvance = () => {}): Promise<Cadre[]> {
+  const pdf = await ouvrirPdf(octets);
+  const cadres: Cadre[] = [];
+  try {
+    for (let n = 1; n <= pdf.numPages; n++) {
+      surAvance(`Recherche des marges : page ${n} sur ${pdf.numPages}`, (n - 1) / pdf.numPages);
+      const page = await pdf.getPage(n);
+      const vue = page.getViewport({ scale: 1 });
+      const c = await dessinerPage(page, (400 / Math.max(vue.width, vue.height)) * 72);
+      page.cleanup();
+      const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+      const gris = new Uint8Array(c.width * c.height);
+      for (let k = 0, o = 0; k < gris.length; k++, o += 4) gris[k] = (d[o] * 299 + d[o + 1] * 587 + d[o + 2] * 114) / 1000;
+      cadres.push(margesBlanches(gris, c.width, c.height));
+    }
+  } finally {
+    await pdf.fermer();
+  }
+  return cadres;
+}
+
+/**
+ * §BOITE-PDF-PAGES-PHOTOS — Version 0.44.0 : chaque page d'un PDF (un scan, des photos mises en
+ * PDF), dessinée comme une photo, pour l'outil « Redresser des photos ou des scans ». `cote` est
+ * le grand côté voulu, en points d'image : l'aperçu à l'écran, ou 300 points par pouce sur une A4
+ * pour le PDF final.
+ */
+export async function pagesEnToiles(octets: Uint8Array, cote: number, surPage: (n: number, toile: HTMLCanvasElement, total: number) => void | Promise<void>, seulement?: number[]): Promise<void> {
+  const pdf = await ouvrirPdf(octets);
+  try {
+    const liste = seulement ?? Array.from({ length: pdf.numPages }, (_, i) => i + 1);
+    for (const n of liste) {
+      const page = await pdf.getPage(n);
+      const vue = page.getViewport({ scale: 1 });
+      const c = await dessinerPage(page, (cote / Math.max(vue.width, vue.height)) * 72);
+      page.cleanup();
+      await surPage(n, c, pdf.numPages);
+    }
+  } finally {
+    await pdf.fermer();
+  }
+}
+
+/** Le grand côté d'une A4 à 300 points par pouce : la finesse d'une page de PDF redressée. */
+export const COTE_PAGE_PDF = COTE_300;

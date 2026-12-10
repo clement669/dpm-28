@@ -41,7 +41,7 @@ export interface Outil {
 }
 
 export const FAMILLES: Famille[] = [
-  { id: "pdf", titre: "PDF", icone: "fr-icon-file-pdf-line", resume: "Alléger, rendre cherchable, assembler, découper, réorganiser, masquer, annoter" },
+  { id: "pdf", titre: "PDF", icone: "fr-icon-file-pdf-line", resume: "Alléger, rendre cherchable, assembler, découper, réorganiser, redresser, rogner, masquer, annoter" },
   { id: "extraction", titre: "Extraction", icone: "fr-icon-magic-line", resume: "Tirer d'un document un tableau, des dates, du texte, des coordonnées" },
   { id: "dates", titre: "Dates et délais", icone: "fr-icon-calendar-2-line", resume: "Jours ouvrés, échéances, vacances scolaires, âge et semaine" },
   { id: "redaction", titre: "Rédaction", icone: "fr-icon-quill-pen-line", resume: "Relire, adresser, écrire en toutes lettres, sigles, noms, longueur d'un texte" },
@@ -56,7 +56,8 @@ export const OUTILS: Outil[] = [
   { id: "assembler", famille: "pdf", titre: "Assembler des PDF", resume: "Plusieurs PDF ou images en un seul PDF, dans l'ordre voulu.", icone: "fr-icon-stack-line", accepte: ["pdf", "image"], plusieurs: true },
   { id: "decouper", famille: "pdf", titre: "Découper un PDF", resume: "Extraire des pages, ou faire un fichier par page ou par lot de pages.", icone: "fr-icon-scissors-cut-line", accepte: ["pdf"] },
   { id: "reorganiser", famille: "pdf", titre: "Pivoter et réorganiser les pages", resume: "Pivoter tout le PDF ou une page, déplacer ou supprimer des pages, sur leurs vignettes.", icone: "fr-icon-layout-grid-line", accepte: ["pdf"] },
-  { id: "photos", famille: "pdf", titre: "Photos en PDF", resume: "Des photos de documents prises au téléphone, recadrées, redressées, en un PDF propre.", icone: "fr-icon-camera-line", accepte: ["image"], plusieurs: true },
+  { id: "photos", famille: "pdf", titre: "Redresser des photos ou un scan", resume: "Des photos de documents, ou les pages d'un PDF scanné, remises à plat, nettoyées, plus nettes, en un PDF propre.", icone: "fr-icon-camera-line", accepte: ["image", "pdf"], plusieurs: true },
+  { id: "rogner", famille: "pdf", titre: "Rogner un PDF", resume: "Retirer les marges blanches ou un bord de page, sur toutes les pages ou page par page, sans perte.", icone: "fr-icon-crop-line", accepte: ["pdf"] },
   { id: "masquer", famille: "pdf", titre: "Masquer des données", resume: "Effacer pour de bon des noms, des adresses, des numéros avant un envoi.", icone: "fr-icon-eye-off-line", accepte: ["pdf"] },
   { id: "annoter", famille: "pdf", titre: "Filigrane et numéros de page", resume: "« Document de travail », « Copie »… en filigrane, et la numérotation des pages.", icone: "fr-icon-drop-line", accepte: ["pdf"] },
   { id: "tableau", famille: "extraction", titre: "Extraire un tableau", resume: "Le tableau d'une page, vers Excel, même sur un scan.", icone: "fr-icon-table-line", accepte: ["pdf", "image"] },
@@ -88,7 +89,7 @@ export const OUTILS: Outil[] = [
 
 /** Les outils déjà disponibles (les autres viennent avec les versions suivantes). */
 export const OUTILS_PRETS = new Set<string>([
-  "cherchable", "alleger", "assembler", "decouper", "reorganiser", "photos", "masquer", "annoter",
+  "cherchable", "alleger", "assembler", "decouper", "reorganiser", "photos", "rogner", "masquer", "annoter",
   "tableau", "dates", "texte", "coordonnees",
   "jours-ouvres", "echeance", "vacances", "age-semaine",
   "relire", "adresse", "en-lettres", "sigles", "noms", "compter",

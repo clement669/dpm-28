@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-803 repères, en 112 domaines.
+810 repères, en 113 domaines.
 
 ## ACCUEIL
 
@@ -194,8 +194,11 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-PDF-ASSEMBLER` | Des PDF et des images, dans l'ordre donné, en un seul PDF. | `src/technique/pdfOutils.ts` |
 | `§BOITE-PDF-EXTRAIRE` | Les pages choisies (numérotées à partir de 1), dans l'ordre donné. | `src/technique/pdfOutils.ts` |
 | `§BOITE-PDF-MASQUER` | Un masquage qui efface pour de bon. Poser un rectangle noir sur un PDF ne | `src/technique/pdfOutils.ts` |
+| `§BOITE-PDF-NETTETE` | Version 0.44.0 : l'accentuation « forte », pour une photo un peu floue ou | `src/technique/pdfOutils.ts` |
+| `§BOITE-PDF-PAGES-PHOTOS` | Version 0.44.0 : chaque page d'un PDF (un scan, des photos mises en | `src/technique/pdfOutils.ts` |
 | `§BOITE-PDF-PHOTOS` | Une photo de feuille, remise à plat d'après ses quatre coins (haut gauche, | `src/technique/pdfOutils.ts` |
 | `§BOITE-PDF-REORGANISER` | Un nouvel ordre de pages, chacune avec un quart de tour éventuel. | `src/technique/pdfOutils.ts` |
+| `§BOITE-PDF-ROGNER` | Version 0.44.0 : rogne chaque page d'après son cadre (§ROGNAGE), sans | `src/technique/pdfOutils.ts` |
 | `§BOITE-PDF-VIGNETTES` | Les pages en petites images, pour les choisir, les ranger, les masquer. | `src/technique/pdfOutils.ts` |
 | `§BOITE-PERSPECTIVE` | Version 0.22.0 : une feuille photographiée de biais, remise à plat. | `src/lib/perspective.ts` |
 | `§BOITE-PHOTOS` | Version 0.22.0 : des photos de documents prises au téléphone, en un PDF propre | `src/outils/Photos.tsx` |
@@ -203,6 +206,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-RELEVE` | Version 0.22.0 : les adresses électroniques, téléphones et UAI d'un document, | `src/outils/Coordonnees.tsx` |
 | `§BOITE-REORGANISER` | Version 0.22.0 : les pages en vignettes, à déplacer (en les glissant, ou avec | `src/outils/Reorganiser.tsx` |
 | `§BOITE-RESULTAT` | Le fichier produit : son nom, son poids, le bouton pour le télécharger. | `src/outils/commun.tsx` |
+| `§BOITE-ROGNER` | Version 0.44.0 : rogner un PDF. Un cadre se pose sur l'aperçu de la page (ses | `src/outils/Rogner.tsx` |
 | `§BOITE-SIGNATURE` | Une signature ou un tampon scanné sur fond transparent, rogné au plus près, | `src/technique/retouche.ts` |
 | `§BOITE-SIGNATURE-ALPHA` | L'opacité d'un pixel de signature ou de tampon scanné, d'après sa | `src/lib/retouche.ts` |
 | `§BOITE-TABLEAU` | Version 0.22.0 : le tableau d'une page, hors de tout dossier. Même lecture que | `src/outils/Tableau.tsx` |
@@ -1056,6 +1060,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§REPRISE-SUIVI` | Le relevé continu : toutes les secondes, et à chaque changement. Tant que la vue | `src/lib/reprise.ts` |
 | `§REPRISE-VUE` | Une fois l'outil prêt : le défilement, puis le champ en cours. On attend que la page | `src/lib/reprise.ts` |
 
+## ROGNAGE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§ROGNAGE` | Version 0.44.0 : les calculs du rognage d'un PDF (outil « Rogner un PDF », | `src/lib/rognage.ts` |
+
 ## SAISIE
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1255,6 +1265,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-PROJECTIONS` | Version 0.35.0 : l'onglet Projections de la carte scolaire. | `src/styles/app.css` |
 | `§STYLE-RECHERCHE-PARTOUT` | Version 0.29.0 : Rechercher partout (Ctrl K), pour tout le monde. | `src/styles/app.css` |
 | `§STYLE-REGISTRE` | Version 0.20.0 : le registre du courrier départ, son circuit, le papillon. | `src/styles/app.css` |
+| `§STYLE-ROGNER` | Version 0.44.0 : le cadre de rognage posé sur la page (§BOITE-ROGNER). | `src/styles/app.css` |
 | `§STYLE-SCENARIOS` | 0.40.0 : les scénarios de mesures et leur comparaison. | `src/styles/app.css` |
 | `§STYLE-SEUILS` | Version 0.35.1 : les seuils d'ouverture et de fermeture, les RPI projetés. | `src/styles/app.css` |
 | `§STYLE-SITUATIONS` | Lot 5 : situations | `src/styles/app.css` |
@@ -1321,6 +1332,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-41` | Tests des versions 0.41 : les naissances par commune, les collèges par Secto. | `src/lib/lot041.test.ts` |
 | `§TESTS-0-42` | Tests de la version 0.42 : le zoom des courbes, l'extraction ONDE des prévisions. | `src/lib/lot042.test.ts` |
 | `§TESTS-0-43` | Tests de la version 0.43 : les logements neufs (Sitadel), la superposition des courbes. | `src/lib/lot043.test.ts` |
+| `§TESTS-0-44` | Tests de la version 0.44 : le rognage d'un PDF (cadres, pivotement, marges blanches). | `src/lib/lot044.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |
 | `§TESTS-LOT11` | Tests du lot 11 : tableaux de congés, calendrier, reprise du fichier Excel. | `src/lib/lot11.test.ts` |

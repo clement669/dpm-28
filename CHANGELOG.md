@@ -6,6 +6,19 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.44.0 — rogner un PDF, redresser un scan (10 décembre 2026)
+
+- **Rogner un PDF** (boîte à outils, outils PDF) : un cadre posé sur l'aperçu de la page, dont on
+  tire les coins ou que l'on déplace (souris ou flèches du clavier), pour toutes les pages ou page
+  par page ; **Retirer les marges blanches** le trouve tout seul. Rien n'est redessiné : le texte
+  reste sélectionnable, la qualité intacte, les pages pivotées sont respectées. La partie retirée
+  n'est que cachée : l'outil renvoie vers « Masquer des données » pour effacer.
+- **Redresser des photos ou un scan** (ancien « Photos en PDF ») : l'outil prend aussi un PDF ;
+  chaque page (scan de travers, photo déjà mise en PDF) se redresse comme une photo, coins
+  proposés, perspective corrigée, papier blanchi, à 300 points par pouce.
+- **Netteté renforcée** : une case qui durcit l'accentuation (voisinage plus large, effet doublé)
+  pour une photo un peu floue ou un scan baveux.
+
 ## 0.43.0 — naissances et logements neufs superposés aux courbes (9 décembre 2026)
 
 - **Logements neufs** : les logements autorisés et commencés de chaque commune depuis 2002 (Sitadel,

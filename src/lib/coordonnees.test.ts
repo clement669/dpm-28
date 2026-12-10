@@ -48,7 +48,7 @@ describe("boîte à outils", () => {
     const un = outilsPourFichiers([pdf]).map((o) => o.id);
     expect(un).toContain("decouper");
     expect(un.indexOf("assembler")).toBeGreaterThan(un.indexOf("decouper"));
-    expect(outilsPourFichiers([pdf, photo]).map((o) => o.id)).toEqual(["assembler", "zip"]);
+    expect(outilsPourFichiers([pdf, photo]).map((o) => o.id)).toEqual(["assembler", "photos", "zip"]);
     expect(outilsPourFichiers([photo, photo]).map((o) => o.id)).toEqual(["assembler", "photos", "image-reduire", "zip"]);
     expect(outilsPourFichiers([{ name: "c.docx", type: "" }]).map((o) => o.id)).toEqual(["zip"]);
   });
