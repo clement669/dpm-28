@@ -8060,3 +8060,14 @@ html:has(.poste-page) { background: var(--background-alt-grey); }
   html.poste .accueil-grille .widgets { order: -1; }
   html.poste .accueil-grille .tuiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+/* §STYLE-POSTE-FENETRE — Les commandes de la fenêtre en plein écran fenêtré (src/poste/CommandesFenetre.tsx) */
+.commandes-fenetre { display: flex; align-self: stretch; margin: -0.75rem -1.5rem -0.75rem 0; }
+.commandes-fenetre__bouton { display: inline-flex; align-items: center; justify-content: center; width: 2.875rem; color: var(--text-default-grey); background: transparent; }
+.commandes-fenetre__bouton::before { --icon-size: 1rem; }
+.commandes-fenetre .commandes-fenetre__bouton:hover { background-color: var(--background-alt-grey-hover); }
+.commandes-fenetre .commandes-fenetre__bouton--fermer:hover { color: #fff; background-color: var(--background-flat-error); }
+/* L'en-tête va jusqu'au bord droit (par-dessus la marge laissée à la boîte à outils) : « Fermer » dans le coin. */
+@media (min-width: 68em) {
+  html.sans-cadre.avec-boite .barre { margin-right: -3.25rem; }
+  html.sans-cadre.avec-boite-repliee .barre { margin-right: -0.75rem; }
+}

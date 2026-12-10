@@ -12,6 +12,7 @@
 import { FormEvent, ReactNode, useCallback, useEffect, useState } from "react";
 import { analyserAdresseDocument, Lecture, lireVerification, Verification } from "../lib/poste";
 import { SectionMiseAJour } from "./MiseAJour";
+import { basculerSansCadre, estSansCadre, surSansCadre } from "./fenetre";
 import { enregistrerReglages, lireReglages, oublier, ReglagesPoste as Reglages, verifier } from "./pont";
 
 const VERIFICATIONS: { quoi: Verification; titre: string }[] = [
@@ -95,6 +96,24 @@ function LigneVerification({ titre, etat }: { titre: string; etat?: Etat }) {
  * onOuvrir : ouvrir l'outil (ou y revenir). « modifie » dit si le document ou la clé Grist ont changé
  * depuis l'ouverture de l'écran : l'outil doit alors être rechargé.
  */
+/** La section « Fenêtre » : le plein écran fenêtré (§POSTE-FENETRE). */
+function SectionFenetre() {
+  const [sansCadre, setSansCadre] = useState(estSansCadre);
+  useEffect(() => surSansCadre(setSansCadre), []);
+  return (
+    <section className="bloc">
+      <h2 className="bloc__titre"><span className="fr-icon-window-line" aria-hidden="true" /> Fenêtre</h2>
+      <div className="fr-toggle">
+        <input type="checkbox" className="fr-toggle__input" id="poste-sans-cadre" checked={sansCadre} onChange={() => void basculerSansCadre()} aria-describedby="poste-sans-cadre-aide" />
+        <label className="fr-toggle__label" htmlFor="poste-sans-cadre">Plein écran fenêtré</label>
+        <p className="fr-hint-text" id="poste-sans-cadre-aide">
+          Sans la barre de titre de Windows : l'outil occupe tout l'écran, la barre des tâches reste là. Touche F11 pour basculer à tout moment.
+        </p>
+      </div>
+    </section>
+  );
+}
+
 export function ReglagesPoste({ onOuvrir, dansLOutil = false }: { onOuvrir: (modifie: boolean) => void; dansLOutil?: boolean }) {
   const [reglages, setReglages] = useState<Reglages | null>(null);
   const [adresse, setAdresse] = useState("");
@@ -280,6 +299,7 @@ export function ReglagesPoste({ onOuvrir, dansLOutil = false }: { onOuvrir: (mod
         </button>
       </section>
 
+      <SectionFenetre />
       <SectionMiseAJour />
 
       <div className={`fr-callout fr-mt-3w ${toutVert ? "fr-callout--green-emeraude" : ""}`}>

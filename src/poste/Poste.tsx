@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import { App } from "../App";
 import { installerNavigateurPoste } from "./navigateur";
 import { installerDefilementDoux } from "./defilement";
+import { installerFenetre } from "./fenetre";
 import { lireReglages } from "./pont";
 import { ReglagesPoste } from "./ReglagesPoste";
 import { BandeauMiseAJour } from "./MiseAJour";
@@ -30,6 +31,7 @@ export function Poste() {
     // Repère pour les styles propres au logiciel (§STYLE-POSTE-PLEIN-ECRAN).
     document.documentElement.classList.add("poste");
     installerDefilementDoux();
+    installerFenetre();
     // Au démarrage, on ne rouvre pas les réglages même si c'était la dernière page vue (§REPRISE).
     if (location.hash === ADRESSE_REGLAGES) history.replaceState(null, "", "#/");
   }

@@ -41,6 +41,10 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   réduit les animations, arrêté sous une fenêtre ouverte ; la carte et les zones qui défilent seules gardent
   leur défilement (attribut `data-defilement-natif` pour en exclure d'autres).
 
+- **0.4.3 (10 déc. 2026)** : plein écran fenêtré (§POSTE-FENETRE) : sans barre de titre, fenêtre agrandie,
+  barre des tâches visible ; F11 ou réglages du poste ; réduire, quitter ce mode et fermer au bout de
+  l'en-tête (§POSTE-COMMANDES-FENETRE), qui sert aussi à déplacer la fenêtre (double-clic : agrandir).
+
 ## Publier une nouvelle version
 
 Changer la version dans `src-tauri/tauri.conf.json` **et** `src-tauri/Cargo.toml`, puis pousser : la CI

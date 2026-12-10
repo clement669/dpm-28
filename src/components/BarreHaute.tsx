@@ -7,6 +7,7 @@
  * Chaque bouton rond ouvre un petit panneau ; un clic ailleurs ou la touche Échap le referme. Le menu
  * des paramètres est aussi le plan du site : toute nouvelle page doit y trouver sa place.
  */
+import { CommandesFenetre } from "../poste/CommandesFenetre";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { Avatar } from "./Avatar";
 import { lancerVisite } from "./Visite";
@@ -141,7 +142,9 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
   const basculer = (p: Panneau) => setOuvert((actuel) => (actuel === p ? null : p));
 
   return (
-    <header className={`barre${ouvert ? " barre--ouverte" : ""}`}>
+    // §POSTE-BARRE — Dans le logiciel pour Windows, l'en-tête sert aussi à déplacer la fenêtre (double-clic :
+    // agrandir), et porte les commandes de la fenêtre en plein écran fenêtré.
+    <header className={`barre${ouvert ? " barre--ouverte" : ""}`} {...(__POSTE__ ? { "data-tauri-drag-region": "" } : {})}>
       <a className="barre__marque" href="#/" title="Retour à l'accueil">
         <span className="barre__logo fr-icon-dashboard-3-line" aria-hidden="true" />
         <span>
@@ -267,6 +270,7 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
           </div>
         )}
       </div>
+      {__POSTE__ && <CommandesFenetre />}
     </header>
   );
 }
