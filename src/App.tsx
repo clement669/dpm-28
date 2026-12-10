@@ -412,7 +412,9 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         </span>
         {/* 0.29.6 : les liens sur leur ligne, dont « Installer comme application », toujours à portée. */}
         <span className="pied__liens">
-          <a href="#/installer">Installer comme application</a> · <a href="#/organigramme">Organigramme</a> ·{" "}
+          {/* §POSTE-PIED — Dans le logiciel pour Windows, rien à installer : ses réglages à la place. */}
+          {__POSTE__ ? <a href="#/reglages-poste">Réglages du poste</a> : <a href="#/installer">Installer comme application</a>} ·{" "}
+          <a href="#/organigramme">Organigramme</a> ·{" "}
           {/* 0.31.0 : la feuille de route, signalée tant qu'une version n'y a pas été vue. */}
           <a href="#/feuille-de-route">
             Feuille de route

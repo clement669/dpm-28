@@ -9,15 +9,17 @@
  * autonome, un petit serveur relais), il suffirait d'écrire une nouvelle implémentation de
  * l'interface Transport, sans toucher au reste de l'outil.
  *
- * Aujourd'hui, une seule implémentation : le widget Grist, qui dialogue avec la page qui l'héberge
+ * Deux implémentations aujourd'hui. Celle du widget Grist, qui dialogue avec la page qui l'héberge
  * par messages (bibliothèque grist-plugin-api, copiée dans vendor/). Les pièces jointes et le
  * téléchargement passent, eux, par l'API REST de Grist, avec un jeton que le document délivre au
- * widget. Enfin, l'objet `transport` exporté en bas de fichier enveloppe ce transport dans sa
+ * widget. Celle du logiciel pour Windows (src/poste/transportPoste.ts, depuis décembre 2026), qui
+ * passe par l'API REST et une clé. Enfin, l'objet `transport` exporté en bas de fichier enveloppe ce transport dans sa
  * version résistante aux coupures de réseau (§DONNEES-HORS-LIGNE) : c'est lui qu'utilise l'outil.
  */
 import * as grist from "app/plugin/grist-plugin-api";
 import { enLignes, Ligne, TableEnColonnes } from "../lib/colonnes";
 import { TransportResilient } from "./transportResilient";
+import { transportPoste } from "../poste/transportPoste";
 
 export type Action = unknown[];
 
@@ -177,5 +179,8 @@ export const transportWidget: Transport = {
   },
 };
 
-/** Le transport qu'utilise toute l'application : le widget, avec la résilience hors ligne. */
-export const transport: TransportResilient = new TransportResilient(transportWidget);
+/**
+ * Le transport qu'utilise toute l'application, avec la résilience hors ligne : le widget, ou, dans le
+ * logiciel pour Windows, Grist par la clé API (§POSTE-TRANSPORT).
+ */
+export const transport: TransportResilient = new TransportResilient(__POSTE__ ? transportPoste : transportWidget);

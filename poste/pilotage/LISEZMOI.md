@@ -15,7 +15,13 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
 - **0.1 (10 déc. 2026)** : le squelette. Au premier lancement, l'écran des réglages demande l'adresse du
   document, la clé Grist et la clé Albert (facultative), les range dans le coffre de Windows, puis vérifie
   chacune (clé reconnue, document lisible, Albert répond) en suivant le proxy de la DSDEN.
-- 0.2 (à venir) : l'outil complet, par la clé (lecture, écriture, pièces jointes, changements suivis).
+- **0.2 (10 déc. 2026)** : l'outil complet, par la clé. Second transport (`src/poste/transportPoste.ts`,
+  §POSTE-TRANSPORT) : tables lues et écrites par l'API REST, pièces jointes, lecture ciblée par l'API SQL.
+  Les changements des collègues : la ligne de « Signal » est relue toutes les 4 secondes (fenêtre
+  visible). Liens extérieurs ouverts dans le navigateur habituel ; fichiers produits par l'outil
+  enregistrés dans Téléchargements (bandeau « Ouvrir ») ; documents « à ouvrir » ouverts dans leur
+  application ; téléchargement du document Grist par la clé (§POSTE-NAVIGATEUR). Réglages du poste
+  accessibles par le pied de page.
 - 0.3 (à venir) : Albert dans l'outil.
 
 ## Comment il marche
@@ -31,6 +37,12 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   Gestionnaire d'identification > Informations d'identification Windows, entrées « Pilotage DPM »),
   chiffré par la session Windows. Elles ne quittent le programme que pour partir vers Grist ou Albert ;
   l'interface sait seulement si elles sont là. La clé Grist ne part que vers le serveur du document.
+
+## Au banc d'essai
+
+`npm run dev -- --mode poste`, puis la page habituelle du banc (`/banc-essai/?etat=complet&admin=oui`) :
+l'outil se croit dans le logiciel, et le banc joue le rôle du programme avec le faux document
+(§BANC-POSTE ; les gestes sont notés dans `banc.poste`, dans la console de la page).
 
 ## Fabrication
 

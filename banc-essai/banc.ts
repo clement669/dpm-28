@@ -810,3 +810,74 @@ function reperesFictifs() {
   ajouterLigne(p, { Repere: r1, Liste: liste, Note: "Appeler après 16 h", Ordre: 1, AjoutePar: "helene.morin@ac-orleans-tours.fr", AjouteLe: maintenant - 86400 });
   ajouterLigne(p, { Repere: r2, Liste: liste, Ordre: 2, AjoutePar: "helene.morin@ac-orleans-tours.fr", AjouteLe: maintenant - 86400 });
 }
+
+/**
+ * §BANC-POSTE — Le logiciel pour Windows au banc : avec « npm run dev -- --mode poste », l'outil se croit
+ * dans le logiciel et appelle le programme (window.__TAURI__) ; en développement, faute de programme, il
+ * se tourne vers celui-ci, qui répond avec le faux document, comme le ferait Grist par la clé API.
+ * Fichiers et liens : rien ne sort du banc, chaque geste est noté dans banc.poste (et la console).
+ */
+const gestesPoste: unknown[][] = [];
+(window as unknown as { banc: Record<string, unknown> }).banc.poste = gestesPoste;
+const reglagesBanc = { serveur: "https://grist.numerique.gouv.fr", document: "BancEssai2026", cle_grist: true, cle_albert: params.get("albert") === "oui" };
+const repondre = (statut: number, corps: unknown) => ({ statut, corps: JSON.stringify(corps), erreur: "", chemin: "par le proxy 10.0.0.1:8080 (banc d'essai)", duree_ms: 40 });
+(window as unknown as { __BANC_TAURI__: unknown }).__BANC_TAURI__ = {
+  core: {
+    async invoke(commande: string, a: Record<string, unknown> | Uint8Array, options?: { headers: Record<string, string> }) {
+      const args = ArrayBuffer.isView(a) ? {} : ((a ?? {}) as Record<string, unknown>);
+      const nom = decodeURIComponent(options?.headers?.["x-nom"] ?? "");
+      gestesPoste.push([commande, args, nom]);
+      switch (commande) {
+        case "reglages":
+          return { ...reglagesBanc };
+        case "enregistrer_reglages":
+        case "oublier":
+          return { ...reglagesBanc };
+        case "verifier":
+          if (args.quoi === "profil") return repondre(200, { name: utilisateur.Name, email: utilisateur.Email });
+          if (args.quoi === "document") return repondre(200, { tables: [...tables.keys()].map((id) => ({ id })) });
+          return reglagesBanc.cle_albert ? repondre(200, { data: [{ id: "albert-large" }] }) : { ...repondre(0, ""), erreur: "clé Albert manquante" };
+        case "grist": {
+          const chemin = String(args.chemin);
+          const corps = args.corps ? JSON.parse(String(args.corps)) : undefined;
+          if (chemin === "tables") return JSON.stringify({ tables: [...tables.keys()].map((id) => ({ id })) });
+          const t = /^tables\/([^/]+)\/data$/.exec(chemin);
+          if (t) {
+            if (!tables.has(decodeURIComponent(t[1]))) throw `Grist a répondu 404 : Table not found "${t[1]}"`;
+            return JSON.stringify(enColonnes(decodeURIComponent(t[1])));
+          }
+          if (chemin === "apply") {
+            try {
+              return JSON.stringify(appliquer(corps as Valeur[][]));
+            } catch (e) {
+              throw `Grist a répondu 400 : ${(e as Error).message}`;
+            }
+          }
+          if (chemin === "attachments") return JSON.stringify({ records: [{ id: 1 }] });
+          throw `Grist a répondu 404 : ${chemin} (non simulé au banc)`;
+        }
+        case "grist_fichier_lire": {
+          const r = await fetch(`/banc-api/docs/banc/attachments/${args.id}/download?auth=jeton-banc`);
+          const type = r.headers.get("content-type") ?? "application/octet-stream";
+          const octets = new Uint8Array(await r.arrayBuffer());
+          const sortie = new Uint8Array(type.length + 1 + octets.length);
+          sortie.set(new TextEncoder().encode(`${type}\n`));
+          sortie.set(octets, type.length + 1);
+          return sortie.buffer;
+        }
+        case "grist_fichier_envoyer":
+          return JSON.stringify([2]);
+        case "grist_telecharger":
+          return `C:\\Users\\agent\\Downloads\\Banc d'essai.${String(args.chemin).includes("xlsx") ? "xlsx" : "grist"}`;
+        case "enregistrer_fichier":
+        case "ouvrir_fichier":
+          return `C:\\Users\\agent\\Downloads\\${nom}`;
+        case "ouvrir_chemin":
+        case "ouvrir_lien":
+          console.info("[banc poste]", commande, args);
+          return null;
+      }
+      throw `commande inconnue au banc : ${commande}`;
+    },
+  },
+};

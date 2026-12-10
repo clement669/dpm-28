@@ -90,7 +90,11 @@ function LigneVerification({ titre, etat }: { titre: string; etat?: Etat }) {
   );
 }
 
-export function ReglagesPoste() {
+/**
+ * onOuvrir : ouvrir l'outil (ou y revenir). « modifie » dit si le document ou la clé Grist ont changé
+ * depuis l'ouverture de l'écran : l'outil doit alors être rechargé.
+ */
+export function ReglagesPoste({ onOuvrir, dansLOutil = false }: { onOuvrir: (modifie: boolean) => void; dansLOutil?: boolean }) {
   const [reglages, setReglages] = useState<Reglages | null>(null);
   const [adresse, setAdresse] = useState("");
   const [cleGrist, setCleGrist] = useState("");
@@ -102,6 +106,7 @@ export function ReglagesPoste() {
   const [erreur, setErreur] = useState("");
   const [occupe, setOccupe] = useState(false);
   const [effacerTout, setEffacerTout] = useState(false);
+  const [modifie, setModifie] = useState(false);
 
   const toutVerifier = useCallback(async () => {
     setEtats({ profil: "en-cours", document: "en-cours", albert: "en-cours" });
@@ -142,6 +147,7 @@ export function ReglagesPoste() {
     setErreur("");
     try {
       const r = await enregistrerReglages({ ...(adresseLue ?? {}), cle_grist: cleGrist, cle_albert: cleAlbert });
+      if (adresseLue || cleGrist.trim()) setModifie(true);
       setReglages(r);
       setAdresse("");
       setCleGrist("");
@@ -160,6 +166,7 @@ export function ReglagesPoste() {
     setErreur("");
     try {
       setReglages(await oublier(quoi));
+      if (quoi !== "albert") setModifie(true);
       setEtats({});
       setChemin("");
       setEffacerTout(false);
@@ -275,9 +282,14 @@ export function ReglagesPoste() {
       <div className={`fr-callout fr-mt-3w ${toutVert ? "fr-callout--green-emeraude" : ""}`}>
         <p className="fr-callout__text">
           {toutVert
-            ? "Tout est prêt de votre côté. L'outil complet s'ouvrira ici dans la prochaine version du logiciel."
-            : "Une fois la clé Grist et le document vérifiés, l'outil complet s'ouvrira ici (prochaine version du logiciel)."}
+            ? dansLOutil && !modifie ? "Tout est en ordre." : "Tout est prêt : la clé Grist et le document sont vérifiés."
+            : "L'outil s'ouvre une fois la clé Grist et le document vérifiés."}
         </p>
+        <div className="poste-actions fr-mt-2w">
+          <button type="button" className="fr-btn fr-btn--icon-right fr-icon-arrow-right-line" disabled={!toutVert && !(dansLOutil && !modifie)} onClick={() => onOuvrir(modifie)}>
+            {dansLOutil ? (modifie ? "Relancer l'outil avec ces réglages" : "Revenir à l'outil") : "Ouvrir Pilotage DPM"}
+          </button>
+        </div>
       </div>
 
       <div className="poste-oubli">

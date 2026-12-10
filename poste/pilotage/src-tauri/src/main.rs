@@ -12,6 +12,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod coffre;
+mod fichiers;
+mod grist;
 mod reseau;
 
 // La découverte du proxy par Windows, écrite pour le diagnostic du poste et partagée telle quelle.
@@ -20,9 +22,13 @@ mod reseau;
 #[path = "../../../diagnostic/src-tauri/src/reseau_windows.rs"]
 mod reseau_windows;
 
+use fichiers::Fichiers;
 use reseau::Reseau;
 use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
 use std::time::Instant;
+use tauri::ipc::{InvokeBody, Request, Response};
+use tauri::{AppHandle, Manager, State};
 
 /// L'adresse de l'API d'Albert (l'IA de l'État, DINUM).
 const ALBERT: &str = "https://albert.api.etalab.gouv.fr";
@@ -157,7 +163,7 @@ async fn get(reseau: &Reseau, url: &str, cle: Option<String>) -> Reponse {
 /// « profil » (la clé Grist est-elle reconnue ?), « document » (le document est-il lisible ?),
 /// « albert » (Albert répond-il ?).
 #[tauri::command]
-async fn verifier(quoi: String, reseau: tauri::State<'_, Reseau>) -> Result<Reponse, String> {
+async fn verifier(quoi: String, reseau: State<'_, Reseau>) -> Result<Reponse, String> {
     let manque = |m: &str| Reponse { statut: 0, corps: String::new(), erreur: m.into(), chemin: String::new(), duree_ms: 0 };
     let r = reglages_actuels();
     Ok(match quoi.as_str() {
@@ -172,10 +178,162 @@ async fn verifier(quoi: String, reseau: tauri::State<'_, Reseau>) -> Result<Repo
     })
 }
 
+/// §POSTE-PILOTAGE-GRIST-APPEL — Un appel à l'API du document : « GET tables/Signal/data », « POST apply »
+/// (corps JSON)… Rend le corps de la réponse (du JSON), ou le refus de Grist en erreur.
+#[tauri::command]
+async fn grist(methode: String, chemin: String, corps: Option<String>, reseau: State<'_, Reseau>) -> Result<String, String> {
+    let (url, cle) = grist::adresse(&chemin)?;
+    let methode = reqwest::Method::from_bytes(methode.to_ascii_uppercase().as_bytes()).map_err(|_| format!("méthode inconnue : {methode}"))?;
+    let r = grist::envoyer(&reseau, &url, |c| {
+        let mut req = c.request(methode, &url).bearer_auth(&cle).header("Accept", "application/json");
+        if let Some(corps) = corps {
+            req = req.header("Content-Type", "application/json").body(corps);
+        }
+        req
+    })
+    .await?;
+    if !r.status().is_success() {
+        return Err(grist::refus(r).await);
+    }
+    r.text().await.map_err(|e| format!("Erreur réseau : {e}"))
+}
+
+/// Les octets envoyés par l'interface (corps brut de l'appel), avec le nom et le type du fichier
+/// passés en en-têtes (« x-nom », encodé comme dans une adresse, et « x-type »).
+fn fichier_recu(request: &Request<'_>) -> Result<(String, String, Vec<u8>), String> {
+    let entete = |n: &str| request.headers().get(n).and_then(|v| v.to_str().ok()).unwrap_or("").to_string();
+    let nom = grist::nom_du_fichier(&format!("attachment; filename*=UTF-8''{}", entete("x-nom"))).unwrap_or_else(|| "fichier".into());
+    let type_ = entete("x-type");
+    match request.body() {
+        InvokeBody::Raw(octets) => Ok((nom, type_, octets.clone())),
+        _ => Err("fichier non reçu".into()),
+    }
+}
+
+/// Lot 12 du widget, côté logiciel : envoie un fichier dans les pièces jointes du document ;
+/// rend la réponse de Grist (la liste des numéros, en JSON).
+#[tauri::command]
+async fn grist_fichier_envoyer(request: Request<'_>, reseau: State<'_, Reseau>) -> Result<String, String> {
+    let (nom, type_, octets) = fichier_recu(&request)?;
+    let (url, cle) = grist::adresse("attachments")?;
+    let mut partie = reqwest::multipart::Part::bytes(octets).file_name(nom);
+    if !type_.is_empty() {
+        partie = partie.mime_str(&type_).map_err(|e| format!("type de fichier illisible : {e}"))?;
+    }
+    let r = grist::envoyer(&reseau, &url, |c| {
+        c.post(&url).bearer_auth(&cle).header("X-Requested-With", "XMLHttpRequest").multipart(reqwest::multipart::Form::new().part("upload", partie))
+    })
+    .await?;
+    if !r.status().is_success() {
+        return Err(grist::refus(r).await);
+    }
+    r.text().await.map_err(|e| format!("Erreur réseau : {e}"))
+}
+
+/// Lit une pièce jointe. Rend ses octets, précédés de son type et d'un saut de ligne
+/// (« application/pdf\n%PDF-1.7… ») : l'interface en refait un Blob du bon type.
+#[tauri::command]
+async fn grist_fichier_lire(id: u64, reseau: State<'_, Reseau>) -> Result<Response, String> {
+    let (url, cle) = grist::adresse(&format!("attachments/{id}/download"))?;
+    let r = grist::envoyer(&reseau, &url, |c| c.get(&url).bearer_auth(&cle)).await?;
+    if !r.status().is_success() {
+        return Err(grist::refus(r).await);
+    }
+    let type_ = r.headers().get("content-type").and_then(|v| v.to_str().ok()).unwrap_or("application/octet-stream").replace('\n', "");
+    let octets = r.bytes().await.map_err(|e| format!("Erreur réseau : {e}"))?;
+    let mut sortie = Vec::with_capacity(type_.len() + 1 + octets.len());
+    sortie.extend_from_slice(type_.as_bytes());
+    sortie.push(b'\n');
+    sortie.extend_from_slice(&octets);
+    Ok(Response::new(sortie))
+}
+
+fn dossier_telechargements(app: &AppHandle) -> Result<PathBuf, String> {
+    app.path().download_dir().map_err(|e| format!("dossier Téléchargements introuvable : {e}"))
+}
+
+/// Le téléchargement du document (« download » : le .grist ; « download/xlsx » : la copie Excel),
+/// enregistré dans les Téléchargements ; rend le chemin du fichier.
+#[tauri::command]
+async fn grist_telecharger(chemin: String, app: AppHandle, reseau: State<'_, Reseau>, fichiers: State<'_, Fichiers>) -> Result<String, String> {
+    if !chemin.starts_with("download") {
+        return Err(format!("chemin refusé : {chemin}"));
+    }
+    let (url, cle) = grist::adresse(&chemin)?;
+    let r = grist::envoyer(&reseau, &url, |c| c.get(&url).bearer_auth(&cle)).await?;
+    if !r.status().is_success() {
+        return Err(grist::refus(r).await);
+    }
+    let nom = r
+        .headers()
+        .get("content-disposition")
+        .and_then(|v| v.to_str().ok())
+        .and_then(grist::nom_du_fichier)
+        .unwrap_or_else(|| if chemin.contains("xlsx") { "Pilotage DPM.xlsx".into() } else { "Pilotage DPM.grist".into() });
+    let octets = r.bytes().await.map_err(|e| format!("Erreur réseau : {e}"))?;
+    let cible = fichiers::ecrire(&dossier_telechargements(&app)?, &nom, &octets)?;
+    fichiers.noter(&cible);
+    Ok(cible.display().to_string())
+}
+
+/// Un fichier produit par l'outil (PDF, Excel, Word…), enregistré dans les Téléchargements ;
+/// rend son chemin.
+#[tauri::command]
+async fn enregistrer_fichier(request: Request<'_>, app: AppHandle, fichiers: State<'_, Fichiers>) -> Result<String, String> {
+    let (nom, _, octets) = fichier_recu(&request)?;
+    let cible = fichiers::ecrire(&dossier_telechargements(&app)?, &nom, &octets)?;
+    fichiers.noter(&cible);
+    Ok(cible.display().to_string())
+}
+
+/// Un document à consulter (« Ouvrir le document ») : copié dans un dossier temporaire du logiciel,
+/// puis ouvert dans l'application habituelle de l'agent.
+#[tauri::command]
+async fn ouvrir_fichier(request: Request<'_>, fichiers: State<'_, Fichiers>) -> Result<String, String> {
+    let (nom, _, octets) = fichier_recu(&request)?;
+    let cible = fichiers::ecrire(&std::env::temp_dir().join("Pilotage DPM"), &nom, &octets)?;
+    fichiers.noter(&cible);
+    fichiers::ouvrir(&cible.display().to_string())?;
+    Ok(cible.display().to_string())
+}
+
+/// Rouvre un fichier que le logiciel vient d'écrire (bouton « Ouvrir » après un enregistrement).
+#[tauri::command]
+fn ouvrir_chemin(chemin: String, fichiers: State<'_, Fichiers>) -> Result<(), String> {
+    let p = PathBuf::from(&chemin);
+    if !fichiers.connu(&p) {
+        return Err("ce fichier n'a pas été enregistré par le logiciel".into());
+    }
+    fichiers::ouvrir(&chemin)
+}
+
+/// Ouvre un lien dans le navigateur habituel (ou la messagerie, pour « mailto: »).
+#[tauri::command]
+fn ouvrir_lien(url: String) -> Result<(), String> {
+    if !fichiers::lien_permis(&url) {
+        return Err(format!("lien refusé : {url}"));
+    }
+    fichiers::ouvrir(url.trim())
+}
+
 fn main() {
     tauri::Builder::default()
         .manage(Reseau::default())
-        .invoke_handler(tauri::generate_handler![reglages, enregistrer_reglages, oublier, verifier])
+        .manage(Fichiers::default())
+        .invoke_handler(tauri::generate_handler![
+            reglages,
+            enregistrer_reglages,
+            oublier,
+            verifier,
+            grist,
+            grist_fichier_envoyer,
+            grist_fichier_lire,
+            grist_telecharger,
+            enregistrer_fichier,
+            ouvrir_fichier,
+            ouvrir_chemin,
+            ouvrir_lien
+        ])
         .run(tauri::generate_context!())
         .expect("Pilotage DPM n'a pas pu démarrer");
 }

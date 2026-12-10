@@ -2,7 +2,7 @@
 # GitHub : d'abord l'interface (npm run build:poste), puis le programme (Tauri 2). Le fichier se télécharge
 # dans l'onglet Actions, en bas de la page de l'exécution (« Pilotage-DPM-Windows »). Il n'est ni installé
 # ni signé : c'est un simple programme, qui s'appuie sur WebView2 (Edge), déjà présent sous Windows 10 et 11.
-# Il se refabrique quand le logiciel ou ses écrans propres changent, ou à la demande (« Run workflow »).
+# Il se refabrique à chaque changement du logiciel ou de l'interface (qu'il embarque), ou à la demande.
 name: Pilotage DPM pour Windows (.exe)
 
 on:
@@ -11,8 +11,12 @@ on:
     paths:
       - "poste/pilotage/**"
       - "poste/diagnostic/src-tauri/src/reseau_windows.rs"
-      - "src/poste/**"
-      - "src/lib/poste.ts"
+      - "src/**"
+      - "public/**"
+      - "index.html"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.ts"
       - ".github/workflows/poste-pilotage.yml"
   workflow_dispatch:
 

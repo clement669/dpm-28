@@ -6,6 +6,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { analyserAdresseDocument, lireVerification, ReponsePoste } from "./poste";
+import { gesteDuLien } from "../poste/navigateur";
+import { empreinteSignal } from "../poste/transportPoste";
 
 const G = "https://grist.numerique.gouv.fr";
 const rep = (statut: number, corps: unknown, erreur = ""): ReponsePoste => ({
@@ -55,5 +57,30 @@ describe("lireVerification", () => {
     expect(coupe.niveau).toBe("ko");
     expect(coupe.detail).toContain("10060");
     expect(lireVerification("profil", rep(200, "<html>Incapsula incident</html>")).texte).toMatch(/anti-robots/);
+  });
+});
+
+describe("gesteDuLien (logiciel du poste)", () => {
+  const doc = `${G}/api/docs/AbCdEf123456`;
+  const ici = "http://tauri.localhost";
+  it("fait télécharger le document par le programme", () => {
+    expect(gesteDuLien(`${doc}/download`, doc, ici)).toEqual({ type: "document-grist", chemin: "download" });
+    expect(gesteDuLien(`${doc}/download/xlsx`, doc, ici)).toEqual({ type: "document-grist", chemin: "download/xlsx" });
+  });
+  it("envoie les liens extérieurs au navigateur et garde les liens internes", () => {
+    expect(gesteDuLien("https://data.education.gouv.fr/explore", doc, ici).type).toBe("lien");
+    expect(gesteDuLien(`${G}/o/dpm28/AbCdEf123456`, doc, ici).type).toBe("lien");
+    expect(gesteDuLien("mailto:agent@exemple.fr", doc, ici).type).toBe("lien");
+    expect(gesteDuLien(`${ici}/index.html#/dossiers`, doc, ici).type).toBe("interne");
+    expect(gesteDuLien("blob:http://tauri.localhost/1234", doc, ici).type).toBe("fichier-local");
+  });
+});
+
+describe("empreinteSignal", () => {
+  it("change quand Quand ou Direct changent, pas autrement", () => {
+    const a = empreinteSignal([{ id: 1, Quand: 10, Direct: "x", Autre: 1 }]);
+    expect(empreinteSignal([{ id: 1, Quand: 10, Direct: "x", Autre: 2 }])).toBe(a);
+    expect(empreinteSignal([{ id: 1, Quand: 11, Direct: "x" }])).not.toBe(a);
+    expect(empreinteSignal([{ id: 1, Quand: 10, Direct: "y" }])).not.toBe(a);
   });
 });

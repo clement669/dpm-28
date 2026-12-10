@@ -130,6 +130,18 @@ export default defineConfig(({ mode }) => {
         },
       },
       {
+        // Dans le logiciel, sans lanceur : on garde seulement le thème mémorisé, appliqué avant tout affichage.
+        name: "theme-du-poste",
+        apply: () => poste,
+        transformIndexHtml: (html: string) =>
+          html.replace(
+            "</head>",
+            `<style>html[data-fr-theme=dark]{background:#161616;color-scheme:dark}</style>
+<script>try{var t=localStorage.getItem("dpm-theme");if(t==="sombre"||(t==="systeme"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-fr-theme","dark")}catch(x){}</script>
+  </head>`,
+          ),
+      },
+      {
         // §CONSTRUCTION-LANCEUR — Le lanceur, qui charge toujours la dernière version publiée.
         // index.html ne charge plus directement le code. Il lit d'abord version.json (jamais en
         // cache) puis charge les fichiers de la version en ligne. Ainsi, même si un navigateur (Safari,

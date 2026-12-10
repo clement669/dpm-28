@@ -20,17 +20,17 @@ import "@gouvfr/dsfr/dist/utility/icons/icons.min.css";
 import "./styles/app.css";
 import { App } from "./App";
 import { reprendreAuDemarrage, suivreLaPosition } from "./lib/reprise";
-import { ReglagesPoste } from "./poste/ReglagesPoste";
+import { Poste } from "./poste/Poste";
 
 // 0.29.11 (§REPRISE) : après un redémarrage imprévu, rouvrir la page où l'on était, avant tout affichage.
 reprendreAuDemarrage();
 suivreLaPosition();
 
-// §DEMARRAGE-POSTE — Dans le logiciel pour Windows (construction « poste », voir poste/pilotage), on
-// commence par les réglages du poste : l'adresse du document et les clés. Dans le widget, __POSTE__
-// vaut false et Vite retire cette branche de la construction.
+// §DEMARRAGE-POSTE — Dans le logiciel pour Windows (construction « poste », voir poste/pilotage), le
+// démarrage passe par les réglages du poste (§POSTE-DEMARRAGE). Dans le widget, __POSTE__ vaut false
+// et Vite retire cette branche de la construction.
 createRoot(document.getElementById("racine")!).render(
   <StrictMode>
-    {__POSTE__ ? <ReglagesPoste /> : <App />}
+    {__POSTE__ ? <Poste /> : <App />}
   </StrictMode>,
 );

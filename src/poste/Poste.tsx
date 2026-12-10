@@ -1,0 +1,77 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §POSTE-DEMARRAGE — Le démarrage du logiciel du poste : les réglages d'abord s'il en manque, puis l'outil.
+ *
+ * Une fois l'outil ouvert, les réglages restent accessibles par le pied de page (« Réglages du poste »,
+ * adresse #/reglages-poste). Ils s'affichent alors par-dessus l'outil, qui reste ouvert derrière : pas
+ * de reconnexion. Si l'on change de document ou de clé Grist, l'outil est rechargé en revenant.
+ */
+import { useEffect, useState } from "react";
+import { App } from "../App";
+import { installerNavigateurPoste } from "./navigateur";
+import { lireReglages } from "./pont";
+import { ReglagesPoste } from "./ReglagesPoste";
+import { transport } from "../donnees/transport";
+
+const ADRESSE_REGLAGES = "#/reglages-poste";
+
+let adresseDocument = "";
+let installe = false;
+
+export function Poste() {
+  // Une fois pour toutes, et seulement dans le logiciel (ce composant n'existe pas dans le widget).
+  if (!installe) {
+    installe = true;
+    installerNavigateurPoste(() => adresseDocument);
+    // Au démarrage, on ne rouvre pas les réglages même si c'était la dernière page vue (§REPRISE).
+    if (location.hash === ADRESSE_REGLAGES) history.replaceState(null, "", "#/");
+  }
+  const [phase, setPhase] = useState<"lecture" | "reglages" | "outil">("lecture");
+  const [reglagesOuverts, setReglagesOuverts] = useState(false);
+
+  useEffect(() => {
+    lireReglages()
+      .then((r) => setPhase(r.serveur && r.document && r.cle_grist ? "outil" : "reglages"))
+      .catch(() => setPhase("reglages"));
+    const suivre = () => setReglagesOuverts(location.hash === ADRESSE_REGLAGES);
+    window.addEventListener("hashchange", suivre);
+    return () => window.removeEventListener("hashchange", suivre);
+  }, []);
+
+  useEffect(() => {
+    if (phase === "outil") void transport.adresseDocument().then((a) => (adresseDocument = a), () => undefined);
+  }, [phase]);
+
+  if (phase === "lecture") return null;
+  if (phase === "reglages") {
+    return (
+      <ReglagesPoste
+        onOuvrir={() => {
+          if (location.hash === ADRESSE_REGLAGES) history.replaceState(null, "", "#/");
+          setReglagesOuverts(false);
+          setPhase("outil");
+        }}
+      />
+    );
+  }
+  return (
+    <>
+      <div hidden={reglagesOuverts}>
+        <App />
+      </div>
+      {reglagesOuverts && (
+        <ReglagesPoste
+          dansLOutil
+          onOuvrir={(modifie) => {
+            if (modifie) {
+              location.replace(location.href.split("#")[0] + "#/");
+              location.reload();
+            } else history.back();
+          }}
+        />
+      )}
+    </>
+  );
+}

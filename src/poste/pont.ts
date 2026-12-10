@@ -20,17 +20,31 @@ export interface ReglagesPoste {
 }
 
 interface Tauri {
-  core: { invoke<T>(commande: string, arguments_?: Record<string, unknown>): Promise<T> };
+  core: { invoke<T>(commande: string, arguments_?: Record<string, unknown> | Uint8Array, options?: { headers: Record<string, string> }): Promise<T> };
 }
 
-/** Vrai dans le logiciel du poste, que la page soit construite pour lui ou non. */
-export const dansLeLogiciel = () => Boolean((window as unknown as { __TAURI__?: Tauri }).__TAURI__);
+/**
+ * Le programme : celui du logiciel ; en développement seulement, à défaut, celui que simule le banc
+ * d'essai dans la page parente (§BANC-POSTE).
+ */
+function programme(): Tauri | undefined {
+  const ici = (window as unknown as { __TAURI__?: Tauri }).__TAURI__;
+  if (ici || !import.meta.env.DEV) return ici;
+  try {
+    return (window.parent as unknown as { __BANC_TAURI__?: Tauri }).__BANC_TAURI__;
+  } catch {
+    return undefined;
+  }
+}
 
-async function invoquer<T>(commande: string, arguments_?: Record<string, unknown>): Promise<T> {
-  const tauri = (window as unknown as { __TAURI__?: Tauri }).__TAURI__;
+/** Vrai dans le logiciel du poste (ou au banc qui le simule). */
+export const dansLeLogiciel = () => Boolean(programme());
+
+async function invoquer<T>(commande: string, arguments_?: Record<string, unknown> | Uint8Array, options?: { headers: Record<string, string> }): Promise<T> {
+  const tauri = programme();
   if (!tauri) throw new Error("Cette fonction n'existe que dans le logiciel Pilotage DPM pour Windows.");
   try {
-    return await tauri.core.invoke<T>(commande, arguments_);
+    return await tauri.core.invoke<T>(commande, arguments_, options);
   } catch (e) {
     // Le programme renvoie ses erreurs sous forme de texte : on en fait une vraie erreur.
     throw e instanceof Error ? e : new Error(String(e));
@@ -46,3 +60,41 @@ export const enregistrerReglages = (r: { serveur?: string; document?: string; cl
 export const oublier = (quoi: "grist" | "albert" | "tout") => invoquer<ReglagesPoste>("oublier", { quoi });
 
 export const verifier = (quoi: Verification) => invoquer<ReponsePoste>("verifier", { quoi });
+
+// ---------------------------------------------------------------- §POSTE-PONT-GRIST — Grist par la clé
+
+/** Un appel à l'API du document (chemin relatif : « tables/Signal/data », « apply »…) ; rend le corps. */
+export const grist = (methode: string, chemin: string, corps?: string) => invoquer<string>("grist", { methode, chemin, corps: corps ?? null });
+
+/** Un fichier passe en octets bruts, son nom et son type en en-têtes (§POSTE-PILOTAGE-COEUR). */
+async function avecFichier<T>(commande: string, donnees: Blob, nom: string): Promise<T> {
+  const octets = new Uint8Array(await donnees.arrayBuffer());
+  return invoquer<T>(commande, octets, { headers: { "x-nom": encodeURIComponent(nom), "x-type": donnees.type || "" } });
+}
+
+export const gristFichierEnvoyer = (fichier: File) => avecFichier<string>("grist_fichier_envoyer", fichier, fichier.name);
+
+/** Une pièce jointe : le programme rend « type\noctets » ; on en refait un Blob du bon type. */
+export async function gristFichierLire(id: number): Promise<Blob> {
+  const brut = new Uint8Array(await invoquer<ArrayBuffer>("grist_fichier_lire", { id }));
+  const fin = brut.indexOf(10);
+  const type = new TextDecoder().decode(brut.subarray(0, Math.max(0, fin)));
+  return new Blob([brut.subarray(fin + 1)], { type });
+}
+
+/** Le document complet (« download ») ou sa copie Excel (« download/xlsx »), dans les Téléchargements. */
+export const gristTelecharger = (chemin: string) => invoquer<string>("grist_telecharger", { chemin });
+
+// ---------------------------------------------------------------- §POSTE-PONT-FICHIERS — Fichiers et liens
+
+/** Enregistre un fichier produit par l'outil dans les Téléchargements ; rend son chemin. */
+export const enregistrerFichier = (donnees: Blob, nom: string) => avecFichier<string>("enregistrer_fichier", donnees, nom);
+
+/** Ouvre un document dans l'application habituelle (Acrobat, Word…). */
+export const ouvrirFichier = (donnees: Blob, nom: string) => avecFichier<string>("ouvrir_fichier", donnees, nom);
+
+/** Rouvre un fichier que le logiciel vient d'enregistrer. */
+export const ouvrirChemin = (chemin: string) => invoquer<void>("ouvrir_chemin", { chemin });
+
+/** Ouvre un lien dans le navigateur habituel (ou la messagerie, pour « mailto: »). */
+export const ouvrirLien = (url: string) => invoquer<void>("ouvrir_lien", { url });
