@@ -11,6 +11,7 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod albert;
 mod coffre;
 mod fichiers;
 mod grist;
@@ -30,8 +31,7 @@ use std::time::Instant;
 use tauri::ipc::{InvokeBody, Request, Response};
 use tauri::{AppHandle, Manager, State};
 
-/// L'adresse de l'API d'Albert (l'IA de l'État, DINUM).
-const ALBERT: &str = "https://albert.api.etalab.gouv.fr";
+use albert::ALBERT;
 
 /// Ce que l'interface sait des réglages : les adresses, et seulement la présence des clés.
 #[derive(Serialize)]
@@ -316,6 +316,18 @@ fn ouvrir_lien(url: String) -> Result<(), String> {
     fichiers::ouvrir(url.trim())
 }
 
+/// Les modèles d'Albert (réponse de /v1/models, en JSON).
+#[tauri::command]
+async fn albert_modeles(reseau: State<'_, Reseau>) -> Result<String, String> {
+    albert::modeles(&reseau).await
+}
+
+/// §POSTE-PILOTAGE-ALBERT-DISCUTER — Une demande à Albert : rend le texte de sa réponse.
+#[tauri::command]
+async fn albert_discuter(modele: String, messages: Vec<albert::Message>, reseau: State<'_, Reseau>) -> Result<String, String> {
+    albert::discuter(&reseau, &modele, messages).await
+}
+
 fn main() {
     tauri::Builder::default()
         .manage(Reseau::default())
@@ -332,7 +344,9 @@ fn main() {
             enregistrer_fichier,
             ouvrir_fichier,
             ouvrir_chemin,
-            ouvrir_lien
+            ouvrir_lien,
+            albert_modeles,
+            albert_discuter
         ])
         .run(tauri::generate_context!())
         .expect("Pilotage DPM n'a pas pu démarrer");

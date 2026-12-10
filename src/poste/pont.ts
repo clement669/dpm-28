@@ -98,3 +98,11 @@ export const ouvrirChemin = (chemin: string) => invoquer<void>("ouvrir_chemin", 
 
 /** Ouvre un lien dans le navigateur habituel (ou la messagerie, pour « mailto: »). */
 export const ouvrirLien = (url: string) => invoquer<void>("ouvrir_lien", { url });
+
+// ---------------------------------------------------------------- §POSTE-PONT-ALBERT — Albert
+
+/** La liste des modèles d'Albert (réponse de /v1/models). */
+export const albertModeles = async (): Promise<unknown> => JSON.parse(await invoquer<string>("albert_modeles"));
+
+/** Une demande à Albert ; rend le texte de sa réponse. */
+export const albertDiscuter = (modele: string, messages: { role: string; content: string }[]) => invoquer<string>("albert_discuter", { modele, messages });

@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-810 repères, en 113 domaines.
+818 repères, en 114 domaines.
 
 ## ACCUEIL
 
@@ -52,6 +52,14 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§AIDE-PANNEAU` | Le « ? » d'aide contextuelle : un extrait au survol, l'article complet dans un panneau au clic. | `src/components/Aide.tsx` |
 | `§AIDE-SOMMAIRE` | Le sommaire de la documentation intégrée : un article Markdown par fonction, | `src/aide/index.ts` |
 | `§AIDE-VISITE` | La visite guidée : l'écran s'assombrit, sauf l'élément présenté, et une bulle l'explique. | `src/components/Visite.tsx` |
+
+## ALBERT
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§ALBERT` | Albert, l'IA de l'État, dans le logiciel pour Windows : le choix du modèle, la consigne | `src/lib/albert.ts` |
+| `§ALBERT-CONSIGNE` | La demande de résumé : la consigne, puis le document. | `src/lib/albert.ts` |
+| `§ALBERT-LECTURE` | La réponse d'Albert : le JSON demandé, même entouré de texte ou de ```json. | `src/lib/albert.ts` |
 
 ## ANNUAIRE
 
@@ -459,6 +467,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§DOCUMENTS-ALBERT` | Dans le logiciel pour Windows seulement : le résumé par Albert. | `src/components/Documents.tsx` |
 | `§DOCUMENTS-BLOC` | Le bloc « Documents et liens » d'une fiche : liens, pièces jointes, glisser-déposer. | `src/components/Documents.tsx` |
 | `§DOCUMENTS-LIENS` | Les documents d'un dossier (lot 12) : liens (Docs, Tchap, Grist, sites…) et | `src/lib/documents.ts` |
 | `§DOCUMENTS-PREPARER` | Un PDF numérisé devient cherchable et léger avant l'envoi (§NUMERISATION-PREPARER). | `src/components/Documents.tsx` |
@@ -925,8 +934,10 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-PIED` | Dans le logiciel pour Windows, rien à installer : ses réglages à la place. | `src/App.tsx` |
 | `§POSTE-PILOTAGE-CI` | Fabrique le .exe de Pilotage DPM pour Windows (poste/pilotage) sur un Windows de | `.github/workflows/poste-pilotage.yml` |
 | `§POSTE-PONT` | Le pont entre l'interface et le programme du logiciel du poste (poste/pilotage). | `src/poste/pont.ts` |
+| `§POSTE-PONT-ALBERT` | Albert | `src/poste/pont.ts` |
 | `§POSTE-PONT-FICHIERS` | Fichiers et liens | `src/poste/pont.ts` |
 | `§POSTE-PONT-GRIST` | Grist par la clé | `src/poste/pont.ts` |
+| `§POSTE-RESUME` | « Résumer avec Albert » : le résumé d'une pièce jointe, dans le logiciel pour Windows. | `src/poste/FenetreResume.tsx` |
 | `§POSTE-TRANSPORT` | Le second transport (§DONNEES-TRANSPORT) : Grist par la clé API, pour le logiciel | `src/poste/transportPoste.ts` |
 
 ## PRESENTATION
@@ -1257,6 +1268,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-PETITE-PAUSE` | Lot 7 : une petite pause | `src/styles/app.css` |
 | `§STYLE-PILOTAGE` | Pilotage | `src/styles/app.css` |
 | `§STYLE-POSTE` | Les réglages du logiciel Pilotage DPM pour Windows (src/poste/ReglagesPoste.tsx) | `src/styles/app.css` |
+| `§STYLE-POSTE-RESUME` | Le résumé d'une pièce jointe par Albert (src/poste/FenetreResume.tsx) | `src/styles/app.css` |
 | `§STYLE-PRESENTATION` | Version 0.38.1 : le mode présentation de la carte scolaire. | `src/styles/presentation.css` |
 | `§STYLE-PREVISIONS` | Version 0.35.2 : prévisions des directeurs et photos de la carte scolaire. | `src/styles/app.css` |
 | `§STYLE-PROCEDURES` | Version 0.20.2 : la bibliothèque de procédures, et l'édition à plusieurs. | `src/styles/app.css` |
@@ -1333,6 +1345,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-42` | Tests de la version 0.42 : le zoom des courbes, l'extraction ONDE des prévisions. | `src/lib/lot042.test.ts` |
 | `§TESTS-0-43` | Tests de la version 0.43 : les logements neufs (Sitadel), la superposition des courbes. | `src/lib/lot043.test.ts` |
 | `§TESTS-0-44` | Tests de la version 0.44 : le rognage d'un PDF (cadres, pivotement, marges blanches). | `src/lib/lot044.test.ts` |
+| `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |
 | `§TESTS-LOT11` | Tests du lot 11 : tableaux de congés, calendrier, reprise du fichier Excel. | `src/lib/lot11.test.ts` |

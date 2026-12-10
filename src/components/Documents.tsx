@@ -16,6 +16,7 @@ import { adresseValide, domaine } from "../lib/personnalisation";
 import { BoutonAide } from "./Aide";
 import { MessageErreur } from "./Erreur";
 import { estImage, estPdf, FenetreDates, FenetreTableau } from "./Numerisation";
+import { FenetreResume, resumable } from "../poste/FenetreResume";
 
 type Element = { type: "lien"; lien: Lien; quand: number } | { type: "piece"; piece: PieceJointe; quand: number };
 
@@ -50,7 +51,7 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
   const [aRetirer, setARetirer] = useState<string | null>(null);
   const [erreur, setErreur] = useState<unknown>(null);
   const [ouverture, setOuverture] = useState<number | null>(null);
-  const [fenetre, setFenetre] = useState<{ quoi: "tableau" | "dates"; piece: PieceJointe } | null>(null);
+  const [fenetre, setFenetre] = useState<{ quoi: "tableau" | "dates" | "resume"; piece: PieceJointe } | null>(null);
   const [relecture, setRelecture] = useState<{ id: number; message: string } | null>(null);
   const champFichier = useRef<HTMLInputElement>(null);
   const editable = modifiable && !m.enTantQue;
@@ -234,6 +235,10 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
                 </span>
                 {x.type === "piece" && (estPdf(x.piece) || estImage(x.piece)) && x.piece.fichier > 0 && (
                   <span className="document__outils">
+                    {/* §DOCUMENTS-ALBERT — Dans le logiciel pour Windows seulement : le résumé par Albert. */}
+                    {__POSTE__ && resumable(x.piece) && (
+                      <button type="button" className="bouton-icone fr-icon-sparkling-2-line" aria-label={`Résumer « ${x.piece.nom} » avec Albert`} title="Résumer avec Albert" onClick={() => setFenetre({ quoi: "resume", piece: x.piece })} />
+                    )}
                     {editable && estPdf(x.piece) && !x.piece.texte && !x.piece.traitement && relecture?.id !== x.piece.id && (
                       <button type="button" className="bouton-icone fr-icon-scan-line" aria-label={`Rendre le texte de « ${x.piece.nom} » cherchable`} title="Rendre le texte cherchable (et alléger le fichier s'il est numérisé)" onClick={() => void rendreCherchable(x.piece)} />
                     )}
@@ -270,6 +275,9 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
       {survol && <div className="documents__depot" aria-hidden="true"><span className="fr-icon-upload-line" /> Déposez les fichiers pour les joindre au dossier</div>}
       {fenetre?.quoi === "tableau" && <FenetreTableau piece={fenetre.piece} onFermer={() => setFenetre(null)} />}
       {fenetre?.quoi === "dates" && <FenetreDates piece={fenetre.piece} dossier={d} onFermer={() => setFenetre(null)} />}
+      {__POSTE__ && fenetre?.quoi === "resume" && (
+        <FenetreResume piece={fenetre.piece} onFermer={() => setFenetre(null)} onDates={editable ? () => setFenetre({ quoi: "dates", piece: fenetre.piece }) : undefined} />
+      )}
     </section>
   );
 }

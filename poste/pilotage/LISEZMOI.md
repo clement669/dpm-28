@@ -22,7 +22,11 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   enregistrés dans Téléchargements (bandeau « Ouvrir ») ; documents « à ouvrir » ouverts dans leur
   application ; téléchargement du document Grist par la clé (§POSTE-NAVIGATEUR). Réglages du poste
   accessibles par le pied de page.
-- 0.3 (à venir) : Albert dans l'outil.
+- **0.3 (10 déc. 2026)** : Albert dans l'outil. Sur chaque pièce jointe d'un dossier, « Résumer avec
+  Albert » (icône étincelles) : résumé, points essentiels, demandes et échéances, ce qui est cité
+  (`src/poste/FenetreResume.tsx`, §POSTE-RESUME ; consigne et lecture dans `src/lib/albert.ts`, §ALBERT).
+  Le modèle est choisi parmi ceux qu'Albert propose (gemma-4 d'abord). Rien n'est écrit dans le dossier :
+  « Copier le résumé », ou « Placer les dates en jalons » (l'outil habituel, sans IA).
 
 ## Comment il marche
 
@@ -42,7 +46,8 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
 
 `npm run dev -- --mode poste`, puis la page habituelle du banc (`/banc-essai/?etat=complet&admin=oui`) :
 l'outil se croit dans le logiciel, et le banc joue le rôle du programme avec le faux document
-(§BANC-POSTE ; les gestes sont notés dans `banc.poste`, dans la console de la page).
+(§BANC-POSTE ; les gestes sont notés dans `banc.poste`, dans la console de la page). Avec `&albert=oui`,
+le banc a une clé Albert et répond un résumé fictif.
 
 ## Fabrication
 

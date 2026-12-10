@@ -8044,3 +8044,8 @@ html.modale-ouverte, html.modale-ouverte body { overflow: hidden; overscroll-beh
 .poste-bandeau p { flex: 1; margin: 0; }
 .poste-bandeau .fr-btn--close { position: static; }
 html:has(.poste-page) { background: var(--background-alt-grey); }
+/* §STYLE-POSTE-RESUME — Le résumé d'une pièce jointe par Albert (src/poste/FenetreResume.tsx) */
+.resume-albert__chapo { font-size: 1.0625rem; line-height: 1.75rem; }
+.resume-albert__texte { white-space: pre-wrap; }
+.resume-albert__liste { margin: 0; padding-left: 1.25rem; }
+.resume-albert__liste li + li { margin-top: 0.25rem; }

@@ -19,12 +19,12 @@ export const estPdf = (p: Pick<PieceJointe, "nom" | "typeMime">) => p.typeMime =
 export const estImage = (p: Pick<PieceJointe, "nom" | "typeMime">) => p.typeMime.startsWith("image/") || /\.(png|jpe?g|tiff?|bmp|webp)$/i.test(p.nom);
 
 /** Le contenu d'une pièce jointe, prêt pour la lecture : les octets d'un PDF, ou l'image. */
-async function source(p: PieceJointe): Promise<Uint8Array | Blob> {
+export async function source(p: PieceJointe): Promise<Uint8Array | Blob> {
   const b = await transport.lireFichier(p.fichier);
   return estPdf(p) ? new Uint8Array(await b.arrayBuffer()) : b;
 }
 
-function Avance({ message, part }: { message: string; part?: number }) {
+export function Avance({ message, part }: { message: string; part?: number }) {
   return (
     <div className="lecture-avance" role="status">
       <p className="fr-text--sm fr-mb-1w">{message}</p>

@@ -872,6 +872,11 @@ const repondre = (statut: number, corps: unknown) => ({ statut, corps: JSON.stri
         case "enregistrer_fichier":
         case "ouvrir_fichier":
           return `C:\\Users\\agent\\Downloads\\${nom}`;
+        case "albert_modeles":
+          return JSON.stringify({ data: [{ id: "whisper-large-v3" }, { id: "gemma-4-31b-it" }, { id: "gpt-oss-120b" }] });
+        case "albert_discuter":
+          await new Promise((ok) => setTimeout(ok, 1200));
+          return '```json\n{"resume":"Note fictive du banc d\'essai : la DSDEN demande aux écoles de saisir leurs prévisions d\'effectifs pour la rentrée 2027. Les directeurs valident dans ONDE, puis les IEN contrôlent.","points":["Saisie des prévisions dans ONDE","Validation par les directeurs puis les IEN"],"demandes":["Saisir les prévisions avant le 16 janvier 2027"],"cites":["École fictive des Tilleuls","Circonscription fictive Nord"]}\n```';
         case "ouvrir_chemin":
         case "ouvrir_lien":
           console.info("[banc poste]", commande, args);
