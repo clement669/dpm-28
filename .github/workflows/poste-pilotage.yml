@@ -1,0 +1,58 @@
+# §POSTE-PILOTAGE-CI — Fabrique le .exe de Pilotage DPM pour Windows (poste/pilotage) sur un Windows de
+# GitHub : d'abord l'interface (npm run build:poste), puis le programme (Tauri 2). Le fichier se télécharge
+# dans l'onglet Actions, en bas de la page de l'exécution (« Pilotage-DPM-Windows »). Il n'est ni installé
+# ni signé : c'est un simple programme, qui s'appuie sur WebView2 (Edge), déjà présent sous Windows 10 et 11.
+# Il se refabrique quand le logiciel ou ses écrans propres changent, ou à la demande (« Run workflow »).
+name: Pilotage DPM pour Windows (.exe)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "poste/pilotage/**"
+      - "poste/diagnostic/src-tauri/src/reseau_windows.rs"
+      - "src/poste/**"
+      - "src/lib/poste.ts"
+      - ".github/workflows/poste-pilotage.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: poste/pilotage/src-tauri
+      - name: Construire l'interface
+        run: |
+          npm ci
+          npm run build:poste
+      - name: Fabriquer le .exe
+        working-directory: poste/pilotage
+        run: npx --yes @tauri-apps/cli@2 build --no-bundle
+      # L'empreinte SHA-256 du .exe, affichée dans le résumé et jointe au .zip : elle permet au service
+      # informatique (ou à l'antivirus) de reconnaître ce fichier précis.
+      - name: Empreinte du .exe
+        shell: pwsh
+        working-directory: poste/pilotage/src-tauri/target/release
+        run: |
+          $h = (Get-FileHash pilotage-dpm.exe -Algorithm SHA256).Hash
+          "pilotage-dpm.exe  SHA-256 : $h" | Out-File -Encoding ascii EMPREINTE-SHA256.txt
+          "Empreinte SHA-256 du .exe : ``$h``" >> $env:GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pilotage-DPM-Windows
+          path: |
+            poste/pilotage/src-tauri/target/release/pilotage-dpm.exe
+            poste/pilotage/src-tauri/target/release/EMPREINTE-SHA256.txt
+          if-no-files-found: error
+          retention-days: 30

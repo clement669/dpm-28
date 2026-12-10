@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-787 repères, en 112 domaines.
+796 repères, en 112 domaines.
 
 ## ACCUEIL
 
@@ -319,6 +319,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CONSTRUCTION` | La configuration de Vite (construction du widget) et de Vitest (tests). | `vite.config.ts` |
 | `§CONSTRUCTION-LANCEUR` | Le lanceur, qui charge toujours la dernière version publiée. | `vite.config.ts` |
 | `§CONSTRUCTION-OCR` | Version 0.20.1 : la reconnaissance de texte (Tesseract.js) servie par l'outil | `vite.config.ts` |
+| `§CONSTRUCTION-POSTE` | « vite build --mode poste » (npm run build:poste) construit l'interface du logiciel | `vite.config.ts` |
 
 ## CONTEXTE
 
@@ -421,13 +422,14 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§DEMARRAGE-APP` | L'application : son démarrage, ses états successifs, et le cadre de toutes les pages. | `src/App.tsx` |
 | `§DEMARRAGE-BIENVENUE` | La première visite : la personne complète sa fiche (prénom, nom, rôle, bureaux). | `src/ecrans/Bienvenue.tsx` |
-| `§DEMARRAGE-CONSTANTES` | Les trois valeurs que Vite inscrit dans le code au moment de la construction. | `src/global.d.ts` |
+| `§DEMARRAGE-CONSTANTES` | Les valeurs que Vite inscrit dans le code au moment de la construction. | `src/global.d.ts` |
 | `§DEMARRAGE-COQUILLE` | Le cadre commun de toutes les pages : barre du haut, bandeaux, contenu et pied. | `src/App.tsx` |
 | `§DEMARRAGE-ECRAN-INSTALLATION` | L'écran affiché quand le document ne contient pas encore tout ce qu'attend cette version. | `src/ecrans/Installation.tsx` |
 | `§DEMARRAGE-INSTALLATION` | L'administrateur a accepté la mise à jour du document : on crée ce qui manque, | `src/App.tsx` |
 | `§DEMARRAGE-PAGES-A-PART` | Lot 16, puis 0.29.3 (lot 19) : les pages lourdes ou rares se chargent à | `src/App.tsx` |
 | `§DEMARRAGE-PHASES` | Les états possibles de l'application, du chargement à l'outil prêt. | `src/App.tsx` |
 | `§DEMARRAGE-POINT-ENTREE` | Le tout premier fichier exécuté : il monte l'application dans la page. | `src/main.tsx` |
+| `§DEMARRAGE-POSTE` | Dans le logiciel pour Windows (construction « poste », voir poste/pilotage), on | `src/main.tsx` |
 | `§DEMARRAGE-SEQUENCE` | Les étapes 1 à 6 décrites en tête de fichier. Rappelée après une installation, | `src/App.tsx` |
 
 ## DIAGNOSTIC
@@ -910,6 +912,11 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§POSTE-DIAGNOSTIC-CI` | Fabrique le .exe du diagnostic du poste (poste/diagnostic) sur un Windows de | `.github/workflows/diagnostic-poste.yml` |
+| `§POSTE-ECRAN-REGLAGES` | Les réglages du logiciel du poste : l'adresse du document, la clé Grist, la clé | `src/poste/ReglagesPoste.tsx` |
+| `§POSTE-LECTURES` | Pour le logiciel du poste (poste/pilotage) : lire l'adresse d'un document Grist, et | `src/lib/poste.ts` |
+| `§POSTE-LECTURES-VERDICT` | Ce que veut dire la réponse d'une vérification. | `src/lib/poste.ts` |
+| `§POSTE-PILOTAGE-CI` | Fabrique le .exe de Pilotage DPM pour Windows (poste/pilotage) sur un Windows de | `.github/workflows/poste-pilotage.yml` |
+| `§POSTE-PONT` | Le pont entre l'interface et le programme du logiciel du poste (poste/pilotage). | `src/poste/pont.ts` |
 
 ## PRESENTATION
 
@@ -1232,6 +1239,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-PERSONNALISATION-VISUELLE` | Lot 10 : personnalisation visuelle | `src/styles/app.css` |
 | `§STYLE-PETITE-PAUSE` | Lot 7 : une petite pause | `src/styles/app.css` |
 | `§STYLE-PILOTAGE` | Pilotage | `src/styles/app.css` |
+| `§STYLE-POSTE` | Les réglages du logiciel Pilotage DPM pour Windows (src/poste/ReglagesPoste.tsx) | `src/styles/app.css` |
 | `§STYLE-PRESENTATION` | Version 0.38.1 : le mode présentation de la carte scolaire. | `src/styles/presentation.css` |
 | `§STYLE-PREVISIONS` | Version 0.35.2 : prévisions des directeurs et photos de la carte scolaire. | `src/styles/app.css` |
 | `§STYLE-PROCEDURES` | Version 0.20.2 : la bibliothèque de procédures, et l'édition à plusieurs. | `src/styles/app.css` |
@@ -1322,6 +1330,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-LOT7` | Tests du lot 7 : tirage sans répétition, temps qui passe, messages, victoires, blagues. | `src/lib/lot7.test.ts` |
 | `§TESTS-LOT8` | Tests du lot 8 : la documentation intégrée (articles, ancres, captures, liens). | `src/lib/lot8.test.ts` |
 | `§TESTS-LOT9` | Tests du lot 9 : classeur Excel, export, archives, usage anonyme et erreurs. | `src/lib/lot9.test.ts` |
+| `§TESTS-POSTE` | Tests du logiciel du poste : lecture de l'adresse du document, verdict des vérifications. | `src/lib/poste.test.ts` |
 | `§TESTS-REPERES` | Garde-fou des repères « § » : chacun est unique, et la table docs/REPERES.md | `src/lib/reperes.test.ts` |
 | `§TESTS-SCHEMA` | Tests du schéma : installation des tables sur un document vide, et mises à niveau d'une version à l'autre. | `src/grist/schema.test.ts` |
 | `§TESTS-SOCLE` | Tests du socle : sessions, connexions périmées, agents, absence de ressources extérieures. | `src/lib/lib.test.ts` |

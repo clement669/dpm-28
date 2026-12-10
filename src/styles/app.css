@@ -8006,3 +8006,28 @@ html.modale-ouverte, html.modale-ouverte body { overflow: hidden; overscroll-beh
 .fiche-cs__pied { margin-top: 0.5cm; padding-top: 0.2cm; border-top: 1px solid #ddd; font-size: 7.5pt; color: #666; }
 .fiche-cs .courbe-pj__legende { display: none; }
 .fiche-cs__legende { margin: 0; font-size: 7.5pt; color: #666; }
+
+/* ---------- Logiciel du poste ---------- */
+/* §STYLE-POSTE — Les réglages du logiciel Pilotage DPM pour Windows (src/poste/ReglagesPoste.tsx) */
+
+.poste-page { max-width: 46rem; padding-top: 2rem; padding-bottom: 3rem; }
+.poste-page__marque { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.5rem; font-weight: 700; color: var(--text-title-blue-france); }
+.poste-cle { display: flex; gap: 0.25rem; align-items: center; }
+.poste-cle .fr-input { flex: 1; margin-top: 0; }
+.poste-cle .fr-btn { flex: none; }
+.poste-enregistre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.75rem 1rem; margin-bottom: 1rem; border-radius: 0.5rem; background: var(--background-alt-grey); }
+.poste-enregistre__boutons { display: flex; gap: 0.5rem; }
+.poste-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.poste-verifs { list-style: none; padding: 0; margin: 0 0 1rem; }
+.poste-verif { display: flex; gap: 0.75rem; padding: 0.625rem 0; border-bottom: 1px solid var(--border-default-grey); }
+.poste-verif:last-child { border-bottom: none; }
+.poste-verif__icone { flex: none; color: var(--text-mention-grey); }
+.poste-verif--ok .poste-verif__icone { color: var(--text-default-success); }
+.poste-verif--ko .poste-verif__icone { color: var(--text-default-error); }
+.poste-verif--attention .poste-verif__icone { color: var(--text-default-info); }
+.poste-verif__detail { margin-top: 0.25rem; font-size: 0.875rem; }
+.poste-verif__detail code { display: block; white-space: pre-wrap; word-break: break-word; }
+.poste-verif__tourne::before { animation: poste-tourne 1.2s linear infinite; }
+@keyframes poste-tourne { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .poste-verif__tourne::before { animation: none; } }
+.poste-oubli { margin: 1.5rem 0 0.5rem; }

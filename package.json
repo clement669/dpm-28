@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:poste": "tsc --noEmit && vite build --mode poste",
     "test": "vitest run",
     "preview": "vite preview"
   },

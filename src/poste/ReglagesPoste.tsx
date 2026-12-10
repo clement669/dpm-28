@@ -1,0 +1,299 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §POSTE-ECRAN-REGLAGES — Les réglages du logiciel du poste : l'adresse du document, la clé Grist, la clé
+ * Albert, puis la vérification de chacune.
+ *
+ * C'est le premier écran au premier lancement. Les clés tapées ici partent aussitôt dans le coffre de
+ * Windows (§POSTE-PILOTAGE-COFFRE) : une fois enregistrées, l'écran ne peut plus les afficher, il dit
+ * seulement qu'elles sont là, et propose de les remplacer ou de les effacer.
+ */
+import { FormEvent, ReactNode, useCallback, useEffect, useState } from "react";
+import { analyserAdresseDocument, Lecture, lireVerification, Verification } from "../lib/poste";
+import { enregistrerReglages, lireReglages, oublier, ReglagesPoste as Reglages, verifier } from "./pont";
+
+const VERIFICATIONS: { quoi: Verification; titre: string }[] = [
+  { quoi: "profil", titre: "Clé Grist" },
+  { quoi: "document", titre: "Document Grist" },
+  { quoi: "albert", titre: "Albert" },
+];
+
+type Etat = Lecture | "en-cours";
+
+/** Un champ de clé, masqué, avec un bouton pour afficher ce que l'on a collé. */
+function ChampCle(props: { id: string; libelle: string; aide: ReactNode; valeur: string; onChange: (v: string) => void; autoFocus?: boolean }) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="fr-input-group">
+      <label className="fr-label" htmlFor={props.id}>
+        {props.libelle}
+        <span className="fr-hint-text">{props.aide}</span>
+      </label>
+      <div className="poste-cle">
+        <input
+          id={props.id}
+          className="fr-input"
+          type={visible ? "text" : "password"}
+          autoComplete="off"
+          spellCheck={false}
+          autoFocus={props.autoFocus}
+          value={props.valeur}
+          onChange={(e) => props.onChange(e.target.value)}
+        />
+        <button
+          type="button"
+          className={`fr-btn fr-btn--tertiary fr-btn--icon-left ${visible ? "fr-icon-eye-off-line" : "fr-icon-eye-line"}`}
+          aria-controls={props.id}
+          aria-pressed={visible}
+          onClick={() => setVisible(!visible)}
+        >
+          {visible ? "Masquer" : "Afficher"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Une clé déjà rangée dans le coffre : on le dit, et l'on propose de la remplacer ou de l'effacer. */
+function CleEnregistree(props: { libelle: string; onRemplacer: () => void; onEffacer: () => void }) {
+  return (
+    <div className="poste-enregistre">
+      <p className="fr-mb-0">
+        <span className="fr-icon-lock-line fr-icon--sm" aria-hidden="true" /> <strong>{props.libelle}</strong> : enregistrée dans le coffre de Windows.
+      </p>
+      <div className="poste-enregistre__boutons">
+        <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={props.onRemplacer}>Remplacer</button>
+        <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={props.onEffacer}>Effacer</button>
+      </div>
+    </div>
+  );
+}
+
+function LigneVerification({ titre, etat }: { titre: string; etat?: Etat }) {
+  const icone = !etat ? "fr-icon-subtract-line" : etat === "en-cours" ? "fr-icon-refresh-line poste-verif__tourne" : etat.niveau === "ok" ? "fr-icon-success-fill" : etat.niveau === "ko" ? "fr-icon-error-fill" : "fr-icon-info-fill";
+  const classe = !etat || etat === "en-cours" ? "" : `poste-verif--${etat.niveau}`;
+  return (
+    <li className={`poste-verif ${classe}`}>
+      <span className={`poste-verif__icone ${icone}`} aria-hidden="true" />
+      <div>
+        <strong>{titre}</strong>
+        <p className="fr-mb-0">{!etat ? "Pas encore vérifié." : etat === "en-cours" ? "Vérification en cours…" : etat.texte}</p>
+        {etat && etat !== "en-cours" && etat.detail && (
+          <details className="poste-verif__detail">
+            <summary>Détail technique</summary>
+            <code>{etat.detail}</code>
+          </details>
+        )}
+      </div>
+    </li>
+  );
+}
+
+export function ReglagesPoste() {
+  const [reglages, setReglages] = useState<Reglages | null>(null);
+  const [adresse, setAdresse] = useState("");
+  const [cleGrist, setCleGrist] = useState("");
+  const [cleAlbert, setCleAlbert] = useState("");
+  const [changerAdresse, setChangerAdresse] = useState(false);
+  const [remplacer, setRemplacer] = useState<{ grist?: boolean; albert?: boolean }>({});
+  const [etats, setEtats] = useState<Partial<Record<Verification, Etat>>>({});
+  const [chemin, setChemin] = useState("");
+  const [erreur, setErreur] = useState("");
+  const [occupe, setOccupe] = useState(false);
+  const [effacerTout, setEffacerTout] = useState(false);
+
+  const toutVerifier = useCallback(async () => {
+    setEtats({ profil: "en-cours", document: "en-cours", albert: "en-cours" });
+    // Les trois en même temps : la découverte du proxy, retenue par serveur, ne se fait qu'une fois.
+    await Promise.all(
+      VERIFICATIONS.map(async ({ quoi }) => {
+        try {
+          const r = await verifier(quoi);
+          if (r.chemin) setChemin(r.chemin);
+          setEtats((e) => ({ ...e, [quoi]: lireVerification(quoi, r) }));
+        } catch (x) {
+          setEtats((e) => ({ ...e, [quoi]: { niveau: "ko", texte: (x as Error).message } }));
+        }
+      }),
+    );
+  }, []);
+
+  useEffect(() => {
+    lireReglages()
+      .then((r) => {
+        setReglages(r);
+        if (r.serveur && r.document && r.cle_grist) void toutVerifier();
+      })
+      .catch((x) => setErreur((x as Error).message));
+  }, [toutVerifier]);
+
+  const saisieAdresse = !reglages?.document || changerAdresse;
+  const saisieGrist = !reglages?.cle_grist || remplacer.grist;
+  const saisieAlbert = !reglages?.cle_albert || remplacer.albert;
+  const adresseLue = adresse.trim() ? analyserAdresseDocument(adresse) : null;
+  const adresseFausse = Boolean(adresse.trim()) && !adresseLue;
+  const rienATaper = !adresse.trim() && !cleGrist.trim() && !cleAlbert.trim();
+
+  async function enregistrer(e: FormEvent) {
+    e.preventDefault();
+    if (adresseFausse) return;
+    setOccupe(true);
+    setErreur("");
+    try {
+      const r = await enregistrerReglages({ ...(adresseLue ?? {}), cle_grist: cleGrist, cle_albert: cleAlbert });
+      setReglages(r);
+      setAdresse("");
+      setCleGrist("");
+      setCleAlbert("");
+      setChangerAdresse(false);
+      setRemplacer({});
+      await toutVerifier();
+    } catch (x) {
+      setErreur((x as Error).message);
+    } finally {
+      setOccupe(false);
+    }
+  }
+
+  async function effacer(quoi: "grist" | "albert" | "tout") {
+    setErreur("");
+    try {
+      setReglages(await oublier(quoi));
+      setEtats({});
+      setChemin("");
+      setEffacerTout(false);
+    } catch (x) {
+      setErreur((x as Error).message);
+    }
+  }
+
+  if (!reglages) {
+    return (
+      <main className="poste-page fr-container">
+        {erreur ? <div className="fr-alert fr-alert--error"><p>{erreur}</p></div> : <p className="texte-discret">Lecture des réglages du poste…</p>}
+      </main>
+    );
+  }
+
+  const toutVert = VERIFICATIONS.slice(0, 2).every(({ quoi }) => {
+    const e = etats[quoi];
+    return e && e !== "en-cours" && e.niveau === "ok";
+  });
+
+  return (
+    <main className="poste-page fr-container">
+      <p className="poste-page__marque">
+        <span className="fr-icon-computer-line" aria-hidden="true" /> Pilotage DPM pour Windows
+      </p>
+      <h1 className="titre-page fr-mb-1w">Réglages de ce poste</h1>
+      <p className="texte-intro texte-discret">
+        Ce logiciel ouvre Pilotage DPM hors du navigateur. Il parle lui-même à Grist, avec votre clé API, et à Albert, l'IA de l'État. Vos clés
+        sont rangées dans le coffre de Windows, protégé par votre session : elles ne sont écrites dans aucun fichier.
+      </p>
+
+      <form className="bloc" onSubmit={(e) => void enregistrer(e)}>
+        <h2 className="bloc__titre"><span className="fr-icon-table-line" aria-hidden="true" /> Le document Grist</h2>
+        {saisieAdresse ? (
+          <div className={`fr-input-group ${adresseFausse ? "fr-input-group--error" : ""}`}>
+            <label className="fr-label" htmlFor="poste-adresse">
+              Adresse du document
+              <span className="fr-hint-text">Ouvrez le document dans votre navigateur, puis copiez l'adresse de la barre d'adresse et collez-la ici.</span>
+            </label>
+            <input
+              id="poste-adresse"
+              className={`fr-input ${adresseFausse ? "fr-input--error" : ""}`}
+              placeholder="https://grist.numerique.gouv.fr/o/…"
+              spellCheck={false}
+              autoFocus
+              value={adresse}
+              onChange={(e) => setAdresse(e.target.value)}
+            />
+            {adresseFausse && <p className="fr-error-text">Ce n'est pas une adresse de document Grist : elle doit ressembler à https://grist.numerique.gouv.fr/o/équipe/identifiant/Nom.</p>}
+            {adresseLue && <p className="fr-valid-text">Document {adresseLue.document}, sur {new URL(adresseLue.serveur).host}.</p>}
+          </div>
+        ) : (
+          <div className="poste-enregistre">
+            <p className="fr-mb-0">
+              Document <strong>{reglages.document}</strong>, sur {reglages.serveur.replace(/^https:\/\//, "")}.
+            </p>
+            <div className="poste-enregistre__boutons">
+              <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={() => setChangerAdresse(true)}>Changer de document</button>
+            </div>
+          </div>
+        )}
+
+        <h2 className="bloc__titre fr-mt-3w"><span className="fr-icon-lock-line" aria-hidden="true" /> Les clés</h2>
+        {saisieGrist ? (
+          <ChampCle
+            id="poste-cle-grist"
+            libelle="Clé API Grist"
+            aide={<>Dans Grist : cliquez sur votre nom en haut à droite, puis « Paramètres du profil », rubrique « Clé API ». Créez-la si besoin, puis copiez-la.</>}
+            valeur={cleGrist}
+            onChange={setCleGrist}
+            autoFocus={!saisieAdresse}
+          />
+        ) : (
+          <CleEnregistree libelle="Clé Grist" onRemplacer={() => setRemplacer({ ...remplacer, grist: true })} onEffacer={() => void effacer("grist")} />
+        )}
+        {saisieAlbert ? (
+          <ChampCle
+            id="poste-cle-albert"
+            libelle="Clé API Albert (facultative)"
+            aide="Celle que vous avez créée sur le site d'Albert, avec ProConnect. Sans elle, l'outil fonctionne, sans l'aide d'Albert."
+            valeur={cleAlbert}
+            onChange={setCleAlbert}
+          />
+        ) : (
+          <CleEnregistree libelle="Clé Albert" onRemplacer={() => setRemplacer({ ...remplacer, albert: true })} onEffacer={() => void effacer("albert")} />
+        )}
+
+        {erreur && <div className="fr-alert fr-alert--error fr-alert--sm fr-mt-2w"><p>{erreur}</p></div>}
+        {(saisieAdresse || saisieGrist || saisieAlbert) && <div className="poste-actions fr-mt-2w">
+          <button className="fr-btn fr-btn--icon-left fr-icon-save-line" type="submit" disabled={occupe || rienATaper || adresseFausse}>
+            {occupe ? "Enregistrement…" : "Enregistrer et vérifier"}
+          </button>
+          {(changerAdresse || remplacer.grist || remplacer.albert) && (
+            <button type="button" className="fr-btn fr-btn--tertiary" onClick={() => { setChangerAdresse(false); setRemplacer({}); setAdresse(""); setCleGrist(""); setCleAlbert(""); }}>
+              Annuler
+            </button>
+          )}
+        </div>}
+      </form>
+
+      <section className="bloc" aria-live="polite">
+        <h2 className="bloc__titre"><span className="fr-icon-check-line" aria-hidden="true" /> Vérifications</h2>
+        <ul className="poste-verifs">
+          {VERIFICATIONS.map(({ quoi, titre }) => <LigneVerification key={quoi} titre={titre} etat={etats[quoi]} />)}
+        </ul>
+        {chemin && <p className="texte-discret fr-text--sm fr-mb-1w">Réseau : {chemin}.</p>}
+        <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-btn--icon-left fr-icon-refresh-line" disabled={!reglages.cle_grist && !reglages.cle_albert} onClick={() => void toutVerifier()}>
+          Vérifier à nouveau
+        </button>
+      </section>
+
+      <div className={`fr-callout fr-mt-3w ${toutVert ? "fr-callout--green-emeraude" : ""}`}>
+        <p className="fr-callout__text">
+          {toutVert
+            ? "Tout est prêt de votre côté. L'outil complet s'ouvrira ici dans la prochaine version du logiciel."
+            : "Une fois la clé Grist et le document vérifiés, l'outil complet s'ouvrira ici (prochaine version du logiciel)."}
+        </p>
+      </div>
+
+      <div className="poste-oubli">
+        {effacerTout ? (
+          <p className="fr-mb-0">
+            Effacer l'adresse et les deux clés de ce poste ?{" "}
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={() => void effacer("tout")}>Oui, tout effacer</button>{" "}
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={() => setEffacerTout(false)}>Non</button>
+          </p>
+        ) : (
+          <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-delete-line" onClick={() => setEffacerTout(true)}>
+            Effacer tous les réglages de ce poste
+          </button>
+        )}
+      </div>
+      <p className="texte-discret fr-text--xs">Interface {__VERSION__} ({__COMMIT__})</p>
+    </main>
+  );
+}
