@@ -11,12 +11,15 @@
 import type { ResultatAdresse } from "./geo";
 import { decoderVue, VueCarte } from "./reperes";
 
-export type Couche = "aucune" | "secteurs" | "circonscriptions" | "bassins";
+export type Couche = "aucune" | "secteurs" | "circonscriptions" | "bassins" | "ter" | "epci";
 export const COUCHES: { id: Couche; libelle: string; aide: string }[] = [
   { id: "aucune", libelle: "Communes", aide: "Contours, population, mairie" },
   { id: "secteurs", libelle: "Secteurs de collège", aide: "D'après le fichier « Montants CM2 » importé" },
-  { id: "circonscriptions", libelle: "Circonscriptions", aide: "Déduites des écoles publiques" },
+  { id: "circonscriptions", libelle: "Circonscriptions", aide: "D'après les écoles publiques et les contours officiels de la DRANE" },
   { id: "bassins", libelle: "Bassins de formation", aide: "Déduits des établissements" },
+  // 0.45.0 (§ACADEMIE-TER, §ACADEMIE-EPCI)
+  { id: "ter", libelle: "Territoires éducatifs ruraux", aide: "D'après la DRANE Centre-Val de Loire" },
+  { id: "epci", libelle: "Intercommunalités", aide: "Communautés de communes et d'agglomération" },
 ];
 export const estCouche = (c: string | undefined): c is Couche => COUCHES.some((x) => x.id === c);
 

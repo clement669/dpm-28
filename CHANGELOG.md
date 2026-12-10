@@ -6,6 +6,19 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.45.0 — les données de l'académie (10 décembre 2026)
+
+- **Carte, circonscriptions** : les contours officiels publiés par la DRANE Centre-Val de Loire
+  (data.gouv.fr) tracent les limites et rattachent les communes sans école publique, qui restaient
+  grises. Les villes partagées entre deux circonscriptions le restent, d'après leurs écoles.
+- **Carte, deux nouvelles couches** : **Territoires éducatifs ruraux** (DRANE) et **Intercommunalités**
+  (geo.api.gouv.fr).
+- **Annuaire** : chaque fiche donne son **PIAL** (par l'établissement qui le pilote, avec un lien) et
+  son **intercommunalité** ; la recherche trouve les écoles d'un PIAL (« pial » et le nom du collège)
+  et les communes d'une intercommunalité.
+- Ces fichiers sont relus au plus une fois par mois et gardés sur le poste ; sans réponse de
+  data.gouv.fr, la carte fait comme avant.
+
 ## 0.44.2 — rechercher partout, vraiment (10 décembre 2026)
 
 - **Rechercher partout** trouve aussi les **personnes de l'annuaire** (directeurs, directrices, maires,

@@ -22,6 +22,7 @@ import { useFichesAnnuaire } from "../ecrans/Annuaire";
 import { useMessagerie } from "../hooks/useMessagerie";
 import { estAdministrateur, libelleRole, nomAgent } from "../lib/agents";
 import { communesDe } from "../lib/annuaireOutils";
+import { useCommunes } from "../technique/geo";
 import { outilsDisponibles, FAMILLES } from "../lib/boiteOutils";
 import { peutVoirDetail } from "../lib/droits";
 import { estClos } from "../lib/referentiels";
@@ -99,6 +100,9 @@ export function useResultatsPartout(requete: string, fermer: () => void): Result
   const t = useMessagerie();
   const fiches = useFichesAnnuaire();
   const communes = useMemo(() => communesDe(fiches), [fiches]);
+  // 0.45.0 : l'intercommunalité de chaque commune (geo.api.gouv.fr), cherchée et montrée avec elle.
+  const contoursCommunes = useCommunes().communes;
+  const epcis = useMemo(() => new Map(contoursCommunes.map((c) => [c.code, c.epci?.nom ?? ""])), [contoursCommunes]);
 
   return useMemo(() => {
     const moi = m.moi;
@@ -208,7 +212,7 @@ export function useResultatsPartout(requete: string, fermer: () => void): Result
 
     ajouter(
       "Communes",
-      communes.map((c) => ({ id: `c-${c.code}`, groupe: "Communes", titre: c.nom, detail: `Commune · ${c.code}`, icone: "fr-icon-map-pin-2-line", lancer: aller(lienRepere(repereCommune(c.code, c.nom))), s: score(mots, c.nom, c.code) })),
+      communes.map((c) => ({ id: `c-${c.code}`, groupe: "Communes", titre: c.nom, detail: `Commune · ${c.code}${epcis.get(c.code) ? ` · ${epcis.get(c.code)}` : ""}`, icone: "fr-icon-map-pin-2-line", lancer: aller(lienRepere(repereCommune(c.code, c.nom))), s: score(mots, c.nom, `${c.code} ${epcis.get(c.code) ?? ""}`) })),
     );
 
     ajouter(
@@ -262,7 +266,7 @@ export function useResultatsPartout(requete: string, fermer: () => void): Result
     // Le groupe dont le meilleur résultat est le meilleur passe en tête, avec dix lignes ; les autres, cinq.
     groupes.sort((a, b) => b.items[0].s - a.items[0].s);
     return groupes.flatMap((g, i) => g.items.slice(0, i === 0 ? 10 : 5).map(({ s: _s, ...x }) => x));
-  }, [requete, m.dossiers, m.taches, m.jalons, m.procedures, m.piecesJointes, m.liens, m.registre, m.courriers, m.agents, m.listes, m.evenements, m.periodes, m.moi, fiches, communes, t?.mesConversations, t?.noms, t?.statut]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [requete, m.dossiers, m.taches, m.jalons, m.procedures, m.piecesJointes, m.liens, m.registre, m.courriers, m.agents, m.listes, m.evenements, m.periodes, m.moi, fiches, communes, epcis, t?.mesConversations, t?.noms, t?.statut]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 /** La loupe de la barre du haut, pour qui préfère la souris (ou n'a pas de clavier). */

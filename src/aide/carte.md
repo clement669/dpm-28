@@ -32,7 +32,10 @@ Une seule couche de zones à la fois, à choisir dans le panneau :
 
 - **Communes** : les contours seuls ; un clic donne la population, la mairie et les établissements de la commune.
 - **Secteurs de collège** : chaque commune prend la couleur de son collège ; au survol, tout le secteur s'éclaire ; un clic donne le collège, ses communes, les habitants et les effectifs de CM2. Les communes partagées entre plusieurs collèges (Chartres, Dreux…) sont grisées et bordées de pointillés : le collège y dépend de l'adresse. Les noms des collèges apparaissent en zoomant. Quand plusieurs rentrées ont été importées, un menu **Rentrée** les propose.
-- **Circonscriptions** et **Bassins de formation** : déduits des écoles de chaque commune (annuaire de l'éducation). Une commune sans école publique reste grise : sa circonscription n'est écrite nulle part, et je n'ai pas voulu l'inventer.
+- **Circonscriptions** : d'après les écoles publiques de chaque commune (annuaire de l'éducation), ce qui permet de partager une ville entre deux circonscriptions. Une commune sans école publique prend la circonscription dont le **contour officiel** la contient (contours publiés par la DRANE Centre-Val de Loire) ; ces limites officielles sont tracées d'un trait net par-dessus.
+- **Bassins de formation** : déduits des établissements de chaque commune ; une commune sans établissement reste grise.
+- **Territoires éducatifs ruraux** : les communes de chaque TER, d'après la DRANE.
+- **Intercommunalités** : la communauté de communes ou d'agglomération de chaque commune (geo.api.gouv.fr).
 
 > 💡 Deux zones voisines n'ont jamais la même couleur. Les couleurs n'ont pas d'autre sens : c'est le nom, au survol ou sur la carte, qui fait foi.
 

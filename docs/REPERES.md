@@ -7,7 +7,18 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-846 repères, en 114 domaines.
+856 repères, en 115 domaines.
+
+## ACADEMIE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§ACADEMIE-CARTE` | 0.45.0 : contours officiels des circonscriptions et TER (DRANE), relus au plus une fois par mois. | `src/ecrans/Carte.tsx` |
+| `§ACADEMIE-CIRCONSCRIPTIONS` | Les circonscriptions de chaque commune : celles de ses écoles publiques | `src/lib/academie.ts` |
+| `§ACADEMIE-EPCI` | Les zones « intercommunalité » : celle de chaque commune, d'après geo.api.gouv.fr. | `src/lib/academie.ts` |
+| `§ACADEMIE-LECTURES` | Version 0.45.0 : les données ouvertes de la DRANE Centre-Val de Loire (data.gouv.fr), | `src/lib/academie.ts` |
+| `§ACADEMIE-SOURCES` | Version 0.45.0 : la lecture des données ouvertes de la DRANE Centre-Val de Loire. | `src/technique/academie.ts` |
+| `§ACADEMIE-TER` | Les zones « territoire éducatif rural » : une par TER, sur ses communes. | `src/lib/academie.ts` |
 
 ## ACCUEIL
 
@@ -77,6 +88,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ANNUAIRE-MAIRIES` | Une mairie de Service-Public devient une fiche. | `src/lib/annuaire.ts` |
 | `§ANNUAIRE-PAGE` | L'annuaire : la recherche, la liste, et la fiche détaillée que chacun peut compléter. | `src/ecrans/Annuaire.tsx` |
 | `§ANNUAIRE-PETIT-PLAN` | Le petit plan de situation des fiches de l'annuaire, sans bibliothèque. | `src/components/CarteIGN.tsx` |
+| `§ANNUAIRE-PIAL-EPCI` | 0.45.0 : le PIAL (par l'établissement qui le pilote) et l'intercommunalité. | `src/ecrans/Annuaire.tsx` |
 | `§ANNUAIRE-PREFIXE-SORTIE` | Lot 15 : le préfixe de sortie de la téléphonie (le « 0 » de MiCollab). | `src/technique/telephone.ts` |
 | `§ANNUAIRE-RECHERCHE` | La recherche instantanée : sans accents, mot à mot, les meilleures correspondances d'abord. | `src/lib/annuaire.ts` |
 | `§ANNUAIRE-REGLES` | Lot 14 : l'annuaire des établissements scolaires et des mairies d'Eure-et-Loir. | `src/lib/annuaire.ts` |
@@ -453,6 +465,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§DIAGNOSTIC-ACADEMIE` | 0.45.0 : les données de la DRANE sur data.gouv.fr (§ACADEMIE-SOURCES). | `src/ecrans/Diagnostic.tsx` |
 | `§DIAGNOSTIC-CARTE` | Une carte de vérification du Diagnostic : titre, statut coloré, explication, action. | `src/components/Verification.tsx` |
 | `§DIAGNOSTIC-NAVIGATEUR` | Les vérifications faites dans le navigateur, pour la page Diagnostic : | `src/lib/navigateur.ts` |
 | `§DIAGNOSTIC-PAGE` | Le Diagnostic technique : toutes les vérifications utiles en cas de souci, ou au service informatique. | `src/ecrans/Diagnostic.tsx` |
@@ -1270,6 +1283,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-JALONS` | Jalons | `src/styles/app.css` |
 | `§STYLE-JOURNAL` | Journal | `src/styles/app.css` |
 | `§STYLE-LANCEUR` | Version 0.29.6 : le menu des paramètres en familles et en vignettes, quatre par ligne. | `src/styles/app.css` |
+| `§STYLE-LIMITES-CIRCONSCRIPTIONS` | Les limites officielles des circonscriptions (DRANE), par-dessus les communes. | `src/styles/app.css` |
 | `§STYLE-LISTE-MESURES` | 0.40.0 : la liste des mesures (CTSD, CDEN), sur le modèle des fiches. | `src/styles/app.css` |
 | `§STYLE-MES-REGLAGES` | Mes réglages | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE` | Version 0.27.0 (lot 17b) : la messagerie flottante. | `src/styles/app.css` |
@@ -1373,6 +1387,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-42` | Tests de la version 0.42 : le zoom des courbes, l'extraction ONDE des prévisions. | `src/lib/lot042.test.ts` |
 | `§TESTS-0-43` | Tests de la version 0.43 : les logements neufs (Sitadel), la superposition des courbes. | `src/lib/lot043.test.ts` |
 | `§TESTS-0-44` | Tests de la version 0.44 : le rognage d'un PDF (cadres, pivotement, marges blanches). | `src/lib/lot044.test.ts` |
+| `§TESTS-0-45` | Tests de la version 0.45 : les données de la DRANE (circonscriptions, TER) et les EPCI. | `src/lib/lot045.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |

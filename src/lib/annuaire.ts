@@ -79,6 +79,8 @@ export interface Fiche {
   /** Bassin de formation (annuaire de l'éducation). */
   bassin: string;
   educationPrioritaire: string;
+  /** 0.45.0 : l'UAI de l'établissement qui pilote son PIAL (absent des copies plus anciennes). */
+  pial?: string;
   /** ULIS, SEGPA, restauration… */
   options: string[];
   horaires: Horaire[];
@@ -256,6 +258,8 @@ export interface EnregistrementEducation {
   section_internationale?: string | number | null;
   section_europeenne?: string | number | null;
   lycee_des_metiers?: string | number | null;
+  /** 0.45.0 : l'UAI de l'établissement qui pilote le PIAL (pôle inclusif d'accompagnement localisé). */
+  pial?: string | null;
 }
 
 const oui = (v: unknown) => v === 1 || v === "1" || v === true || /^oui$/i.test(String(v ?? ""));
@@ -317,6 +321,7 @@ export function depuisEducation(e: EnregistrementEducation): Fiche | null {
     circonscription: texte(e.nom_circonscription).replace(/^Circonscription d'inspection du 1er degré de /i, ""),
     bassin: texte(e.libelle_bassin_formation),
     educationPrioritaire: texte(e.appartenance_education_prioritaire),
+    pial: texte(e.pial).toUpperCase(),
     options,
     horaires: [],
     lienOfficiel: "",
@@ -437,6 +442,7 @@ const estCivilite = (s: string): Civilite => (s === "Madame" || s === "Monsieur"
 export function assembler(base: Fiche[], maires: Maire[], corrections: CorrectionAnnuaire[], nomAgent: (email: string) => string = (e) => e): Fiche[] {
   const parCommune = new Map(maires.map((m) => [m.codeCommune, m]));
   const index = indexerCorrections(corrections);
+  const nomsUai = new Map(base.map((b) => [b.uai, b.nom]));
   return base.map((f) => {
     const x: Fiche = { ...f, corrections: {} };
     const maire = f.categorie === "mairie" && f.nature === "Mairie" ? parCommune.get(f.codeCommune) : undefined;
@@ -455,7 +461,9 @@ export function assembler(base: Fiche[], maires: Maire[], corrections: Correctio
       }
     }
     x.responsable = civilite || nom ? { fonction: fonctionDe(f, civilite), civilite, nom } : null;
-    x.recherche = normaliser([x.nom, x.nature, x.commune, x.codePostal, x.uai, x.circonscription, nom, x.categorie === "mairie" ? "mairie" : ""].join(" "));
+    // 0.45.0 : « pial » et le nom de l'établissement pilote, pour trouver toutes les écoles d'un PIAL.
+    const pial = x.pial ? `pial ${nomsUai.get(x.pial) ?? ""}` : "";
+    x.recherche = normaliser([x.nom, x.nature, x.commune, x.codePostal, x.uai, x.circonscription, nom, x.categorie === "mairie" ? "mairie" : "", pial].join(" "));
     return x;
   });
 }

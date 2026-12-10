@@ -17,7 +17,7 @@
 import { useSyncExternalStore } from "react";
 import { Commune, communeCitee, lireAdresses, lireCommunes, ResultatAdresse } from "../lib/geo";
 
-export const ADRESSE_COMMUNES = "https://geo.api.gouv.fr/departements/28/communes?fields=nom,code,population,codesPostaux&format=geojson&geometry=contour";
+export const ADRESSE_COMMUNES = "https://geo.api.gouv.fr/departements/28/communes?fields=nom,code,population,codesPostaux,epci&format=geojson&geometry=contour";
 export const ADRESSE_BAN = "https://api-adresse.data.gouv.fr/search/";
 
 const CLE = "dpm-communes";
@@ -34,7 +34,9 @@ function lireCopie(): EtatCommunes | null {
   try {
     const c = JSON.parse(localStorage.getItem(CLE) ?? "null") as { communes?: Commune[]; luLe?: number } | null;
     if (!c?.communes?.length) return null;
-    return { communes: c.communes, luLe: Number(c.luLe) || null, erreur: null, enCours: false };
+    // 0.45.0 : une copie d'avant l'intercommunalité (EPCI) sert encore, mais sera relue au premier passage.
+    const avecEpci = c.communes.some((x) => "epci" in x);
+    return { communes: c.communes, luLe: avecEpci ? Number(c.luLe) || null : null, erreur: null, enCours: false };
   } catch {
     return null;
   }

@@ -24,6 +24,7 @@ import { useReseau } from "../components/IndicateurReseau";
 import { actualiserCalendrierScolaire, EtatCalendrier } from "../technique/calendrierScolaire";
 import { actualiserAnnuaire } from "../technique/annuaire";
 import { actualiserCommunes } from "../technique/geo";
+import { actualiserAcademie } from "../technique/academie";
 import { connuJusquA } from "../lib/calendrierScolaire";
 import { texteJour, depuisIso } from "../lib/conges";
 import { majVerifier, versionLogiciel } from "../poste/pont";
@@ -43,6 +44,7 @@ export function Diagnostic() {
   const [calendrier, setCalendrier] = useState(ATTENTE);
   const [annuaire, setAnnuaire] = useState(ATTENTE);
   const [carte, setCarte] = useState(ATTENTE);
+  const [academie, setAcademie] = useState(ATTENTE);
   const [sauvegarde, setSauvegarde] = useState(ATTENTE);
   const [direct, setDirect] = useState(ATTENTE);
   const [windows, setWindows] = useState<{ version: string; nouvelle: string | null } | null | undefined>(undefined);
@@ -90,6 +92,14 @@ export function Diagnostic() {
         c.erreur === null && c.communes.length
           ? { statut: "ok", message: `Contours des ${c.communes.length} communes joignables (geo.api.gouv.fr). Le fond de plan de l'IGN s'affiche dans l'outil Carte.` }
           : { statut: "attention", message: `Les contours des communes ne répondent pas (${c.erreur ?? "aucune commune reçue"}). ${c.communes.length ? "La carte utilise la dernière copie gardée sur ce poste." : "La carte s'affiche sans les communes ni les zones ; l'annuaire fonctionne."}` },
+      ),
+    );
+    // §DIAGNOSTIC-ACADEMIE — 0.45.0 : les données de la DRANE sur data.gouv.fr (§ACADEMIE-SOURCES).
+    actualiserAcademie(true).then((a) =>
+      setAcademie(
+        a.erreur === null
+          ? { statut: "ok", message: `Données de la DRANE joignables (data.gouv.fr) : ${a.circonscriptions.length} contours de circonscriptions, ${a.ter.length} communes en territoire éducatif rural.` }
+          : { statut: "attention", message: `data.gouv.fr ne répond pas (${a.erreur}). ${a.circonscriptions.length ? "La carte utilise la dernière copie gardée sur ce poste." : "La carte déduit les circonscriptions des seules écoles, sans couche TER."}` },
       ),
     );
     transport
@@ -210,6 +220,7 @@ export function Diagnostic() {
         <Verification titre="Calendrier scolaire officiel" etat={calendrier} />
         <Verification titre="Annuaire" etat={annuaire} />
         <Verification titre="Carte des communes" etat={carte} />
+        <Verification titre="Données de l'académie" etat={academie} />
         <Verification
           titre="Coupures de réseau"
           etat={

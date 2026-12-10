@@ -33,6 +33,8 @@ import { centreCommune, Commune, plusProches, ResultatAdresse, texteDistance, vo
 import { COUCHES, Couche, estCouche, lireCible, ressembleAUneAdresse, Selection } from "../lib/carte";
 import { cleCollege, colorierZones, Secteur, ZoneCommune, zonesDepuisAnnuaire, zonesSecteurs } from "../lib/secteurs";
 import { useAnnuaireOfficiel } from "../technique/annuaire";
+import { actualiserAcademie, useAcademie } from "../technique/academie";
+import { circonscriptionsDesCommunes, zonesEpci, zonesTer } from "../lib/academie";
 import { actualiserCommunes, chercherAdresse, useCommunes } from "../technique/geo";
 import { usePrefixeSortie } from "../technique/telephone";
 import { FicheAnnuaire, icone, useFichesAnnuaire } from "./Annuaire";
@@ -53,8 +55,8 @@ const LIMITES_28: L.LatLngBoundsExpression = [[47.95, 0.75], [48.95, 1.99]];
 const RAYONS: Record<Categorie, number> = { ecole: 5, college: 7, lycee: 8, autre: 5, mairie: 4.5 };
 const NB_COULEURS = 10;
 
-const TITRE_ZONE: Record<Couche, string> = { aucune: "", secteurs: "Collège de secteur", circonscriptions: "Circonscription", bassins: "Bassin de formation" };
-const TITRES_ZONES: Record<Couche, string> = { aucune: "", secteurs: "Collèges de secteur", circonscriptions: "Circonscriptions", bassins: "Bassins de formation" };
+const TITRE_ZONE: Record<Couche, string> = { aucune: "", secteurs: "Collège de secteur", circonscriptions: "Circonscription", bassins: "Bassin de formation", ter: "Territoire éducatif rural", epci: "Intercommunalité" };
+const TITRES_ZONES: Record<Couche, string> = { aucune: "", secteurs: "Collèges de secteur", circonscriptions: "Circonscriptions", bassins: "Bassins de formation", ter: "Territoires éducatifs ruraux", epci: "Intercommunalités" };
 
 const CLE_COUCHE = "dpm-carte-couche";
 /** 0.37.0 : l'évolution des écoles sur trois ans (mesure, présentation, lissage). */
@@ -168,13 +170,19 @@ export function Carte({ cible }: { cible?: string }) {
   const contours = useRef(new Map<string, L.Path>());
 
   const parCode = useMemo(() => new Map(communes.map((c) => [c.code, c])), [communes]);
+  // §ACADEMIE-CARTE — 0.45.0 : contours officiels des circonscriptions et TER (DRANE), relus au plus une fois par mois.
+  const academie = useAcademie();
+  useEffect(() => void actualiserAcademie(), []);
+  const limitesCirco = useRef<L.GeoJSON | null>(null);
   const voisines = useMemo(() => voisinages(communes), [communes]);
   const zones = useMemo(() => {
     if (couche === "secteurs") return zonesSecteurs(m.secteurs, annee, fiches);
-    if (couche === "circonscriptions") return zonesDepuisAnnuaire(fiches, "circonscription");
+    if (couche === "circonscriptions") return circonscriptionsDesCommunes(zonesDepuisAnnuaire(fiches, "circonscription"), academie.circonscriptions, communes, fiches);
     if (couche === "bassins") return zonesDepuisAnnuaire(fiches, "bassin");
+    if (couche === "ter") return zonesTer(academie.ter);
+    if (couche === "epci") return zonesEpci(communes);
     return new Map<string, ZoneCommune[]>();
-  }, [couche, m.secteurs, annee, fiches]);
+  }, [couche, m.secteurs, annee, fiches, academie, communes]);
   const couleurs = useMemo(() => colorierZones(zones, voisines, NB_COULEURS), [zones, voisines]);
   /** Pour chaque zone : ses communes. */
   const membres = useMemo(() => {
@@ -249,6 +257,18 @@ export function Carte({ cible }: { cible?: string }) {
       carte.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    const c = carte.current;
+    limitesCirco.current?.remove();
+    limitesCirco.current = null;
+    if (!c || couche !== "circonscriptions" || !academie.circonscriptions.length) return;
+    // Les limites officielles, tracées par-dessus les communes coloriées : un trait net, sans réagir à la souris.
+    limitesCirco.current = L.geoJSON(
+      { type: "FeatureCollection", features: academie.circonscriptions.map((x) => ({ type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: x.polygones } })) } as GeoJSON.FeatureCollection,
+      { interactive: false, style: () => ({ className: "limite-circonscription", weight: 2.5, fill: false }) },
+    ).addTo(c);
+  }, [couche, academie.circonscriptions, communes.length]);
 
   // Contours des communes : créés une fois ; leur aspect suit la couche choisie (classes CSS).
   useEffect(() => {
@@ -665,7 +685,7 @@ const echapper = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<"
 function infobulle(x: Commune, zs: ZoneCommune[], couche: Couche): string {
   const nom = `<strong>${echapper(x.nom)}</strong>`;
   if (couche === "aucune") return `${nom}${x.population ? ` · ${x.population.toLocaleString("fr-FR")} hab.` : ""}`;
-  if (!zs.length) return `${nom}<br>${couche === "circonscriptions" ? "Pas d'école publique : circonscription non déduite" : couche === "bassins" ? "Pas d'établissement : bassin non déduit" : "Pas de collège de secteur connu"}`;
+  if (!zs.length) return `${nom}<br>${couche === "circonscriptions" ? "Circonscription inconnue" : couche === "bassins" ? "Pas d'établissement : bassin non déduit" : couche === "ter" ? "Hors territoire éducatif rural" : couche === "epci" ? "Intercommunalité inconnue" : "Pas de collège de secteur connu"}`;
   return `${nom}<br>${zs.map((z) => echapper(z.libelle)).join("<br>")}`;
 }
 
@@ -948,7 +968,8 @@ function DetailZone({ zone, codes, couche, zones, parCode, secteurs, annee, tout
   for (const s of lignes) if (s.codeCommune && s.origine === "secteur" && s.effectif !== null) effectif.set(s.codeCommune, (effectif.get(s.codeCommune) ?? 0) + s.effectif);
   const total = lignes.some((s) => s.effectif !== null) ? lignes.reduce((t, s) => t + (s.effectif ?? 0), 0) : null;
   const horsSecteur = lignes.filter((s) => s.origine === "hors-secteur" || !s.codeCommune).reduce((t, s) => t + (s.effectif ?? 0), 0);
-  const ecoles = couche !== "secteurs" ? toutes.filter((f) => f.categorie === "ecole" && (couche === "circonscriptions" ? f.circonscription : f.bassin) === zone.cle).length : 0;
+  const dansLaZone = new Set(codes);
+  const ecoles = couche === "secteurs" ? 0 : toutes.filter((f) => f.categorie === "ecole" && (couche === "circonscriptions" ? f.circonscription === zone.cle : couche === "bassins" ? f.bassin === zone.cle : dansLaZone.has(f.codeCommune))).length;
   const triees = [...codes].sort((a, b) => (effectif.get(b) ?? 0) - (effectif.get(a) ?? 0) || (parCode.get(a)?.nom ?? "").localeCompare(parCode.get(b)?.nom ?? "", "fr"));
   const habitants = codes.reduce((t, k) => t + (parCode.get(k)?.population ?? 0), 0);
   return (

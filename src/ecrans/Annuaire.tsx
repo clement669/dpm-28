@@ -31,6 +31,7 @@ import { horodatage } from "../lib/dates";
 import { zonesSecteurs } from "../lib/secteurs";
 import { aller, lienVers } from "../navigation";
 import { actualiserAnnuaire, useAnnuaireOfficiel } from "../technique/annuaire";
+import { useCommunes } from "../technique/geo";
 import { usePrefixeSortie } from "../technique/telephone";
 import { OptionAffichage, SelecteurAffichage } from "../components/SelecteurAffichage";
 
@@ -536,6 +537,8 @@ export function FicheAnnuaire({ fiche: f, fiches, onFermer, onVoirCarte }: { fic
   const historique = useSeries();
   const constatsFiche = useMemo(() => derniersConstats(m.constats.filter((c) => c.uai === f.uai)), [m.constats, f.uai]);
   const mairie = f.categorie !== "mairie" ? mairieDe(fiches, f.codeCommune) : undefined;
+  const pial = f.pial ? { uai: f.pial, fiche: fiches.find((x) => x.uai === f.pial) } : null;
+  const epci = useCommunes().communes.find((c) => c.code === f.codeCommune)?.epci ?? null;
   const voisins = etablissementsDe(fiches, f.codeCommune).filter((x) => x.cle !== f.cle);
   // Collège(s) de secteur de la commune, d'après la dernière rentrée importée.
   const derniere = m.secteurs.reduce((a, s) => (s.annee > a ? s.annee : a), "");
@@ -639,11 +642,19 @@ export function FicheAnnuaire({ fiche: f, fiches, onFermer, onVoirCarte }: { fic
           </section>
         )}
 
-        {(f.circonscription || f.bassin || secteur.length > 0 || mairie || voisins.length > 0) && (
+        {(f.circonscription || f.bassin || pial || epci || secteur.length > 0 || mairie || voisins.length > 0) && (
           <section className="fiche-annuaire__bloc" aria-labelledby="fa-autour">
             <h3 className="fiche-annuaire__titre" id="fa-autour">Autour</h3>
             {f.circonscription && <p className="fr-text--sm fr-mb-1w"><span className="texte-discret">Circonscription :</span> {f.circonscription}</p>}
             {f.bassin && <p className="fr-text--sm fr-mb-1w"><span className="texte-discret">Bassin de formation :</span> {f.bassin}</p>}
+            {/* §ANNUAIRE-PIAL-EPCI — 0.45.0 : le PIAL (par l'établissement qui le pilote) et l'intercommunalité. */}
+            {pial && (
+              <p className="fr-text--sm fr-mb-1w">
+                <span className="texte-discret">PIAL :</span>{" "}
+                {pial.fiche ? (pial.fiche.cle === f.cle ? `piloté par cet établissement` : <a href={`#/annuaire/${encodeURIComponent(pial.fiche.cle)}`}>{pial.fiche.nom}</a>) : pial.uai}
+              </p>
+            )}
+            {epci && <p className="fr-text--sm fr-mb-1w"><span className="texte-discret">Intercommunalité :</span> {epci.nom}</p>}
             {secteur.length > 0 && (
               <p className="fr-text--sm fr-mb-1w">
                 <span className="texte-discret">{secteur.length > 1 ? `Collèges de secteur de la commune (rentrée ${derniere}, selon l'adresse) :` : `Collège de secteur de la commune (rentrée ${derniere}) :`}</span>{" "}

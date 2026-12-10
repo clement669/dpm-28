@@ -4877,6 +4877,8 @@ a.document__titre { color: var(--text-action-high-blue-france); }
 /* Étiquettes : toujours visibles pour les zones peu nombreuses ; à partir du zoom 10 pour les secteurs. */
 .carte-outil--circonscriptions .etiquette-zone span,
 .carte-outil--bassins .etiquette-zone span,
+.carte-outil--ter .etiquette-zone span,
+.carte-outil--epci .etiquette-zone span,
 .carte-outil__carte--proche .etiquette-zone span { display: block; }
 
 .repere-adresse { color: #e1000f; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
@@ -8212,3 +8214,6 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
    zone qui se renforce, en bleu France. */
 .carte-outil .leaflet-interactive:focus { outline: none; }
 .carte-outil .contour-commune:focus-visible { stroke: var(--border-active-blue-france); stroke-opacity: 1; stroke-width: 3px; }
+/* §STYLE-LIMITES-CIRCONSCRIPTIONS — Les limites officielles des circonscriptions (DRANE), par-dessus les communes. */
+.limite-circonscription { stroke: #161616; stroke-opacity: 0.75; stroke-linejoin: round; pointer-events: none; }
+:root[data-fr-theme="dark"] .limite-circonscription { stroke: #f6f6f6; }

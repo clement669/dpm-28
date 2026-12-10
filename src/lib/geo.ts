@@ -21,6 +21,8 @@ export interface Commune {
   nom: string;
   population: number | null;
   codesPostaux: string[];
+  /** 0.45.0 : l'intercommunalité (EPCI) de la commune, quand geo.api.gouv.fr la donne. */
+  epci?: { code: string; nom: string } | null;
   /** Polygones (anneaux de points [lon, lat]), simplifiés. */
   polygones: Point[][][];
 }
@@ -71,7 +73,7 @@ export function simplifier(points: Point[], tolerance: number): Point[] {
 const arrondi = (p: Point): Point => [Math.round(p[0] * 1e5) / 1e5, Math.round(p[1] * 1e5) / 1e5];
 
 interface EntiteGeo {
-  properties?: { code?: string; nom?: string; population?: number; codesPostaux?: string[] };
+  properties?: { code?: string; nom?: string; population?: number; codesPostaux?: string[]; epci?: { code?: string; nom?: string } | null };
   geometry?: { type?: string; coordinates?: unknown };
 }
 
@@ -90,6 +92,7 @@ export function lireCommunes(geojson: { features?: EntiteGeo[] }, tolerance = 0.
         nom: String(f.properties?.nom ?? ""),
         population: typeof f.properties?.population === "number" ? f.properties.population : null,
         codesPostaux: f.properties?.codesPostaux ?? [],
+        epci: f.properties?.epci?.code && f.properties.epci.nom ? { code: String(f.properties.epci.code), nom: String(f.properties.epci.nom) } : null,
         polygones: brut.map((poly) => poly.map((anneau) => simplifier(anneau, tolerance).map(arrondi))),
       };
     })

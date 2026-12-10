@@ -61,6 +61,7 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   d'emblée dans le logiciel, menu rabattable, plein écran avec menu flottant « verre » déplaçable ; survol
   moins envahissant à fort zoom (§CARTE-SURVOL-PROCHE).
 - **0.6.2 (10 déc. 2026)** : cœur 0.44.2 (recherche élargie, plus de rectangle noir sur la carte).
+- **0.7.0 (10 déc. 2026)** : cœur 0.45.0 (données de l'académie : circonscriptions officielles, TER, EPCI, PIAL).
 
 ## Publier une nouvelle version
 
