@@ -7,10 +7,11 @@ Une seule recherche pour tout l'outil : **Ctrl K** (ou **⌘ K** sur Mac), depui
 ## Ce qu'elle trouve {#sources}
 
 - les **pages** de l'outil (« congés », « carte », « réglages », « installer »…), toutes celles du menu des paramètres, et deux gestes : **Visite guidée** et **Un avis, un souci ?** ;
-- les **dossiers**, par leur titre, et leurs **tâches** et **jalons** quand vous voyez le détail du dossier ;
+- les **dossiers**, par leur titre (et leur description quand vous en voyez le détail), et leurs **tâches**, **jalons**, **pièces jointes** (par leur nom et le début de leur texte) et **liens** quand vous voyez le détail du dossier ;
+- les **courriers** : le registre du courrier départ (objet, destinataires) et les modèles de courrier ;
 - les **écrits** : procédures et documents ;
 - le **calendrier** et les **tableaux de congés** ;
-- les **établissements** et les **communes** de l'annuaire (par le nom, la commune ou l'UAI) ;
+- les **établissements** et les **communes** de l'annuaire (par le nom, la commune, l'UAI, la note de l'équipe, ou le nom du directeur, de la directrice ou du maire : la personne s'affiche alors sous le résultat) ;
 - les **collègues** : Entrée ouvre une conversation avec la personne dans la [messagerie](aide:messagerie) ;
 - vos **conversations** de la messagerie, par leur titre ;
 - vos **listes** et celles de l'équipe ;

@@ -6,6 +6,15 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.44.2 — rechercher partout, vraiment (10 décembre 2026)
+
+- **Rechercher partout** trouve aussi les **personnes de l'annuaire** (directeurs, directrices, maires,
+  par leur nom), la note de l'équipe sur une fiche, la **description** des dossiers, leurs **pièces
+  jointes** (nom et début du texte) et leurs **liens**, le **registre du courrier départ** et les
+  **modèles de courrier**. Toujours selon les droits habituels.
+- **Carte** : plus de rectangle noir autour d'une commune cliquée ; au clavier, c'est le contour de la
+  commune qui se renforce.
+
 ## 0.44.1 — la carte en plus grand (10 décembre 2026)
 
 - **Carte** : le menu de gauche se rabat (bouton en haut à droite de la carte), et un **plein écran**

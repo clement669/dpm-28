@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-843 repères, en 114 domaines.
+846 repères, en 114 domaines.
 
 ## ACCUEIL
 
@@ -1018,8 +1018,10 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§RECHERCHE-CLASSEMENT` | Un score : 0 si un mot manque, plus haut si le titre commence par un mot. | `src/components/RecherchePartout.tsx` |
+| `§RECHERCHE-COURRIERS` | 0.44.2 : le registre du courrier départ (objet, destinataires) et les modèles de courrier. | `src/components/RecherchePartout.tsx` |
 | `§RECHERCHE-ENTETE-POSTE` | Lot B du logiciel pour Windows : quand l'en-tête a la place (§STYLE-POSTE-RECHERCHE), | `src/components/RecherchePartout.tsx` |
 | `§RECHERCHE-PARTOUT` | Depuis 0.29.0 (lot 19), Ctrl + K (ou la loupe de la barre du haut) est pour | `src/components/Console.tsx` |
+| `§RECHERCHE-PIECES` | 0.44.2 : les pièces jointes des dossiers visibles, par leur nom et le début de leur | `src/components/RecherchePartout.tsx` |
 | `§RECHERCHE-SOURCES` | Version 0.29.0 (lot 19) : ce que « Rechercher partout » sait trouver. | `src/components/RecherchePartout.tsx` |
 
 ## REDACTION
@@ -1222,6 +1224,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-CARTE` | Lot 15 : l'outil Carte, ses zones colorées et leurs étiquettes | `src/styles/app.css` |
 | `§STYLE-CARTE-AGRANDIR` | La carte en plus grand (src/ecrans/Carte.tsx, §CARTE-AGRANDIR), dans le widget comme | `src/styles/app.css` |
 | `§STYLE-CARTE-EVOLUTION` | Version 0.37.0 : l'évolution des écoles sur la carte. | `src/styles/app.css` |
+| `§STYLE-CARTE-FOCUS` | Un clic sur une commune lui donnait le focus, et le navigateur traçait alors un rectangle | `src/styles/app.css` |
 | `§STYLE-CARTE-SCOLAIRE` | Version 0.34.0 : la page « Carte scolaire ». | `src/styles/app.css` |
 | `§STYLE-CARTE-SURVOL-PROCHE` | Très près (zoom 12 et plus, §CARTE-SURVOL-PROCHE) : au survol, un contour renforcé et un | `src/styles/app.css` |
 | `§STYLE-CARTES-DOSSIERS` | Cartes de dossiers | `src/styles/app.css` |

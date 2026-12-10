@@ -142,7 +142,8 @@ export function useResultatsPartout(requete: string, fermer: () => void): Result
         icone: "fr-icon-folder-2-line",
         lancer: aller(`#/dossiers/${d.id}`),
         // Les dossiers en cours passent devant les dossiers clos.
-        s: score(mots, d.titre, d.bureauPilote) * (estClos(d.avancement) ? 0.8 : 1),
+        // 0.44.2 : la description aussi, pour qui voit le détail du dossier.
+        s: score(mots, d.titre, `${d.bureauPilote} ${peutVoirDetail(moi, d, m.taches) ? d.description : ""}`) * (estClos(d.avancement) ? 0.8 : 1),
       })),
     );
 
@@ -154,6 +155,23 @@ export function useResultatsPartout(requete: string, fermer: () => void): Result
       ...m.jalons
         .filter((x) => visibles.has(x.dossier))
         .map((x) => ({ id: `j-${x.id}`, groupe: "Tâches et jalons", titre: x.titre, detail: `Jalon · ${visibles.get(x.dossier)!.titre}`, icone: "fr-icon-flag-line", lancer: aller(`#/dossiers/${x.dossier}`), s: score(mots, x.titre) })),
+    ]);
+
+    // §RECHERCHE-PIECES — 0.44.2 : les pièces jointes des dossiers visibles, par leur nom et le début de leur
+    // texte (lu à l'ajout, §NUMERISATION-PREPARER) ; les liens, par leur titre et leur adresse.
+    ajouter("Pièces jointes et liens", [
+      ...m.piecesJointes
+        .filter((x) => visibles.has(x.dossier))
+        .map((x) => ({ id: `pj-${x.id}`, groupe: "Pièces jointes et liens", titre: x.nom, detail: `Pièce jointe · ${visibles.get(x.dossier)!.titre}`, icone: "fr-icon-attachment-line", lancer: aller(`#/dossiers/${x.dossier}`), s: score(mots, x.nom, x.texte.slice(0, 4000)) * 0.9 })),
+      ...m.liens
+        .filter((x) => visibles.has(x.dossier))
+        .map((x) => ({ id: `li-${x.id}`, groupe: "Pièces jointes et liens", titre: x.titre || x.adresse, detail: `Lien · ${visibles.get(x.dossier)!.titre}`, icone: "fr-icon-link", lancer: aller(`#/dossiers/${x.dossier}`), s: score(mots, x.titre, x.adresse) * 0.9 })),
+    ]);
+
+    // §RECHERCHE-COURRIERS — 0.44.2 : le registre du courrier départ (objet, destinataires) et les modèles de courrier.
+    ajouter("Courriers", [
+      ...m.registre.map((x) => ({ id: `r-${x.id}`, groupe: "Courriers", titre: x.objet || "Courrier sans objet", detail: `Registre · ${x.destinataires}`.slice(0, 120), icone: "fr-icon-draft-line", lancer: aller(`#/registre/${x.id}`), s: score(mots, x.objet, x.destinataires) })),
+      ...m.courriers.map((x) => ({ id: `mc-${x.id}`, groupe: "Courriers", titre: x.titre, detail: "Modèle de courrier", icone: "fr-icon-mail-line", lancer: aller("#/courriers"), s: score(mots, x.titre, x.objet) * 0.9 })),
     ]);
 
     ajouter(
@@ -173,7 +191,18 @@ export function useResultatsPartout(requete: string, fermer: () => void): Result
       "Établissements",
       fiches.map((f) => {
         const r = repereFiche(f);
-        return { id: `f-${f.cle}`, groupe: "Établissements", titre: f.nom, detail: r.detail, icone: "fr-icon-building-line", lancer: aller(lienRepere(r)), s: score(mots, f.nom, `${f.commune} ${f.uai} ${(f as { direction?: string }).direction ?? ""}`) };
+        // 0.44.2 : le nom du directeur, de la directrice, du maire… (§RECHERCHE-PERSONNES) ; montré quand c'est lui qu'on cherche.
+        const personne = f.responsable?.nom ?? "";
+        const parLaPersonne = personne !== "" && mots.some((x) => normaliser(personne).includes(x));
+        return {
+          id: `f-${f.cle}`,
+          groupe: "Établissements",
+          titre: f.nom,
+          detail: parLaPersonne ? `${r.detail} · ${f.responsable!.fonction} : ${personne}` : r.detail,
+          icone: "fr-icon-building-line",
+          lancer: aller(lienRepere(r)),
+          s: score(mots, f.nom, `${f.commune} ${f.uai} ${personne} ${f.responsable?.fonction ?? ""} ${f.note}`),
+        };
       }),
     );
 
@@ -233,7 +262,7 @@ export function useResultatsPartout(requete: string, fermer: () => void): Result
     // Le groupe dont le meilleur résultat est le meilleur passe en tête, avec dix lignes ; les autres, cinq.
     groupes.sort((a, b) => b.items[0].s - a.items[0].s);
     return groupes.flatMap((g, i) => g.items.slice(0, i === 0 ? 10 : 5).map(({ s: _s, ...x }) => x));
-  }, [requete, m.dossiers, m.taches, m.jalons, m.procedures, m.agents, m.listes, m.evenements, m.periodes, m.moi, fiches, communes, t?.mesConversations, t?.noms, t?.statut]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [requete, m.dossiers, m.taches, m.jalons, m.procedures, m.piecesJointes, m.liens, m.registre, m.courriers, m.agents, m.listes, m.evenements, m.periodes, m.moi, fiches, communes, t?.mesConversations, t?.noms, t?.statut]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 /** La loupe de la barre du haut, pour qui préfère la souris (ou n'a pas de clavier). */

@@ -8207,3 +8207,8 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .carte-outil__carte--tres-proche .contour-commune.zone--choisie { fill-opacity: 0.12; stroke-width: 3.5px; }
 .carte-outil__carte--tres-proche .contour-commune.zone--partagee.zone--choisie { fill-opacity: 0.08; }
 @keyframes passage-zone { from { fill-opacity: 0.3; } }
+/* §STYLE-CARTE-FOCUS — Un clic sur une commune lui donnait le focus, et le navigateur traçait alors un rectangle
+   noir autour de sa boîte englobante. Plus de rectangle à la souris ; au clavier, c'est le contour même de la
+   zone qui se renforce, en bleu France. */
+.carte-outil .leaflet-interactive:focus { outline: none; }
+.carte-outil .contour-commune:focus-visible { stroke: var(--border-active-blue-france); stroke-opacity: 1; stroke-width: 3px; }

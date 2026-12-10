@@ -60,6 +60,7 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
 - **0.6.1 (10 déc. 2026)** : carte en plus grand (cœur 0.44.1, §CARTE-AGRANDIR, §STYLE-CARTE-AGRANDIR) : élargie
   d'emblée dans le logiciel, menu rabattable, plein écran avec menu flottant « verre » déplaçable ; survol
   moins envahissant à fort zoom (§CARTE-SURVOL-PROCHE).
+- **0.6.2 (10 déc. 2026)** : cœur 0.44.2 (recherche élargie, plus de rectangle noir sur la carte).
 
 ## Publier une nouvelle version
 
