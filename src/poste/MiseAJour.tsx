@@ -4,8 +4,9 @@
  *
  * §POSTE-MAJ — Les mises à jour du logiciel, côté interface (§POSTE-PILOTAGE-MAJ pour le programme).
  *
- * Deux endroits : un bandeau discret en bas de l'outil quand une nouvelle version existe (vérifiée une
- * fois, peu après le démarrage), et une section des réglages du poste pour vérifier à la demande.
+ * Trois endroits : un bandeau discret en bas de l'outil quand une nouvelle version existe (vérifiée une
+ * fois, peu après le démarrage), un bouton rond dans l'en-tête pour vérifier à la demande (le bandeau
+ * donne alors la réponse, même « à jour »), et une section des réglages du poste.
  * L'installation ne part jamais seule : c'est l'agent qui clique sur « Mettre à jour ».
  */
 import { useCallback, useEffect, useState } from "react";
@@ -44,17 +45,66 @@ function useMiseAJour() {
 /** Le délai avant la vérification au démarrage : l'outil se charge d'abord. */
 const DELAI_DEMARRAGE_MS = 20000;
 
-/** Le bandeau « Nouvelle version », en bas de l'outil. Ne dit rien si tout est à jour ou injoignable. */
+/** Le bouton de l'en-tête prévient le bandeau par cet événement (§POSTE-BOUTON-MAJ). */
+const DEMANDE = "dpm-poste-maj-demandee";
+
+/**
+ * §POSTE-BOUTON-MAJ — Le bouton rond de l'en-tête : « Rechercher une mise à jour ». La réponse arrive
+ * dans le bandeau du bas : « à jour », « disponible » (avec « Mettre à jour ») ou l'erreur.
+ */
+export function BoutonMiseAJour() {
+  return (
+    <button
+      type="button"
+      className="rond fr-icon-refresh-line"
+      title="Rechercher une mise à jour du logiciel"
+      aria-label="Rechercher une mise à jour du logiciel"
+      onClick={() => window.dispatchEvent(new Event(DEMANDE))}
+    />
+  );
+}
+
+/** Le délai pendant lequel « C'est la dernière version » reste affiché après une recherche demandée. */
+const DUREE_A_JOUR_MS = 6000;
+
+/**
+ * Le bandeau « Nouvelle version », en bas de l'outil. Après la vérification du démarrage, il ne dit rien
+ * si tout est à jour ou injoignable ; après une recherche demandée (bouton de l'en-tête), il répond toujours.
+ */
 export function BandeauMiseAJour() {
   const { etat, verifier, installer } = useMiseAJour();
   const [ferme, setFerme] = useState(false);
+  const [demande, setDemande] = useState(false);
+  const [version, setVersion] = useState("");
   useEffect(() => {
     const t = window.setTimeout(() => void verifier(), DELAI_DEMARRAGE_MS);
-    return () => window.clearTimeout(t);
+    const surDemande = () => {
+      setFerme(false);
+      setDemande(true);
+      void verifier();
+    };
+    window.addEventListener(DEMANDE, surDemande);
+    versionLogiciel().then(setVersion, () => setVersion(""));
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener(DEMANDE, surDemande);
+    };
   }, [verifier]);
-  if (ferme || (etat.phase !== "disponible" && etat.phase !== "installation" && !(etat.phase === "erreur" && etat.message.startsWith("La mise à jour")))) return null;
+  useEffect(() => {
+    if (!demande || etat.phase !== "a-jour") return;
+    const t = window.setTimeout(() => setDemande(false), DUREE_A_JOUR_MS);
+    return () => window.clearTimeout(t);
+  }, [demande, etat]);
+  const visible =
+    etat.phase === "disponible" ||
+    etat.phase === "installation" ||
+    (etat.phase === "erreur" && (demande || etat.message.startsWith("La mise à jour"))) ||
+    (demande && (etat.phase === "recherche" || etat.phase === "a-jour"));
+  if (ferme || !visible) return null;
   return (
-    <div className={`poste-bandeau fr-alert fr-alert--sm ${etat.phase === "erreur" ? "fr-alert--error" : "fr-alert--info"}`} role="status">
+    <div className={`poste-bandeau fr-alert fr-alert--sm ${etat.phase === "erreur" ? "fr-alert--error" : etat.phase === "a-jour" ? "fr-alert--success" : "fr-alert--info"}`} role="status">
+      {etat.phase === "recherche" && <p>Recherche d'une nouvelle version…</p>}
+      {etat.phase === "a-jour" && <p>Pilotage DPM pour Windows est à jour{version ? ` (version ${version})` : ""}.</p>}
       {etat.phase === "disponible" && (
         <>
           <p>La version {etat.version} de Pilotage DPM pour Windows est disponible.</p>
@@ -63,8 +113,8 @@ export function BandeauMiseAJour() {
       )}
       {etat.phase === "installation" && <p>Installation de la version {etat.version}… Le logiciel va redémarrer.</p>}
       {etat.phase === "erreur" && <p>{etat.message}</p>}
-      {etat.phase !== "installation" && (
-        <button type="button" className="fr-btn--close fr-btn" title="Plus tard" onClick={() => setFerme(true)}>Plus tard</button>
+      {etat.phase !== "installation" && etat.phase !== "recherche" && (
+        <button type="button" className="fr-btn--close fr-btn" title={etat.phase === "disponible" ? "Plus tard" : "Fermer"} onClick={() => setFerme(true)}>{etat.phase === "disponible" ? "Plus tard" : "Fermer"}</button>
       )}
     </div>
   );

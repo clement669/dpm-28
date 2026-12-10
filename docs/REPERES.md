@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-830 repères, en 114 domaines.
+831 repères, en 114 domaines.
 
 ## ACCUEIL
 
@@ -927,6 +927,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§POSTE-BARRE` | Dans le logiciel pour Windows, l'en-tête sert aussi à déplacer la fenêtre (double-clic : | `src/components/BarreHaute.tsx` |
+| `§POSTE-BOUTON-MAJ` | Le bouton rond de l'en-tête : « Rechercher une mise à jour ». La réponse arrive | `src/poste/MiseAJour.tsx` |
 | `§POSTE-BOUTON-PLEIN-ECRAN` | Fenêtre ordinaire : un bouton rond dans l'en-tête, à côté de la cloche, pour | `src/poste/CommandesFenetre.tsx` |
 | `§POSTE-COMMANDES-FENETRE` | Les commandes de la fenêtre, au bout de l'en-tête, en plein écran fenêtré | `src/poste/CommandesFenetre.tsx` |
 | `§POSTE-DEFILEMENT` | Le défilement doux à la molette, dans le logiciel pour Windows seulement. | `src/poste/defilement.ts` |

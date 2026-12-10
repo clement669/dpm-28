@@ -8,6 +8,7 @@
  * des paramètres est aussi le plan du site : toute nouvelle page doit y trouver sa place.
  */
 import { BoutonPleinEcran, CommandesFenetre } from "../poste/CommandesFenetre";
+import { BoutonMiseAJour } from "../poste/MiseAJour";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { Avatar } from "./Avatar";
 import { lancerVisite } from "./Visite";
@@ -159,6 +160,7 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
 
       <div className="barre__actions" ref={zone}>
         {avant}
+        {__POSTE__ && <BoutonMiseAJour />}
         {__POSTE__ && <BoutonPleinEcran />}
         <button
           className={`rond ${nonLues ? "fr-icon-notification-3-fill rond--alerte" : "fr-icon-notification-3-line"}`}

@@ -48,6 +48,8 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   (§POSTE-BOUTON-PLEIN-ECRAN) et entrée « Poste » dans Paramètres, à la place d'« Installer »
   (§POSTE-PARAMETRES). Diagnostic adapté au logiciel (§DIAGNOSTIC-POSTE) : versions du cœur et de Windows,
   « Recharger l'outil » seul, messages Grist, Signal et sauvegarde propres au logiciel.
+- **0.4.5 (10 déc. 2026)** : bouton rond « Rechercher une mise à jour » dans l'en-tête (§POSTE-BOUTON-MAJ) ;
+  le bandeau du bas répond alors toujours : à jour (6 s), disponible, ou l'erreur.
 
 ## Publier une nouvelle version
 
