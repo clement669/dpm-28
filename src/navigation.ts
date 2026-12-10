@@ -181,13 +181,24 @@ export function aller(r: Route): void {
 }
 
 /** La page courante, tenue à jour au fil des changements d'adresse ; chaque changement remonte en haut de page. */
+/**
+ * §NAVIGATION-ENVELOPPE — Le changement de page passe par cette enveloppe. Dans le widget, elle ne fait
+ * qu'appliquer le changement ; le logiciel pour Windows la remplace pour une transition douce entre les
+ * pages (§POSTE-FLUIDITE).
+ */
+let enveloppe: (changer: () => void) => void = (changer) => changer();
+export function envelopperNavigation(e: (changer: () => void) => void) {
+  enveloppe = e;
+}
+
 export function useRoute(): Route {
   const [route, setRoute] = useState(() => lireRoute(window.location.hash));
   useEffect(() => {
-    const changer = () => {
-      setRoute(lireRoute(window.location.hash));
-      window.scrollTo({ top: 0 });
-    };
+    const changer = () =>
+      enveloppe(() => {
+        setRoute(lireRoute(window.location.hash));
+        window.scrollTo({ top: 0 });
+      });
     window.addEventListener("hashchange", changer);
     return () => window.removeEventListener("hashchange", changer);
   }, []);

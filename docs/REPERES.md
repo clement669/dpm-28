@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-831 repères, en 114 domaines.
+834 repères, en 114 domaines.
 
 ## ACCUEIL
 
@@ -812,6 +812,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§NAVIGATION-ENVELOPPE` | Le changement de page passe par cette enveloppe. Dans le widget, elle ne fait | `src/navigation.ts` |
 | `§NAVIGATION-LIEN` | Page → adresse. Toujours passer par cette fonction pour fabriquer un lien interne : | `src/navigation.ts` |
 | `§NAVIGATION-LIRE` | Adresse → page. Les morceaux de l'adresse sont décodés ici, et ici seulement. | `src/navigation.ts` |
 | `§NAVIGATION-ROUTES` | La navigation par l'adresse : « #/dossiers/12 », « #/carte/commune/28218 »… | `src/navigation.ts` |
@@ -935,6 +936,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-DIAGNOSTIC-CI` | Fabrique le .exe du diagnostic du poste (poste/diagnostic) sur un Windows de | `.github/workflows/diagnostic-poste.yml` |
 | `§POSTE-ECRAN-REGLAGES` | Les réglages du logiciel du poste : l'adresse du document, la clé Grist, la clé | `src/poste/ReglagesPoste.tsx` |
 | `§POSTE-FENETRE` | Le « plein écran fenêtré » du logiciel pour Windows : sans barre de titre, agrandie. | `src/poste/fenetre.ts` |
+| `§POSTE-FLUIDITE` | Lot A du logiciel pour Windows : des mouvements plus doux, sans rien changer au widget. | `src/poste/fluidite.ts` |
 | `§POSTE-LECTURES` | Pour le logiciel du poste (poste/pilotage) : lire l'adresse d'un document Grist, et | `src/lib/poste.ts` |
 | `§POSTE-LECTURES-VERDICT` | Ce que veut dire la réponse d'une vérification. | `src/lib/poste.ts` |
 | `§POSTE-MAJ` | Les mises à jour du logiciel, côté interface (§POSTE-PILOTAGE-MAJ pour le programme). | `src/poste/MiseAJour.tsx` |
@@ -1280,6 +1282,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-PILOTAGE` | Pilotage | `src/styles/app.css` |
 | `§STYLE-POSTE` | Les réglages du logiciel Pilotage DPM pour Windows (src/poste/ReglagesPoste.tsx) | `src/styles/app.css` |
 | `§STYLE-POSTE-FENETRE` | Les commandes de la fenêtre en plein écran fenêtré (src/poste/CommandesFenetre.tsx) | `src/styles/app.css` |
+| `§STYLE-POSTE-FLUIDITE` | Lot A du logiciel pour Windows (src/poste/fluidite.ts). Tout est coupé si le poste | `src/styles/app.css` |
 | `§STYLE-POSTE-PLEIN-ECRAN` | Dans le logiciel pour Windows (html.poste), l'accueil profite du grand écran : | `src/styles/app.css` |
 | `§STYLE-POSTE-RESUME` | Le résumé d'une pièce jointe par Albert (src/poste/FenetreResume.tsx) | `src/styles/app.css` |
 | `§STYLE-PRESENTATION` | Version 0.38.1 : le mode présentation de la carte scolaire. | `src/styles/presentation.css` |

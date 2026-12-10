@@ -50,6 +50,10 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   « Recharger l'outil » seul, messages Grist, Signal et sauvegarde propres au logiciel.
 - **0.4.5 (10 déc. 2026)** : bouton rond « Rechercher une mise à jour » dans l'en-tête (§POSTE-BOUTON-MAJ) ;
   le bandeau du bas répond alors toujours : à jour (6 s), disponible, ou l'erreur.
+- **0.5.0 (10 déc. 2026)** : lot A « fluidité » (§POSTE-FLUIDITE, §STYLE-POSTE-FLUIDITE) : transitions
+  entre les pages (View Transitions, par §NAVIGATION-ENVELOPPE), fenêtres, panneaux et menus qui s'effacent
+  en douceur (copie inerte le temps de la sortie), listes qui glissent (auto-animate, MIT), survols adoucis.
+  Rien si Windows demande moins d'animations.
 
 ## Publier une nouvelle version
 

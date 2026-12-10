@@ -13,6 +13,7 @@ import { App } from "../App";
 import { installerNavigateurPoste } from "./navigateur";
 import { installerDefilementDoux } from "./defilement";
 import { installerFenetre } from "./fenetre";
+import { installerFluidite } from "./fluidite";
 import { lireReglages } from "./pont";
 import { ReglagesPoste } from "./ReglagesPoste";
 import { BandeauMiseAJour } from "./MiseAJour";
@@ -32,6 +33,7 @@ export function Poste() {
     document.documentElement.classList.add("poste");
     installerDefilementDoux();
     installerFenetre();
+    installerFluidite();
     // Au démarrage, on ne rouvre pas les réglages même si c'était la dernière page vue (§REPRISE).
     if (location.hash === ADRESSE_REGLAGES) history.replaceState(null, "", "#/");
   }

@@ -8071,3 +8071,27 @@ html:has(.poste-page) { background: var(--background-alt-grey); }
   html.sans-cadre.avec-boite .barre { margin-right: -3.25rem; }
   html.sans-cadre.avec-boite-repliee .barre { margin-right: -0.75rem; }
 }
+/* §STYLE-POSTE-FLUIDITE — Lot A du logiciel pour Windows (src/poste/fluidite.ts). Tout est coupé si le poste
+   demande moins d'animations : les règles générales de prefers-reduced-motion s'appliquent aussi ici. */
+html.poste.transition-page .contenu { view-transition-name: page; }
+::view-transition-group(page) { animation: none; }
+::view-transition-old(page) { animation: page-sortie 0.12s ease-in both; }
+::view-transition-new(page) { animation: page-entree 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both; }
+@keyframes page-sortie { to { opacity: 0; transform: translateY(-4px); } }
+@keyframes page-entree { from { opacity: 0; transform: translateY(10px); } }
+/* Les fantômes des éléments refermés : ils s'effacent, sans réagir à la souris. */
+.fantome-sortie { pointer-events: none; animation: sortie-fondu 0.18s ease-in forwards !important; }
+.fantome-sortie.fenetre-fond > .fenetre { animation: sortie-fenetre 0.18s ease-in forwards; }
+.fantome-sortie.panneau { animation: sortie-panneau 0.16s ease-in forwards !important; transform-origin: top right; }
+@keyframes sortie-fondu { to { opacity: 0; } }
+@keyframes sortie-fenetre { to { opacity: 0; transform: translateY(12px) scale(0.98); } }
+@keyframes sortie-panneau { to { opacity: 0; transform: translateY(-6px) scale(0.97); } }
+/* Les survols suivent la souris en douceur (spécificité nulle : une transition déjà prévue l'emporte). */
+:where(html.poste) :where(.fr-btn, .rond, .lanceur__entree, .fr-tag, .fr-sidemenu__link, .fr-tabs__tab) {
+  transition-property: background-color, color, border-color, box-shadow, transform, opacity;
+  transition-duration: 0.16s;
+  transition-timing-function: ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(page), ::view-transition-new(page) { animation: none; }
+}
