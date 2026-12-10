@@ -2,7 +2,7 @@
 # besoin une version de Pilotage DPM hors du navigateur (voir ../LISEZMOI.md).
 [package]
 name = "pilotage-dpm-diagnostic"
-version = "0.1.0"
+version = "0.2.0"
 description = "Pilotage DPM : diagnostic du poste (Grist par clé API, Albert, proxy)"
 authors = ["Clément Gagnot"]
 license = "AGPL-3.0-or-later"
@@ -21,6 +21,8 @@ reqwest = { version = "0.12", features = ["json"] }
 
 [target.'cfg(windows)'.dependencies]
 winreg = "0.55"
+# WinHTTP (trouver le proxy, détection automatique comprise) et WinINet (la pile réseau d'Office).
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Networking_WinHttp", "Win32_Networking_WinInet"] }
 
 [profile.release]
 opt-level = "s"

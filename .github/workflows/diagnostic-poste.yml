@@ -28,9 +28,20 @@ jobs:
       - name: Fabriquer le .exe
         working-directory: poste/diagnostic
         run: npx --yes @tauri-apps/cli@2 build --no-bundle
+      # L'empreinte SHA-256 du .exe, affichée dans le résumé de l'exécution et jointe au .zip : elle permet
+      # au service informatique (ou à l'antivirus) de reconnaître ce fichier précis.
+      - name: Empreinte du .exe
+        shell: pwsh
+        working-directory: poste/diagnostic/src-tauri/target/release
+        run: |
+          $h = (Get-FileHash pilotage-dpm-diagnostic.exe -Algorithm SHA256).Hash
+          "pilotage-dpm-diagnostic.exe  SHA-256 : $h" | Out-File -Encoding ascii EMPREINTE-SHA256.txt
+          "Empreinte SHA-256 du .exe : ``$h``" >> $env:GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v4
         with:
           name: Pilotage-DPM-diagnostic
-          path: poste/diagnostic/src-tauri/target/release/pilotage-dpm-diagnostic.exe
+          path: |
+            poste/diagnostic/src-tauri/target/release/pilotage-dpm-diagnostic.exe
+            poste/diagnostic/src-tauri/target/release/EMPREINTE-SHA256.txt
           if-no-files-found: error
           retention-days: 30

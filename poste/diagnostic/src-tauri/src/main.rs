@@ -6,48 +6,82 @@
 // Une page web ne peut pas appeler Albert, ni Grist avec une clé : leurs serveurs refusent les appels
 // venus d'une autre page (CORS). Un logiciel installé n'a pas cette limite. Je fais donc chaque appel
 // de deux façons, pour savoir laquelle passe le réseau de la DSDEN :
-// - « logiciel » : la bibliothèque HTTP du programme (reqwest), avec le TLS de Windows et le proxy
-//   écrit dans les réglages Internet de Windows ;
-// - « PowerShell » : la pile réseau de Windows elle-même (celle d'Edge et d'Excel), qui sait aussi
-//   suivre un script de configuration automatique du proxy (.pac).
-// Les clés ne sont jamais enregistrées : elles restent en mémoire le temps du test, et passent à
-// PowerShell par une variable d'environnement (jamais sur la ligne de commande).
+// - « logiciel » : la bibliothèque HTTP du programme (reqwest), avec le TLS de Windows et le proxy que
+//   Windows indique pour cette adresse (détection automatique, script .pac ou proxy fixe) ;
+// - « windows » : WinINet, la pile réseau d'Internet Explorer et d'Office, qui fait tout elle-même
+//   (proxy et identification auprès de lui avec la session Windows).
+// La version 0.1 passait aussi par PowerShell : c'est fait (PowerShell passe), et lancer PowerShell en
+// cachette est justement ce qui inquiète les antivirus ; je l'ai donc retiré.
+// Les clés ne sont jamais enregistrées : elles restent en mémoire le temps du test.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+#[cfg(windows)]
+mod reseau_windows;
 
 use serde::Serialize;
 use std::time::{Duration, Instant};
 
+/// Le corps d'une réponse est gardé jusqu'à cette taille : assez pour lire toute la liste des modèles
+/// d'Albert ou des tables d'un document (la version 0.1 coupait à 2 000 caractères, ce qui rendait la
+/// réponse d'Albert illisible).
+const LIMITE: usize = 1_000_000;
+
 #[derive(Serialize)]
 struct Reponse {
-    /// « logiciel » ou « powershell ».
+    /// « logiciel » ou « windows ».
     voie: String,
     /// Code HTTP (0 si aucune réponse).
     statut: u16,
-    /// Début du corps de la réponse (2 000 caractères au plus).
+    /// Le corps de la réponse (LIMITE caractères au plus).
     corps: String,
     /// Le message d'erreur réseau, s'il n'y a pas eu de réponse.
     erreur: String,
+    /// Le chemin pris : quel proxy, et comment on l'a trouvé.
+    chemin: String,
     duree_ms: u128,
 }
 
 fn tronquer(t: &str) -> String {
-    t.chars().take(2000).collect()
+    t.chars().take(LIMITE).collect()
 }
 
-/// §POSTE-DIAGNOSTIC-LOGICIEL — Un GET par la bibliothèque du programme.
+/// §POSTE-DIAGNOSTIC-LOGICIEL — Un GET par la bibliothèque du programme, par le proxy que donne Windows.
 #[tauri::command]
 async fn appel_logiciel(url: String, cle: Option<String>) -> Reponse {
     let debut = Instant::now();
-    let client = match reqwest::Client::builder()
-        .timeout(Duration::from_secs(40))
-        .user_agent("PilotageDPM-diagnostic/0.1")
-        .build()
-    {
-        Ok(c) => c,
-        Err(e) => {
-            return Reponse { voie: "logiciel".into(), statut: 0, corps: String::new(), erreur: format!("{e}"), duree_ms: 0 }
+    // La découverte du proxy peut prendre quelques secondes (WPAD) : hors du fil principal.
+    let u = url.clone();
+    let (proxy, chemin) = tauri::async_runtime::spawn_blocking(move || {
+        #[cfg(windows)]
+        {
+            let c = reseau_windows::proxy_pour(&u);
+            let texte = match &c.proxy {
+                Some(p) => format!("par le proxy {p} ({})", c.origine),
+                None => c.origine.clone(),
+            };
+            (c.proxy, texte)
         }
+        #[cfg(not(windows))]
+        {
+            let _ = u;
+            (None::<String>, "proxy du système".to_string())
+        }
+    })
+    .await
+    .unwrap_or((None, "proxy introuvable".into()));
+    let erreur = |m: String, chemin: String| Reponse { voie: "logiciel".into(), statut: 0, corps: String::new(), erreur: m, chemin, duree_ms: debut.elapsed().as_millis() };
+    let mut b = reqwest::Client::builder().timeout(Duration::from_secs(40)).user_agent("PilotageDPM-diagnostic/0.2");
+    if let Some(p) = &proxy {
+        let adresse = if p.contains("://") { p.clone() } else { format!("http://{p}") };
+        match reqwest::Proxy::all(&adresse) {
+            Ok(px) => b = b.proxy(px),
+            Err(e) => return erreur(format!("proxy illisible : {e}"), chemin),
+        }
+    }
+    let client = match b.build() {
+        Ok(c) => c,
+        Err(e) => return erreur(format!("{e}"), chemin),
     };
     let mut req = client.get(&url).header("Accept", "application/json");
     if let Some(c) = cle.filter(|c| !c.trim().is_empty()) {
@@ -57,7 +91,7 @@ async fn appel_logiciel(url: String, cle: Option<String>) -> Reponse {
         Ok(r) => {
             let statut = r.status().as_u16();
             let corps = r.text().await.unwrap_or_default();
-            Reponse { voie: "logiciel".into(), statut, corps: tronquer(&corps), erreur: String::new(), duree_ms: debut.elapsed().as_millis() }
+            Reponse { voie: "logiciel".into(), statut, corps: tronquer(&corps), erreur: String::new(), chemin, duree_ms: debut.elapsed().as_millis() }
         }
         Err(e) => {
             // La chaîne des causes dit souvent l'essentiel (proxy, certificat, nom introuvable).
@@ -67,72 +101,34 @@ async fn appel_logiciel(url: String, cle: Option<String>) -> Reponse {
                 m.push_str(&format!(" ← {c}"));
                 s = c.source();
             }
-            Reponse { voie: "logiciel".into(), statut: 0, corps: String::new(), erreur: m, duree_ms: debut.elapsed().as_millis() }
+            erreur(m, chemin)
         }
     }
 }
 
-/// Le script PowerShell : TLS 1.2, proxy du système avec les identifiants de la session Windows.
-const SCRIPT_PS: &str = r#"
-$ErrorActionPreference = 'Stop'
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-try { [System.Net.WebRequest]::DefaultWebProxy.Credentials = [System.Net.CredentialCache]::DefaultNetworkCredentials } catch { }
-$h = @{ Accept = 'application/json' }
-if ($env:DPM_CLE) { $h.Authorization = 'Bearer ' + $env:DPM_CLE }
-try {
-  $r = Invoke-WebRequest -Uri $env:DPM_URL -Headers $h -UseBasicParsing -TimeoutSec 40
-  'STATUT:' + [int]$r.StatusCode
-  $r.Content
-} catch {
-  $resp = $_.Exception.Response
-  if ($resp) {
-    'STATUT:' + [int]$resp.StatusCode
-    try { (New-Object System.IO.StreamReader($resp.GetResponseStream())).ReadToEnd() } catch { }
-  } else {
-    'ERREUR:' + $_.Exception.Message
-  }
-}
-"#;
-
-/// §POSTE-DIAGNOSTIC-POWERSHELL — Le même GET par la pile réseau de Windows.
+/// §POSTE-DIAGNOSTIC-PILE-WINDOWS — Le même GET par WinINet (la pile réseau d'Office).
 #[tauri::command]
-async fn appel_powershell(url: String, cle: Option<String>) -> Reponse {
+async fn appel_windows(url: String, cle: Option<String>) -> Reponse {
     let debut = Instant::now();
     let r = tauri::async_runtime::spawn_blocking(move || {
-        let mut c = std::process::Command::new("powershell.exe");
-        c.args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", SCRIPT_PS]);
-        c.env("DPM_URL", &url);
-        match cle.filter(|c| !c.trim().is_empty()) {
-            Some(k) => c.env("DPM_CLE", k.trim()),
-            None => c.env_remove("DPM_CLE"),
-        };
         #[cfg(windows)]
         {
-            use std::os::windows::process::CommandExt;
-            c.creation_flags(0x0800_0000); // pas de fenêtre noire
+            let c = cle.as_deref().map(str::trim).filter(|c| !c.is_empty());
+            reseau_windows::get_wininet(&url, c, LIMITE)
         }
-        c.output()
+        #[cfg(not(windows))]
+        {
+            let _ = (url, cle);
+            Err::<(u16, String), String>("réservé à Windows".into())
+        }
     })
-    .await;
+    .await
+    .unwrap_or_else(|e| Err(format!("{e}")));
     let duree_ms = debut.elapsed().as_millis();
-    let sortie = match r {
-        Ok(Ok(o)) => o,
-        Ok(Err(e)) => return Reponse { voie: "powershell".into(), statut: 0, corps: String::new(), erreur: format!("PowerShell n'a pas pu être lancé : {e}"), duree_ms },
-        Err(e) => return Reponse { voie: "powershell".into(), statut: 0, corps: String::new(), erreur: format!("{e}"), duree_ms },
-    };
-    let texte = String::from_utf8_lossy(&sortie.stdout).trim_start_matches('\u{feff}').to_string();
-    let mut lignes = texte.lines();
-    let premiere = lignes.next().unwrap_or("").trim().to_string();
-    let reste: String = lignes.collect::<Vec<_>>().join("\n");
-    if let Some(s) = premiere.strip_prefix("STATUT:") {
-        Reponse { voie: "powershell".into(), statut: s.trim().parse().unwrap_or(0), corps: tronquer(&reste), erreur: String::new(), duree_ms }
-    } else {
-        let err = premiere.strip_prefix("ERREUR:").map(|e| e.to_string()).unwrap_or_else(|| {
-            let e = String::from_utf8_lossy(&sortie.stderr);
-            if e.trim().is_empty() { "réponse de PowerShell illisible".into() } else { tronquer(e.trim()) }
-        });
-        Reponse { voie: "powershell".into(), statut: 0, corps: String::new(), erreur: err, duree_ms }
+    let chemin = "réglages Internet de Windows".to_string();
+    match r {
+        Ok((statut, corps)) => Reponse { voie: "windows".into(), statut, corps: tronquer(&corps), erreur: String::new(), chemin, duree_ms },
+        Err(e) => Reponse { voie: "windows".into(), statut: 0, corps: String::new(), erreur: e, chemin, duree_ms },
     }
 }
 
@@ -187,7 +183,7 @@ fn proxy_windows() -> Proxy {
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![appel_logiciel, appel_powershell, proxy_windows])
+        .invoke_handler(tauri::generate_handler![appel_logiciel, appel_windows, proxy_windows])
         .run(tauri::generate_context!())
         .expect("le diagnostic n'a pas pu démarrer");
 }

@@ -4,7 +4,7 @@
   Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
 
   §POSTE-DIAGNOSTIC-ECRAN — L'écran du diagnostic : trois champs, un bouton, un voyant par vérification
-  et par voie (logiciel, PowerShell), et un rapport à copier, sans aucune clé dedans.
+  et par voie (le logiciel, la pile réseau de Windows), et un rapport à copier, sans aucune clé dedans.
   Couleurs et typographie reprises du DSFR (sans la police Marianne, qui n'est pas embarquée).
 -->
 <html lang="fr">
@@ -66,7 +66,7 @@
   </div>
 </header>
 <main>
-  <p class="intro">Si vous lisez ceci, <strong>le poste a accepté de lancer le logiciel</strong> : c'était la première question. Le diagnostic vérifie ensuite que Grist (par une clé API) et Albert répondent depuis le réseau de la DSDEN. Chaque appel est fait de deux façons, par le logiciel lui-même et par PowerShell, pour savoir laquelle passe le proxy. <strong>Rien n'est enregistré</strong> : les clés restent en mémoire le temps du test et n'apparaissent pas dans le rapport.</p>
+  <p class="intro">Si vous lisez ceci, <strong>le poste a accepté de lancer le logiciel</strong> : c'était la première question. Le diagnostic vérifie ensuite que Grist (par une clé API) et Albert répondent depuis le réseau de la DSDEN. Chaque appel est fait de deux façons, par le logiciel lui-même (en suivant le proxy que Windows lui indique) et par la pile réseau de Windows (celle d'Office), pour savoir laquelle retenir. <strong>Rien n'est enregistré</strong> : les clés restent en mémoire le temps du test et n'apparaissent pas dans le rapport.</p>
 
   <form id="formulaire" class="champs" autocomplete="off">
     <div class="champ">
@@ -75,9 +75,10 @@
       <input id="cle-grist" type="password" spellcheck="false">
     </div>
     <div class="champ">
-      <label for="document">Identifiant du document (facultatif)</label>
-      <span class="aide">Dans l'adresse du document Pilotage : …/doc/<strong>identifiant</strong> ou /o/…/<strong>identifiant</strong>/…</span>
-      <input id="document" type="text" spellcheck="false" placeholder="ex. : 4kxJ9qXmM2rT">
+      <label for="document">Document Pilotage (facultatif)</label>
+      <span class="aide">Collez son adresse, copiée dans le navigateur, ou seulement son identifiant.</span>
+      <input id="document" type="text" spellcheck="false" placeholder="https://grist.numerique.gouv.fr/o/…">
+      <span class="aide" id="document-lu" aria-live="polite"></span>
     </div>
     <div class="champ large">
       <label for="cle-albert">Clé API Albert (facultatif)</label>
@@ -95,14 +96,14 @@
 
   <h2>Les vérifications</h2>
   <table>
-    <thead><tr><th scope="col">Vérification</th><th scope="col">Par le logiciel</th><th scope="col">Par PowerShell</th></tr></thead>
+    <thead><tr><th scope="col">Vérification</th><th scope="col">Par le logiciel</th><th scope="col">Par Windows (pile d'Office)</th></tr></thead>
     <tbody id="resultats"></tbody>
   </table>
 
   <h2>Le poste</h2>
   <dl id="poste"><dt>Système</dt><dd>…</dd></dl>
 
-  <footer>Pilotage DPM — diagnostic 0.1.0. Le rapport copié ne contient ni clé ni adresse électronique ; vous pouvez le coller tel quel.</footer>
+  <footer>Pilotage DPM — diagnostic 0.2.0. Le rapport copié ne contient ni clé ni adresse électronique ; vous pouvez le coller tel quel.</footer>
 </main>
 
 <script>
@@ -117,6 +118,24 @@ let rapport = [];
 const antiRobot = (r) => /^\s*</.test(r.corps) && /incapsula|imperva|_incap_|captcha|robot/i.test(r.corps);
 const json = (r) => { try { return JSON.parse(r.corps); } catch { return null; } };
 const sansReponse = (r) => ({ niveau: "ko", texte: "Pas de réponse", detail: r.erreur });
+const VOIES = ["logiciel", "windows"];
+const NOM_VOIE = { logiciel: "logiciel", windows: "Windows" };
+
+// §POSTE-DIAGNOSTIC-IDENTIFIANT — L'identifiant d'un document Grist, tiré de ce que l'on colle : l'adresse
+// entière (…/o/équipe/IDENTIFIANT/Nom-du-document, …/doc/IDENTIFIANT) ou l'identifiant seul.
+// La version 0.1 envoyait l'adresse entière à Grist comme identifiant : d'où le « Document introuvable ».
+function idDocument(saisie) {
+  const s = saisie.trim();
+  if (!s.includes("/")) return s;
+  let chemin = s;
+  try { chemin = new URL(s).pathname; } catch { /* un bout d'adresse sans https:// */ }
+  const p = chemin.split("/").filter(Boolean);
+  let i = p[0] && p[0].includes(".") ? 1 : 0; // « grist.numerique.gouv.fr/… » collé sans https://
+  if (p[i] === "api" && p[i + 1] === "docs") i += 2;
+  if (p[i] === "o") i += 2;
+  if (p[i] === "doc") i += 1;
+  return p[i] ? decodeURIComponent(p[i]) : "";
+}
 
 const VERIFS = [
   {
@@ -143,12 +162,12 @@ const VERIFS = [
   },
   {
     cle: "grist-doc", titre: "Le document Pilotage", aide: "Ses tables sont-elles lisibles avec la clé ?",
-    url: () => `${GRIST}/api/docs/${encodeURIComponent($("document").value.trim())}/tables`, avec: () => $("cle-grist").value, besoin: "document",
+    url: () => `${GRIST}/api/docs/${encodeURIComponent(idDocument($("document").value))}/tables`, avec: () => $("cle-grist").value, besoin: "document",
     lire(r) {
       if (!r.statut) return sansReponse(r);
       const j = json(r);
       if (r.statut === 200 && j && Array.isArray(j.tables)) return { niveau: "ok", texte: `${j.tables.length} tables lues`, detail: `${r.duree_ms} ms` };
-      if (r.statut === 404) return { niveau: "ko", texte: "Document introuvable (404)", detail: "Vérifiez l'identifiant, ou vos droits sur le document." };
+      if (r.statut === 404) return { niveau: "ko", texte: "Document introuvable (404)", detail: `Identifiant essayé : ${idDocument($("document").value)}. Vérifiez-le, ou vos droits sur le document.` };
       if (r.statut === 401 || r.statut === 403) return { niveau: "ko", texte: `Accès refusé (${r.statut})`, detail: (j && j.error) || "" };
       return { niveau: "moyen", texte: `Réponse inattendue (${r.statut})`, detail: r.corps.slice(0, 200) };
     },
@@ -160,6 +179,11 @@ const VERIFS = [
       if (!r.statut) return sansReponse(r);
       const j = json(r);
       if (r.statut === 200 && j && Array.isArray(j.data)) return { niveau: "ok", texte: `Répond : ${j.data.length} modèles`, detail: j.data.map((m) => m.id).slice(0, 8).join(", ") };
+      // Une liste trop longue ou coupée reste une réponse d'Albert : je compte les modèles à la main.
+      if (r.statut === 200 && /"object"\s*:\s*"list"/.test(r.corps)) {
+        const n = (r.corps.match(/"object"\s*:\s*"model"/g) || []).length;
+        return { niveau: "ok", texte: `Répond${n ? ` : ${n} modèles ou plus` : ""}`, detail: `${r.duree_ms} ms` };
+      }
       if (r.statut === 401 || r.statut === 403) return $("cle-albert").value.trim()
         ? { niveau: "ko", texte: `Clé refusée (${r.statut})`, detail: "" }
         : { niveau: "ok", texte: `Joignable (${r.statut}, pas de clé donnée)`, detail: `${r.duree_ms} ms` };
@@ -179,7 +203,7 @@ const echapper = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<"
 function dessiner(etats) {
   $("resultats").innerHTML = VERIFS.map((v) => {
     const e = etats[v.cle] || {};
-    return `<tr><td class="quoi">${echapper(v.titre)}<small>${echapper(v.aide)}</small></td><td>${cellule(e.logiciel)}</td><td>${cellule(e.powershell)}</td></tr>`;
+    return `<tr><td class="quoi">${echapper(v.titre)}<small>${echapper(v.aide)}</small></td><td>${cellule(e.logiciel)}</td><td>${cellule(e.windows)}</td></tr>`;
   }).join("");
 }
 
@@ -210,28 +234,33 @@ async function lancer(ev) {
   const etats = {};
   dessiner(etats);
   const poste = await infosPoste();
-  rapport = ["Pilotage DPM — diagnostic du poste 0.1.0", `Le ${new Date().toLocaleString("fr-FR")}`, "", ...poste.map(([a, b]) => `${a} : ${b}`), ""];
+  rapport = ["Pilotage DPM — diagnostic du poste 0.2.0", `Le ${new Date().toLocaleString("fr-FR")}`, "", ...poste.map(([a, b]) => `${a} : ${b}`), ""];
   for (const v of VERIFS) {
     if (v.besoin && !$(v.besoin).value.trim()) {
-      etats[v.cle] = { logiciel: { niveau: "attente", texte: "Non testé", detail: "champ vide" }, powershell: { niveau: "attente", texte: "Non testé", detail: "champ vide" } };
+      etats[v.cle] = { logiciel: { niveau: "attente", texte: "Non testé", detail: "champ vide" }, windows: { niveau: "attente", texte: "Non testé", detail: "champ vide" } };
       rapport.push(`${v.titre} : non testé (champ vide)`);
       dessiner(etats);
       continue;
     }
     etats[v.cle] = {};
-    for (const voie of ["logiciel", "powershell"]) {
-      $("etat").textContent = `${v.titre}, par ${voie === "logiciel" ? "le logiciel" : "PowerShell"}…`;
+    for (const voie of VOIES) {
+      $("etat").textContent = `${v.titre}, par ${voie === "logiciel" ? "le logiciel" : "Windows"}…`;
       const cle = v.avec() || null;
       let r;
       try {
-        r = await invoke(voie === "logiciel" ? "appel_logiciel" : "appel_powershell", { url: v.url(), cle });
+        r = await invoke(voie === "logiciel" ? "appel_logiciel" : "appel_windows", { url: v.url(), cle });
       } catch (e) {
         r = { voie, statut: 0, corps: "", erreur: String(e), duree_ms: 0 };
       }
       const lu = v.lire(r);
+      // Le chemin pris (quel proxy) ne se dit qu'une fois, à la première vérification : il est le même pour toutes.
+      if (voie === "logiciel" && r.chemin && !rapport.some((l) => l.startsWith("Chemin du logiciel"))) {
+        rapport.splice(rapport.lastIndexOf(""), 0, `Chemin du logiciel : ${r.chemin}`);
+        $("poste").insertAdjacentHTML("beforeend", `<dt>Chemin du logiciel</dt><dd>${echapper(r.chemin)}</dd>`);
+      }
       etats[v.cle][voie] = lu;
       // Le rapport : ni clé, ni adresse électronique (le champ « prive » n'y entre pas).
-      rapport.push(`${v.titre} — ${voie} : ${lu.texte}${lu.detail ? ` [${lu.detail}]` : ""}`);
+      rapport.push(`${v.titre} — ${NOM_VOIE[voie]} : ${lu.texte}${lu.detail ? ` [${lu.detail}]` : ""}`);
       dessiner(etats);
     }
   }
@@ -241,17 +270,21 @@ async function lancer(ev) {
   $("copier").disabled = false;
 }
 
-// §POSTE-DIAGNOSTIC-VERDICT — Une phrase pour conclure.
+// §POSTE-DIAGNOSTIC-VERDICT — Une phrase pour conclure : la voie à retenir, et ce qu'il en est d'Albert.
 function verdict(e) {
-  const ok = (c) => e[c] && (e[c].logiciel?.niveau === "ok" || e[c].powershell?.niveau === "ok");
-  const voies = (c) => ["logiciel", "powershell"].filter((v) => e[c]?.[v]?.niveau === "ok");
+  const passe = (c, v) => e[c]?.[v]?.niveau === "ok";
+  const ok = (c) => VOIES.some((v) => passe(c, v));
   const d = $("verdict");
   let t, classe;
   if (ok("grist-cle")) {
-    const seulPs = !voies("grist-cle").includes("logiciel");
-    t = `<strong>La voie est libre pour un Pilotage DPM hors navigateur.</strong> Grist reconnaît votre clé depuis ce poste${seulPs ? ", mais seulement par PowerShell : le logiciel devra passer par la pile réseau de Windows, comme Edge et Excel" : ""}.`;
+    t = "<strong>La voie est libre pour un Pilotage DPM hors navigateur.</strong> Grist reconnaît votre clé depuis ce poste";
+    if (passe("grist-cle", "logiciel")) t += ", et le logiciel passe seul en suivant le proxy que Windows lui indique : c'est la voie à retenir.";
+    else t += ", mais seulement par la pile réseau de Windows (celle d'Office) : c'est elle que la vraie version utilisera.";
+    if (e["grist-doc"] && e["grist-doc"].logiciel?.niveau !== "attente") {
+      t += ok("grist-doc") ? " Le document Pilotage est lisible." : " Le document Pilotage n'a pas pu être lu (voir le détail).";
+    }
     const albertCle = $("cle-albert").value.trim();
-    t += !ok("albert") ? " Albert ne répond pas (voir le détail)." : albertCle ? " Albert répond aussi." : " Albert est joignable (avec sa clé, le diagnostic dira s'il répond vraiment).";
+    t += !ok("albert") ? " Albert ne répond pas (voir le détail)." : albertCle ? " Albert répond aussi, avec votre clé." : " Albert répond aussi.";
     classe = "ok";
   } else if (ok("grist-reseau")) {
     t = "<strong>Grist est joignable, mais la clé n'a pas été acceptée</strong> (ou n'a pas été saisie) : voir le détail.";
@@ -283,6 +316,12 @@ $("copier").addEventListener("click", async () => {
     z.remove();
   }
   $("etat").textContent = copie ? "Rapport copié : collez-le dans la conversation." : "La copie a échoué : faites une capture d'écran.";
+});
+// L'identifiant lu, montré sous le champ dès que l'on colle une adresse.
+$("document").addEventListener("input", () => {
+  const brut = $("document").value.trim();
+  const id = idDocument(brut);
+  $("document-lu").textContent = brut.includes("/") ? (id ? `Identifiant lu : ${id}` : "Aucun identifiant trouvé dans cette adresse.") : "";
 });
 dessiner({});
 infosPoste();
