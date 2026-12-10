@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-821 repères, en 114 domaines.
+822 repères, en 114 domaines.
 
 ## ACCUEIL
 
@@ -1271,6 +1271,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-PETITE-PAUSE` | Lot 7 : une petite pause | `src/styles/app.css` |
 | `§STYLE-PILOTAGE` | Pilotage | `src/styles/app.css` |
 | `§STYLE-POSTE` | Les réglages du logiciel Pilotage DPM pour Windows (src/poste/ReglagesPoste.tsx) | `src/styles/app.css` |
+| `§STYLE-POSTE-PLEIN-ECRAN` | Dans le logiciel pour Windows (html.poste), l'accueil profite du grand écran : | `src/styles/app.css` |
 | `§STYLE-POSTE-RESUME` | Le résumé d'une pièce jointe par Albert (src/poste/FenetreResume.tsx) | `src/styles/app.css` |
 | `§STYLE-PRESENTATION` | Version 0.38.1 : le mode présentation de la carte scolaire. | `src/styles/presentation.css` |
 | `§STYLE-PREVISIONS` | Version 0.35.2 : prévisions des directeurs et photos de la carte scolaire. | `src/styles/app.css` |

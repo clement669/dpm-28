@@ -8049,3 +8049,14 @@ html:has(.poste-page) { background: var(--background-alt-grey); }
 .resume-albert__texte { white-space: pre-wrap; }
 .resume-albert__liste { margin: 0; padding-left: 1.25rem; }
 .resume-albert__liste li + li { margin-top: 0.25rem; }
+/*
+ * §STYLE-POSTE-PLEIN-ECRAN — Dans le logiciel pour Windows (html.poste), l'accueil profite du grand écran :
+ * à partir de 90em (1440 px), toute la largeur de la fenêtre, les widgets à gauche contre le bord, et les
+ * tuiles sur quatre colonnes. Le widget dans Grist garde sa mise en page.
+ */
+@media (min-width: 90em) {
+  html.poste .contenu:has(.accueil-grille) { max-width: none; padding-left: 1rem; padding-right: 2rem; }
+  html.poste .accueil-grille:has(.widgets) { grid-template-columns: 18rem minmax(0, 1fr); gap: 0 2rem; }
+  html.poste .accueil-grille .widgets { order: -1; }
+  html.poste .accueil-grille .tuiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

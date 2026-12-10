@@ -2,7 +2,7 @@
 # lui-même à Grist (avec une clé API) et à Albert (voir ../LISEZMOI.md).
 [package]
 name = "pilotage-dpm"
-version = "0.4.0"
+version = "0.4.1"
 description = "Pilotage DPM sur le poste (Grist par clé API, Albert)"
 authors = ["Clément Gagnot"]
 license = "AGPL-3.0-or-later"

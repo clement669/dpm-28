@@ -34,6 +34,9 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   téléchargement suit le proxy et le TLS de Windows ; l'installeur est vérifié par une signature propre au
   projet (clé publique dans `tauri.conf.json`, clé privée dans le secret `TAURI_SIGNING_PRIVATE_KEY`).
 
+- **0.4.1 (10 déc. 2026)** : l'accueil profite du plein écran (à partir de 1440 px de large : toute la
+  largeur, widgets à gauche contre le bord, tuiles sur quatre colonnes ; §STYLE-POSTE-PLEIN-ECRAN).
+
 ## Publier une nouvelle version
 
 Changer la version dans `src-tauri/tauri.conf.json` **et** `src-tauri/Cargo.toml`, puis pousser : la CI
