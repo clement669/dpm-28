@@ -17,6 +17,7 @@ mod coffre;
 mod edition;
 mod fichiers;
 mod grist;
+mod liaisons;
 mod maj;
 mod reseau;
 
@@ -353,6 +354,8 @@ fn main() {
         // Un second lancement (raccourci, démarrage de session) rouvre simplement la fenêtre déjà là.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _dossier| bureau::montrer(app)))
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init())
+        .manage(liaisons::Liaisons::default())
         .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--fond"])))
         // La place et la taille de la fenêtre, d'une séance à l'autre (pas sa visibilité : la fenêtre rangée
         // près de l'horloge ne doit pas rester cachée au lancement suivant).
@@ -408,7 +411,12 @@ fn main() {
             edition::piece_date,
             edition::piece_lire,
             edition::piece_rouvrir,
-            edition::piece_oublier
+            edition::piece_oublier,
+            liaisons::lien_choisir,
+            liaisons::lien_date,
+            liaisons::lien_lire,
+            liaisons::lien_ouvrir,
+            liaisons::lien_oublier
         ])
         .run(tauri::generate_context!())
         .expect("Pilotage DPM n'a pas pu démarrer");

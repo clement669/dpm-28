@@ -15,7 +15,8 @@ import { useEffect, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { Dossier, PieceJointe } from "../donnees/modele";
 import { transport } from "../donnees/transport";
-import { applicationBureautique, nomAutreVersion } from "../lib/documents";
+import { applicationBureautique, celluleVersions, nomAutreVersion } from "../lib/documents";
+import { versionsGardees } from "./liaisons";
 import { pieceDate, pieceLire, pieceModifier, pieceOublier, pieceRouvrir } from "./pont";
 
 interface Copie {
@@ -142,7 +143,7 @@ export function CopiePiece({ piece: p, dossier: d, onEnvoye, onErreur }: { piece
           ["AddRecord", "PiecesJointes", null, { Dossier: d.id, Tache: p.tache || null, Fichier: ["L", id], Nom: nom, Taille: octets.length, TypeMime: p.typeMime, AjouteLe: Math.floor(Date.now() / 1000) }],
         ]);
       } else {
-        await m.ecrireAvecSignal([["UpdateRecord", "PiecesJointes", p.id, { Fichier: ["L", id], Taille: octets.length }]]);
+        await m.ecrireAvecSignal([["UpdateRecord", "PiecesJointes", p.id, { Fichier: celluleVersions(id, p, versionsGardees()), Taille: octets.length }]]);
       }
       // La copie reste ouverte : on peut continuer à modifier et renvoyer. Elle suit désormais la
       // version envoyée (pour une version jointe à côté, elle reste rattachée à la pièce d'origine).

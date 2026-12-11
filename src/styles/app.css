@@ -8327,3 +8327,21 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 @media (prefers-reduced-motion: reduce) {
   .maj-ecran, .maj-ecran__icone::before, .maj-ecran__barre--continue > span { animation: none; }
 }
+
+/* §STYLE-LIAISONS — Lot E du logiciel : une pièce liée à un fichier du poste, et les versions précédentes (0.47.0). */
+.copie-travail--liee { background: var(--background-contrast-success); }
+.copie-travail--liee > .copie-travail__texte { color: var(--text-default-success); }
+.copie-travail--alerte { background: var(--background-contrast-warning); }
+.copie-travail--alerte > .copie-travail__texte { color: var(--text-default-warning); font-weight: 500; }
+.document__versions { font-size: inherit; color: var(--text-action-high-blue-france); text-decoration: underline; }
+.document__liste-versions {
+  order: 11;
+  flex-basis: 100%;
+  margin: 0 0 0 3rem;
+  padding: 0.25rem 0.75rem;
+  list-style: none;
+  border-left: 2px solid var(--border-default-blue-france);
+  font-size: 0.8125rem;
+}
+.document__liste-versions li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; padding: 0.125rem 0; }
+.document__liste-versions li > span { min-width: 14rem; color: var(--text-mention-grey); }

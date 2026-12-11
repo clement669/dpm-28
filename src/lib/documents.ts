@@ -96,3 +96,17 @@ export function nomAutreVersion(nom: string, qui: string): string {
   const [base, ext] = i > 0 ? [nom.slice(0, i), nom.slice(i)] : [nom, ""];
   return `${base} (version de ${qui})${ext}`;
 }
+
+/**
+ * §PIECES-VERSIONS-CELLULE — 0.47.0 : la cellule « Fichier » d'une pièce qui reçoit une nouvelle version :
+ * la nouvelle d'abord, puis les précédentes, au plus « garder » (les plus anciennes au-delà sont oubliées).
+ */
+export function celluleVersions(nouveau: number, p: { fichier: number; versions: number[] }, garder: number): ["L", ...number[]] {
+  const anciennes = [p.fichier, ...p.versions].filter((x) => x > 0 && x !== nouveau).slice(0, Math.max(0, garder));
+  return ["L", nouveau, ...anciennes];
+}
+
+/** Rétablir une version précédente : elle repasse en tête, la version courante devient une précédente. */
+export function celluleRetablie(choisie: number, p: { fichier: number; versions: number[] }): ["L", ...number[]] {
+  return ["L", choisie, p.fichier, ...p.versions.filter((x) => x !== choisie)];
+}

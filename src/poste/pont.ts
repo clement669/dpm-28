@@ -157,3 +157,13 @@ export const pieceDate = (chemin: string) => invoquer<number | null>("piece_date
 export const pieceLire = async (chemin: string) => new Uint8Array(await invoquer<ArrayBuffer>("piece_lire", { chemin }));
 export const pieceRouvrir = (chemin: string) => invoquer<void>("piece_rouvrir", { chemin });
 export const pieceOublier = (chemin: string) => invoquer<void>("piece_oublier", { chemin });
+
+// ---------------------------------------------------------------- §POSTE-PONT-LIAISONS — Lot E : fichiers liés
+
+/** Le fichier choisi dans la boîte « Ouvrir » de Windows ; null si l'agent a annulé. */
+export const lienChoisir = () => invoquer<{ chemin: string; nom: string; date: number } | null>("lien_choisir");
+/** La date de dernière modification d'un fichier lié ; null s'il a disparu. */
+export const lienDate = (chemin: string) => invoquer<number | null>("lien_date", { chemin });
+export const lienLire = async (chemin: string) => new Uint8Array(await invoquer<ArrayBuffer>("lien_lire", { chemin }));
+export const lienOuvrir = (chemin: string) => invoquer<void>("lien_ouvrir", { chemin });
+export const lienOublier = (chemin: string) => invoquer<void>("lien_oublier", { chemin });

@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-882 repères, en 117 domaines.
+893 repères, en 118 domaines.
 
 ## ACADEMIE
 
@@ -951,6 +951,15 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PHOTOS` | Version 0.35.2 (lot 22) : les « photos » des projections de la carte scolaire. | `src/lib/photos.ts` |
 | `§PHOTOS-PANNEAU` | Version 0.35.2 : le tiroir des photos de la carte scolaire (§PHOTOS). On y | `src/components/PhotosCS.tsx` |
 
+## PIECES
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§PIECES-VERSIONS` | 0.47.0 : les versions précédentes, de la plus récente à la plus ancienne. Elles | `src/donnees/modele.ts` |
+| `§PIECES-VERSIONS-CELLULE` | 0.47.0 : la cellule « Fichier » d'une pièce qui reçoit une nouvelle version : | `src/lib/documents.ts` |
+| `§PIECES-VERSIONS-LISTE` | 0.47.0 : les versions précédentes, à télécharger ou à rétablir. | `src/components/Documents.tsx` |
+| `§PIECES-VERSIONS-RETABLIR` | 0.47.0 : une version précédente repasse en tête (la courante est gardée). | `src/components/Documents.tsx` |
+
 ## PILOTAGE
 
 | Repère | De quoi il s'agit | Fichier |
@@ -979,6 +988,10 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-FLUIDITE` | Lot A du logiciel pour Windows : des mouvements plus doux, sans rien changer au widget. | `src/poste/fluidite.ts` |
 | `§POSTE-LECTURES` | Pour le logiciel du poste (poste/pilotage) : lire l'adresse d'un document Grist, et | `src/lib/poste.ts` |
 | `§POSTE-LECTURES-VERDICT` | Ce que veut dire la réponse d'une vérification. | `src/lib/poste.ts` |
+| `§POSTE-LIAISONS` | Lot E du logiciel pour Windows : les fichiers liés synchronisés. | `src/poste/liaisons.tsx` |
+| `§POSTE-LIAISONS-CONFLIT` | Quelqu'un a remplacé la pièce dans l'outil : on garde les deux. | `src/poste/liaisons.tsx` |
+| `§POSTE-LIAISONS-LIER` | « Lier un fichier de mon poste » : choisir, joindre, se souvenir. | `src/poste/liaisons.tsx` |
+| `§POSTE-LIAISONS-SYNCHRO` | Le relevé régulier et les envois ; monté une fois, dans la coquille de l'outil. | `src/poste/liaisons.tsx` |
 | `§POSTE-MAJ` | Les mises à jour du logiciel, côté interface (§POSTE-PILOTAGE-MAJ pour le programme). | `src/poste/MiseAJour.tsx` |
 | `§POSTE-MAJ-FAITE` | 0.9.1 : au redémarrage, « Pilotage DPM est à jour », avec les nouveautés. | `src/poste/MiseAJour.tsx` |
 | `§POSTE-NAVIGATEUR` | Ce que le navigateur faisait pour l'outil, refait pour le logiciel du poste. | `src/poste/navigateur.ts` |
@@ -993,8 +1006,10 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-PONT-EDITION` | Lot D : modifier une pièce | `src/poste/pont.ts` |
 | `§POSTE-PONT-FICHIERS` | Fichiers et liens | `src/poste/pont.ts` |
 | `§POSTE-PONT-GRIST` | Grist par la clé | `src/poste/pont.ts` |
+| `§POSTE-PONT-LIAISONS` | Lot E : fichiers liés | `src/poste/pont.ts` |
 | `§POSTE-PONT-MAJ` | Mises à jour | `src/poste/pont.ts` |
 | `§POSTE-RACCOURCIS` | Les raccourcis clavier du logiciel. | `src/poste/bureau.tsx` |
+| `§POSTE-REGLAGE-VERSIONS` | Lot E : combien de versions précédentes garder pour une pièce mise à jour. | `src/poste/ReglagesPoste.tsx` |
 | `§POSTE-RESUME` | « Résumer avec Albert » : le résumé d'une pièce jointe, dans le logiciel pour Windows. | `src/poste/FenetreResume.tsx` |
 | `§POSTE-TRANSPORT` | Le second transport (§DONNEES-TRANSPORT) : Grist par la clé API, pour le logiciel | `src/poste/transportPoste.ts` |
 
@@ -1315,6 +1330,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-JALONS` | Jalons | `src/styles/app.css` |
 | `§STYLE-JOURNAL` | Journal | `src/styles/app.css` |
 | `§STYLE-LANCEUR` | Version 0.29.6 : le menu des paramètres en familles et en vignettes, quatre par ligne. | `src/styles/app.css` |
+| `§STYLE-LIAISONS` | Lot E du logiciel : une pièce liée à un fichier du poste, et les versions précédentes (0.47.0). | `src/styles/app.css` |
 | `§STYLE-LIMITES-CIRCONSCRIPTIONS` | Les limites officielles des circonscriptions (DRANE), par-dessus les communes. | `src/styles/app.css` |
 | `§STYLE-LISTE-MESURES` | 0.40.0 : la liste des mesures (CTSD, CDEN), sur le modèle des fiches. | `src/styles/app.css` |
 | `§STYLE-MES-REGLAGES` | Mes réglages | `src/styles/app.css` |

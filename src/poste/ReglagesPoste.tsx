@@ -15,6 +15,7 @@ import { SectionMiseAJour } from "./MiseAJour";
 import { basculerSansCadre, estSansCadre, surSansCadre } from "./fenetre";
 import { demarrageAuto, enregistrerReglages, lireReglages, oublier, reglerDemarrageAuto, ReglagesPoste as Reglages, verifier } from "./pont";
 import { changerFond, changerNotificationsWindows, fondActif, notificationsWindows, useReglageBureau } from "./bureau";
+import { changerVersionsGardees, versionsGardees } from "./liaisons";
 
 const VERIFICATIONS: { quoi: Verification; titre: string }[] = [
   { quoi: "profil", titre: "Clé Grist" },
@@ -161,6 +162,28 @@ function SectionFenetre() {
       <p className="fr-text--sm texte-discret fr-mb-0 fr-mt-2w">
         La fenêtre retient d'elle-même sa taille et sa place d'une fois sur l'autre. Les raccourcis clavier : touche <kbd>?</kbd> dans l'outil.
       </p>
+    </section>
+  );
+}
+
+/** §POSTE-REGLAGE-VERSIONS — Lot E : combien de versions précédentes garder pour une pièce mise à jour. */
+function SectionFichiers() {
+  const [n, setN] = useState(versionsGardees);
+  return (
+    <section className="bloc">
+      <h2 className="bloc__titre"><span className="fr-icon-folder-2-line" aria-hidden="true" /> Fichiers</h2>
+      <div className="fr-select-group fr-mb-0">
+        <label className="fr-label" htmlFor="poste-versions">
+          Versions précédentes gardées
+          <span className="fr-hint-text">
+            Quand une pièce jointe est mise à jour depuis ce poste (fichier lié, ou modifié dans Word), ses versions précédentes restent
+            consultables et rétablissables. Elles prennent de la place dans le document Grist.
+          </span>
+        </label>
+        <select id="poste-versions" className="fr-select" value={n} onChange={(e) => { const v = Number(e.target.value); setN(v); changerVersionsGardees(v); }}>
+          {[0, 1, 2, 3, 5, 10].map((v) => <option key={v} value={v}>{v === 0 ? "Aucune" : `${v}${v === 3 ? " (conseillé)" : ""}`}</option>)}
+        </select>
+      </div>
     </section>
   );
 }
@@ -351,6 +374,7 @@ export function ReglagesPoste({ onOuvrir, dansLOutil = false }: { onOuvrir: (mod
       </section>
 
       <SectionFenetre />
+      <SectionFichiers />
       <SectionMiseAJour />
 
       <div className={`fr-callout fr-mt-3w ${toutVert ? "fr-callout--green-emeraude" : ""}`}>

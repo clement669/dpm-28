@@ -418,6 +418,12 @@ export interface PieceJointe {
   tache: number;
   /** Numéro de la pièce jointe Grist (0 si absente). */
   fichier: number;
+  /**
+   * §PIECES-VERSIONS — 0.47.0 : les versions précédentes, de la plus récente à la plus ancienne. Elles
+   * suivent la version courante dans la même cellule « Fichier » (une cellule de pièces jointes de Grist
+   * en accepte plusieurs) : aucune colonne à ajouter, et les versions d'avant la 0.47 restent lisibles.
+   */
+  versions: number[];
   nom: string;
   taille: number;
   typeMime: string;
@@ -461,6 +467,7 @@ export function versPieceJointe(l: Ligne): PieceJointe {
     dossier: ref(l.Dossier),
     tache: ref(l.Tache),
     fichier: refs(l.Fichier)[0] ?? 0,
+    versions: refs(l.Fichier).slice(1),
     nom: texte(l.Nom),
     taille: Number(l.Taille) || 0,
     typeMime: texte(l.TypeMime),

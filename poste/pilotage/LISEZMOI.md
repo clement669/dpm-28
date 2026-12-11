@@ -74,6 +74,10 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
 - **0.9.1 (11 déc. 2026)** : mises à jour dans l'outil (§POSTE-ECRAN-MAJ : barre de progression DSFR, vérification,
   installation), installeur en mode silencieux (« quiet ») qui relance le logiciel, note « à jour » au redémarrage
   (§POSTE-MAJ-FAITE) ; installeur habillé (icons/nsis-cote.bmp, icons/nsis-bandeau.bmp, Marianne).
+- **0.10.0 (11 déc. 2026)** : lot E « fichiers liés synchronisés », cœur 0.47.0 : boîte « Ouvrir » (plugin dialog),
+  liste des fichiers liés dans fichiers-lies.json (seuls lisibles), relevé de date toutes les 4 s, envoi quand la
+  date est stable (§POSTE-PILOTAGE-LIAISONS, §POSTE-LIAISONS) ; conflit : version jointe à côté + pause + notification ;
+  versions précédentes dans la cellule Fichier (§PIECES-VERSIONS, réglage §POSTE-REGLAGE-VERSIONS).
 
 ## Publier une nouvelle version
 

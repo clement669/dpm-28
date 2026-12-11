@@ -29,3 +29,13 @@ describe("0.46.0 — fichiers", () => {
     expect(nomAutreVersion("Rapport", "Julie")).toBe("Rapport (version de Julie)");
   });
 });
+
+describe("0.47.0 — versions des pièces jointes", () => {
+  it("met la nouvelle version en tête et garde les précédentes, dans la limite", async () => {
+    const { celluleVersions, celluleRetablie } = await import("./documents");
+    expect(celluleVersions(9, { fichier: 5, versions: [4, 3, 2] }, 3)).toEqual(["L", 9, 5, 4, 3]);
+    expect(celluleVersions(9, { fichier: 5, versions: [] }, 0)).toEqual(["L", 9]);
+    expect(celluleVersions(9, { fichier: 0, versions: [] }, 3)).toEqual(["L", 9]);
+    expect(celluleRetablie(4, { fichier: 5, versions: [4, 3] })).toEqual(["L", 4, 5, 3]);
+  });
+});

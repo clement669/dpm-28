@@ -11,13 +11,14 @@ import { actionHistorique } from "../donnees/actions";
 import { transport } from "../donnees/transport";
 import { nomAgent, trouverAgent } from "../lib/agents";
 import { aujourdhui, dateCourte } from "../lib/dates";
-import { genreFichier, genreLien, iconeFichier, tailleLisible, TAILLE_MAX } from "../lib/documents";
+import { celluleRetablie, genreFichier, genreLien, iconeFichier, tailleLisible, TAILLE_MAX } from "../lib/documents";
 import { adresseValide, domaine } from "../lib/personnalisation";
 import { BoutonAide } from "./Aide";
 import { MessageErreur } from "./Erreur";
 import { estImage, estPdf, FenetreDates, FenetreTableau } from "./Numerisation";
 import { FenetreResume, resumable } from "../poste/FenetreResume";
 import { CopiePiece } from "../poste/copies";
+import { estLiee, LiaisonPiece, lierUnFichier } from "../poste/liaisons";
 import { Depot, LIMITE_FICHIERS, lireDepot } from "../technique/depot";
 
 type Element = { type: "lien"; lien: Lien; quand: number } | { type: "piece"; piece: PieceJointe; quand: number };
@@ -57,6 +58,7 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
   const [relecture, setRelecture] = useState<{ id: number; message: string } | null>(null);
   const [impression, setImpression] = useState<{ id: number; message: string } | null>(null);
   const [depot, setDepot] = useState<Depot | null>(null);
+  const [versionsOuvertes, setVersionsOuvertes] = useState<number | null>(null);
   const champFichier = useRef<HTMLInputElement>(null);
   const editable = modifiable && !m.enTantQue;
 
@@ -104,15 +106,17 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
     setEnvois((avant) => avant.filter((e) => e.erreur));
   };
 
-  const ouvrir = async (p: PieceJointe) => {
+  const ouvrir = async (p: PieceJointe, version?: { fichier: number; rang: number }) => {
     if (!p.fichier) return;
     setOuverture(p.id);
     try {
-      const blob = await transport.lireFichier(p.fichier);
+      const blob = await transport.lireFichier(version?.fichier ?? p.fichier);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = p.nom || "piece-jointe";
+      const nom = p.nom || "piece-jointe";
+      // Une version précédente : « Note (version précédente 2).docx ».
+      a.download = version ? nom.replace(/(\.[^.]+)?$/, (ext) => ` (version précédente ${version.rang})${ext}`) : nom;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -197,6 +201,27 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
     }
   };
 
+  /** §PIECES-VERSIONS-RETABLIR — 0.47.0 : une version précédente repasse en tête (la courante est gardée). */
+  const retablir = async (p: PieceJointe, fichier: number, rang: number) => {
+    try {
+      await m.ecrireAvecSignal([["UpdateRecord", "PiecesJointes", p.id, { Fichier: celluleRetablie(fichier, p) }]]);
+      await tracer("PiecesJointes", p.id, "nouvelle version", `${p.nom} (version précédente ${rang} rétablie)`, p.tache, `${nomAgent(m.moi)} a rétabli une version précédente de « ${p.nom} » dans le dossier « ${d.titre} ».`);
+      setVersionsOuvertes(null);
+    } catch (x) {
+      setErreur(x);
+    }
+  };
+
+  /** Lot E du logiciel : « Lier un fichier de mon poste » (§POSTE-LIAISONS-LIER). */
+  const lier = async () => {
+    try {
+      const lie = await lierUnFichier(d, m);
+      if (lie) await tracer("PiecesJointes", lie.id, "création", lie.nom, 0, `${nomAgent(m.moi)} a joint « ${lie.nom} » au dossier « ${d.titre} ».`);
+    } catch (x) {
+      setErreur(x);
+    }
+  };
+
   /** Lot D du logiciel : une version modifiée dans Word, renvoyée (§POSTE-COPIES). */
   const versionEnvoyee = (p: PieceJointe, aCote: boolean) =>
     tracer("PiecesJointes", p.id, aCote ? "création" : "nouvelle version", p.nom, p.tache, aCote ? `${nomAgent(m.moi)} a joint sa version de « ${p.nom} » au dossier « ${d.titre} ».` : `${nomAgent(m.moi)} a mis à jour « ${p.nom} » dans le dossier « ${d.titre} ».`);
@@ -223,6 +248,11 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
             <button type="button" className="fr-btn fr-btn--tertiary fr-btn--sm fr-icon-file-add-line fr-btn--icon-left" onClick={() => champFichier.current?.click()}>
               Joindre un fichier
             </button>
+            {__POSTE__ && (
+              <button type="button" className="fr-btn fr-btn--tertiary fr-btn--sm fr-icon-links-line fr-btn--icon-left" title="Joindre un fichier de votre poste et envoyer de lui-même chaque enregistrement" onClick={() => void lier()}>
+                Lier un fichier du poste
+              </button>
+            )}
             <input ref={champFichier} type="file" multiple className="fr-sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => { void envoyer([...(e.target.files ?? [])]); e.target.value = ""; }} />
           </span>
         )}
@@ -270,7 +300,17 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
                       {x.piece.nom}{ouverture === x.piece.id ? " (ouverture…)" : ""}
                     </button>
                   )}
-                  <span className="document__meta">{meta}</span>
+                  <span className="document__meta">
+                    {meta}
+                    {x.type === "piece" && x.piece.versions.length > 0 && (
+                      <>
+                        {" · "}
+                        <button type="button" className="lien-bouton document__versions" aria-expanded={versionsOuvertes === x.piece.id} onClick={() => setVersionsOuvertes(versionsOuvertes === x.piece.id ? null : x.piece.id)}>
+                          {x.piece.versions.length > 1 ? `${x.piece.versions.length} versions précédentes` : "1 version précédente"}
+                        </button>
+                      </>
+                    )}
+                  </span>
                 </span>
                 {x.type === "piece" && (estPdf(x.piece) || estImage(x.piece)) && x.piece.fichier > 0 && (
                   <span className="document__outils">
@@ -289,7 +329,20 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
                   </span>
                 )}
                 {/* §DOCUMENTS-MODIFIER-POSTE — Lot D du logiciel pour Windows : modifier dans Word ou Excel, renvoyer. */}
-                {__POSTE__ && editable && x.type === "piece" && <CopiePiece piece={x.piece} dossier={d} onEnvoye={versionEnvoyee} onErreur={setErreur} />}
+                {__POSTE__ && editable && x.type === "piece" && !estLiee(x.piece.id) && <CopiePiece piece={x.piece} dossier={d} onEnvoye={versionEnvoyee} onErreur={setErreur} />}
+                {__POSTE__ && x.type === "piece" && <LiaisonPiece piece={x.piece} onErreur={setErreur} />}
+                {/* §PIECES-VERSIONS-LISTE — 0.47.0 : les versions précédentes, à télécharger ou à rétablir. */}
+                {x.type === "piece" && versionsOuvertes === x.piece.id && (
+                  <ul className="document__liste-versions">
+                    {x.piece.versions.map((v, i) => (
+                      <li key={v}>
+                        <span>Version précédente {i + 1}{i === 0 ? " (la plus récente)" : ""}</span>
+                        <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-download-line fr-btn--icon-left" onClick={() => void ouvrir(x.piece, { fichier: v, rang: i + 1 })}>Télécharger</button>
+                        {editable && <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-arrow-go-back-line fr-btn--icon-left" onClick={() => void retablir(x.piece, v, i + 1)}>Rétablir</button>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {editable &&
                   (aRetirer === cle ? (
                     <span className="document__confirmation">

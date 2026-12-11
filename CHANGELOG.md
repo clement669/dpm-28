@@ -6,6 +6,17 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.47.0 — versions et fichiers liés (11 décembre 2026)
+
+- **Versions précédentes** : une pièce jointe mise à jour garde ses versions d'avant (« 2 versions
+  précédentes » sous son nom) ; chacune se télécharge ou se rétablit. Rien à ajouter dans Grist : les
+  versions suivent la version courante dans la même cellule.
+- **Logiciel pour Windows** (0.10.0) : **Lier un fichier du poste** joint un fichier de votre ordinateur
+  et envoie de lui-même chaque enregistrement, tant que le logiciel tourne (même rangé près de
+  l'horloge). Si la pièce a été remplacée dans l'outil entre-temps, les deux versions sont gardées, la
+  synchronisation se met en pause et vous êtes prévenu. Nombre de versions gardées réglable (3 par
+  défaut) dans Réglages du poste › Fichiers.
+
 ## 0.46.0 — des fichiers plus simples (11 décembre 2026)
 
 - **Documents et liens** : on peut déposer **un dossier entier** depuis l'Explorateur (sous-dossiers

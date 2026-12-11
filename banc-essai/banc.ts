@@ -821,6 +821,14 @@ const gestesPoste: unknown[][] = [];
 (window as unknown as { banc: Record<string, unknown> }).banc.poste = gestesPoste;
 const reglagesBanc = { serveur: "https://grist.numerique.gouv.fr", document: "BancEssai2026", cle_grist: true, cle_albert: params.get("albert") === "oui" };
 let demarrageBanc = false;
+let dernierFichierBanc = 100;
+const liensBanc = new Map<string, { octets: Uint8Array; date: number }>();
+(window as unknown as { banc: Record<string, unknown> }).banc.enregistrerLiens = () => {
+  for (const c of liensBanc.values()) {
+    c.octets = new Uint8Array([...c.octets, 33]);
+    c.date = Date.now();
+  }
+};
 const copiesBanc = new Map<string, { octets: Uint8Array; date: number }>();
 (window as unknown as { banc: Record<string, unknown> }).banc.modifierCopies = () => {
   for (const c of copiesBanc.values()) {
@@ -883,7 +891,8 @@ const emettre = (nom: string, payload: unknown) => ecouteurs.get(nom)?.forEach((
           return sortie.buffer;
         }
         case "grist_fichier_envoyer":
-          return JSON.stringify([2]);
+          // Des numéros distincts, pour suivre les versions d'une pièce (§PIECES-VERSIONS).
+          return JSON.stringify([++dernierFichierBanc]);
         case "grist_telecharger":
           return `C:\\Users\\agent\\Downloads\\Banc d'essai.${String(args.chemin).includes("xlsx") ? "xlsx" : "grist"}`;
         case "enregistrer_fichier":
@@ -926,6 +935,24 @@ const emettre = (nom: string, payload: unknown) => ecouteurs.get(nom)?.forEach((
           return null;
         case "piece_oublier":
           copiesBanc.delete(String(args.chemin));
+          return null;
+        // Lot E : fichiers liés ; banc.enregistrerLiens() simule un enregistrement dans Word.
+        case "lien_choisir": {
+          const chemin = "C:\\Users\\agent\\Documents\\Rentrée 2027\\Prévisions effectifs.xlsx";
+          liensBanc.set(chemin, { octets: new TextEncoder().encode("classeur fictif v1"), date: Date.now() });
+          return { chemin, nom: "Prévisions effectifs.xlsx", date: liensBanc.get(chemin)!.date };
+        }
+        case "lien_date":
+          return liensBanc.get(String(args.chemin))?.date ?? null;
+        case "lien_lire": {
+          const c = liensBanc.get(String(args.chemin));
+          if (!c) throw "ce fichier n'a pas été lié depuis ce poste";
+          return c.octets.slice().buffer;
+        }
+        case "lien_ouvrir":
+          return null;
+        case "lien_oublier":
+          liensBanc.delete(String(args.chemin));
           return null;
         case "regler_fond":
         case "notifier":

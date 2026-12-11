@@ -22,6 +22,7 @@ import { useNotifications } from "../components/CentreNotifications";
 import { useMagasin } from "../donnees/magasin";
 import { ouvrirConsole } from "../components/Console";
 import { notifierWindows, reglerFond } from "./pont";
+import { SynchroLiaisons } from "./liaisons";
 
 const CLE_FOND = "dpm-poste-fond";
 const CLE_PREVENU = "dpm-poste-fond-prevenu";
@@ -202,6 +203,7 @@ export function BureauPoste() {
     <>
       <NotificationsWindows />
       <Raccourcis />
+      <SynchroLiaisons />
     </>
   );
 }
