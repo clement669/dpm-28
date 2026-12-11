@@ -34,7 +34,7 @@ import { COUCHES, Couche, estCouche, lireCible, ressembleAUneAdresse, Selection 
 import { cleCollege, colorierZones, Secteur, ZoneCommune, zonesDepuisAnnuaire, zonesSecteurs } from "../lib/secteurs";
 import { useAnnuaireOfficiel } from "../technique/annuaire";
 import { actualiserAcademie, useAcademie } from "../technique/academie";
-import { circonscriptionsDesCommunes, zonesEpci, zonesTer } from "../lib/academie";
+import { boiteDe, circonscriptionsDesCommunes, partDominante, zonesEpci, zonesTer } from "../lib/academie";
 import { actualiserCommunes, chercherAdresse, useCommunes } from "../technique/geo";
 import { usePrefixeSortie } from "../technique/telephone";
 import { FicheAnnuaire, icone, useFichesAnnuaire } from "./Annuaire";
@@ -269,6 +269,22 @@ export function Carte({ cible }: { cible?: string }) {
       { interactive: false, style: () => ({ className: "limite-circonscription", weight: 2.5, fill: false }) },
     ).addTo(c);
   }, [couche, academie.circonscriptions, communes.length]);
+
+  // §CARTE-APLAT-ZOOM — 0.45.1 : quand un même territoire occupe au moins 90 % de la vue, l'à-plat de la couche
+  // s'efface (contours, survol et sélection restent) : il ne distingue plus rien et voilerait le fond de plan.
+  const boites = useMemo(() => communes.map((x) => ({ code: x.code, polygones: x.polygones, boite: boiteDe(x.polygones) })), [communes]);
+  useEffect(() => {
+    const c = carte.current;
+    if (!c) return;
+    const verifier = () => {
+      const b = c.getBounds();
+      const plein = couche !== "aucune" && zones.size > 0 && partDominante({ ouest: b.getWest(), sud: b.getSouth(), est: b.getEast(), nord: b.getNorth() }, boites, zones) >= 0.9;
+      cadre.current?.classList.toggle("carte-outil__carte--territoire-plein", plein);
+    };
+    verifier();
+    c.on("moveend", verifier);
+    return () => void c.off("moveend", verifier);
+  }, [couche, zones, boites]);
 
   // Contours des communes : créés une fois ; leur aspect suit la couche choisie (classes CSS).
   useEffect(() => {

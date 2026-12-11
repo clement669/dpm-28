@@ -62,6 +62,7 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   moins envahissant à fort zoom (§CARTE-SURVOL-PROCHE).
 - **0.6.2 (10 déc. 2026)** : cœur 0.44.2 (recherche élargie, plus de rectangle noir sur la carte).
 - **0.7.0 (10 déc. 2026)** : cœur 0.45.0 (données de l'académie : circonscriptions officielles, TER, EPCI, PIAL).
+- **0.7.1 (11 déc. 2026)** : cœur 0.45.1 (à-plat des couches effacé quand un territoire remplit la vue).
 
 ## Publier une nouvelle version
 

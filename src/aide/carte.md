@@ -37,6 +37,8 @@ Une seule couche de zones à la fois, à choisir dans le panneau :
 - **Territoires éducatifs ruraux** : les communes de chaque TER, d'après la DRANE.
 - **Intercommunalités** : la communauté de communes ou d'agglomération de chaque commune (geo.api.gouv.fr).
 
+Quand vous zoomez au point qu'un même territoire occupe presque toute la carte (90 % ou plus), sa couleur s'efface : seuls ses contours restent, pour que le plan reste lisible.
+
 > 💡 Deux zones voisines n'ont jamais la même couleur. Les couleurs n'ont pas d'autre sens : c'est le nom, au survol ou sur la carte, qui fait foi.
 
 ## L'évolution des écoles {#evolution}

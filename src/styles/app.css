@@ -8217,3 +8217,8 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 /* §STYLE-LIMITES-CIRCONSCRIPTIONS — Les limites officielles des circonscriptions (DRANE), par-dessus les communes. */
 .limite-circonscription { stroke: #161616; stroke-opacity: 0.75; stroke-linejoin: round; pointer-events: none; }
 :root[data-fr-theme="dark"] .limite-circonscription { stroke: #f6f6f6; }
+/* §STYLE-CARTE-APLAT-ZOOM — Un même territoire occupe presque toute la vue (§CARTE-APLAT-ZOOM) : plus d'à-plat de couleur,
+   seulement les contours ; le survol garde son bref éclat, la zone choisie son liseré. */
+.carte-outil__carte--territoire-plein .contour-commune.zone:not(.contour-commune--evolution) { fill-opacity: 0.02; transition: fill-opacity 0.35s ease; }
+.carte-outil__carte--territoire-plein .contour-commune.zone.zone--survol:not(.contour-commune--evolution) { fill-opacity: 0.03; animation: passage-zone 0.9s ease-out; }
+.carte-outil__carte--territoire-plein .contour-commune.zone.zone--choisie { fill-opacity: 0.06; }

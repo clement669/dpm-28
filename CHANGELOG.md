@@ -6,6 +6,11 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.45.1 — l'à-plat s'efface au zoom (11 décembre 2026)
+
+- **Carte** : quand un même territoire (intercommunalité, circonscription, secteur, TER…) occupe au moins
+  90 % de la vue, son à-plat de couleur s'efface ; les contours, le survol et la sélection restent.
+
 ## 0.45.0 — les données de l'académie (10 décembre 2026)
 
 - **Carte, circonscriptions** : les contours officiels publiés par la DRANE Centre-Val de Loire

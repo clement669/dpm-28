@@ -155,3 +155,43 @@ export function zonesEpci(communes: Pick<Commune, "code" | "epci">[]): Map<strin
 export function courtEpci(nom: string): string {
   return nom.replace(/^(Communauté (de communes|d'agglomération|urbaine)|CC|CA|Métropole)\s+(du |de la |des |de l'|d'|de )?/i, "").trim() || nom;
 }
+
+/**
+ * §CARTE-COUVERTURE — 0.45.1 : la part de la vue occupée par le territoire le plus présent (0 à 1).
+ *
+ * La vue est quadrillée (12 × 12 points) ; chaque point prend la zone de la commune qui le contient.
+ * Un point hors de toute commune (hors du département) ne compte pour aucune zone. Au-delà de 90 %,
+ * la carte efface l'à-plat de couleur : il ne distingue plus rien et voile le fond de plan.
+ */
+export function partDominante(
+  vue: { ouest: number; sud: number; est: number; nord: number },
+  communes: { code: string; polygones: Point[][][]; boite: [number, number, number, number] }[],
+  zones: Map<string, ZoneCommune[]>,
+  pas = 12,
+): number {
+  const comptes = new Map<string, number>();
+  let total = 0;
+  for (let i = 0; i < pas; i++) {
+    for (let j = 0; j < pas; j++) {
+      const x = vue.ouest + ((i + 0.5) / pas) * (vue.est - vue.ouest);
+      const y = vue.sud + ((j + 0.5) / pas) * (vue.nord - vue.sud);
+      total++;
+      const c = communes.find((k) => x >= k.boite[0] && x <= k.boite[2] && y >= k.boite[1] && y <= k.boite[3] && pointDans([x, y], k.polygones));
+      const z = c ? zones.get(c.code) : undefined;
+      if (z?.length === 1) comptes.set(z[0].cle, (comptes.get(z[0].cle) ?? 0) + 1);
+    }
+  }
+  return total ? Math.max(0, ...comptes.values()) / total : 0;
+}
+
+/** La boîte englobante [ouest, sud, est, nord] d'une commune. */
+export function boiteDe(polygones: Point[][][]): [number, number, number, number] {
+  let o = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
+  for (const poly of polygones) for (const [x, y] of poly[0] ?? []) {
+    if (x < o) o = x;
+    if (x > e) e = x;
+    if (y < s) s = y;
+    if (y > n) n = y;
+  }
+  return [o, s, e, n];
+}

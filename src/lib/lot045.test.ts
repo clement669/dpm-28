@@ -6,7 +6,7 @@
  * Données fictives : communes carrées, noms inventés.
  */
 import { describe, expect, it } from "vitest";
-import { centreDe, circonscriptionsDesCommunes, courtEpci, lireContoursCirconscriptions, lireTer, pointDans, propriete, zonesEpci, zonesTer } from "./academie";
+import { boiteDe, centreDe, circonscriptionsDesCommunes, partDominante, courtEpci, lireContoursCirconscriptions, lireTer, pointDans, propriete, zonesEpci, zonesTer } from "./academie";
 import type { Fiche } from "./annuaire";
 import type { ZoneCommune } from "./secteurs";
 
@@ -69,5 +69,23 @@ describe("Intercommunalités (§ACADEMIE-EPCI)", () => {
     const z = zonesEpci([{ code: "28001", epci: { code: "200000001", nom: "Communauté de communes des Plaines fictives" } }, { code: "28002", epci: null }]);
     expect(z.get("28001")?.[0]).toEqual({ cle: "200000001", libelle: "Communauté de communes des Plaines fictives", court: "Plaines fictives" });
     expect(z.has("28002")).toBe(false);
+  });
+});
+
+describe("À-plat au zoom (§CARTE-COUVERTURE)", () => {
+  const communes = [
+    { code: "28001", polygones: carre(0, 0, 10) },
+    { code: "28002", polygones: carre(10, 0, 10) },
+  ].map((c) => ({ ...c, boite: boiteDe(c.polygones) }));
+  const zones = new Map<string, ZoneCommune[]>([
+    ["28001", [{ cle: "A", libelle: "A", court: "A" }]],
+    ["28002", [{ cle: "B", libelle: "B", court: "B" }]],
+  ]);
+  it("mesure la part de la vue tenue par le territoire dominant", () => {
+    expect(boiteDe(carre(1, 2, 3))).toEqual([1, 2, 4, 5]);
+    expect(partDominante({ ouest: 1, sud: 1, est: 5, nord: 5 }, communes, zones)).toBe(1);
+    expect(partDominante({ ouest: 5, sud: 1, est: 15, nord: 5 }, communes, zones)).toBe(0.5);
+    // Moitié hors du département : la moitié seulement.
+    expect(partDominante({ ouest: 5, sud: -4, est: 9, nord: 4 }, communes, zones)).toBe(0.5);
   });
 });

@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-856 repères, en 115 domaines.
+859 repères, en 115 domaines.
 
 ## ACADEMIE
 
@@ -266,11 +266,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CARTE-ADRESSE-OU-PAS` | Une adresse se reconnaît à un numéro ou à un type de voie ; seule celle-ci part vers la BAN. | `src/lib/carte.ts` |
 | `§CARTE-AGRANDIR` | Menu de gauche rabattable, carte en plein écran avec le menu flottant et déplaçable. | `src/ecrans/Carte.tsx` |
 | `§CARTE-ANCIENNES-COMMUNES` | Les anciennes communes (déléguées, associées), pour lire les fichiers d'avant les fusions. | `src/technique/geo.ts` |
+| `§CARTE-APLAT-ZOOM` | 0.45.1 : quand un même territoire occupe au moins 90 % de la vue, l'à-plat de la couche | `src/ecrans/Carte.tsx` |
 | `§CARTE-BAN` | Cherche une adresse dans la Base Adresse Nationale, limitée à la commune reconnue. | `src/technique/geo.ts` |
 | `§CARTE-CALCULS` | Lot 15 : les calculs géographiques, purs et testés. | `src/lib/geo.ts` |
 | `§CARTE-COMMANDES` | Menu rabattable et plein écran (§STYLE-CARTE-AGRANDIR). | `src/ecrans/Carte.tsx` |
 | `§CARTE-COMMUNE-CITEE` | La commune d'Eure-et-Loir citée dans une adresse tapée, pour limiter la recherche de la BAN. | `src/lib/geo.ts` |
 | `§CARTE-COMMUNES` | Charge les contours des communes (au plus une fois par mois, sauf si l'on force). | `src/technique/geo.ts` |
+| `§CARTE-COUVERTURE` | 0.45.1 : la part de la vue occupée par le territoire le plus présent (0 à 1). | `src/lib/academie.ts` |
 | `§CARTE-EVOLUTION` | Version 0.37.0 (lot 22) : l'évolution des écoles sur la carte. | `src/lib/evolutionCarte.ts` |
 | `§CARTE-LIENS` | Lit la fin d'un lien vers la carte : « fiche/… », « commune/…[/couche] », « zone/couche/… ». | `src/lib/carte.ts` |
 | `§CARTE-LIRE-COMMUNES` | Le GeoJSON de geo.api.gouv.fr devient une liste de communes aux contours simplifiés (≈ 30 m). | `src/lib/geo.ts` |
@@ -1236,6 +1238,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-CALENDRIER-FRISE-TRANSITIONS` | Lot 4 : calendrier, frise, transitions, réglages, installation | `src/styles/app.css` |
 | `§STYLE-CARTE` | Lot 15 : l'outil Carte, ses zones colorées et leurs étiquettes | `src/styles/app.css` |
 | `§STYLE-CARTE-AGRANDIR` | La carte en plus grand (src/ecrans/Carte.tsx, §CARTE-AGRANDIR), dans le widget comme | `src/styles/app.css` |
+| `§STYLE-CARTE-APLAT-ZOOM` | Un même territoire occupe presque toute la vue (§CARTE-APLAT-ZOOM) : plus d'à-plat de couleur, | `src/styles/app.css` |
 | `§STYLE-CARTE-EVOLUTION` | Version 0.37.0 : l'évolution des écoles sur la carte. | `src/styles/app.css` |
 | `§STYLE-CARTE-FOCUS` | Un clic sur une commune lui donnait le focus, et le navigateur traçait alors un rectangle | `src/styles/app.css` |
 | `§STYLE-CARTE-SCOLAIRE` | Version 0.34.0 : la page « Carte scolaire ». | `src/styles/app.css` |
