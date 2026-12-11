@@ -21,7 +21,7 @@
  * cette fonction testable sans navigateur.
  */
 import { largeurLogoUtile, lignesMention, proportionsMention } from "./papierEnTete";
-import { strToU8, zipSync } from "fflate";
+import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { echapper } from "./word";
 import { reglagesDe, type AttrsEnTete, type AttrsImage } from "./editeurProcedure";
 
@@ -47,6 +47,11 @@ export interface EnTeteResolu {
   blocMarque: { piece: number; largeur: number; largeurPx: number; hauteurPx: number } | null;
   /** 0.21.1 : la mention à droite du bloc-marque, derrière un filet (vide : aucune). */
   mention?: string;
+  /**
+   * 0.48.0 : l'adresse du destinataire, sous la date, dans la colonne de droite (les courriers en
+   * nombre : elle tombe dans la fenêtre de l'enveloppe, à côté du bloc « suivi par »).
+   */
+  adresse?: string[];
 }
 
 export interface Ressources {
@@ -265,7 +270,9 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
     const suivi = e.suivi
       .map((l, i) => `<w:p><w:pPr><w:spacing w:before="${i === 0 ? 800 : 0}" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:rPr>${rFonts("Arial")}${i === 0 ? "<w:b/>" : ""}<w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr><w:t xml:space="preserve">${echapper(l)}</w:t></w:r></w:p>`)
       .join("");
-    const date = `<w:p><w:pPr><w:spacing w:before="800" w:after="0"/><w:jc w:val="right"/></w:pPr><w:r><w:t xml:space="preserve">${echapper(e.date)}</w:t></w:r></w:p>`;
+    const date =
+      `<w:p><w:pPr><w:spacing w:before="800" w:after="0"/><w:jc w:val="right"/></w:pPr><w:r><w:t xml:space="preserve">${echapper(e.date)}</w:t></w:r></w:p>` +
+      (e.adresse ?? []).map((l, i) => `<w:p><w:pPr><w:spacing w:before="${i === 0 ? 600 : 0}" w:after="0"/></w:pPr><w:r><w:t xml:space="preserve">${echapper(l)}</w:t></w:r></w:p>`).join("");
     const sansBord = ["top", "left", "bottom", "right", "insideH", "insideV"].map((c) => `<w:${c} w:val="nil"/>`).join("");
     corps.push(
       `<w:tbl><w:tblPr><w:tblW w:w="${total}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders>${sansBord}</w:tblBorders><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr>` +
@@ -345,6 +352,24 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
   };
   for (const x of medias) fichiers[`word/media/${x.nom}`] = x.octets;
   return zipSync(fichiers, { level: 6 });
+}
+
+/**
+ * §COURRIERS-ENTETE-WORD — Version 0.48.0 : l'en-tête seul, pour un courrier en nombre.
+ *
+ * Je fabrique un petit document qui ne contient que l'en-tête, avec les mêmes marges que le
+ * courrier, et j'en reprends le tableau et l'image : l'en-tête des courriers est ainsi exactement
+ * celui des documents de « Rédiger », sans deuxième façon de le dessiner.
+ */
+export function enTeteSeul(e: EnTeteResolu, image: ImageWord | null, marge: number): { xml: string; medias: { nom: string; octets: Uint8Array }[] } {
+  const images = new Map<number, ImageWord>();
+  if (e.blocMarque && image) images.set(e.blocMarque.piece, image);
+  const doc: Noeud = { type: "doc", attrs: { marges: { haut: marge, bas: marge, gauche: marge, droite: marge } }, content: [{ type: "enTete", attrs: {} }] };
+  const z = unzipSync(docxDepuisDocument(doc, "", { images, enTete: () => e }));
+  const document = strFromU8(z["word/document.xml"]);
+  const xml = document.slice(document.indexOf("<w:body>") + 8, document.lastIndexOf("<w:sectPr>"));
+  const medias = Object.keys(z).filter((n) => n.startsWith("word/media/")).sort().map((n) => ({ nom: n.slice(11), octets: z[n] }));
+  return { xml, medias };
 }
 
 /** Les pièces jointes images d'un texte (à aller chercher avant l'export). */

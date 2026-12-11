@@ -6,6 +6,16 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.48.0 — le papier à en-tête dans les courriers (11 décembre 2026)
+
+- **Courriers** : la lettre prend le papier à en-tête de la division, comme les documents de
+  « Rédiger » : bloc-marque, mention et nom du service aux proportions de la charte, bloc « Affaire
+  suivie par » (vous par défaut ; un clic pour choisir d'autres agents ou retoucher le texte) et date
+  en lettres. L'adresse du destinataire se place sous la date, à côté du bloc « suivi par », pour la
+  fenêtre de l'enveloppe. Le fichier Word produit (une lettre par page) porte exactement le même
+  en-tête, logo compris. Tant que le papier à en-tête n'a pas de bloc-marque, l'ancien en-tête en
+  texte reste en place. Rien à faire dans Grist.
+
 ## 0.47.1 — import des civilités : prénom et nom (11 décembre 2026)
 
 - **Annuaire, Importer des civilités** : un fichier qui sépare les colonnes PRENOM et NOM est enfin bien

@@ -15,7 +15,7 @@
  * l'administrateur (fenêtre « Papier à en-tête », ouverte d'ici).
  */
 import { NodeViewProps, NodeViewWrapper } from "@tiptap/react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMagasin } from "../donnees/magasin";
 import { transport } from "../donnees/transport";
@@ -64,7 +64,7 @@ export function BlocMarque({ papier }: { papier: PapierEnTete }) {
  * aussi le logo (12 points pour un logo de 3,9 cm), le haut de ses capitales aligné sur celui de la
  * mention. Le navigateur pose la ligne de base de Marianne à (interligne − 1) / 2 + 0,75 corps.
  */
-function styleService(papier: PapierEnTete): React.CSSProperties | undefined {
+export function styleService(papier: PapierEnTete): React.CSSProperties | undefined {
   if (!papier.mentionBloc.trim()) return undefined;
   const p = proportionsMention(papier.largeurBloc);
   return {
@@ -172,11 +172,73 @@ export function VueEnTete({ node, updateAttributes, deleteNode, selected, editor
   );
 }
 
+/**
+ * §COURRIERS-ENTETE — Version 0.48.0 : le même en-tête sur la feuille d'un courrier en nombre.
+ *
+ * Mêmes éléments qu'un document de « Rédiger » (bloc-marque, mention, service, bloc « suivi par »,
+ * date), dessinés en centimètres sur une largeur de texte de 17 cm (marges de 2 cm), puis réduits
+ * pour tenir dans la feuille, qui suit la largeur de l'écran. L'adresse du destinataire se place
+ * sous la date : elle tombe dans la fenêtre de l'enveloppe, comme dans le Word produit.
+ */
+export const LARGEUR_TEXTE_COURRIER = 17;
+
+export function EnTeteCourrier({ papier, suivi, date, adresse, onSuivi, onPapier }: {
+  papier: PapierEnTete;
+  suivi: string[];
+  date: string;
+  adresse: React.ReactNode;
+  onSuivi?: (ancre: HTMLElement) => void;
+  onPapier?: () => void;
+}) {
+  const cadre = useRef<HTMLDivElement>(null);
+  const [echelle, setEchelle] = useState(1);
+  useEffect(() => {
+    const c = cadre.current;
+    if (!c) return;
+    // 17 cm à 96 points par pouce : 642,5 pixels.
+    const o = new ResizeObserver(() => setEchelle(Math.min(1, c.clientWidth / ((LARGEUR_TEXTE_COURRIER / 2.54) * 96))));
+    o.observe(c);
+    return () => o.disconnect();
+  }, []);
+  const utile = useMemo(() => ({ ...papier, largeurBloc: largeurLogoUtile(papier, LARGEUR_TEXTE_COURRIER) }), [papier]);
+  // La colonne de droite a la largeur de celle du tableau Word (§COURRIERS-ENTETE-WORD).
+  const droite = LARGEUR_TEXTE_COURRIER - (papier.mentionBloc.trim() ? Math.min(utile.largeurBloc * 2.35, LARGEUR_TEXTE_COURRIER - 4.5) : LARGEUR_TEXTE_COURRIER * 0.58);
+  const cliquable = (rappel: ((e: HTMLElement) => void) | undefined, libelle: string) =>
+    rappel
+      ? { role: "button", tabIndex: 0, "aria-label": libelle, title: libelle, onClick: (e: React.MouseEvent<HTMLElement>) => rappel(e.currentTarget), onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), rappel(e.currentTarget)) }
+      : {};
+  return (
+    <div className="en-tete-courrier" ref={cadre}>
+      <div className="en-tete en-tete--courrier" style={{ width: `${LARGEUR_TEXTE_COURRIER}cm`, zoom: echelle }}>
+        <div className={`en-tete__haut${onPapier ? " en-tete__modifiable" : ""}`} {...cliquable(onPapier && (() => onPapier()), "Papier à en-tête de la division (bloc-marque, service, bureaux)")}>
+          <BlocMarque papier={utile} />
+          <p className="en-tete__service" style={styleService(utile)}>
+            {papier.service.split("\n").map((l, i) => <span key={i}>{l}<br /></span>)}
+          </p>
+        </div>
+        <div className="en-tete__bas">
+          <p className={`en-tete__suivi${onSuivi ? " en-tete__modifiable" : ""}`} {...cliquable(onSuivi, "Choisir les agents qui suivent l'affaire")}>
+            {suivi.some((l) => l.trim()) ? (
+              suivi.map((l, i) => (i === 0 ? <strong key={i}>{l}<br /></strong> : <span key={i}>{l || " "}<br /></span>))
+            ) : (
+              <span className="en-tete__a-remplir">Affaire suivie par : cliquez pour choisir</span>
+            )}
+          </p>
+          <div className="en-tete__droite" style={{ width: `${droite}cm` }}>
+            <p className="en-tete__date">{date}</p>
+            <div className="en-tete__adresse">{adresse}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------------------------------------
  * Le choix des agents qui suivent l'affaire.
  * --------------------------------------------------------------------------------------------- */
 
-function BulleSuivi({ ancre, a, papier, onFermer, onChanger, onReglages }: {
+export function BulleSuivi({ ancre, a, papier, onFermer, onChanger, onReglages }: {
   ancre: HTMLElement;
   a: AttrsEnTete;
   papier: PapierEnTete;

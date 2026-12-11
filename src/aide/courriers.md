@@ -20,7 +20,7 @@ Pour informer les maires des écoles concernées, cochez les écoles, puis l'int
 
 ## Rédiger le courrier {#rediger}
 
-**Rédiger ici** ouvre une feuille qui ressemble à la lettre qui sortira : l'en-tête du service en haut à gauche, le lieu et la date, l'adresse du destinataire à la place de la fenêtre de l'enveloppe, l'objet, le corps de la lettre et la signature. On écrit directement dessus, comme dans un traitement de texte.
+**Rédiger ici** ouvre une feuille qui ressemble à la lettre qui sortira : le papier à en-tête de la division (le même que dans « Rédiger » : bloc-marque, nom du service, bloc « Affaire suivie par » et date), l'adresse du destinataire sous la date, à la place de la fenêtre de l'enveloppe, l'objet, le corps de la lettre et la signature. On écrit directement dessus, comme dans un traitement de texte.
 
 Le ruban, au-dessus, reste à portée de main pendant qu'on fait défiler la feuille :
 
@@ -29,7 +29,7 @@ Le ruban, au-dessus, reste à portée de main pendant qu'on fait défiler la feu
 - **Champ** et **Accord**, détaillés plus bas ;
 - **Champs / Valeurs** : voir le nom des champs, ou ce qu'ils deviendront pour un destinataire, qu'on choisit avec les flèches ;
 - la case **« Madame le Maire »** ;
-- **En-tête** : l'expéditeur et le lieu, communs à toute l'équipe.
+- **En-tête** : le papier à en-tête de la division, commun à toute l'équipe (seul l'administrateur le modifie). Un clic sur le bloc « Affaire suivie par » choisit les agents qui suivent le courrier (vous, par défaut) ou retouche son texte. Tant que le papier à en-tête n'a pas de bloc-marque, l'en-tête est un simple texte (expéditeur et lieu).
 
 Le courrier en cours est gardé sur votre poste à chaque frappe (« Gardé sur ce poste à 22 h 07 », en haut de la page) : fermer l'outil par mégarde ne coûte rien. **Nouveau courrier** repart d'une feuille blanche.
 

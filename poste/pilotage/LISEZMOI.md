@@ -78,6 +78,7 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   liste des fichiers liés dans fichiers-lies.json (seuls lisibles), relevé de date toutes les 4 s, envoi quand la
   date est stable (§POSTE-PILOTAGE-LIAISONS, §POSTE-LIAISONS) ; conflit : version jointe à côté + pause + notification ;
   versions précédentes dans la cellule Fichier (§PIECES-VERSIONS, réglage §POSTE-REGLAGE-VERSIONS).
+- **0.10.2 (11 déc. 2026)** : cœur 0.48.0 (les courriers prennent le papier à en-tête de la division, à l'écran comme dans le Word).
 - **0.10.1 (11 déc. 2026)** : cœur 0.47.1 (import des civilités : colonnes PRENOM et NOM séparées).
 
 ## Publier une nouvelle version

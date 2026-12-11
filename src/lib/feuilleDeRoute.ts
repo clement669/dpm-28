@@ -138,6 +138,7 @@ export const CHAPITRES: Record<string, { icone: string; lot?: string; resume: st
   "0.44": { icone: "fr-icon-crop-line", titre: "Rogner et redresser un PDF", resume: "Les marges d'un PDF retirées sans perte, et les pages d'un scan de travers remises à plat, plus nettes." },
   "0.45": { icone: "fr-icon-road-map-line", titre: "Les données de l'académie", resume: "Les contours officiels des circonscriptions, les territoires éducatifs ruraux, les intercommunalités et les PIAL, sur la carte et dans l'annuaire." },
   "0.46": { icone: "fr-icon-folder-2-line", titre: "Des fichiers plus simples", resume: "Un dossier entier déposé d'un geste, une pièce jointe imprimée sans téléchargement, et, dans le logiciel pour Windows, un document modifié dans Word puis renvoyé." },
+  "0.48": { icone: "fr-icon-mail-line", titre: "Le papier à en-tête dans les courriers", resume: "Les courriers en nombre prennent le papier à en-tête de la division, à l'écran comme dans le Word : bloc-marque, « Affaire suivie par », date et adresse pour l'enveloppe à fenêtre." },
   "0.47": { icone: "fr-icon-links-line", titre: "Versions et fichiers liés", resume: "Les versions précédentes d'une pièce jointe gardées et rétablissables, et, dans le logiciel pour Windows, un fichier du poste envoyé de lui-même à chaque enregistrement." },
   "0.32": { icone: "fr-icon-file-pdf-line", titre: "Des PDF plus nets, et cherchables", resume: "Des photos en PDF plus lisibles que l'original, la rotation partout et le texte reconnu de lui-même." },
 };

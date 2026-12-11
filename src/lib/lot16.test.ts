@@ -15,6 +15,7 @@ import {
   ecrireTexteRiche, lireTexteRiche, nomColonne, typographie, OptionsFusion, sansMiseEnForme, segments, suggestion, tableBase, trouverChamp, Zones,
 } from "./publipostage";
 import { accordFusion, apercuTexte, documentDeFusion, enChampsDeFusion, assembler, ErreurWord, lireModele, modeleIntegre, recoller, remplacerChampsDeFusion, remplir, texteDuXml } from "./word";
+import { enTeteSeul } from "./exportWord";
 
 const fiche = (x: Partial<Fiche>): Fiche => ({
   cle: "uai:0280000A", categorie: "ecole", nom: "École élémentaire Les Tilleuls", nature: "École élémentaire", statut: "Public", uai: "0280000A", commune: "Anet", codeCommune: "28004",
@@ -254,6 +255,28 @@ describe("Word : assemblage", () => {
     expect(t).toContain("Monsieur le Maire,");
     expect(t).toContain("Monsieur le Maire\nMairie du Thieulin\n2 rue des Écoles\n28240 LE THIEULIN");
     expect(x).toContain("<w:b/></w:rPr><w:t xml:space=\"preserve\">12 janvier</w:t>");
+  });
+  it("0.48.0 : prend l'en-tête du papier de la division, image comprise, pour chaque lettre", () => {
+    const png = { octets: new Uint8Array([137, 80, 78, 71, 1, 2, 3]), type: "image/png" };
+    const enTete = enTeteSeul(
+      { service: "Division de la Prospective\net des Moyens", suivi: ["Bureau du 1er degré", "Affaire suivie par :", "Alice MARTIN"], date: "Chartres, le «Date»", blocMarque: { piece: 9, largeur: 3.9, largeurPx: 400, hauteurPx: 300 }, mention: "Direction des services\ndépartementaux", adresse: ["«Adresse postale»"] },
+      png,
+      2,
+    );
+    const m = modeleIntegre({ expediteur: "Ancien expéditeur", lieu: "Chartres", objet: "Rentrée", texte: "«Formule d'appel»,", signature: "", enTete });
+    expect(m.jetons).toEqual(["«Date»", "«Adresse postale»", "«Formule d'appel»"]);
+    const z = unzipSync(assembler(m, [(j: string) => fusionner(j, d(mairieThieulin), o), (j: string) => fusionner(j, d(ecole), o)]));
+    const x = strFromU8(z["word/document.xml"]);
+    const t = texteDuXml(x);
+    expect(t).not.toContain("Ancien expéditeur");
+    expect(t).toContain("Chartres, le 3 décembre 2026");
+    expect(t).toContain("Affaire suivie par :");
+    expect(t.join("\n")).toContain("Mairie du Thieulin\n2 rue des Écoles");
+    expect(x.match(/<w:tbl>/g)).toHaveLength(2);
+    expect([...x.matchAll(/wp:docPr id="(\d+)"/g)].map((r) => r[1])).toEqual(["1", "2"]);
+    expect(z["word/media/image1.png"]).toEqual(png.octets);
+    expect(strFromU8(z["word/_rels/document.xml.rels"])).toContain('Id="rIdImg1"');
+    expect(strFromU8(z["[Content_Types].xml"])).toContain('Extension="png"');
   });
 });
 

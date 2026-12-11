@@ -6289,7 +6289,7 @@ button.palette-couleurs__pastille:hover { transform: scale(1.12); }
 .en-tete__marque { display: inline-flex; align-items: stretch; }
 .en-tete__filet { display: block; flex: none; background: #000; }
 .en-tete__marque + .en-tete__service[style] { white-space: nowrap; }
-.procedure__texte .en-tete__mention, .papier .en-tete__mention { display: block; font-family: Marianne, Arial, sans-serif; font-weight: 700; color: #000; white-space: nowrap; }
+.procedure__texte .en-tete__mention, .papier .en-tete__mention, .en-tete--courrier .en-tete__mention { display: block; font-family: Marianne, Arial, sans-serif; font-weight: 700; color: #000; white-space: nowrap; }
 
 /* ————————————————————————————————————————————— §BOITE-STYLE (0.22.0) : la boîte à outils */
 /* La barre du bord droit : la page lui laisse sa place (classe posée sur <html>). */
@@ -8345,3 +8345,13 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 }
 .document__liste-versions li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; padding: 0.125rem 0; }
 .document__liste-versions li > span { min-width: 14rem; color: var(--text-mention-grey); }
+
+/* 0.48.0 (§COURRIERS-ENTETE) : le papier à en-tête sur la feuille d'un courrier en nombre. */
+.en-tete-courrier { margin: 0 0 2.2em; }
+.en-tete--courrier { margin: 0; color: #161616; }
+.en-tete--courrier .en-tete__haut.en-tete__modifiable { align-items: flex-start; }
+.en-tete--courrier .en-tete__service { margin: 0; font-family: Marianne, Arial, sans-serif; font-size: 13pt; font-weight: 700; text-align: right; line-height: 1.35; }
+.en-tete--courrier .en-tete__suivi { margin: 0; font-family: Arial, "Liberation Sans", sans-serif; font-size: 8pt; line-height: 1.25; }
+.en-tete--courrier .en-tete__droite { flex: none; }
+.en-tete--courrier .en-tete__date { margin: 0; font-size: 11pt; line-height: 1.3; text-align: right; white-space: nowrap; }
+.en-tete--courrier .en-tete__adresse { display: flex; flex-direction: column; min-height: 5.6em; margin-top: 1.06cm; font-size: 11pt; line-height: 1.3; }

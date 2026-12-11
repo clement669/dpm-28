@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-893 repères, en 118 domaines.
+895 repères, en 118 domaines.
 
 ## ACADEMIE
 
@@ -414,6 +414,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§COURRIERS-EDITEUR-CONVERSION` | Du format rangé (§COURRIERS-FORMAT) au document ProseMirror, et | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-EDITEUR-SUGGESTION` | Deux déclencheurs, « { » et « « », un seul menu. | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-EN-DUR` | Les valeurs écrites en toutes lettres alors qu'elles changent d'un destinataire | `src/ecrans/Courriers.tsx` |
+| `§COURRIERS-ENTETE` | Version 0.48.0 : le même en-tête sur la feuille d'un courrier en nombre. | `src/components/VueEnTete.tsx` |
+| `§COURRIERS-ENTETE-WORD` | Version 0.48.0 : l'en-tête seul, pour un courrier en nombre. | `src/lib/exportWord.ts` |
 | `§COURRIERS-FILTRES` | Les filtres de l'étape « Destinataires ». Une valeur vide ne filtre pas. | `src/lib/publipostage.ts` |
 | `§COURRIERS-FORMAT` | Le format du texte rédigé dans l'outil, tel qu'il est rangé dans Grist. | `src/lib/publipostage.ts` |
 | `§COURRIERS-FUSION` | Un texte, rempli pour un destinataire. | `src/lib/publipostage.ts` |

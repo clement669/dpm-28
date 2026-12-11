@@ -426,6 +426,11 @@ export interface CourrierSimple {
   texte: string;
   /** Signature, à droite. */
   signature: string;
+  /**
+   * 0.48.0 : l'en-tête du papier de la division (§COURRIERS-ENTETE-WORD), date et adresse comprises :
+   * il remplace alors l'expéditeur et la ligne de date. Son XML appelle ses images rIdImg1, rIdImg2…
+   */
+  enTete?: { xml: string; medias: { nom: string; octets: Uint8Array }[] };
 }
 
 const POLICE = '<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/>';
@@ -465,10 +470,15 @@ const lignes = (s: string) => s.replace(/\r\n?/g, "\n").split("\n");
 /** Le document Word d'un courrier rédigé dans l'outil, champs compris (ils seront remplis ensuite). */
 export function modeleIntegre(c: CourrierSimple): ModeleWord {
   const corps: string[] = [];
-  for (const l of lignes(c.expediteur).filter((x) => x.trim())) corps.push(paragraphe(brut(l), { taille: 18, apres: 0 }));
-  corps.push(paragraphe(brut(""), { apres: 0 }));
-  corps.push(paragraphe(brut(`${c.lieu.trim() ? `${c.lieu.trim()}, le ` : "Le "}«Date»`), { retrait: RETRAIT_DROITE, apres: 360 }));
-  corps.push(paragraphe(brut("«Adresse postale»"), { retrait: RETRAIT_DROITE, apres: 600 }));
+  if (c.enTete) {
+    corps.push(c.enTete.xml);
+    corps.push(paragraphe(brut(""), { apres: 240 }));
+  } else {
+    for (const l of lignes(c.expediteur).filter((x) => x.trim())) corps.push(paragraphe(brut(l), { taille: 18, apres: 0 }));
+    corps.push(paragraphe(brut(""), { apres: 0 }));
+    corps.push(paragraphe(brut(`${c.lieu.trim() ? `${c.lieu.trim()}, le ` : "Le "}«Date»`), { retrait: RETRAIT_DROITE, apres: 360 }));
+    corps.push(paragraphe(brut("«Adresse postale»"), { retrait: RETRAIT_DROITE, apres: 600 }));
+  }
   if (c.objet.trim()) {
     const objet = lireLigne(c.objet.trim());
     corps.push(paragraphe({ puce: false, segments: [{ texte: "Objet : ", gras: true, italique: false, souligne: false }, ...objet.segments] }, { apres: 360 }));
@@ -480,17 +490,20 @@ export function modeleIntegre(c: CourrierSimple): ModeleWord {
   }
   const document =
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
+    'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
     `<w:body>${corps.join("")}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const fichiers: Record<string, Uint8Array> = {
     "[Content_Types].xml": strToU8(
-      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>',
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>',
     ),
     "_rels/.rels": strToU8(
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
     ),
     "word/_rels/document.xml.rels": strToU8(
-      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+        (c.enTete?.medias ?? []).map((x, i) => `<Relationship Id="rIdImg${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${x.nom}"/>`).join("") +
+        "</Relationships>",
     ),
     "word/styles.xml": strToU8(
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>' +
@@ -499,6 +512,7 @@ export function modeleIntegre(c: CourrierSimple): ModeleWord {
     ),
   };
   fichiers["word/document.xml"] = strToU8(document);
+  for (const x of c.enTete?.medias ?? []) fichiers[`word/media/${x.nom}`] = x.octets;
   return { fichiers, document, jetons: jetonsDuXml(document), jetonsEnTete: [], publipostageWord: false };
 }
 

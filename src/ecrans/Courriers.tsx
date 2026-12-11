@@ -43,7 +43,11 @@ import {
   sansMiseEnForme, suggestion, tableBase, typographie, Zones,
 } from "../lib/publipostage";
 import { zonesDepuisAnnuaire, zonesSecteurs } from "../lib/secteurs";
-import { apercuTexte, assembler, documentDeFusion, docxModele, ErreurWord, lireModele, modeleIntegre, ModeleWord, octetsModele } from "../lib/word";
+import { apercuTexte, assembler, CourrierSimple, documentDeFusion, docxModele, ErreurWord, lireModele, modeleIntegre, ModeleWord, octetsModele } from "../lib/word";
+import { BulleSuivi, EnTeteCourrier, FenetrePapierEnTete, lignesDuSuivi } from "../components/VueEnTete";
+import { aujourdhuiIso, CLE_PAPIER, ligneDate, lirePapier, PapierEnTete } from "../lib/papierEnTete";
+import { enTeteSeul, ImageWord } from "../lib/exportWord";
+import { octetsImage } from "../technique/images";
 import { lienVers } from "../navigation";
 import { actualiserAnnuaire, useAnnuaireOfficiel } from "../technique/annuaire";
 import { classeur, telecharger } from "../technique/xlsx";
@@ -73,6 +77,19 @@ interface Brouillon {
   ouverts: string[];
   /** Version 0.20.0 : la ligne du registre du courrier départ (0 : pas encore enregistré). */
   registre: number;
+  /** 0.48.0 : les agents qui suivent l'affaire (absent : soi-même), et le bloc retouché à la main. */
+  suivis?: string[];
+  suiviTexte?: string | null;
+}
+
+/** L'en-tête du papier de la division (§COURRIERS-ENTETE), prêt pour la feuille et pour Word. */
+interface EnTeteFeuille {
+  papier: PapierEnTete;
+  suivi: string[];
+  date: string;
+  word: CourrierSimple["enTete"];
+  onSuivi: (ancre: HTMLElement) => void;
+  onPapier: () => void;
 }
 
 // Une ligne vide entre l'appel et la formule de politesse : c'est là qu'on écrit.
@@ -201,6 +218,33 @@ export default function Courriers() {
   const lieu = m.configuration[CLE_LIEU] ?? LIEU_PAR_DEFAUT;
   const [enTete, setEnTete] = useState(false);
 
+  // 0.48.0 (§COURRIERS-ENTETE) : dès que le papier à en-tête de la division a son bloc-marque, les
+  // courriers le prennent, comme les documents de « Rédiger » ; sinon, l'ancien en-tête en texte.
+  const papier = useMemo(() => lirePapier(m.configuration[CLE_PAPIER]), [m.configuration]);
+  const [imageBloc, setImageBloc] = useState<ImageWord | null>(null);
+  const pieceBloc = papier.blocMarque?.piece ?? 0;
+  useEffect(() => {
+    if (!pieceBloc) return;
+    let vivant = true;
+    octetsImage(pieceBloc).then((x) => vivant && setImageBloc(x)).catch(() => undefined);
+    return () => { vivant = false; };
+  }, [pieceBloc]);
+  const suivis = b.suivis ?? (m.moi ? [m.moi.email] : []);
+  const attrsSuivi = { date: "", ville: "", suivis, suiviTexte: b.suiviTexte ?? null, service: null };
+  const suivi = lignesDuSuivi(attrsSuivi, papier, m.agents);
+  const [bulleSuivi, setBulleSuivi] = useState<HTMLElement | null>(null);
+  const [fenetrePapier, setFenetrePapier] = useState(false);
+  const cleSuivi = suivi.join("\n");
+  const enTeteFeuille: EnTeteFeuille | null = useMemo(() => {
+    if (!papier.blocMarque) return null;
+    const word = enTeteSeul(
+      { service: papier.service, suivi, date: `${papier.ville}, le «Date»`, blocMarque: { ...papier.blocMarque, largeur: papier.largeurBloc }, mention: papier.mentionBloc, adresse: ["«Adresse postale»"] },
+      imageBloc,
+      2,
+    );
+    return { papier, suivi, date: ligneDate(papier.ville, aujourdhuiIso(date)), word, onSuivi: setBulleSuivi, onPapier: () => setFenetrePapier(true) };
+  }, [papier, cleSuivi, imageBloc, date]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Les textes en jeu, pour le bilan et les champs inconnus.
   const textes = b.source === "Word" ? (word ? [word.modele.jetons.join(" ")] : []) : [b.objet, b.texte, b.signature];
   const inconnus = champsInconnus(textes, b.correspondances);
@@ -264,7 +308,8 @@ export default function Courriers() {
           indice={indice}
           setIndice={setIndice}
           inconnus={inconnus}
-          onEnTete={() => setEnTete(true)}
+          onEnTete={() => (enTeteFeuille ? setFenetrePapier(true) : setEnTete(true))}
+          enTete={enTeteFeuille}
           valeurs={valeursAffichees}
           setValeurs={setValeursAffichees}
         />
@@ -284,6 +329,7 @@ export default function Courriers() {
           options={options}
           bilan={leBilan}
           inconnus={inconnus}
+          enTete={enTeteFeuille}
         />
       )}
 
@@ -305,6 +351,17 @@ export default function Courriers() {
         )}
       </nav>
 
+      {bulleSuivi && (
+        <BulleSuivi
+          ancre={bulleSuivi}
+          a={attrsSuivi}
+          papier={papier}
+          onFermer={() => setBulleSuivi(null)}
+          onChanger={(x) => maj({ ...(x.suivis ? { suivis: x.suivis } : {}), ...("suiviTexte" in x ? { suiviTexte: x.suiviTexte ?? null } : {}) })}
+          onReglages={() => { setBulleSuivi(null); setFenetrePapier(true); }}
+        />
+      )}
+      {fenetrePapier && <FenetrePapierEnTete onFermer={() => setFenetrePapier(false)} />}
       {enTete && (
         <FenetreEnTete
           expediteur={expediteur}
@@ -594,6 +651,7 @@ interface PropsCourrier {
   setIndice: (i: number) => void;
   inconnus: string[];
   onEnTete: () => void;
+  enTete: EnTeteFeuille | null;
   valeurs: boolean;
   setValeurs: (v: boolean) => void;
 }
@@ -664,7 +722,7 @@ function EtapeCourrier(p: PropsCourrier) {
             <Feuille {...p} onActif={(e, z) => { setActif(e); setZone(z); }} corps={corps} contexte={contexte} onRemarques={surRemarques} />
             <ValeursEnDur {...p} />
             <BarreEtat texte={[b.objet, b.texte, b.signature].join("\n")} inconnus={p.inconnus} />
-            <PanneauRelecture b={b} maj={maj} expediteur={p.expediteur} remarques={[...(remarques.objet ?? []), ...(remarques.corps ?? []), ...(remarques.signature ?? [])]} />
+            <PanneauRelecture b={b} maj={maj} expediteur={p.enTete ? p.enTete.suivi.join("\n") : p.expediteur} remarques={[...(remarques.objet ?? []), ...(remarques.corps ?? []), ...(remarques.signature ?? [])]} />
           </div>
           <PaletteChamps editeur={actif} contexte={contexte} zone={zone} blocs={blocs} />
         </div>
@@ -676,7 +734,7 @@ function EtapeCourrier(p: PropsCourrier) {
 }
 
 /** La feuille A4 : ce qui sortira, tel qu'on l'écrit. */
-function Feuille({ b, maj, expediteur, lieu, date, destinataires, indice, valeurs, onEnTete, onActif, corps, contexte, onRemarques }: PropsCourrier & { onActif: (e: Editor, zone: "objet" | "corps" | "signature") => void; corps: React.MutableRefObject<Editor | null>; contexte: () => ContexteFixe; onRemarques: (zone: string, r: Remarque[]) => void }) {
+function Feuille({ b, maj, expediteur, lieu, date, destinataires, indice, valeurs, onEnTete, enTete, onActif, corps, contexte, onRemarques }: PropsCourrier & { onActif: (e: Editor, zone: "objet" | "corps" | "signature") => void; corps: React.MutableRefObject<Editor | null>; contexte: () => ContexteFixe; onRemarques: (zone: string, r: Remarque[]) => void }) {
   const feuille = useRef<HTMLDivElement>(null);
   const [repere, setRepere] = useState<number | null>(null);
   const d = destinataires[Math.min(indice, destinataires.length - 1)];
@@ -699,17 +757,22 @@ function Feuille({ b, maj, expediteur, lieu, date, destinataires, indice, valeur
   }, []);
 
   const adresse = valeurs && d ? fusionner("«Adresse postale»", d, ctx, b.correspondances).split("\n") : null;
+  const adresseFeuille = adresse ? adresse.map((l, i) => <span key={i}>{l}</span>) : <span className="etiquette-champ etiquette-champ--champ etiquette-champ--fixe"><span className="etiquette-champ__corps">Adresse postale</span></span>;
   return (
     <div className="feuille-cadre">
       <div className="feuille" ref={feuille} lang="fr">
-        <button type="button" className="feuille__expediteur" onClick={onEnTete} title="Modifier l'en-tête (commun à toute l'équipe)">
-          {expediteur.split("\n").filter((l) => l.trim()).map((l, i) => <span key={i}>{l}</span>)}
-          <span className="feuille__modifier fr-icon-edit-line fr-icon--sm" aria-hidden="true" />
-        </button>
-        <p className="feuille__droite feuille__date">{lieu ? `${lieu}, le ` : "Le "}{datePourFeuille(date)}</p>
-        <div className="feuille__droite feuille__adresse" title="L'adresse du destinataire, placée pour une enveloppe à fenêtre">
-          {adresse ? adresse.map((l, i) => <span key={i}>{l}</span>) : <span className="etiquette-champ etiquette-champ--champ etiquette-champ--fixe"><span className="etiquette-champ__corps">Adresse postale</span></span>}
-        </div>
+        {enTete ? (
+          <EnTeteCourrier papier={enTete.papier} suivi={enTete.suivi} date={enTete.date} adresse={adresseFeuille} onSuivi={enTete.onSuivi} onPapier={enTete.onPapier} />
+        ) : (
+          <>
+            <button type="button" className="feuille__expediteur" onClick={onEnTete} title="Modifier l'en-tête (commun à toute l'équipe)">
+              {expediteur.split("\n").filter((l) => l.trim()).map((l, i) => <span key={i}>{l}</span>)}
+              <span className="feuille__modifier fr-icon-edit-line fr-icon--sm" aria-hidden="true" />
+            </button>
+            <p className="feuille__droite feuille__date">{lieu ? `${lieu}, le ` : "Le "}{datePourFeuille(date)}</p>
+            <div className="feuille__droite feuille__adresse" title="L'adresse du destinataire, placée pour une enveloppe à fenêtre">{adresseFeuille}</div>
+          </>
+        )}
         <div className="feuille__objet">
           <strong>Objet :</strong>
           <EditeurRiche
@@ -880,7 +943,7 @@ function BarreEtat({ texte, inconnus }: { texte: string; inconnus: string[] }) {
 }
 
 /** Le modèle Word maison : le déposer, voir ses champs, corriger les inconnus. */
-function ZoneWord({ b, maj, word, setWord, erreurWord, setErreurWord, chargementWord, inconnus, expediteur, lieu, fiches, contexte }: PropsCourrier & { contexte: () => ContexteFixe }) {
+function ZoneWord({ b, maj, word, setWord, erreurWord, setErreurWord, chargementWord, inconnus, expediteur, lieu, enTete, fiches, contexte }: PropsCourrier & { contexte: () => ContexteFixe }) {
   const [survol, setSurvol] = useState(false);
   const lire = async (fichier: File | undefined) => {
     if (!fichier) return;
@@ -893,7 +956,7 @@ function ZoneWord({ b, maj, word, setWord, erreurWord, setErreurWord, chargement
     }
   };
   const exemple = () => {
-    const m = modeleIntegre({ expediteur, lieu, objet: b.objet || "Objet du courrier", texte: b.texte, signature: b.signature });
+    const m = modeleIntegre({ expediteur, lieu, objet: b.objet || "Objet du courrier", texte: b.texte, signature: b.signature, enTete: enTete?.word });
     telecharger(docxModele(m), "Modèle de courrier (exemple).docx", TYPE_DOCX);
   };
   const jetons = word ? jetonsDe(word.modele.jetons.join(" "), b.correspondances).filter((j) => j.sorte !== "texte") : [];
@@ -1214,6 +1277,7 @@ interface PropsEnvoi {
   options: OptionsFusion;
   bilan: ReturnType<typeof bilan>;
   inconnus: string[];
+  enTete: EnTeteFeuille | null;
 }
 
 /**
@@ -1271,7 +1335,7 @@ function EtapeEnvoi(p: PropsEnvoi) {
   const d = destinataires[Math.min(p.indice, destinataires.length - 1)];
   const titre = b.titre || m.courriers.find((x) => x.id === b.modeleId)?.titre || b.objet.replace(/«[^»]*»/g, "").trim() || (b.source === "Word" ? p.word?.nom.replace(/\.docx$/i, "") ?? "" : "");
 
-  const modele = (): ModeleWord => (b.source === "Word" ? p.word!.modele : modeleIntegre({ expediteur: p.expediteur, lieu: p.lieu, objet: b.objet, texte: b.texte, signature: b.signature }));
+  const modele = (): ModeleWord => (b.source === "Word" ? p.word!.modele : modeleIntegre({ expediteur: p.expediteur, lieu: p.lieu, objet: b.objet, texte: b.texte, signature: b.signature, enTete: p.enTete?.word }));
 
   const produire = (quoi: "lettres" | "fusion" | "base") => {
     setEnCours(true);
@@ -1308,7 +1372,7 @@ function EtapeEnvoi(p: PropsEnvoi) {
 
   const { sansCivilite, vides } = p.bilan;
   const alertes = sansCivilite.length + vides.length + p.inconnus.length;
-  const mentionsManquantes = b.source === "Texte" ? verifierMentions({ objet: b.objet, texte: b.texte, signature: b.signature, entete: p.expediteur }).filter((x) => x.obligatoire && !x.present) : [];
+  const mentionsManquantes = b.source === "Texte" ? verifierMentions({ objet: b.objet, texte: b.texte, signature: b.signature, entete: p.enTete ? p.enTete.suivi.join("\n") : p.expediteur }).filter((x) => x.obligatoire && !x.present) : [];
 
   return (
     <div className="courriers-envoi">
@@ -1408,14 +1472,20 @@ function ListeAlerte({ titre, detail, destinataires }: { titre: string; detail: 
 }
 
 /** L'aperçu d'une lettre rédigée dans l'outil, remplie pour un destinataire. */
-function FeuilleApercu({ b, d, options, expediteur, lieu, date }: PropsEnvoi & { d: Destinataire }) {
+function FeuilleApercu({ b, d, options, expediteur, lieu, date, enTete }: PropsEnvoi & { d: Destinataire }) {
   const remplir = (t: string) => fusionner(t, d, options, b.correspondances);
   return (
     <div className="feuille-cadre">
       <article className="feuille feuille--apercu" lang="fr" aria-label={`Courrier pour ${d.fiche.nom}`}>
-        <div className="feuille__expediteur feuille__expediteur--fixe">{expediteur.split("\n").filter((l) => l.trim()).map((l, i) => <span key={i}>{l}</span>)}</div>
-        <p className="feuille__droite feuille__date">{lieu ? `${lieu}, le ` : "Le "}{datePourFeuille(date)}</p>
-        <div className="feuille__droite feuille__adresse">{remplir("«Adresse postale»").split("\n").map((l, i) => <span key={i}>{l}</span>)}</div>
+        {enTete ? (
+          <EnTeteCourrier papier={enTete.papier} suivi={enTete.suivi} date={enTete.date} adresse={remplir("«Adresse postale»").split("\n").map((l, i) => <span key={i}>{l}</span>)} />
+        ) : (
+          <>
+            <div className="feuille__expediteur feuille__expediteur--fixe">{expediteur.split("\n").filter((l) => l.trim()).map((l, i) => <span key={i}>{l}</span>)}</div>
+            <p className="feuille__droite feuille__date">{lieu ? `${lieu}, le ` : "Le "}{datePourFeuille(date)}</p>
+            <div className="feuille__droite feuille__adresse">{remplir("«Adresse postale»").split("\n").map((l, i) => <span key={i}>{l}</span>)}</div>
+          </>
+        )}
         {b.objet.trim() && (
           <p className="feuille__objet"><strong>Objet :</strong> <TexteRiche texte={b.objet} remplir={remplir} enLigne /></p>
         )}
