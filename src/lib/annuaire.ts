@@ -557,17 +557,23 @@ export function lireImport(lignes: string[][]): { lignes: LigneImport[]; colonne
     const AUTRUI = /(enseignant|professeur|eleve|agent|maire|elu)/;
     const cCiv = en.findIndex((h) => /civilit/.test(h) && !AUTRUI.test(h));
     if (cUai < 0 || cCiv < 0) continue;
-    const candidatsNom = en.map((h, k) => ({ h, k })).filter(({ h, k }) => k !== cUai && k !== cCiv && /(direct|nom|chef|responsable)/.test(h) && !/(ancien|ecole|etablissement|commune|denomination|civilit)/.test(h) && !AUTRUI.test(h));
-    const cNom = (candidatsNom.find(({ h }) => /nouveau/.test(h)) ?? candidatsNom[0])?.k ?? -1;
+    // 0.47.1 : un fichier peut séparer PRENOM et NOM. « prenom » contient « nom » : avant, la colonne
+    // des prénoms était prise pour celle des noms (seul le prénom s'affichait). Le prénom est désormais lu à
+    // part, puis placé devant le nom (« Aude MATHÉ »).
+    const cPrenom = en.findIndex((h, k) => k !== cUai && k !== cCiv && /^prenom/.test(h) && !AUTRUI.test(h));
+    const candidatsNom = en
+      .map((h, k) => ({ h, k }))
+      .filter(({ h, k }) => k !== cUai && k !== cCiv && k !== cPrenom && /(direct|nom|chef|responsable)/.test(h) && !/(ancien|ecole|etablissement|commune|denomination|civilit|prenom)/.test(h) && !AUTRUI.test(h));
+    const cNom = (candidatsNom.find(({ h }) => /nouveau/.test(h)) ?? candidatsNom.find(({ h }) => /^nom( de famille| d'usage)?$/.test(h)) ?? candidatsNom[0])?.k ?? -1;
     const r: LigneImport[] = [];
     for (const l of lignes.slice(i + 1)) {
       const uai = String(l[cUai] ?? "").trim().toUpperCase();
       if (!/^\d{7}[A-Z]$/.test(uai)) continue;
-      const nomBrut = cNom >= 0 ? String(l[cNom] ?? "").trim() : "";
+      const nomBrut = [cPrenom >= 0 ? String(l[cPrenom] ?? "").trim() : "", cNom >= 0 ? String(l[cNom] ?? "").trim() : ""].filter(Boolean).join(" ");
       const nomVide = NOMS_VIDES.test(normaliser(nomBrut.split("/")[0] ?? ""));
       r.push({ uai, civilite: lireCivilite(String(l[cCiv] ?? "")), nom: nomVide ? "" : nomBrut });
     }
-    return { lignes: r, colonnes: { uai: lignes[i][cUai], civilite: lignes[i][cCiv], nom: cNom >= 0 ? lignes[i][cNom] : "" } };
+    return { lignes: r, colonnes: { uai: lignes[i][cUai], civilite: lignes[i][cCiv], nom: [cPrenom >= 0 ? lignes[i][cPrenom] : "", cNom >= 0 ? lignes[i][cNom] : ""].filter(Boolean).join(" + ") } };
   }
   return null;
 }

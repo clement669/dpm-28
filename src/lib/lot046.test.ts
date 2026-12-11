@@ -39,3 +39,16 @@ describe("0.47.0 — versions des pièces jointes", () => {
     expect(celluleRetablie(4, { fichier: 5, versions: [4, 3] })).toEqual(["L", 4, 5, 3]);
   });
 });
+
+describe("0.47.1 — import des civilités", () => {
+  it("lit PRENOM et NOM séparés, sans prendre les prénoms pour les noms", async () => {
+    const { lireImport } = await import("./annuaire");
+    const r = lireImport([
+      ["RNE", "CIVILITE", "PRENOM", "NOM"],
+      ["0289901A", "Madame", "Alice", "DUPRÉ"],
+      ["0289902B", "Monsieur", "", "MARTIN"],
+    ])!;
+    expect(r.colonnes.nom).toBe("PRENOM + NOM");
+    expect(r.lignes.map((l) => l.nom)).toEqual(["Alice DUPRÉ", "MARTIN"]);
+  });
+});

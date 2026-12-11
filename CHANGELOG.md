@@ -6,6 +6,13 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.47.1 — import des civilités : prénom et nom (11 décembre 2026)
+
+- **Annuaire, Importer des civilités** : un fichier qui sépare les colonnes PRENOM et NOM est enfin bien
+  lu. Avant, la colonne des prénoms était prise pour celle des noms : seul le prénom s'affichait. Le nom
+  complet est maintenant « Prénom NOM ». Pour corriger un import déjà fait, réimporter le fichier en
+  cochant « Remplacer aussi les informations déjà connues ».
+
 ## 0.47.0 — versions et fichiers liés (11 décembre 2026)
 
 - **Versions précédentes** : une pièce jointe mise à jour garde ses versions d'avant (« 2 versions
