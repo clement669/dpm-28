@@ -117,3 +117,15 @@ export const majVerifier = () => invoquer<{ version: string; notes: string } | n
 
 /** Télécharge et installe la mise à jour trouvée ; le logiciel redémarre de lui-même. */
 export const majInstaller = () => invoquer<void>("maj_installer");
+
+// ---------------------------------------------------------------- §POSTE-PONT-BUREAU — Lot C : Windows natif
+
+/** Fermer la fenêtre la range-t-elle près de l'horloge ? « prevenir » : le dire, la première fois. */
+export const reglerFond = (actif: boolean, prevenir: boolean) => invoquer<void>("regler_fond", { actif, prevenir });
+
+/** Une notification de Windows. */
+export const notifierWindows = (titre: string, corps: string) => invoquer<void>("notifier", { titre, corps });
+
+/** Le lancement à l'ouverture de la session Windows. */
+export const demarrageAuto = () => invoquer<boolean>("demarrage_auto");
+export const reglerDemarrageAuto = (actif: boolean) => invoquer<boolean>("regler_demarrage_auto", { actif });

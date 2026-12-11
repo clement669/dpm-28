@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-859 repères, en 115 domaines.
+866 repères, en 115 domaines.
 
 ## ACADEMIE
 
@@ -949,6 +949,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-BARRE` | Dans le logiciel pour Windows, l'en-tête sert aussi à déplacer la fenêtre (double-clic : | `src/components/BarreHaute.tsx` |
 | `§POSTE-BOUTON-MAJ` | Le bouton rond de l'en-tête : « Rechercher une mise à jour ». La réponse arrive | `src/poste/MiseAJour.tsx` |
 | `§POSTE-BOUTON-PLEIN-ECRAN` | Fenêtre ordinaire : un bouton rond dans l'en-tête, à côté de la cloche, pour | `src/poste/CommandesFenetre.tsx` |
+| `§POSTE-BUREAU` | Lot C du logiciel pour Windows : ce qui en fait un vrai logiciel de bureau. | `src/poste/bureau.tsx` |
+| `§POSTE-BUREAU-COQUILLE` | Dans le logiciel pour Windows : notifications de Windows et raccourcis clavier. | `src/App.tsx` |
 | `§POSTE-COMMANDES-FENETRE` | Les commandes de la fenêtre, au bout de l'en-tête, en plein écran fenêtré | `src/poste/CommandesFenetre.tsx` |
 | `§POSTE-DEFILEMENT` | Le défilement doux à la molette, dans le logiciel pour Windows seulement. | `src/poste/defilement.ts` |
 | `§POSTE-DEMARRAGE` | Le démarrage du logiciel du poste : les réglages d'abord s'il en manque, puis l'outil. | `src/poste/Poste.tsx` |
@@ -960,15 +962,18 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-LECTURES-VERDICT` | Ce que veut dire la réponse d'une vérification. | `src/lib/poste.ts` |
 | `§POSTE-MAJ` | Les mises à jour du logiciel, côté interface (§POSTE-PILOTAGE-MAJ pour le programme). | `src/poste/MiseAJour.tsx` |
 | `§POSTE-NAVIGATEUR` | Ce que le navigateur faisait pour l'outil, refait pour le logiciel du poste. | `src/poste/navigateur.ts` |
+| `§POSTE-NOTIFICATIONS-WINDOWS` | Les nouvelles notifications de la cloche, en notifications de Windows. | `src/poste/bureau.tsx` |
 | `§POSTE-PARAMETRES` | Dans le logiciel pour Windows, « Installer » n'a pas de sens : à sa place, les réglages | `src/components/BarreHaute.tsx` |
 | `§POSTE-PIED` | Dans le logiciel pour Windows, rien à installer : ses réglages à la place. | `src/App.tsx` |
 | `§POSTE-PILOTAGE-CI` | Fabrique Pilotage DPM pour Windows (poste/pilotage) sur un Windows de GitHub : d'abord | `.github/workflows/poste-pilotage.yml` |
 | `§POSTE-PILOTAGE-PUBLICATION` | Quand la version de tauri.conf.json est nouvelle (pas encore d'étiquette | `.github/workflows/poste-pilotage.yml` |
 | `§POSTE-PONT` | Le pont entre l'interface et le programme du logiciel du poste (poste/pilotage). | `src/poste/pont.ts` |
 | `§POSTE-PONT-ALBERT` | Albert | `src/poste/pont.ts` |
+| `§POSTE-PONT-BUREAU` | Lot C : Windows natif | `src/poste/pont.ts` |
 | `§POSTE-PONT-FICHIERS` | Fichiers et liens | `src/poste/pont.ts` |
 | `§POSTE-PONT-GRIST` | Grist par la clé | `src/poste/pont.ts` |
 | `§POSTE-PONT-MAJ` | Mises à jour | `src/poste/pont.ts` |
+| `§POSTE-RACCOURCIS` | Les raccourcis clavier du logiciel. | `src/poste/bureau.tsx` |
 | `§POSTE-RESUME` | « Résumer avec Albert » : le résumé d'une pièce jointe, dans le logiciel pour Windows. | `src/poste/FenetreResume.tsx` |
 | `§POSTE-TRANSPORT` | Le second transport (§DONNEES-TRANSPORT) : Grist par la clé API, pour le logiciel | `src/poste/transportPoste.ts` |
 
@@ -1312,6 +1317,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-POSTE-FENETRE` | Les commandes de la fenêtre en plein écran fenêtré (src/poste/CommandesFenetre.tsx) | `src/styles/app.css` |
 | `§STYLE-POSTE-FLUIDITE` | Lot A du logiciel pour Windows (src/poste/fluidite.ts). Tout est coupé si le poste | `src/styles/app.css` |
 | `§STYLE-POSTE-PLEIN-ECRAN` | Dans le logiciel pour Windows (html.poste), l'accueil profite du grand écran : | `src/styles/app.css` |
+| `§STYLE-POSTE-RACCOURCIS` | La liste des raccourcis clavier du logiciel (touche « ? », src/poste/bureau.tsx). | `src/styles/app.css` |
 | `§STYLE-POSTE-RECHERCHE` | Lot B : la barre de recherche de l'en-tête (logiciel pour Windows), à la façon d'un | `src/styles/app.css` |
 | `§STYLE-POSTE-RESUME` | Le résumé d'une pièce jointe par Albert (src/poste/FenetreResume.tsx) | `src/styles/app.css` |
 | `§STYLE-PRESENTATION` | Version 0.38.1 : le mode présentation de la carte scolaire. | `src/styles/presentation.css` |
@@ -1355,6 +1361,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TCHAT` | Version 0.27.0 (lot 17b) : les règles de la messagerie, sans interface ni chiffrement | `src/lib/tchat.ts` |
 | `§TCHAT-ACCUSES` | Qui a lu un message (les membres, hors son auteur, dont la lecture va jusqu'à | `src/lib/tchat.ts` |
 | `§TCHAT-ALERTES` | Version 0.28.4 : le son et les notifications du système, pour la messagerie. | `src/technique/alertesTchat.ts` |
+| `§TCHAT-ALERTES-POSTE` | Dans le logiciel pour Windows, rien à autoriser : c'est Windows qui affiche | `src/technique/alertesTchat.ts` |
 | `§TCHAT-ENVELOPPES-MANQUANTES` | Pour une conversation et une version de clé, les postes fiables des | `src/lib/tchat.ts` |
 | `§TCHAT-HORAIRES` | L'envoi différé suggéré (décision du 5 décembre 2026) : le week-end, un jour | `src/lib/tchat.ts` |
 | `§TCHAT-MENTIONS` | 0.28.2 : « @ » et « # » dans un message | `src/lib/tchat.ts` |

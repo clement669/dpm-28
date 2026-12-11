@@ -63,6 +63,10 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
 - **0.6.2 (10 déc. 2026)** : cœur 0.44.2 (recherche élargie, plus de rectangle noir sur la carte).
 - **0.7.0 (10 déc. 2026)** : cœur 0.45.0 (données de l'académie : circonscriptions officielles, TER, EPCI, PIAL).
 - **0.7.1 (11 déc. 2026)** : cœur 0.45.1 (à-plat des couches effacé quand un territoire remplit la vue).
+- **0.8.0 (11 déc. 2026)** : lot C « Windows natif » (§POSTE-PILOTAGE-BUREAU, §POSTE-BUREAU) : icône près de
+  l'horloge (la croix y range la fenêtre, réglable), notifications de Windows (cloche et messagerie), fenêtre
+  qui retient sa taille et sa place (window-state), lancement à l'ouverture de session au choix (autostart,
+  « --fond »), un seul logiciel ouvert à la fois (single-instance), raccourcis clavier (aide par « ? »).
 
 ## Publier une nouvelle version
 

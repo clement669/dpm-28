@@ -17,6 +17,7 @@ import { grist, gristFichierEnvoyer, gristFichierLire, lireReglages } from "./po
 
 /** Intervalle de relecture de Signal, fenêtre visible. */
 export const INTERVALLE_SIGNAL_MS = 4000;
+const INTERVALLE_CACHE_MS = 30000;
 
 const appel = async <T>(methode: string, chemin: string, corps?: unknown): Promise<T> =>
   JSON.parse(await grist(methode, chemin, corps === undefined ? undefined : JSON.stringify(corps))) as T;
@@ -47,9 +48,13 @@ export const transportPoste: Transport = {
   surChangement(rappel) {
     let derniere: string | null = null;
     let enCours = false;
+    let derniereLecture = 0;
     const relire = async () => {
-      if (enCours || document.visibilityState !== "visible") return;
+      // 0.8.0 (lot C) : fenêtre rangée près de l'horloge ou réduite, la relecture continue, plus calme
+      // (toutes les 30 s), pour que les notifications de Windows arrivent quand même (§POSTE-NOTIFICATIONS).
+      if (enCours || (document.visibilityState !== "visible" && Date.now() - derniereLecture < INTERVALLE_CACHE_MS)) return;
       enCours = true;
+      derniereLecture = Date.now();
       try {
         const e = empreinteSignal(await lireTable("Signal"));
         if (derniere !== null && e !== derniere) rappel();

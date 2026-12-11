@@ -820,6 +820,7 @@ function reperesFictifs() {
 const gestesPoste: unknown[][] = [];
 (window as unknown as { banc: Record<string, unknown> }).banc.poste = gestesPoste;
 const reglagesBanc = { serveur: "https://grist.numerique.gouv.fr", document: "BancEssai2026", cle_grist: true, cle_albert: params.get("albert") === "oui" };
+let demarrageBanc = false;
 const repondre = (statut: number, corps: unknown) => ({ statut, corps: JSON.stringify(corps), erreur: "", chemin: "par le proxy 10.0.0.1:8080 (banc d'essai)", duree_ms: 40 });
 (window as unknown as { __BANC_TAURI__: unknown }).__BANC_TAURI__ = {
   core: {
@@ -884,6 +885,15 @@ const repondre = (statut: number, corps: unknown) => ({ statut, corps: JSON.stri
         case "maj_installer":
           await new Promise((ok) => setTimeout(ok, 1500));
           return null;
+        case "regler_fond":
+        case "notifier":
+          console.info("[banc poste]", commande, args);
+          return null;
+        case "demarrage_auto":
+          return demarrageBanc;
+        case "regler_demarrage_auto":
+          demarrageBanc = Boolean(args.actif);
+          return demarrageBanc;
         case "ouvrir_chemin":
         case "ouvrir_lien":
           console.info("[banc poste]", commande, args);

@@ -13,7 +13,8 @@ import { FormEvent, ReactNode, useCallback, useEffect, useState } from "react";
 import { analyserAdresseDocument, Lecture, lireVerification, Verification } from "../lib/poste";
 import { SectionMiseAJour } from "./MiseAJour";
 import { basculerSansCadre, estSansCadre, surSansCadre } from "./fenetre";
-import { enregistrerReglages, lireReglages, oublier, ReglagesPoste as Reglages, verifier } from "./pont";
+import { demarrageAuto, enregistrerReglages, lireReglages, oublier, reglerDemarrageAuto, ReglagesPoste as Reglages, verifier } from "./pont";
+import { changerFond, changerNotificationsWindows, fondActif, notificationsWindows, useReglageBureau } from "./bureau";
 
 const VERIFICATIONS: { quoi: Verification; titre: string }[] = [
   { quoi: "profil", titre: "Clé Grist" },
@@ -96,10 +97,35 @@ function LigneVerification({ titre, etat }: { titre: string; etat?: Etat }) {
  * onOuvrir : ouvrir l'outil (ou y revenir). « modifie » dit si le document ou la clé Grist ont changé
  * depuis l'ouverture de l'écran : l'outil doit alors être rechargé.
  */
-/** La section « Fenêtre » : le plein écran fenêtré (§POSTE-FENETRE). */
+/** Un interrupteur du DSFR, avec son aide. */
+function Interrupteur(props: { id: string; libelle: string; aide: ReactNode; oui: boolean; onChange: (oui: boolean) => void; inactif?: boolean }) {
+  return (
+    <div className="fr-toggle">
+      <input type="checkbox" className="fr-toggle__input" id={props.id} checked={props.oui} disabled={props.inactif} onChange={(e) => props.onChange(e.target.checked)} aria-describedby={`${props.id}-aide`} />
+      <label className="fr-toggle__label" htmlFor={props.id}>{props.libelle}</label>
+      <p className="fr-hint-text" id={`${props.id}-aide`}>{props.aide}</p>
+    </div>
+  );
+}
+
+/**
+ * La section « Fenêtre » : le plein écran fenêtré (§POSTE-FENETRE), puis le lot C (§POSTE-BUREAU) :
+ * l'icône près de l'horloge, les notifications de Windows et le lancement avec la session.
+ */
 function SectionFenetre() {
   const [sansCadre, setSansCadre] = useState(estSansCadre);
   useEffect(() => surSansCadre(setSansCadre), []);
+  const fond = useReglageBureau(fondActif);
+  const notifs = useReglageBureau(notificationsWindows);
+  // Le lancement avec la session est retenu par Windows lui-même : on le lui demande.
+  const [auDemarrage, setAuDemarrage] = useState<boolean | null>(null);
+  useEffect(() => {
+    demarrageAuto().then(setAuDemarrage, () => setAuDemarrage(null));
+  }, []);
+  const changerDemarrage = (oui: boolean) => {
+    setAuDemarrage(oui);
+    reglerDemarrageAuto(oui).then(setAuDemarrage, () => demarrageAuto().then(setAuDemarrage, () => setAuDemarrage(null)));
+  };
   return (
     <section className="bloc">
       <h2 className="bloc__titre"><span className="fr-icon-window-line" aria-hidden="true" /> Fenêtre</h2>
@@ -110,6 +136,31 @@ function SectionFenetre() {
           Sans la barre de titre de Windows : l'outil occupe tout l'écran, la barre des tâches reste là. Touche F11 pour basculer à tout moment.
         </p>
       </div>
+      <Interrupteur
+        id="poste-fond"
+        libelle="Garder Pilotage DPM près de l'horloge quand on ferme la fenêtre"
+        aide={<>La croix range la fenêtre dans la zone de notification, en bas à droite (au besoin, sous la flèche ^). L'outil continue d'y recevoir les nouveautés et de vous prévenir. Un clic sur l'icône le rouvre ; pour le quitter vraiment : clic droit sur l'icône, « Quitter ».</>}
+        oui={fond}
+        onChange={changerFond}
+      />
+      <Interrupteur
+        id="poste-notifications"
+        libelle="Notifications de Windows"
+        aide="Quand la fenêtre n'est pas sous vos yeux, chaque nouvelle notification de la cloche (dossier confié, demande, échéance…) s'affiche aussi en bas de l'écran. Les messages de la messagerie ont leur propre réglage, dans Paramètres."
+        oui={notifs}
+        onChange={changerNotificationsWindows}
+      />
+      <Interrupteur
+        id="poste-demarrage"
+        libelle="Lancer Pilotage DPM à l'ouverture de la session Windows"
+        aide={auDemarrage === null ? "Réglage indisponible sur ce poste pour l'instant." : "Il démarre discrètement, rangé près de l'horloge, prêt à vous prévenir."}
+        oui={Boolean(auDemarrage)}
+        inactif={auDemarrage === null}
+        onChange={changerDemarrage}
+      />
+      <p className="fr-text--sm texte-discret fr-mb-0 fr-mt-2w">
+        La fenêtre retient d'elle-même sa taille et sa place d'une fois sur l'autre. Les raccourcis clavier : touche <kbd>?</kbd> dans l'outil.
+      </p>
     </section>
   );
 }

@@ -15,6 +15,7 @@
  *    d'autres navigateurs, non : l'écran de réglage le dit honnêtement, et l'essai le montre.
  */
 import { useEffect, useState } from "react";
+import { notifierWindows } from "../poste/pont";
 
 export interface AlertesTchat {
   son: boolean;
@@ -26,9 +27,9 @@ const EVENEMENT = "dpm:alertes-tchat";
 
 export function lireAlertes(): AlertesTchat {
   try {
-    return { son: false, systeme: false, ...JSON.parse(localStorage.getItem(CLE) ?? "{}") };
+    return { son: false, systeme: __POSTE__, ...JSON.parse(localStorage.getItem(CLE) ?? "{}") };
   } catch {
-    return { son: false, systeme: false };
+    return { son: false, systeme: __POSTE__ };
   }
 }
 
@@ -86,6 +87,9 @@ export type EtatPermission = "indisponible" | "default" | "granted" | "denied";
 
 /** Où en est la permission des notifications du système, vue depuis l'outil. */
 export function etatPermission(): EtatPermission {
+  // §TCHAT-ALERTES-POSTE — Dans le logiciel pour Windows, rien à autoriser : c'est Windows qui affiche
+  // les notifications (§POSTE-BUREAU), activées par défaut.
+  if (__POSTE__) return "granted";
   if (typeof Notification === "undefined") return "indisponible";
   return Notification.permission as EtatPermission;
 }
@@ -112,6 +116,12 @@ export async function demanderPermission(): Promise<EtatPermission | "onglet"> {
 /** Une notification du système ; renvoie faux si le navigateur l'a refusée. */
 export function notifierSysteme(titre: string, corps: string, onClic?: () => void, etiquette?: string): boolean {
   if (etatPermission() !== "granted") return false;
+  if (__POSTE__) {
+    // Windows ne sait pas rappeler l'outil au clic : la notification ouvre le logiciel, la messagerie
+    // garde son encadré.
+    void notifierWindows(titre, corps).catch(() => undefined);
+    return true;
+  }
   try {
     const n = new Notification(titre, { body: corps, tag: etiquette, icon: new URL("icone-messagerie.png", document.baseURI).href, silent: true });
     n.onclick = () => {

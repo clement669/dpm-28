@@ -8222,3 +8222,10 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .carte-outil__carte--territoire-plein .contour-commune.zone:not(.contour-commune--evolution) { fill-opacity: 0.02; transition: fill-opacity 0.35s ease; }
 .carte-outil__carte--territoire-plein .contour-commune.zone.zone--survol:not(.contour-commune--evolution) { fill-opacity: 0.03; animation: passage-zone 0.9s ease-out; }
 .carte-outil__carte--territoire-plein .contour-commune.zone.zone--choisie { fill-opacity: 0.06; }
+
+/* §STYLE-POSTE-RACCOURCIS — La liste des raccourcis clavier du logiciel (touche « ? », src/poste/bureau.tsx). */
+.raccourcis { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+.raccourcis td { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border-default-grey); vertical-align: middle; }
+.raccourcis td:first-child { white-space: nowrap; width: 1%; padding-right: 1.5rem; }
+.raccourcis kbd + kbd { margin-left: 0.25rem; }
+.poste-page .fr-toggle + .fr-toggle { margin-top: 1rem; }

@@ -12,6 +12,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod albert;
+mod bureau;
 mod coffre;
 mod fichiers;
 mod grist;
@@ -348,6 +349,34 @@ async fn maj_installer(app: AppHandle, attente: State<'_, maj::EnAttente>) -> Re
 
 fn main() {
     tauri::Builder::default()
+        // Un second lancement (raccourci, démarrage de session) rouvre simplement la fenêtre déjà là.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _dossier| bureau::montrer(app)))
+        .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--fond"])))
+        // La place et la taille de la fenêtre, d'une séance à l'autre (pas sa visibilité : la fenêtre rangée
+        // près de l'horloge ne doit pas rester cachée au lancement suivant).
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(
+                    tauri_plugin_window_state::StateFlags::SIZE
+                        | tauri_plugin_window_state::StateFlags::POSITION
+                        | tauri_plugin_window_state::StateFlags::MAXIMIZED,
+                )
+                .build(),
+        )
+        .manage(bureau::Fond::default())
+        .setup(|app| {
+            bureau::installer_icone(app.handle())?;
+            // La fenêtre naît cachée (tauri.conf.json), le temps de reprendre sa taille et sa place ; on la
+            // montre ensuite, sauf au lancement par l'ouverture de session : elle reste près de l'horloge.
+            if !std::env::args().any(|a| a == "--fond") {
+                if let Some(f) = app.get_webview_window("main") {
+                    let _ = f.show();
+                }
+            }
+            Ok(())
+        })
+        .on_window_event(bureau::surveiller_fermeture)
         .manage(Reseau::default())
         .manage(Fichiers::default())
         .manage(maj::EnAttente::default())
@@ -369,7 +398,11 @@ fn main() {
             albert_discuter,
             version_logiciel,
             maj_verifier,
-            maj_installer
+            maj_installer,
+            bureau::regler_fond,
+            bureau::notifier,
+            bureau::demarrage_auto,
+            bureau::regler_demarrage_auto
         ])
         .run(tauri::generate_context!())
         .expect("Pilotage DPM n'a pas pu démarrer");

@@ -44,6 +44,7 @@ import { Bienvenue } from "./ecrans/Bienvenue";
 import { EtatDivision } from "./ecrans/EtatDivision";
 import { Aide } from "./ecrans/Aide";
 import { Console } from "./components/Console";
+import { BureauPoste } from "./poste/bureau";
 import { HoteRetour } from "./components/Retour";
 import { installerJournal } from "./technique/journal";
 import { Apparence } from "./components/Apparence";
@@ -405,6 +406,8 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
       <Visite />
       <HoteRetour />
       <Console />
+      {/* §POSTE-BUREAU-COQUILLE — Dans le logiciel pour Windows : notifications de Windows et raccourcis clavier. */}
+      {__POSTE__ && <BureauPoste />}
       <footer className="pied">
         {/* §AUTEUR-PIED — Mention d'auteur exigée par la licence (AGPL v3, article 7) : à laisser visible. */}
         <span className="pied__auteur">

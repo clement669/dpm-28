@@ -275,7 +275,7 @@ function SectionMessagerie() {
     );
   };
   const etats: Record<EtatPermission, string> = {
-    granted: "Autorisées par le navigateur.",
+    granted: __POSTE__ ? "Par les notifications de Windows." : "Autorisées par le navigateur.",
     default: "Pas encore autorisées par le navigateur.",
     denied: "Refusées par le navigateur (pour changer d'avis : le cadenas à gauche de l'adresse, puis Notifications).",
     indisponible: "Ce navigateur ne propose pas de notifications.",
