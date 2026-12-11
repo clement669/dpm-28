@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-879 repères, en 117 domaines.
+882 repères, en 117 domaines.
 
 ## ACADEMIE
 
@@ -973,12 +973,14 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-DEFILEMENT` | Le défilement doux à la molette, dans le logiciel pour Windows seulement. | `src/poste/defilement.ts` |
 | `§POSTE-DEMARRAGE` | Le démarrage du logiciel du poste : les réglages d'abord s'il en manque, puis l'outil. | `src/poste/Poste.tsx` |
 | `§POSTE-DIAGNOSTIC-CI` | Fabrique le .exe du diagnostic du poste (poste/diagnostic) sur un Windows de | `.github/workflows/diagnostic-poste.yml` |
+| `§POSTE-ECRAN-MAJ` | 0.9.1 : l'écran d'installation d'une mise à jour, aux couleurs de l'outil, à la | `src/poste/MiseAJour.tsx` |
 | `§POSTE-ECRAN-REGLAGES` | Les réglages du logiciel du poste : l'adresse du document, la clé Grist, la clé | `src/poste/ReglagesPoste.tsx` |
 | `§POSTE-FENETRE` | Le « plein écran fenêtré » du logiciel pour Windows : sans barre de titre, agrandie. | `src/poste/fenetre.ts` |
 | `§POSTE-FLUIDITE` | Lot A du logiciel pour Windows : des mouvements plus doux, sans rien changer au widget. | `src/poste/fluidite.ts` |
 | `§POSTE-LECTURES` | Pour le logiciel du poste (poste/pilotage) : lire l'adresse d'un document Grist, et | `src/lib/poste.ts` |
 | `§POSTE-LECTURES-VERDICT` | Ce que veut dire la réponse d'une vérification. | `src/lib/poste.ts` |
 | `§POSTE-MAJ` | Les mises à jour du logiciel, côté interface (§POSTE-PILOTAGE-MAJ pour le programme). | `src/poste/MiseAJour.tsx` |
+| `§POSTE-MAJ-FAITE` | 0.9.1 : au redémarrage, « Pilotage DPM est à jour », avec les nouveautés. | `src/poste/MiseAJour.tsx` |
 | `§POSTE-NAVIGATEUR` | Ce que le navigateur faisait pour l'outil, refait pour le logiciel du poste. | `src/poste/navigateur.ts` |
 | `§POSTE-NOTIFICATIONS-WINDOWS` | Les nouvelles notifications de la cloche, en notifications de Windows. | `src/poste/bureau.tsx` |
 | `§POSTE-PARAMETRES` | Dans le logiciel pour Windows, « Installer » n'a pas de sens : à sa place, les réglages | `src/components/BarreHaute.tsx` |
@@ -1336,6 +1338,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-PETITE-PAUSE` | Lot 7 : une petite pause | `src/styles/app.css` |
 | `§STYLE-PILOTAGE` | Pilotage | `src/styles/app.css` |
 | `§STYLE-POSTE` | Les réglages du logiciel Pilotage DPM pour Windows (src/poste/ReglagesPoste.tsx) | `src/styles/app.css` |
+| `§STYLE-POSTE-ECRAN-MAJ` | 0.9.1 : l'écran d'installation d'une mise à jour (src/poste/MiseAJour.tsx), sobre, | `src/styles/app.css` |
 | `§STYLE-POSTE-FENETRE` | Les commandes de la fenêtre en plein écran fenêtré (src/poste/CommandesFenetre.tsx) | `src/styles/app.css` |
 | `§STYLE-POSTE-FLUIDITE` | Lot A du logiciel pour Windows (src/poste/fluidite.ts). Tout est coupé si le poste | `src/styles/app.css` |
 | `§STYLE-POSTE-PLEIN-ECRAN` | Dans le logiciel pour Windows (html.poste), l'accueil profite du grand écran : | `src/styles/app.css` |

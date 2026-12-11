@@ -829,7 +829,16 @@ const copiesBanc = new Map<string, { octets: Uint8Array; date: number }>();
   }
 };
 const repondre = (statut: number, corps: unknown) => ({ statut, corps: JSON.stringify(corps), erreur: "", chemin: "par le proxy 10.0.0.1:8080 (banc d'essai)", duree_ms: 40 });
+const ecouteurs = new Map<string, Set<(e: { payload: unknown }) => void>>();
+const emettre = (nom: string, payload: unknown) => ecouteurs.get(nom)?.forEach((f) => f({ payload }));
 (window as unknown as { __BANC_TAURI__: unknown }).__BANC_TAURI__ = {
+  event: {
+    async listen(nom: string, f: (e: { payload: unknown }) => void) {
+      if (!ecouteurs.has(nom)) ecouteurs.set(nom, new Set());
+      ecouteurs.get(nom)!.add(f);
+      return () => ecouteurs.get(nom)?.delete(f);
+    },
+  },
   core: {
     async invoke(commande: string, a: Record<string, unknown> | Uint8Array, options?: { headers: Record<string, string> }) {
       const args = ArrayBuffer.isView(a) ? {} : ((a ?? {}) as Record<string, unknown>);
@@ -890,6 +899,12 @@ const repondre = (statut: number, corps: unknown) => ({ statut, corps: JSON.stri
         case "maj_verifier":
           return params.get("maj") === "oui" ? { version: "0.4.1", notes: "Corrections (banc d'essai)." } : null;
         case "maj_installer":
+          // 0.9.1 : la progression, comme le programme l'annonce (§POSTE-MAJ-PROGRESSION).
+          for (let i = 1; i <= 10; i++) {
+            await new Promise((ok) => setTimeout(ok, 300));
+            emettre("maj-progression", [i * 1_200_000, 12_000_000]);
+          }
+          emettre("maj-installation", null);
           await new Promise((ok) => setTimeout(ok, 1500));
           return null;
         // Lot D : les copies de travail (Word, Excel) ; banc.modifierCopies() simule un enregistrement dans Word.

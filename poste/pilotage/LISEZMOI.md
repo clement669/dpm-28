@@ -71,6 +71,9 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   (dragDropEnabled false), dossier entier compris (§DEPOT-DOSSIERS) ; impression d'une pièce (§IMPRESSION-PIECE) ;
   modifier une pièce dans Word ou Excel et renvoyer la version modifiée (§POSTE-PILOTAGE-EDITION, §POSTE-COPIES ;
   copies dans %LOCALAPPDATA%\fr.dsden28.pilotage-dpm\Pièces en cours).
+- **0.9.1 (11 déc. 2026)** : mises à jour dans l'outil (§POSTE-ECRAN-MAJ : barre de progression DSFR, vérification,
+  installation), installeur en mode silencieux (« quiet ») qui relance le logiciel, note « à jour » au redémarrage
+  (§POSTE-MAJ-FAITE) ; installeur habillé (icons/nsis-cote.bmp, icons/nsis-bandeau.bmp, Marianne).
 
 ## Publier une nouvelle version
 

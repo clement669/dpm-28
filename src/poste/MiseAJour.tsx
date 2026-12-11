@@ -10,7 +10,10 @@
  * L'installation ne part jamais seule : c'est l'agent qui clique sur « Mettre à jour ».
  */
 import { useCallback, useEffect, useState } from "react";
-import { majInstaller, majVerifier, versionLogiciel } from "./pont";
+import { ecouter, majInstaller, majVerifier, versionLogiciel } from "./pont";
+
+/** 0.9.1 : la version en cours d'installation, retenue pour le dire au redémarrage (§POSTE-MAJ-FAITE). */
+const CLE_INSTALLEE = "dpm-poste-maj-installee";
 
 type Etat =
   | { phase: "repos" }
@@ -31,8 +34,13 @@ function useMiseAJour() {
       setEtat({ phase: "erreur", message: e instanceof Error ? e.message : String(e) });
     }
   }, []);
-  const installer = useCallback(async (version: string) => {
+  const installer = useCallback(async (version: string, notes = "") => {
     setEtat({ phase: "installation", version });
+    try {
+      localStorage.setItem(CLE_INSTALLEE, JSON.stringify({ version, notes }));
+    } catch {
+      /* tant pis : pas de note au redémarrage */
+    }
     try {
       await majInstaller();
     } catch (e) {
@@ -40,6 +48,61 @@ function useMiseAJour() {
     }
   }, []);
   return { etat, verifier, installer };
+}
+
+const mo = (octets: number) => (octets / 1_048_576).toLocaleString("fr-FR", { maximumFractionDigits: 1 });
+
+/**
+ * §POSTE-ECRAN-MAJ — 0.9.1 : l'écran d'installation d'une mise à jour, aux couleurs de l'outil, à la
+ * place de la fenêtre grise de l'installeur Windows (qui tourne désormais sans fenêtre). Trois temps :
+ * téléchargement (barre et mégaoctets), vérification de la signature, installation et redémarrage.
+ */
+function EcranInstallation({ version }: { version: string }) {
+  const [recu, setRecu] = useState<[number, number | null] | null>(null);
+  const [installe, setInstalle] = useState(false);
+  useEffect(() => {
+    const fins = [ecouter<[number, number | null]>("maj-progression", setRecu), ecouter<null>("maj-installation", () => setInstalle(true))];
+    return () => void Promise.all(fins).then((f) => f.forEach((x) => x()));
+  }, []);
+  const part = recu && recu[1] ? Math.min(100, Math.round((recu[0] / recu[1]) * 100)) : null;
+  const etape = installe ? "Installation… Pilotage DPM va redémarrer de lui-même." : part === 100 ? "Vérification de la signature…" : recu ? `Téléchargement : ${mo(recu[0])}${recu[1] ? ` sur ${mo(recu[1])}` : ""} Mo` : "Préparation du téléchargement…";
+  return (
+    <div className="maj-ecran" role="dialog" aria-modal="true" aria-labelledby="maj-ecran-titre">
+      <div className="maj-ecran__carte">
+        <span className="maj-ecran__icone fr-icon-refresh-line" aria-hidden="true" />
+        <h2 id="maj-ecran-titre" className="fr-h5 fr-mb-1w">Mise à jour de Pilotage DPM</h2>
+        <p className="texte-discret fr-mb-3w">Version {version}</p>
+        <div
+          className={`maj-ecran__barre ${part === null || installe ? "maj-ecran__barre--continue" : ""}`}
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={installe ? 100 : (part ?? undefined)}
+          aria-label="Avancement de la mise à jour"
+        >
+          <span style={{ width: `${installe ? 100 : (part ?? 0)}%` }} />
+        </div>
+        <p className="maj-ecran__etape fr-mt-2w fr-mb-0" aria-live="polite">{etape}</p>
+        <p className="fr-text--xs texte-discret fr-mt-3w fr-mb-0">Vos données sont dans Grist : rien n'est perdu pendant la mise à jour.</p>
+      </div>
+    </div>
+  );
+}
+
+/** §POSTE-MAJ-FAITE — 0.9.1 : au redémarrage, « Pilotage DPM est à jour », avec les nouveautés. */
+function useMajFaite(version: string) {
+  const [faite, setFaite] = useState<{ version: string; notes: string } | null>(null);
+  useEffect(() => {
+    if (!version) return;
+    try {
+      const v = JSON.parse(localStorage.getItem(CLE_INSTALLEE) ?? "null") as { version: string; notes: string } | null;
+      localStorage.removeItem(CLE_INSTALLEE);
+      if (v?.version === version) setFaite(v);
+    } catch {
+      /* rien à dire */
+    }
+  }, [version]);
+  return [faite, () => setFaite(null)] as const;
 }
 
 /** Le délai avant la vérification au démarrage : l'outil se charge d'abord. */
@@ -95,9 +158,21 @@ export function BandeauMiseAJour() {
     const t = window.setTimeout(() => setDemande(false), DUREE_A_JOUR_MS);
     return () => window.clearTimeout(t);
   }, [demande, etat]);
+  const [faite, oublierFaite] = useMajFaite(version);
+  if (etat.phase === "installation") return <EcranInstallation version={etat.version} />;
+  if (faite && etat.phase !== "disponible") {
+    return (
+      <div className="poste-bandeau fr-alert fr-alert--sm fr-alert--success" role="status">
+        <p>
+          <strong>Pilotage DPM est à jour : version {faite.version}.</strong>
+          {faite.notes && <span className="maj-notes"> {faite.notes}</span>}
+        </p>
+        <button type="button" className="fr-btn--close fr-btn" title="Fermer" onClick={oublierFaite}>Fermer</button>
+      </div>
+    );
+  }
   const visible =
     etat.phase === "disponible" ||
-    etat.phase === "installation" ||
     (etat.phase === "erreur" && (demande || etat.message.startsWith("La mise à jour"))) ||
     (demande && (etat.phase === "recherche" || etat.phase === "a-jour"));
   if (ferme || !visible) return null;
@@ -108,12 +183,11 @@ export function BandeauMiseAJour() {
       {etat.phase === "disponible" && (
         <>
           <p>La version {etat.version} de Pilotage DPM pour Windows est disponible.</p>
-          <button type="button" className="fr-btn fr-btn--sm" onClick={() => void installer(etat.version)}>Mettre à jour</button>
+          <button type="button" className="fr-btn fr-btn--sm" onClick={() => void installer(etat.version, etat.notes)}>Mettre à jour</button>
         </>
       )}
-      {etat.phase === "installation" && <p>Installation de la version {etat.version}… Le logiciel va redémarrer.</p>}
       {etat.phase === "erreur" && <p>{etat.message}</p>}
-      {etat.phase !== "installation" && etat.phase !== "recherche" && (
+      {etat.phase !== "recherche" && (
         <button type="button" className="fr-btn--close fr-btn" title={etat.phase === "disponible" ? "Plus tard" : "Fermer"} onClick={() => setFerme(true)}>{etat.phase === "disponible" ? "Plus tard" : "Fermer"}</button>
       )}
     </div>
@@ -136,11 +210,11 @@ export function SectionMiseAJour() {
       {etat.phase === "recherche" && <p className="texte-discret">Recherche d'une nouvelle version…</p>}
       {etat.phase === "a-jour" && <p className="fr-valid-text fr-mt-0">C'est la dernière version.</p>}
       {etat.phase === "disponible" && <p>La version <strong>{etat.version}</strong> est disponible.{etat.notes ? ` ${etat.notes}` : ""}</p>}
-      {etat.phase === "installation" && <p>Installation de la version {etat.version}… Le logiciel va redémarrer.</p>}
+      {etat.phase === "installation" && <EcranInstallation version={etat.version} />}
       {etat.phase === "erreur" && <p className="fr-error-text fr-mt-0">{etat.message}</p>}
       <div className="poste-actions fr-mt-1w">
         {etat.phase === "disponible" ? (
-          <button type="button" className="fr-btn fr-btn--sm fr-btn--icon-left fr-icon-download-line" onClick={() => void installer(etat.version)}>Mettre à jour</button>
+          <button type="button" className="fr-btn fr-btn--sm fr-btn--icon-left fr-icon-download-line" onClick={() => void installer(etat.version, etat.notes)}>Mettre à jour</button>
         ) : (
           <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" disabled={etat.phase === "recherche" || etat.phase === "installation"} onClick={() => void verifier()}>
             Rechercher une mise à jour

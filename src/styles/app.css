@@ -8264,3 +8264,66 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .copie-travail__texte { color: var(--text-mention-grey); }
 .copie-travail--modifiee > .copie-travail__texte { color: var(--text-default-info); font-weight: 500; }
 .copie-travail__boutons { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+/* §STYLE-POSTE-ECRAN-MAJ — 0.9.1 : l'écran d'installation d'une mise à jour (src/poste/MiseAJour.tsx), sobre,
+   aux couleurs du DSFR : une carte au centre sur un voile, une barre bleu France qui avance. */
+.maj-ecran {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: color-mix(in srgb, var(--background-default-grey) 82%, transparent);
+  backdrop-filter: blur(6px);
+  animation: maj-apparait 0.25s ease-out;
+}
+.maj-ecran__carte {
+  width: min(28rem, 100%);
+  padding: 2rem 2rem 1.75rem;
+  text-align: center;
+  border-radius: 1rem;
+  background: var(--background-raised-grey);
+  box-shadow: 0 0.5rem 2rem rgba(0, 0, 18, 0.16);
+}
+.maj-ecran__icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  color: var(--text-inverted-blue-france);
+  background: var(--background-action-high-blue-france);
+}
+.maj-ecran__icone::before { --icon-size: 1.75rem; animation: maj-tourne 2.4s linear infinite; }
+.maj-ecran__barre {
+  position: relative;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--background-contrast-grey);
+}
+.maj-ecran__barre > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--background-action-high-blue-france);
+  transition: width 0.3s ease-out;
+}
+/* Sans total connu, ou pendant l'installation : une lueur qui passe, en continu. */
+.maj-ecran__barre--continue > span {
+  width: 100% !important;
+  background: linear-gradient(90deg, var(--background-action-high-blue-france) 0 30%, var(--background-action-low-blue-france) 50%, var(--background-action-high-blue-france) 70% 100%);
+  background-size: 200% 100%;
+  animation: maj-lueur 1.4s linear infinite;
+}
+.maj-ecran__etape { font-variant-numeric: tabular-nums; }
+.maj-notes { display: block; margin-top: 0.25rem; font-weight: 400; }
+@keyframes maj-apparait { from { opacity: 0; } }
+@keyframes maj-tourne { to { transform: rotate(360deg); } }
+@keyframes maj-lueur { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .maj-ecran, .maj-ecran__icone::before, .maj-ecran__barre--continue > span { animation: none; }
+}

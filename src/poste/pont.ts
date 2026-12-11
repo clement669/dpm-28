@@ -21,6 +21,7 @@ export interface ReglagesPoste {
 
 interface Tauri {
   core: { invoke<T>(commande: string, arguments_?: Record<string, unknown> | Uint8Array, options?: { headers: Record<string, string> }): Promise<T> };
+  event?: { listen<T>(nom: string, rappel: (e: { payload: T }) => void): Promise<() => void> };
 }
 
 /**
@@ -35,6 +36,12 @@ function programme(): Tauri | undefined {
   } catch {
     return undefined;
   }
+}
+
+/** Écouter un événement du programme (progression d'une mise à jour…) ; rend de quoi se désabonner. */
+export async function ecouter<T>(nom: string, rappel: (charge: T) => void): Promise<() => void> {
+  const ev = programme()?.event;
+  return ev ? ev.listen<T>(nom, (e) => rappel(e.payload)) : () => undefined;
 }
 
 /** Vrai dans le logiciel du poste (ou au banc qui le simule). */
