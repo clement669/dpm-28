@@ -66,3 +66,33 @@ export function tailleLisible(octets: number): string {
   if (octets < 1024 * 1024) return `${Math.round(octets / 1024)} Ko`;
   return `${(octets / 1024 / 1024).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} Mo`;
 }
+
+/**
+ * §DOCUMENTS-DOSSIER-DEPOSE — Version 0.46.0 : les fichiers d'un dossier déposé que l'on ne joint pas :
+ * fichiers cachés ou de système (« Thumbs.db », « desktop.ini », « .DS_Store ») et fichiers de verrou
+ * que Word et Excel laissent à côté d'un document ouvert (« ~$Note.docx »).
+ */
+export function fichierIgnore(nom: string): boolean {
+  const n = nom.toLowerCase();
+  return n.startsWith(".") || n.startsWith("~$") || n === "thumbs.db" || n === "desktop.ini";
+}
+
+/**
+ * §DOCUMENTS-BUREAUTIQUE — Lot D du logiciel pour Windows : l'application qui modifiera une pièce jointe,
+ * d'après son extension (null : pas un document de bureautique à modifier).
+ */
+export function applicationBureautique(nom: string): "Word" | "Excel" | "PowerPoint" | "l'application habituelle" | null {
+  const ext = /\.([a-z0-9]+)$/i.exec(nom)?.[1].toLowerCase() ?? "";
+  if (["doc", "docx", "docm", "rtf"].includes(ext)) return "Word";
+  if (["xls", "xlsx", "xlsm", "csv"].includes(ext)) return "Excel";
+  if (["ppt", "pptx"].includes(ext)) return "PowerPoint";
+  if (["odt", "ods", "odp", "txt"].includes(ext)) return "l'application habituelle";
+  return null;
+}
+
+/** « Rapport (version de Julie).docx » : une seconde version jointe à côté de la première. */
+export function nomAutreVersion(nom: string, qui: string): string {
+  const i = nom.lastIndexOf(".");
+  const [base, ext] = i > 0 ? [nom.slice(0, i), nom.slice(i)] : [nom, ""];
+  return `${base} (version de ${qui})${ext}`;
+}

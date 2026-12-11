@@ -137,6 +137,7 @@ export const CHAPITRES: Record<string, { icone: string; lot?: string; resume: st
   "0.43": { icone: "fr-icon-home-4-line", lot: "22", titre: "Naissances et logements neufs", resume: "Les naissances et les logements neufs des communes posés sur les courbes d'élèves, pour lire ce qui fait bouger les effectifs." },
   "0.44": { icone: "fr-icon-crop-line", titre: "Rogner et redresser un PDF", resume: "Les marges d'un PDF retirées sans perte, et les pages d'un scan de travers remises à plat, plus nettes." },
   "0.45": { icone: "fr-icon-road-map-line", titre: "Les données de l'académie", resume: "Les contours officiels des circonscriptions, les territoires éducatifs ruraux, les intercommunalités et les PIAL, sur la carte et dans l'annuaire." },
+  "0.46": { icone: "fr-icon-folder-2-line", titre: "Des fichiers plus simples", resume: "Un dossier entier déposé d'un geste, une pièce jointe imprimée sans téléchargement, et, dans le logiciel pour Windows, un document modifié dans Word puis renvoyé." },
   "0.32": { icone: "fr-icon-file-pdf-line", titre: "Des PDF plus nets, et cherchables", resume: "Des photos en PDF plus lisibles que l'original, la rotation partout et le texte reconnu de lui-même." },
 };
 

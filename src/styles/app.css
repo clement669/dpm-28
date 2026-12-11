@@ -8229,3 +8229,38 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .raccourcis td:first-child { white-space: nowrap; width: 1%; padding-right: 1.5rem; }
 .raccourcis kbd + kbd { margin-left: 0.25rem; }
 .poste-page .fr-toggle + .fr-toggle { margin-top: 1rem; }
+
+/* §STYLE-IMPRESSION-PIECE — 0.46.0 : une pièce jointe imprimée (src/technique/impressionPiece.ts). Invisible à
+   l'écran ; à l'impression, elle seule reste, une page dessinée par feuille. */
+#impression-piece { display: none; }
+@media print {
+  html.impression-piece body > *:not(#impression-piece) { display: none !important; }
+  html.impression-piece #impression-piece { display: block; }
+  #impression-piece img { display: block; width: 100%; height: auto; break-after: page; }
+  #impression-piece img:last-child { break-after: auto; }
+}
+
+/* §STYLE-DOCUMENTS-DEPOT-DOSSIER — 0.46.0 : la question avant de joindre tout un dossier déposé. */
+.documents__confirmation { margin-bottom: 1rem; }
+.documents__confirmation-boutons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+
+/* §STYLE-COPIE-TRAVAIL — Lot D du logiciel : une pièce en cours de modification dans Word (src/poste/copies.tsx).
+   L'état passe sous la ligne de la pièce, aligné sur son titre. */
+.document { flex-wrap: wrap; }
+.copie-travail {
+  order: 10;
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-left: 3rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  background: var(--background-contrast-grey);
+}
+.copie-travail--modifiee { background: var(--background-contrast-info); }
+.copie-travail__texte { color: var(--text-mention-grey); }
+.copie-travail--modifiee > .copie-travail__texte { color: var(--text-default-info); font-weight: 500; }
+.copie-travail__boutons { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }

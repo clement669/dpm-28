@@ -31,8 +31,9 @@ Seul l'encadrement change le responsable et les personnes en appui. Voir [Qui vo
 Le bloc **Documents et liens** réunit ce dont le dossier a besoin :
 
 - **Ajouter un lien** : collez l'adresse d'un document Docs, d'un salon Tchap, d'un tableau Grist ou de n'importe quelle page web. L'outil reconnaît les outils de la Suite numérique et leur donne une icône et un titre ; libre à vous d'écrire le vôtre, et de préciser la tâche concernée. Un lien s'ouvre dans une nouvelle fenêtre.
-- **Joindre un fichier** (20 Mo au plus), ou le glisser-déposer sur le bloc depuis l'ordinateur. Le fichier est rangé dans le document Grist de la division ; un clic sur son nom le télécharge. Un PDF numérisé est relu à l'ajout : son texte devient cherchable et il s'allège (voir [Les documents numérisés](aide:numerisation)).
-- Sur la ligne d'un PDF ou d'une image, deux boutons : **Extraire un tableau** (vers Excel) et **Placer les dates du document en jalons**.
+- **Joindre un fichier** (20 Mo au plus), ou le glisser-déposer sur le bloc depuis l'ordinateur ; on peut aussi déposer **un dossier entier** (sous-dossiers compris) : l'outil dit combien de fichiers il a trouvés et demande avant de tout joindre. Le fichier est rangé dans le document Grist de la division ; un clic sur son nom le télécharge. Un PDF numérisé est relu à l'ajout : son texte devient cherchable et il s'allège (voir [Les documents numérisés](aide:numerisation)).
+- Sur la ligne d'un PDF ou d'une image : **Imprimer** (l'aperçu avant impression s'ouvre, sans rien télécharger), **Extraire un tableau** (vers Excel) et **Placer les dates du document en jalons**.
+- Dans le logiciel pour Windows, un document Word, Excel ou PowerPoint a un bouton **Modifier dans Word** (ou Excel…). Le document s'ouvre sur votre poste ; enregistrez-le comme d'habitude, puis revenez dans l'outil : la ligne indique « Modifié sur ce poste » et propose **Envoyer la version modifiée**, qui remplace la pièce jointe pour toute l'équipe. Si quelqu'un l'a remplacée entre-temps, l'outil vous laisse choisir : remplacer quand même, ou joindre votre version à côté. **Terminer** efface la copie de votre poste.
 
 Les personnes du dossier sont prévenues, et le journal garde la trace des ajouts comme des retraits. Pour retirer un élément, la corbeille demande confirmation.
 

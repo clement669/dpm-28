@@ -129,3 +129,24 @@ export const notifierWindows = (titre: string, corps: string) => invoquer<void>(
 /** Le lancement à l'ouverture de la session Windows. */
 export const demarrageAuto = () => invoquer<boolean>("demarrage_auto");
 export const reglerDemarrageAuto = (actif: boolean) => invoquer<boolean>("regler_demarrage_auto", { actif });
+
+// ---------------------------------------------------------------- §POSTE-PONT-EDITION — Lot D : modifier une pièce
+
+/** La copie de travail d'une pièce, sur le poste : son chemin et sa date de dernière modification (ms). */
+export interface CopieTravail {
+  chemin: string;
+  date: number;
+}
+
+/** Copie la pièce dans le dossier de travail et l'ouvre (Word, Excel…). « remplacer » faux : rouvre la copie déjà là. */
+export async function pieceModifier(donnees: Blob, nom: string, piece: number, remplacer: boolean): Promise<CopieTravail> {
+  const octets = new Uint8Array(await donnees.arrayBuffer());
+  return invoquer<CopieTravail>("piece_modifier", octets, {
+    headers: { "x-nom": encodeURIComponent(nom), "x-type": donnees.type || "", "x-piece": String(piece), "x-remplacer": remplacer ? "oui" : "non" },
+  });
+}
+/** La date de dernière modification de la copie ; null si elle a disparu. */
+export const pieceDate = (chemin: string) => invoquer<number | null>("piece_date", { chemin });
+export const pieceLire = async (chemin: string) => new Uint8Array(await invoquer<ArrayBuffer>("piece_lire", { chemin }));
+export const pieceRouvrir = (chemin: string) => invoquer<void>("piece_rouvrir", { chemin });
+export const pieceOublier = (chemin: string) => invoquer<void>("piece_oublier", { chemin });

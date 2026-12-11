@@ -17,6 +17,8 @@ import { BoutonAide } from "./Aide";
 import { MessageErreur } from "./Erreur";
 import { estImage, estPdf, FenetreDates, FenetreTableau } from "./Numerisation";
 import { FenetreResume, resumable } from "../poste/FenetreResume";
+import { CopiePiece } from "../poste/copies";
+import { Depot, LIMITE_FICHIERS, lireDepot } from "../technique/depot";
 
 type Element = { type: "lien"; lien: Lien; quand: number } | { type: "piece"; piece: PieceJointe; quand: number };
 
@@ -53,6 +55,8 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
   const [ouverture, setOuverture] = useState<number | null>(null);
   const [fenetre, setFenetre] = useState<{ quoi: "tableau" | "dates" | "resume"; piece: PieceJointe } | null>(null);
   const [relecture, setRelecture] = useState<{ id: number; message: string } | null>(null);
+  const [impression, setImpression] = useState<{ id: number; message: string } | null>(null);
+  const [depot, setDepot] = useState<Depot | null>(null);
   const champFichier = useRef<HTMLInputElement>(null);
   const editable = modifiable && !m.enTantQue;
 
@@ -60,9 +64,9 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
     const t = m.taches.find((x) => x.id === tache);
     return [d.responsable, ...d.contributeurs, ...(t ? [t.responsable, ...t.contributeurs] : [])];
   };
-  const tracer = async (table: string, ligne: number, champ: "création" | "suppression", titre: string, tache: number, texte: string) => {
+  const tracer = async (table: string, ligne: number, champ: "création" | "suppression" | "nouvelle version", titre: string, tache: number, texte: string) => {
     const quand = Math.floor(Date.now() / 1000);
-    await m.ecrireAvecSignal([actionHistorique(table, ligne, champ, champ === "suppression" ? titre : "", champ === "création" ? titre : "", quand, d.id)]);
+    await m.ecrireAvecSignal([actionHistorique(table, ligne, champ, champ === "suppression" ? titre : "", champ === "suppression" ? "" : titre, quand, d.id)]);
     await m.notifier([{ destinataires: personnes(tache), type: "modification", titre: d.titre, texte, dossier: d.id }]);
   };
 
@@ -172,8 +176,30 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
   const deposer = (e: DragEvent) => {
     e.preventDefault();
     setSurvol(false);
-    if (editable) void envoyer([...e.dataTransfer.files]);
+    if (!editable) return;
+    // §DOCUMENTS-DEPOT-DOSSIER — 0.46.0 : un dossier déposé se parcourt, puis on demande avant de tout joindre.
+    void lireDepot(e.dataTransfer).then(
+      (r) => (r.dossiers.length ? setDepot(r) : void envoyer(r.fichiers)),
+      () => void envoyer([...e.dataTransfer.files]),
+    );
   };
+
+  /** §DOCUMENTS-IMPRIMER — 0.46.0 : l'aperçu avant impression d'un PDF ou d'une image, sans téléchargement. */
+  const imprimer = async (p: PieceJointe) => {
+    setImpression({ id: p.id, message: "Préparation de l'impression…" });
+    try {
+      const { imprimerPiece } = await import("../technique/impressionPiece");
+      await imprimerPiece(await transport.lireFichier(p.fichier), p.nom, (message) => setImpression({ id: p.id, message }));
+    } catch (x) {
+      setErreur(x);
+    } finally {
+      setImpression(null);
+    }
+  };
+
+  /** Lot D du logiciel : une version modifiée dans Word, renvoyée (§POSTE-COPIES). */
+  const versionEnvoyee = (p: PieceJointe, aCote: boolean) =>
+    tracer("PiecesJointes", p.id, aCote ? "création" : "nouvelle version", p.nom, p.tache, aCote ? `${nomAgent(m.moi)} a joint sa version de « ${p.nom} » au dossier « ${d.titre} ».` : `${nomAgent(m.moi)} a mis à jour « ${p.nom} » dans le dossier « ${d.titre} ».`);
 
   return (
     <section
@@ -202,6 +228,19 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
         )}
       </div>
       {erreur !== null && <MessageErreur erreur={erreur} onFermer={() => setErreur(null)} />}
+      {depot && (
+        <div className="documents__confirmation fr-alert fr-alert--info fr-alert--sm" role="alert">
+          <p>
+            {depot.fichiers.length
+              ? <>Joindre {depot.fichiers.length > 1 ? `les ${depot.fichiers.length} fichiers` : "le fichier"} {depot.dossiers.length > 1 ? `des dossiers « ${depot.dossiers.join(" », « ")} »` : `du dossier « ${depot.dossiers[0]} »`} ({tailleLisible(depot.fichiers.reduce((t, f) => t + f.size, 0))}), sous-dossiers compris ?{depot.tronque && ` Seuls les ${LIMITE_FICHIERS} premiers seront pris.`}</>
+              : `Le dossier « ${depot.dossiers[0]} » ne contient aucun fichier à joindre.`}
+          </p>
+          <span className="documents__confirmation-boutons">
+            {depot.fichiers.length > 0 && <button type="button" className="fr-btn fr-btn--sm fr-icon-attachment-line fr-btn--icon-left" onClick={() => { const f = depot.fichiers; setDepot(null); void envoyer(f); }}>Tout joindre</button>}
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={() => setDepot(null)}>{depot.fichiers.length ? "Annuler" : "Fermer"}</button>
+          </span>
+        </div>
+      )}
       {ajoutLien && <FormulaireLien dossier={d} taches={taches} onFermer={() => setAjoutLien(false)} onAjoute={(l, tache) => tracer("Liens", l.id, "création", l.titre, tache, `${nomAgent(m.moi)} a ajouté le lien « ${l.titre} » au dossier « ${d.titre} ».`)} />}
 
       {elements.length === 0 && !envois.length ? (
@@ -216,7 +255,7 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
             const auteur = nomAgent(trouverAgent(m.agents, x.type === "lien" ? x.lien.creePar : x.piece.ajoutePar));
             const meta = [
               x.type === "lien" ? genreLien(x.lien.adresse).nom : `${genreFichier(x.piece.nom)} · ${tailleLisible(x.piece.taille)}`,
-              x.type === "piece" && relecture?.id === x.piece.id ? relecture.message : x.type === "piece" ? x.piece.traitement : "",
+              x.type === "piece" && impression?.id === x.piece.id ? impression.message : x.type === "piece" && relecture?.id === x.piece.id ? relecture.message : x.type === "piece" ? x.piece.traitement : "",
               tache ? `tâche « ${tache.titre} »` : "",
               [auteur, x.quand ? `le ${dateCourte(Math.floor(x.quand / 86400) * 86400, jour)}` : ""].filter(Boolean).join(" "),
             ].filter(Boolean).join(" · ");
@@ -242,12 +281,15 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
                     {editable && estPdf(x.piece) && !x.piece.texte && !x.piece.traitement && relecture?.id !== x.piece.id && (
                       <button type="button" className="bouton-icone fr-icon-scan-line" aria-label={`Rendre le texte de « ${x.piece.nom} » cherchable`} title="Rendre le texte cherchable (et alléger le fichier s'il est numérisé)" onClick={() => void rendreCherchable(x.piece)} />
                     )}
+                    <button type="button" className="bouton-icone fr-icon-printer-line" aria-label={`Imprimer « ${x.piece.nom} »`} title="Imprimer" disabled={impression !== null} onClick={() => void imprimer(x.piece)} />
                     <button type="button" className="bouton-icone fr-icon-table-line" aria-label={`Extraire un tableau de « ${x.piece.nom} »`} title="Extraire un tableau (vers Excel)" onClick={() => setFenetre({ quoi: "tableau", piece: x.piece })} />
                     {editable && (
                       <button type="button" className="bouton-icone fr-icon-calendar-event-line" aria-label={`Placer les dates de « ${x.piece.nom} » en jalons`} title="Placer les dates du document en jalons" onClick={() => setFenetre({ quoi: "dates", piece: x.piece })} />
                     )}
                   </span>
                 )}
+                {/* §DOCUMENTS-MODIFIER-POSTE — Lot D du logiciel pour Windows : modifier dans Word ou Excel, renvoyer. */}
+                {__POSTE__ && editable && x.type === "piece" && <CopiePiece piece={x.piece} dossier={d} onEnvoye={versionEnvoyee} onErreur={setErreur} />}
                 {editable &&
                   (aRetirer === cle ? (
                     <span className="document__confirmation">
@@ -272,7 +314,7 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
           ))}
         </ul>
       )}
-      {survol && <div className="documents__depot" aria-hidden="true"><span className="fr-icon-upload-line" /> Déposez les fichiers pour les joindre au dossier</div>}
+      {survol && <div className="documents__depot" aria-hidden="true"><span className="fr-icon-upload-line" /> Déposez les fichiers (ou un dossier entier) pour les joindre au dossier</div>}
       {fenetre?.quoi === "tableau" && <FenetreTableau piece={fenetre.piece} onFermer={() => setFenetre(null)} />}
       {fenetre?.quoi === "dates" && <FenetreDates piece={fenetre.piece} dossier={d} onFermer={() => setFenetre(null)} />}
       {__POSTE__ && fenetre?.quoi === "resume" && (

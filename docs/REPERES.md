@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-866 repères, en 115 domaines.
+879 repères, en 117 domaines.
 
 ## ACADEMIE
 
@@ -463,6 +463,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DEMARRAGE-POSTE` | Dans le logiciel pour Windows (construction « poste », voir poste/pilotage), le | `src/main.tsx` |
 | `§DEMARRAGE-SEQUENCE` | Les étapes 1 à 6 décrites en tête de fichier. Rappelée après une installation, | `src/App.tsx` |
 
+## DEPOT
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§DEPOT-DOSSIERS` | Version 0.46.0 : un dossier entier déposé depuis l'Explorateur. | `src/technique/depot.ts` |
+
 ## DIAGNOSTIC
 
 | Repère | De quoi il s'agit | Fichier |
@@ -489,7 +495,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§DOCUMENTS-ALBERT` | Dans le logiciel pour Windows seulement : le résumé par Albert. | `src/components/Documents.tsx` |
 | `§DOCUMENTS-BLOC` | Le bloc « Documents et liens » d'une fiche : liens, pièces jointes, glisser-déposer. | `src/components/Documents.tsx` |
+| `§DOCUMENTS-BUREAUTIQUE` | Lot D du logiciel pour Windows : l'application qui modifiera une pièce jointe, | `src/lib/documents.ts` |
+| `§DOCUMENTS-DEPOT-DOSSIER` | 0.46.0 : un dossier déposé se parcourt, puis on demande avant de tout joindre. | `src/components/Documents.tsx` |
+| `§DOCUMENTS-DOSSIER-DEPOSE` | Version 0.46.0 : les fichiers d'un dossier déposé que l'on ne joint pas : | `src/lib/documents.ts` |
+| `§DOCUMENTS-IMPRIMER` | 0.46.0 : l'aperçu avant impression d'un PDF ou d'une image, sans téléchargement. | `src/components/Documents.tsx` |
 | `§DOCUMENTS-LIENS` | Les documents d'un dossier (lot 12) : liens (Docs, Tchap, Grist, sites…) et | `src/lib/documents.ts` |
+| `§DOCUMENTS-MODIFIER-POSTE` | Lot D du logiciel pour Windows : modifier dans Word ou Excel, renvoyer. | `src/components/Documents.tsx` |
 | `§DOCUMENTS-PREPARER` | Un PDF numérisé devient cherchable et léger avant l'envoi (§NUMERISATION-PREPARER). | `src/components/Documents.tsx` |
 | `§DOCUMENTS-TEXTE-AUTO` | Version 0.32.0 : un PDF joint sans texte (avant la 0.20.1, ou dont la | `src/components/Documents.tsx` |
 
@@ -701,6 +712,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§IMPORT-CLASSEUR-BRUT` | Toutes les feuilles d'un classeur, en simples tableaux de textes (imports de l'annuaire et des secteurs). | `src/technique/importConges.ts` |
+
+## IMPRESSION
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§IMPRESSION-PIECE` | Version 0.46.0 : imprimer une pièce jointe (PDF ou image) sans la télécharger. | `src/technique/impressionPiece.ts` |
 
 ## INDICATEURS
 
@@ -952,6 +969,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-BUREAU` | Lot C du logiciel pour Windows : ce qui en fait un vrai logiciel de bureau. | `src/poste/bureau.tsx` |
 | `§POSTE-BUREAU-COQUILLE` | Dans le logiciel pour Windows : notifications de Windows et raccourcis clavier. | `src/App.tsx` |
 | `§POSTE-COMMANDES-FENETRE` | Les commandes de la fenêtre, au bout de l'en-tête, en plein écran fenêtré | `src/poste/CommandesFenetre.tsx` |
+| `§POSTE-COPIES` | Lot D du logiciel pour Windows : modifier une pièce jointe dans Word ou Excel. | `src/poste/copies.tsx` |
 | `§POSTE-DEFILEMENT` | Le défilement doux à la molette, dans le logiciel pour Windows seulement. | `src/poste/defilement.ts` |
 | `§POSTE-DEMARRAGE` | Le démarrage du logiciel du poste : les réglages d'abord s'il en manque, puis l'outil. | `src/poste/Poste.tsx` |
 | `§POSTE-DIAGNOSTIC-CI` | Fabrique le .exe du diagnostic du poste (poste/diagnostic) sur un Windows de | `.github/workflows/diagnostic-poste.yml` |
@@ -970,6 +988,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-PONT` | Le pont entre l'interface et le programme du logiciel du poste (poste/pilotage). | `src/poste/pont.ts` |
 | `§POSTE-PONT-ALBERT` | Albert | `src/poste/pont.ts` |
 | `§POSTE-PONT-BUREAU` | Lot C : Windows natif | `src/poste/pont.ts` |
+| `§POSTE-PONT-EDITION` | Lot D : modifier une pièce | `src/poste/pont.ts` |
 | `§POSTE-PONT-FICHIERS` | Fichiers et liens | `src/poste/pont.ts` |
 | `§POSTE-PONT-GRIST` | Grist par la clé | `src/poste/pont.ts` |
 | `§POSTE-PONT-MAJ` | Mises à jour | `src/poste/pont.ts` |
@@ -1255,6 +1274,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-CONSTAT` | Version 0.30.0 : les effectifs d'une école, sur sa fiche de l'annuaire. | `src/styles/app.css` |
 | `§STYLE-CONTENU` | Contenu | `src/styles/app.css` |
 | `§STYLE-COPIE-LOCALE` | Version 0.29.12 : une fine barre en haut de l'écran, le temps que les données | `src/styles/app.css` |
+| `§STYLE-COPIE-TRAVAIL` | Lot D du logiciel : une pièce en cours de modification dans Word (src/poste/copies.tsx). | `src/styles/app.css` |
 | `§STYLE-CORRECTEUR` | Lot 18 : soulignements, bulle de correction, zones corrigées, page du correcteur. | `src/styles/app.css` |
 | `§STYLE-CORRECTIONS-0-31-2` | Version 0.31.2 : trois défauts d'affichage relevés par Clément. | `src/styles/app.css` |
 | `§STYLE-COURBE-PROJECTION` | Version 0.35.4 : les courbes prolongées par la projection. | `src/styles/app.css` |
@@ -1263,6 +1283,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-COURRIERS-SUGGESTIONS` | Version 0.18.1 : la palette, le sélecteur de champ, le modèle Word au clic, les conflits | `src/styles/app.css` |
 | `§STYLE-CURSEUR-TON` | Lot 7 : curseur de ton | `src/styles/app.css` |
 | `§STYLE-DOCUMENTATION` | Lot 8 : documentation | `src/styles/app.css` |
+| `§STYLE-DOCUMENTS-DEPOT-DOSSIER` | 0.46.0 : la question avant de joindre tout un dossier déposé. | `src/styles/app.css` |
 | `§STYLE-ECRITS-021` | Version 0.21.0 : ruban enrichi, images, en-tête, bulles. | `src/styles/app.css` |
 | `§STYLE-ECRITS-ICONES` | Version 0.29.8 : les icônes dans le texte, et la fenêtre pour les choisir. | `src/styles/app.css` |
 | `§STYLE-ECRITS-IMPRESSION` | Version 0.29.7 : on n'imprime que la feuille, telle qu'elle est. | `src/styles/app.css` |
@@ -1286,6 +1307,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-GENERAL` | La feuille de style du widget, une seule, rangée par lot dans l'ordre où les | `src/styles/app.css` |
 | `§STYLE-HISTORIQUE` | Version 0.33.0 : l'école dans le temps (badges, évolution, courbe, tri). | `src/styles/app.css` |
 | `§STYLE-HORS-LIGNE-DOCUMENTS` | Lot 12 : hors ligne, documents et liens, modèles | `src/styles/app.css` |
+| `§STYLE-IMPRESSION-PIECE` | 0.46.0 : une pièce jointe imprimée (src/technique/impressionPiece.ts). Invisible à | `src/styles/app.css` |
 | `§STYLE-INDICATEURS` | Lot 6 : indicateurs | `src/styles/app.css` |
 | `§STYLE-INSTALLER-APPLICATION` | Installer l'application | `src/styles/app.css` |
 | `§STYLE-JALONS` | Jalons | `src/styles/app.css` |
@@ -1398,6 +1420,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-43` | Tests de la version 0.43 : les logements neufs (Sitadel), la superposition des courbes. | `src/lib/lot043.test.ts` |
 | `§TESTS-0-44` | Tests de la version 0.44 : le rognage d'un PDF (cadres, pivotement, marges blanches). | `src/lib/lot044.test.ts` |
 | `§TESTS-0-45` | Tests de la version 0.45 : les données de la DRANE (circonscriptions, TER) et les EPCI. | `src/lib/lot045.test.ts` |
+| `§TESTS-0-46` | Version 0.46.0 (lot D « Fichiers ») : dossier déposé, documents à modifier. | `src/lib/lot046.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |

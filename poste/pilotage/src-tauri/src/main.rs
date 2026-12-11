@@ -14,6 +14,7 @@
 mod albert;
 mod bureau;
 mod coffre;
+mod edition;
 mod fichiers;
 mod grist;
 mod maj;
@@ -402,7 +403,12 @@ fn main() {
             bureau::regler_fond,
             bureau::notifier,
             bureau::demarrage_auto,
-            bureau::regler_demarrage_auto
+            bureau::regler_demarrage_auto,
+            edition::piece_modifier,
+            edition::piece_date,
+            edition::piece_lire,
+            edition::piece_rouvrir,
+            edition::piece_oublier
         ])
         .run(tauri::generate_context!())
         .expect("Pilotage DPM n'a pas pu démarrer");

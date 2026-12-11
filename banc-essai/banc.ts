@@ -821,6 +821,13 @@ const gestesPoste: unknown[][] = [];
 (window as unknown as { banc: Record<string, unknown> }).banc.poste = gestesPoste;
 const reglagesBanc = { serveur: "https://grist.numerique.gouv.fr", document: "BancEssai2026", cle_grist: true, cle_albert: params.get("albert") === "oui" };
 let demarrageBanc = false;
+const copiesBanc = new Map<string, { octets: Uint8Array; date: number }>();
+(window as unknown as { banc: Record<string, unknown> }).banc.modifierCopies = () => {
+  for (const c of copiesBanc.values()) {
+    c.octets = new Uint8Array([...c.octets, 32]);
+    c.date = Date.now();
+  }
+};
 const repondre = (statut: number, corps: unknown) => ({ statut, corps: JSON.stringify(corps), erreur: "", chemin: "par le proxy 10.0.0.1:8080 (banc d'essai)", duree_ms: 40 });
 (window as unknown as { __BANC_TAURI__: unknown }).__BANC_TAURI__ = {
   core: {
@@ -884,6 +891,26 @@ const repondre = (statut: number, corps: unknown) => ({ statut, corps: JSON.stri
           return params.get("maj") === "oui" ? { version: "0.4.1", notes: "Corrections (banc d'essai)." } : null;
         case "maj_installer":
           await new Promise((ok) => setTimeout(ok, 1500));
+          return null;
+        // Lot D : les copies de travail (Word, Excel) ; banc.modifierCopies() simule un enregistrement dans Word.
+        case "piece_modifier": {
+          const chemin = `C:\\Users\\agent\\AppData\\Local\\fr.dsden28.pilotage-dpm\\Pièces en cours\\${options?.headers?.["x-piece"]}\\${nom}`;
+          if (options?.headers?.["x-remplacer"] !== "non" || !copiesBanc.has(chemin)) copiesBanc.set(chemin, { octets: a as Uint8Array, date: Date.now() });
+          console.info("[banc poste] ouvert dans Word :", chemin);
+          return { chemin, date: copiesBanc.get(chemin)!.date };
+        }
+        case "piece_date":
+          return copiesBanc.get(String(args.chemin))?.date ?? null;
+        case "piece_lire": {
+          const c = copiesBanc.get(String(args.chemin));
+          if (!c) throw "la copie de travail n'existe plus";
+          return c.octets.slice().buffer;
+        }
+        case "piece_rouvrir":
+          if (!copiesBanc.has(String(args.chemin))) throw "la copie de travail n'existe plus";
+          return null;
+        case "piece_oublier":
+          copiesBanc.delete(String(args.chemin));
           return null;
         case "regler_fond":
         case "notifier":

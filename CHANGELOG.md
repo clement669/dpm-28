@@ -6,6 +6,18 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.46.0 — des fichiers plus simples (11 décembre 2026)
+
+- **Documents et liens** : on peut déposer **un dossier entier** depuis l'Explorateur (sous-dossiers
+  compris, fichiers cachés et de verrou écartés) ; l'outil dit combien de fichiers il a trouvés et
+  demande avant de tout joindre.
+- **Imprimer** une pièce jointe PDF ou image : l'aperçu avant impression s'ouvre directement, sans
+  passer par les Téléchargements.
+- **Logiciel pour Windows** (0.9.0) : **Modifier dans Word** (ou Excel, PowerPoint) une pièce jointe,
+  puis **Envoyer la version modifiée** ; rien n'est écrasé sans le demander si quelqu'un l'a remplacée
+  entre-temps. Le glisser-déposer depuis l'Explorateur fonctionne aussi dans le logiciel (pièces
+  jointes, messagerie, imports).
+
 ## 0.45.1 — l'à-plat s'efface au zoom (11 décembre 2026)
 
 - **Carte** : quand un même territoire (intercommunalité, circonscription, secteur, TER…) occupe au moins

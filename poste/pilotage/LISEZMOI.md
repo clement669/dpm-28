@@ -67,6 +67,10 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   l'horloge (la croix y range la fenêtre, réglable), notifications de Windows (cloche et messagerie), fenêtre
   qui retient sa taille et sa place (window-state), lancement à l'ouverture de session au choix (autostart,
   « --fond »), un seul logiciel ouvert à la fois (single-instance), raccourcis clavier (aide par « ? »).
+- **0.9.0 (11 déc. 2026)** : lot D « Fichiers », cœur 0.46.0 : glisser-déposer de l'Explorateur rendu à la page
+  (dragDropEnabled false), dossier entier compris (§DEPOT-DOSSIERS) ; impression d'une pièce (§IMPRESSION-PIECE) ;
+  modifier une pièce dans Word ou Excel et renvoyer la version modifiée (§POSTE-PILOTAGE-EDITION, §POSTE-COPIES ;
+  copies dans %LOCALAPPDATA%\fr.dsden28.pilotage-dpm\Pièces en cours).
 
 ## Publier une nouvelle version
 
