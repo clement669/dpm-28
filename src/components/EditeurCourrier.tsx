@@ -139,7 +139,7 @@ export function VueChamp({ node, updateAttributes, deleteNode, selected, editor 
     j.sorte === "vide" ? `Champ « ${jeton} », laissé vide` :
     `Champ inconnu « ${jeton} » : cliquez pour le corriger`;
   return (
-    <NodeViewWrapper as="span" className={`etiquette-champ etiquette-champ--${sorte}${j.sorte === "champ" && j.champ.groupe === "Tableur" ? " etiquette-champ--tableur" : ""}${selected ? " est-choisie" : ""}${valeur !== null ? " etiquette-champ--valeur" : ""}${vide ? " etiquette-champ--vide" : ""}`} data-drag-handle="">
+    <NodeViewWrapper as="span" data-jeton={jeton} className={`etiquette-champ etiquette-champ--${sorte}${j.sorte === "champ" && j.champ.groupe === "Tableur" ? " etiquette-champ--tableur" : ""}${selected ? " est-choisie" : ""}${valeur !== null ? " etiquette-champ--valeur" : ""}${vide ? " etiquette-champ--vide" : ""}`} data-drag-handle="">
       <button
         ref={ancre}
         type="button"

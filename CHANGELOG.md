@@ -6,6 +6,17 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.53.0 — les lettres en PDF, et par courriel avec leur PDF joint (14 décembre 2026)
+
+- **Publiposter › Aperçu et envoi** : **Télécharger les PDF (zip)**, un PDF par destinataire, à
+  son nom, fait par le même moteur que le bouton PDF (texte cherchable, en-tête, adresse).
+- **Publiposter › Courriels**, un onglet à part : l'objet et le message du courriel, avec leurs
+  champs (formule d'appel, établissement, colonnes du tableur…), l'aperçu pour chaque
+  destinataire, et la lettre **jointe en PDF** (ou écrite dans le message). Chaque clic prépare un
+  brouillon (.eml) adressé au bon destinataire, sa lettre déjà jointe : Outlook l'ouvre prêt à
+  envoyer. **Tous les brouillons** les prépare d'un coup, dans un zip. Pour une messagerie web,
+  le lien de messagerie reste là, la lettre se téléchargeant à côté.
+
 ## 0.52.0 — Courriers rejoint Rédiger (14 décembre 2026)
 
 - **Ouvrir dans Rédiger**, dans Courriers : le courrier à l'écran (ou le modèle de l'équipe qu'on

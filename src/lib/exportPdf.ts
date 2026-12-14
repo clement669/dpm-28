@@ -76,11 +76,16 @@ export interface InfosPdf {
   titre: string;
   auteur: string;
   sujet?: string;
+  /**
+   * 0.53.0 (§ECRITS-PDF-LETTRE) : pour une lettre d'un publipostage, la valeur de chaque champ
+   * (§CHAMP-NOEUD) ; les étiquettes de la copie prennent ces valeurs avant la mise en page.
+   */
+  remplir?: (jeton: string) => string;
 }
 
 /** Le PDF de la feuille (l'élément .procedure__editeur de l'éditeur). */
 export async function exporterPdf(feuille: HTMLElement, infos: InfosPdf): Promise<Uint8Array> {
-  const { racine, hote } = await copieHorsEcran(feuille);
+  const { racine, hote } = await copieHorsEcran(feuille, infos.remplir);
   try {
     const { elements, coupures, marges, hauteur } = releverLaPage(racine);
     await chargerImages(racine, elements);
@@ -94,7 +99,32 @@ export async function exporterPdf(feuille: HTMLElement, infos: InfosPdf): Promis
  * 1. La copie de la feuille, hors de l'écran, à 21 cm de large, sans ce qui ne s'imprime pas.
  * --------------------------------------------------------------------------------------------- */
 
-async function copieHorsEcran(feuille: HTMLElement) {
+/** Une étiquette de champ devient sa valeur, sur plusieurs lignes au besoin. */
+function remplirEtiquettes(racine: HTMLElement, remplir: (jeton: string) => string) {
+  const lignes = (parent: HTMLElement, texte: string, separateur: "br" | "span") => {
+    parent.replaceChildren();
+    texte.split("\n").forEach((l, i) => {
+      if (separateur === "span") {
+        const s = document.createElement("span");
+        s.textContent = l;
+        parent.appendChild(s);
+        return;
+      }
+      if (i) parent.appendChild(document.createElement("br"));
+      parent.appendChild(document.createTextNode(l));
+    });
+  };
+  racine.querySelectorAll<HTMLElement>("[data-jeton]").forEach((e) => {
+    const corps = document.createElement("span");
+    corps.className = "etiquette-champ__corps";
+    lignes(corps, remplir(e.dataset.jeton ?? ""), "br");
+    e.className = "etiquette-champ etiquette-champ--valeur";
+    e.replaceChildren(corps);
+  });
+  racine.querySelectorAll<HTMLElement>(".en-tete__adresse").forEach((e) => lignes(e, remplir("Adresse postale"), "span"));
+}
+
+async function copieHorsEcran(feuille: HTMLElement, remplir?: (jeton: string) => string) {
   const hote = document.createElement("div");
   hote.className = "export-pdf procedure__feuille";
   hote.setAttribute("aria-hidden", "true");
@@ -103,6 +133,7 @@ async function copieHorsEcran(feuille: HTMLElement) {
   racine.style.setProperty("--echelle-en-tete", "1");
   racine.querySelectorAll("[contenteditable]").forEach((e) => e.removeAttribute("contenteditable"));
   racine.querySelectorAll(".ProseMirror-selectednode, .est-choisie, .est-choisi").forEach((e) => e.classList.remove("ProseMirror-selectednode", "est-choisie", "est-choisi"));
+  if (remplir) remplirEtiquettes(racine, remplir);
   hote.appendChild(racine);
   document.body.appendChild(hote);
   // Les puces et les numéros des listes deviennent du texte : on peut alors les relever comme le reste.

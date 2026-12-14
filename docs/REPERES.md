@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-914 repères, en 121 domaines.
+918 repères, en 121 domaines.
 
 ## ACADEMIE
 
@@ -295,6 +295,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§CHAMP-COURRIELS` | Version 0.53.0 : l'onglet « Courriels ». Un objet et un message à part, qui | `src/components/PublipostageEcrit.tsx` |
 | `§CHAMP-EN-DUR` | Les valeurs d'un tableur écrites en toutes lettres dans un texte (« 24 élèves » | `src/lib/tableurDocument.ts` |
 | `§CHAMP-EN-DUR-ECRIT` | « En faire une variable ? » : dans un document rempli pour un destinataire | `src/components/PublipostageEcrit.tsx` |
 | `§CHAMP-MENU` | Le menu des champs d'un éditeur : son extension (les déclencheurs) et ce qu'il | `src/components/EditeurCourrier.tsx` |
@@ -412,6 +413,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§COURRIEL-EML` | Version 0.53.0 : un courriel prêt à partir, pièce jointe comprise, en fichier .eml. | `src/lib/eml.ts` |
 | `§COURRIEL-FENETRE` | La fenêtre « Envoyer par courriel » : destinataires, objet et texte, puis la messagerie de l'agent. | `src/components/Courriel.tsx` |
 | `§COURRIEL-PREPARER` | Lot 13 : « Envoyer par courriel ». | `src/lib/courriel.ts` |
 
@@ -616,6 +618,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ECRITS-MISE-EN-PAGE` | Les réglages du document : partagés en direct, comme le texte. | `src/components/RubanEcrit.tsx` |
 | `§ECRITS-PDF` | Version 0.29.9 : un document ou une procédure, téléchargé en PDF, d'un clic. | `src/lib/exportPdf.ts` |
 | `§ECRITS-PDF-BOUTON` | Version 0.29.9 : le PDF de la feuille, tel qu'à l'écran (§ECRITS-PDF). Le | `src/ecrans/Procedures.tsx` |
+| `§ECRITS-PDF-LETTRE` | Le PDF d'une lettre : la feuille à l'écran, chaque champ rempli pour le | `src/components/PublipostageEcrit.tsx` |
 | `§ECRITS-RECADRAGE` | La fenêtre de recadrage. | `src/components/VueImage.tsx` |
 | `§ECRITS-REGLAGES` | Les réglages du document. | `src/lib/editeurProcedure.ts` |
 | `§ECRITS-WORD` | Un document ou une procédure, téléchargé en Word (.docx). | `src/lib/exportWord.ts` |
@@ -1476,6 +1479,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-50` | Les champs dans « Rédiger » (§CHAMP-NOEUD, §CHAMP-REMPLIR). | `src/lib/lot050.test.ts` |
 | `§TESTS-0-51` | Publiposter un document de « Rédiger » (§CHAMP-PUBLIPOSTAGE), les colonnes d'un | `src/lib/lot051.test.ts` |
 | `§TESTS-0-52` | Courriers rejoint Rédiger : un courrier devient un document (§COURRIER-VERS-ECRIT), | `src/lib/lot052.test.ts` |
+| `§TESTS-0-53` | Les courriels préparés avec la lettre en PDF jointe (§COURRIEL-EML). Données fictives. | `src/lib/lot053.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |

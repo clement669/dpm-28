@@ -8424,3 +8424,11 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .publipostage__mentions { margin: 0.25rem 0 0; padding-left: 1rem; font-size: 0.875rem; }
 .publipostage__mentions li { margin-bottom: 0.25rem; }
 .publipostage__mentions .fr-btn { margin-left: 0.25rem; vertical-align: middle; }
+
+/* 0.53.0 (§CHAMP-COURRIELS) : l'onglet « Courriels » du publipostage. */
+.publipostage__courriel-outils { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.publipostage__courriel-outils .fr-select { max-width: 22rem; }
+.publipostage__courriel-apercu { margin-top: 0.75rem; padding: 0.75rem 1rem; border: 1px solid var(--border-default-grey); border-radius: 0.25rem; background: var(--background-default-grey); font-size: 0.875rem; }
+.publipostage__courriel-apercu p { margin: 0 0 0.25rem; }
+.publipostage__courriel-corps { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border-default-grey); white-space: pre-wrap; }
+.envoi-courriels__actions { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }

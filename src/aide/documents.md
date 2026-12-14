@@ -77,6 +77,10 @@ Tapez **/** (ou cliquez sur **Champ** dans le ruban) : un menu propose les champ
 2. **Tableur** : importez un tableau Excel ou CSV dont la première ligne nomme les colonnes. Chaque colonne devient un champ (en vert), à insérer avec **/** comme les autres : « Effectif », « Nombre de classes »… Les lignes se rattachent aux destinataires par leur **UAI**, ou à défaut par leur **commune**. **Les cocher**, sous Destinataires, prend d'un clic les destinataires du tableau.
 3. **Aperçu et envoi** : chaque lettre telle qu'elle partira, les alertes (civilité inconnue, champ vide, pas de ligne dans le tableur, mention obligatoire manquante), puis **Télécharger le fichier Word** (une lettre par page, sur le papier à en-tête du document), **Enregistrer au registre** (le champ **Référence** reprend le numéro) et **Envoyer par courriel**. **Voir ce courrier dans le document** montre une lettre avec toute sa mise en page.
 
+4. **Courriels** : l'objet et le message du courriel, avec leurs champs (« «Formule d'appel» », une colonne du tableur…), et la lettre **jointe en PDF** ou écrite dans le message. Chaque clic prépare un brouillon de courriel (fichier .eml) pour le destinataire suivant, adressé et rempli, **sa lettre déjà jointe** : ouvrez-le, Outlook (ou Thunderbird) le montre prêt à envoyer. **Tous les brouillons** les prépare d'un coup, dans un zip. Avec une messagerie web, qui n'ouvre pas ces brouillons, prenez **ou ouvrir la messagerie** : le courriel s'ouvre rempli et la lettre se télécharge, à joindre.
+
+Sous **Aperçu et envoi**, **Télécharger les PDF (zip)** donne aussi un PDF par destinataire, à son nom.
+
 Tout ce que vous choisissez est rangé dans le document : la fenêtre se rouvre telle que vous l'avez laissée, et vos collègues voient la même chose.
 
 ## Un courrier {#courrier}

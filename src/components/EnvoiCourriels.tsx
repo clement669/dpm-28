@@ -14,22 +14,92 @@
  */
 import { useState } from "react";
 import { lienMailto, LONGUEUR_MAX_MAILTO } from "../lib/courriel";
+import { zipSync } from "fflate";
+import { fichierEml, nomDeFichier, PieceJointe } from "../lib/eml";
 import { Destinataire } from "../lib/publipostage";
+
+/** Télécharger un fichier fabriqué dans le navigateur. */
+export function telechargerFichier(octets: Uint8Array, nom: string, type: string) {
+  const url = URL.createObjectURL(new Blob([new Uint8Array(octets)], { type }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nom;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
 
 export interface MessagePrepare {
   objet: string;
   corps: string;
 }
 
-export function EnvoiCourriels({ destinataires, preparer, ouverts, onOuvert }: { destinataires: Destinataire[]; preparer: (d: Destinataire) => MessagePrepare; ouverts: string[]; onOuvert: (cle: string) => void }) {
+/**
+ * 0.53.0 (§COURRIEL-PIECE) : avec « piece », chaque message emporte la lettre du destinataire en
+ * PDF. Le bouton principal prépare un brouillon .eml, lettre jointe (§COURRIEL-EML) ; la messagerie
+ * peut aussi s'ouvrir par un lien, la lettre étant alors téléchargée à côté, à joindre à la main.
+ */
+export function EnvoiCourriels({ destinataires, preparer, ouverts, onOuvert, piece }: { destinataires: Destinataire[]; preparer: (d: Destinataire) => MessagePrepare; ouverts: string[]; onOuvert: (cle: string) => void; piece?: (d: Destinataire) => Promise<PieceJointe> }) {
   const avec = destinataires.filter((d) => d.fiche.courriel);
   const sans = destinataires.filter((d) => !d.fiche.courriel);
   const suivant = avec.find((d) => !ouverts.includes(d.cle));
   const [copie, setCopie] = useState("");
+  const [enCours, setEnCours] = useState("");
   const faits = avec.filter((d) => ouverts.includes(d.cle)).length;
+
+  /** Le brouillon .eml du destinataire, sa lettre jointe. */
+  const brouillon = async (d: Destinataire) => {
+    if (!piece) return;
+    setEnCours(d.cle);
+    setCopie("");
+    try {
+      const m = preparer(d);
+      const p = await piece(d);
+      telechargerFichier(fichierEml({ a: [d.fiche.courriel], objet: m.objet, corps: m.corps, pieces: [p] }), `${nomDeFichier(`Courriel - ${d.fiche.nom}`)}.eml`, "message/rfc822");
+      setCopie(`Le brouillon pour ${d.fiche.nom} est téléchargé : ouvrez-le (Outlook le montre prêt à envoyer, lettre jointe), relisez, envoyez.`);
+      onOuvert(d.cle);
+    } catch (x) {
+      setCopie(`La lettre n'a pas pu être préparée : ${x instanceof Error ? x.message : String(x)}`);
+    } finally {
+      setEnCours("");
+    }
+  };
+
+  /** Tous les brouillons d'un coup, chacun avec sa lettre jointe, dans un zip. */
+  const tous = async () => {
+    if (!piece) return;
+    setCopie("");
+    try {
+      const fichiers: Record<string, Uint8Array> = {};
+      for (let i = 0; i < avec.length; i++) {
+        const d = avec[i];
+        setEnCours(`${i + 1} sur ${avec.length}`);
+        const m = preparer(d);
+        const nom = `${nomDeFichier(`Courriel - ${d.fiche.nom}`)}.eml`;
+        fichiers[fichiers[nom] ? nom.replace(/\.eml$/, ` (${i + 1}).eml`) : nom] = fichierEml({ a: [d.fiche.courriel], objet: m.objet, corps: m.corps, pieces: [await piece(d)] });
+      }
+      telechargerFichier(zipSync(fichiers, { level: 0 }), `Courriels - ${avec.length} brouillons.zip`, "application/zip");
+      for (const d of avec) onOuvert(d.cle);
+      setCopie(`${avec.length} brouillons prêts dans le zip : décompressez-le, puis ouvrez chaque fichier (Outlook le montre prêt à envoyer, lettre jointe).`);
+    } catch (x) {
+      setCopie(`Les brouillons n'ont pas pu être préparés : ${x instanceof Error ? x.message : String(x)}`);
+    } finally {
+      setEnCours("");
+    }
+  };
 
   const ouvrir = async (d: Destinataire) => {
     const m = preparer(d);
+    if (piece) {
+      // La lettre se télécharge à côté : la messagerie ne sait pas la joindre d'elle-même.
+      try {
+        const p = await piece(d);
+        telechargerFichier(p.octets, p.nom, p.type ?? "application/pdf");
+      } catch {
+        /* le message s'ouvre quand même */
+      }
+    }
     const lien = lienMailto([d.fiche.courriel], m);
     setCopie("");
     if (lien.length > LONGUEUR_MAX_MAILTO) {
@@ -48,7 +118,9 @@ export function EnvoiCourriels({ destinataires, preparer, ouverts, onOuvert }: {
     <section className="bloc envoi-courriels" aria-labelledby="envoi-titre">
       <h3 id="envoi-titre" className="fr-h6 fr-mb-1w">Envoi par courriel, un par un</h3>
       <p className="fr-text--sm texte-discret">
-        Chaque clic ouvre votre messagerie avec le message personnalisé : relisez-le, envoyez-le, puis revenez ici pour le suivant.
+        {piece
+          ? "Chaque clic prépare le courriel du destinataire, sa lettre en PDF déjà jointe : ouvrez-le (Outlook, Thunderbird), relisez-le, envoyez-le, puis revenez ici pour le suivant."
+          : "Chaque clic ouvre votre messagerie avec le message personnalisé : relisez-le, envoyez-le, puis revenez ici pour le suivant."}
       </p>
       <div className="fr-mb-2w" aria-live="polite">
         <div className="barre-progression" role="progressbar" aria-valuemin={0} aria-valuemax={avec.length} aria-valuenow={faits} aria-label="Messages ouverts">
@@ -56,7 +128,22 @@ export function EnvoiCourriels({ destinataires, preparer, ouverts, onOuvert }: {
         </div>
         <p className="fr-text--sm fr-mt-1v fr-mb-0">{faits} sur {avec.length} message{avec.length > 1 ? "s" : ""} ouvert{faits > 1 ? "s" : ""}</p>
       </div>
-      {suivant ? (
+      {suivant && piece ? (
+        <div className="envoi-courriels__actions">
+          <button type="button" className="fr-btn fr-icon-attachment-line fr-btn--icon-left" disabled={Boolean(enCours)} onClick={() => void brouillon(suivant)}>
+            {enCours && !enCours.includes("sur") ? "Préparation de la lettre…" : `Message pour ${suivant.fiche.nom}, lettre jointe (.eml)`}
+          </button>
+          <button type="button" className="fr-btn fr-btn--tertiary-no-outline fr-btn--sm" disabled={Boolean(enCours)} onClick={() => void ouvrir(suivant)}>
+            ou ouvrir la messagerie (la lettre se télécharge, à joindre)
+          </button>
+        </div>
+      ) : null}
+      {piece && avec.length > 1 ? (
+        <button type="button" className="fr-btn fr-btn--secondary fr-icon-download-line fr-btn--icon-left fr-mt-2w" disabled={Boolean(enCours)} onClick={() => void tous()}>
+          {enCours.includes("sur") ? `Brouillon ${enCours}…` : `Tous les brouillons, lettres jointes (zip de ${avec.length})`}
+        </button>
+      ) : null}
+      {suivant && piece ? null : suivant ? (
         <button type="button" className="fr-btn fr-icon-mail-line fr-btn--icon-left" onClick={() => void ouvrir(suivant)}>
           Ouvrir le message pour {suivant.fiche.nom}
         </button>
@@ -72,7 +159,7 @@ export function EnvoiCourriels({ destinataires, preparer, ouverts, onOuvert }: {
             {avec.map((d) => (
               <li key={d.cle}>
                 {ouverts.includes(d.cle) ? <span className="fr-icon-check-line fr-icon--sm texte-succes" aria-label="ouvert" /> : <span className="fr-icon-mail-line fr-icon--sm texte-discret" aria-hidden="true" />}{" "}
-                <button type="button" className="fr-link fr-text--sm" onClick={() => void ouvrir(d)}>{d.fiche.nom}</button>
+                <button type="button" className="fr-link fr-text--sm" onClick={() => void (piece ? brouillon(d) : ouvrir(d))}>{d.fiche.nom}</button>
                 <span className="texte-discret fr-text--xs"> — {d.fiche.courriel}</span>
               </li>
             ))}

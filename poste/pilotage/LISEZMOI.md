@@ -78,6 +78,7 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   liste des fichiers liés dans fichiers-lies.json (seuls lisibles), relevé de date toutes les 4 s, envoi quand la
   date est stable (§POSTE-PILOTAGE-LIAISONS, §POSTE-LIAISONS) ; conflit : version jointe à côté + pause + notification ;
   versions précédentes dans la cellule Fichier (§PIECES-VERSIONS, réglage §POSTE-REGLAGE-VERSIONS).
+- **0.10.7 (14 déc. 2026)** : cœur 0.53.0 (lettres en PDF dans un zip, courriels préparés avec la lettre jointe).
 - **0.10.6 (14 déc. 2026)** : cœur 0.52.0 (Courriers rejoint Rédiger : ouvrir un courrier dans Rédiger, modèle Courrier, adresse et signature).
 - **0.10.5 (14 déc. 2026)** : cœur 0.51.0 (Rédiger : publipostage, tableur en champs, « En faire une variable ? »).
 - **0.10.4 (14 déc. 2026)** : cœur 0.50.0 (Rédiger : champs par « / » et « Remplir pour »).

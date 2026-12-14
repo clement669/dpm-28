@@ -24,18 +24,37 @@ import { lireTableauFichier } from "../technique/tableurs";
 import { verifierMentions } from "../lib/redaction";
 import { reconnaitre, Reconnaissance } from "../lib/reconnaissance";
 import { resumeDestinataires } from "../lib/registre";
-import { bilan as faireBilan, champsInconnus, cleChamp, composerDestinataires, Correspondances, Destinataire, fusionner, nomColonne, nomFichier, OptionsFusion, tableBase } from "../lib/publipostage";
+import { bilan as faireBilan, CHAMPS, champsInconnus, cleChamp, composerDestinataires, Correspondances, Destinataire, fusionner, nomColonne, nomFichier, OptionsFusion, tableBase } from "../lib/publipostage";
 import { classeur, telecharger } from "../technique/xlsx";
-import { EtatPublipostage, jetonsDuDocument, lirePublipostage, texteDuDocument } from "../lib/publipostageEcrit";
+import { EtatPublipostage, jetonsDuDocument, lirePublipostage, MESSAGE_PAR_DEFAUT, texteDuDocument } from "../lib/publipostageEcrit";
 import { avecTableur, colonnesChamps, fichesDuTableur, lireTableurDocument, LectureTableur, reconnaitreColonnes, TableurDocument } from "../lib/tableurDocument";
 import { EtapeDestinataires, NavigationDestinataires, useZonesAnnuaire } from "./ChoixDestinataires";
-import { EnvoiCourriels } from "./EnvoiCourriels";
+import { EnvoiCourriels, telechargerFichier } from "./EnvoiCourriels";
+import { nomDeFichier, PieceJointe } from "../lib/eml";
+import { nomAgent } from "../lib/agents";
+import { zipSync } from "fflate";
 import { Fenetre } from "./Fenetre";
 import { BadgeEtat, FenetreEnregistrer, useRegistre } from "./Registre";
 import type { DestinataireDocument } from "./EditeurProcedure";
 import type { Noeud } from "../lib/exportWord";
 
-type Onglet = "destinataires" | "tableur" | "envoi";
+type Onglet = "destinataires" | "tableur" | "envoi" | "courriels";
+
+/**
+ * §ECRITS-PDF-LETTRE — Le PDF d'une lettre : la feuille à l'écran, chaque champ rempli pour le
+ * destinataire (§ECRITS-PDF), avec le même moteur que le bouton PDF.
+ */
+export function useLettrePdf(titre: string) {
+  const m = useMagasin();
+  const auteur = nomAgent(m.moi) || m.session.email;
+  return async (d: Destinataire, remplir: (jeton: string) => string): Promise<PieceJointe> => {
+    const feuille = document.querySelector<HTMLElement>(".procedure__feuille:not(.export-pdf) .procedure__editeur");
+    if (!feuille) throw new Error("la feuille n'est pas encore affichée");
+    const { exporterPdf } = await import("../lib/exportPdf");
+    const octets = await exporterPdf(feuille, { titre: `${titre} — ${d.fiche.nom}`, auteur, remplir });
+    return { nom: `${nomDeFichier(`${titre} - ${d.fiche.nom}`)}.pdf`, octets, type: "application/pdf" };
+  };
+}
 
 /** L'état du publipostage d'un document, et de quoi le changer (pour toute l'équipe). */
 export function usePublipostage(editeur: Editor | null): [EtatPublipostage, (x: Partial<EtatPublipostage>) => void, TableurDocument | null] {
@@ -73,6 +92,7 @@ export function FenetrePublipostage({ editeur, titre, onWord, onFermer }: { edit
     ["destinataires", "Destinataires", "fr-icon-team-line"],
     ["tableur", tableur ? `Tableur (${colonnesChamps(tableur).length})` : "Tableur", "fr-icon-table-line"],
     ["envoi", "Aperçu et envoi", "fr-icon-send-plane-line"],
+    ["courriels", "Courriels", "fr-icon-mail-line"],
   ];
 
   return (
@@ -102,8 +122,9 @@ export function FenetrePublipostage({ editeur, titre, onWord, onFermer }: { edit
         )}
         {onglet === "tableur" && <OngletTableur editeur={editeur} tableur={tableur} fiches={fiches.length} />}
         {onglet === "envoi" && (
-          <OngletEnvoi editeur={editeur} titre={titre} etat={etat} maj={maj} destinataires={destinataires} options={options} tableur={tableur} onWord={onWord} onVoir={onFermer} onDestinataires={() => setOnglet("destinataires")} />
+          <OngletEnvoi editeur={editeur} titre={titre} etat={etat} maj={maj} destinataires={destinataires} options={options} tableur={tableur} onWord={onWord} onVoir={onFermer} onDestinataires={() => setOnglet("destinataires")} onCourriels={() => setOnglet("courriels")} />
         )}
+        {onglet === "courriels" && <OngletCourriels editeur={editeur} titre={titre} etat={etat} maj={maj} destinataires={destinataires} options={options} tableur={tableur} onDestinataires={() => setOnglet("destinataires")} />}
       </div>
     </Fenetre>
   );
@@ -226,12 +247,14 @@ function OngletEnvoi(p: {
   onWord: (lettres: ((jeton: string) => string)[]) => Promise<void>;
   onVoir: () => void;
   onDestinataires: () => void;
+  onCourriels: () => void;
 }) {
   const { editeur, destinataires, options, tableur, etat, maj } = p;
   const [indice, setIndice] = useState(0);
   const [enCours, setEnCours] = useState(false);
   const [message, setMessage] = useState("");
-  const [courriels, setCourriels] = useState(false);
+  const [zip, setZip] = useState("");
+  const lettrePdf = useLettrePdf(p.titre);
   const doc = useEditorState({ editor: editeur, selector: ({ editor: e }) => e.state.doc }) ?? editeur.state.doc;
   const json = useMemo(() => doc.toJSON() as Noeud, [doc]);
   const corr = (doc.attrs.correspondances as Correspondances | null) ?? {};
@@ -264,6 +287,27 @@ function OngletEnvoi(p: {
     const t = tableBase(destinataires, options);
     const lignes = t.lignes.map((l, i) => [...l, ...noms.map((n) => destinataires[i].colonnes?.[cleChamp(n)] ?? "")]);
     telecharger(classeur([{ nom: "Destinataires", colonnes: [...t.colonnes, ...noms.map(nomColonne)], lignes }]), nomFichier(p.titre, new Date(), "Publipostage (base)", "xlsx"));
+  };
+  /** 0.53.0 : toutes les lettres en PDF, un fichier par destinataire, dans un zip. */
+  const pdfs = async () => {
+    setZip("0");
+    setMessage("");
+    try {
+      const fichiers: Record<string, Uint8Array> = {};
+      for (let i = 0; i < destinataires.length; i++) {
+        setZip(String(i + 1));
+        const f = await lettrePdf(destinataires[i], remplir(destinataires[i]));
+        let nom = f.nom;
+        for (let k = 2; fichiers[nom]; k++) nom = f.nom.replace(/\.pdf$/, ` (${k}).pdf`);
+        fichiers[nom] = f.octets;
+      }
+      telechargerFichier(zipSync(fichiers, { level: 0 }), `${nomDeFichier(p.titre)} - ${destinataires.length} lettre${destinataires.length > 1 ? "s" : ""} PDF.zip`, "application/zip");
+      setMessage(`Le zip est prêt : ${destinataires.length} PDF, un par destinataire.`);
+    } catch (x) {
+      setMessage(`Les PDF n'ont pas pu être produits : ${x instanceof Error ? x.message : String(x)}`);
+    } finally {
+      setZip("");
+    }
   };
   const voirDansLeDocument = (x: Destinataire) => {
     const dd: DestinataireDocument = { cle: x.fiche.cle, nom: x.fiche.nom, ...(x.fiche.categorie === "mairie" && x.etablissements.length ? { etablissements: x.etablissements.map((e) => e.cle) } : {}) };
@@ -340,7 +384,11 @@ function OngletEnvoi(p: {
             {enCours ? "Préparation…" : "Télécharger le fichier Word"}
           </button>
           <p className="fr-hint-text fr-mt-1v">Un seul fichier, une lettre par page, avec la mise en page et le papier à en-tête du document.</p>
-          <button type="button" className="fr-btn fr-btn--secondary fr-icon-mail-line fr-btn--icon-left fr-mt-2w" aria-expanded={courriels} onClick={() => setCourriels(!courriels)}>
+          <button type="button" className="fr-btn fr-btn--secondary fr-icon-file-pdf-line fr-btn--icon-left fr-mt-2w" disabled={Boolean(zip) || enCours} aria-busy={Boolean(zip)} onClick={() => void pdfs()}>
+            {zip ? `PDF ${zip} sur ${destinataires.length}…` : "Télécharger les PDF (zip)"}
+          </button>
+          <p className="fr-hint-text fr-mt-1v">Un PDF par destinataire, à son nom, prêts à archiver ou à joindre.</p>
+          <button type="button" className="fr-btn fr-btn--secondary fr-icon-mail-line fr-btn--icon-left fr-mt-2w" onClick={p.onCourriels}>
             Envoyer par courriel
           </button>
           {message && <p className="fr-text--sm fr-mt-2w" role="status">{message}</p>}
@@ -350,14 +398,113 @@ function OngletEnvoi(p: {
           <p className="fr-text--sm fr-mt-1w">Une ligne par destinataire, une colonne par champ (colonnes du tableur comprises) : pour un publipostage dans Word, ou pour garder la liste.</p>
           <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-icon-download-line fr-btn--icon-left" onClick={base}>Télécharger la base (.xlsx)</button>
         </details>
-        {courriels && (
-          <EnvoiCourriels
-            destinataires={destinataires}
-            preparer={(x) => ({ objet: p.titre, corps: texteDuDocument(json, remplir(x)) })}
-            ouverts={etat.ouverts}
-            onOuvert={(cle) => maj({ ouverts: [...new Set([...etat.ouverts, cle])] })}
-          />
+      </aside>
+    </div>
+  );
+}
+
+/**
+ * §CHAMP-COURRIELS — Version 0.53.0 : l'onglet « Courriels ». Un objet et un message à part, qui
+ * prennent les champs comme la lettre (« «Formule d'appel» », colonnes du tableur…), et la lettre
+ * en PDF jointe (ou, au choix, le texte de la lettre dans le message).
+ */
+function OngletCourriels(p: {
+  editeur: Editor;
+  titre: string;
+  etat: EtatPublipostage;
+  maj: (x: Partial<EtatPublipostage>) => void;
+  destinataires: Destinataire[];
+  options: OptionsFusion;
+  tableur: TableurDocument | null;
+  onDestinataires: () => void;
+}) {
+  const { editeur, etat, maj, destinataires, options } = p;
+  const doc = useEditorState({ editor: editeur, selector: ({ editor: e }) => e.state.doc }) ?? editeur.state.doc;
+  const json = useMemo(() => doc.toJSON() as Noeud, [doc]);
+  const corr = (doc.attrs.correspondances as Correspondances | null) ?? {};
+  const [indice, setIndice] = useState(0);
+  const lettrePdf = useLettrePdf(p.titre);
+  const objet = etat.courrielObjet ?? p.titre;
+  const texte = etat.courrielTexte ?? MESSAGE_PAR_DEFAUT.replace("{titre}", p.titre);
+  const joindre = !etat.courrielTexteSeul;
+  const remplirTexte = (t: string, x: Destinataire) => fusionner(t, x, options, corr);
+  const remplir = (x: Destinataire) => (j: string) => fusionner(`«${j}»`, x, options, corr);
+  const preparer = (x: Destinataire) => ({
+    objet: remplirTexte(objet, x),
+    corps: joindre ? remplirTexte(texte, x) : `${remplirTexte(texte, x)}\n\n${texteDuDocument(json, remplir(x))}`,
+  });
+  const champs = [...colonnesChamps(p.tableur), ...CHAMPS.map((c) => c.nom)];
+  const [zone, setZone] = useState<"objet" | "texte">("texte");
+  const inserer = (nom: string) => {
+    if (!nom) return;
+    if (zone === "objet") maj({ courrielObjet: `${objet}«${nom}»` });
+    else maj({ courrielTexte: `${texte}«${nom}»` });
+  };
+  const d = destinataires[Math.min(indice, destinataires.length - 1)];
+
+  if (!destinataires.length)
+    return (
+      <div className="etat-vide">
+        <p>Aucun destinataire pour l'instant.</p>
+        <button type="button" className="fr-btn fr-btn--sm" onClick={p.onDestinataires}>Choisir les destinataires</button>
+      </div>
+    );
+  return (
+    <div className="courriers-envoi">
+      <div className="courriers-envoi__apercu">
+        <div className="fr-input-group">
+          <label className="fr-label" htmlFor="courriel-objet">Objet du courriel</label>
+          <input id="courriel-objet" className="fr-input" value={objet} onFocus={() => setZone("objet")} onChange={(e) => maj({ courrielObjet: e.target.value })} />
+        </div>
+        <div className="fr-input-group">
+          <label className="fr-label" htmlFor="courriel-texte">Message<span className="fr-hint-text">Les champs s'écrivent entre « », comme «Formule d'appel» ; ils prennent la valeur de chaque destinataire.</span></label>
+          <textarea id="courriel-texte" className="fr-input" rows={8} value={texte} onFocus={() => setZone("texte")} onChange={(e) => maj({ courrielTexte: e.target.value })} />
+        </div>
+        <div className="publipostage__courriel-outils">
+          <select className="fr-select fr-select--sm" aria-label={`Ajouter un champ à la fin ${zone === "objet" ? "de l'objet" : "du message"}`} value="" onChange={(e) => inserer(e.target.value)}>
+            <option value="">Ajouter un champ ({zone === "objet" ? "objet" : "message"})…</option>
+            {champs.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+          {(etat.courrielObjet !== undefined || etat.courrielTexte !== undefined) && (
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={() => maj({ courrielObjet: undefined, courrielTexte: undefined })}>Revenir au message par défaut</button>
+          )}
+        </div>
+        <fieldset className="fr-fieldset fr-mt-2w">
+          <legend className="fr-fieldset__legend fr-text--regular">La lettre</legend>
+          <div className="fr-fieldset__element">
+            <div className="fr-radio-group fr-radio-group--sm">
+              <input type="radio" id="courriel-joindre" name="courriel-mode" checked={joindre} onChange={() => maj({ courrielTexteSeul: false })} />
+              <label className="fr-label" htmlFor="courriel-joindre">Jointe en PDF, à son nom<span className="fr-hint-text">Le message accompagne la lettre.</span></label>
+            </div>
+          </div>
+          <div className="fr-fieldset__element">
+            <div className="fr-radio-group fr-radio-group--sm">
+              <input type="radio" id="courriel-texte-seul" name="courriel-mode" checked={!joindre} onChange={() => maj({ courrielTexteSeul: true })} />
+              <label className="fr-label" htmlFor="courriel-texte-seul">Écrite dans le message, sans pièce jointe</label>
+            </div>
+          </div>
+        </fieldset>
+        <div className="courriers-envoi__navigation">
+          <NavigationDestinataires destinataires={destinataires} indice={indice} setIndice={setIndice} />
+          {d && !d.fiche.courriel && <span className="badge-doux">sans adresse</span>}
+        </div>
+        {d && (
+          <div className="publipostage__courriel-apercu" aria-label={`Courriel pour ${d.fiche.nom}`}>
+            <p><span className="texte-discret">À :</span> {d.fiche.courriel || "aucune adresse dans l'annuaire"}</p>
+            <p><span className="texte-discret">Objet :</span> {preparer(d).objet}</p>
+            {joindre && <p><span className="fr-icon-attachment-line fr-icon--sm" aria-hidden="true" /> {nomDeFichier(`${p.titre} - ${d.fiche.nom}`)}.pdf</p>}
+            <div className="publipostage__courriel-corps">{preparer(d).corps}</div>
+          </div>
         )}
+      </div>
+      <aside className="courriers-envoi__actions">
+        <EnvoiCourriels
+          destinataires={destinataires}
+          preparer={preparer}
+          ouverts={etat.ouverts}
+          onOuvert={(cle) => maj({ ouverts: [...new Set([...etat.ouverts, cle])] })}
+          piece={joindre ? (x) => lettrePdf(x, remplir(x)) : undefined}
+        />
       </aside>
     </div>
   );

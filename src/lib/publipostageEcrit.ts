@@ -23,7 +23,15 @@ export interface EtatPublipostage {
   registre: number;
   /** Les courriels déjà ouverts (envoi un par un). */
   ouverts: string[];
+  /** 0.53.0 (§CHAMP-COURRIELS) : l'objet et le message des courriels, champs compris (vides : ceux par défaut). */
+  courrielObjet?: string;
+  courrielTexte?: string;
+  /** La lettre part en PDF jointe (par défaut), ou dans le corps du message. */
+  courrielTexteSeul?: boolean;
 }
+
+/** Le message par défaut d'un courriel qui accompagne la lettre en PDF. */
+export const MESSAGE_PAR_DEFAUT = "«Formule d'appel»,\n\nVeuillez trouver ci-joint le courrier « {titre} ».\n\n«Formule de politesse»";
 
 export const PUBLIPOSTAGE_NEUF: EtatPublipostage = { filtres: FILTRES_VIDES, choisis: [], parCommune: false, maireAuMasculin: false, registre: 0, ouverts: [] };
 
