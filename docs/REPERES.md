@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-935 repères, en 122 domaines.
+937 repères, en 122 domaines.
 
 ## ACADEMIE
 
@@ -1033,6 +1033,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-FENETRES` | Lot F : une page de l'outil dans une autre fenêtre du logiciel. | `src/poste/fenetres.ts` |
 | `§POSTE-FENETRES-BOUTON` | Lot F : la page affichée dans une nouvelle fenêtre (Ctrl Maj N). | `src/poste/CommandesFenetre.tsx` |
 | `§POSTE-FLUIDITE` | Lot A du logiciel pour Windows : des mouvements plus doux, sans rien changer au widget. | `src/poste/fluidite.ts` |
+| `§POSTE-HORS-LIGNE` | Lot G : le logiciel pour Windows sans réseau (ou sans Grist). Plutôt qu'un | `src/App.tsx` |
+| `§POSTE-HORS-LIGNE-BANDEAU` | Lot G : le bandeau de la consultation hors ligne (logiciel pour Windows). | `src/components/BandeauHorsLigne.tsx` |
 | `§POSTE-LECTURES` | Pour le logiciel du poste (poste/pilotage) : lire l'adresse d'un document Grist, et | `src/lib/poste.ts` |
 | `§POSTE-LECTURES-VERDICT` | Ce que veut dire la réponse d'une vérification. | `src/lib/poste.ts` |
 | `§POSTE-LIAISONS` | Lot E du logiciel pour Windows : les fichiers liés synchronisés. | `src/poste/liaisons.tsx` |

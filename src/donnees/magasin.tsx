@@ -130,6 +130,8 @@ export interface Magasin extends Donnees {
   derniereLecture: number;
   /** 0.29.12 : vrai tant que l'outil affiche la copie du poste, en attendant les données fraîches (§DONNEES-COPIE-LOCALE). */
   provisoire: boolean;
+  /** Lot G : date (ms) de la copie consultée hors ligne, ou null en ligne. */
+  horsLigne: number | null;
   recharger(): Promise<void>;
   ecrire(actions: Action[]): Promise<unknown[]>;
   /** Écrit des actions sans trace dans l'historique (messages, lectures, étiquettes), en prévenant les collègues. */
@@ -169,9 +171,12 @@ export interface Magasin extends Donnees {
 }
 
 /** Écriture refusée en mode « en tant que ». */
+/** Lot G (§POSTE-HORS-LIGNE) : le message d'une modification tentée pendant la consultation hors ligne. */
+export const MESSAGE_HORS_LIGNE = "Hors ligne : vous consultez la copie gardée sur ce poste. Les modifications seront possibles dès le retour du réseau.";
+
 export class ErreurLectureSeule extends Error {
-  constructor() {
-    super("Mode « en tant que » : l'outil est en lecture seule. Revenez à votre compte pour modifier quoi que ce soit.");
+  constructor(message = "Mode « en tant que » : l'outil est en lecture seule. Revenez à votre compte pour modifier quoi que ce soit.") {
+    super(message);
     this.name = "ErreurLectureSeule";
   }
 }
@@ -292,7 +297,7 @@ export function useMagasin(): Magasin {
 }
 
 /** §DONNEES-FOURNISSEUR — Le composant qui porte le magasin et le met à disposition de tous les écrans. */
-export function FournisseurMagasin({ session, initiales, provisoire = false, document: idDocument = "", children }: { session: Session; initiales: Donnees; provisoire?: boolean; document?: string; children: ReactNode }) {
+export function FournisseurMagasin({ session, initiales, provisoire = false, horsLigne = null, document: idDocument = "", children }: { session: Session; initiales: Donnees; provisoire?: boolean; horsLigne?: number | null; document?: string; children: ReactNode }) {
   const [donnees, setDonnees] = useState<Donnees>(initiales);
   const [derniereLecture, setDerniereLecture] = useState(Date.now());
   /*
@@ -322,9 +327,12 @@ export function FournisseurMagasin({ session, initiales, provisoire = false, doc
     if (!provisoire) attenteReel.current?.resoudre();
   }, [provisoire]);
   // La copie du poste suit les données affichées (au plus toutes les deux secondes).
+  // Lot G (§POSTE-HORS-LIGNE) : hors ligne, on consulte la copie ; on ne la réécrit pas (sa date doit rester vraie).
+  const horsLigneRef = useRef(horsLigne);
+  horsLigneRef.current = horsLigne;
   useEffect(() => {
-    if (!provisoire && idDocument) garderCopie(idDocument, session, donnees);
-  }, [provisoire, idDocument, session, donnees]);
+    if (!provisoire && !horsLigne && idDocument) garderCopie(idDocument, session, donnees);
+  }, [provisoire, horsLigne, idDocument, session, donnees]);
   const [enDirect, setEnDirect] = useState(false);
   const minuteur = useRef<number | undefined>(undefined);
 
@@ -410,9 +418,9 @@ export function FournisseurMagasin({ session, initiales, provisoire = false, doc
 
   /** Toutes les écritures passent ici : garde de lecture seule et mesure anonyme de la durée. */
   const appliquer = useCallback(async (actions: Action[]) => {
-    if (enTantQueRef.current) {
+    if (enTantQueRef.current || horsLigneRef.current) {
       if (actions.every((a) => SILENCIEUSES.has(String(a[1])))) return { retValues: [] as unknown[] };
-      throw new ErreurLectureSeule();
+      throw horsLigneRef.current ? new ErreurLectureSeule(MESSAGE_HORS_LIGNE) : new ErreurLectureSeule();
     }
     if (provisoireRef.current) await attenteReel.current?.promesse;
     const debut = performance.now();
@@ -582,7 +590,7 @@ export function FournisseurMagasin({ session, initiales, provisoire = false, doc
   // Réglages personnels : ni historique ni signal (personne d'autre n'en a besoin).
   const enregistrerParametres = useCallback(
     async (p: Parametres) => {
-      if (!moi || enTantQueRef.current) return;
+      if (!moi || enTantQueRef.current || horsLigneRef.current) return;
       /*
        * §DONNEES-COPIE-REGLAGES — 0.29.12 : des réglages enregistrés pendant que la copie du poste est
        * affichée partent d'une version peut-être ancienne (un réglage changé depuis sur un autre poste).
@@ -628,6 +636,7 @@ export function FournisseurMagasin({ session, initiales, provisoire = false, doc
       enDirect,
       derniereLecture,
       provisoire,
+      horsLigne,
       recharger,
       ecrire,
       ecrireAvecSignal,
@@ -647,7 +656,7 @@ export function FournisseurMagasin({ session, initiales, provisoire = false, doc
       surDirect,
       actionDirect,
     }),
-    [surDirect, actionDirect, donnees, sessionEffective, moi, moiReel, enTantQue, voirEnTantQue, enDirect, derniereLecture, provisoire, recharger, ecrire, ecrireAvecSignal, creer, modifier, supprimer, lireHistorique, parametres, parametresReels, avatars, enregistrerParametres, ajouterSituation, leverSituation, notifier, marquerLues, configurer],
+    [surDirect, actionDirect, donnees, sessionEffective, moi, moiReel, enTantQue, voirEnTantQue, enDirect, derniereLecture, provisoire, horsLigne, recharger, ecrire, ecrireAvecSignal, creer, modifier, supprimer, lireHistorique, parametres, parametresReels, avatars, enregistrerParametres, ajouterSituation, leverSituation, notifier, marquerLues, configurer],
   );
 
   return <ContexteMagasin.Provider value={valeur}>{children}</ContexteMagasin.Provider>;

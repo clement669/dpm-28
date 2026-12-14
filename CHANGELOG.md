@@ -6,6 +6,14 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.60.0 — logiciel pour Windows : consulter sans réseau (14 décembre 2026)
+
+- Sans réseau, ou si Grist ne répond pas, le logiciel s'ouvre sur la **copie gardée sur le poste**
+  (jusqu'à un mois) au lieu d'un écran d'erreur. Un bandeau dit de quand elle date.
+- Consultation seule : une modification tentée est annulée, avec un message clair.
+- Nouvel essai toutes les 30 secondes et bouton **Réessayer** ; au retour de Grist, les données
+  fraîches remplacent la copie sans quitter la page.
+
 ## 0.59.0 — logiciel pour Windows : plusieurs fenêtres (14 décembre 2026)
 
 - **Ctrl+clic** ou clic de la molette sur un lien de l'outil (une carte de dossier…) l'ouvre dans une

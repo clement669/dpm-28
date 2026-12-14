@@ -818,6 +818,8 @@ function reperesFictifs() {
  * Fichiers et liens : rien ne sort du banc, chaque geste est noté dans banc.poste (et la console).
  */
 const gestesPoste: unknown[][] = [];
+let reseauCoupe = params.get("reseau") === "coupe";
+(window as unknown as { banc: Record<string, unknown> }).banc.reseau = (coupe: boolean) => (reseauCoupe = coupe);
 (window as unknown as { banc: Record<string, unknown> }).banc.poste = gestesPoste;
 const reglagesBanc = { serveur: "https://grist.numerique.gouv.fr", document: "BancEssai2026", cle_grist: true, cle_albert: params.get("albert") === "oui" };
 let demarrageBanc = false;
@@ -867,6 +869,8 @@ const emettre = (nom: string, payload: unknown) => ecouteurs.get(nom)?.forEach((
           if (args.quoi === "document") return repondre(200, { tables: [...tables.keys()].map((id) => ({ id })) });
           return reglagesBanc.cle_albert ? repondre(200, { data: [{ id: "albert-large" }] }) : { ...repondre(0, ""), erreur: "clé Albert manquante" };
         case "grist": {
+          // Lot G (§POSTE-HORS-LIGNE) : « ?reseau=coupe » simule un poste sans réseau (bascule : banc.reseau(true/false)).
+          if (reseauCoupe) throw "Erreur réseau : connexion impossible (banc d'essai, réseau coupé)";
           const chemin = String(args.chemin);
           const corps = args.corps ? JSON.parse(String(args.corps)) : undefined;
           if (chemin === "tables") return JSON.stringify({ tables: [...tables.keys()].map((id) => ({ id })) });

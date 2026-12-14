@@ -8554,3 +8554,8 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .brouillons-liste__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
 .brouillons-liste__renommer { display: flex; gap: 0.5rem; align-items: center; }
 .brouillons-liste__renommer .fr-input { margin: 0; }
+
+/* §POSTE-HORS-LIGNE-BANDEAU (lot G) : la consultation hors ligne, sous la barre du haut. */
+.bandeau-hors-ligne { position: sticky; top: var(--hauteur-barre, 0); z-index: 700; display: flex; align-items: center; gap: 0.75rem 1rem; flex-wrap: wrap; padding: 0.625rem 1.5rem; border-bottom: 1px solid var(--border-default-grey); background: var(--background-contrast-grey); }
+.bandeau-hors-ligne__icone { flex: none; color: var(--text-mention-grey); }
+.bandeau-hors-ligne__texte { flex: 1 1 24rem; margin: 0; font-size: 0.875rem; }

@@ -10,7 +10,7 @@
  * empêche qu'une page qui plante n'emporte tout l'outil avec elle.
  */
 import { Component, ErrorInfo, ReactNode, useEffect, useState } from "react";
-import { ErreurLectureSeule } from "../donnees/magasin";
+import { ErreurLectureSeule, MESSAGE_HORS_LIGNE } from "../donnees/magasin";
 import { journaliser } from "../technique/journal";
 import { ouvrirRetour } from "./Retour";
 
@@ -62,7 +62,8 @@ export function MessageErreur({ erreur, onFermer, action = "L'enregistrement n'a
   if (lectureSeule) {
     return (
       <div className="fr-alert fr-alert--info fr-alert--sm fr-mb-2w" role="status">
-        <p>Vous voyez l'outil « en tant que » une autre personne : rien n'est modifié. Revenez à votre compte (bandeau en haut) pour agir.</p>
+        {/* Lot G (§POSTE-HORS-LIGNE) : la même garde sert à la consultation hors ligne, avec son propre message. */}
+        <p>{(erreur as Error).message === MESSAGE_HORS_LIGNE ? MESSAGE_HORS_LIGNE : "Vous voyez l'outil « en tant que » une autre personne : rien n'est modifié. Revenez à votre compte (bandeau en haut) pour agir."}</p>
         {onFermer && <button className="fr-link--close fr-link" onClick={onFermer}>Masquer</button>}
       </div>
     );

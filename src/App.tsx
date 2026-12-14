@@ -108,7 +108,9 @@ import { libelleRole, nomAgent, trouverAgent } from "./lib/agents";
 import { peutGererEquipe } from "./lib/droits";
 import { useRoute } from "./navigation";
 import { remettreLaVue } from "./lib/reprise";
-import { lireCopie, oublierCopie } from "./donnees/copieLocale";
+import { DUREE_MAX_HORS_LIGNE_MS, lireCopie, oublierCopie } from "./donnees/copieLocale";
+import { erreurReseau } from "./donnees/resilience";
+import { BandeauHorsLigne, EVENEMENT_REESSAYER } from "./components/BandeauHorsLigne";
 
 /** Le temps qu'une page chargée à part arrive (une fraction de seconde, une fois par visite). */
 function ChargementPage() {
@@ -126,7 +128,7 @@ type Phase =
   | { nom: "erreur"; message: string }
   | { nom: "installation"; etat: EtatDocument; occupe: boolean; erreur?: string }
   | { nom: "bienvenue"; session: Session }
-  | { nom: "pret"; session: Session; donnees: Donnees; provisoire?: boolean; document?: string }
+  | { nom: "pret"; session: Session; donnees: Donnees; provisoire?: boolean; document?: string; horsLigne?: number }
   | { nom: "deconnecte" };
 
 /** Un message lisible, quelle que soit la forme de l'erreur reçue. */
@@ -153,8 +155,9 @@ export function App() {
    * §DEMARRAGE-SEQUENCE — Les étapes 1 à 6 décrites en tête de fichier. Rappelée après une installation,
    * une première visite ou une reconnexion : elle reprend là où il faut, sans refaire ce qui est fait.
    */
-  const demarrer = useCallback(async () => {
-    setPhase({ nom: "connexion" });
+  const demarrer = useCallback(async (discret = false) => {
+    // Lot G : au retour du réseau, l'outil hors ligne reste affiché jusqu'aux données fraîches (discret).
+    if (!discret) setPhase({ nom: "connexion" });
     try {
       if (!connecte.current) {
         await transport.connecter();
@@ -162,7 +165,7 @@ export function App() {
       }
       // 0.29.12 (§DONNEES-COPIE-LOCALE) : la copie du poste s'affiche tout de suite, pendant qu'on relit Grist.
       const idDocument = await transport.adresseDocument().catch(() => "");
-      if (idDocument && !session.current) {
+      if (idDocument && !session.current && !discret) {
         const copie = await lireCopie(idDocument);
         if (copie) setPhase({ nom: "pret", session: copie.session, donnees: copie.donnees, provisoire: true, document: idDocument });
       }
@@ -184,9 +187,41 @@ export function App() {
       // Lot 13 : dates officielles des vacances (sans attendre : les dates connues servent en attendant).
       void actualiserCalendrierScolaire();
     } catch (e) {
+      /*
+       * §POSTE-HORS-LIGNE — Lot G : le logiciel pour Windows sans réseau (ou sans Grist). Plutôt qu'un
+       * écran d'erreur, la copie gardée sur le poste (§DONNEES-COPIE-LOCALE), jusqu'à un mois, en
+       * consultation : les écritures sont refusées avec un message clair (magasin.tsx). Un nouvel
+       * essai part toutes les 30 secondes (et au bouton « Réessayer » du bandeau) ; dès que Grist
+       * répond, les données fraîches remplacent la copie, sans quitter la page.
+       */
+      if (__POSTE__ && erreurReseau(e)) {
+        if (discret) return; // toujours hors ligne : on garde la copie affichée
+        const idDocument = await transport.adresseDocument().catch(() => "");
+        const copie = idDocument ? await lireCopie(idDocument, Date.now(), DUREE_MAX_HORS_LIGNE_MS) : null;
+        if (copie) {
+          setPhase({ nom: "pret", session: copie.session, donnees: copie.donnees, document: idDocument, horsLigne: copie.quand });
+          return;
+        }
+      }
+      if (discret) return;
       setPhase({ nom: "erreur", message: messageErreur(e) });
     }
   }, []);
+
+  // Lot G (§POSTE-HORS-LIGNE) : hors ligne, réessayer régulièrement, ou à la demande (événement du bandeau).
+  const horsLigne = phase.nom === "pret" && Boolean(phase.horsLigne);
+  useEffect(() => {
+    if (!horsLigne) return;
+    const essayer = () => void demarrer(true);
+    const minuteur = window.setInterval(essayer, 30000);
+    window.addEventListener("online", essayer);
+    window.addEventListener(EVENEMENT_REESSAYER, essayer);
+    return () => {
+      window.clearInterval(minuteur);
+      window.removeEventListener("online", essayer);
+      window.removeEventListener(EVENEMENT_REESSAYER, essayer);
+    };
+  }, [horsLigne, demarrer]);
 
   // 0.29.11 (§REPRISE-VUE) : l'outil prêt, le défilement et le champ en cours d'avant le redémarrage.
   const pret = phase.nom === "pret";
@@ -271,7 +306,7 @@ export function App() {
       );
     case "pret":
       return (
-        <FournisseurMagasin session={phase.session} initiales={phase.donnees} provisoire={phase.provisoire} document={phase.document}>
+        <FournisseurMagasin session={phase.session} initiales={phase.donnees} provisoire={phase.provisoire} horsLigne={phase.horsLigne ?? null} document={phase.document}>
           <FournisseurCorrecteur>
             <FournisseurMessagerie>
               <Coquille onDeconnexion={() => void seDeconnecter()} />
@@ -349,6 +384,8 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
           </>
         }
       />
+      {/* Lot G (§POSTE-HORS-LIGNE) : la consultation de la copie du poste, sans réseau. */}
+      <BandeauHorsLigne />
       <SuiviExperience />
       <BandeauMiseAJour />
       {m.enTantQue && (

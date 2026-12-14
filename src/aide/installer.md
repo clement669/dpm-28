@@ -25,6 +25,16 @@ Une page déjà ouverte dans une autre fenêtre reprend simplement la main. Les 
 
 La fenêtre du lancement reste la **principale** : elle seule se range près de l'horloge, cherche les mises à jour, envoie les notifications de Windows et surveille les fichiers liés. Les autres se ferment pour de bon ; fermer la principale (sans rangement près de l'horloge) les ferme toutes.
 
+## Sans réseau (logiciel pour Windows) {#hors-ligne}
+
+Le logiciel garde sur le poste une copie des données, tenue à jour pendant que vous travaillez. S'il s'ouvre sans réseau (ou si Grist ne répond pas), il n'affiche plus d'erreur : il ouvre cette copie, jusqu'à un mois après, et un bandeau gris sous l'en-tête le dit, avec la date de la copie.
+
+- On y **consulte** tout : dossiers, calendrier, annuaire, documents, carte scolaire…
+- On n'y **modifie** rien : une modification tentée est annulée, avec un message. Les pièces jointes, elles, restent dans Grist.
+- L'outil **réessaie seul** toutes les 30 secondes, ou tout de suite avec **Réessayer**. Dès que Grist répond, les données fraîches remplacent la copie, sans quitter la page.
+
+La copie reste sur ce poste, comme les autres données gardées par l'outil ; « Se déconnecter » l'efface. Une copie faite par une version précédente du logiciel n'est pas reprise : la première ouverture avec le réseau après une mise à jour en refait une.
+
 ## Les mises à jour {#mises-a-jour}
 
 L'application se met à jour d'elle-même à l'ouverture. Le logiciel pour Windows, lui, cherche une nouvelle version au lancement puis toutes les 4 heures : un toast en haut à droite, sous l'en-tête, l'annonce, avec **Mettre à jour** et **Voir les nouveautés** ; le bouton rond de l'en-tête (un point bleu y signale une version en attente) lance la recherche à la demande, tout comme le clic droit sur l'icône de Pilotage DPM près de l'horloge (**Rechercher une mise à jour**, puis **Mettre à jour vers la version …** quand une version attend). Si elle reste ouverte longtemps, un bandeau **Une nouvelle version est disponible** propose de la charger.

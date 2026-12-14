@@ -30,6 +30,8 @@ import type { Donnees } from "./magasin";
 const BASE = "pilotage-dpm-copie";
 const MAGASIN = "copies";
 const DUREE_MAX_MS = 7 * 24 * 3600_000;
+/** Lot G (§POSTE-HORS-LIGNE) : sans réseau, le logiciel pour Windows accepte une copie d'un mois. */
+export const DUREE_MAX_HORS_LIGNE_MS = 31 * 24 * 3600_000;
 const INTERVALLE_MS = 2000;
 
 export interface Copie {
@@ -57,7 +59,7 @@ function ouvrir(): Promise<IDBDatabase> {
 }
 
 /** La copie de ce document, si elle est utilisable ; sinon null (jamais d'erreur). */
-export async function lireCopie(document: string, maintenant = Date.now()): Promise<Copie | null> {
+export async function lireCopie(document: string, maintenant = Date.now(), dureeMax = DUREE_MAX_MS): Promise<Copie | null> {
   try {
     const db = await ouvrir();
     const copie = await new Promise<Copie | undefined>((ok, ko) => {
@@ -65,15 +67,15 @@ export async function lireCopie(document: string, maintenant = Date.now()): Prom
       r.onsuccess = () => ok(r.result as Copie | undefined);
       r.onerror = () => ko(r.error);
     });
-    return copieUtilisable(copie ?? null, document, maintenant) ? copie! : null;
+    return copieUtilisable(copie ?? null, document, maintenant, versionOutil(), dureeMax) ? copie! : null;
   } catch {
     return null;
   }
 }
 
 /** Fonction pure, testée : la copie est-elle bonne à afficher ? */
-export function copieUtilisable(c: Copie | null, document: string, maintenant: number, version = versionOutil()): boolean {
-  return Boolean(c && c.document === document && c.version === version && maintenant - c.quand >= 0 && maintenant - c.quand < DUREE_MAX_MS && c.session?.email && c.donnees?.agents);
+export function copieUtilisable(c: Copie | null, document: string, maintenant: number, version = versionOutil(), dureeMax = DUREE_MAX_MS): boolean {
+  return Boolean(c && c.document === document && c.version === version && maintenant - c.quand >= 0 && maintenant - c.quand < dureeMax && c.session?.email && c.donnees?.agents);
 }
 
 let enCours: { document: string; session: Session; donnees: Donnees } | null = null;
