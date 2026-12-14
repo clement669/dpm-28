@@ -78,6 +78,7 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   liste des fichiers liés dans fichiers-lies.json (seuls lisibles), relevé de date toutes les 4 s, envoi quand la
   date est stable (§POSTE-PILOTAGE-LIAISONS, §POSTE-LIAISONS) ; conflit : version jointe à côté + pause + notification ;
   versions précédentes dans la cellule Fichier (§PIECES-VERSIONS, réglage §POSTE-REGLAGE-VERSIONS).
+- **0.10.15 (14 déc. 2026)** : cœur 0.56.0 (Rédiger : modèles de courrier de l’équipe, palette des champs, « Enregistrer comme modèle de courrier »).
 - **0.10.14 (14 déc. 2026)** : cœur 0.55.4 (aperçu des courriers en page A4).
 - **0.10.13 (14 déc. 2026)** : cœur 0.55.3 (menu de l’icône près de l’horloge : « Rechercher une mise à jour », « Mettre à jour vers … » ; commande regler_menu_maj, événement poste-menu-maj, §POSTE-MENU-MAJ).
 - **0.10.12 (14 déc. 2026)** : cœur 0.55.2 (toast des mises à jour en haut à droite, sous l’en-tête).

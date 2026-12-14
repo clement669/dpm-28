@@ -27,6 +27,7 @@ import { Avatar } from "../components/Avatar";
 import { ChampTexte } from "../components/ChampTexte";
 import { ActionsEcrit, EditeurProcedure, styleFeuille, SuiviEdition, useEchelleEnTete } from "../components/EditeurProcedure";
 import { EnFaireUneVariable, FenetrePublipostage } from "../components/PublipostageEcrit";
+import { PaletteEcrit } from "../components/PaletteEcrit";
 import { RubanProcedure } from "../components/RubanEcrit";
 import { Fenetre } from "../components/Fenetre";
 import { FilDiscussion } from "../components/FilDiscussion";
@@ -48,6 +49,9 @@ import { pngIcone } from "../lib/icones";
 import { aujourdhuiIso, CLE_PAPIER, ligneDate, lirePapier, PapierEnTete } from "../lib/papierEnTete";
 import { octetsImage } from "../technique/images";
 import { lignesDuSuivi } from "../components/VueEnTete";
+import { documentDepuisCourrier } from "../lib/courrierVersEcrit";
+import { FILTRES_VIDES } from "../lib/publipostage";
+import type { Categorie } from "../lib/annuaire";
 
 /** Le texte tel qu'il est à l'écran, téléchargé en Word (§ECRITS-WORD). */
 async function telechargerWord(editeur: Editor | null, titre: string, papier: PapierEnTete, agents: Agent[], champ?: (jeton: string) => string, lettres?: ((jeton: string) => string)[]) {
@@ -376,12 +380,25 @@ export function FenetreNouveauDocument({ onFermer }: { onFermer: () => void }) {
   const [modele, setModele] = useState(MODELES_DOCUMENT[0].id);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState("");
+  // §ECRITS-MODELES-COURRIER — 0.56.0 : les modèles de courrier de l'équipe (table Courriers, source Texte).
+  const courriersEquipe = m.courriers.filter((x) => x.source === "Texte").sort((a, b) => a.titre.localeCompare(b.titre, "fr"));
+  const equipe = courriersEquipe.find((x) => `equipe-${x.id}` === modele);
   const creer = async (e: FormEvent) => {
     e.preventDefault();
     if (!titre.trim() || envoi) return;
     setEnvoi(true);
     try {
-      const choisi = (MODELES_DOCUMENT.find((x) => x.id === modele) ?? MODELES_DOCUMENT[0]).doc;
+      const choisi = equipe
+        ? documentDepuisCourrier({
+            objet: equipe.objet,
+            texte: equipe.texte,
+            signature: equipe.signature,
+            correspondances: equipe.correspondances,
+            parCommune: equipe.parCommune,
+            filtres: { ...FILTRES_VIDES, categorie: (equipe.destinataires || "ecole") as Categorie },
+            modele: equipe.id,
+          })
+        : (MODELES_DOCUMENT.find((x) => x.id === modele) ?? MODELES_DOCUMENT[0]).doc;
       // 0.52.0 : dans un courrier, l'affaire est suivie d'office par qui le crée (comme dans Courriers).
       const moi = m.moiReel?.email;
       const depart = JSON.stringify(moi ? { ...choisi, content: choisi.content?.map((n) => (n.type === "enTete" ? { ...n, attrs: { ...n.attrs, suivis: [moi] } } : n)) } : choisi);
@@ -417,6 +434,20 @@ export function FenetreNouveauDocument({ onFermer }: { onFermer: () => void }) {
             ))}
           </div>
         </fieldset>
+        {courriersEquipe.length > 0 && (
+          <fieldset className="fr-fieldset" aria-label="Les modèles de courrier de l'équipe">
+            <legend className="fr-fieldset__legend fr-text--regular">Ou un modèle de courrier de l'équipe</legend>
+            <div className="modeles-document">
+              {courriersEquipe.map((x) => (
+                <label key={x.id} className={`modele-document${modele === `equipe-${x.id}` ? " modele-document--choisi" : ""}`}>
+                  <input type="radio" name="nd-modele" className="fr-sr-only" checked={modele === `equipe-${x.id}`} onChange={() => { setModele(`equipe-${x.id}`); if (!titre.trim()) setTitre(x.titre); }} />
+                  <span className="modele-document__titre">{x.titre}</span>
+                  <span className="modele-document__texte">{(x.objet.replace(/<[^>]*>/g, "").trim() || x.texte.replace(/<[^>]*>/g, " ").trim()).slice(0, 90)}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         <p className="fr-text--sm texte-discret">Le document sera visible de toute la division. Vos collègues pourront l'écrire avec vous, en même temps.</p>
         {erreur && <p className="fr-error-text">{erreur}</p>}
         <div className="fenetre__actions">
@@ -453,6 +484,7 @@ function PageProcedure({ p }: { p: Procedure }) {
   const [retirer, setRetirer] = useState(false);
   const [pdf, setPdf] = useState<"" | "en cours" | { erreur: string }>("");
   const [publiposter, setPubliposter] = useState(false);
+  const [palette, setPalette] = useState(false);
   const [voir, setVoir] = useState<{ titre: string; version: number; sousTitre: string } | null>(null);
   const lectureSeule = Boolean(m.enTantQue) || p.archivee;
   const qui = (email: string) => nomAgent(trouverAgent(m.agents, email)) || email;
@@ -542,6 +574,10 @@ function PageProcedure({ p }: { p: Procedure }) {
           {/* 0.51.0 : un courrier par destinataire, depuis ce document (§CHAMP-PUBLIPOSTAGE). */}
           {!lectureSeule && (
             <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-mail-line fr-btn--icon-left" title="Un courrier par destinataire : choisir dans l'annuaire, importer un tableur, télécharger, envoyer" disabled={!editeur} onClick={() => setPubliposter(true)}>Publiposter</button>
+          )}
+          {/* 0.56.0 : la palette des champs et des blocs de Courriers (§ECRITS-PALETTE). */}
+          {!lectureSeule && (
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-braces-line fr-btn--icon-left" aria-pressed={palette} title="Les champs (formule d'appel, établissement…) et les blocs tout faits, à cliquer ou à glisser sur la page" disabled={!editeur} onClick={() => setPalette(!palette)}>Champs</button>
           )}
           {!lectureSeule && (
             <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-archive-line fr-btn--icon-left" onClick={() => setRetirer(true)}>Retirer</button>
@@ -634,6 +670,7 @@ function PageProcedure({ p }: { p: Procedure }) {
           onFermer={() => setVoir(null)}
         />
       )}
+      {palette && editeur && !lectureSeule && <PaletteEcrit editeur={editeur} onFermer={() => setPalette(false)} />}
       {publiposter && editeur && (
         <FenetrePublipostage
           editeur={editeur}

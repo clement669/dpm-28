@@ -6,6 +6,17 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.56.0 — Rédiger reprend ce qui restait propre à Courriers (14 décembre 2026)
+
+- **Rédiger › Nouveau document** : **Ou un modèle de courrier de l'équipe** ; les modèles de
+  Courriers s'ouvrent dans Rédiger, avec leurs champs, leur signature et leurs destinataires habituels.
+- **Rédiger › Champs** : la palette de Courriers, en panneau flottant : champs suggérés à l'endroit
+  du curseur, blocs tout faits (formule d'appel, de politesse, établissements concernés, vos
+  coordonnées, pièces jointes), tous les champs ; un clic ou un glisser-déposer sur la page.
+- **Enregistrer comme modèle de courrier**, depuis la palette : le document rejoint les modèles de
+  l'équipe, visibles dans Courriers comme dans Rédiger ; **Mettre à jour « … »** remplace le modèle
+  d'origine.
+
 ## 0.55.4 — l'aperçu des courriers en page A4 (14 décembre 2026)
 
 - **Courriers › Aperçu et envoi** : la lettre s'affiche sur une vraie page A4, comme à l'étape

@@ -13,6 +13,8 @@ La tuile **Rédiger** de l'accueil (ou **Paramètres › Documents**) ouvre la l
 - **Ordre du jour** : les points à aborder, et les documents à lire avant ;
 - **Note** : objet, contexte, analyse, propositions.
 
+Plus bas, **Ou un modèle de courrier de l'équipe** reprend un modèle enregistré dans Courriers (objet, texte, champs, signature, destinataires habituels), prêt à publiposter.
+
 Le document est visible de toute la division ; la recherche porte sur les titres et sur tout le texte.
 
 ## Écrire ensemble {#ensemble}
@@ -66,6 +68,8 @@ Le reste (signataire, destinataire, objet) s'écrit comme du texte : alignez-le 
 ## Les champs : formule d'appel, établissement, adresse… {#champs}
 
 Tapez **/** (ou cliquez sur **Champ** dans le ruban) : un menu propose les champs de [Courriers](aide:courriers#champs), les mêmes : **Formule d'appel** (« Madame la Directrice »), **Établissement**, **Commune**, **de + commune**, **Adresse postale**, **Fonction**, **UAI**… Tapez quelques lettres pour filtrer (« /comm »), puis **Entrée**. Le champ se pose comme une étiquette, qu'on déplace ou qu'on efface comme un mot. Les accords (« chère|cher ») et les champs tapés entre « » ou { } marchent aussi. La barre ne s'ouvre qu'en début de mot : « et/ou » ou « 12/03 » restent du texte.
+
+Le bouton **Champs**, à côté de **Publiposter**, ouvre la palette de Courriers en panneau flottant : les champs suggérés à l'endroit du curseur, des **blocs** tout faits (formule d'appel, formule de politesse, établissements concernés, vos coordonnées, pièces jointes) et tous les champs. Un clic insère au curseur ; on peut aussi glisser un champ ou un bloc sur la page. En bas, **Enregistrer comme modèle de courrier** range le document parmi les modèles de l'équipe (dans Courriers comme dans Rédiger) ; **Mettre à jour « … »** remplace le modèle d'origine. L'en-tête reste celui du papier de la division ; titres, images et couleurs ne passent pas dans le modèle.
 
 **Remplir pour…**, à côté, choisit dans l'annuaire l'école, l'établissement ou la mairie à qui vous écrivez : chaque champ prend aussitôt sa valeur, à l'écran, dans le **Word** et dans le **PDF**. Le choix est celui de tout le document, pour toute l'équipe. **Ne plus remplir** remontre le nom des champs. Un champ inconnu (en rouge) se relie d'un clic à un champ connu.
 

@@ -27,6 +27,8 @@ export interface CourrierAOuvrir {
   ouverts?: string[];
   suivis?: string[];
   suiviTexte?: string | null;
+  /** 0.56.0 : le modèle de courrier de l'équipe d'origine (table Courriers), pour l'enregistrer de nouveau. */
+  modele?: number;
 }
 
 export function documentDepuisCourrier(c: CourrierAOuvrir): JSONContent {
@@ -47,6 +49,7 @@ export function documentDepuisCourrier(c: CourrierAOuvrir): JSONContent {
     ouverts: c.ouverts ?? [],
   };
   const attrs: Record<string, unknown> = { correspondances: c.correspondances && Object.keys(c.correspondances).length ? c.correspondances : null };
-  if (publipostage.choisis.length || publipostage.registre || publipostage.maireAuMasculin) attrs.publipostage = publipostage;
+  if (publipostage.choisis.length || publipostage.registre || publipostage.maireAuMasculin || publipostage.parCommune || c.filtres) attrs.publipostage = publipostage;
+  if (c.modele) attrs.modeleCourrier = c.modele;
   return { type: "doc", attrs, content: contenu };
 }

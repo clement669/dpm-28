@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-926 repères, en 121 domaines.
+930 repères, en 121 domaines.
 
 ## ACADEMIE
 
@@ -607,6 +607,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§ECRITS-ECHELLE-EN-TETE` | Version 0.24.2 : l'en-tête de courrier est composé pour la largeur du | `src/components/EditeurProcedure.tsx` |
+| `§ECRITS-ENREGISTRER-MODELE` | « Enregistrer comme modèle de courrier » : pour toute l'équipe, dans Courriers comme dans Rédiger. | `src/components/PaletteEcrit.tsx` |
 | `§ECRITS-ENTETE` | Le nœud en-tête (schéma). Ses valeurs vides se remplissent automatiquement à | `src/lib/editeurProcedure.ts` |
 | `§ECRITS-ENTETE-VUE` | Version 0.21.0 : l'en-tête d'un courrier, inséré d'un clic. | `src/components/VueEnTete.tsx` |
 | `§ECRITS-FEUILLE` | Les réglages du document, appliqués à la feuille : une page A4 (21 cm), les | `src/components/EditeurProcedure.tsx` |
@@ -619,11 +620,14 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ECRITS-IMAGES-VUE` | Version 0.21.0 : une image dans un écrit. | `src/components/VueImage.tsx` |
 | `§ECRITS-LISTES-MELANGEES` | Version 0.29.7 : des listes à plusieurs niveaux, mélangées. | `src/lib/editeurProcedure.ts` |
 | `§ECRITS-MISE-EN-PAGE` | Les réglages du document : partagés en direct, comme le texte. | `src/components/RubanEcrit.tsx` |
+| `§ECRITS-MODELES-COURRIER` | 0.56.0 : les modèles de courrier de l'équipe (table Courriers, source Texte). | `src/ecrans/Procedures.tsx` |
+| `§ECRITS-PALETTE` | Version 0.56.0 (fin de la réunion de Courriers et Rédiger) : la palette de | `src/components/PaletteEcrit.tsx` |
 | `§ECRITS-PDF` | Version 0.29.9 : un document ou une procédure, téléchargé en PDF, d'un clic. | `src/lib/exportPdf.ts` |
 | `§ECRITS-PDF-BOUTON` | Version 0.29.9 : le PDF de la feuille, tel qu'à l'écran (§ECRITS-PDF). Le | `src/ecrans/Procedures.tsx` |
 | `§ECRITS-PDF-LETTRE` | Le PDF d'une lettre : la feuille à l'écran, chaque champ rempli pour le | `src/components/PublipostageEcrit.tsx` |
 | `§ECRITS-RECADRAGE` | La fenêtre de recadrage. | `src/components/VueImage.tsx` |
 | `§ECRITS-REGLAGES` | Les réglages du document. | `src/lib/editeurProcedure.ts` |
+| `§ECRITS-VERS-COURRIER` | Le document redevient un modèle de Courriers : l'objet (« Objet : … »), le | `src/components/PaletteEcrit.tsx` |
 | `§ECRITS-WORD` | Un document ou une procédure, téléchargé en Word (.docx). | `src/lib/exportWord.ts` |
 
 ## ENVELOPPE

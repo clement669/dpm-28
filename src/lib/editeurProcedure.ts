@@ -96,6 +96,8 @@ const Racine = Node.create({
       // 0.51.0 : le tableur importé (§CHAMP-TABLEUR) et les destinataires du publipostage (§CHAMP-PUBLIPOSTAGE).
       tableur: { default: null, rendered: false },
       publipostage: { default: null, rendered: false },
+      /** 0.56.0 (§ECRITS-MODELES-COURRIER) : le modèle de courrier de l'équipe dont vient le document. */
+      modeleCourrier: { default: null, rendered: false },
     };
   },
 });

@@ -8529,3 +8529,12 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
   .maj-toast__temps, .rond--signal::after { animation: none !important; }
   .maj-toast:hover { transform: none; }
 }
+
+/* 0.56.0 — §ECRITS-PALETTE : la palette des champs dans Rédiger, en panneau flottant à droite. */
+.palette-ecrit { position: fixed; z-index: 900; right: 1rem; top: 15rem; width: 17rem; max-height: calc(100vh - 16rem); display: flex; flex-direction: column; border-radius: 1rem; border: 1px solid var(--border-default-grey); background: var(--background-default-grey); box-shadow: 0 10px 28px -8px rgba(0, 0, 18, 0.22); animation: maj-toast-entree 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.palette-ecrit__tete { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.5rem 0.25rem 1rem; }
+.palette-ecrit__titre { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; font-size: 0.875rem; }
+.palette-ecrit .palette { position: static; max-height: none; overflow: auto; border: 0; border-radius: 0 0 1rem 1rem; padding-top: 0.25rem; }
+.palette-ecrit__modele { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; padding: 0.75rem 1rem 1rem; border-top: 1px solid var(--border-default-grey); }
+.palette-ecrit__modele form { width: 100%; }
+.palette-ecrit__boutons { display: flex; justify-content: flex-end; gap: 0.25rem; margin-top: 0.5rem; }
