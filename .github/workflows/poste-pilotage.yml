@@ -110,5 +110,7 @@ jobs:
             } }
           }
           $latest | ConvertTo-Json -Depth 5 | Out-File -Encoding utf8NoBOM sortie/latest.json
-          gh release create $etiquette "sortie/$nom" "sortie/$nom.sig" sortie/latest.json sortie/EMPREINTES-SHA256.txt --target $env:GITHUB_SHA --title "Pilotage DPM pour Windows $version" --notes "Installeur de Pilotage DPM pour Windows (sans droits d'administrateur). Les postes déjà équipés se mettent à jour depuis le logiciel." --latest
+          # Lot H (§LOGICIEL-PROPOSER) : l'installeur aussi sous un nom fixe, pour le lien « dernière version » de l'outil web.
+          Copy-Item "sortie/$nom" sortie/Pilotage-DPM-setup.exe
+          gh release create $etiquette "sortie/$nom" "sortie/$nom.sig" sortie/Pilotage-DPM-setup.exe sortie/latest.json sortie/EMPREINTES-SHA256.txt --target $env:GITHUB_SHA --title "Pilotage DPM pour Windows $version" --notes "Installeur de Pilotage DPM pour Windows (sans droits d'administrateur). Les postes déjà équipés se mettent à jour depuis le logiciel." --latest
           "Version $version publiée : https://github.com/${{ github.repository }}/releases/tag/$etiquette" >> $env:GITHUB_STEP_SUMMARY

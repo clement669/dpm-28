@@ -12,6 +12,8 @@ import { transport } from "../donnees/transport";
 import { texte } from "../lib/colonnes";
 import { adresseApplication, detecterPlateforme, Plateforme } from "../lib/application";
 import { estAdministrateur } from "../lib/agents";
+import { appareilConcerne } from "../lib/logiciel";
+import { AtoutsLogiciel, ouvrirProposition } from "../components/ProposerLogiciel";
 
 const CLE_ADRESSE = "AdresseApplication";
 
@@ -127,6 +129,19 @@ export function Installer() {
         Ajoutez Pilotage DPM à votre ordinateur ou à votre téléphone : il s'ouvrira comme une application, sans les menus de Grist. Rien n'est
         installé sur le poste : c'est la page de l'outil, présentée autrement.
       </p>
+
+      {/* Lot H (§LOGICIEL-PROPOSER) : sur un PC Windows, le logiciel est proposé en premier. */}
+      {!__POSTE__ && appareilConcerne(navigator.userAgent, navigator.maxTouchPoints) && (
+        <section className="bloc logiciel-installer">
+          <h2 className="bloc__titre"><span className="fr-icon-computer-line" aria-hidden="true" /> Le logiciel pour Windows</h2>
+          <AtoutsLogiciel />
+          <div className="logiciel-proposition__boutons">
+            <button type="button" className="fr-btn fr-icon-download-line fr-btn--icon-left" onClick={ouvrirProposition}>Télécharger le logiciel</button>
+            <a className="fr-btn fr-btn--secondary" href="#/aide/installer/logiciel">Le pas-à-pas</a>
+          </div>
+          <p className="fr-text--sm texte-discret fr-mt-2w fr-mb-0">Ou, sans rien installer, l'application web ci-dessous : l'outil dans sa propre fenêtre d'Edge.</p>
+        </section>
+      )}
 
       <section className="bloc">
         <h2 className="bloc__titre"><span className="fr-icon-link" aria-hidden="true" /> Adresse de l'application</h2>

@@ -6,6 +6,42 @@ L'outil peut s'ouvrir dans sa propre fenêtre, débarrassé des menus de Grist, 
 
 Trois chemins y mènent : **Paramètres** (l'écrou) → **Installer**, le lien **Installer comme application** en bas de chaque page, ou la recherche (Ctrl K, « installer »). La page donne le lien de l'outil, un bouton pour le copier, un QR code à scanner avec le téléphone, et les étapes pour Windows, iPhone/iPad et Android. L'onglet qui correspond à votre appareil s'ouvre de lui-même.
 
+## Le logiciel pour Windows, pas à pas {#logiciel}
+
+Le même Pilotage DPM, en logiciel pour Windows : plusieurs fenêtres, la consultation sans réseau, les notifications de Windows, les fichiers ouverts dans Word ou Excel et renvoyés dans Grist, Albert. Dans le navigateur d'un PC Windows, l'outil vous le propose (jamais sur un téléphone) : une fenêtre au lancement tant que vous ne l'avez pas téléchargé, puis un bouton rond dans la barre du haut tant qu'il n'est pas installé.
+
+**Ce qu'il fait, et ce qu'il ne fait pas.** Il ne collecte rien. Il ne parle qu'à Grist (le document de la division), à Albert si vous lui donnez une clé, et à GitHub pour ses mises à jour. Vos clés vont dans le coffre de Windows (le gestionnaire d'identification) : l'interface ne peut pas les relire. La copie des données reste sur votre poste.
+
+### 1. Avant d'installer : votre clé Grist
+
+Le logiciel se connecte à Grist avec une clé personnelle, qui remplace votre connexion ProConnect.
+
+1. Ouvrez [votre profil Grist](https://grist.numerique.gouv.fr/account) (connecté comme d'habitude).
+2. Dans la partie **API**, cliquez sur **Créer** : une longue suite de lettres et de chiffres apparaît.
+3. Copiez-la ; vous la collerez au premier lancement du logiciel. Ne l'envoyez à personne : elle ouvre Grist en votre nom.
+
+L'adresse du document, elle, est déjà connue : l'outil la donne au logiciel, vous n'avez rien à chercher.
+
+### 2. Facultatif : la clé Albert
+
+Pour les fonctions d'IA, une clé Albert : voir [Activer Albert](aide:installer#albert). Elle peut attendre ; les paramètres du logiciel vous la demanderont tant qu'elle manque.
+
+### 3. Télécharger et installer
+
+1. **Télécharger** (fenêtre de proposition, bouton de la barre ou **Paramètres** → **Installer**) : l'installeur arrive dans vos Téléchargements.
+2. Lancez-le. L'installation se fait sans droits d'administrateur, pour vous seul.
+3. **Windows affiche « Windows a protégé votre ordinateur »** (SmartScreen, l'écran bleu). Cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**.
+4. **L'antivirus (Trend Micro) ouvre ensuite sa propre fenêtre, de lui-même.** Il signale un programme inconnu, parfois sous un nom inquiétant (« rançongiciel », « comportement suspect »). Cliquez sur **Afficher plus** (ou **Détails**) si les choix n'apparaissent pas, puis sur **Autoriser**.
+5. C'est tout : **ces deux gestes ne se font qu'une fois par poste.** Les mises à jour du logiciel s'installent ensuite d'elles-mêmes, sans nouvelle alerte de SmartScreen ; si l'antivirus se manifeste à nouveau après une mise à jour, le même **Autoriser** suffit.
+
+Si l'antivirus supprime l'installeur sans rien demander, prévenez-moi : je vous aiderai à le relancer.
+
+**Pourquoi ces alertes ?** Le logiciel est neuf, il n'est pas signé par un grand éditeur (une signature coûte plusieurs centaines d'euros par an), et il parle à Internet : c'est ce profil qui alerte, pas son contenu. Il ne fait rien d'autre que ce qui est écrit plus haut. Son code est public, et chaque version publie son empreinte (EMPREINTES-SHA256.txt) : n'importe qui peut vérifier que le fichier téléchargé est bien celui qui a été publié.
+
+### 4. Premier lancement
+
+Collez votre clé Grist, vérifiez que tout passe au vert, et c'est prêt. Pour que le navigateur cesse de vous proposer le logiciel, reliez-les une fois : dans le logiciel, **Paramètres** → **Poste** → **Relier à mon navigateur**, puis **Relier ce navigateur** dans la page qui s'ouvre. Pour épingler le logiciel à la barre des tâches : clic droit sur son icône, **Épingler à la barre des tâches**.
+
 ## Sur iPhone : se reconnecter, et la messagerie {#iphone}
 
 Sur iPhone, l'application de l'écran d'accueil a son propre espace, séparé de Safari : à l'installation, elle reprend la connexion ouverte dans Safari, puis vit sa vie. Quand Grist vous déconnecte, la connexion ProConnect ne passe pas dans l'application ; on se reconnecte alors dans Safari et l'on réinstalle l'application.

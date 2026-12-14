@@ -12,6 +12,7 @@
 import { FormEvent, ReactNode, useCallback, useEffect, useState } from "react";
 import { analyserAdresseDocument, Lecture, lireVerification, Verification } from "../lib/poste";
 import { SectionMiseAJour } from "./MiseAJour";
+import { SectionRelier } from "./SignalLogiciel";
 import { basculerSansCadre, estSansCadre, surSansCadre } from "./fenetre";
 import { demarrageAuto, enregistrerReglages, lireReglages, oublier, reglerDemarrageAuto, ReglagesPoste as Reglages, verifier } from "./pont";
 import { changerFond, changerNotificationsWindows, fondActif, notificationsWindows, useReglageBureau } from "./bureau";
@@ -376,6 +377,7 @@ export function ReglagesPoste({ onOuvrir, dansLOutil = false }: { onOuvrir: (mod
       <SectionFenetre />
       <SectionFichiers />
       <SectionMiseAJour />
+      {dansLOutil && <SectionRelier />}
 
       <div className={`fr-callout fr-mt-3w ${toutVert ? "fr-callout--green-emeraude" : ""}`}>
         <p className="fr-callout__text">

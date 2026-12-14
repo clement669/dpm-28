@@ -8705,3 +8705,19 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .ecrire-cites > .fr-icon-sparkling-2-line { color: #a558a0; }
 .nouveau-depuis { margin-bottom: 1rem; padding: 0.5rem 0.75rem; border-radius: 0.75rem; background-image: linear-gradient(90deg, rgba(165, 88, 160, 0.08), transparent 75%); }
 .nouveau-depuis .fr-icon-sparkling-2-line { color: #a558a0; }
+
+/* §STYLE-LOGICIEL — Lot H : le logiciel pour Windows proposé dans le navigateur. Le bouton de la barre,
+   quand le logiciel a été téléchargé sans être là, respire doucement : un halo qui s'ouvre et s'efface. */
+.rond--logiciel { position: relative; }
+.rond--logiciel-anime::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; box-shadow: 0 0 0 2px var(--border-action-high-blue-france); opacity: 0; animation: logiciel-halo 3.2s ease-out infinite; pointer-events: none; }
+@keyframes logiciel-halo { 0% { opacity: 0.55; transform: scale(0.92); } 70%, 100% { opacity: 0; transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .rond--logiciel-anime::after { animation: none; opacity: 0.5; transform: none; } }
+.logiciel-proposition__intro { margin-bottom: 0.75rem; }
+.logiciel-atouts { margin: 0 0 0.75rem; padding: 0; list-style: none; }
+.logiciel-atouts li { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.25rem 0; font-size: 0.9375rem; }
+.logiciel-atouts li > span { flex: none; color: var(--text-action-high-blue-france); }
+.logiciel-confiance { display: flex; gap: 0.5rem; margin: 0 0 1rem; padding: 0.625rem 0.75rem; border-radius: 0.75rem; font-size: 0.8125rem; line-height: 1.25rem; background: var(--background-contrast-grey); color: var(--text-mention-grey); }
+.logiciel-confiance > span { flex: none; color: var(--text-default-success); }
+.logiciel-proposition__boutons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.logiciel-proposition__pied { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0.75rem 0 0; }
+.logiciel-proposition__deja { margin: 0.5rem 0 0; }

@@ -109,6 +109,7 @@ import { peutGererEquipe } from "./lib/droits";
 import { useRoute } from "./navigation";
 import { remettreLaVue } from "./lib/reprise";
 import { useCarnetReprendre } from "./components/Reprendre";
+import { useSignalLogiciel } from "./poste/SignalLogiciel";
 import { DUREE_MAX_HORS_LIGNE_MS, lireCopie, oublierCopie } from "./donnees/copieLocale";
 import { erreurReseau } from "./donnees/resilience";
 import { BandeauHorsLigne, EVENEMENT_REESSAYER } from "./components/BandeauHorsLigne";
@@ -335,6 +336,8 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
   useRappels();
   // Lot J (§REPRENDRE-CARNET) : la page et le dossier en cours, pour la zone « Reprendre » de l'accueil.
   useCarnetReprendre(m.session.email);
+  // Lot H (§LOGICIEL-SIGNAL) : le logiciel note son passage, pour que le navigateur sache qu'il est là.
+  if (__POSTE__) useSignalLogiciel(); // eslint-disable-line react-hooks/rules-of-hooks
   // Lot 9 : journal des erreurs et statistiques d'usage, anonymes.
   useEffect(() => {
     installerJournal();

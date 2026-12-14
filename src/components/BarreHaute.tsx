@@ -17,6 +17,7 @@ import { useMagasin } from "../donnees/magasin";
 import { NOMS_TEINTES, Theme } from "../lib/personnalisation";
 import { Avatar } from "./Avatar";
 import { ouvrirConsole } from "./Console";
+import { ProposerLogiciel } from "./ProposerLogiciel";
 import { Nuancier } from "./Nuancier";
 import { lancerVisite } from "./Visite";
 import { ouvrirRetour } from "./Retour";
@@ -283,6 +284,8 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
         {__POSTE__ && estPrincipale() && <BoutonMiseAJour />}
         {__POSTE__ && <BoutonNouvelleFenetre />}
         {__POSTE__ && <BoutonPleinEcran />}
+        {/* Lot H (§LOGICIEL-PROPOSER-BARRE) : dans le navigateur d'un PC Windows, le logiciel proposé. */}
+        {!__POSTE__ && <ProposerLogiciel />}
         <button
           className={`rond ${nonLues ? "fr-icon-notification-3-fill rond--alerte" : "fr-icon-notification-3-line"}`}
           data-visite="cloche"

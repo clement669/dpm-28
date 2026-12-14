@@ -6,6 +6,18 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.66.0 — le logiciel pour Windows proposé à tous (14 décembre 2026)
+
+- Dans le navigateur d'un PC Windows (jamais sur un téléphone), l'outil propose le logiciel : une
+  fenêtre au lancement tant qu'il n'a pas été téléchargé (Télécharger, Plus tard, Ne plus me
+  demander), puis un bouton rond dans la barre, qui respire doucement tant qu'il n'est pas installé.
+  Paramètres → Installer le présente aussi.
+- Le logiciel note son passage, et se relie une fois au navigateur du poste (Paramètres → Poste →
+  Relier à mon navigateur) : le navigateur cesse alors de le proposer.
+- Un pas-à-pas complet dans l'aide : la clé Grist, la clé Albert, SmartScreen et l'antivirus (une
+  seule fois par poste), et ce que le logiciel fait, ou ne fait pas.
+- L'installeur de la dernière version se télécharge sous un nom fixe.
+
 ## 0.65.0 — préremplir selon d'où l'on vient (14 décembre 2026)
 
 - **Nouveau dossier avec « … »** depuis la fiche d'un établissement ou d'une commune (Ranger…) :

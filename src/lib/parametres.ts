@@ -10,6 +10,7 @@
  * anciens. Pour ajouter un réglage : un champ dans le type Parametres, sa valeur par défaut, et sa
  * lecture prudente dans lireParametres. Rien d'autre.
  */
+import { LogicielPoste, lireLogiciels } from "./logiciel";
 import { lireWidgets, ReglagesWidgets, WIDGETS_PAR_DEFAUT } from "./widgets";
 import { EXPERIENCE_VIDE, Experience, lireExperience } from "./experience";
 import { TYPES_NOTIFICATION, TypeNotification } from "./referentiels";
@@ -62,6 +63,8 @@ export interface Parametres {
   versionVue: string;
   /** Lot L (0.64.0) : les suggestions (zone Reprendre, Rechercher partout, dossiers voisins). Oui par défaut. */
   suggestions: boolean;
+  /** Lot H (0.66.0) : les logiciels pour Windows de l'agent, leur signal de vie et l'appairage (§LOGICIEL-PROPOSER). */
+  logiciels: LogicielPoste[];
 }
 
 export const PARAMETRES_PAR_DEFAUT: Parametres = {
@@ -84,6 +87,7 @@ export const PARAMETRES_PAR_DEFAUT: Parametres = {
   experience: EXPERIENCE_VIDE,
   versionVue: "",
   suggestions: true,
+  logiciels: [],
 };
 
 const chaines = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
@@ -135,6 +139,7 @@ export function lireParametres(json: string): Parametres {
     },
     visite: brut.visite === true,
     suggestions: brut.suggestions !== false,
+    logiciels: lireLogiciels(brut.logiciels),
     avatar: lireAvatar(brut.avatar),
     theme: lireTheme(brut.theme),
     accent: estTeinte(brut.accent) ? brut.accent : "blue-ecume",
