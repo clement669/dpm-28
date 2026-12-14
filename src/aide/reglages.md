@@ -1,6 +1,6 @@
 # Mes réglages et mon profil
 
-Vos réglages ne regardent que vous : personne d'autre ne les voit, à l'exception de votre avatar, qui est fait pour être vu. Menu **Paramètres** → **Mes réglages**.
+Vos réglages ne regardent que vous : personne d'autre ne les voit, à l'exception de votre avatar, qui est fait pour être vu. **Paramètres** (l'écrou) → **Mes réglages**.
 
 ![Mes réglages](captures/reglages.png)
 

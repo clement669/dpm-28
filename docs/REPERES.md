@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-937 repères, en 122 domaines.
+942 repères, en 122 domaines.
 
 ## ACADEMIE
 
@@ -139,8 +139,10 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
-| `§BARRE-HAUTE` | La barre du haut : le nom de l'outil, puis la pause, la cloche, les paramètres et le profil. | `src/components/BarreHaute.tsx` |
-| `§BARRE-PARAMETRES-GROUPES` | Version 0.29.6 : le menu des paramètres, rangé en familles. | `src/components/BarreHaute.tsx` |
+| `§BARRE-HAUTE` | La barre du haut : le menu et le nom de l'outil, puis la pause, la cloche, les paramètres | `src/components/BarreHaute.tsx` |
+| `§BARRE-MENU` | Lot I : le menu, à gauche. Le bouton à trois traits devient une croix quand le menu est | `src/components/BarreHaute.tsx` |
+| `§BARRE-PARAMETRES` | Lot I (0.61.0) : sous l'écrou, les seuls paramètres. Les liens vers les pages | `src/components/BarreHaute.tsx` |
+| `§BARRE-PARAMETRES-GROUPES` | Version 0.29.6 : le plan du site, rangé en familles. | `src/components/BarreHaute.tsx` |
 
 ## BOITE
 
@@ -1022,6 +1024,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-BOUTON-PLEIN-ECRAN` | Fenêtre ordinaire : un bouton rond dans l'en-tête, à côté de la cloche, pour | `src/poste/CommandesFenetre.tsx` |
 | `§POSTE-BUREAU` | Lot C du logiciel pour Windows : ce qui en fait un vrai logiciel de bureau. | `src/poste/bureau.tsx` |
 | `§POSTE-BUREAU-COQUILLE` | Dans le logiciel pour Windows : notifications de Windows et raccourcis clavier. | `src/App.tsx` |
+| `§POSTE-CLE-ALBERT-RAPIDE` | Lot I : la clé Albert, demandée dans le panneau des paramètres tant | `src/poste/CleAlbertRapide.tsx` |
 | `§POSTE-COMMANDES-FENETRE` | Les commandes de la fenêtre, au bout de l'en-tête, en plein écran fenêtré | `src/poste/CommandesFenetre.tsx` |
 | `§POSTE-COPIES` | Lot D du logiciel pour Windows : modifier une pièce jointe dans Word ou Excel. | `src/poste/copies.tsx` |
 | `§POSTE-DEFILEMENT` | Le défilement doux à la molette, dans le logiciel pour Windows seulement. | `src/poste/defilement.ts` |
@@ -1346,6 +1349,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-CARTES-DOSSIERS` | Cartes de dossiers | `src/styles/app.css` |
 | `§STYLE-CELEBRATION-ERREURS` | Lot 7 : célébration et erreurs | `src/styles/app.css` |
 | `§STYLE-CHARGEMENT-PAGE` | Version 0.29.3 : une page chargée à part, le temps d'arriver. | `src/styles/app.css` |
+| `§STYLE-CLE-ALBERT-RAPIDE` | La clé Albert, tant qu'elle manque (logiciel pour Windows). | `src/styles/app.css` |
 | `§STYLE-CONGES-CALENDRIER-DIVISION` | Lot 11 : congés et calendrier de la division | `src/styles/app.css` |
 | `§STYLE-CONSTAT` | Version 0.30.0 : les effectifs d'une école, sur sa fiche de l'annuaire. | `src/styles/app.css` |
 | `§STYLE-CONTENU` | Contenu | `src/styles/app.css` |
@@ -1392,6 +1396,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-LIAISONS` | Lot E du logiciel : une pièce liée à un fichier du poste, et les versions précédentes (0.47.0). | `src/styles/app.css` |
 | `§STYLE-LIMITES-CIRCONSCRIPTIONS` | Les limites officielles des circonscriptions (DRANE), par-dessus les communes. | `src/styles/app.css` |
 | `§STYLE-LISTE-MESURES` | 0.40.0 : la liste des mesures (CTSD, CDEN), sur le modèle des fiches. | `src/styles/app.css` |
+| `§STYLE-MENU` | Lot I (0.61.0) : le menu à gauche, séparé des paramètres. | `src/styles/app.css` |
 | `§STYLE-MES-REGLAGES` | Mes réglages | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE` | Version 0.27.0 (lot 17b) : la messagerie flottante. | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE-ANNONCES` | Version 0.28.4 : l'arrivée d'un message. | `src/styles/app.css` |

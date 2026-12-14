@@ -1,6 +1,6 @@
 # L'annuaire
 
-Les écoles, collèges, lycées et mairies d'Eure-et-Loir, réunis au même endroit : trouver, appeler, écrire. Fini les numéros glanés dans trois fichiers et un vieux carnet. Tuile **Annuaire** de l'accueil, ou menu **Paramètres** → **Annuaire**.
+Les écoles, collèges, lycées et mairies d'Eure-et-Loir, réunis au même endroit : trouver, appeler, écrire. Fini les numéros glanés dans trois fichiers et un vieux carnet. Tuile **Annuaire** de l'accueil, ou **Menu** → **Annuaire**.
 
 ![L'annuaire](captures/annuaire.png)
 

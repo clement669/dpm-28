@@ -1,6 +1,6 @@
 # La carte
 
-L'Eure-et-Loir sur le plan de l'IGN : les établissements et les mairies de l'annuaire, les communes, les secteurs de collège, les circonscriptions et les bassins de formation. Ce que nos tableaux disaient en colonnes, la carte le montre d'un regard. Tuile **Carte** de l'accueil, ou menu **Paramètres** → **Carte**. Depuis l'annuaire, **Voir sur la carte** ouvre la carte centrée sur l'établissement.
+L'Eure-et-Loir sur le plan de l'IGN : les établissements et les mairies de l'annuaire, les communes, les secteurs de collège, les circonscriptions et les bassins de formation. Ce que nos tableaux disaient en colonnes, la carte le montre d'un regard. Tuile **Carte** de l'accueil, ou **Menu** → **Carte**. Depuis l'annuaire, **Voir sur la carte** ouvre la carte centrée sur l'établissement.
 
 ![La carte, avec les secteurs de collège](captures/carte.png)
 

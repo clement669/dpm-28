@@ -6,6 +6,19 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.61.0 — un menu à part, des paramètres à part (14 décembre 2026)
+
+- Nouveau bouton **Menu**, en haut à gauche : ses trois traits se replient en croix à l'ouverture.
+  Il range toutes les pages par familles (Les dossiers, La division, Écrire, Ranger et outiller,
+  Aide), met en couleur la page où l'on est, et commence par **Rechercher partout**.
+- L'**écrou** ne garde que les paramètres : thème clair, sombre ou auto et couleur d'accent en un
+  clic, puis Mes réglages, Mon profil, le correcteur, l'installation (ou le poste), le diagnostic
+  et, pour l'administrateur, l'équipe et l'espace technicien.
+- Logiciel pour Windows : tant que la clé **Albert** manque, les paramètres la demandent, avec le
+  pas à pas pour l'obtenir et le guide officiel. Elle va dans le coffre de Windows, et n'est plus
+  redemandée une fois reconnue.
+- La visite guidée et l'aide suivent ce nouveau rangement.
+
 ## 0.60.0 — logiciel pour Windows : consulter sans réseau (14 décembre 2026)
 
 - Sans réseau, ou si Grist ne répond pas, le logiciel s'ouvre sur la **copie gardée sur le poste**

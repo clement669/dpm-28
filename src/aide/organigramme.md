@@ -1,6 +1,6 @@
 # L'organigramme
 
-La division d'un coup d'œil : le chef de division en tête, puis chaque bureau avec sa cheffe et ses agents. Menu **Paramètres** → **Organigramme**, ou le lien **Organigramme** en bas de chaque page.
+La division d'un coup d'œil : le chef de division en tête, puis chaque bureau avec sa cheffe et ses agents. **Menu** → **Organigramme**, ou le lien **Organigramme** en bas de chaque page.
 
 ![L'organigramme de la division](captures/organigramme.png)
 

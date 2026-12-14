@@ -25,14 +25,15 @@ interface Etape {
 }
 
 export const ETAPES: Etape[] = [
-  { titre: "Bienvenue dans Pilotage DPM 👋", texte: "En une minute, voici l'essentiel. Vous pourrez rejouer cette visite quand vous voulez, depuis le menu Paramètres." },
+  { titre: "Bienvenue dans Pilotage DPM 👋", texte: "En une minute, voici l'essentiel. Vous pourrez rejouer cette visite quand vous voulez, depuis le menu." },
+  { cible: "menu", titre: "Le menu", texte: "Toutes les pages, rangées par familles : les dossiers, la division, écrire, ranger, l'aide. La page où vous êtes y est mise en couleur." },
   { cible: "accueil", titre: "Votre accueil", texte: "Chaque jour, un petit mot pour bien commencer, ce qui vous attend au plus court terme et vos victoires du jour." },
   { cible: "tuiles", titre: "Tout en un clic", texte: "Vos dossiers et ceux de votre bureau, le calendrier, les congés, l'annuaire, la carte, l'état de la division et les indicateurs. « Personnaliser l'accueil », juste dessous, les range à votre goût." },
   { cible: "a-faire", titre: "À faire pour moi", texte: "Les demandes de vos collègues : une signature, une validation, une relecture. Un bouton suffit pour répondre." },
   { cible: "semaine", titre: "Ma semaine", texte: "Ce qui est en retard, les échéances et les jalons des 7 prochains jours." },
   { cible: "pause", titre: "Une pause ?", texte: "Une blague sur la vie administrative pour souffler une minute. Personne ne sait qui fait une pause." },
   { cible: "cloche", titre: "Vos notifications", texte: "Affectations, demandes, échéances proches, messages non lus. Vous choisissez ce que vous recevez." },
-  { cible: "parametres", titre: "Réglages et aide", texte: "Toutes les pages, rangées par familles : vos réglages, l'aide, l'installation comme application et cette visite guidée." },
+  { cible: "parametres", titre: "Les paramètres", texte: "Le thème clair ou sombre et votre couleur en un clic, puis vos réglages, l'installation comme application et le diagnostic." },
   { cible: "profil", titre: "Votre profil", texte: "Votre nom, l'accord de votre titre, votre anniversaire (facultatif)." },
   { titre: "C'est parti ! 🚀", texte: "Un « ? » à côté d'un titre explique chaque fonction. Et pas d'inquiétude : un mauvais clic s'annule dans les 3 secondes." },
 ];
@@ -41,7 +42,7 @@ const MARGE = 8;
 
 /**
  * Visite guidée : l'écran s'assombrit sauf l'élément présenté, une bulle courte l'explique.
- * Elle se lance d'elle-même à la première visite et se rejoue depuis les paramètres ou l'aide.
+ * Elle se lance d'elle-même à la première visite et se rejoue depuis le menu ou l'aide.
  * Échap la ferme, les flèches du clavier naviguent.
  */
 export function Visite() {

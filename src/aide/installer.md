@@ -4,7 +4,7 @@ L'outil peut s'ouvrir dans sa propre fenêtre, débarrassé des menus de Grist, 
 
 ## Le pas-à-pas {#pas-a-pas}
 
-Trois chemins y mènent : menu **Paramètres** → **Installer** (famille Réglages), le lien **Installer comme application** en bas de chaque page, ou la recherche (Ctrl K, « installer »). La page donne le lien de l'outil, un bouton pour le copier, un QR code à scanner avec le téléphone, et les étapes pour Windows, iPhone/iPad et Android. L'onglet qui correspond à votre appareil s'ouvre de lui-même.
+Trois chemins y mènent : **Paramètres** (l'écrou) → **Installer**, le lien **Installer comme application** en bas de chaque page, ou la recherche (Ctrl K, « installer »). La page donne le lien de l'outil, un bouton pour le copier, un QR code à scanner avec le téléphone, et les étapes pour Windows, iPhone/iPad et Android. L'onglet qui correspond à votre appareil s'ouvre de lui-même.
 
 ## Sur iPhone : se reconnecter, et la messagerie {#iphone}
 
@@ -34,6 +34,17 @@ Le logiciel garde sur le poste une copie des données, tenue à jour pendant que
 - L'outil **réessaie seul** toutes les 30 secondes, ou tout de suite avec **Réessayer**. Dès que Grist répond, les données fraîches remplacent la copie, sans quitter la page.
 
 La copie reste sur ce poste, comme les autres données gardées par l'outil ; « Se déconnecter » l'efface. Une copie faite par une version précédente du logiciel n'est pas reprise : la première ouverture avec le réseau après une mise à jour en refait une.
+
+## Activer Albert, l'IA de l'État (logiciel pour Windows) {#albert}
+
+Albert est l'intelligence artificielle de l'État, tenue par la DINUM. Le logiciel pour Windows s'en sert avec votre propre clé API ; tant qu'elle manque, les **Paramètres** (l'écrou, en haut à droite) vous la demandent, puis n'en reparlent plus.
+
+1. Ouvrez [le Playground d'Albert](https://albert.playground.etalab.gouv.fr/) et connectez-vous.
+2. Allez dans la page **API Keys**, puis cliquez sur **Create key**. Choisissez une durée : une clé vaut au plus un an.
+3. **Copiez la clé tout de suite** : elle ne s'affiche qu'une fois.
+4. Dans le logiciel, ouvrez les **Paramètres**, collez-la dans **Activer Albert**, puis **Enregistrer**. L'outil vérifie aussitôt qu'Albert la reconnaît.
+
+La clé va dans le coffre de Windows (le gestionnaire d'identification), sur ce poste seulement : ni dans Grist, ni ailleurs. Elle se change dans **Paramètres** → **Poste**. Le détail officiel : [le guide des clés d'Albert](https://guides.ia.numerique.gouv.fr/albert-api/compte-and-usage/api-keys).
 
 ## Les mises à jour {#mises-a-jour}
 

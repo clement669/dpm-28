@@ -1,6 +1,6 @@
 # Espace technicien (administration)
 
-L'espace de l'administrateur de l'outil : les retours de l'équipe, le journal des erreurs, les statistiques d'usage, l'archivage et l'export des années passées, et la vue « en tant que ». Menu **Paramètres** → **Technicien** (famille Administration), ou la tuile de l'accueil. Si c'est vous qui me succédez à ce poste, bienvenue : tout ce qu'il faut pour veiller sur l'outil se trouve ici.
+L'espace de l'administrateur de l'outil : les retours de l'équipe, le journal des erreurs, les statistiques d'usage, l'archivage et l'export des années passées, et la vue « en tant que ». **Paramètres** (l'écrou) → **Technicien**, ou la tuile de l'accueil. Si c'est vous qui me succédez à ce poste, bienvenue : tout ce qu'il faut pour veiller sur l'outil se trouve ici.
 
 ## La console {#console}
 
@@ -8,7 +8,7 @@ L'espace de l'administrateur de l'outil : les retours de l'équipe, le journal d
 
 ## Les retours de l'équipe {#retours}
 
-Chacun peut envoyer une idée, un souci, une question ou un merci depuis **Paramètres** → **Un avis ?** (ou depuis un message d'erreur). Le contexte technique est joint si la personne le souhaite. Vous répondez dans l'espace technicien : la personne est notifiée, et retrouve votre réponse dans la fenêtre des retours. Répondez à tous, même brièvement ; c'est ainsi que l'outil reste celui de l'équipe.
+Chacun peut envoyer une idée, un souci, une question ou un merci depuis **Menu** → **Un avis ?** (ou depuis un message d'erreur). Le contexte technique est joint si la personne le souhaite. Vous répondez dans l'espace technicien : la personne est notifiée, et retrouve votre réponse dans la fenêtre des retours. Répondez à tous, même brièvement ; c'est ainsi que l'outil reste celui de l'équipe.
 
 Une idée porte, si la personne l'a précisé, la **page concernée** (ou « Une nouvelle page ») et son **thème**. **Ajouter à la feuille de route** en fait une étape à venir de la [feuille de route](aide:feuille-de-route#administrer) : la fenêtre se préremplit, l'idée passe « En cours », et son auteur est crédité et prévenu. Une idée déjà retenue porte le lien **Dans la feuille de route**.
 

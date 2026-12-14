@@ -6,7 +6,7 @@ Ce que fait la division, écrit une fois, au même endroit, et tenu à jour à p
 
 ## Trouver une procédure {#liste}
 
-Menu **Paramètres › Procédures**. La recherche porte sur le titre, le résumé et tout le texte, sans souci des accents : « derogation » trouve « dérogation ». Les étiquettes filtrent par bureau, ou montrent les procédures **à valider**. Une carte indique, en vert, quand quelqu'un est en train d'écrire dedans.
+**Menu** → **Procédures**. La recherche porte sur le titre, le résumé et tout le texte, sans souci des accents : « derogation » trouve « dérogation ». Les étiquettes filtrent par bureau, ou montrent les procédures **à valider**. Une carte indique, en vert, quand quelqu'un est en train d'écrire dedans.
 
 ## Écrire à plusieurs, en même temps {#ensemble}
 

@@ -1,6 +1,6 @@
 # Les courriers
 
-Un même courrier, adressé à vingt écoles ou à quarante mairies, chacun avec sa formule d'appel, son adresse et ses accords : ce que le publipostage de Word faisait au prix d'un fichier Excel tenu à la main et de quelques sueurs froides, l'outil le fait à partir de l'annuaire. Depuis **Rédiger** (tuile de l'accueil), bouton **Courrier à plusieurs destinataires**, ou menu **Paramètres** → **Courriers**.
+Un même courrier, adressé à vingt écoles ou à quarante mairies, chacun avec sa formule d'appel, son adresse et ses accords : ce que le publipostage de Word faisait au prix d'un fichier Excel tenu à la main et de quelques sueurs froides, l'outil le fait à partir de l'annuaire. Depuis **Rédiger** (tuile de l'accueil), bouton **Courrier à plusieurs destinataires**, ou **Menu** → **Courriers**.
 
 Tout part des destinataires. Ensuite, deux chemins :
 

@@ -1,6 +1,6 @@
 # Les congés
 
-Comme dans le fichier Excel « Congés DPM », que nous avons tous connu : un tableau par période de vacances, une ligne par personne, deux cases par jour. Chacun pose ses demi-journées, le chef de division valide. La différence, c'est qu'il n'y a plus de fichier à chercher, ni de version « finale_v3 ». Tuile **Congés** de l'accueil, ou menu **Paramètres** → **Congés**.
+Comme dans le fichier Excel « Congés DPM », que nous avons tous connu : un tableau par période de vacances, une ligne par personne, deux cases par jour. Chacun pose ses demi-journées, le chef de division valide. La différence, c'est qu'il n'y a plus de fichier à chercher, ni de version « finale_v3 ». Tuile **Congés** de l'accueil, ou **Menu** → **Congés**.
 
 ![Un tableau de congés](captures/conges.png)
 

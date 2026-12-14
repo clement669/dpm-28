@@ -6,7 +6,7 @@ Une seule recherche pour tout l'outil : **Ctrl K** (ou **⌘ K** sur Mac), depui
 
 ## Ce qu'elle trouve {#sources}
 
-- les **pages** de l'outil (« congés », « carte », « réglages », « installer »…), toutes celles du menu des paramètres, et deux gestes : **Visite guidée** et **Un avis, un souci ?** ;
+- les **pages** de l'outil (« congés », « carte », « réglages », « installer »…), toutes celles du menu, et deux gestes : **Visite guidée** et **Un avis, un souci ?** ;
 - les **dossiers**, par leur titre (et leur description quand vous en voyez le détail), et leurs **tâches**, **jalons**, **pièces jointes** (par leur nom et le début de leur texte) et **liens** quand vous voyez le détail du dossier ;
 - les **courriers** : le registre du courrier départ (objet, destinataires) et les modèles de courrier ;
 - les **écrits** : procédures et documents ;

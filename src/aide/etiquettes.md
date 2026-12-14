@@ -14,4 +14,4 @@ Commencez à taper : les étiquettes existantes vous sont proposées, sans tenir
 
 ## Gérer les étiquettes {#gerer}
 
-Menu **Paramètres** → **Étiquettes** : renommer, changer la couleur, supprimer et, pour le chef de division et l'administrateur, fusionner les doublons qui finissent toujours par apparaître.
+**Menu** → **Étiquettes** : renommer, changer la couleur, supprimer et, pour le chef de division et l'administrateur, fusionner les doublons qui finissent toujours par apparaître.

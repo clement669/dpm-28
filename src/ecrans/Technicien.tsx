@@ -204,7 +204,7 @@ function Retours() {
           }}
         />
       )}
-      {liste.length === 0 && <p className="etat-vide">Aucun retour ici. Les agents en envoient depuis Paramètres → « Un avis, un souci ? ».</p>}
+      {liste.length === 0 && <p className="etat-vide">Aucun retour ici. Les agents en envoient depuis le menu → « Un avis, un souci ? ».</p>}
       <ul className="retours">
         {liste.map((r) => {
           const a = trouverAgent(m.agents, r.auteur);
