@@ -94,9 +94,15 @@ jobs:
           gh release view $etiquette 2>$null
           if ($LASTEXITCODE -eq 0) { "La version $version est déjà publiée."; exit 0 }
           $global:LASTEXITCODE = 0
+          # §POSTE-MAJ-NOUVEAUTES : le haut du journal des versions part dans les notes ; le logiciel
+          # n'en montre que les versions plus récentes que la sienne (« Voir les nouveautés »).
+          $journal = (Get-Content CHANGELOG.md -Raw -Encoding utf8) -replace "`r", ""
+          $sections = [regex]::Split($journal, "(?m)^(?=## \d)") | Where-Object { $_ -match "^## \d" } | Select-Object -First 12
+          $notes = ($sections -join "").Trim()
+          if (-not $notes) { $notes = "Pilotage DPM pour Windows $version" }
           $latest = [ordered]@{
             version = $version
-            notes = "Pilotage DPM pour Windows $version"
+            notes = $notes
             pub_date = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
             platforms = @{ "windows-x86_64" = [ordered]@{
               signature = (Get-Content "sortie/$nom.sig" -Raw).Trim()

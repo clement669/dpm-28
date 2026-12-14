@@ -4,12 +4,15 @@
  *
  * §POSTE-MAJ — Les mises à jour du logiciel, côté interface (§POSTE-PILOTAGE-MAJ pour le programme).
  *
- * Trois endroits : un bandeau discret en bas de l'outil quand une nouvelle version existe (vérifiée une
- * fois, peu après le démarrage), un bouton rond dans l'en-tête pour vérifier à la demande (le bandeau
- * donne alors la réponse, même « à jour »), et une section des réglages du poste.
+ * Trois endroits : un toast en bas à droite quand une nouvelle version existe (recherche au démarrage,
+ * puis toutes les 4 heures ; §POSTE-TOAST-MAJ), un bouton rond dans l'en-tête pour chercher à la
+ * demande (le toast répond alors toujours, même « à jour »), et une section des réglages du poste.
  * L'installation ne part jamais seule : c'est l'agent qui clique sur « Mettre à jour ».
  */
-import { useCallback, useEffect, useState } from "react";
+import { CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import journal from "../../CHANGELOG.md?raw";
+import { Ligne } from "../components/Markdown";
+import { comparerVersions, lireJournal, pointsLisibles, VersionPubliee } from "../lib/feuilleDeRoute";
 import { ecouter, majInstaller, majVerifier, versionLogiciel } from "./pont";
 
 /** 0.9.1 : la version en cours d'installation, retenue pour le dire au redémarrage (§POSTE-MAJ-FAITE). */
@@ -23,31 +26,77 @@ type Etat =
   | { phase: "installation"; version: string }
   | { phase: "erreur"; message: string };
 
+/* ------------------------------------------------------------------------------------------------
+ * §POSTE-MAJ-ETAT — 0.55.0 : un seul état partagé (toast, bouton de l'en-tête, réglages), pour que
+ * la recherche automatique, celle du bouton et celle des réglages se répondent.
+ * --------------------------------------------------------------------------------------------- */
+
+interface Instantane {
+  etat: Etat;
+  /** La dernière recherche a été demandée (bouton, réglages) : la réponse s'affiche toujours. */
+  demande: boolean;
+  /** Change à chaque recherche : le toast se rouvre. */
+  tour: number;
+}
+
+let instantane: Instantane = { etat: { phase: "repos" }, demande: false, tour: 0 };
+const abonnes = new Set<() => void>();
+const publier = (x: Partial<Instantane>) => {
+  instantane = { ...instantane, ...x };
+  abonnes.forEach((f) => f());
+};
+const abonner = (f: () => void) => {
+  abonnes.add(f);
+  return () => void abonnes.delete(f);
+};
+
+export async function verifierMaj(demande = false) {
+  const { phase } = instantane.etat;
+  if (phase === "installation") return;
+  if (phase === "recherche") {
+    if (demande) publier({ demande: true, tour: instantane.tour + 1 });
+    return;
+  }
+  publier({ etat: { phase: "recherche" }, demande, tour: instantane.tour + 1 });
+  try {
+    const n = await majVerifier();
+    publier({ etat: n ? { phase: "disponible", ...n } : { phase: "a-jour" } });
+  } catch (e) {
+    publier({ etat: { phase: "erreur", message: e instanceof Error ? e.message : String(e) } });
+  }
+}
+
+export async function installerMaj(version: string, notes = "") {
+  publier({ etat: { phase: "installation", version } });
+  try {
+    localStorage.setItem(CLE_INSTALLEE, JSON.stringify({ version, notes, avant: __VERSION__ }));
+  } catch {
+    /* tant pis : pas de note au redémarrage */
+  }
+  try {
+    await majInstaller();
+  } catch (e) {
+    publier({ etat: { phase: "erreur", message: e instanceof Error ? e.message : String(e) } });
+  }
+}
+
+const useMaj = () => useSyncExternalStore(abonner, () => instantane);
+
 function useMiseAJour() {
-  const [etat, setEtat] = useState<Etat>({ phase: "repos" });
-  const verifier = useCallback(async () => {
-    setEtat({ phase: "recherche" });
-    try {
-      const n = await majVerifier();
-      setEtat(n ? { phase: "disponible", ...n } : { phase: "a-jour" });
-    } catch (e) {
-      setEtat({ phase: "erreur", message: e instanceof Error ? e.message : String(e) });
-    }
-  }, []);
-  const installer = useCallback(async (version: string, notes = "") => {
-    setEtat({ phase: "installation", version });
-    try {
-      localStorage.setItem(CLE_INSTALLEE, JSON.stringify({ version, notes }));
-    } catch {
-      /* tant pis : pas de note au redémarrage */
-    }
-    try {
-      await majInstaller();
-    } catch (e) {
-      setEtat({ phase: "erreur", message: e instanceof Error ? e.message : String(e) });
-    }
-  }, []);
-  return { etat, verifier, installer };
+  const { etat } = useMaj();
+  return { etat, verifier: useCallback(() => verifierMaj(true), []), installer: installerMaj };
+}
+
+/**
+ * §POSTE-MAJ-NOUVEAUTES — Les nouveautés à montrer : les versions du journal (CHANGELOG) plus récentes
+ * que l'interface de ce poste. La publication glisse le haut du journal dans les notes de la version
+ * (latest.json) ; une ancienne note sans journal ne donne rien.
+ */
+export function nouveautes(notes: string, depuis: string, jusqua?: string): VersionPubliee[] {
+  return lireJournal(notes)
+    .filter((v) => comparerVersions(v.numero, depuis) > 0 && (!jusqua || comparerVersions(v.numero, jusqua) <= 0))
+    .map((v) => ({ ...v, points: pointsLisibles(v, false) }))
+    .filter((v) => v.points.length);
 }
 
 const mo = (octets: number) => (octets / 1_048_576).toLocaleString("fr-FR", { maximumFractionDigits: 1 });
@@ -91,11 +140,11 @@ function EcranInstallation({ version }: { version: string }) {
 
 /** §POSTE-MAJ-FAITE — 0.9.1 : au redémarrage, « Pilotage DPM est à jour », avec les nouveautés. */
 function useMajFaite(version: string) {
-  const [faite, setFaite] = useState<{ version: string; notes: string } | null>(null);
+  const [faite, setFaite] = useState<{ version: string; notes: string; avant?: string } | null>(null);
   useEffect(() => {
     if (!version) return;
     try {
-      const v = JSON.parse(localStorage.getItem(CLE_INSTALLEE) ?? "null") as { version: string; notes: string } | null;
+      const v = JSON.parse(localStorage.getItem(CLE_INSTALLEE) ?? "null") as { version: string; notes: string; avant?: string } | null;
       localStorage.removeItem(CLE_INSTALLEE);
       if (v?.version === version) setFaite(v);
     } catch {
@@ -105,91 +154,271 @@ function useMajFaite(version: string) {
   return [faite, () => setFaite(null)] as const;
 }
 
-/** Le délai avant la vérification au démarrage : l'outil se charge d'abord. */
-const DELAI_DEMARRAGE_MS = 20000;
+/** La recherche au démarrage attend que l'outil soit chargé, puis revient toutes les 4 heures. */
+const DELAI_DEMARRAGE_MS = 8000;
+const INTERVALLE_MS = 4 * 3600 * 1000;
 
-/** Le bouton de l'en-tête prévient le bandeau par cet événement (§POSTE-BOUTON-MAJ). */
-const DEMANDE = "dpm-poste-maj-demandee";
+/** Combien de temps chaque toast reste affiché (la souris ou le clavier dessus le retiennent). */
+const DUREES: Record<string, number> = { "a-jour": 4000, erreur: 8000, disponible: 12000, faite: 9000 };
+
+const titres = (v: VersionPubliee[]) => {
+  const t = v.map((x) => x.titre).slice(0, 2).join(" ; ") + (v.length > 2 ? "…" : "");
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+
+/** Le geste réduit : Windows › Accessibilité › Effets d'animation désactivés. */
+const sansAnimation = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * §POSTE-BOUTON-MAJ — Le bouton rond de l'en-tête : « Rechercher une mise à jour ». La réponse arrive
- * dans le bandeau du bas : « à jour », « disponible » (avec « Mettre à jour ») ou l'erreur.
+ * dans le toast, même « à jour ». 0.55.0 : un point bleu dit qu'une nouvelle version attend.
  */
 export function BoutonMiseAJour() {
+  const { etat } = useMaj();
+  const attend = etat.phase === "disponible";
+  const titre = attend ? `Nouvelle version ${etat.version} disponible` : "Rechercher une mise à jour du logiciel";
   return (
     <button
       type="button"
-      className="rond fr-icon-refresh-line"
-      title="Rechercher une mise à jour du logiciel"
-      aria-label="Rechercher une mise à jour du logiciel"
-      onClick={() => window.dispatchEvent(new Event(DEMANDE))}
+      className={`rond fr-icon-refresh-line${etat.phase === "recherche" ? " rond--tourne" : ""}${attend ? " rond--signal" : ""}`}
+      title={titre}
+      aria-label={titre}
+      onClick={() => void verifierMaj(true)}
     />
   );
 }
 
-/** Le délai pendant lequel « C'est la dernière version » reste affiché après une recherche demandée. */
-const DUREE_A_JOUR_MS = 6000;
+type Toast =
+  | { genre: "recherche" | "a-jour" | "erreur" | "disponible"; etat: Etat }
+  | { genre: "faite"; version: string; nouvelles: VersionPubliee[] };
 
 /**
- * Le bandeau « Nouvelle version », en bas de l'outil. Après la vérification du démarrage, il ne dit rien
- * si tout est à jour ou injoignable ; après une recherche demandée (bouton de l'en-tête), il répond toujours.
+ * §POSTE-TOAST-MAJ — 0.55.0 : le toast des mises à jour, en bas à droite. Il entre en glissant, se
+ * retire de lui-même (un filet montre le temps qui reste, la souris le suspend), et « Voir les
+ * nouveautés » le déploie en fenêtre (§POSTE-NOUVEAUTES). La recherche automatique ne parle que s'il y
+ * a du nouveau ; celle du bouton répond toujours.
  */
 export function BandeauMiseAJour() {
-  const { etat, verifier, installer } = useMiseAJour();
-  const [ferme, setFerme] = useState(false);
-  const [demande, setDemande] = useState(false);
+  const { etat, demande, tour } = useMaj();
   const [version, setVersion] = useState("");
+  const [ferme, setFerme] = useState(-1);
+  const [sortie, setSortie] = useState(false);
+  const [ouvert, setOuvert] = useState<DOMRect | null>(null);
+  const [retenu, setRetenu] = useState(false);
+  const ecartee = useRef("");
+  const boite = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    const t = window.setTimeout(() => void verifier(), DELAI_DEMARRAGE_MS);
-    const surDemande = () => {
-      setFerme(false);
-      setDemande(true);
-      void verifier();
-    };
-    window.addEventListener(DEMANDE, surDemande);
+    const t = window.setTimeout(() => void verifierMaj(false), DELAI_DEMARRAGE_MS);
+    const i = window.setInterval(() => void verifierMaj(false), INTERVALLE_MS);
     versionLogiciel().then(setVersion, () => setVersion(""));
     return () => {
       window.clearTimeout(t);
-      window.removeEventListener(DEMANDE, surDemande);
+      window.clearInterval(i);
     };
-  }, [verifier]);
+  }, []);
   useEffect(() => {
-    if (!demande || etat.phase !== "a-jour") return;
-    const t = window.setTimeout(() => setDemande(false), DUREE_A_JOUR_MS);
-    return () => window.clearTimeout(t);
-  }, [demande, etat]);
+    setSortie(false);
+    setFerme(-1);
+  }, [tour]);
+
   const [faite, oublierFaite] = useMajFaite(version);
+  const nouvellesFaites = faite ? nouveautes(journal, faite.avant ?? "0", __VERSION__) : [];
+
+  let toast: Toast | null = null;
+  if (etat.phase === "disponible" && (demande || ecartee.current !== etat.version)) toast = { genre: "disponible", etat };
+  else if (faite) toast = { genre: "faite", version: faite.version, nouvelles: nouvellesFaites };
+  else if (demande && (etat.phase === "recherche" || etat.phase === "a-jour" || etat.phase === "erreur")) toast = { genre: etat.phase, etat };
+  else if (etat.phase === "erreur" && etat.message.startsWith("La mise à jour")) toast = { genre: "erreur", etat };
+
+  const fermer = useCallback(() => {
+    if (sortie) return;
+    const fin = () => {
+      setSortie(false);
+      setFerme(tour);
+      if (etat.phase === "disponible") ecartee.current = etat.version;
+      oublierFaite();
+    };
+    if (sansAnimation()) return fin();
+    setSortie(true);
+    window.setTimeout(fin, 220);
+  }, [sortie, tour, etat, oublierFaite]);
+
+  // Le temps qui reste, suspendu tant que la souris ou le clavier est sur le toast.
+  const duree = toast && !ouvert ? DUREES[toast.genre] : undefined;
+  const reste = useRef(0);
+  useEffect(() => {
+    reste.current = duree ?? 0;
+  }, [duree, tour]);
+  useEffect(() => {
+    if (!duree || retenu || ferme === tour) return;
+    const depart = Date.now();
+    const t = window.setTimeout(fermer, reste.current);
+    return () => {
+      window.clearTimeout(t);
+      reste.current = Math.max(800, reste.current - (Date.now() - depart));
+    };
+  }, [duree, retenu, ferme, tour, fermer]);
+
   if (etat.phase === "installation") return <EcranInstallation version={etat.version} />;
-  if (faite && etat.phase !== "disponible") {
-    return (
-      <div className="poste-bandeau fr-alert fr-alert--sm fr-alert--success" role="status">
-        <p>
-          <strong>Pilotage DPM est à jour : version {faite.version}.</strong>
-          {faite.notes && <span className="maj-notes"> {faite.notes}</span>}
-        </p>
-        <button type="button" className="fr-btn--close fr-btn" title="Fermer" onClick={oublierFaite}>Fermer</button>
-      </div>
-    );
-  }
-  const visible =
-    etat.phase === "disponible" ||
-    (etat.phase === "erreur" && (demande || etat.message.startsWith("La mise à jour"))) ||
-    (demande && (etat.phase === "recherche" || etat.phase === "a-jour"));
-  if (ferme || !visible) return null;
+  if (!toast || ferme === tour) return null;
+
+  const notesDispo = toast.genre === "disponible" && toast.etat.phase === "disponible" ? nouveautes(toast.etat.notes, __VERSION__) : [];
+  const nouvelles = toast.genre === "faite" ? toast.nouvelles : notesDispo;
+  const ton = toast.genre === "erreur" ? "erreur" : toast.genre === "a-jour" || toast.genre === "faite" ? "succes" : "info";
+  const icone = toast.genre === "erreur" ? "fr-icon-error-warning-line" : toast.genre === "a-jour" ? "fr-icon-check-line" : toast.genre === "faite" ? "fr-icon-sparkling-2-line" : toast.genre === "disponible" ? "fr-icon-download-line" : "fr-icon-refresh-line";
+  const installer = () => toast?.genre === "disponible" && toast.etat.phase === "disponible" && void installerMaj(toast.etat.version, toast.etat.notes);
+
   return (
-    <div className={`poste-bandeau fr-alert fr-alert--sm ${etat.phase === "erreur" ? "fr-alert--error" : etat.phase === "a-jour" ? "fr-alert--success" : "fr-alert--info"}`} role="status">
-      {etat.phase === "recherche" && <p>Recherche d'une nouvelle version…</p>}
-      {etat.phase === "a-jour" && <p>Pilotage DPM pour Windows est à jour{version ? ` (version ${version})` : ""}.</p>}
-      {etat.phase === "disponible" && (
-        <>
-          <p>La version {etat.version} de Pilotage DPM pour Windows est disponible.</p>
-          <button type="button" className="fr-btn fr-btn--sm" onClick={() => void installer(etat.version, etat.notes)}>Mettre à jour</button>
-        </>
+    <>
+      <div
+        ref={boite}
+        className={`maj-toast maj-toast--${ton}${sortie ? " maj-toast--sortie" : ""}${ouvert ? " maj-toast--deploye" : ""}`}
+        role="status"
+        aria-live="polite"
+        onMouseEnter={() => setRetenu(true)}
+        onMouseLeave={() => setRetenu(false)}
+        onFocus={() => setRetenu(true)}
+        onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setRetenu(false)}
+      >
+        <span className={`maj-toast__icone ${icone}${toast.genre === "recherche" ? " maj-toast__icone--tourne" : ""}`} aria-hidden="true" />
+        <div className="maj-toast__corps">
+          {toast.genre === "recherche" && <p className="maj-toast__titre">Recherche d'une nouvelle version…</p>}
+          {toast.genre === "a-jour" && (
+            <>
+              <p className="maj-toast__titre">Pilotage DPM est à jour</p>
+              {version && <p className="maj-toast__texte">Version {version}, la dernière publiée.</p>}
+            </>
+          )}
+          {toast.genre === "erreur" && toast.etat.phase === "erreur" && (
+            <>
+              <p className="maj-toast__titre">La recherche n'a pas abouti</p>
+              <p className="maj-toast__texte">{toast.etat.message}</p>
+            </>
+          )}
+          {toast.genre === "disponible" && toast.etat.phase === "disponible" && (
+            <>
+              <p className="maj-toast__titre">Nouvelle version {toast.etat.version}</p>
+              <p className="maj-toast__texte">{notesDispo.length ? titres(notesDispo) : "Prête à être installée, en une minute environ."}</p>
+            </>
+          )}
+          {toast.genre === "faite" && (
+            <>
+              <p className="maj-toast__titre">Mise à jour faite : version {toast.version}</p>
+              <p className="maj-toast__texte">{nouvelles.length ? titres(nouvelles) : "Pilotage DPM a redémarré dans sa nouvelle version."}</p>
+            </>
+          )}
+          {(toast.genre === "disponible" || nouvelles.length > 0) && (
+            <div className="maj-toast__actions">
+              {toast.genre === "disponible" && <button type="button" className="maj-toast__bouton maj-toast__bouton--plein" onClick={installer}>Mettre à jour</button>}
+              {nouvelles.length > 0 && (
+                <button type="button" className="maj-toast__bouton" onClick={() => setOuvert(boite.current?.getBoundingClientRect() ?? null)}>
+                  Voir les nouveautés
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+        {toast.genre !== "recherche" && (
+          <button type="button" className="maj-toast__fermer fr-icon-close-line" title={toast.genre === "disponible" ? "Plus tard" : "Fermer"} aria-label={toast.genre === "disponible" ? "Plus tard" : "Fermer"} onClick={fermer} />
+        )}
+        {duree && <span key={tour} className={`maj-toast__temps${retenu ? " maj-toast__temps--retenu" : ""}`} style={{ "--duree": `${duree}ms` } as CSSProperties} aria-hidden="true" />}
+      </div>
+      {ouvert && (
+        <FenetreNouveautes
+          origine={ouvert}
+          titre={toast.genre === "faite" ? `Version ${toast.version} installée` : toast.etat.phase === "disponible" ? `Version ${toast.etat.version}` : ""}
+          versions={nouvelles}
+          onInstaller={toast.genre === "disponible" ? installer : undefined}
+          onFermer={() => {
+            setOuvert(null);
+            fermer();
+          }}
+        />
       )}
-      {etat.phase === "erreur" && <p>{etat.message}</p>}
-      {etat.phase !== "recherche" && (
-        <button type="button" className="fr-btn--close fr-btn" title={etat.phase === "disponible" ? "Plus tard" : "Fermer"} onClick={() => setFerme(true)}>{etat.phase === "disponible" ? "Plus tard" : "Fermer"}</button>
-      )}
+    </>
+  );
+}
+
+/**
+ * §POSTE-NOUVEAUTES — 0.55.0 : le toast déployé en fenêtre. La carte part de la place et de la taille
+ * du toast et s'agrandit jusqu'au centre (une seule transformation, fluide) ; son contenu apparaît
+ * ensuite. Sans animation si Windows le demande.
+ */
+function FenetreNouveautes({ origine, titre, versions, onInstaller, onFermer }: { origine: DOMRect; titre: string; versions: VersionPubliee[]; onInstaller?: () => void; onFermer: () => void }) {
+  const carte = useRef<HTMLDivElement>(null);
+  const fond = useRef<HTMLDivElement>(null);
+  const [fin, setFin] = useState(false);
+
+  useLayoutEffect(() => {
+    const c = carte.current;
+    if (!c) return;
+    c.focus();
+    if (sansAnimation()) return;
+    const r = c.getBoundingClientRect();
+    const dx = origine.left + origine.width / 2 - (r.left + r.width / 2);
+    const dy = origine.top + origine.height / 2 - (r.top + r.height / 2);
+    c.animate(
+      [
+        { transform: `translate(${dx}px, ${dy}px) scale(${origine.width / r.width}, ${origine.height / r.height})`, opacity: 0.85 },
+        { transform: "none", opacity: 1 },
+      ],
+      { duration: 460, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+    fond.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out" });
+  }, [origine]);
+
+  const fermer = useCallback(() => {
+    if (fin) return;
+    if (sansAnimation()) return onFermer();
+    setFin(true);
+    carte.current?.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(12px) scale(0.96)", opacity: 0 }], { duration: 200, easing: "ease-in", fill: "forwards" });
+    fond.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" });
+    window.setTimeout(onFermer, 190);
+  }, [fin, onFermer]);
+
+  useEffect(() => {
+    const touche = (e: KeyboardEvent) => e.key === "Escape" && fermer();
+    document.addEventListener("keydown", touche);
+    return () => document.removeEventListener("keydown", touche);
+  }, [fermer]);
+
+  return (
+    <div className="maj-nouveautes" role="presentation">
+      <div ref={fond} className="maj-nouveautes__fond" onClick={fermer} />
+      <div ref={carte} className="maj-nouveautes__carte" role="dialog" aria-modal="true" aria-labelledby="maj-nouveautes-titre" tabIndex={-1}>
+        <header className="maj-nouveautes__tete">
+          <span className="maj-nouveautes__icone fr-icon-sparkling-2-line" aria-hidden="true" />
+          <div>
+            <h2 id="maj-nouveautes-titre" className="maj-nouveautes__titre">Les nouveautés</h2>
+            {titre && <p className="maj-nouveautes__sous-titre">Pilotage DPM pour Windows · {titre}</p>}
+          </div>
+          <button type="button" className="maj-toast__fermer fr-icon-close-line" title="Fermer" aria-label="Fermer" onClick={fermer} />
+        </header>
+        <div className="maj-nouveautes__contenu">
+          {versions.map((v, i) => (
+            <section key={v.numero} className="maj-nouveautes__version" style={{ "--rang": i } as CSSProperties}>
+              <h3 className="maj-nouveautes__version-titre">{v.titre.charAt(0).toUpperCase() + v.titre.slice(1)}</h3>
+              <p className="maj-nouveautes__version-meta">Version {v.numero}{v.date ? ` · ${v.date}` : ""}</p>
+              <ul>
+                {v.points.map((p, k) => (
+                  <li key={k}><Ligne texte={p.split("\n")[0]} /></li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+        <footer className="maj-nouveautes__pied">
+          {onInstaller ? (
+            <>
+              <button type="button" className="fr-btn fr-btn--secondary" onClick={fermer}>Plus tard</button>
+              <button type="button" className="fr-btn fr-icon-download-line fr-btn--icon-left" onClick={onInstaller}>Mettre à jour maintenant</button>
+            </>
+          ) : (
+            <button type="button" className="fr-btn" onClick={fermer}>C'est noté</button>
+          )}
+        </footer>
+      </div>
     </div>
   );
 }

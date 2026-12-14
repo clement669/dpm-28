@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-922 repères, en 121 domaines.
+926 repères, en 121 domaines.
 
 ## ACADEMIE
 
@@ -1032,9 +1032,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-LIAISONS-LIER` | « Lier un fichier de mon poste » : choisir, joindre, se souvenir. | `src/poste/liaisons.tsx` |
 | `§POSTE-LIAISONS-SYNCHRO` | Le relevé régulier et les envois ; monté une fois, dans la coquille de l'outil. | `src/poste/liaisons.tsx` |
 | `§POSTE-MAJ` | Les mises à jour du logiciel, côté interface (§POSTE-PILOTAGE-MAJ pour le programme). | `src/poste/MiseAJour.tsx` |
+| `§POSTE-MAJ-ETAT` | 0.55.0 : un seul état partagé (toast, bouton de l'en-tête, réglages), pour que | `src/poste/MiseAJour.tsx` |
 | `§POSTE-MAJ-FAITE` | 0.9.1 : au redémarrage, « Pilotage DPM est à jour », avec les nouveautés. | `src/poste/MiseAJour.tsx` |
+| `§POSTE-MAJ-NOUVEAUTES` | Les nouveautés à montrer : les versions du journal (CHANGELOG) plus récentes | `src/poste/MiseAJour.tsx` |
 | `§POSTE-NAVIGATEUR` | Ce que le navigateur faisait pour l'outil, refait pour le logiciel du poste. | `src/poste/navigateur.ts` |
 | `§POSTE-NOTIFICATIONS-WINDOWS` | Les nouvelles notifications de la cloche, en notifications de Windows. | `src/poste/bureau.tsx` |
+| `§POSTE-NOUVEAUTES` | 0.55.0 : le toast déployé en fenêtre. La carte part de la place et de la taille | `src/poste/MiseAJour.tsx` |
 | `§POSTE-PARAMETRES` | Dans le logiciel pour Windows, « Installer » n'a pas de sens : à sa place, les réglages | `src/components/BarreHaute.tsx` |
 | `§POSTE-PIED` | Dans le logiciel pour Windows, rien à installer : ses réglages à la place. | `src/App.tsx` |
 | `§POSTE-PILOTAGE-CI` | Fabrique Pilotage DPM pour Windows (poste/pilotage) sur un Windows de GitHub : d'abord | `.github/workflows/poste-pilotage.yml` |
@@ -1050,6 +1053,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-RACCOURCIS` | Les raccourcis clavier du logiciel. | `src/poste/bureau.tsx` |
 | `§POSTE-REGLAGE-VERSIONS` | Lot E : combien de versions précédentes garder pour une pièce mise à jour. | `src/poste/ReglagesPoste.tsx` |
 | `§POSTE-RESUME` | « Résumer avec Albert » : le résumé d'une pièce jointe, dans le logiciel pour Windows. | `src/poste/FenetreResume.tsx` |
+| `§POSTE-TOAST-MAJ` | 0.55.0 : le toast des mises à jour, en bas à droite. Il entre en glissant, se | `src/poste/MiseAJour.tsx` |
 | `§POSTE-TRANSPORT` | Le second transport (§DONNEES-TRANSPORT) : Grist par la clé API, pour le logiciel | `src/poste/transportPoste.ts` |
 
 ## PRESENTATION

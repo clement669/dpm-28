@@ -6,6 +6,20 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.55.0 — des toasts plus soignés pour les mises à jour (14 décembre 2026)
+
+- **Logiciel pour Windows** : les mises à jour s'annoncent par un **toast** en bas à droite, aux
+  angles arrondis, légèrement translucide, qui entre en glissant et **se retire de lui-même**
+  (4 s quand tout est à jour, 12 s pour une nouvelle version) ; un filet montre le temps qui reste,
+  et la souris posée dessus le retient.
+- **Voir les nouveautés** : le toast se déploie en fenêtre et résume, version par version, ce que
+  la mise à jour apporte (tiré de ce journal). Après l'installation, le toast « Mise à jour faite »
+  propose aussi les nouveautés.
+- **Recherche automatique** au lancement, puis toutes les 4 heures : on n'est prévenu que s'il y a
+  du nouveau. Le bouton rond de l'en-tête répond toujours, même « à jour » ; un **point bleu**
+  y signale qu'une nouvelle version attend.
+- Les animations se réduisent à un simple fondu quand Windows le demande (effets d'animation désactivés).
+
 ## 0.54.0 — déposer un courriel dans un dossier (14 décembre 2026)
 
 - **Documents et liens** : un courriel enregistré depuis Thunderbird (**.eml**) se dépose comme un
