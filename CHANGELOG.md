@@ -6,6 +6,11 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.55.4 — l'aperçu des courriers en page A4 (14 décembre 2026)
+
+- **Courriers › Aperçu et envoi** : la lettre s'affiche sur une vraie page A4, comme à l'étape
+  Courrier, au lieu d'une feuille ajustée à la hauteur du texte.
+
 ## 0.55.3 — les mises à jour depuis l'icône près de l'horloge (14 décembre 2026)
 
 - **Logiciel pour Windows** : le clic droit sur l'icône de Pilotage DPM, près de l'horloge, propose

@@ -5307,7 +5307,8 @@ button.feuille__expediteur:hover .feuille__modifier, button.feuille__expediteur:
   font-size: 0.6875rem;
   color: var(--text-mention-grey);
 }
-.feuille--apercu { min-height: 0; aspect-ratio: auto; }
+/* 0.55.4 : l'aperçu garde la page A4 (une lettre plus longue l'allonge, sans la raccourcir). */
+.feuille--apercu { min-height: 0; aspect-ratio: 210 / 297; }
 .feuille--word p { margin-bottom: 0.45em; }
 .feuille__note { margin-bottom: 1.5em !important; padding: 0.5em 0.75em; border-radius: 0.4rem; background: var(--background-contrast-info); font-family: Marianne, arial, sans-serif; }
 
