@@ -14,6 +14,17 @@ Réinstaller l'application en fait un nouveau poste pour la messagerie chiffrée
 
 Autre possibilité : en ajoutant l'outil à l'écran d'accueil, décochez **Ouvrir en tant qu'app web**. L'icône ouvre alors Safari : la reconnexion se fait sur place, sans réinstaller, et la messagerie reste confirmée ; en échange, l'outil s'affiche dans Safari, avec sa barre d'adresse.
 
+## Plusieurs fenêtres (logiciel pour Windows) {#fenetres}
+
+Le logiciel pour Windows peut montrer plusieurs pages à la fois, chacune dans sa fenêtre : un dossier à côté de la liste, deux documents côte à côte, la carte près d'un dossier.
+
+- **Ctrl+clic** (ou clic de la molette) sur un lien de l'outil, une carte de dossier par exemple : il s'ouvre dans une nouvelle fenêtre, et la page en cours ne bouge pas ;
+- le bouton rond **Nouvelle fenêtre** de l'en-tête, ou **Ctrl Maj N** : la page affichée, dans une nouvelle fenêtre.
+
+Une page déjà ouverte dans une autre fenêtre reprend simplement la main. Les fenêtres se suivent : une modification faite dans l'une se voit aussitôt dans les autres. Chaque fenêtre porte le nom de sa page dans la barre des tâches, et retient sa taille et sa place.
+
+La fenêtre du lancement reste la **principale** : elle seule se range près de l'horloge, cherche les mises à jour, envoie les notifications de Windows et surveille les fichiers liés. Les autres se ferment pour de bon ; fermer la principale (sans rangement près de l'horloge) les ferme toutes.
+
 ## Les mises à jour {#mises-a-jour}
 
 L'application se met à jour d'elle-même à l'ouverture. Le logiciel pour Windows, lui, cherche une nouvelle version au lancement puis toutes les 4 heures : un toast en haut à droite, sous l'en-tête, l'annonce, avec **Mettre à jour** et **Voir les nouveautés** ; le bouton rond de l'en-tête (un point bleu y signale une version en attente) lance la recherche à la demande, tout comme le clic droit sur l'icône de Pilotage DPM près de l'horloge (**Rechercher une mise à jour**, puis **Mettre à jour vers la version …** quand une version attend). Si elle reste ouverte longtemps, un bandeau **Une nouvelle version est disponible** propose de la charger.

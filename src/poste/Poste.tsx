@@ -15,6 +15,7 @@ import { installerDefilementDoux } from "./defilement";
 import { installerFenetre } from "./fenetre";
 import { installerFluidite } from "./fluidite";
 import { installerBureau } from "./bureau";
+import { estPrincipale, installerFenetres } from "./fenetres";
 import { lireReglages } from "./pont";
 import { ReglagesPoste } from "./ReglagesPoste";
 import { BandeauMiseAJour } from "./MiseAJour";
@@ -35,7 +36,9 @@ export function Poste() {
     installerDefilementDoux();
     installerFenetre();
     installerFluidite();
-    installerBureau();
+    // Lot F (§POSTE-FENETRES) : le rangement près de l'horloge ne concerne que la fenêtre principale.
+    if (estPrincipale()) installerBureau();
+    installerFenetres();
     // Au démarrage, on ne rouvre pas les réglages même si c'était la dernière page vue (§REPRISE).
     if (location.hash === ADRESSE_REGLAGES) history.replaceState(null, "", "#/");
   }
@@ -72,7 +75,7 @@ export function Poste() {
       <div hidden={reglagesOuverts}>
         <App />
       </div>
-      {!reglagesOuverts && <BandeauMiseAJour />}
+      {!reglagesOuverts && estPrincipale() && <BandeauMiseAJour />}
       {reglagesOuverts && (
         <ReglagesPoste
           dansLOutil

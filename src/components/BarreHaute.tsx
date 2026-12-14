@@ -7,7 +7,7 @@
  * Chaque bouton rond ouvre un petit panneau ; un clic ailleurs ou la touche Échap le referme. Le menu
  * des paramètres est aussi le plan du site : toute nouvelle page doit y trouver sa place.
  */
-import { BoutonPleinEcran, CommandesFenetre } from "../poste/CommandesFenetre";
+import { BoutonNouvelleFenetre, BoutonPleinEcran, CommandesFenetre, estPrincipale } from "../poste/CommandesFenetre";
 import { BoutonMiseAJour } from "../poste/MiseAJour";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { Avatar } from "./Avatar";
@@ -160,7 +160,9 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
 
       <div className="barre__actions" ref={zone}>
         {avant}
-        {__POSTE__ && <BoutonMiseAJour />}
+        {/* Lot F (§POSTE-FENETRES) : les mises à jour se suivent dans la fenêtre principale seulement. */}
+        {__POSTE__ && estPrincipale() && <BoutonMiseAJour />}
+        {__POSTE__ && <BoutonNouvelleFenetre />}
         {__POSTE__ && <BoutonPleinEcran />}
         <button
           className={`rond ${nonLues ? "fr-icon-notification-3-fill rond--alerte" : "fr-icon-notification-3-line"}`}

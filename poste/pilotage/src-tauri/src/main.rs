@@ -15,6 +15,7 @@ mod albert;
 mod bureau;
 mod coffre;
 mod edition;
+mod fenetres;
 mod fichiers;
 mod grist;
 mod liaisons;
@@ -403,6 +404,7 @@ fn main() {
             version_logiciel,
             maj_verifier,
             maj_installer,
+            fenetres::ouvrir_fenetre,
             bureau::regler_fond,
             bureau::regler_menu_maj,
             bureau::notifier,

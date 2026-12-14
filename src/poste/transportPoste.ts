@@ -13,7 +13,15 @@
  */
 import { enLignes, Ligne, TableEnColonnes } from "../lib/colonnes";
 import type { Action, Transport } from "../donnees/transport";
-import { grist, gristFichierEnvoyer, gristFichierLire, lireReglages } from "./pont";
+import { ecouter, emettre, grist, gristFichierEnvoyer, gristFichierLire, lireReglages } from "./pont";
+
+/**
+ * Lot F (§POSTE-FENETRES) : après une écriture, cette fenêtre prévient les autres, qui relisent aussitôt
+ * au lieu d'attendre leur prochain tour de Signal. Chaque fenêtre se reconnaît à un numéro tiré au hasard.
+ */
+const EVENEMENT_DONNEES = "poste-donnees";
+const MOI = Math.random().toString(36).slice(2);
+const prevenirLesAutres = () => void emettre(EVENEMENT_DONNEES, { de: MOI }).catch(() => undefined);
 
 /** Intervalle de relecture de Signal, fenêtre visible. */
 export const INTERVALLE_SIGNAL_MS = 4000;
@@ -44,7 +52,11 @@ export const transportPoste: Transport = {
     return r.tables.map((t) => t.id);
   },
   lireTable,
-  appliquer: (actions: Action[]) => appel<{ retValues: unknown[] }>("POST", "apply", actions),
+  async appliquer(actions: Action[]) {
+    const r = await appel<{ retValues: unknown[] }>("POST", "apply", actions);
+    prevenirLesAutres();
+    return r;
+  },
   surChangement(rappel) {
     let derniere: string | null = null;
     let enCours = false;
@@ -67,12 +79,14 @@ export const transportPoste: Transport = {
     };
     void relire();
     window.setInterval(() => void relire(), INTERVALLE_SIGNAL_MS);
+    void ecouter<{ de?: string }>(EVENEMENT_DONNEES, (c) => c?.de !== MOI && rappel()).catch(() => undefined);
   },
   // L'outil se croit « en direct », comme un widget rattaché à Signal : la relecture ci-dessus en tient lieu.
   tableRattachee: () => "Signal",
   async envoyerFichier(fichier) {
     const ids = JSON.parse(await gristFichierEnvoyer(fichier)) as number[];
     if (!Array.isArray(ids) || !Number(ids[0])) throw new Error("Grist n'a pas renvoyé de numéro de pièce jointe.");
+    prevenirLesAutres();
     return Number(ids[0]);
   },
   lireFichier: (id) => gristFichierLire(id),

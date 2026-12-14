@@ -21,7 +21,7 @@ export interface ReglagesPoste {
 
 interface Tauri {
   core: { invoke<T>(commande: string, arguments_?: Record<string, unknown> | Uint8Array, options?: { headers: Record<string, string> }): Promise<T> };
-  event?: { listen<T>(nom: string, rappel: (e: { payload: T }) => void): Promise<() => void> };
+  event?: { listen<T>(nom: string, rappel: (e: { payload: T }) => void): Promise<() => void>; emit?(nom: string, charge?: unknown): Promise<void> };
 }
 
 /**
@@ -42,6 +42,11 @@ function programme(): Tauri | undefined {
 export async function ecouter<T>(nom: string, rappel: (charge: T) => void): Promise<() => void> {
   const ev = programme()?.event;
   return ev ? ev.listen<T>(nom, (e) => rappel(e.payload)) : () => undefined;
+}
+
+/** Prévenir toutes les fenêtres du logiciel (lot F, §POSTE-FENETRES) ; sans effet ailleurs. */
+export async function emettre(nom: string, charge?: unknown): Promise<void> {
+  await programme()?.event?.emit?.(nom, charge);
 }
 
 /** Vrai dans le logiciel du poste (ou au banc qui le simule). */
@@ -124,6 +129,9 @@ export const majVerifier = () => invoquer<{ version: string; notes: string } | n
 
 /** Télécharge et installe la mise à jour trouvée ; le logiciel redémarre de lui-même. */
 export const majInstaller = () => invoquer<void>("maj_installer");
+
+/** Lot F (§POSTE-FENETRES) : une page de l'outil dans une nouvelle fenêtre du logiciel. */
+export const ouvrirFenetre = (adresse: string, titre: string) => invoquer<void>("ouvrir_fenetre", { adresse, titre });
 
 // ---------------------------------------------------------------- §POSTE-PONT-BUREAU — Lot C : Windows natif
 

@@ -23,6 +23,7 @@ import { useMagasin } from "../donnees/magasin";
 import { ouvrirConsole } from "../components/Console";
 import { notifierWindows, reglerFond } from "./pont";
 import { SynchroLiaisons } from "./liaisons";
+import { estPrincipale } from "./fenetres";
 
 const CLE_FOND = "dpm-poste-fond";
 const CLE_PREVENU = "dpm-poste-fond-prevenu";
@@ -121,6 +122,8 @@ export const RACCOURCIS: { touches: string; quoi: string }[] = [
   { touches: "Ctrl ,", quoi: "Paramètres" },
   { touches: "F1", quoi: "Aide" },
   { touches: "F11", quoi: "Plein écran fenêtré" },
+  { touches: "Ctrl Maj N", quoi: "Cette page dans une nouvelle fenêtre" },
+  { touches: "Ctrl clic", quoi: "Un lien (un dossier…) dans une nouvelle fenêtre ; ou clic de la molette" },
   { touches: "Alt ←  /  Alt →", quoi: "Page précédente / suivante" },
   { touches: "Échap", quoi: "Fermer une fenêtre comme celle-ci" },
   { touches: "?", quoi: "Cette liste" },
@@ -201,9 +204,10 @@ function Raccourcis() {
 export function BureauPoste() {
   return (
     <>
-      <NotificationsWindows />
+      {/* Lot F (§POSTE-FENETRES) : une seule fenêtre prévient Windows et surveille les fichiers liés. */}
+      {estPrincipale() && <NotificationsWindows />}
       <Raccourcis />
-      <SynchroLiaisons />
+      {estPrincipale() && <SynchroLiaisons />}
     </>
   );
 }

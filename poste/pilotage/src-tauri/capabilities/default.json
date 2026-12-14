@@ -1,9 +1,10 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "La fenêtre de Pilotage DPM : les commandes du logiciel lui-même, et les gestes de la fenêtre (plein écran fenêtré).",
+  "description": "Les fenêtres de Pilotage DPM (la principale et les secondaires, lot F) : les commandes du logiciel lui-même, et les gestes de la fenêtre (plein écran fenêtré).",
   "windows": [
-    "main"
+    "main",
+    "fenetre-*"
   ],
   "permissions": [
     "core:default",
@@ -12,6 +13,8 @@
     "core:window:allow-minimize",
     "core:window:allow-close",
     "core:window:allow-start-dragging",
-    "core:window:allow-internal-toggle-maximize"
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-set-title",
+    "core:window:allow-set-focus"
   ]
 }

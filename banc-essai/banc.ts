@@ -846,6 +846,10 @@ const emettre = (nom: string, payload: unknown) => ecouteurs.get(nom)?.forEach((
       ecouteurs.get(nom)!.add(f);
       return () => ecouteurs.get(nom)?.delete(f);
     },
+    // Lot F (§POSTE-FENETRES) : au banc, une seule fenêtre ; l'événement revient à elle seule.
+    async emit(nom: string, payload: unknown) {
+      emettre(nom, payload);
+    },
   },
   core: {
     async invoke(commande: string, a: Record<string, unknown> | Uint8Array, options?: { headers: Record<string, string> }) {
@@ -965,6 +969,7 @@ const emettre = (nom: string, payload: unknown) => ecouteurs.get(nom)?.forEach((
           return demarrageBanc;
         case "ouvrir_chemin":
         case "ouvrir_lien":
+        case "ouvrir_fenetre":
           console.info("[banc poste]", commande, args);
           return null;
       }

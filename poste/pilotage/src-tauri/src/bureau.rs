@@ -89,9 +89,14 @@ pub fn installer_icone<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
 /// Fermer la fenêtre : la ranger près de l'horloge plutôt que quitter, si l'agent l'a choisi.
 pub fn surveiller_fermeture<R: Runtime>(fenetre: &tauri::Window<R>, e: &WindowEvent) {
     if let WindowEvent::CloseRequested { api, .. } = e {
+        // Lot F (§POSTE-PILOTAGE-FENETRES) : une fenêtre secondaire se ferme pour de bon.
+        if !crate::fenetres::est_principale(fenetre) {
+            return;
+        }
         let app = fenetre.app_handle();
         let fond = app.state::<Fond>();
         if !fond.actif.load(Ordering::Relaxed) {
+            crate::fenetres::fermer_les_autres(app);
             return;
         }
         api.prevent_close();

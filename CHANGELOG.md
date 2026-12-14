@@ -6,6 +6,16 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.59.0 — logiciel pour Windows : plusieurs fenêtres (14 décembre 2026)
+
+- **Ctrl+clic** ou clic de la molette sur un lien de l'outil (une carte de dossier…) l'ouvre dans une
+  nouvelle fenêtre du logiciel ; le bouton **Nouvelle fenêtre** de l'en-tête (ou **Ctrl Maj N**) y ouvre
+  la page affichée. Une page déjà ouverte reprend la main.
+- Les fenêtres se préviennent après chaque modification : ce qui change dans l'une se voit aussitôt
+  dans les autres. Chaque fenêtre porte le nom de sa page et retient sa taille et sa place.
+- La fenêtre principale garde seule les mises à jour, les notifications de Windows, les fichiers liés
+  et le rangement près de l'horloge.
+
 ## 0.58.0 — plusieurs brouillons dans Courriers (14 décembre 2026)
 
 - **Courriers › Nouveau courrier** ne remplace plus le brouillon en cours : il le range dans

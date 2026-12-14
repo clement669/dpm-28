@@ -8,6 +8,7 @@
  */
 import { useEffect, useState } from "react";
 import { basculerSansCadre, estSansCadre, fermerFenetre, reduireFenetre, surSansCadre } from "./fenetre";
+import { estPrincipale, ouvrirDansUneFenetre } from "./fenetres";
 
 export function CommandesFenetre() {
   const [sansCadre, setSansCadre] = useState(estSansCadre);
@@ -41,3 +42,19 @@ export function BoutonPleinEcran() {
     />
   );
 }
+
+/** §POSTE-FENETRES-BOUTON — Lot F : la page affichée dans une nouvelle fenêtre (Ctrl Maj N). */
+export function BoutonNouvelleFenetre() {
+  const [erreur, setErreur] = useState("");
+  return (
+    <button
+      type="button"
+      className="rond fr-icon-window-2-line"
+      title={erreur || "Ouvrir cette page dans une nouvelle fenêtre (Ctrl Maj N, ou Ctrl+clic sur un lien)"}
+      aria-label="Ouvrir cette page dans une nouvelle fenêtre"
+      onClick={() => void ouvrirDansUneFenetre().then(() => setErreur(""), (e: Error) => setErreur(`La fenêtre n'a pas pu s'ouvrir : ${e.message}`))}
+    />
+  );
+}
+
+export { estPrincipale };

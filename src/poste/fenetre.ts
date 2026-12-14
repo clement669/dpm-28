@@ -9,6 +9,8 @@
  * fermer) passent dans l'en-tête de l'outil (§POSTE-COMMANDES-FENETRE), qui sert aussi à la déplacer.
  * Bascule : F11, ou les réglages du poste. Le choix est retenu sur le poste.
  */
+import { estPrincipale } from "./fenetres";
+
 const CLE = "dpm-poste-sans-cadre";
 
 interface FenetreTauri {
@@ -28,7 +30,8 @@ export const estSansCadre = () => document.documentElement.classList.contains("s
 async function appliquer(sansCadre: boolean) {
   document.documentElement.classList.toggle("sans-cadre", sansCadre);
   try {
-    localStorage.setItem(CLE, sansCadre ? "oui" : "non");
+    // Le choix retenu est celui de la fenêtre principale (§POSTE-FENETRES).
+    if (estPrincipale()) localStorage.setItem(CLE, sansCadre ? "oui" : "non");
   } catch {
     /* rien à retenir */
   }
@@ -57,7 +60,7 @@ export function installerFenetre() {
   } catch {
     /* rien de retenu */
   }
-  if (retenu) void appliquer(true);
+  if (retenu && estPrincipale()) void appliquer(true);
   document.addEventListener("keydown", (e) => {
     if (e.key === "F11") {
       e.preventDefault();

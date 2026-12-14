@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-933 repères, en 122 domaines.
+935 repères, en 122 domaines.
 
 ## ACADEMIE
 
@@ -1030,6 +1030,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-ECRAN-MAJ` | 0.9.1 : l'écran d'installation d'une mise à jour, aux couleurs de l'outil, à la | `src/poste/MiseAJour.tsx` |
 | `§POSTE-ECRAN-REGLAGES` | Les réglages du logiciel du poste : l'adresse du document, la clé Grist, la clé | `src/poste/ReglagesPoste.tsx` |
 | `§POSTE-FENETRE` | Le « plein écran fenêtré » du logiciel pour Windows : sans barre de titre, agrandie. | `src/poste/fenetre.ts` |
+| `§POSTE-FENETRES` | Lot F : une page de l'outil dans une autre fenêtre du logiciel. | `src/poste/fenetres.ts` |
+| `§POSTE-FENETRES-BOUTON` | Lot F : la page affichée dans une nouvelle fenêtre (Ctrl Maj N). | `src/poste/CommandesFenetre.tsx` |
 | `§POSTE-FLUIDITE` | Lot A du logiciel pour Windows : des mouvements plus doux, sans rien changer au widget. | `src/poste/fluidite.ts` |
 | `§POSTE-LECTURES` | Pour le logiciel du poste (poste/pilotage) : lire l'adresse d'un document Grist, et | `src/lib/poste.ts` |
 | `§POSTE-LECTURES-VERDICT` | Ce que veut dire la réponse d'une vérification. | `src/lib/poste.ts` |
