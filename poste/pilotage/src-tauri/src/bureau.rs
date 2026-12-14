@@ -4,7 +4,8 @@
 // §POSTE-PILOTAGE-BUREAU — Lot C : le logiciel à sa place dans Windows.
 //
 //   - une icône près de l'horloge (zone de notification) : un clic rouvre la fenêtre, le clic droit
-//     propose « Ouvrir » et « Quitter » ;
+//     propose « Ouvrir », « Rechercher une mise à jour » (puis « Mettre à jour vers … » quand une
+//     version attend, §POSTE-MENU-MAJ) et « Quitter » ;
 //   - fermer la fenêtre la range près de l'horloge, si l'agent le veut (réglage du poste, oui par défaut) :
 //     le logiciel continue de surveiller le document et peut prévenir ;
 //   - les notifications de Windows (le petit cadre en bas à droite de l'écran) ;
@@ -12,7 +13,7 @@
 // La taille et la place de la fenêtre sont retenues par le module officiel « window-state » (main.rs).
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use tauri::menu::{Menu, MenuItem};
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, Runtime, WindowEvent};
 use tauri_plugin_autostart::ManagerExt;
@@ -39,11 +40,25 @@ pub fn montrer<R: Runtime>(app: &AppHandle<R>) {
     }
 }
 
+/// Le menu de l'icône ; avec une version en attente, « Mettre à jour vers … » s'y ajoute.
+fn menu_icone<R: Runtime>(app: &AppHandle<R>, version: Option<&str>) -> tauri::Result<Menu<R>> {
+    let ouvrir = MenuItem::with_id(app, "ouvrir", "Ouvrir Pilotage DPM", true, None::<&str>)?;
+    let chercher = MenuItem::with_id(app, "maj-verifier", "Rechercher une mise à jour", true, None::<&str>)?;
+    let quitter = MenuItem::with_id(app, "quitter", "Quitter Pilotage DPM", true, None::<&str>)?;
+    let trait_ = PredefinedMenuItem::separator(app)?;
+    let trait2 = PredefinedMenuItem::separator(app)?;
+    match version {
+        Some(v) => {
+            let installer = MenuItem::with_id(app, "maj-installer", format!("Mettre à jour vers la version {v}"), true, None::<&str>)?;
+            Menu::with_items(app, &[&ouvrir, &trait_, &installer, &chercher, &trait2, &quitter])
+        }
+        None => Menu::with_items(app, &[&ouvrir, &trait_, &chercher, &trait2, &quitter]),
+    }
+}
+
 /// L'icône près de l'horloge, et son menu.
 pub fn installer_icone<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
-    let ouvrir = MenuItem::with_id(app, "ouvrir", "Ouvrir Pilotage DPM", true, None::<&str>)?;
-    let quitter = MenuItem::with_id(app, "quitter", "Quitter Pilotage DPM", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&ouvrir, &quitter])?;
+    let menu = menu_icone(app, None)?;
     let mut icone = TrayIconBuilder::with_id("pilotage-dpm")
         .tooltip("Pilotage DPM")
         .menu(&menu)
@@ -51,6 +66,12 @@ pub fn installer_icone<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
         .on_menu_event(|app, e| match e.id.as_ref() {
             "ouvrir" => montrer(app),
             "quitter" => app.exit(0),
+            // §POSTE-MENU-MAJ — 0.55.3 : l'interface fait la recherche ou l'installation (toast, écran
+            // d'installation), comme depuis le bouton de l'en-tête.
+            quoi @ ("maj-verifier" | "maj-installer") => {
+                montrer(app);
+                let _ = app.emit("poste-menu-maj", if quoi == "maj-verifier" { "verifier" } else { "installer" });
+            }
             _ => {}
         })
         .on_tray_icon_event(|icone, e| {
@@ -113,4 +134,19 @@ pub fn regler_demarrage_auto(app: AppHandle, actif: bool) -> Result<bool, String
     let a = app.autolaunch();
     if actif { a.enable() } else { a.disable() }.map_err(|e| e.to_string())?;
     Ok(a.is_enabled().unwrap_or(false))
+}
+
+/// §POSTE-MENU-MAJ — L'interface dit si une version attend : le menu de l'icône et son infobulle suivent.
+#[tauri::command]
+pub fn regler_menu_maj(app: AppHandle, version: Option<String>) -> Result<(), String> {
+    let menu = menu_icone(&app, version.as_deref()).map_err(|e| e.to_string())?;
+    if let Some(icone) = app.tray_by_id("pilotage-dpm") {
+        icone.set_menu(Some(menu)).map_err(|e| e.to_string())?;
+        let bulle = match &version {
+            Some(v) => format!("Pilotage DPM · version {v} disponible"),
+            None => "Pilotage DPM".to_string(),
+        };
+        icone.set_tooltip(Some(bulle)).map_err(|e| e.to_string())?;
+    }
+    Ok(())
 }

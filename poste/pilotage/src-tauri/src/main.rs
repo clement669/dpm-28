@@ -404,6 +404,7 @@ fn main() {
             maj_verifier,
             maj_installer,
             bureau::regler_fond,
+            bureau::regler_menu_maj,
             bureau::notifier,
             bureau::demarrage_auto,
             bureau::regler_demarrage_auto,

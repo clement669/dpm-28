@@ -6,6 +6,13 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.55.3 — les mises à jour depuis l'icône près de l'horloge (14 décembre 2026)
+
+- **Logiciel pour Windows** : le clic droit sur l'icône de Pilotage DPM, près de l'horloge, propose
+  **Rechercher une mise à jour** ; quand une version attend, **Mettre à jour vers la version …**
+  s'y ajoute, et l'infobulle de l'icône le dit. La fenêtre se rouvre pour montrer la réponse ou
+  l'avancement de l'installation.
+
 ## 0.55.2 — le toast des mises à jour en haut à droite (14 décembre 2026)
 
 - **Logiciel pour Windows** : le toast des mises à jour apparaît en haut à droite, juste sous

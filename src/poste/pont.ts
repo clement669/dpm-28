@@ -128,6 +128,9 @@ export const majInstaller = () => invoquer<void>("maj_installer");
 // ---------------------------------------------------------------- §POSTE-PONT-BUREAU — Lot C : Windows natif
 
 /** Fermer la fenêtre la range-t-elle près de l'horloge ? « prevenir » : le dire, la première fois. */
+/** §POSTE-MENU-MAJ — 0.55.3 : la version en attente, pour le menu de l'icône près de l'horloge. */
+export const reglerMenuMaj = (version: string | null) => invoquer<void>("regler_menu_maj", { version });
+
 export const reglerFond = (actif: boolean, prevenir: boolean) => invoquer<void>("regler_fond", { actif, prevenir });
 
 /** Une notification de Windows. */

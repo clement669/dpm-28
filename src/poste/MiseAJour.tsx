@@ -13,7 +13,7 @@ import { CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useStat
 import journal from "../../CHANGELOG.md?raw";
 import { Ligne } from "../components/Markdown";
 import { comparerVersions, lireJournal, pointsLisibles, VersionPubliee } from "../lib/feuilleDeRoute";
-import { ecouter, majInstaller, majVerifier, versionLogiciel } from "./pont";
+import { ecouter, majInstaller, majVerifier, reglerMenuMaj, versionLogiciel } from "./pont";
 
 /** 0.9.1 : la version en cours d'installation, retenue pour le dire au redémarrage (§POSTE-MAJ-FAITE). */
 const CLE_INSTALLEE = "dpm-poste-maj-installee";
@@ -218,11 +218,22 @@ export function BandeauMiseAJour() {
     const t = window.setTimeout(() => void verifierMaj(false), DELAI_DEMARRAGE_MS);
     const i = window.setInterval(() => void verifierMaj(false), INTERVALLE_MS);
     versionLogiciel().then(setVersion, () => setVersion(""));
+    // §POSTE-MENU-MAJ — Le menu de l'icône près de l'horloge : « Rechercher… », « Mettre à jour vers… ».
+    const fin = ecouter<string>("poste-menu-maj", (quoi) => {
+      const e = instantane.etat;
+      if (quoi === "installer" && e.phase === "disponible") void installerMaj(e.version, e.notes);
+      else void verifierMaj(true);
+    });
     return () => {
       window.clearTimeout(t);
       window.clearInterval(i);
+      void fin.then((f) => f());
     };
   }, []);
+  const attente = etat.phase === "disponible" ? etat.version : null;
+  useEffect(() => {
+    reglerMenuMaj(attente).catch(() => undefined);
+  }, [attente]);
   useEffect(() => {
     setSortie(false);
     setFerme(-1);
