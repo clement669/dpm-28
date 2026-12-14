@@ -37,6 +37,9 @@ import { VueEnTete } from "./VueEnTete";
 import { couleurCurseur, DOCUMENT_VIDE, Presence, presencesActives, Procedure, texteDuDocument, versLigneJournal, versPresence } from "../lib/procedures";
 import { Remarque } from "../lib/redaction";
 import { Ancre, BulleCorrection, useCorrecteur } from "./Correcteur";
+import { ContexteEditeur, EditeurContexte, useMenuChamps, VueChamp } from "./EditeurCourrier";
+import { cleChamp, composerDestinataires, Correspondances, fusionner } from "../lib/publipostage";
+import { useFichesAnnuaire } from "../ecrans/Annuaire";
 import { appliquerSoulignes, extensionCorrecteur, Souligne, texteDuDocument as texteCorrecteur, versSoulignes } from "./ExtensionCorrecteur";
 
 /** Une écriture de collègue dans le paragraphe où l'on vient soi-même d'écrire. */
@@ -51,6 +54,8 @@ export interface Partage {
 export interface ActionsEcrit {
   insererImages(fichiers: File[]): void;
   insererEnTete(): void;
+  /** 0.50.0 : la valeur d'un champ pour l'établissement choisi (« «Commune» » sans lui), pour le Word. */
+  valeurChamp(jeton: string): string;
 }
 
 export interface SuiviEdition {
@@ -76,6 +81,42 @@ const PHOTO_CALME_MS = 8000;
 const SECOURS_MS = 3000;
 
 const secondes = () => Math.floor(Date.now() / 1000);
+const DECLENCHEURS = ["/", "{", "«"] as const;
+
+/**
+ * §CHAMP-REMPLIR — 0.50.0 : l'établissement pour lequel les champs d'un document se remplissent
+ * (« Remplir pour », dans le ruban), et les correspondances des champs inconnus. Les deux vivent
+ * dans les réglages du document : toute l'équipe voit les mêmes valeurs, et le Word les reprend.
+ */
+export interface DestinataireDocument {
+  cle: string;
+  nom: string;
+}
+
+function useContexteChamps(editor: Editor | null): ContexteEditeur {
+  const lu = useEditorState({
+    editor,
+    selector: ({ editor: e }) => JSON.stringify([e?.state.doc.attrs.destinataire ?? null, e?.state.doc.attrs.correspondances ?? null]),
+  });
+  const [dest, corr] = JSON.parse(lu ?? "[null,null]") as [DestinataireDocument | null, Correspondances | null];
+  const fiches = useFichesAnnuaire();
+  const options = useMemo(() => ({ maireAuMasculin: false, date: new Date() }), []);
+  const destinataire = useMemo(() => {
+    const f = dest && fiches.find((x) => x.cle === dest.cle);
+    return f ? composerDestinataires([f], fiches, false).destinataires[0] ?? null : null;
+  }, [dest?.cle, fiches]); // eslint-disable-line react-hooks/exhaustive-deps
+  return {
+    correspondances: corr ?? {},
+    valeurs: Boolean(destinataire),
+    destinataire,
+    options,
+    onCorrespondance: (nom, cible) => {
+      if (!editor) return;
+      const n = { ...(corr ?? {}), [cleChamp(nom)]: cible ?? "" };
+      editor.view.dispatch(editor.state.tr.setDocAttribute("correspondances", n));
+    },
+  };
+}
 
 /* ------------------------------------------------------------------------------------------------
  * Curseurs des collègues et paragraphe partagé : de simples décorations.
@@ -310,9 +351,13 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
   const photographierRef = useRef<(final: boolean) => Promise<void>>(async () => undefined);
   const presenceRef = useRef<{ ecrire: () => void }>({ ecrire: () => undefined });
 
+  const valeurChampRef = useRef<(jeton: string) => string>((j) => `«${j}»`);
+  // 0.50.0 : le menu des champs (§CHAMP-MENU), ouvert par « / », « { » ou « « » (§CHAMP-BARRE).
+  const { extension: suggestionChamps, menu: menuChamps } = useMenuChamps(undefined, "corps", DECLENCHEURS);
   const extensions = useMemo(
     () => [
-      ...extensionsProcedure({ image: ReactNodeViewRenderer(VueImage), enTete: ReactNodeViewRenderer(VueEnTete) }),
+      ...extensionsProcedure({ image: ReactNodeViewRenderer(VueImage), enTete: ReactNodeViewRenderer(VueEnTete), champ: ReactNodeViewRenderer(VueChamp, { as: "span" }) }),
+      suggestionChamps,
       Placeholder.configure({ placeholder: "Écrivez ici…", showOnlyCurrent: true }),
       extensionCorrecteur(surClic),
       Extension.create({
@@ -320,7 +365,7 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
         addProseMirrorPlugins: () => [greffonCollaboration(photo.version, client), greffonPresence()],
       }),
     ],
-    [photo.version, client],
+    [photo.version, client, suggestionChamps],
   );
 
   // Les images : préparées (réduites), rangées dans Grist, puis insérées là où l'on était.
@@ -346,6 +391,7 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
     }
   };
   actionsRef.current = {
+    valeurChamp: (j) => valeurChampRef.current(j),
     insererImages: (f) => void insererImages(editeurRef.current?.state.selection.from ?? 0, f),
     insererEnTete: () => {
       const e = editeurRef.current;
@@ -643,9 +689,14 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
   }, [editor, relire, corrige, correcteur.version]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const echelle = useEchelleEnTete(reglages);
+  const champs = useContexteChamps(editor);
+  valeurChampRef.current = (j) => (champs.destinataire ? fusionner(`«${j}»`, champs.destinataire, champs.options, champs.correspondances) : `«${j}»`);
   return (
     <div ref={echelle} className="procedure__editeur" style={styleFeuille(reglages)}>
-      <EditorContent editor={editor} />
+      <EditeurContexte.Provider value={champs}>
+        <EditorContent editor={editor} />
+      </EditeurContexte.Provider>
+      {menuChamps}
       {bulle && editor && (
         <BulleCorrection
           remarques={bulle.ici.map((x) => x.r)}

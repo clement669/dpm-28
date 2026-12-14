@@ -24,7 +24,8 @@
  *   - Le ruban (§COURRIERS-RUBAN) agit sur la zone où se trouve le curseur (objet, corps ou
  *     signature), et montre l'état du texte sélectionné (gras, liste…).
  */
-import { Editor, Extension, InputRule, JSONContent, Node, PasteRule } from "@tiptap/core";
+import { Editor, Extension, JSONContent, Node } from "@tiptap/core";
+import { NoeudChampBase } from "../lib/noeudChamp";
 import { Placeholder } from "@tiptap/extensions";
 import { PluginKey } from "@tiptap/pm/state";
 import { EditorContent, NodeViewWrapper, ReactNodeViewProps, ReactNodeViewRenderer, useEditor, useEditorState } from "@tiptap/react";
@@ -66,7 +67,7 @@ export const EditeurContexte = createContext<ContexteEditeur>({
 });
 
 /** La valeur d'un champ pour le destinataire, sur une ligne. */
-function valeurEnLigne(jeton: string, ctx: ContexteEditeur): string | null {
+export function valeurEnLigne(jeton: string, ctx: ContexteEditeur): string | null {
   if (!ctx.destinataire) return null;
   return fusionner(`«${jeton}»`, ctx.destinataire, ctx.options, ctx.correspondances).replace(/\n+/g, " · ");
 }
@@ -137,69 +138,15 @@ export function versTexte(doc: JSONContent): string {
 // Le nœud « champ »
 
 /** Un champ tapé d'une traite (« «Commune» », « <<Commune>> », « {Commune} ») devient une étiquette. */
-const MOTIFS_SAISIE = [/«([^«»\n]{1,80})»$/, /<<([^<>\n]{1,80})>>$/, /\{([^{}\n]{1,80})\}$/];
-const MOTIFS_COLLAGE = [/«([^«»\n]{1,80})»/g, /<<([^<>\n]{1,80})>>/g, /\{([^{}\n]{1,80})\}/g];
-
-/** Une accolade n'a pas l'usage d'un guillemet : « {texte} » n'est un champ que s'il est connu, ou un accord. */
-const champAccepte = (interieur: string, motif: RegExp) => {
-  const j = lireJeton(interieur);
-  if (j.sorte === "texte") return false;
-  if (motif.source.startsWith("\\{")) return j.sorte === "champ" || j.sorte === "accord";
-  return true;
-};
-
-/** §COURRIERS-EDITEUR-CHAMP — Le nœud ProseMirror d'un champ : en ligne, atomique, déplaçable. */
-const NoeudChamp = Node.create({
-  name: "champ",
-  group: "inline",
-  inline: true,
-  atom: true,
-  selectable: true,
-  draggable: true,
-  addAttributes() {
-    return { jeton: { default: "" } };
-  },
-  parseHTML() {
-    return [{ tag: "span[data-champ]", getAttrs: (el) => ({ jeton: (el as HTMLElement).getAttribute("data-champ") ?? "" }) }];
-  },
-  renderHTML({ node }) {
-    return ["span", { "data-champ": node.attrs.jeton }, `«${node.attrs.jeton}»`];
-  },
-  // Copié vers un autre logiciel, un champ garde ses chevrons : on le retrouve en le recollant.
-  renderText({ node }) {
-    return `«${node.attrs.jeton}»`;
-  },
+/** §COURRIERS-EDITEUR-CHAMP — Le champ (§CHAMP-NOEUD), avec son étiquette à l'écran. */
+export const NoeudChamp = NoeudChampBase.extend({
   addNodeView() {
     return ReactNodeViewRenderer(VueChamp, { as: "span" });
-  },
-  addInputRules() {
-    return MOTIFS_SAISIE.map(
-      (find) =>
-        new InputRule({
-          find,
-          handler: ({ state, range, match }) => {
-            if (!champAccepte(match[1], find)) return null;
-            state.tr.replaceWith(range.from, range.to, this.type.create({ jeton: match[1] }));
-          },
-        }),
-    );
-  },
-  addPasteRules() {
-    return MOTIFS_COLLAGE.map(
-      (find) =>
-        new PasteRule({
-          find,
-          handler: ({ state, range, match }) => {
-            if (!champAccepte(match[1], find)) return null;
-            state.tr.replaceWith(range.from, range.to, this.type.create({ jeton: match[1] }));
-          },
-        }),
-    );
   },
 });
 
 /** L'étiquette d'un champ, telle qu'on la voit dans le texte, et sa bulle au clic. */
-function VueChamp({ node, updateAttributes, deleteNode, selected, editor }: ReactNodeViewProps) {
+export function VueChamp({ node, updateAttributes, deleteNode, selected, editor }: ReactNodeViewProps) {
   const ctx = useContext(EditeurContexte);
   const jeton = String(node.attrs.jeton ?? "");
   const j = lireJeton(jeton, ctx.correspondances);
@@ -463,19 +410,21 @@ interface Pont {
 }
 
 /** §COURRIERS-EDITEUR-SUGGESTION — Deux déclencheurs, « { » et « « », un seul menu. */
-function extensionSuggestion(pont: RefObject<Pont>, contexte: RefObject<(() => ContexteFixe) | undefined>, zone: ContexteSuggestion["zone"]) {
+function extensionSuggestion(pont: RefObject<Pont>, contexte: RefObject<(() => ContexteFixe) | undefined>, zone: ContexteSuggestion["zone"], declencheurs: readonly string[] = ["{", "«"]) {
   return Extension.create({
     name: "suggestionChamps",
     addProseMirrorPlugins() {
-      return (["{", "«"] as const).map((char) => {
-        const cle = new PluginKey(`champs-${char === "{" ? "accolade" : "chevron"}`);
+      return declencheurs.map((char) => {
+        const cle = new PluginKey(`champs-${char === "{" ? "accolade" : char === "«" ? "chevron" : "barre"}`);
         return Suggestion<Proposition, Proposition>({
           editor: this.editor,
           char,
           pluginKey: cle,
-          allowSpaces: true,
+          // 0.50.0 : « / » (§CHAMP-BARRE) ne s'ouvre qu'en début de mot, et se referme à l'espace :
+          // « et/ou » ou une date « 12/03 » restent du texte.
+          allowSpaces: char !== "/",
           // « l'«Établissement» », « («Commune») » : le déclencheur peut suivre n'importe quoi.
-          allowedPrefixes: null,
+          allowedPrefixes: char === "/" ? [" ", "\u00a0", "("] : null,
           decorationClass: "suggestion-en-cours",
           items: ({ query, editor }) => {
             const fixe = contexte.current?.();
@@ -556,6 +505,63 @@ function MenuSuggestion({ etat, indice, onIndice }: { etat: EtatSuggestion; indi
   );
 }
 
+/**
+ * §CHAMP-MENU — Le menu des champs d'un éditeur : son extension (les déclencheurs) et ce qu'il
+ * affiche. Courriers l'ouvre par « { » et « « » ; Rédiger aussi par « / » (0.50.0).
+ */
+export function useMenuChamps(contexte: (() => ContexteFixe) | undefined, zone: ContexteSuggestion["zone"], declencheurs: readonly string[] = ["{", "«"]) {
+  const contexteRef = useRef(contexte);
+  contexteRef.current = contexte;
+  const [sugg, setSugg] = useState<EtatSuggestion | null>(null);
+  const [indice, setIndice] = useState(0);
+  const etatRef = useRef({ sugg, indice });
+  etatRef.current = { sugg, indice };
+  const pont = useRef<Pont>({
+    maj: (p) => {
+      if (!p || !p.items.length) {
+        setSugg(null);
+        return;
+      }
+      setSugg((avant) => {
+        if (!avant || avant.items.length !== p.items.length) setIndice(0);
+        return { items: p.items, rect: p.clientRect?.() ?? null, choisir: (x) => p.command(x) };
+      });
+    },
+    touche: (e, sortir) => {
+      const { sugg: s, indice: i } = etatRef.current;
+      if (!s || !s.items.length) return false;
+      if (e.key === "ArrowDown") {
+        setIndice((i + 1) % s.items.length);
+        return true;
+      }
+      if (e.key === "ArrowUp") {
+        setIndice((i - 1 + s.items.length) % s.items.length);
+        return true;
+      }
+      if (e.key === "Enter" || e.key === "Tab") {
+        const p = s.items[i];
+        if (p && p.sorte !== "aide-accord") {
+          s.choisir(p);
+          return true;
+        }
+        return false;
+      }
+      if (e.key === "Escape") {
+        // On referme pour de bon : le menu, et la recherche en cours dans l'éditeur.
+        etatRef.current = { sugg: null, indice: 0 };
+        setSugg(null);
+        sortir();
+        return true;
+      }
+      return false;
+    },
+  });
+
+  // L'extension se crée une fois pour toutes.
+  const extension = useMemo(() => extensionSuggestion(pont, contexteRef, zone, declencheurs), [zone, declencheurs.join("")]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { extension, ouvert: Boolean(sugg), menu: sugg ? <MenuSuggestion etat={sugg} indice={Math.min(indice, sugg.items.length - 1)} onIndice={setIndice} /> : null };
+}
+
 // ---------------------------------------------------------------------------
 // L'éditeur
 
@@ -610,10 +616,6 @@ export function EditeurRiche({
   };
   const contexteRef = useRef(contexte);
   contexteRef.current = contexte;
-  const [sugg, setSugg] = useState<EtatSuggestion | null>(null);
-  const [indice, setIndice] = useState(0);
-  const etatRef = useRef({ sugg, indice });
-  etatRef.current = { sugg, indice };
   const dernierTexte = useRef(valeur);
   const changer = useRef(onChange);
   changer.current = onChange;
@@ -622,47 +624,7 @@ export function EditeurRiche({
   const actif = useRef(onActif);
   actif.current = onActif;
 
-  const pont = useRef<Pont>({
-    maj: (p) => {
-      if (!p || !p.items.length) {
-        setSugg(null);
-        return;
-      }
-      setSugg((avant) => {
-        if (!avant || avant.items.length !== p.items.length) setIndice(0);
-        return { items: p.items, rect: p.clientRect?.() ?? null, choisir: (x) => p.command(x) };
-      });
-    },
-    touche: (e, sortir) => {
-      const { sugg: s, indice: i } = etatRef.current;
-      if (!s || !s.items.length) return false;
-      if (e.key === "ArrowDown") {
-        setIndice((i + 1) % s.items.length);
-        return true;
-      }
-      if (e.key === "ArrowUp") {
-        setIndice((i - 1 + s.items.length) % s.items.length);
-        return true;
-      }
-      if (e.key === "Enter" || e.key === "Tab") {
-        const p = s.items[i];
-        if (p && p.sorte !== "aide-accord") {
-          s.choisir(p);
-          return true;
-        }
-        return false;
-      }
-      if (e.key === "Escape") {
-        // On referme pour de bon : le menu, et la recherche en cours dans l'éditeur.
-        etatRef.current = { sugg: null, indice: 0 };
-        setSugg(null);
-        sortir();
-        return true;
-      }
-      return false;
-    },
-  });
-
+  const { extension: suggestionChamps, menu: menuChamps, ouvert: suggOuvert } = useMenuChamps(contexte, zone);
   const extensions = useMemo(
     () => [
       StarterKit.configure({
@@ -681,7 +643,7 @@ export function EditeurRiche({
       ...(uneLigne ? [DocumentUneLigne] : []),
       Placeholder.configure({ placeholder }),
       NoeudChamp,
-      extensionSuggestion(pont, contexteRef, zone),
+      suggestionChamps,
       extensionCorrecteur(surClic),
       Extension.create({
         name: "entreeUneLigne",
@@ -780,8 +742,8 @@ export function EditeurRiche({
   return (
     <div className="editeur-riche">
       <EditorContent editor={editor} />
-      {sugg && <MenuSuggestion etat={sugg} indice={Math.min(indice, sugg.items.length - 1)} onIndice={setIndice} />}
-      {bulle && !sugg && (
+      {menuChamps}
+      {bulle && !suggOuvert && (
         <BulleCorrection
           remarques={bulle.ici.map((x) => x.r)}
           ancre={bulle.ancre}

@@ -49,7 +49,7 @@ import { octetsImage } from "../technique/images";
 import { lignesDuSuivi } from "../components/VueEnTete";
 
 /** Le texte tel qu'il est à l'écran, téléchargé en Word (§ECRITS-WORD). */
-async function telechargerWord(editeur: Editor | null, titre: string, papier: PapierEnTete, agents: Agent[]) {
+async function telechargerWord(editeur: Editor | null, titre: string, papier: PapierEnTete, agents: Agent[], champ?: (jeton: string) => string) {
   if (!editeur) return;
   const json = editeur.getJSON();
   // Les images (et le bloc-marque, s'il y a un en-tête) sont relues avant l'export.
@@ -63,6 +63,7 @@ async function telechargerWord(editeur: Editor | null, titre: string, papier: Pa
   const octets = docxDepuisDocument(json, titre, {
     images,
     icones,
+    champ,
     enTete: (a) => ({
       service: a.service ?? papier.service,
       suivi: lignesDuSuivi(a, papier, agents),
@@ -514,7 +515,7 @@ function PageProcedure({ p }: { p: Procedure }) {
             {(nonLu > 0 || messages > 0) && <span className="fr-sr-only">{nonLu ? ` : ${nonLu} message(s) non lu(s)` : ` : ${messages} message(s)`}</span>}
             {(nonLu > 0 || messages > 0) && <span className={`pastille-nombre${nonLu ? " pastille-nombre--nouveau" : ""}`} aria-hidden="true">{nonLu || messages}</span>}
           </button>
-          <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-file-download-line fr-btn--icon-left" title="Télécharger en Word (.docx)" onClick={() => void telechargerWord(editeurRef.current, p.titre, lirePapier(m.configuration[CLE_PAPIER]), m.agents)}>Word</button>
+          <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-file-download-line fr-btn--icon-left" title="Télécharger en Word (.docx)" onClick={() => void telechargerWord(editeurRef.current, p.titre, lirePapier(m.configuration[CLE_PAPIER]), m.agents, actionsRef.current?.valeurChamp)}>Word</button>
           <button
             type="button"
             className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-file-pdf-line fr-btn--icon-left"

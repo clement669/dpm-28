@@ -59,6 +59,8 @@ export interface Ressources {
   /** 0.29.8 : les icônes dessinées en PNG, par clé « couleur|dessin » (voir iconesDuDocument). */
   icones?: Map<string, ImageWord>;
   enTete?: (a: AttrsEnTete) => EnTeteResolu;
+  /** 0.50.0 : la valeur d'un champ (§CHAMP-REMPLIR) ; sans elle, le champ reste « «Nom» ». */
+  champ?: (jeton: string) => string;
 }
 
 const W =
@@ -179,7 +181,9 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
           const cm = (taille * 1.15) / 28.3465;
           return dessin(rid, cm, cm, String(n.attrs?.libelle ?? ""), null, "");
         }
-        if (n.type !== "text" || !n.text) return "";
+        // 0.50.0 : un champ devient son texte, sur plusieurs lignes au besoin (une adresse).
+        const texte = n.type === "champ" ? (ressources.champ?.(String(n.attrs?.jeton ?? "")) ?? `«${String(n.attrs?.jeton ?? "")}»`) : n.text;
+        if ((n.type !== "text" && n.type !== "champ") || !texte) return "";
         const m = new Map((n.marks ?? []).map((x) => [x.type, x.attrs ?? {}]));
         const lien = m.get("link")?.href;
         const style = m.get("textStyle") ?? {};
@@ -189,7 +193,10 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
         const rPr =
           `<w:rPr>${lien ? '<w:rStyle w:val="Hyperlink"/>' : ""}${police ? rFonts(police) : ""}${m.has("bold") ? "<w:b/>" : ""}${m.has("italic") ? "<w:i/>" : ""}` +
           `${couleur && !lien ? `<w:color w:val="${couleur}"/>` : ""}${taille ? `<w:sz w:val="${demiPoints(taille)}"/><w:szCs w:val="${demiPoints(taille)}"/>` : ""}${m.has("underline") && !lien ? '<w:u w:val="single"/>' : ""}</w:rPr>`;
-        const r = `<w:r>${rPr}<w:t xml:space="preserve">${echapper(n.text)}</w:t></w:r>`;
+        const r = texte
+          .split("\n")
+          .map((l, i) => `<w:r>${rPr}${i ? "<w:br/>" : ""}<w:t xml:space="preserve">${echapper(l)}</w:t></w:r>`)
+          .join("");
         if (typeof lien !== "string" || !/^(https?:|mailto:|tel:)/i.test(lien)) return r;
         liens.push(lien);
         return `<w:hyperlink r:id="rIdLien${liens.length}">${r}</w:hyperlink>`;

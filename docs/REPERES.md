@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-897 repères, en 118 domaines.
+902 repères, en 119 domaines.
 
 ## ACADEMIE
 
@@ -291,6 +291,15 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CARTE-SURVOL-PROCHE` | Très près (zoom 12 et plus), une zone couvre souvent toute la vue : la colorer au | `src/ecrans/Carte.tsx` |
 | `§CARTE-VOISINAGES` | Les communes voisines, à 150 m près, pour que deux zones contiguës n'aient pas la même couleur. | `src/lib/geo.ts` |
 
+## CHAMP
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§CHAMP-MENU` | Le menu des champs d'un éditeur : son extension (les déclencheurs) et ce qu'il | `src/components/EditeurCourrier.tsx` |
+| `§CHAMP-NOEUD` | Version 0.50.0 : le champ d'un courrier (« «Formule d'appel» », un accord…), | `src/lib/noeudChamp.ts` |
+| `§CHAMP-REMPLIR` | 0.50.0 : l'établissement pour lequel les champs d'un document se remplissent | `src/components/EditeurProcedure.tsx` |
+| `§CHAMP-RUBAN` | Version 0.50.0 : les champs dans le ruban de « Rédiger ». | `src/components/RemplirPour.tsx` |
+
 ## CHIFFREMENT
 
 | Repère | De quoi il s'agit | Fichier |
@@ -411,7 +420,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§COURRIERS-COURRIELS` | L'envoi par courriel, un destinataire après l'autre. | `src/components/EnvoiCourriels.tsx` |
 | `§COURRIERS-DESTINATAIRE` | Un destinataire : une fiche de l'annuaire, et pour un courrier par | `src/lib/publipostage.ts` |
 | `§COURRIERS-EDITEUR` | L'éditeur des courriers : un vrai traitement de texte, où les champs sont | `src/components/EditeurCourrier.tsx` |
-| `§COURRIERS-EDITEUR-CHAMP` | Le nœud ProseMirror d'un champ : en ligne, atomique, déplaçable. | `src/components/EditeurCourrier.tsx` |
+| `§COURRIERS-EDITEUR-CHAMP` | Le champ (§CHAMP-NOEUD), avec son étiquette à l'écran. | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-EDITEUR-CONVERSION` | Du format rangé (§COURRIERS-FORMAT) au document ProseMirror, et | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-EDITEUR-SUGGESTION` | Deux déclencheurs, « { » et « « », un seul menu. | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-EN-DUR` | Les valeurs écrites en toutes lettres alors qu'elles changent d'un destinataire | `src/ecrans/Courriers.tsx` |
@@ -1444,6 +1453,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-45` | Tests de la version 0.45 : les données de la DRANE (circonscriptions, TER) et les EPCI. | `src/lib/lot045.test.ts` |
 | `§TESTS-0-46` | Version 0.46.0 (lot D « Fichiers ») : dossier déposé, documents à modifier. | `src/lib/lot046.test.ts` |
 | `§TESTS-0-49` | Les couches superposées de la vue en courbes (§COURBES-COUCHES). | `src/lib/lot049.test.ts` |
+| `§TESTS-0-50` | Les champs dans « Rédiger » (§CHAMP-NOEUD, §CHAMP-REMPLIR). | `src/lib/lot050.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |

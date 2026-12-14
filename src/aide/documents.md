@@ -63,6 +63,14 @@ Le reste (signataire, destinataire, objet) s'écrit comme du texte : alignez-le 
 
 > 💡 Le bloc-marque, l'adresse, l'intitulé, le téléphone et les adresses fonctionnelles de chaque bureau forment le **papier à en-tête** de la division. L'administrateur le règle une fois (bouton **Papier à en-tête…** sur l'en-tête sélectionné) ; le numéro direct d'un agent se compose de l'indicatif réglé ici et de son poste, saisi sur sa fiche. Le bloc-marque peut être le **fichier d'origine en SVG** : l'outil le dessine en très haute définition et rogne ses marges blanches. S'il ne contient que le logo de l'académie, la **mention à droite du bloc-marque** (« Direction des services départementaux… ») s'ajoute derrière un filet vertical, comme sur nos courriers. Filet, écarts, taille de la mention et du nom du service suivent la **largeur du logo** : vous ne réglez que celle-ci (**3,9 cm** dans la charte graphique, bouton « Taille de la charte »), les proportions officielles sont gardées, à l'écran comme dans Word. Si le logo réglé est trop grand pour la page, l'en-tête entier est réduit d'autant : rien ne passe à la ligne.
 
+## Les champs : formule d'appel, établissement, adresse… {#champs}
+
+Tapez **/** (ou cliquez sur **Champ** dans le ruban) : un menu propose les champs de [Courriers](aide:courriers#champs), les mêmes : **Formule d'appel** (« Madame la Directrice »), **Établissement**, **Commune**, **de + commune**, **Adresse postale**, **Fonction**, **UAI**… Tapez quelques lettres pour filtrer (« /comm »), puis **Entrée**. Le champ se pose comme une étiquette, qu'on déplace ou qu'on efface comme un mot. Les accords (« chère|cher ») et les champs tapés entre « » ou { } marchent aussi. La barre ne s'ouvre qu'en début de mot : « et/ou » ou « 12/03 » restent du texte.
+
+**Remplir pour…**, à côté, choisit dans l'annuaire l'école, l'établissement ou la mairie à qui vous écrivez : chaque champ prend aussitôt sa valeur, à l'écran, dans le **Word** et dans le **PDF**. Le choix est celui de tout le document, pour toute l'équipe. **Ne plus remplir** remontre le nom des champs. Un champ inconnu (en rouge) se relie d'un clic à un champ connu.
+
+> 💡 Pour envoyer le même document à plusieurs destinataires, une lettre chacun, Courriers reste l'outil à prendre pour l'instant ; Rédiger le fera aussi à l'étape suivante.
+
 ## Les images {#images}
 
 ![Une image sélectionnée : poignées, alignement, habillage, recadrage](captures/redaction-image.png)

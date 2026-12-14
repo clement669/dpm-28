@@ -8383,3 +8383,15 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .courbes__bulle-territoire { display: flex; align-items: center; gap: 0.375rem; font-weight: 700; font-size: 0.75rem; }
 .courbes__bulle-groupe li { display: flex; align-items: center; gap: 0.375rem; }
 .courbes__bulle-groupe .courbes__bulle-nom { flex: 1; grid-column: auto; }
+
+/* 0.50.0 (§CHAMP-RUBAN) : les champs dans « Rédiger ». */
+.ruban__accolades { font-family: "Courier New", monospace; font-weight: 700; font-size: 0.8125rem; }
+.remplir-pour__nom { display: inline-block; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.remplir-pour__liste { margin: 0.5rem 0 0; padding: 0; list-style: none; max-height: 18rem; overflow: auto; }
+.remplir-pour__liste li::marker { content: none; }
+.remplir-pour__liste button { display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding: 0.375rem 0.5rem; border-radius: 0.25rem; text-align: left; font-size: 0.875rem; }
+.remplir-pour__liste button:hover, .remplir-pour__liste button:focus-visible { background: var(--background-alt-blue-france); }
+.procedure__texte .etiquette-champ { font-size: inherit; }
+/* Dans le PDF et à l'impression, un champ rempli n'est plus qu'un texte. */
+.export-pdf .etiquette-champ--valeur .etiquette-champ__corps { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; color: inherit !important; font: inherit !important; }
+@media print { .procedure__texte .etiquette-champ--valeur .etiquette-champ__corps { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; color: inherit !important; font: inherit !important; } }

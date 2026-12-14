@@ -6,6 +6,15 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.50.0 — les champs de Courriers dans Rédiger (14 décembre 2026)
+
+- **Rédiger** : tapez **/** (ou **Champ** dans le ruban) pour insérer un champ de Courriers : formule
+  d'appel, établissement, commune, « de + commune », adresse postale, fonction, UAI… Le même menu,
+  avec ses suggestions, et les mêmes étiquettes. **Remplir pour…** choisit dans l'annuaire l'école,
+  l'établissement ou la mairie à qui l'on écrit : chaque champ prend sa valeur à l'écran, dans le
+  Word et dans le PDF, pour toute l'équipe. C'est l'étape a de la réunion de Courriers et de
+  Rédiger ; Courriers ne perd rien.
+
 ## 0.49.0 — des couches superposées dans les courbes (14 décembre 2026)
 
 - **Carte scolaire, Courbes en plein écran** : on superpose maintenant **plusieurs mesures** (jusqu'à

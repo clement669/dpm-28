@@ -19,6 +19,7 @@
  */
 import { getSchema, InputRule, mergeAttributes, Node, type AnyExtension, type NodeViewRenderer } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
+import { NoeudChampBase } from "./noeudChamp";
 import TextAlign from "@tiptap/extension-text-align";
 import { Color, FontFamily, FontSize, TextStyle } from "@tiptap/extension-text-style";
 import { Extension } from "@tiptap/core";
@@ -89,6 +90,9 @@ const Racine = Node.create({
       taille: { default: null, rendered: false },
       interligne: { default: null, rendered: false },
       marges: { default: null, rendered: false },
+      // 0.50.0 : l'établissement pour lequel les champs se remplissent (clé de sa fiche d'annuaire).
+      destinataire: { default: null, rendered: false },
+      correspondances: { default: null, rendered: false },
     };
   },
 });
@@ -302,7 +306,7 @@ export const IconeTexte = Node.create({
  * L'ensemble.
  * --------------------------------------------------------------------------------------------- */
 
-export function extensionsProcedure(vues: { image?: NodeViewRenderer; enTete?: NodeViewRenderer } = {}): AnyExtension[] {
+export function extensionsProcedure(vues: { image?: NodeViewRenderer; enTete?: NodeViewRenderer; champ?: NodeViewRenderer } = {}): AnyExtension[] {
   return [
     StarterKit.configure({
       document: false,
@@ -326,6 +330,8 @@ export function extensionsProcedure(vues: { image?: NodeViewRenderer; enTete?: N
     IconeTexte,
     extensionImage(vues.image),
     extensionEnTete(vues.enTete),
+    // 0.50.0 : les champs de Courriers (§CHAMP-NOEUD), étape a de la fusion des deux outils.
+    vues.champ ? NoeudChampBase.extend({ addNodeView: () => vues.champ! }) : NoeudChampBase,
   ];
 }
 
