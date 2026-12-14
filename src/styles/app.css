@@ -8481,16 +8481,19 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
   background: transparent; color: var(--text-action-high-blue-france); box-shadow: inset 0 0 0 1px var(--border-action-high-blue-france);
   transition: transform 0.15s ease, background-color 0.15s ease;
 }
-.maj-toast__bouton:hover { background: var(--background-alt-blue-france); transform: translateY(-1px); }
+/* Le DSFR colore le survol de tout bouton par « background-color: var(--hover-tint) », plus fort que
+   mes sélecteurs : je règle donc --hover-tint et --active-tint, à sa manière, au lieu du fond. */
+.maj-toast__bouton { --hover-tint: var(--background-alt-blue-france-hover); --active-tint: var(--background-alt-blue-france-active); }
+.maj-toast__bouton:hover { transform: translateY(-1px); }
 .maj-toast__bouton:active { transform: scale(0.97); }
-.maj-toast__bouton--plein { background: var(--background-action-high-blue-france); color: var(--text-inverted-blue-france); box-shadow: none; }
-.maj-toast__bouton--plein:hover { background: var(--background-action-high-blue-france-hover); }
+.maj-toast__bouton--plein { background: var(--background-action-high-blue-france); color: var(--text-inverted-blue-france); box-shadow: none; --hover-tint: var(--background-action-high-blue-france-hover); --active-tint: var(--background-action-high-blue-france-active); }
 .maj-toast__fermer {
   display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem;
   border-radius: 50%; color: var(--text-mention-grey); transition: background-color 0.15s, transform 0.15s;
 }
 .maj-toast__fermer::before { --icon-size: 1rem; }
-.maj-toast__fermer:hover { background: var(--background-alt-grey-hover); transform: rotate(90deg); }
+.maj-toast__fermer { --hover-tint: var(--background-default-grey-hover); --active-tint: var(--background-default-grey-active); }
+.maj-toast__fermer:hover { transform: rotate(90deg); }
 .maj-toast__temps { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--ton); opacity: 0.55; transform-origin: left; animation: maj-toast-temps var(--duree) linear forwards; }
 .maj-toast__temps--retenu { animation-play-state: paused; }
 @keyframes maj-toast-entree { from { opacity: 0; transform: translateY(-14px) scale(0.96); } to { opacity: 1; transform: none; } }

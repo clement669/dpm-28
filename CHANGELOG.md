@@ -6,6 +6,11 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.57.1 — les boutons du toast restent lisibles au survol (14 décembre 2026)
+
+- **Logiciel › toast de mise à jour** : au survol, « Mettre à jour » et « Voir les nouveautés »
+  gardent leur couleur (le survol du DSFR effaçait le fond du bouton plein et son texte blanc).
+
 ## 0.57.0 — Courriers ouvre Rédiger : la fusion est terminée (14 décembre 2026)
 
 - **Courriers › Courrier** : **Écrire dans Rédiger** crée le document avec les destinataires choisis
