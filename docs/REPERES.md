@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-973 repères, en 124 domaines.
+983 repères, en 124 domaines.
 
 ## ACADEMIE
 
@@ -609,6 +609,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§ECRAN-CHARGEMENT` | Lot H : l'écran d'ouverture de l'outil (navigateur et logiciel). | `src/components/EcranChargement.tsx` |
 | `§ECRAN-ETROIT` | Version 0.24.2 : l'écran est-il celui d'un téléphone (moins de 48 em de large) ? | `src/hooks/useEcranEtroit.ts` |
 
 ## ECRITS
@@ -823,6 +824,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§LOGICIEL-COPIE-GRIST` | La copie de l'installeur dans Grist (Configuration « InstalleurLogiciel »). | `src/lib/logiciel.ts` |
 | `§LOGICIEL-COPIE-GRIST-POSTE` | Le logiciel de l'administrateur, à jour, dépose son installeur dans Grist quand | `src/poste/SignalLogiciel.tsx` |
+| `§LOGICIEL-LIEN` | Le lien « Ouvrir dans le logiciel » (§POSTE-LIEN-PROFOND) : la page à ouvrir et, pour un | `src/lib/logiciel.ts` |
+| `§LOGICIEL-OUVRIR` | Lot H : « Ouvrir dans le logiciel », depuis le navigateur (§LOGICIEL-LIEN). Le navigateur | `src/components/OuvrirDansLogiciel.tsx` |
 | `§LOGICIEL-PROPOSER` | Lot H (0.66.0) : proposer le logiciel pour Windows depuis le navigateur. | `src/lib/logiciel.ts` |
 | `§LOGICIEL-PROPOSER-BARRE` | Lot H : dans le navigateur, le bouton « Logiciel pour Windows » de la | `src/components/ProposerLogiciel.tsx` |
 | `§LOGICIEL-RELIER` | Relier ce poste au navigateur : la demande est notée, puis l'outil s'ouvre dans le navigateur. | `src/poste/SignalLogiciel.tsx` |
@@ -1043,6 +1046,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-BUREAU` | Lot C du logiciel pour Windows : ce qui en fait un vrai logiciel de bureau. | `src/poste/bureau.tsx` |
 | `§POSTE-BUREAU-COQUILLE` | Dans le logiciel pour Windows : notifications de Windows et raccourcis clavier. | `src/App.tsx` |
 | `§POSTE-CLE-ALBERT-RAPIDE` | Lot I : la clé Albert, demandée dans le panneau des paramètres tant | `src/poste/CleAlbertRapide.tsx` |
+| `§POSTE-CLE-FORME` | Une clé Grist a-t-elle la bonne forme ? 40 caractères hexadécimaux (chiffres, a à f). | `src/lib/poste.ts` |
+| `§POSTE-CLE-RECONNUE` | Je dis tout de suite si la clé collée a la bonne forme, sans jamais l'afficher. | `src/poste/ReglagesPoste.tsx` |
 | `§POSTE-COMMANDES-FENETRE` | Les commandes de la fenêtre, au bout de l'en-tête, en plein écran fenêtré | `src/poste/CommandesFenetre.tsx` |
 | `§POSTE-COPIES` | Lot D du logiciel pour Windows : modifier une pièce jointe dans Word ou Excel. | `src/poste/copies.tsx` |
 | `§POSTE-DEFILEMENT` | Le défilement doux à la molette, dans le logiciel pour Windows seulement. | `src/poste/defilement.ts` |
@@ -1062,6 +1067,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-LIAISONS-CONFLIT` | Quelqu'un a remplacé la pièce dans l'outil : on garde les deux. | `src/poste/liaisons.tsx` |
 | `§POSTE-LIAISONS-LIER` | « Lier un fichier de mon poste » : choisir, joindre, se souvenir. | `src/poste/liaisons.tsx` |
 | `§POSTE-LIAISONS-SYNCHRO` | Le relevé régulier et les envois ; monté une fois, dans la coquille de l'outil. | `src/poste/liaisons.tsx` |
+| `§POSTE-LIEN-RECU` | Côté page, ce que fait le logiciel d'un lien « Ouvrir dans le logiciel » (§POSTE-LIEN-PROFOND) : | `src/poste/lienProfond.ts` |
 | `§POSTE-MAJ` | Les mises à jour du logiciel, côté interface (§POSTE-PILOTAGE-MAJ pour le programme). | `src/poste/MiseAJour.tsx` |
 | `§POSTE-MAJ-ETAT` | 0.55.0 : un seul état partagé (toast, bouton de l'en-tête, réglages), pour que | `src/poste/MiseAJour.tsx` |
 | `§POSTE-MAJ-FAITE` | 0.9.1 : au redémarrage, « Pilotage DPM est à jour », avec les nouveautés. | `src/poste/MiseAJour.tsx` |
@@ -1081,6 +1087,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-PONT-GRIST` | Grist par la clé | `src/poste/pont.ts` |
 | `§POSTE-PONT-LIAISONS` | Lot E : fichiers liés | `src/poste/pont.ts` |
 | `§POSTE-PONT-MAJ` | Mises à jour | `src/poste/pont.ts` |
+| `§POSTE-PREMIER-LANCEMENT` | Lot H : le tout premier lancement du logiciel, en trois temps. | `src/poste/PremierLancement.tsx` |
 | `§POSTE-RACCOURCIS` | Les raccourcis clavier du logiciel. | `src/poste/bureau.tsx` |
 | `§POSTE-REGLAGE-VERSIONS` | Lot E : combien de versions précédentes garder pour une pièce mise à jour. | `src/poste/ReglagesPoste.tsx` |
 | `§POSTE-RESUME` | « Résumer avec Albert » : le résumé d'une pièce jointe, dans le logiciel pour Windows. | `src/poste/FenetreResume.tsx` |
@@ -1399,6 +1406,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-CURSEUR-TON` | Lot 7 : curseur de ton | `src/styles/app.css` |
 | `§STYLE-DOCUMENTATION` | Lot 8 : documentation | `src/styles/app.css` |
 | `§STYLE-DOCUMENTS-DEPOT-DOSSIER` | 0.46.0 : la question avant de joindre tout un dossier déposé. | `src/styles/app.css` |
+| `§STYLE-ECRAN-CHARGEMENT` | Lot H : l'écran d'ouverture (§ECRAN-CHARGEMENT). Un anneau qui se dessine et | `src/styles/app.css` |
 | `§STYLE-ECRITS-021` | Version 0.21.0 : ruban enrichi, images, en-tête, bulles. | `src/styles/app.css` |
 | `§STYLE-ECRITS-ICONES` | Version 0.29.8 : les icônes dans le texte, et la fenêtre pour les choisir. | `src/styles/app.css` |
 | `§STYLE-ECRITS-IMPRESSION` | Version 0.29.7 : on n'imprime que la feuille, telle qu'elle est. | `src/styles/app.css` |
@@ -1432,6 +1440,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-LIMITES-CIRCONSCRIPTIONS` | Les limites officielles des circonscriptions (DRANE), par-dessus les communes. | `src/styles/app.css` |
 | `§STYLE-LISTE-MESURES` | 0.40.0 : la liste des mesures (CTSD, CDEN), sur le modèle des fiches. | `src/styles/app.css` |
 | `§STYLE-LOGICIEL` | Lot H : le logiciel pour Windows proposé dans le navigateur. Le bouton de la barre, | `src/styles/app.css` |
+| `§STYLE-LOGICIEL-OUVRIR` | Lot H : « Ouvrir dans le logiciel » (§LOGICIEL-OUVRIR), dans le menu et la fenêtre de proposition. | `src/styles/app.css` |
 | `§STYLE-MENU` | Lot I (0.61.0) : le menu à gauche, séparé des paramètres. | `src/styles/app.css` |
 | `§STYLE-MES-REGLAGES` | Mes réglages | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE` | Version 0.27.0 (lot 17b) : la messagerie flottante. | `src/styles/app.css` |
@@ -1461,6 +1470,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-POSTE-RACCOURCIS` | La liste des raccourcis clavier du logiciel (touche « ? », src/poste/bureau.tsx). | `src/styles/app.css` |
 | `§STYLE-POSTE-RECHERCHE` | Lot B : la barre de recherche de l'en-tête (logiciel pour Windows), à la façon d'un | `src/styles/app.css` |
 | `§STYLE-POSTE-RESUME` | Le résumé d'une pièce jointe par Albert (src/poste/FenetreResume.tsx) | `src/styles/app.css` |
+| `§STYLE-PREMIER-LANCEMENT` | Lot H : le premier lancement du logiciel (§POSTE-PREMIER-LANCEMENT). | `src/styles/app.css` |
 | `§STYLE-PRESENTATION` | Version 0.38.1 : le mode présentation de la carte scolaire. | `src/styles/presentation.css` |
 | `§STYLE-PREVISIONS` | Version 0.35.2 : prévisions des directeurs et photos de la carte scolaire. | `src/styles/app.css` |
 | `§STYLE-PROCEDURES` | Version 0.20.2 : la bibliothèque de procédures, et l'édition à plusieurs. | `src/styles/app.css` |

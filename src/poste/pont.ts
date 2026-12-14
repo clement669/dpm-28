@@ -181,3 +181,14 @@ export const lienDate = (chemin: string) => invoquer<number | null>("lien_date",
 export const lienLire = async (chemin: string) => new Uint8Array(await invoquer<ArrayBuffer>("lien_lire", { chemin }));
 export const lienOuvrir = (chemin: string) => invoquer<void>("lien_ouvrir", { chemin });
 export const lienOublier = (chemin: string) => invoquer<void>("lien_oublier", { chemin });
+
+/** §POSTE-LIEN-PROFOND : un lien « pilotage-dpm:// » reçu du navigateur (la page, l'adresse du document). */
+export interface LienProfond {
+  page?: string | null;
+  document?: string | null;
+}
+export const lienEnAttente = () => invoquer<LienProfond | null>("lien_en_attente");
+/** Être prévenu des liens qui arrivent pendant que le logiciel est ouvert. */
+export function ecouterLiens(rappel: (l: LienProfond) => void): void {
+  void programme()?.event?.listen<LienProfond>("lien-profond", (e) => rappel(e.payload)).catch(() => undefined);
+}

@@ -822,6 +822,10 @@ let reseauCoupe = params.get("reseau") === "coupe";
 (window as unknown as { banc: Record<string, unknown> }).banc.reseau = (coupe: boolean) => (reseauCoupe = coupe);
 (window as unknown as { banc: Record<string, unknown> }).banc.poste = gestesPoste;
 const reglagesBanc = { serveur: "https://grist.numerique.gouv.fr", document: "BancEssai2026", cle_grist: true, cle_albert: params.get("albert") === "oui" };
+// Lot H (§POSTE-PREMIER-LANCEMENT) : « ?premier=oui » simule un poste neuf (rien de réglé) ; « ?lien=oui », un
+// lancement par « Ouvrir dans le logiciel » (§POSTE-LIEN-PROFOND), qui apporte l'adresse du document.
+if (params.get("premier") === "oui") Object.assign(reglagesBanc, { serveur: "", document: "", cle_grist: false });
+let lienBanc: unknown = params.get("lien") === "oui" ? { page: "#/", document: "https://grist.numerique.gouv.fr/api/docs/BancEssai2026" } : null;
 let demarrageBanc = false;
 let dernierFichierBanc = 100;
 const liensBanc = new Map<string, { octets: Uint8Array; date: number }>();
@@ -862,8 +866,20 @@ const emettre = (nom: string, payload: unknown) => ecouteurs.get(nom)?.forEach((
         case "reglages":
           return { ...reglagesBanc };
         case "enregistrer_reglages":
+          {
+            const r = (args.r ?? {}) as Record<string, unknown>;
+            if (r.serveur) reglagesBanc.serveur = String(r.serveur);
+            if (r.document) reglagesBanc.document = String(r.document);
+            if (r.cle_grist) reglagesBanc.cle_grist = true;
+          }
+          return { ...reglagesBanc };
         case "oublier":
           return { ...reglagesBanc };
+        case "lien_en_attente": {
+          const l = lienBanc;
+          lienBanc = null;
+          return l;
+        }
         case "verifier":
           if (args.quoi === "profil") return repondre(200, { name: utilisateur.Name, email: utilisateur.Email });
           if (args.quoi === "document") return repondre(200, { tables: [...tables.keys()].map((id) => ({ id })) });

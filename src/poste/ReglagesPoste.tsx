@@ -14,7 +14,10 @@ import { analyserAdresseDocument, Lecture, lireVerification, Verification } from
 import { SectionMiseAJour } from "./MiseAJour";
 import { SectionRelier } from "./SignalLogiciel";
 import { basculerSansCadre, estSansCadre, surSansCadre } from "./fenetre";
-import { demarrageAuto, enregistrerReglages, lireReglages, oublier, reglerDemarrageAuto, ReglagesPoste as Reglages, verifier } from "./pont";
+import { demarrageAuto, enregistrerReglages, lireReglages, oublier, ouvrirLien, reglerDemarrageAuto, ReglagesPoste as Reglages, verifier } from "./pont";
+import { EVENEMENT_DOCUMENT_PROPOSE, lireDocumentPropose } from "./lienProfond";
+import { BienvenuePoste, EtapesPremierLancement, FinPremierLancement, premierLancementFait, retenirPremierLancement } from "./PremierLancement";
+import { lireCleGrist } from "../lib/poste";
 import { changerFond, changerNotificationsWindows, fondActif, notificationsWindows, useReglageBureau } from "./bureau";
 import { changerVersionsGardees, versionsGardees } from "./liaisons";
 
@@ -27,8 +30,9 @@ const VERIFICATIONS: { quoi: Verification; titre: string }[] = [
 type Etat = Lecture | "en-cours";
 
 /** Un champ de clé, masqué, avec un bouton pour afficher ce que l'on a collé. */
-function ChampCle(props: { id: string; libelle: string; aide: ReactNode; valeur: string; onChange: (v: string) => void; autoFocus?: boolean }) {
+function ChampCle(props: { id: string; libelle: string; aide: ReactNode; valeur: string; onChange: (v: string) => void; autoFocus?: boolean; reconnaitre?: (v: string) => "ok" | "incomplete" | null; suite?: ReactNode }) {
   const [visible, setVisible] = useState(false);
+  const lu = props.reconnaitre && props.valeur.trim() ? props.reconnaitre(props.valeur) : null;
   return (
     <div className="fr-input-group">
       <label className="fr-label" htmlFor={props.id}>
@@ -45,6 +49,14 @@ function ChampCle(props: { id: string; libelle: string; aide: ReactNode; valeur:
           autoFocus={props.autoFocus}
           value={props.valeur}
           onChange={(e) => props.onChange(e.target.value)}
+          // Une clé collée arrive souvent avec un espace ou un retour à la ligne : je les retire.
+          onPaste={(e) => {
+            const t = e.clipboardData.getData("text").trim();
+            if (t) {
+              e.preventDefault();
+              props.onChange(t);
+            }
+          }}
         />
         <button
           type="button"
@@ -56,6 +68,10 @@ function ChampCle(props: { id: string; libelle: string; aide: ReactNode; valeur:
           {visible ? "Masquer" : "Afficher"}
         </button>
       </div>
+      {/* §POSTE-CLE-RECONNUE — Je dis tout de suite si la clé collée a la bonne forme, sans jamais l'afficher. */}
+      {lu === "ok" && <p className="fr-valid-text">Clé reconnue : elle a la forme d'une clé Grist.</p>}
+      {lu === "incomplete" && <p className="fr-info-text">Une clé Grist compte 40 caractères (chiffres et lettres de a à f) : vérifiez qu'elle a été copiée en entier.</p>}
+      {props.suite}
     </div>
   );
 }
@@ -202,6 +218,10 @@ export function ReglagesPoste({ onOuvrir, dansLOutil = false }: { onOuvrir: (mod
   const [occupe, setOccupe] = useState(false);
   const [effacerTout, setEffacerTout] = useState(false);
   const [modifie, setModifie] = useState(false);
+  // Lot H (§POSTE-PREMIER-LANCEMENT) : au tout premier lancement, un accueil, puis les réglages, puis « c'est prêt ».
+  const [premier, setPremier] = useState(() => !dansLOutil && !premierLancementFait());
+  const [bienvenue, setBienvenue] = useState(premier);
+  const [documentRecu, setDocumentRecu] = useState(false);
 
   const toutVerifier = useCallback(async () => {
     setEtats({ profil: "en-cours", document: "en-cours", albert: "en-cours" });
@@ -224,6 +244,21 @@ export function ReglagesPoste({ onOuvrir, dansLOutil = false }: { onOuvrir: (mod
       .then((r) => {
         setReglages(r);
         if (r.serveur && r.document && r.cle_grist) void toutVerifier();
+        // Un poste déjà réglé (une clé à remplacer, par exemple) n'a pas besoin de l'accueil.
+        if (r.document || r.cle_grist) {
+          setPremier(false);
+          setBienvenue(false);
+        }
+        // §POSTE-LIEN-RECU : l'adresse venue du navigateur est proposée, jamais enregistrée d'office.
+        const proposer = () => {
+          const d = lireDocumentPropose();
+          if (d && !r.document) {
+            setAdresse(d);
+            setDocumentRecu(true);
+          }
+        };
+        proposer();
+        window.addEventListener(EVENEMENT_DOCUMENT_PROPOSE, proposer);
       })
       .catch((x) => setErreur((x as Error).message));
   }, [toutVerifier]);
@@ -278,6 +313,9 @@ export function ReglagesPoste({ onOuvrir, dansLOutil = false }: { onOuvrir: (mod
     );
   }
 
+  if (bienvenue) return <BienvenuePoste onCommencer={() => setBienvenue(false)} />;
+  const serveurGrist = adresseLue?.serveur || reglages.serveur || "https://grist.numerique.gouv.fr";
+
   const toutVert = VERIFICATIONS.slice(0, 2).every(({ quoi }) => {
     const e = etats[quoi];
     return e && e !== "en-cours" && e.niveau === "ok";
@@ -288,7 +326,8 @@ export function ReglagesPoste({ onOuvrir, dansLOutil = false }: { onOuvrir: (mod
       <p className="poste-page__marque">
         <span className="fr-icon-computer-line" aria-hidden="true" /> Pilotage DPM pour Windows
       </p>
-      <h1 className="titre-page fr-mb-1w">Réglages de ce poste</h1>
+      {premier && <EtapesPremierLancement etape={toutVert ? 3 : 2} />}
+      <h1 className="titre-page fr-mb-1w">{premier ? "Votre document et votre clé" : "Réglages de ce poste"}</h1>
       <p className="texte-intro texte-discret">
         Ce logiciel ouvre Pilotage DPM hors du navigateur. Il parle lui-même à Grist, avec votre clé API, et à Albert, l'IA de l'État. Vos clés
         sont rangées dans le coffre de Windows, protégé par votre session : elles ne sont écrites dans aucun fichier.
@@ -313,6 +352,7 @@ export function ReglagesPoste({ onOuvrir, dansLOutil = false }: { onOuvrir: (mod
             />
             {adresseFausse && <p className="fr-error-text">Ce n'est pas une adresse de document Grist : elle doit ressembler à https://grist.numerique.gouv.fr/o/équipe/identifiant/Nom.</p>}
             {adresseLue && <p className="fr-valid-text">Document {adresseLue.document}, sur {new URL(adresseLue.serveur).host}.</p>}
+            {documentRecu && adresseLue && <p className="fr-info-text">Adresse reçue de votre navigateur : vérifiez-la, puis enregistrez.</p>}
           </div>
         ) : (
           <div className="poste-enregistre">
@@ -334,6 +374,12 @@ export function ReglagesPoste({ onOuvrir, dansLOutil = false }: { onOuvrir: (mod
             valeur={cleGrist}
             onChange={setCleGrist}
             autoFocus={!saisieAdresse}
+            reconnaitre={lireCleGrist}
+            suite={
+              <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary fr-btn--icon-left fr-icon-external-link-line fr-mt-1w" onClick={() => void ouvrirLien(`${serveurGrist}/account`).catch(() => undefined)}>
+                Ouvrir mon profil Grist (rubrique Clé API)
+              </button>
+            }
           />
         ) : (
           <CleEnregistree libelle="Clé Grist" onRemplacer={() => setRemplacer({ ...remplacer, grist: true })} onEffacer={() => void effacer("grist")} />
@@ -374,12 +420,19 @@ export function ReglagesPoste({ onOuvrir, dansLOutil = false }: { onOuvrir: (mod
         </button>
       </section>
 
-      <SectionFenetre />
-      <SectionFichiers />
-      <SectionMiseAJour />
+      {/* Au premier lancement, je garde l'essentiel : le reste attend dans les réglages, une fois l'outil ouvert. */}
+      {!premier && (
+        <>
+          <SectionFenetre />
+          <SectionFichiers />
+          <SectionMiseAJour />
+        </>
+      )}
       {dansLOutil && <SectionRelier />}
 
-      <div className={`fr-callout fr-mt-3w ${toutVert ? "fr-callout--green-emeraude" : ""}`}>
+      {premier && toutVert ? (
+        <FinPremierLancement onOuvrir={() => { retenirPremierLancement(); onOuvrir(modifie); }} />
+      ) : <div className={`fr-callout fr-mt-3w ${toutVert ? "fr-callout--green-emeraude" : ""}`}>
         <p className="fr-callout__text">
           {toutVert
             ? dansLOutil && !modifie ? "Tout est en ordre." : "Tout est prêt : la clé Grist et le document sont vérifiés."
@@ -390,7 +443,7 @@ export function ReglagesPoste({ onOuvrir, dansLOutil = false }: { onOuvrir: (mod
             {dansLOutil ? (modifie ? "Relancer l'outil avec ces réglages" : "Revenir à l'outil") : "Ouvrir Pilotage DPM"}
           </button>
         </div>
-      </div>
+      </div>}
 
       <div className="poste-oubli">
         {effacerTout ? (

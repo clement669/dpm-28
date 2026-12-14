@@ -44,6 +44,17 @@ export function analyserAdresseDocument(saisie: string): AdresseDocument | null 
   return { serveur: u.origin, document };
 }
 
+/**
+ * §POSTE-CLE-FORME — Une clé Grist a-t-elle la bonne forme ? 40 caractères hexadécimaux (chiffres, a à f).
+ * « incomplete » : ce qui est collé y ressemble, mais pas en entier ; null : ce n'en est visiblement pas une.
+ */
+export function lireCleGrist(saisie: string): "ok" | "incomplete" | null {
+  const s = saisie.trim();
+  if (/^[0-9a-f]{40}$/i.test(s)) return "ok";
+  if (/^[0-9a-f]+$/i.test(s)) return "incomplete";
+  return null;
+}
+
 /** La réponse brute du programme (§POSTE-PILOTAGE-VERIFIER). */
 export interface ReponsePoste {
   statut: number;

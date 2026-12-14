@@ -19,6 +19,7 @@ mod fenetres;
 mod fichiers;
 mod grist;
 mod liaisons;
+mod lien;
 mod maj;
 mod reseau;
 
@@ -385,6 +386,9 @@ fn main() {
     tauri::Builder::default()
         // Un second lancement (raccourci, démarrage de session) rouvre simplement la fenêtre déjà là.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _dossier| bureau::montrer(app)))
+        // Lot H (§POSTE-LIEN-PROFOND) : après « single-instance », qui lui passe les liens d'un second lancement.
+        .plugin(tauri_plugin_deep_link::init())
+        .manage(lien::EnAttente::default())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
         .manage(liaisons::Liaisons::default())
@@ -403,6 +407,20 @@ fn main() {
         .manage(bureau::Fond::default())
         .setup(|app| {
             bureau::installer_icone(app.handle())?;
+            // §POSTE-LIEN-PROFOND : le lien du lancement, puis ceux qui arrivent ensuite.
+            {
+                use tauri_plugin_deep_link::DeepLinkExt;
+                // L'installeur inscrit déjà « pilotage-dpm:// » ; je le refais pour le compte de la session, au cas où.
+                #[cfg(windows)]
+                let _ = app.deep_link().register_all();
+                let poignee = app.handle().clone();
+                if let Ok(Some(urls)) = app.deep_link().get_current() {
+                    lien::recevoir(&poignee, &app.state::<lien::EnAttente>(), &urls);
+                }
+                app.deep_link().on_open_url(move |e| {
+                    lien::recevoir(&poignee, &poignee.state::<lien::EnAttente>(), &e.urls());
+                });
+            }
             // La fenêtre naît cachée (tauri.conf.json), le temps de reprendre sa taille et sa place ; on la
             // montre ensuite, sauf au lancement par l'ouverture de session : elle reste près de l'horloge.
             if !std::env::args().any(|a| a == "--fond") {
@@ -434,6 +452,7 @@ fn main() {
             albert_discuter,
             version_logiciel,
             installeur_vers_grist,
+            lien::lien_en_attente,
             maj_verifier,
             maj_installer,
             fenetres::ouvrir_fenetre,

@@ -8721,3 +8721,53 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .logiciel-proposition__boutons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .logiciel-proposition__pied { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0.75rem 0 0; }
 .logiciel-proposition__deja { margin: 0.5rem 0 0; }
+
+/* §STYLE-ECRAN-CHARGEMENT — Lot H : l'écran d'ouverture (§ECRAN-CHARGEMENT). Un anneau qui se dessine et
+   tourne doucement autour du logo, un halo qui respire, la phrase qui arrive en fondu. */
+.ecran-chargement { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; animation: fondu 0.35s ease both; }
+.ecran-chargement__logo { position: relative; width: 6rem; height: 6rem; display: grid; place-items: center; margin-bottom: 0.75rem; }
+.ecran-chargement__logo::before { content: ""; position: absolute; inset: 0.9rem; border-radius: 50%; background: var(--background-action-low-blue-france); animation: ecran-halo 2.4s ease-in-out infinite; }
+.ecran-chargement__icone { position: relative; color: var(--text-action-high-blue-france); }
+.ecran-chargement__icone::before { --icon-size: 2.25rem; }
+.ecran-chargement__anneau { position: absolute; inset: 0; width: 100%; height: 100%; animation: roue 2.8s linear infinite; }
+.ecran-chargement__piste, .ecran-chargement__trait { fill: none; stroke-width: 3.5; }
+.ecran-chargement__piste { stroke: var(--border-default-grey); }
+.ecran-chargement__trait { stroke: var(--background-action-high-blue-france); stroke-linecap: round; stroke-dasharray: 276.5; stroke-dashoffset: 276.5; transform: rotate(-90deg); transform-origin: 50% 50%; animation: ecran-trait 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+.ecran-chargement__marque { font-weight: 700; font-size: 1.125rem; margin: 0; letter-spacing: 0.01em; }
+.ecran-chargement__phrase { color: var(--text-mention-grey); margin: 0; font-size: 0.875rem; animation: ecran-phrase 0.45s ease both; }
+@keyframes ecran-trait { 0% { stroke-dashoffset: 276.5; } 55% { stroke-dashoffset: 70; } 100% { stroke-dashoffset: -276.5; } }
+@keyframes ecran-halo { 50% { transform: scale(1.12); opacity: 0.65; } }
+@keyframes ecran-phrase { from { opacity: 0; transform: translateY(0.35rem); } }
+@media (prefers-reduced-motion: reduce) {
+  .ecran-chargement__anneau, .ecran-chargement__logo::before { animation: none; }
+  .ecran-chargement__trait { animation-duration: 4s; }
+}
+
+/* §STYLE-PREMIER-LANCEMENT — Lot H : le premier lancement du logiciel (§POSTE-PREMIER-LANCEMENT). */
+.premier-lancement__etapes { margin-bottom: 1.5rem; }
+.premier-lancement__logo { width: 4.5rem; height: 4.5rem; border-radius: 1.25rem; display: grid; place-items: center; margin-bottom: 1rem; background: var(--background-action-high-blue-france); color: var(--text-inverted-blue-france); box-shadow: 0 0.5rem 1.5rem rgb(0 0 145 / 0.22); animation: premier-arrivee 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.premier-lancement__logo .fr-icon-dashboard-3-line::before { --icon-size: 2.25rem; }
+.premier-lancement__promesses { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 0.75rem; }
+.premier-lancement__promesses li { display: flex; gap: 0.875rem; align-items: flex-start; margin: 0; padding: 1rem 1.25rem; border-radius: 0.75rem; background: var(--background-default-grey); border: 1px solid var(--border-default-grey); animation: premier-arrivee 0.5s ease both; }
+.premier-lancement__promesses li:nth-child(2) { animation-delay: 0.08s; }
+.premier-lancement__promesses li:nth-child(3) { animation-delay: 0.16s; }
+.premier-lancement__promesses li > span:first-child { color: var(--text-action-high-blue-france); flex: none; }
+.premier-lancement__fin { animation: premier-arrivee 0.5s ease both; }
+.premier-lancement__epingle { display: grid; grid-template-columns: minmax(14rem, 18rem) 1fr; gap: 1.5rem; align-items: center; padding: 1rem; border: 1px solid var(--border-default-grey); border-radius: 0.5rem; }
+.premier-lancement__barre { position: relative; display: flex; gap: 0.375rem; align-items: flex-end; justify-content: center; padding: 3.25rem 0.75rem 0.5rem; border-radius: 0.375rem; background: linear-gradient(to top, var(--background-contrast-grey) 2.6rem, transparent 2.6rem); }
+.premier-lancement__case { width: 2rem; height: 2rem; border-radius: 0.375rem; background: var(--background-default-grey); border: 1px solid var(--border-default-grey); display: grid; place-items: center; }
+.premier-lancement__case--nous { color: var(--text-action-high-blue-france); border-color: var(--border-action-high-blue-france); box-shadow: 0 0 0 3px var(--background-action-low-blue-france); }
+.premier-lancement__case--nous .fr-icon-dashboard-3-line::before { --icon-size: 1rem; }
+.premier-lancement__menu { position: absolute; left: 50%; top: 0.5rem; transform: translateX(-35%); white-space: nowrap; font-size: 0.75rem; padding: 0.35rem 0.6rem; border-radius: 0.25rem; background: var(--background-default-grey); box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 0.16); animation: premier-menu 3.2s ease-in-out infinite; }
+.premier-lancement__menu .fr-icon-map-pin-2-line::before { --icon-size: 0.875rem; }
+@keyframes premier-arrivee { from { opacity: 0; transform: translateY(0.5rem); } }
+@keyframes premier-menu { 0%, 15% { opacity: 0; transform: translate(-35%, 0.4rem); } 30%, 80% { opacity: 1; transform: translate(-35%, 0); } 100% { opacity: 0; } }
+@media (max-width: 48em) { .premier-lancement__epingle { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) {
+  .premier-lancement__logo, .premier-lancement__promesses li, .premier-lancement__fin { animation: none; }
+  .premier-lancement__menu { animation: none; opacity: 1; }
+}
+
+/* §STYLE-LOGICIEL-OUVRIR — Lot H : « Ouvrir dans le logiciel » (§LOGICIEL-OUVRIR), dans le menu et la fenêtre de proposition. */
+.menu__logiciel { color: var(--text-action-high-blue-france); }
+.logiciel-proposition__ouvrir { display: flex; flex-direction: column; gap: 0.375rem; align-items: flex-start; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-default-grey); }

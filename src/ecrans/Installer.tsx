@@ -4,6 +4,7 @@
  *
  * §INSTALLER-PAGE — Installer l'application : le lien, le QR code et le pas-à-pas par appareil.
  */
+import { BoutonOuvrirDansLogiciel } from "../components/OuvrirDansLogiciel";
 import { FormEvent, useEffect, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { CodeQR } from "../components/CodeQR";
@@ -138,6 +139,7 @@ export function Installer() {
           <div className="logiciel-proposition__boutons">
             <button type="button" className="fr-btn fr-icon-download-line fr-btn--icon-left" onClick={ouvrirProposition}>Télécharger le logiciel</button>
             <a className="fr-btn fr-btn--secondary" href="#/aide/installer/logiciel">Le pas-à-pas</a>
+            <BoutonOuvrirDansLogiciel classe="fr-btn fr-btn--tertiary" page="#/" />
           </div>
           <p className="fr-text--sm texte-discret fr-mt-2w fr-mb-0">Ou, sans rien installer, l'application web ci-dessous : l'outil dans sa propre fenêtre d'Edge.</p>
         </section>

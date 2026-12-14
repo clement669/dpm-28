@@ -131,3 +131,15 @@ export function ecrireAppareil(a: Appareil): void {
     /* sans stockage : la proposition revient à chaque ouverture, rien de plus */
   }
 }
+
+/**
+ * §LOGICIEL-LIEN — Le lien « Ouvrir dans le logiciel » (§POSTE-LIEN-PROFOND) : la page à ouvrir et, pour un
+ * logiciel pas encore réglé, l'adresse du document. Jamais de clé. Le logiciel ne garde que ce qui vient de
+ * grist.numerique.gouv.fr, et en caractères simples.
+ */
+export function lienLogiciel(page: string, document?: string): string {
+  const p = new URLSearchParams();
+  p.set("page", page.startsWith("#/") ? page : "#/");
+  if (document) p.set("doc", document);
+  return `pilotage-dpm://ouvrir?${p.toString()}`;
+}

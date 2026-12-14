@@ -6,6 +6,7 @@
  * barre, la fenêtre de proposition au lancement et la demande d'appairage. Les règles sont dans
  * lib/logiciel.ts (§LOGICIEL-PROPOSER).
  */
+import { BoutonOuvrirDansLogiciel } from "./OuvrirDansLogiciel";
 import { useEffect, useMemo, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { aller } from "../navigation";
@@ -138,6 +139,12 @@ export function ProposerLogiciel() {
                 Je l'ai déjà sur ce poste
               </button>
             </p>
+            {(deja || etat === "telecharge") && (
+              <div className="logiciel-proposition__ouvrir">
+                <BoutonOuvrirDansLogiciel classe="fr-btn fr-btn--sm fr-btn--secondary" page="#/">Une fois installé : l'ouvrir d'ici</BoutonOuvrirDansLogiciel>
+                <p className="fr-text--xs texte-discret fr-mb-0">Au premier lancement, l'adresse de votre document s'y remplit d'elle-même : il ne reste que la clé Grist.</p>
+              </div>
+            )}
             {deja && (
               <p className="fr-text--sm texte-discret logiciel-proposition__deja">
                 Ouvrez le logiciel, puis <strong>Paramètres</strong> → <strong>Poste</strong> → <strong>Relier à mon navigateur</strong>. Il rouvre cette page et vous propose de relier

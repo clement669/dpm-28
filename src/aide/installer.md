@@ -20,7 +20,7 @@ Le logiciel se connecte à Grist avec une clé personnelle, qui remplace votre c
 2. Dans la partie **API**, cliquez sur **Créer** : une longue suite de lettres et de chiffres apparaît.
 3. Copiez-la ; vous la collerez au premier lancement du logiciel. Ne l'envoyez à personne : elle ouvre Grist en votre nom.
 
-L'adresse du document, elle, est déjà connue : l'outil la donne au logiciel, vous n'avez rien à chercher.
+L'adresse du document, elle, n'est pas à chercher : ouvrez le logiciel depuis le navigateur (étape 4), il la reçoit tout seul.
 
 ### 2. Facultatif : la clé Albert
 
@@ -38,9 +38,19 @@ Si l'antivirus supprime l'installeur sans rien demander, prévenez-moi : je vous
 
 **Pourquoi ces alertes ?** Le logiciel est neuf, il n'est pas signé par un grand éditeur (une signature coûte plusieurs centaines d'euros par an), et il parle à Internet : c'est ce profil qui alerte, pas son contenu. Il ne fait rien d'autre que ce qui est écrit plus haut. Son code est public, et chaque version publie son empreinte (EMPREINTES-SHA256.txt) : n'importe qui peut vérifier que le fichier téléchargé est bien celui qui a été publié.
 
-### 4. Premier lancement
+### 4. Premier lancement {#premier-lancement}
 
-Collez votre clé Grist, vérifiez que tout passe au vert, et c'est prêt. Pour que le navigateur cesse de vous proposer le logiciel, reliez-les une fois : dans le logiciel, **Paramètres** → **Poste** → **Relier à mon navigateur**, puis **Relier ce navigateur** dans la page qui s'ouvre. Pour épingler le logiciel à la barre des tâches : clic droit sur son icône, **Épingler à la barre des tâches**.
+Le plus simple : une fois l'installation finie, revenez dans le navigateur et cliquez sur **Une fois installé : l'ouvrir d'ici** (fenêtre du logiciel) ou **Ouvrir dans le logiciel** (**Paramètres** → **Installer**). Le navigateur demande s'il peut ouvrir Pilotage DPM : acceptez (cochez **Toujours autoriser** pour ne plus le voir). Le logiciel s'ouvre et reçoit l'adresse du document ; jamais votre clé, qui ne passe par aucun lien.
+
+Le logiciel vous guide alors en trois temps :
+
+1. **Bienvenue** : ce qu'il fait, et ce qu'il ne fait pas (rien n'est collecté, rien ne sort de votre poste ni de Grist).
+2. **Vos réglages** : l'adresse du document est déjà là, vérifiez-la ; collez votre clé Grist. Le logiciel dit aussitôt si elle a la bonne forme (40 caractères), sans jamais l'afficher. Le bouton **Ouvrir mon profil Grist** ouvre la bonne page si vous ne l'avez pas encore copiée. **Enregistrer et vérifier** : tout doit passer au vert.
+3. **C'est prêt** : épinglez le logiciel à la barre des tâches (clic droit sur son icône, en bas de l'écran, puis **Épingler à la barre des tâches** ; Windows réserve ce geste à l'utilisateur), choisissez s'il s'ouvre avec Windows, puis **Ouvrir Pilotage DPM**.
+
+Ce parcours ne revient plus ensuite. Pour que le navigateur cesse de vous proposer le logiciel, reliez-les une fois : dans le logiciel, **Paramètres** → **Poste** → **Relier à mon navigateur**, puis **Relier ce navigateur** dans la page qui s'ouvre.
+
+**Ouvrir une page dans le logiciel.** Une fois les deux reliés, le **Menu** du navigateur propose **Ouvrir cette page dans le logiciel** : le logiciel s'ouvre (ou revient au premier plan) exactement sur la page où vous étiez.
 
 ## Sur iPhone : se reconnecter, et la messagerie {#iphone}
 

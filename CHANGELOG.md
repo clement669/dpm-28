@@ -6,6 +6,16 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.67.0 — le logiciel pour Windows, du premier lancement à l'ouvrir d'un clic (14 décembre 2026)
+
+- « Ouvrir dans le logiciel », depuis le navigateur : le logiciel s'ouvre (ou revient au premier plan) sur la
+  page où l'on était. Au premier lancement, il reçoit ainsi l'adresse du document ; jamais une clé.
+- Le premier lancement guide en trois temps : bienvenue (rien n'est collecté), réglages, « C'est prêt »
+  (épingler à la barre des tâches, ouvrir avec Windows).
+- La clé Grist collée est reconnue aussitôt (40 caractères), sans être affichée ; un bouton ouvre le profil Grist.
+- Un nouvel écran d'ouverture : un anneau qui se dessine autour du logo, une phrase qui rassure si l'attente dure.
+- Logiciel 0.14.0 : liens « pilotage-dpm:// » (module officiel deep-link), vérifiés avant tout usage.
+
 ## 0.66.1 — l'installeur gardé dans Grist (14 décembre 2026)
 
 - Le logiciel de l'administrateur, une fois à jour, dépose son installeur dans le document Grist :

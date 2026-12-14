@@ -10,6 +10,7 @@
  */
 import { useEffect, useState } from "react";
 import { App } from "../App";
+import { EcranChargement } from "../components/EcranChargement";
 import { installerNavigateurPoste } from "./navigateur";
 import { installerDefilementDoux } from "./defilement";
 import { installerFenetre } from "./fenetre";
@@ -17,6 +18,7 @@ import { installerFluidite } from "./fluidite";
 import { installerBureau } from "./bureau";
 import { estPrincipale, installerFenetres } from "./fenetres";
 import { lireReglages } from "./pont";
+import { installerLienProfond } from "./lienProfond";
 import { ReglagesPoste } from "./ReglagesPoste";
 import { BandeauMiseAJour } from "./MiseAJour";
 import { transport } from "../donnees/transport";
@@ -39,6 +41,8 @@ export function Poste() {
     // Lot F (§POSTE-FENETRES) : le rangement près de l'horloge ne concerne que la fenêtre principale.
     if (estPrincipale()) installerBureau();
     installerFenetres();
+    // Lot H (§POSTE-LIEN-RECU) : « Ouvrir dans le logiciel », depuis le navigateur.
+    if (estPrincipale()) installerLienProfond();
     // Au démarrage, on ne rouvre pas les réglages même si c'était la dernière page vue (§REPRISE).
     if (location.hash === ADRESSE_REGLAGES) history.replaceState(null, "", "#/");
   }
@@ -58,7 +62,7 @@ export function Poste() {
     if (phase === "outil") void transport.adresseDocument().then((a) => (adresseDocument = a), () => undefined);
   }, [phase]);
 
-  if (phase === "lecture") return null;
+  if (phase === "lecture") return <EcranChargement />;
   if (phase === "reglages") {
     return (
       <ReglagesPoste

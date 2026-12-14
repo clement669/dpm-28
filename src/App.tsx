@@ -18,6 +18,7 @@
  * du démarrage. Si un jour il faut une étape de plus (une charte à accepter, par exemple), c'est
  * là qu'on l'ajoute, et nulle part ailleurs.
  */
+import { EcranChargement } from "./components/EcranChargement";
 import { BoiteAOutils } from "./components/BoiteAOutils";
 import { Listes } from "./ecrans/Listes";
 import { BlocNiveau, SuiviExperience } from "./components/Experience";
@@ -272,14 +273,7 @@ export function App() {
 
   switch (phase.nom) {
     case "connexion":
-      return (
-        <div className="page page--centree">
-          <div className="chargement">
-            <span className="barre__logo fr-icon-dashboard-3-line" aria-hidden="true" />
-            <p>Ouverture de Pilotage DPM…</p>
-          </div>
-        </div>
-      );
+      return <EcranChargement />;
     case "erreur":
       return (
         <div className="page page--centree">

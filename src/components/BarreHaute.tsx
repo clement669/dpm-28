@@ -17,6 +17,7 @@ import { useMagasin } from "../donnees/magasin";
 import { NOMS_TEINTES, Theme } from "../lib/personnalisation";
 import { Avatar } from "./Avatar";
 import { ouvrirConsole } from "./Console";
+import { EntreeMenuLogiciel } from "./OuvrirDansLogiciel";
 import { ProposerLogiciel } from "./ProposerLogiciel";
 import { Nuancier } from "./Nuancier";
 import { lancerVisite } from "./Visite";
@@ -261,6 +262,7 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
               <span>Rechercher partout</span>
               <kbd className="touche">Ctrl K</kbd>
             </button>
+            <EntreeMenuLogiciel fermer={fermer} />
             {groupesMenu().map((g) => (
               <section key={g.id} className="lanceur" aria-labelledby={`lanceur-${g.id}`}>
                 <p className="lanceur__titre" id={`lanceur-${g.id}`}>{g.titre}</p>
