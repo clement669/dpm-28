@@ -34,6 +34,17 @@ Les petites victoires du jour s'affichent dès la première : tâches terminées
 
 Vos réglages vous suivent d'un poste à l'autre.
 
+## Reprendre {#reprendre}
+
+Juste au-dessus des tuiles, quatre cartes au plus vous ramènent en un clic là où vous en étiez :
+
+- **Dernier document** : le dernier document de Rédiger que vous avez modifié. Il disparaît une fois son courrier parti (« Envoyé » au registre).
+- **Dernier dossier** : le dernier dossier que vous avez ouvert (s'il n'est pas terminé), avec son avancement et son échéance.
+- **Là où vous étiez** : la dernière page visitée, telle que vous l'aviez laissée. La carte se rouvre sur la même vue (zoom, couches, sélection) ; ailleurs, l'outil retrouve le défilement et le texte que vous tapiez (une recherche dans l'annuaire, par exemple).
+- **À ne pas laisser filer** : une suggestion, avec un liseré de couleur qui tourne doucement. C'est un dossier dont vous êtes responsable ou contributeur, en retard ou à échéance dans les deux jours ; la carte dit pourquoi.
+
+Une carte n'apparaît que si elle a quelque chose d'utile à proposer. La petite croix (**Pas maintenant**) la ferme ; elle ne revient pas tant qu'elle propose la même chose. Fermée trois fois de suite, une sorte de carte se tait un mois. Tout cela reste sur votre poste : rien ne part vers Grist.
+
 ## Les tuiles {#tuiles}
 
 - **Mes dossiers** : ce que vous pilotez, ou ce sur quoi vous prêtez main-forte.

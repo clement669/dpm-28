@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-942 repères, en 122 domaines.
+950 repères, en 123 domaines.
 
 ## ACADEMIE
 
@@ -1200,11 +1200,22 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§REPERES-RESOUDRE` | Le repère tel qu'il s'affiche aujourd'hui : titre et détail à jour quand la | `src/lib/reperes.ts` |
 | `§REPERES-VUE-CARTE` | Une vue de la carte, dans l'adresse : « #/carte/vue/<JSON encodé> ». | `src/lib/reperes.ts` |
 
+## REPRENDRE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§REPRENDRE` | Lot J (0.62.0) : la zone « Reprendre », au-dessus des tuiles de l'accueil. | `src/lib/reprendre.ts` |
+| `§REPRENDRE-CARNET` | Note, toutes les deux secondes et à chaque changement de page, la page où l'on | `src/components/Reprendre.tsx` |
+| `§REPRENDRE-CHOIX` | Les cartes à montrer, dans l'ordre : document, dossier, page, suggestion. | `src/lib/reprendre.ts` |
+| `§REPRENDRE-ZONE` | Lot J : la zone « Reprendre » de l'accueil, et le carnet qui la nourrit. | `src/components/Reprendre.tsx` |
+
 ## REPRISE
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§REPRISE` | Version 0.29.11 : après un redémarrage imprévu, l'outil reprend là où l'on en était. | `src/lib/reprise.ts` |
+| `§REPRISE-A-LA-DEMANDE` | Lot J : rouvrir une page notée plus tôt (zone « Reprendre » de l'accueil), | `src/lib/reprise.ts` |
+| `§REPRISE-CHAMP-REPERE` | Lot J : les identifiants fabriqués par React changent quand une page est | `src/lib/reprise.ts` |
 | `§REPRISE-DEMARRAGE` | À appeler avant d'afficher quoi que ce soit : si l'outil vient d'être | `src/lib/reprise.ts` |
 | `§REPRISE-SUIVI` | Le relevé continu : toutes les secondes, et à chaque changement. Tant que la vue | `src/lib/reprise.ts` |
 | `§REPRISE-VUE` | Une fois l'outil prêt : le défilement, puis le champ en cours. On attend que la page | `src/lib/reprise.ts` |
@@ -1433,12 +1444,14 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-PROJECTIONS` | Version 0.35.0 : l'onglet Projections de la carte scolaire. | `src/styles/app.css` |
 | `§STYLE-RECHERCHE-PARTOUT` | Version 0.29.0 : Rechercher partout (Ctrl K), pour tout le monde. | `src/styles/app.css` |
 | `§STYLE-REGISTRE` | Version 0.20.0 : le registre du courrier départ, son circuit, le papillon. | `src/styles/app.css` |
+| `§STYLE-REPRENDRE` | Lot J (0.62.0) : la zone « Reprendre », au-dessus des tuiles. Des cartes basses, | `src/styles/app.css` |
 | `§STYLE-ROGNER` | Version 0.44.0 : le cadre de rognage posé sur la page (§BOITE-ROGNER). | `src/styles/app.css` |
 | `§STYLE-SCENARIOS` | 0.40.0 : les scénarios de mesures et leur comparaison. | `src/styles/app.css` |
 | `§STYLE-SEUILS` | Version 0.35.1 : les seuils d'ouverture et de fermeture, les RPI projetés. | `src/styles/app.css` |
 | `§STYLE-SITUATIONS` | Lot 5 : situations | `src/styles/app.css` |
 | `§STYLE-STATUT` | Version 0.29.1 : le statut choisi, en pastille sur l'avatar. | `src/styles/app.css` |
 | `§STYLE-STRUCTURES` | 0.39.0 : la structure des classes dans le détail d'une projection. | `src/styles/app.css` |
+| `§STYLE-SUGGESTION` | Une suggestion se signale par un liseré de couleur qui tourne lentement autour | `src/styles/app.css` |
 | `§STYLE-SUPERPOSITION` | 0.43.0 : la courbe de contexte (naissances, logements), en pointillés ronds, sans points. | `src/styles/app.css` |
 | `§STYLE-TACHES` | Tâches | `src/styles/app.css` |
 | `§STYLE-TUILES-ACCUEIL` | Tuiles de l'accueil | `src/styles/app.css` |

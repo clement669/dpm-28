@@ -78,6 +78,7 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   liste des fichiers liés dans fichiers-lies.json (seuls lisibles), relevé de date toutes les 4 s, envoi quand la
   date est stable (§POSTE-PILOTAGE-LIAISONS, §POSTE-LIAISONS) ; conflit : version jointe à côté + pause + notification ;
   versions précédentes dans la cellule Fichier (§PIECES-VERSIONS, réglage §POSTE-REGLAGE-VERSIONS).
+- **0.12.2 (14 déc. 2026) — lot J** : cœur 0.62.0, zone « Reprendre » de l’accueil (§REPRENDRE, carnet sur le poste).
 - **0.12.1 (14 déc. 2026) — lot I** : cœur 0.61.0, menu séparé des paramètres ; clé Albert demandée dans les paramètres tant qu’elle manque (§POSTE-CLE-ALBERT-RAPIDE, coffre de Windows).
 - **0.12.0 (14 déc. 2026) — lot G** : cœur 0.60.0, consultation hors ligne (§POSTE-HORS-LIGNE dans App.tsx : copie du poste jusqu’à 31 jours si Grist est injoignable, écritures refusées par le magasin avec MESSAGE_HORS_LIGNE, nouvel essai toutes les 30 s ; bandeau §POSTE-HORS-LIGNE-BANDEAU ; banc : ?reseau=coupe et banc.reseau(false)).
 - **0.11.0 (14 déc. 2026) — lot F** : cœur 0.59.0, plusieurs fenêtres (commande ouvrir_fenetre, src-tauri/src/fenetres.rs §POSTE-PILOTAGE-FENETRES ; src/poste/fenetres.ts §POSTE-FENETRES : Ctrl+clic, clic molette, bouton de l’en-tête, Ctrl Maj N ; événement poste-donnees entre fenêtres ; mises à jour, notifications, fichiers liés et rangement près de l’horloge dans la fenêtre principale seulement).

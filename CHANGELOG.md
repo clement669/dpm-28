@@ -6,6 +6,16 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.62.0 — « Reprendre », au-dessus des tuiles (14 décembre 2026)
+
+- Sur l'accueil, la zone **Reprendre** propose en un clic, quand c'est utile : le dernier document
+  modifié (pas s'il est parti), le dernier dossier ouvert, la dernière page visitée à l'état exact
+  (la carte sur la même vue ; ailleurs le défilement et la recherche en cours), et une suggestion :
+  un dossier en retard ou à échéance dans les deux jours, qui dit pourquoi.
+- La suggestion se signale par un liseré de couleur qui tourne doucement.
+- Chaque carte se ferme d'un geste (« Pas maintenant ») ; fermée trois fois de suite, une sorte de
+  carte se tait un mois. Tout reste sur le poste.
+
 ## 0.61.0 — un menu à part, des paramètres à part (14 décembre 2026)
 
 - Nouveau bouton **Menu**, en haut à gauche : ses trois traits se replient en croix à l'ouverture.

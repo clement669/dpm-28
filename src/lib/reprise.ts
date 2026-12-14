@@ -36,6 +36,8 @@ export interface Champ {
   valeur: string;
   debut: number | null;
   fin: number | null;
+  /** Lot J : de quoi retrouver le champ si son identifiant a changé (page rouverte plus tard). */
+  repere?: string;
 }
 
 export interface Instantane {
@@ -99,6 +101,19 @@ function noter(r: Redemarrage) {
   }
 }
 
+/**
+ * §REPRISE-CHAMP-REPERE — Lot J : les identifiants fabriqués par React changent quand une page est
+ * rouverte plus tard ; le libellé ou le texte d'invite du champ, eux, restent.
+ */
+function repereDuChamp(c: HTMLInputElement | HTMLTextAreaElement): string | undefined {
+  const echapper = (v: string) => v.replace(/["\\]/g, "\\$&");
+  const etiquette = c.getAttribute("aria-label");
+  if (etiquette) return `${c.tagName.toLowerCase()}[aria-label="${echapper(etiquette)}"]`;
+  if (c.placeholder) return `${c.tagName.toLowerCase()}[placeholder="${echapper(c.placeholder)}"]`;
+  if (c.name) return `${c.tagName.toLowerCase()}[name="${echapper(c.name)}"]`;
+  return undefined;
+}
+
 /** Les champs que l'on reprend : du texte ordinaire, avec un identifiant, rien de secret. */
 function champRepris(e: Element | null): Champ | undefined {
   if (!e || !e.id || /secret|secours|cle|clé|jeton|token|passe|password/i.test(e.id)) return undefined;
@@ -115,10 +130,11 @@ function champRepris(e: Element | null): Champ | undefined {
   } catch {
     /* champ numérique : pas de sélection */
   }
-  return { id: c.id, valeur: c.value, debut, fin };
+  return { id: c.id, valeur: c.value, debut, fin, repere: repereDuChamp(c) };
 }
 
-function capturer(): Instantane {
+/** L'état de la page à cet instant (exporté pour la zone « Reprendre », §REPRENDRE). */
+export function capturer(): Instantane {
   return {
     adresse: location.hash,
     defilement: Math.round(window.scrollY),
@@ -150,6 +166,18 @@ export function reprendreAuDemarrage(maintenant = Date.now()): void {
 }
 
 /**
+ * §REPRISE-A-LA-DEMANDE — Lot J : rouvrir une page notée plus tôt (zone « Reprendre » de l'accueil),
+ * au même endroit et avec le même texte dans le champ en cours. L'adresse donnée l'emporte sur celle
+ * de l'instantané (la carte, par exemple, se rouvre sur sa vue exacte, gardée dans son adresse).
+ */
+export function reprendreA(i: Instantane, adresse = i.adresse): void {
+  enAttente = { ...i, adresse, quand: Date.now() };
+  if (location.hash !== adresse) location.hash = adresse;
+  // La page s'affiche d'abord ; remettreLaVue patiente ensuite qu'elle soit assez haute.
+  window.setTimeout(remettreLaVue, 50);
+}
+
+/**
  * §REPRISE-VUE — Une fois l'outil prêt : le défilement, puis le champ en cours. On attend que la page
  * soit assez haute (les données et la page arrivent en quelques instants) ; on renonce au bout de
  * cinq secondes, ou dès que la personne fait défiler, clique ou tape elle-même.
@@ -172,7 +200,14 @@ export function remettreLaVue(): void {
   const essayer = () => {
     if (fini) return;
     if (!champFait && cible.champ) {
-      const e = document.getElementById(cible.champ.id);
+      let e: Element | null = document.getElementById(cible.champ.id);
+      if (!e && cible.champ.repere) {
+        try {
+          e = document.querySelector(cible.champ.repere);
+        } catch {
+          /* repère illisible : on s'en passe */
+        }
+      }
       if (e instanceof HTMLInputElement || e instanceof HTMLTextAreaElement) {
         if (!e.value && !e.readOnly && !e.disabled) {
           // Le champ est tenu par React : on passe par le réglage natif, puis l'événement « input ».

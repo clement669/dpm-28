@@ -8623,3 +8623,48 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .cle-rapide__liens { margin: 0.5rem 0 0; font-size: 0.75rem; }
 .cle-rapide--ok { display: flex; align-items: center; gap: 0.375rem; font-size: 0.8125rem; color: var(--text-default-success); background: var(--background-contrast-success); border-color: transparent; }
 @media (max-width: 30em) { .panneau--menu { width: calc(100vw - 1.5rem); } }
+
+/* §STYLE-REPRENDRE — Lot J (0.62.0) : la zone « Reprendre », au-dessus des tuiles. Des cartes basses,
+   côte à côte ; la croix « Pas maintenant » n'apparaît qu'au survol (ou au clavier). */
+.reprendre { margin: 0 0 1.5rem; }
+.reprendre__titre { display: flex; align-items: center; gap: 0.375rem; margin: 0 0 0.5rem; font-size: 0.875rem; line-height: 1.5rem; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--text-mention-grey); }
+.reprendre__titre .bouton-aide { text-transform: none; }
+.reprendre__cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.reprendre__carte { position: relative; padding: 0; border-radius: 0.75rem; background: var(--background-default-grey); box-shadow: inset 0 0 0 1px var(--border-default-grey); transition: box-shadow 0.15s ease, transform 0.15s ease; animation: reprendre-entree 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.reprendre__carte:nth-child(2) { animation-delay: 0.04s; }
+.reprendre__carte:nth-child(3) { animation-delay: 0.08s; }
+.reprendre__carte:nth-child(4) { animation-delay: 0.12s; }
+@keyframes reprendre-entree { from { opacity: 0; transform: translateY(6px); } }
+.reprendre__carte:hover { box-shadow: inset 0 0 0 1px var(--border-default-grey), 0 4px 12px rgba(0, 0, 18, 0.08); transform: translateY(-1px); }
+.reprendre__lien { display: flex; align-items: center; gap: 0.75rem; height: 100%; padding: 0.75rem 2.25rem 0.75rem 0.75rem; border-radius: inherit; color: inherit; background-image: none; text-decoration: none; }
+.reprendre__lien:focus-visible { outline: 2px solid var(--border-active-blue-france, #0a76f6); outline-offset: 2px; }
+.reprendre__icone { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 0.625rem; background: var(--background-alt-blue-france); color: var(--text-action-high-blue-france); }
+.reprendre__textes { display: flex; flex-direction: column; min-width: 0; }
+.reprendre__sur { display: flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; line-height: 1.125rem; color: var(--text-mention-grey); }
+.reprendre__nom { font-weight: 700; font-size: 0.9375rem; line-height: 1.375rem; color: var(--text-title-grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reprendre__detail { font-size: 0.75rem; line-height: 1.125rem; color: var(--text-mention-grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reprendre__fermer {
+  position: absolute; top: 0.375rem; right: 0.375rem; display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; padding: 0;
+  border-radius: 50%; color: var(--text-mention-grey); background: transparent; opacity: 0; transition: opacity 0.15s ease;
+  --hover-tint: var(--background-default-grey-hover); --active-tint: var(--background-default-grey-active);
+}
+.reprendre__fermer::before { --icon-size: 1rem; }
+.reprendre__carte:hover .reprendre__fermer, .reprendre__fermer:focus-visible { opacity: 1; }
+@media (hover: none) { .reprendre__fermer { opacity: 1; } }
+/* §STYLE-SUGGESTION — Une suggestion se signale par un liseré de couleur qui tourne lentement autour
+   d'elle, comme une lueur : élégant, jamais criard. Le mouvement s'arrête si l'appareil le demande. */
+@property --angle-suggestion { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.reprendre__carte--suggestion { box-shadow: none; }
+.reprendre__carte--suggestion::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; padding: 1.5px; border-radius: inherit; pointer-events: none;
+  background: conic-gradient(from var(--angle-suggestion), var(--border-plain-blue-france), #a558a0, var(--border-plain-blue-cumulus, #417dc4), #b34000, var(--border-plain-blue-france));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.75; animation: suggestion-tour 6s linear infinite;
+}
+.reprendre__carte--suggestion::after { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(120% 140% at 0% 0%, rgba(165, 88, 160, 0.08), transparent 60%), radial-gradient(120% 140% at 100% 100%, rgba(0, 0, 145, 0.06), transparent 60%); }
+.reprendre__carte--suggestion > * { position: relative; z-index: 1; }
+.reprendre__carte--suggestion > .reprendre__fermer { position: absolute; }
+.reprendre__carte--suggestion .reprendre__sur { color: #a558a0; }
+.reprendre__carte--suggestion .reprendre__icone { background: linear-gradient(135deg, var(--background-alt-blue-france), var(--background-alt-purple-glycine, #fbe8fa)); }
+@keyframes suggestion-tour { to { --angle-suggestion: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .reprendre__carte--suggestion::before { animation: none; } .reprendre__carte { animation: none; } }

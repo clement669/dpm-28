@@ -10,6 +10,7 @@
  * les réglages des uns et des autres.
  */
 import { WidgetsAccueil } from "../components/WidgetsAccueil";
+import { Reprendre } from "../components/Reprendre";
 import { AFairePourMoi } from "../components/AFairePourMoi";
 import { EnTeteAccueil } from "../components/EnTeteAccueil";
 import { BoutonAide } from "../components/Aide";
@@ -165,6 +166,7 @@ export function Accueil() {
       <div className="accueil-grille">
         <div className="accueil-grille__principal">
           <EnTeteAccueil resume={ouverts.length ? `${resume.join(" · ")}.` : "Aucun dossier en cours pour l'instant : tout commence par « Mes dossiers »."} />
+          {!edition && <Reprendre />}
           <TuilesAccueil tuiles={tuiles} edition={edition} onEdition={setEdition} />
         </div>
         <WidgetsAccueil edition={edition} onPersonnaliser={() => setEdition(true)} />
