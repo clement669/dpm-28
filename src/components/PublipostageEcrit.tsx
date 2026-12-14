@@ -24,7 +24,8 @@ import { lireTableauFichier } from "../technique/tableurs";
 import { verifierMentions } from "../lib/redaction";
 import { reconnaitre, Reconnaissance } from "../lib/reconnaissance";
 import { resumeDestinataires } from "../lib/registre";
-import { bilan as faireBilan, champsInconnus, cleChamp, composerDestinataires, Correspondances, Destinataire, fusionner, OptionsFusion } from "../lib/publipostage";
+import { bilan as faireBilan, champsInconnus, cleChamp, composerDestinataires, Correspondances, Destinataire, fusionner, nomColonne, nomFichier, OptionsFusion, tableBase } from "../lib/publipostage";
+import { classeur, telecharger } from "../technique/xlsx";
 import { EtatPublipostage, jetonsDuDocument, lirePublipostage, texteDuDocument } from "../lib/publipostageEcrit";
 import { avecTableur, colonnesChamps, fichesDuTableur, lireTableurDocument, LectureTableur, reconnaitreColonnes, TableurDocument } from "../lib/tableurDocument";
 import { EtapeDestinataires, NavigationDestinataires, useZonesAnnuaire } from "./ChoixDestinataires";
@@ -258,6 +259,12 @@ function OngletEnvoi(p: {
       (x) => setMessage(`Le fichier n'a pas pu être produit : ${x instanceof Error ? x.message : String(x)}`),
     ).finally(() => setEnCours(false));
   };
+  /** La base Excel du publipostage (§COURRIERS-ETAPE-ENVOI), colonnes du tableur en plus. */
+  const base = () => {
+    const t = tableBase(destinataires, options);
+    const lignes = t.lignes.map((l, i) => [...l, ...noms.map((n) => destinataires[i].colonnes?.[cleChamp(n)] ?? "")]);
+    telecharger(classeur([{ nom: "Destinataires", colonnes: [...t.colonnes, ...noms.map(nomColonne)], lignes }]), nomFichier(p.titre, new Date(), "Publipostage (base)", "xlsx"));
+  };
   const voirDansLeDocument = (x: Destinataire) => {
     const dd: DestinataireDocument = { cle: x.fiche.cle, nom: x.fiche.nom, ...(x.fiche.categorie === "mairie" && x.etablissements.length ? { etablissements: x.etablissements.map((e) => e.cle) } : {}) };
     editeur.view.dispatch(editeur.state.tr.setDocAttribute("destinataire", dd));
@@ -302,7 +309,20 @@ function OngletEnvoi(p: {
           <BlocRegistrePublipostage titre={p.titre} etat={etat} maj={maj} destinataires={destinataires} texte={texte} />
           {mentions.length > 0 && (
             <div className="fr-alert fr-alert--warning fr-alert--sm fr-mb-2w">
-              <p>Mention{mentions.length > 1 ? "s" : ""} à vérifier : {mentions.map((x) => x.titre.toLowerCase()).join(", ")}.</p>
+              <p>Mention{mentions.length > 1 ? "s" : ""} à vérifier :</p>
+              <ul className="publipostage__mentions">
+                {mentions.map((x) => (
+                  <li key={x.id}>
+                    <strong>{x.titre}</strong>{x.manque.length ? ` : ${x.manque.join(", ")}` : ""}.
+                    {x.bloc && (
+                      // Comme la relecture de Courriers (§COURRIERS-RELECTURE) : le paragraphe prêt à l'emploi, ajouté en fin de texte.
+                      <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-add-line fr-btn--icon-left" onClick={() => editeur.chain().insertContentAt(editeur.state.doc.content.size, { type: "paragraph", content: [{ type: "text", text: x.bloc! }] }).run()}>
+                        Ajouter le paragraphe
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
           {alertes > 0 ? (
@@ -325,6 +345,11 @@ function OngletEnvoi(p: {
           </button>
           {message && <p className="fr-text--sm fr-mt-2w" role="status">{message}</p>}
         </section>
+        <details className="bloc courriers-classique">
+          <summary><span className="fr-icon-table-line fr-icon--sm" aria-hidden="true" /> Base des destinataires (Excel)</summary>
+          <p className="fr-text--sm fr-mt-1w">Une ligne par destinataire, une colonne par champ (colonnes du tableur comprises) : pour un publipostage dans Word, ou pour garder la liste.</p>
+          <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-icon-download-line fr-btn--icon-left" onClick={base}>Télécharger la base (.xlsx)</button>
+        </details>
         {courriels && (
           <EnvoiCourriels
             destinataires={destinataires}

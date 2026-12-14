@@ -4,7 +4,7 @@ Un même courrier, adressé à vingt écoles ou à quarante mairies, chacun avec
 
 Tout se passe en trois étapes : les destinataires, le courrier, puis l'aperçu et l'envoi. Les onglets en haut de la page permettent d'y revenir à tout moment ; rien ne se perd entre-temps.
 
-> 💡 Un document de « Rédiger » peut aussi être publiposté, avec les mêmes destinataires et, en plus, les colonnes d'un tableur comme champs : voyez [Publiposter](aide:documents#publipostage).
+> 💡 Un document de « Rédiger » peut aussi être publiposté, avec les mêmes destinataires et, en plus, les colonnes d'un tableur comme champs : voyez [Publiposter](aide:documents#publipostage). Au moment d'écrire, **Ouvrir dans Rédiger** y emporte le courrier à l'écran : texte, champs, signature, destinataires et numéro du registre compris. « Mon modèle Word » reste ici.
 
 ![Le courrier, rédigé sur sa feuille](captures/courriers.png)
 

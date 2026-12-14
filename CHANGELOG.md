@@ -6,6 +6,20 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.52.0 — Courriers rejoint Rédiger (14 décembre 2026)
+
+- **Ouvrir dans Rédiger**, dans Courriers : le courrier à l'écran (ou le modèle de l'équipe qu'on
+  vient d'ouvrir) devient un document de Rédiger, avec son objet, son texte et ses champs, sa mise
+  en forme, sa signature, les destinataires cochés, le courrier par commune, « Madame le Maire » et
+  le numéro du registre. « Mon modèle Word » reste dans Courriers, comme tout le reste.
+- **Rédiger** : nouveau modèle de départ **Courrier** (en-tête, adresse du destinataire, objet,
+  formules d'appel et de politesse, signature) ; dans l'en-tête, **Adresse du destinataire** sous
+  la date, remplie pour chaque lettre ; bouton **Bloc de signature** (décalé à droite, comme dans
+  Courriers) et menu **Signataire** (les signataires du registre).
+- **Publiposter** : les mentions obligatoires manquantes s'ajoutent d'un clic, la **base Excel**
+  des destinataires (colonnes du tableur comprises) se télécharge, et un document à champs est relu
+  par le correcteur comme un courrier.
+
 ## 0.51.0 — publiposter depuis Rédiger, tableurs et « En faire une variable ? » (14 décembre 2026)
 
 - **Rédiger** : **Publiposter**, à côté de Word et PDF, fait d'un document un courrier par

@@ -381,7 +381,10 @@ export function FenetreNouveauDocument({ onFermer }: { onFermer: () => void }) {
     if (!titre.trim() || envoi) return;
     setEnvoi(true);
     try {
-      const depart = JSON.stringify((MODELES_DOCUMENT.find((x) => x.id === modele) ?? MODELES_DOCUMENT[0]).doc);
+      const choisi = (MODELES_DOCUMENT.find((x) => x.id === modele) ?? MODELES_DOCUMENT[0]).doc;
+      // 0.52.0 : dans un courrier, l'affaire est suivie d'office par qui le crée (comme dans Courriers).
+      const moi = m.moiReel?.email;
+      const depart = JSON.stringify(moi ? { ...choisi, content: choisi.content?.map((n) => (n.type === "enTete" ? { ...n, attrs: { ...n.attrs, suivis: [moi] } } : n)) } : choisi);
       const quand = Math.floor(Date.now() / 1000);
       const id = await m.creer(
         "Procedures",

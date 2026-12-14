@@ -113,6 +113,12 @@ const Interligne = Extension.create({
             parseHTML: (el) => (el.style.lineHeight ? Number(el.style.lineHeight) || null : null),
             renderHTML: (a) => (a.interligne ? { style: `line-height: ${a.interligne}` } : {}),
           },
+          // 0.52.0 (§ECRITS-RETRAIT) : un retrait à gauche, en cm (le bloc de signature d'un courrier, à 9 cm).
+          retrait: {
+            default: null,
+            parseHTML: (el) => (el.dataset.retrait ? Number(el.dataset.retrait) || null : null),
+            renderHTML: (a) => (a.retrait ? { "data-retrait": a.retrait, style: `margin-left: ${a.retrait}cm` } : {}),
+          },
         },
       },
     ];
@@ -233,6 +239,8 @@ export interface AttrsEnTete {
   suiviTexte: string | null;
   /** Nom du service, à droite du bloc-marque, s'il a été modifié à la main. */
   service: string | null;
+  /** 0.52.0 : l'adresse du destinataire sous la date, comme dans un courrier (champ «Adresse postale»). */
+  adresse?: boolean;
 }
 
 export function extensionEnTete(vue?: NodeViewRenderer) {
@@ -249,6 +257,7 @@ export function extensionEnTete(vue?: NodeViewRenderer) {
         suivis: { default: [] },
         suiviTexte: { default: null },
         service: { default: null },
+        adresse: { default: false },
       };
     },
     parseHTML: () => [{ tag: "header[data-en-tete]" }],

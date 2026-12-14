@@ -412,6 +412,26 @@ export const MODELES_DOCUMENT: { id: string; titre: string; description: string;
     },
   },
   {
+    // 0.52.0 : un courrier de la division (Courriers rejoint Rédiger), prêt à publiposter.
+    id: "courrier",
+    titre: "Courrier",
+    description: "En-tête et adresse du destinataire, objet, formule d'appel, formule de politesse, signature : à publiposter.",
+    doc: {
+      type: "doc",
+      content: [
+        { type: "enTete", attrs: { date: "", ville: "", suivis: [], suiviTexte: null, service: null, adresse: true } },
+        { type: "paragraph", content: [{ type: "text", text: "Objet : ", marks: [{ type: "bold" }] }] },
+        paraJson(""),
+        { type: "paragraph", content: [{ type: "champ", attrs: { jeton: "Formule d'appel" } }, { type: "text", text: "," }] },
+        paraJson(""),
+        paraJson(""),
+        { type: "paragraph", content: [{ type: "champ", attrs: { jeton: "Formule de politesse" } }] },
+        paraJson(""),
+        { type: "paragraph", attrs: { retrait: 9 }, content: [] },
+      ],
+    },
+  },
+  {
     id: "note",
     titre: "Note",
     description: "Objet, contexte, analyse, propositions : pour éclairer une décision.",

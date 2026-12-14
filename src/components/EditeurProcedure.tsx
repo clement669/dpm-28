@@ -696,7 +696,13 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
     const t = window.setTimeout(() => {
       const doc = editor.state.doc;
       const texte = texteCorrecteur(doc, (j) => j);
-      void corriger(texte.texte, { profil: "document" }).then((brutes: Remarque[]) => {
+      // 0.52.0 : un document à champs est un courrier, relu comme tel (profil « courrier » de Courriers).
+      let aChamps = false;
+      doc.descendants((n) => {
+        if (n.type.name === "champ") aChamps = true;
+        return !aChamps;
+      });
+      void corriger(texte.texte, { profil: aChamps ? "courrier" : "document" }).then((brutes: Remarque[]) => {
         if (!vivant || editor.isDestroyed || !editor.state.doc.eq(doc)) return;
         appliquerSoulignes(editor.view, versSoulignes(texte, correcteur.filtrer(brutes)));
       });

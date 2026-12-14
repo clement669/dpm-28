@@ -10,8 +10,8 @@
  * règles de saisie et de collage, même texte une fois copié. Chaque éditeur lui ajoute son
  * étiquette à l'écran (VueChamp).
  */
-import { InputRule, Node, PasteRule } from "@tiptap/core";
-import { lireJeton } from "./publipostage";
+import { InputRule, JSONContent, Node, PasteRule } from "@tiptap/core";
+import { LigneRiche, lireJeton, lireTexteRiche, MOTIF_JETON, Segment } from "./publipostage";
 
 const MOTIFS_SAISIE = [/«([^«»\n]{1,80})»$/, /<<([^<>\n]{1,80})>>$/, /\{([^{}\n]{1,80})\}$/];
 const MOTIFS_COLLAGE = [/«([^«»\n]{1,80})»/g, /<<([^<>\n]{1,80})>>/g, /\{([^{}\n]{1,80})\}/g];
@@ -70,3 +70,40 @@ export const NoeudChampBase = Node.create({
     );
   },
 });
+
+/**
+ * §COURRIERS-EDITEUR-CONVERSION — Du format rangé (§COURRIERS-FORMAT) au document ProseMirror, et
+ * retour. Les lignes à puce consécutives forment une liste ; une ligne vide reste un paragraphe vide.
+ */
+export function versDocument(texte: string, uneLigne = false): JSONContent {
+  const lignes = uneLigne ? [{ puce: false, segments: lireTexteRiche(texte).flatMap((l) => l.segments) }] : lireTexteRiche(texte);
+  const enLigne = (segments: Segment[]): JSONContent[] =>
+    segments.flatMap((s) => {
+      const marks = [s.gras && { type: "bold" }, s.italique && { type: "italic" }, s.souligne && { type: "underline" }].filter(Boolean) as { type: string }[];
+      const r: JSONContent[] = [];
+      let dernier = 0;
+      for (const m of s.texte.matchAll(MOTIF_JETON)) {
+        const j = lireJeton(m[1] ?? m[2]);
+        if (j.sorte === "texte") continue;
+        if (m.index! > dernier) r.push({ type: "text", text: s.texte.slice(dernier, m.index), marks });
+        r.push({ type: "champ", attrs: { jeton: m[1] ?? m[2] }, marks });
+        dernier = m.index! + m[0].length;
+      }
+      if (dernier < s.texte.length) r.push({ type: "text", text: s.texte.slice(dernier), marks });
+      return r;
+    });
+  const paragraphe = (l: LigneRiche): JSONContent => {
+    const contenu = enLigne(l.segments);
+    return contenu.length ? { type: "paragraph", content: contenu } : { type: "paragraph" };
+  };
+  const contenu: JSONContent[] = [];
+  for (const l of lignes) {
+    if (l.puce) {
+      const dernier = contenu[contenu.length - 1];
+      const element = { type: "listItem", content: [paragraphe(l)] };
+      if (dernier?.type === "bulletList") dernier.content!.push(element);
+      else contenu.push({ type: "bulletList", content: [element] });
+    } else contenu.push(paragraphe(l));
+  }
+  return { type: "doc", content: contenu.length ? contenu : [{ type: "paragraph" }] };
+}

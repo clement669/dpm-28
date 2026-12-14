@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-910 repères, en 120 domaines.
+914 repères, en 121 domaines.
 
 ## ACADEMIE
 
@@ -304,6 +304,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CHAMP-PUBLIPOSTAGE-REGISTRE` | Un numéro du registre pour tout le publipostage (§COURRIERS-REGISTRE). | `src/components/PublipostageEcrit.tsx` |
 | `§CHAMP-REMPLIR` | 0.50.0 : l'établissement pour lequel les champs d'un document se remplissent | `src/components/EditeurProcedure.tsx` |
 | `§CHAMP-RUBAN` | Version 0.50.0 : les champs dans le ruban de « Rédiger ». | `src/components/RemplirPour.tsx` |
+| `§CHAMP-SIGNATAIRE` | Version 0.52.0 : le bloc d'un signataire du registre (prénom, nom, qualité), | `src/components/RemplirPour.tsx` |
 | `§CHAMP-TABLEUR` | Version 0.51.0 : les colonnes d'un tableur, comme champs d'un document. | `src/lib/tableurDocument.ts` |
 
 ## CHIFFREMENT
@@ -414,6 +415,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§COURRIEL-FENETRE` | La fenêtre « Envoyer par courriel » : destinataires, objet et texte, puis la messagerie de l'agent. | `src/components/Courriel.tsx` |
 | `§COURRIEL-PREPARER` | Lot 13 : « Envoyer par courriel ». | `src/lib/courriel.ts` |
 
+## COURRIER
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§COURRIER-VERS-ECRIT` | Version 0.52.0 : un courrier de « Courriers » devient un document de | `src/lib/courrierVersEcrit.ts` |
+| `§COURRIER-VERS-ECRIT-BOUTON` | Version 0.52.0 : « Ouvrir dans Rédiger », depuis « Courriers ». | `src/components/OuvrirDansRediger.tsx` |
+
 ## COURRIERS
 
 | Repère | De quoi il s'agit | Fichier |
@@ -427,7 +435,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§COURRIERS-DESTINATAIRE` | Un destinataire : une fiche de l'annuaire, et pour un courrier par | `src/lib/publipostage.ts` |
 | `§COURRIERS-EDITEUR` | L'éditeur des courriers : un vrai traitement de texte, où les champs sont | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-EDITEUR-CHAMP` | Le champ (§CHAMP-NOEUD), avec son étiquette à l'écran. | `src/components/EditeurCourrier.tsx` |
-| `§COURRIERS-EDITEUR-CONVERSION` | Du format rangé (§COURRIERS-FORMAT) au document ProseMirror, et | `src/components/EditeurCourrier.tsx` |
+| `§COURRIERS-EDITEUR-CONVERSION` | Du format rangé (§COURRIERS-FORMAT) au document ProseMirror, et | `src/lib/noeudChamp.ts` |
 | `§COURRIERS-EDITEUR-SUGGESTION` | Deux déclencheurs, « { » et « « », un seul menu. | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-EN-DUR` | Les valeurs écrites en toutes lettres alors qu'elles changent d'un destinataire | `src/ecrans/Courriers.tsx` |
 | `§COURRIERS-ENTETE` | Version 0.48.0 : le même en-tête sur la feuille d'un courrier en nombre. | `src/components/VueEnTete.tsx` |
@@ -1467,6 +1475,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-49` | Les couches superposées de la vue en courbes (§COURBES-COUCHES). | `src/lib/lot049.test.ts` |
 | `§TESTS-0-50` | Les champs dans « Rédiger » (§CHAMP-NOEUD, §CHAMP-REMPLIR). | `src/lib/lot050.test.ts` |
 | `§TESTS-0-51` | Publiposter un document de « Rédiger » (§CHAMP-PUBLIPOSTAGE), les colonnes d'un | `src/lib/lot051.test.ts` |
+| `§TESTS-0-52` | Courriers rejoint Rédiger : un courrier devient un document (§COURRIER-VERS-ECRIT), | `src/lib/lot052.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |

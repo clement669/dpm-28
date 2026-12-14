@@ -15,7 +15,7 @@
  * l'administrateur (fenêtre « Papier à en-tête », ouverte d'ici).
  */
 import { NodeViewProps, NodeViewWrapper } from "@tiptap/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMagasin } from "../donnees/magasin";
 import { transport } from "../donnees/transport";
@@ -28,6 +28,8 @@ import { reglagesDe } from "../lib/editeurProcedure";
 import { BulleFlottante, MiniCalendrier } from "./BulleFlottante";
 import { Fenetre } from "./Fenetre";
 import { useAdresseImage } from "./VueImage";
+import { EditeurContexte } from "./EditeurCourrier";
+import { fusionner } from "../lib/publipostage";
 
 const sansAccents = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
@@ -124,11 +126,20 @@ export function VueEnTete({ node, updateAttributes, deleteNode, selected, editor
             <span className="en-tete__a-remplir">Affaire suivie par : cliquez pour choisir</span>
           )}
         </p>
-        <p className="en-tete__date en-tete__modifiable" {...cliquable("date", "Changer la date ou la ville")}>{ligneDate(a.ville || papier.ville, date)}</p>
+        {a.adresse ? (
+          // 0.52.0 (§ENTETE-ADRESSE) : la date, puis l'adresse du destinataire, dans la colonne de droite du Word.
+          <div className="en-tete__droite" style={{ width: `${largeurTexte - (papier.mentionBloc.trim() ? Math.min(papier.largeurBloc * 2.35, largeurTexte - 4.5) : largeurTexte * 0.58)}cm` }}>
+            <p className="en-tete__date en-tete__modifiable" {...cliquable("date", "Changer la date ou la ville")}>{ligneDate(a.ville || papier.ville, date)}</p>
+            <AdresseDestinataire />
+          </div>
+        ) : (
+          <p className="en-tete__date en-tete__modifiable" {...cliquable("date", "Changer la date ou la ville")}>{ligneDate(a.ville || papier.ville, date)}</p>
+        )}
       </div>
       {selected && modifiable && (
         <span className="en-tete__outils" role="toolbar" aria-label="Réglages de l'en-tête" onMouseDown={(e) => e.preventDefault()}>
           <button type="button" className="ruban__bouton ruban__bouton--texte" onClick={() => setReglages(true)}>Papier à en-tête…</button>
+          <button type="button" className={`ruban__bouton ruban__bouton--texte${a.adresse ? " est-actif" : ""}`} aria-pressed={Boolean(a.adresse)} title="L'adresse du destinataire sous la date, remplie pour chaque destinataire" onClick={() => updateAttributes({ adresse: !a.adresse })}>Adresse du destinataire</button>
           <button type="button" className="ruban__bouton" title="Retirer l'en-tête" aria-label="Retirer l'en-tête" onClick={() => deleteNode()}>
             <span className="fr-icon-delete-line fr-icon--sm" aria-hidden="true" />
           </button>
@@ -404,5 +415,16 @@ export function FenetrePapierEnTete({ onFermer }: { onFermer: () => void }) {
         {admin && <button type="button" className="fr-btn" disabled={Boolean(envoi)} onClick={() => void enregistrer()}>Enregistrer</button>}
       </div>
     </Fenetre>
+  );
+}
+
+/** L'adresse du destinataire : ses lignes quand le document est rempli pour lui, sinon le nom du champ. */
+function AdresseDestinataire() {
+  const ctx = useContext(EditeurContexte);
+  const lignes = ctx.destinataire ? fusionner("«Adresse postale»", ctx.destinataire, ctx.options, ctx.correspondances).split("\n") : null;
+  return (
+    <div className="en-tete__adresse">
+      {lignes ? lignes.map((l, i) => <span key={i}>{l}</span>) : <span className="etiquette-champ etiquette-champ--champ etiquette-champ--fixe"><span className="etiquette-champ__corps">Adresse postale</span></span>}
+    </div>
   );
 }

@@ -25,6 +25,7 @@ import { BoutonAide } from "../components/Aide";
 import { Bloc, ContexteEditeur, ContexteFixe, CLE_EXPEDITEUR, CLE_LIEU, EditeurContexte, EditeurRiche, EXPEDITEUR_PAR_DEFAUT, FenetreEnTete, LIEU_PAR_DEFAUT, PaletteChamps, Ruban } from "../components/EditeurCourrier";
 import { ModeleWordInteractif } from "../components/ModeleWordInteractif";
 import { EtapeDestinataires, NavigationDestinataires } from "../components/ChoixDestinataires";
+import { BandeauVersRediger } from "../components/OuvrirDansRediger";
 import { reconnaitre, remplacerDansTexte } from "../lib/reconnaissance";
 import { EnvoiCourriels } from "../components/EnvoiCourriels";
 import { BadgeEtat, FenetreEnregistrer, useRegistre } from "../components/Registre";
@@ -494,6 +495,13 @@ function EtapeCourrier(p: PropsCourrier) {
   return (
     <div className="courriers-redaction">
       <BibliothequeModeles {...p} />
+      {/* 0.52.0 : Courriers rejoint Rédiger (§COURRIER-VERS-ECRIT-BOUTON) ; le modèle Word reste ici. */}
+      {b.source === "Texte" && (
+        <BandeauVersRediger
+          titre={b.titre || m.courriers.find((x) => x.id === b.modeleId)?.titre || sansMiseEnForme(b.objet).replace(/«[^»]*»/g, "").trim()}
+          courrier={{ objet: b.objet, texte: b.texte, signature: b.signature, correspondances: b.correspondances, maireAuMasculin: b.maireAuMasculin, choisis: b.choisis, parCommune: b.parCommune, filtres: b.filtres, registre: b.registre, ouverts: b.ouverts, suivis: b.suivis ?? (m.moiReel ? [m.moiReel.email] : []), suiviTexte: b.suiviTexte }}
+        />
+      )}
 
       <fieldset className="fr-segmented fr-segmented--sm courriers-source">
         <legend className="fr-segmented__legend fr-sr-only">Le courrier part</legend>

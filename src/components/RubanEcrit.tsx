@@ -33,7 +33,7 @@ import { BulleFlottante } from "./BulleFlottante";
 import { CatalogueIcones } from "./CatalogueIcones";
 import { libelleIcone, type Icone } from "../lib/icones";
 import type { ActionsEcrit } from "./EditeurProcedure";
-import { ouvrirMenuChamps, RemplirPour } from "./RemplirPour";
+import { BoutonSignataire, ouvrirMenuChamps, RemplirPour } from "./RemplirPour";
 
 /** Couleurs du texte : lisibles sur fond blanc (contraste suffisant), dans l'esprit du DSFR. */
 export const COULEURS_TEXTE: { nom: string; valeur: string }[] = [
@@ -80,6 +80,7 @@ export function RubanProcedure({ editeur, actionsRef, envoiImage }: { editeur: E
         couleur: style.color ?? "",
         alignement,
         interligne: (bloc.attrs.interligne as number | null) ?? 0,
+        signature: Boolean(bloc.attrs.retrait),
         reglages: reglagesDe(e.state.doc.attrs),
         enTete: e.state.doc.firstChild?.type.name === "enTete",
       };
@@ -364,6 +365,8 @@ export function RubanProcedure({ editeur, actionsRef, envoiImage }: { editeur: E
       </div>
       <div className="ruban__groupe" aria-label="Alignement et interligne">
         {ALIGNEMENTS.map(([v, l, k, i]) => <Fragment key={v}>{bouton(l, k, etat?.alignement === v, () => aligner(v), icone(i))}</Fragment>)}
+        {/* 0.52.0 (§ECRITS-RETRAIT) : le bloc de signature d'un courrier, décalé à 9 cm comme dans Courriers. */}
+        {bouton("Bloc de signature (décalé à droite)", "", etat?.signature, () => { const v = etat?.signature ? null : 9; ch().updateAttributes("paragraph", { retrait: v }).updateAttributes("heading", { retrait: v }).run(); }, icone("fr-icon-quill-pen-line"))}
         {listeInterligne}
       </div>
       <div className="ruban__groupe" aria-label="Listes et blocs">
@@ -381,6 +384,7 @@ export function RubanProcedure({ editeur, actionsRef, envoiImage }: { editeur: E
         {bouton(etat?.enTete ? "Aller à l'en-tête" : "Insérer l'en-tête de courrier (bloc-marque, date, suivi par)", "", etat?.enTete, () => actionsRef?.current?.insererEnTete(), <><span className="fr-icon-layout-top-line fr-icon--sm" aria-hidden="true" /><span className="ruban__texte">En-tête</span></>, !actionsRef)}
         {bouton("Insérer un champ : formule d'appel, établissement, commune, adresse… (ou tapez « / »)", "/", undefined, () => editeur && ouvrirMenuChamps(editeur), <><span className="ruban__accolades" aria-hidden="true">{"{ }"}</span><span className="ruban__texte">Champ</span></>)}
         <RemplirPour editeur={editeur} />
+        <BoutonSignataire editeur={editeur} />
         {champFichier}
         {catalogue}
       </div>

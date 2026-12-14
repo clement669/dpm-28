@@ -17,6 +17,7 @@ import { useFichesAnnuaire } from "../ecrans/Annuaire";
 import { CATEGORIES, normaliser } from "../lib/annuaire";
 import { BulleFlottante } from "./BulleFlottante";
 import type { DestinataireDocument } from "./EditeurProcedure";
+import { useRegistre } from "./Registre";
 
 /** Ouvre le menu des champs là où est le curseur : une barre « / », précédée d'une espace s'il le faut. */
 export function ouvrirMenuChamps(editeur: Editor) {
@@ -85,5 +86,55 @@ function BulleRemplir({ ancre, actuel, onChoisir, onFermer }: { ancre: HTMLEleme
         </button>
       )}
     </BulleFlottante>
+  );
+}
+
+/**
+ * §CHAMP-SIGNATAIRE — Version 0.52.0 : le bloc d'un signataire du registre (prénom, nom, qualité),
+ * comme dans « Courriers » : posé au curseur, décalé à droite (§ECRITS-RETRAIT).
+ */
+export function BoutonSignataire({ editeur }: { editeur: Editor | null }) {
+  const [ancre, setAncre] = useState<HTMLElement | null>(null);
+  const { signataires } = useRegistre();
+  const inserer = (bloc: string) => {
+    if (!editeur) return;
+    const paragraphes = bloc.split("\n").map((l) => ({ type: "paragraph", attrs: { retrait: 9 }, content: l.trim() ? [{ type: "text", text: l }] : [] }));
+    editeur.chain().focus().insertContent(paragraphes).run();
+    setAncre(null);
+  };
+  return (
+    <>
+      <button
+        type="button"
+        className="ruban__bouton ruban__bouton--texte"
+        aria-haspopup="menu"
+        disabled={!editeur}
+        title="Insérer le bloc d'un signataire"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={(e) => setAncre(ancre ? null : e.currentTarget)}
+      >
+        <span className="fr-icon-ball-pen-line fr-icon--sm" aria-hidden="true" />
+        <span className="ruban__texte">Signataire</span>
+      </button>
+      {ancre && (
+        <BulleFlottante ancre={ancre} titre="Signataire" onFermer={() => setAncre(null)} largeur={22}>
+          <p className="bulle-flottante__titre">Signataire</p>
+          {signataires.length === 0 ? (
+            <p className="fr-text--sm fr-mb-0">Aucun signataire n'est réglé. L'administrateur les saisit dans le <a href="#/registre">registre du courrier départ</a>.</p>
+          ) : (
+            <ul className="remplir-pour__liste">
+              {signataires.map((s) => (
+                <li key={s.id}>
+                  <button type="button" onClick={() => inserer(s.bloc)}>
+                    <span>{s.libelle}</span>
+                    <span className="fr-text--xs texte-discret">{s.bloc.split("\n").filter(Boolean).slice(-1)[0] ?? ""}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </BulleFlottante>
+      )}
+    </>
   );
 }

@@ -213,7 +213,8 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
   const proprietes = (n: Noeud) => {
     const jc = JC[String(n.attrs?.textAlign ?? "")];
     const i = Number(n.attrs?.interligne);
-    return `${i > 0 ? `<w:spacing w:line="${Math.round(240 * i)}" w:lineRule="auto"/>` : ""}${jc ? `<w:jc w:val="${jc}"/>` : ""}`;
+    const r = Number(n.attrs?.retrait);
+    return `${i > 0 ? `<w:spacing w:line="${Math.round(240 * i)}" w:lineRule="auto"/>` : ""}${r > 0 ? `<w:ind w:left="${Math.round(r * TWIPS_CM)}"/>` : ""}${jc ? `<w:jc w:val="${jc}"/>` : ""}`;
   };
   const paragraphe = (n: Noeud, pPr = "") => {
     const pp = `${pPr}${proprietes(n)}`;
@@ -239,8 +240,10 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
 
   /** L'en-tête : un tableau sans bordure, deux colonnes, deux rangées. */
   const enTete = (n: Noeud) => {
-    const e = ressources.enTete?.(n.attrs as unknown as AttrsEnTete);
-    if (!e) return;
+    const brut = ressources.enTete?.(n.attrs as unknown as AttrsEnTete);
+    if (!brut) return;
+    // 0.52.0 (§ENTETE-ADRESSE) : l'adresse du destinataire de cette lettre, sous la date.
+    const e = n.attrs?.adresse ? { ...brut, adresse: (champCourant?.("Adresse postale") ?? "«Adresse postale»").split("\n") } : brut;
     const total = Math.round(largeurTexte * TWIPS_CM);
     const mention = (e.mention ?? "").trim();
     // §PAPIER-MENTION-PROPORTIONS : avec une mention, la colonne de gauche se partage entre le logo

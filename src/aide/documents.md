@@ -79,6 +79,10 @@ Tapez **/** (ou cliquez sur **Champ** dans le ruban) : un menu propose les champ
 
 Tout ce que vous choisissez est rangé dans le document : la fenêtre se rouvre telle que vous l'avez laissée, et vos collègues voient la même chose.
 
+## Un courrier {#courrier}
+
+Le modèle de départ **Courrier** (bouton **Nouveau document**) pose l'en-tête de la division, l'**adresse du destinataire** sous la date, l'objet, la formule d'appel, la formule de politesse et la place de la signature. Dans l'en-tête, le bouton **Adresse du destinataire** (cliquez sur l'en-tête pour le voir) l'ajoute ou la retire : elle se remplit pour chaque lettre. Dans le ruban, **Signataire** pose le bloc d'un signataire du registre, et **Bloc de signature** décale un paragraphe à droite, comme dans les courriers. Un courrier commencé dans [Courriers](aide:courriers) s'ouvre ici avec **Ouvrir dans Rédiger**.
+
 ## En faire une variable ? {#variable}
 
 Quand le document est rempli pour un établissement ou publiposté, l'outil repère les valeurs écrites en toutes lettres qui changeraient d'un destinataire à l'autre : « Madame la Directrice », le nom de l'école, sa commune, une valeur du tableur… Un bandeau propose **En faire le champ** ; **Laisser** écarte la proposition.
