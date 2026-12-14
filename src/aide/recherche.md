@@ -29,6 +29,10 @@ La recherche tient compte de votre activité, sans jamais rien imposer.
 
 Le contexte ne fait que départager : un résultat qui correspond mieux à ce que vous tapez reste devant, et un titre identique à votre saisie passe toujours en tête. Vos recherches récentes restent sur votre poste, une semaine au plus.
 
+## Coller pour trouver {#coller}
+
+Collez une **UAI** (0281234A) ou un **numéro du registre** (2026-0012, avec ou sans le préfixe) : la fiche ou le courrier passe en tête, sous **Trouvé**, et Entrée l'ouvre aussitôt. Un nom de commune tapé en entier passe lui aussi devant.
+
 ## Au clavier {#clavier}
 
 Les flèches **↑** et **↓** choisissent, **Entrée** ouvre, **Échap** ferme. Sans rien taper, la fenêtre propose les pages de l'outil et « Écrire à un collègue ».

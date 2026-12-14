@@ -8,6 +8,7 @@
  * établissement. Les corrections de l'équipe s'écrivent champ par champ dans la table Annuaire ; la
  * flèche de retour les efface, et la donnée officielle reparaît.
  */
+import { SouvenirsAnnuaire } from "../components/SouvenirsAnnuaire";
 import { EffectifsEcole } from "../components/EffectifsEcole";
 import { Series, useSeries } from "../hooks/useSeries";
 import { Badge, badgesEcole, evolution, pourcentage } from "../lib/historique";
@@ -225,6 +226,8 @@ export function Annuaire({ cle }: { cle?: string }) {
         </ul>
       )}
 
+      {/* Lot L (§ANNUAIRE-SOUVENIRS) : sans recherche, les fiches récentes et celles de mes dossiers. */}
+      {!requete.trim() && fiches.length > 0 && <SouvenirsAnnuaire fiches={fiches} />}
       <div className="annuaire-barre">
         <EtatSources />
         <a className="fr-link fr-icon-road-map-line fr-link--icon-left fr-text--sm" href="#/carte">Voir sur la carte</a>

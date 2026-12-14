@@ -60,6 +60,8 @@ export interface Parametres {
   experience: Experience;
   /** 0.31.0 : la dernière version vue dans la feuille de route (vide : jamais ouverte). */
   versionVue: string;
+  /** Lot L (0.64.0) : les suggestions (zone Reprendre, Rechercher partout, dossiers voisins). Oui par défaut. */
+  suggestions: boolean;
 }
 
 export const PARAMETRES_PAR_DEFAUT: Parametres = {
@@ -81,6 +83,7 @@ export const PARAMETRES_PAR_DEFAUT: Parametres = {
   widgets: WIDGETS_PAR_DEFAUT,
   experience: EXPERIENCE_VIDE,
   versionVue: "",
+  suggestions: true,
 };
 
 const chaines = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
@@ -131,6 +134,7 @@ export function lireParametres(json: string): Parametres {
       aime: chaines((brut.blagues as Record<string, unknown> | undefined)?.aime),
     },
     visite: brut.visite === true,
+    suggestions: brut.suggestions !== false,
     avatar: lireAvatar(brut.avatar),
     theme: lireTheme(brut.theme),
     accent: estTeinte(brut.accent) ? brut.accent : "blue-ecume",

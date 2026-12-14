@@ -147,6 +147,25 @@ export function Reglages() {
         </ul>
       </section>
 
+      {/* §REGLAGES-SUGGESTIONS — Lot L : un seul interrupteur coupe toutes les suggestions. */}
+      <section className="bloc" id="suggestions">
+        <h2 className="bloc__titre"><span className="fr-icon-sparkling-2-line" aria-hidden="true" /> Suggestions <BoutonAide cible="reglages#suggestions" /></h2>
+        <ul className="reglages-notifications">
+          <li className="fr-toggle fr-toggle--label-left">
+            <input type="checkbox" className="fr-toggle__input" id="reglage-suggestions" aria-describedby="reglage-suggestions-aide" checked={p.suggestions} onChange={(e) => void m.enregistrerParametres({ ...p, suggestions: e.target.checked })} />
+            <label className="fr-toggle__label" htmlFor="reglage-suggestions" data-fr-checked-label="Activées" data-fr-unchecked-label="Désactivées">
+              <span className="reglages-notifications__libelle">
+                <span className="fr-icon-sparkling-2-line fr-icon--sm reglages-notifications__icone" aria-hidden="true" />
+                Proposer des suggestions
+              </span>
+            </label>
+            <p className="fr-hint-text" id="reglage-suggestions-aide">
+              La carte « À ne pas laisser filer » de l'accueil, les « Suggérés » et le classement selon votre activité dans Rechercher partout, les dossiers voisins dans un dossier. Chacune dit d'où elle vient ; rien ne quitte votre poste.
+            </p>
+          </li>
+        </ul>
+      </section>
+
       <SectionMessagerie />
 
       <SectionCorrecteur />

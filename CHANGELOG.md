@@ -6,6 +6,16 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.64.0 — anticipation douce : dossiers voisins, coller pour trouver (14 décembre 2026)
+
+- Dans un dossier, l'encart **Dossiers voisins** liste les autres dossiers en cours qui citent le
+  même établissement ou la même commune, en disant pourquoi (liseré lumineux de suggestion).
+- **Coller pour trouver** : une UAI ou un numéro du registre collé dans Rechercher partout mène droit
+  à sa fiche ou à son courrier.
+- L'**annuaire se souvient** : sans recherche, les fiches consultées récemment et celles de vos
+  dossiers en cours, en raccourcis.
+- Un interrupteur **Suggestions** dans Mes réglages les coupe toutes ; chacune dit d'où elle vient.
+
 ## 0.63.0 — une recherche qui tient compte du contexte (14 décembre 2026)
 
 - « Rechercher partout » propose, avant de taper, vos **Récents** (dernières recherches à relancer,

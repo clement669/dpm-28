@@ -25,6 +25,12 @@ L'affichage proposé à l'ouverture se règle dans [Mes réglages](aide:reglages
 
 Le bouton **Nouveau dossier** ouvre un court formulaire : titre, bureau pilote, type (ponctuel, annuel, permanent), échéance. L'encadrement peut confier d'emblée le dossier à quelqu'un.
 
+## Dossiers voisins {#voisins}
+
+Dans un dossier, l'encart **Dossiers voisins** (bordé d'un liseré de couleur qui tourne doucement : c'est une suggestion) liste les autres dossiers en cours qui citent le **même établissement** ou la **même commune**. De quoi ne pas écrire deux fois à la même mairie.
+
+Un dossier cite un établissement ou une commune quand ils sont rangés dans son contexte (repères du dossier, d'une tâche ou d'un jalon), ou quand le nom de la commune figure dans son titre. Chaque ligne dit pourquoi elle est là. Il n'apparaît que s'il a quelque chose à montrer, et se coupe avec les autres suggestions dans [Mes réglages](aide:reglages#suggestions).
+
 ## Les dossiers des autres {#resume}
 
 Dans les vues Bureau, un dossier dont vous n'êtes pas chargé s'affiche **en résumé** : titre, avancement, échéance. Si vous avez un moment et l'envie d'aider, vous pouvez y [proposer votre aide](aide:fiche#aide).

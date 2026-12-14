@@ -36,6 +36,10 @@ Activez ou désactivez le [correcteur](aide:correcteur), et choisissez ce qu'il 
 
 Les numéros de l'annuaire et de la carte se composent d'un clic. Pour la téléphonie du bureau (MiCollab), **Composer le 0 de sortie avant les numéros extérieurs** ajoute le 0 qui permet d'appeler l'extérieur. Il est activé d'office sur les ordinateurs et désactivé sur les téléphones (l'appel partirait à l'étranger) ; ce réglage vaut pour l'appareil sur lequel vous le changez. Voir [Appeler depuis le poste](aide:annuaire#appeler).
 
+## Suggestions {#suggestions}
+
+L'outil propose, sans jamais insister, ce dont vous aurez sans doute besoin : la carte **À ne pas laisser filer** de l'accueil, les **Suggérés** et le classement selon votre activité dans Rechercher partout, les **Dossiers voisins** dans un dossier, les fiches **De vos dossiers en cours** dans l'annuaire. Chaque suggestion porte une petite étincelle et dit d'où elle vient (au survol). Un seul interrupteur, **Proposer des suggestions**, les coupe toutes. Tout se calcule sur votre poste.
+
 ## Mon statut {#statut}
 
 Un clic sur votre avatar, en haut à droite, puis **Indiquer un statut** : **Disponible**, **En réunion**, **Concentration**, **En déplacement**, **Télétravail** ou **Absence**, avec un mot si vous voulez (« Commission jusqu'à midi ») et une fin (dans une heure, ce soir, jusqu'au prochain jour ouvré…). L'équipe le voit en pastille de couleur sur votre avatar (organigramme, messagerie, recherche) ; il s'efface de lui-même à la fin choisie. **Changer** ou **Effacer** à tout moment.

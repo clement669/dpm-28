@@ -21,6 +21,8 @@ Les boutons **Écoles**, **Collèges**, **Lycées**, **Autres services** et **Ma
 
 Le territoire, le milieu et le RPI viennent du dernier constat importé ; le survol d'une marque en donne le sens.
 
+Quand la recherche est vide, deux rangées de raccourcis s'affichent au-dessus de la liste : les fiches **consultées récemment** sur ce poste, puis celles que citent **vos dossiers en cours** (une suggestion, avec son étincelle).
+
 ## La fiche {#fiche}
 
 Un clic sur une ligne ouvre la fiche complète : direction ou maire, adresse avec un plan (fond de carte de l'IGN), téléphone, courriel, site, horaires d'ouverture des mairies, circonscription, et les liens vers la mairie de la commune et ses autres établissements.

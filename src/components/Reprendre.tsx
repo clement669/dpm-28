@@ -82,8 +82,11 @@ export function Reprendre() {
   const [journal, setJournal] = useState(() => lireJournal(email));
   const maintenant = useMemo(() => Date.now(), [journal]); // eslint-disable-line react-hooks/exhaustive-deps
   const cartes = useMemo(
-    () => (m.moi ? choisirCartes({ journal, moi: { id: m.moi.id, email: m.moi.email || email }, dossiers: m.dossiers, procedures: m.procedures, registre: m.registre, jour: aujourdhui(), maintenant }) : []),
-    [journal, m.moi, m.dossiers, m.procedures, m.registre, email, maintenant],
+    () =>
+      (m.moi ? choisirCartes({ journal, moi: { id: m.moi.id, email: m.moi.email || email }, dossiers: m.dossiers, procedures: m.procedures, registre: m.registre, jour: aujourdhui(), maintenant }) : [])
+        // Lot L : les suggestions se coupent dans Mes réglages (§REGLAGES-SUGGESTIONS).
+        .filter((c) => c.genre !== "suggestion" || m.parametres.suggestions),
+    [journal, m.moi, m.dossiers, m.procedures, m.registre, email, maintenant, m.parametres.suggestions],
   );
   if (!cartes.length) return null;
 
@@ -108,7 +111,12 @@ export function Reprendre() {
       <ul className="reprendre__cartes">
         {cartes.map((c) => (
           <li key={c.genre} className={`reprendre__carte${c.genre === "suggestion" ? " reprendre__carte--suggestion" : ""}`}>
-            <a className="reprendre__lien" href={c.lien} onClick={(e) => ouvrir(c, e)}>
+            <a
+              className="reprendre__lien"
+              href={c.lien}
+              title={c.genre === "suggestion" ? "Suggestion : un de vos dossiers (responsable ou contributeur), en retard ou à échéance dans les deux jours. Les suggestions se coupent dans Mes réglages." : undefined}
+              onClick={(e) => ouvrir(c, e)}
+            >
               <span className={`reprendre__icone ${c.icone}`} aria-hidden="true" />
               <span className="reprendre__textes">
                 <span className="reprendre__sur">

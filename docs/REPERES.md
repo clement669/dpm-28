@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-955 repères, en 123 domaines.
+962 repères, en 123 domaines.
 
 ## ACADEMIE
 
@@ -93,6 +93,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ANNUAIRE-RECHERCHE` | La recherche instantanée : sans accents, mot à mot, les meilleures correspondances d'abord. | `src/lib/annuaire.ts` |
 | `§ANNUAIRE-REGLES` | Lot 14 : l'annuaire des établissements scolaires et des mairies d'Eure-et-Loir. | `src/lib/annuaire.ts` |
 | `§ANNUAIRE-SOURCES` | Lot 14 : la lecture des sources officielles de l'annuaire. | `src/technique/annuaire.ts` |
+| `§ANNUAIRE-SOUVENIRS` | Lot L : l'annuaire qui se souvient. Quand la recherche est vide, deux rangées | `src/components/SouvenirsAnnuaire.tsx` |
 | `§ANNUAIRE-TELEPHONE` | Le lien d'appel d'un numéro, avec le 0 de sortie de MiCollab si le poste le demande. | `src/lib/annuaire.ts` |
 | `§ANNUAIRE-TRI` | 0.33.0 : les ordres de la liste ; « pertinence » garde celui de la recherche. | `src/ecrans/Annuaire.tsx` |
 | `§ANNUAIRE-VUES-POSTE` | Lot B du logiciel pour Windows : l'annuaire en liste (comme dans le widget), en | `src/ecrans/Annuaire.tsx` |
@@ -588,6 +589,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DOSSIERS-METEO` | La météo d'un dossier (☀️ ⛅ 🌧️) : un ressenti de l'équipe, jamais une note. | `src/components/Meteo.tsx` |
 | `§DOSSIERS-NOUVEAU` | La création d'un dossier ; l'encadrement peut le confier d'emblée à quelqu'un. | `src/components/NouveauDossier.tsx` |
 | `§DOSSIERS-REGLES` | Les règles de gestion autour des dossiers : implication, progression, | `src/lib/dossiers.ts` |
+| `§DOSSIERS-VOISINS` | Lot L (0.64.0) : les autres dossiers en cours qui citent le même établissement | `src/lib/voisins.ts` |
+| `§DOSSIERS-VOISINS-ENCART` | Lot L : l'encart « Dossiers voisins » d'un dossier (règles : §DOSSIERS-VOISINS). | `src/components/DossiersVoisins.tsx` |
 | `§DOSSIERS-VUE` | La vue commune à « Mes dossiers » et aux vues Bureau : filtres, affichage, et les dossiers. | `src/components/VueDossiers.tsx` |
 | `§DOSSIERS-VUE-BUREAU` | Les vues Bureau 1D et 2D : tous les dossiers pilotés par un bureau, ceux des autres en résumé. | `src/ecrans/VueBureau.tsx` |
 
@@ -1137,6 +1140,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§RECHERCHE-BONUS` | Le coup de pouce du contexte pour un résultat déjà trouvé (score > 0). | `src/lib/contexteRecherche.ts` |
 | `§RECHERCHE-CLASSEMENT` | Un score : 0 si un mot manque, plus haut si le titre commence par un mot. | `src/components/RecherchePartout.tsx` |
+| `§RECHERCHE-COLLER` | Lot L : une UAI ou un numéro du registre collé tel quel mène droit à sa fiche, | `src/components/RecherchePartout.tsx` |
 | `§RECHERCHE-CONTEXTE` | Lot K (0.63.0) : « Rechercher partout » tient compte de ce que l'on fait. | `src/lib/contexteRecherche.ts` |
 | `§RECHERCHE-COURRIERS` | 0.44.2 : le registre du courrier départ (objet, destinataires) et les modèles de courrier. | `src/components/RecherchePartout.tsx` |
 | `§RECHERCHE-ENTETE-POSTE` | Lot B du logiciel pour Windows : quand l'en-tête a la place (§STYLE-POSTE-RECHERCHE), | `src/components/RecherchePartout.tsx` |
@@ -1186,6 +1190,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§REGLAGES-PAGE` | Mes réglages : apparence, affichage, messages, notifications, appels téléphoniques. | `src/ecrans/Reglages.tsx` |
 | `§REGLAGES-PARAMETRES` | Les réglages personnels de l'agent, rangés en JSON dans la colonne | `src/lib/parametres.ts` |
 | `§REGLAGES-PROFIL` | Mon profil : prénom, nom, accord des titres, anniversaire, avatar. | `src/ecrans/Profil.tsx` |
+| `§REGLAGES-SUGGESTIONS` | Lot L : un seul interrupteur coupe toutes les suggestions. | `src/ecrans/Reglages.tsx` |
 
 ## REPERES
 
@@ -1454,6 +1459,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-SCENARIOS` | 0.40.0 : les scénarios de mesures et leur comparaison. | `src/styles/app.css` |
 | `§STYLE-SEUILS` | Version 0.35.1 : les seuils d'ouverture et de fermeture, les RPI projetés. | `src/styles/app.css` |
 | `§STYLE-SITUATIONS` | Lot 5 : situations | `src/styles/app.css` |
+| `§STYLE-SOUVENIRS` | Lot L : les raccourcis de l'annuaire quand la recherche est vide. | `src/styles/app.css` |
 | `§STYLE-STATUT` | Version 0.29.1 : le statut choisi, en pastille sur l'avatar. | `src/styles/app.css` |
 | `§STYLE-STRUCTURES` | 0.39.0 : la structure des classes dans le détail d'une projection. | `src/styles/app.css` |
 | `§STYLE-SUGGESTION` | Une suggestion se signale par un liseré de couleur qui tourne lentement autour | `src/styles/app.css` |
@@ -1463,6 +1469,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-VERROU` | Version 0.35.4 : fenêtres et panneaux défilent seuls, la page derrière reste immobile (téléphone compris). | `src/styles/app.css` |
 | `§STYLE-VISIO-COURRIEL-CALENDRIER` | Lot 13 : visio, courriel, calendrier officiel, sauvegarde | `src/styles/app.css` |
 | `§STYLE-VISITE-GUIDEE` | Lot 8 : visite guidée | `src/styles/app.css` |
+| `§STYLE-VOISINS` | Lot L : l'encart des dossiers voisins, une suggestion (même liseré que §STYLE-SUGGESTION). | `src/styles/app.css` |
 | `§STYLE-ZOOM-ANNEES` | 0.42.0 : le curseur des rentrées sous l'axe (§ZOOM-ANNEES). | `src/styles/app.css` |
 
 ## SUPERPOSITION

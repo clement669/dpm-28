@@ -28,6 +28,7 @@ import { peutVoirDetail } from "../lib/droits";
 import { estClos } from "../lib/referentiels";
 import { lienRepere, listesVisibles, repereCommune, repereFiche } from "../lib/reperes";
 import { titreConversation } from "../lib/tchat";
+import { numeroter } from "../lib/registre";
 import { statutEnCours, statutLisible } from "../lib/statut";
 import { bonusContexte, construireContexte, lireRecherches } from "../lib/contexteRecherche";
 import { aujourdhui, echeanceRelative, joursEntre } from "../lib/dates";
@@ -128,7 +129,11 @@ export function useResultatsPartout(requete: string, fermer: () => void, remplir
     const jourJ = aujourdhui();
     const journal = lireJournal(email);
     const recentes = lireRecherches(email, maintenant);
-    const contexte = construireContexte({ dossiers: m.dossiers, moi: moi.id, jour: jourJ, recherches: recentes, communes, dernierDossier: journal.dossier?.id, maintenant });
+    // Lot L : les suggestions coupées dans Mes réglages, seul le titre exact garde son avantage.
+    const avecSuggestions = m.parametres.suggestions;
+    const contexte = avecSuggestions
+      ? construireContexte({ dossiers: m.dossiers, moi: moi.id, jour: jourJ, recherches: recentes, communes, dernierDossier: journal.dossier?.id, maintenant })
+      : { recherches: [], dossiers: new Map<number, number>(), titres: [], lieux: [] };
     const groupes: { nom: string; items: (ResultatPartout & { s: number })[] }[] = [];
     const ajouter = (nom: string, items: (ResultatPartout & { s: number })[]) => {
       const garde = items
@@ -156,7 +161,7 @@ export function useResultatsPartout(requete: string, fermer: () => void, remplir
           .map((r, i) => ({ id: `rl-${i}`, groupe: "Récents", titre: r.titre, detail: "Visité récemment", icone: r.icone, lancer: aller(r.lien) })),
       ];
       const suggeres: ResultatPartout[] = m.dossiers
-        .filter((d) => !d.archive && !estClos(d.avancement) && d.echeance !== null && (d.responsable === moi.id || d.contributeurs.includes(moi.id)) && joursEntre(jourJ, d.echeance) <= 7)
+        .filter((d) => avecSuggestions && !d.archive && !estClos(d.avancement) && d.echeance !== null && (d.responsable === moi.id || d.contributeurs.includes(moi.id)) && joursEntre(jourJ, d.echeance) <= 7)
         .sort((a, b) => (a.echeance ?? 0) - (b.echeance ?? 0))
         .slice(0, 3)
         .map((d) => ({
@@ -175,6 +180,23 @@ export function useResultatsPartout(requete: string, fermer: () => void, remplir
         ...pages.map(([lien, titre, icone]) => ({ id: `p-${lien}`, groupe: "Pages", titre, icone, lancer: aller(lien) })),
       ];
     }
+
+    // §RECHERCHE-COLLER — Lot L : une UAI ou un numéro du registre collé tel quel mène droit à sa fiche,
+    // en tête de liste (Entrée l'ouvre aussitôt).
+    const brut = normaliser(requete).replace(/\s+/g, "");
+    const trouves: (ResultatPartout & { s: number })[] = [];
+    if (/^\d{7}[a-z]$/.test(brut)) {
+      const f = fiches.find((x) => normaliser(x.uai) === brut);
+      if (f) trouves.push({ id: `x-${f.cle}`, groupe: "Trouvé", titre: f.nom, detail: `UAI ${f.uai} · ${f.commune}`, icone: "fr-icon-building-line", lancer: aller(lienRepere(repereFiche(f))), s: 100 });
+    }
+    const numero = /^(?:[a-z]+-)?(\d{4})-0*(\d{1,5})$/.exec(brut);
+    if (numero) {
+      const cible = `${numero[1]}-${numero[2].padStart(4, "0")}`;
+      const numeros = numeroter(m.registre);
+      const e = m.registre.find((x) => (numeros.get(x.id) ?? "").toLowerCase().endsWith(cible));
+      if (e) trouves.push({ id: `x-r${e.id}`, groupe: "Trouvé", titre: e.objet || "Courrier sans objet", detail: `Registre ${numeros.get(e.id)} · ${e.etat}`, icone: "fr-icon-draft-line", lancer: aller(`#/registre/${e.id}`), s: 100 });
+    }
+    if (trouves.length) groupes.push({ nom: "Trouvé", items: trouves });
 
     ajouter("Actions", actions.map(({ mots: m2, ...a }) => ({ ...a, s: score(mots, a.titre, m2) })));
     ajouter("Pages", pages.map(([lien, titre, icone, mots2]) => ({ id: `p-${lien}`, groupe: "Pages", titre, icone, lancer: aller(lien), s: score(mots, titre, mots2) })));
@@ -311,7 +333,7 @@ export function useResultatsPartout(requete: string, fermer: () => void, remplir
     // Le groupe dont le meilleur résultat est le meilleur passe en tête, avec dix lignes ; les autres, cinq.
     groupes.sort((a, b) => b.items[0].s - a.items[0].s);
     return groupes.flatMap((g, i) => g.items.slice(0, i === 0 ? 10 : 5).map(({ s: _s, ...x }) => x));
-  }, [requete, m.dossiers, m.taches, m.jalons, m.procedures, m.piecesJointes, m.liens, m.registre, m.courriers, m.agents, m.listes, m.evenements, m.periodes, m.moi, fiches, communes, epcis, t?.mesConversations, t?.noms, t?.statut, remplir]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [requete, m.dossiers, m.taches, m.jalons, m.procedures, m.piecesJointes, m.liens, m.registre, m.courriers, m.agents, m.listes, m.evenements, m.periodes, m.moi, fiches, communes, epcis, t?.mesConversations, t?.noms, t?.statut, remplir, m.parametres.suggestions]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 /** La loupe de la barre du haut, pour qui préfère la souris (ou n'a pas de clavier). */
