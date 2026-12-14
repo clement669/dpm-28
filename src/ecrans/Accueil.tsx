@@ -126,7 +126,8 @@ export function Accueil() {
     {
       id: "rediger",
       titre: "Rédiger",
-      description: "Comptes rendus, notes : des documents écrits à plusieurs",
+      // 0.57.2 : Courriers a rejoint Rédiger ; une seule tuile pour les deux (Courriers s'ouvre depuis Rédiger).
+      description: "Documents et courriers écrits à plusieurs ; une lettre par destinataire",
       icone: "fr-icon-article-line",
       teinte: "pink-macaron",
       action: () => aller({ page: "documents" }),
@@ -140,7 +141,6 @@ export function Accueil() {
     // Lot 16 : l'ancienne tuile « Outils (bientôt) » devient « Courriers », à la même place chez chacun.
     // 0.22.0 : la boîte à outils (PDF, scans, tableaux, dates…), aussi en barre sur grand écran.
     { id: "boite", titre: "Boîte à outils", description: "PDF, scans, tableaux, dates : des outils pour vos fichiers", icone: "fr-icon-tools-line", teinte: "purple-glycine", action: () => aller({ page: "outils" }) },
-    { id: "outils", titre: "Courriers", description: "Un courrier personnalisé pour chaque école, établissement ou mairie", icone: "fr-icon-mail-line", teinte: "yellow-tournesol", action: () => aller({ page: "courriers" }) },
     ...(estAdministrateur(m.moiReel) && !m.enTantQue
       ? [
           (() => {

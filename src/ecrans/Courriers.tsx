@@ -266,6 +266,8 @@ export default function Courriers() {
     <EditeurContexte.Provider value={contexte}>
       <div className="entete-page entete-page--actions">
         <div>
+          {/* 0.57.2 : Courriers s'ouvre depuis Rédiger (§ECRITS-VERS-COURRIERS) ; le chemin du retour. */}
+          <a className="fr-link fr-link--sm fr-icon-arrow-left-line fr-link--icon-left" href="#/documents">Retour aux documents</a>
           <h1 className="titre-page fr-mb-1w">Courriers <BoutonAide cible="courriers" /></h1>
           <p className="texte-intro texte-discret fr-mb-0">Un même courrier, personnalisé pour chaque école, établissement ou mairie : formules d'appel, adresses et accords se règlent tout seuls.</p>
         </div>

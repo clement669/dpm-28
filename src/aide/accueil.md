@@ -44,8 +44,7 @@ Vos réglages vous suivent d'un poste à l'autre.
 - **Annuaire** : écoles, collèges, lycées et mairies, pour appeler ou écrire ([en savoir plus](aide:annuaire)).
 - **Carte** : établissements, secteurs de collège, circonscriptions et adresses ([en savoir plus](aide:carte)).
 - **État de la division** et **Indicateurs** : la vue d'ensemble.
-- **Rédiger** : des documents écrits à plusieurs, en direct, comptes rendus, notes, ordres du jour ([en savoir plus](aide:documents)).
-- **Courriers** : un même courrier, personnalisé pour chaque école, établissement ou mairie, en Word ou par courriel ([en savoir plus](aide:courriers)).
+- **Rédiger** : des documents écrits à plusieurs, en direct (comptes rendus, notes, ordres du jour), et les courriers : un même courrier personnalisé pour chaque école, établissement ou mairie, en Word, en PDF ou par courriel. **Courrier à plusieurs destinataires** y ouvre [Courriers](aide:courriers) ([en savoir plus](aide:documents)).
 - **Boîte à outils** : alléger, assembler, découper un PDF, rendre un scan cherchable, tirer d'un document un tableau, des dates ou des coordonnées, sans rien envoyer ([en savoir plus](aide:boite-a-outils)). Sur grand écran, elle est aussi dans la barre du bord droit.
 - **Espace technicien** (administrateur) : retours, erreurs, usage, archives, export et sauvegarde ([en savoir plus](aide:technicien)).
 

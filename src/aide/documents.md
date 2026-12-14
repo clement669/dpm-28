@@ -89,7 +89,7 @@ Tout ce que vous choisissez est rangé dans le document : la fenêtre se rouvre 
 
 ## Un courrier {#courrier}
 
-Le modèle de départ **Courrier** (bouton **Nouveau document**) pose l'en-tête de la division, l'**adresse du destinataire** sous la date, l'objet, la formule d'appel, la formule de politesse et la place de la signature. Dans l'en-tête, le bouton **Adresse du destinataire** (cliquez sur l'en-tête pour le voir) l'ajoute ou la retire : elle se remplit pour chaque lettre. Dans le ruban, **Signataire** pose le bloc d'un signataire du registre, et **Bloc de signature** décale un paragraphe à droite, comme dans les courriers. Dans [Courriers](aide:courriers#rediger), **Écrire dans Rédiger** crée un tel document avec les destinataires déjà choisis.
+Le modèle de départ **Courrier** (bouton **Nouveau document**) pose l'en-tête de la division, l'**adresse du destinataire** sous la date, l'objet, la formule d'appel, la formule de politesse et la place de la signature. Dans l'en-tête, le bouton **Adresse du destinataire** (cliquez sur l'en-tête pour le voir) l'ajoute ou la retire : elle se remplit pour chaque lettre. Dans le ruban, **Signataire** pose le bloc d'un signataire du registre, et **Bloc de signature** décale un paragraphe à droite, comme dans les courriers. Le bouton **Courrier à plusieurs destinataires**, en haut de Rédiger, ouvre [Courriers](aide:courriers#rediger) : on y choisit les destinataires dans l'annuaire, puis **Écrire dans Rédiger** crée un tel document avec eux (ou l'on part de son modèle Word).
 
 ## En faire une variable ? {#variable}
 

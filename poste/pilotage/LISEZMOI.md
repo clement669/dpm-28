@@ -78,6 +78,7 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   liste des fichiers liés dans fichiers-lies.json (seuls lisibles), relevé de date toutes les 4 s, envoi quand la
   date est stable (§POSTE-PILOTAGE-LIAISONS, §POSTE-LIAISONS) ; conflit : version jointe à côté + pause + notification ;
   versions précédentes dans la cellule Fichier (§PIECES-VERSIONS, réglage §POSTE-REGLAGE-VERSIONS).
+- **0.10.18 (14 déc. 2026)** : cœur 0.57.2 (une seule tuile Rédiger ; Courriers s’ouvre depuis Rédiger, §ECRITS-VERS-COURRIERS).
 - **0.10.17 (14 déc. 2026)** : cœur 0.57.1 (boutons du toast de mise à jour lisibles au survol : --hover-tint du DSFR).
 - **0.10.16 (14 déc. 2026)** : cœur 0.57.0 (Courriers ouvre Rédiger pour un courrier écrit ; modèle Word gardé ; mentions obligatoires au complet dans « Publiposter »).
 - **0.10.15 (14 déc. 2026)** : cœur 0.56.0 (Rédiger : modèles de courrier de l’équipe, palette des champs, « Enregistrer comme modèle de courrier »).

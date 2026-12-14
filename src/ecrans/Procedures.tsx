@@ -201,12 +201,16 @@ function ListeProcedures({ nature }: { nature: NatureEcrit }) {
     <>
       <div className="titre-avec-actions">
         <h1 className="titre-page fr-mb-1w">{mots.pluriel} <BoutonAide cible={mots.aide} /></h1>
-        <button type="button" className="fr-btn fr-icon-add-line fr-btn--icon-left" onClick={() => setNouvelle(true)} disabled={Boolean(m.enTantQue)}>{mots.nouveau}</button>
+        <div className="titre-avec-actions__boutons">
+          {/* §ECRITS-VERS-COURRIERS — 0.57.2 : Courriers n'a plus de tuile ; on y entre d'ici (choisir les destinataires, ou un modèle Word). */}
+          {!procedure && <a className="fr-btn fr-btn--secondary fr-icon-mail-line fr-btn--icon-left" href="#/courriers" title="Choisir les destinataires dans l'annuaire, puis écrire ici ou partir de votre modèle Word">Courrier à plusieurs destinataires</a>}
+          <button type="button" className="fr-btn fr-icon-add-line fr-btn--icon-left" onClick={() => setNouvelle(true)} disabled={Boolean(m.enTantQue)}>{mots.nouveau}</button>
+        </div>
       </div>
       <p className="texte-intro texte-discret">
         {procedure
           ? "Ce que fait la division, écrit une fois et tenu à jour à plusieurs. Chacun peut modifier une procédure, en même temps que ses collègues ; une procédure nouvelle est soumise au chef de bureau et au chef de division."
-          : "Comptes rendus, notes, ordres du jour : des documents écrits à plusieurs, en même temps, et visibles de toute la division. Chacun voit les autres écrire, rien n'est jamais écrasé, et tout se télécharge en Word."}
+          : "Comptes rendus, notes, ordres du jour, courriers : des documents écrits à plusieurs, en même temps, et visibles de toute la division. Chacun voit les autres écrire, rien n'est jamais écrasé, et tout se télécharge en Word ou en PDF ; un courrier part aussi en une lettre par destinataire (« Publiposter »)."}
       </p>
 
       <div className="procedures-outils">

@@ -5809,6 +5809,7 @@ html:has(.courriers-navigation) { scroll-padding-top: calc(var(--hauteur-barre, 
 .contestation-cor .fr-input { max-width: 40rem; }
 
 /* §STYLE-REGISTRE — Version 0.20.0 : le registre du courrier départ, son circuit, le papillon. */
+.titre-avec-actions__boutons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .titre-avec-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
 .grille-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0 1.5rem; }
 .registre-attente { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; margin: 1.5rem 0; }

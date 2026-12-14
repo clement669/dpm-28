@@ -6,6 +6,13 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.57.2 — une seule tuile pour Rédiger et Courriers (14 décembre 2026)
+
+- **Accueil** : la tuile **Courriers** disparaît ; **Rédiger** couvre les documents et les courriers.
+- **Rédiger** : bouton **Courrier à plusieurs destinataires**, à côté de **Nouveau document** : il
+  ouvre Courriers (choix des destinataires dans l'annuaire, puis Rédiger ou votre modèle Word).
+  Courriers a un lien **Retour aux documents** ; le menu Paramètres et la recherche y mènent toujours.
+
 ## 0.57.1 — les boutons du toast restent lisibles au survol (14 décembre 2026)
 
 - **Logiciel › toast de mise à jour** : au survol, « Mettre à jour » et « Voir les nouveautés »
