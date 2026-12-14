@@ -13,7 +13,7 @@ import { texteDuDocument } from "../lib/procedures";
 import { lienVers } from "../navigation";
 
 /** §COURRIERS-VERS-REDIGER — 0.57.0 : l'étape « Courrier » d'un courrier écrit (et non d'un modèle Word) ouvre Rédiger. */
-export function BandeauVersRediger({ titre, courrier, nb }: { titre: string; courrier: CourrierAOuvrir; nb: number }) {
+export function BandeauVersRediger({ titre, courrier, nb, onOuvert }: { titre: string; courrier: CourrierAOuvrir; nb: number; onOuvert?: () => void }) {
   const m = useMagasin();
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState("");
@@ -29,6 +29,8 @@ export function BandeauVersRediger({ titre, courrier, nb }: { titre: string; cou
         { Nature: "Document", Titre: t, Resume: "", Bureau: "Division", Contenu: depart, Initial: depart, Texte: texteDuDocument(depart), Version: 0, Marque: 0, Validations: "[]", CreeLe: quand, ModifieeLe: quand, ModifieePar: m.session.email },
         t,
       );
+      // 0.58.0 : le brouillon est devenu un document ; il quitte la liste des brouillons (§COURRIERS-BROUILLONS).
+      onOuvert?.();
       window.location.hash = lienVers({ page: "documents", id });
     } catch (x) {
       setErreur(x instanceof Error ? x.message : String(x));

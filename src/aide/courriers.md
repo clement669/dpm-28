@@ -33,7 +33,13 @@ Tout ce que faisait l'ancienne feuille de Courriers s'y retrouve, et davantage :
 - l'**écriture à plusieurs**, les images, la mise en forme ;
 - **Publiposter** : l'aperçu lettre par lettre, le fichier Word, les PDF, les courriels avec la lettre jointe et le [registre](aide:registre) : voir [Publiposter](aide:documents#publipostage).
 
-Le courrier en cours est gardé sur votre poste à chaque frappe (« Gardé sur ce poste à 22 h 07 », en haut de la page) : fermer l'outil par mégarde ne coûte rien. **Nouveau courrier** repart de zéro.
+## Plusieurs brouillons {#brouillons}
+
+Le courrier en cours est gardé sur votre poste à chaque changement (« Gardé sur ce poste à 22 h 07 », en haut de la page) : fermer l'outil par mégarde ne coûte rien.
+
+**Nouveau courrier** commence un autre courrier sans effacer le précédent : il rejoint **Mes brouillons**. La fenêtre de ce bouton les liste, du plus récent au plus ancien (modèle Word ou courrier écrit, nombre de destinataires, dernière modification) : **Reprendre**, **Renommer**, **Supprimer**. Un brouillon où rien n'est encore choisi n'y figure pas.
+
+Les brouillons restent sur ce poste, pour vous seul. Un courrier parti dans Rédiger devient un document, visible de la division : il quitte alors vos brouillons. Un fichier Word déposé à la main est à redéposer en reprenant son brouillon ; un modèle Word de l'équipe se recharge tout seul.
 
 ## Les champs {#champs}
 

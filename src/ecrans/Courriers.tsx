@@ -19,7 +19,7 @@
  * n'y a aucune raison de le faire payer à qui ouvre l'outil pour poser un congé.
  */
 import { gagnerXp } from "../technique/experience";
-import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { ContexteEditeur, ContexteFixe, CLE_EXPEDITEUR, CLE_LIEU, EditeurContexte, EXPEDITEUR_PAR_DEFAUT, FenetreEnTete, LIEU_PAR_DEFAUT, Ruban } from "../components/EditeurCourrier";
 import { ModeleWordInteractif } from "../components/ModeleWordInteractif";
@@ -50,6 +50,7 @@ import { lienVers } from "../navigation";
 import { actualiserAnnuaire, useAnnuaireOfficiel } from "../technique/annuaire";
 import { classeur, telecharger } from "../technique/xlsx";
 import { useFichesAnnuaire } from "./Annuaire";
+import { brouillonCourant, brouillonsVisibles, Carnet, EntreeBrouillon, lireCarnet, modifierCourant, nouveauBrouillon, reprendre, supprimer } from "../lib/brouillonsCourriers";
 
 const TYPE_DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
@@ -110,33 +111,76 @@ const NEUF: Brouillon = {
   registre: 0,
 };
 
-function lireBrouillon(cle: string): Brouillon {
-  try {
-    const v = JSON.parse(localStorage.getItem(cle) ?? "null") as Partial<Brouillon> | null;
-    if (v && typeof v === "object") return { ...NEUF, ...v, filtres: { ...FILTRES_VIDES, ...(v.filtres ?? {}) } };
-  } catch {
-    // Brouillon illisible ou stockage refusé : on repart de zéro, sans drame.
+function lireBrouillon(v: unknown): Brouillon {
+  if (v && typeof v === "object") {
+    const x = v as Partial<Brouillon>;
+    return { ...NEUF, ...x, filtres: { ...FILTRES_VIDES, ...(x.filtres ?? {}) } };
   }
   return NEUF;
 }
 
-function useBrouillon(cle: string): [Brouillon, (maj: Partial<Brouillon>) => void, number | null, () => void] {
-  const [b, setB] = useState<Brouillon>(() => lireBrouillon(cle));
+/** Un brouillon où rien n'est encore choisi ni écrit (§COURRIERS-BROUILLONS). */
+export function brouillonVide(b: Brouillon): boolean {
+  return !b.choisis.length && !b.modeleId && !b.registre && !b.titre.trim() && !b.objet.trim() && b.texte === TEXTE_DE_DEPART;
+}
+
+function lireStockage(cle: string): unknown {
+  try {
+    return JSON.parse(localStorage.getItem(cle) ?? "null");
+  } catch {
+    // Brouillon illisible ou stockage refusé : on repart de zéro, sans drame.
+    return null;
+  }
+}
+
+/**
+ * Les brouillons de l'agent (§COURRIERS-BROUILLONS) : le courant, à modifier comme avant, et le
+ * carnet entier, gardé sur le poste à chaque changement (après 400 ms de calme).
+ */
+function useBrouillons(email: string) {
+  const cle = `dpm.courriers.carnet.${email}`;
+  const ancienne = `dpm.courriers.${email}`;
+  const [carnet, setCarnet] = useState<Carnet<Brouillon>>(() => {
+    const ancien = lireStockage(ancienne);
+    return lireCarnet(lireStockage(cle), ancien ? lireBrouillon(ancien) : null, NEUF, lireBrouillon, brouillonVide);
+  });
   const [garde, setGarde] = useState<number | null>(null);
+  const dernier = useRef(carnet);
+  dernier.current = carnet;
+  const ecrire = useCallback((c: Carnet<Brouillon>) => {
+    try {
+      localStorage.setItem(cle, JSON.stringify({ ...c, brouillons: brouillonsVisibles(c, brouillonVide) }));
+      localStorage.removeItem(ancienne);
+      return true;
+    } catch {
+      // Stockage plein ou refusé : les brouillons vivent le temps de la page.
+      return false;
+    }
+  }, [cle, ancienne]);
   useEffect(() => {
-    const t = window.setTimeout(() => {
-      try {
-        localStorage.setItem(cle, JSON.stringify(b));
-        setGarde(Date.now());
-      } catch {
-        // Stockage plein ou refusé : le brouillon vit le temps de la page.
-      }
-    }, 400);
+    const t = window.setTimeout(() => ecrire(carnet) && setGarde(Date.now()), 400);
     return () => window.clearTimeout(t);
-  }, [b, cle]);
-  const maj = useCallback((m: Partial<Brouillon>) => setB((x) => ({ ...x, ...m })), []);
-  const remettre = useCallback(() => setB({ ...NEUF }), []);
-  return [b, maj, garde, remettre];
+  }, [carnet, ecrire]);
+  // En quittant la page (vers Rédiger, par exemple), la dernière modification est écrite sans attendre.
+  useEffect(() => () => void ecrire(dernier.current), [ecrire]);
+  const b = brouillonCourant(carnet).b;
+  const maj = useCallback((m: Partial<Brouillon>) => setCarnet((c) => modifierCourant(c, { ...brouillonCourant(c).b, ...m })), []);
+  return {
+    b,
+    maj,
+    garde,
+    carnet,
+    nouveau: () => setCarnet((c) => nouveauBrouillon(c, { ...NEUF }, brouillonVide)),
+    reprendre: (id: string) => setCarnet((c) => reprendre(c, id, brouillonVide)),
+    // Écrit aussitôt : la page peut se fermer juste après (le brouillon devenu document, §COURRIERS-VERS-REDIGER).
+    supprimer: (id: string) => {
+      const c = supprimer(dernier.current, id, { ...NEUF });
+      dernier.current = c;
+      setCarnet(c);
+      ecrire(c);
+    },
+    renommer: (id: string, titre: string) => setCarnet((c) => ({ ...c, brouillons: c.brouillons.map((e) => (e.id === id ? { ...e, b: { ...e.b, titre } } : e)) })),
+  };
 }
 
 const heure = (ms: number) => {
@@ -151,7 +195,8 @@ export default function Courriers() {
   const m = useMagasin();
   const officiel = useAnnuaireOfficiel();
   const fiches = useFichesAnnuaire();
-  const [b, maj, garde, remettre] = useBrouillon(`dpm.courriers.${m.moiReel?.email ?? "?"}`);
+  const brouillons = useBrouillons(m.moiReel?.email ?? "?");
+  const { b, maj, garde } = brouillons;
   const date = useMemo(() => new Date(), []);
   const { numeros } = useRegistre();
   const reference = b.registre ? (numeros.get(b.registre) ?? "") : "";
@@ -273,7 +318,14 @@ export default function Courriers() {
         </div>
         <div className="entete-page__boutons">
           <EtatBrouillon garde={garde} />
-          <button type="button" className="fr-btn fr-btn--tertiary fr-icon-file-add-line fr-btn--icon-left" onClick={() => { remettre(); setWord(null); setIndice(0); }}>
+          <BoutonBrouillons
+            carnet={brouillons.carnet}
+            nomModele={(id) => m.courriers.find((x) => x.id === id)?.titre}
+            onReprendre={(id) => { brouillons.reprendre(id); setWord(null); setIndice(0); }}
+            onSupprimer={(id) => { if (id === brouillons.carnet.courant) { setWord(null); setIndice(0); } brouillons.supprimer(id); }}
+            onRenommer={(id, titre) => (id === brouillons.carnet.courant ? maj({ titre }) : brouillons.renommer(id, titre))}
+          />
+          <button type="button" className="fr-btn fr-btn--tertiary fr-icon-file-add-line fr-btn--icon-left" onClick={() => { brouillons.nouveau(); setWord(null); setIndice(0); }} title="Commencer un autre courrier ; celui-ci reste dans vos brouillons">
             Nouveau courrier
           </button>
         </div>
@@ -315,6 +367,7 @@ export default function Courriers() {
           enTete={enTeteFeuille}
           valeurs={valeursAffichees}
           setValeurs={setValeursAffichees}
+          onVersRediger={() => brouillons.supprimer(brouillons.carnet.courant)}
         />
       )}
 
@@ -392,6 +445,89 @@ function EtatBrouillon({ garde }: { garde: number | null }) {
   );
 }
 
+/** Le nom d'un brouillon : son titre, sinon son modèle, son objet, ou ses destinataires. */
+function nomBrouillon(b: Brouillon, nomModele: (id: number) => string | undefined): string {
+  const objet = sansMiseEnForme(b.objet).replace(/«[^»]*»/g, "").trim();
+  return b.titre.trim() || (b.modeleId ? nomModele(b.modeleId) : "") || objet || (b.choisis.length ? `Courrier à ${b.choisis.length} destinataire${b.choisis.length > 1 ? "s" : ""}` : "Nouveau courrier");
+}
+
+const quandModifie = (ms: number) => {
+  const d = new Date(ms);
+  const auj = new Date();
+  const hier = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() - 1);
+  const jour = d.toDateString() === auj.toDateString() ? "aujourd'hui" : d.toDateString() === hier.toDateString() ? "hier" : `le ${d.getDate()} ${["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."][d.getMonth()]}`;
+  return `${jour} à ${heure(ms)}`;
+};
+
+/**
+ * §COURRIERS-BROUILLONS-LISTE — Le bouton « Mes brouillons (n) » et sa fenêtre : reprendre,
+ * renommer, supprimer (après confirmation). Le brouillon en cours est marqué.
+ */
+function BoutonBrouillons({ carnet, nomModele, onReprendre, onSupprimer, onRenommer }: { carnet: Carnet<Brouillon>; nomModele: (id: number) => string | undefined; onReprendre: (id: string) => void; onSupprimer: (id: string) => void; onRenommer: (id: string, titre: string) => void }) {
+  const [ouvert, setOuvert] = useState(false);
+  const liste = brouillonsVisibles(carnet, brouillonVide);
+  const autres = liste.filter((e) => e.id !== carnet.courant && !brouillonVide(e.b)).length;
+  return (
+    <>
+      <button type="button" className="fr-btn fr-btn--tertiary fr-icon-draft-line fr-btn--icon-left" onClick={() => setOuvert(true)} aria-haspopup="dialog">
+        Mes brouillons{autres ? ` (${autres + 1})` : ""}
+      </button>
+      {ouvert && (
+        <Fenetre titre="Mes brouillons de courrier" large onFermer={() => setOuvert(false)}>
+          <p className="texte-discret fr-text--sm">Gardés sur ce poste, pour vous seul. Un courrier écrit dans Rédiger devient un document : il quitte alors cette liste. Un fichier Word déposé à la main est à redéposer en reprenant son brouillon ; un modèle Word de l'équipe se recharge tout seul.</p>
+          <ul className="brouillons-liste">
+            {liste.map((e) => (
+              <LigneBrouillon key={e.id} e={e} courant={e.id === carnet.courant} nom={nomBrouillon(e.b, nomModele)} onReprendre={() => { onReprendre(e.id); setOuvert(false); }} onSupprimer={() => onSupprimer(e.id)} onRenommer={(t) => onRenommer(e.id, t)} />
+            ))}
+          </ul>
+        </Fenetre>
+      )}
+    </>
+  );
+}
+
+function LigneBrouillon({ e, courant, nom, onReprendre, onSupprimer, onRenommer }: { e: EntreeBrouillon<Brouillon>; courant: boolean; nom: string; onReprendre: () => void; onSupprimer: () => void; onRenommer: (t: string) => void }) {
+  const [renommage, setRenommage] = useState<string | null>(null);
+  const [confirmer, setConfirmer] = useState(false);
+  const n = e.b.choisis.length;
+  const detail = [e.b.source === "Word" ? "Modèle Word" : "Courrier écrit", n ? `${n} destinataire${n > 1 ? "s" : ""}` : "aucun destinataire", `modifié ${quandModifie(e.maj)}`].join(" · ");
+  return (
+    <li className={`brouillons-liste__ligne${courant ? " est-courant" : ""}`}>
+      <span className={`brouillons-liste__icone ${e.b.source === "Word" ? "fr-icon-file-text-line" : "fr-icon-edit-line"}`} aria-hidden="true" />
+      <div className="brouillons-liste__corps">
+        {renommage !== null ? (
+          <form className="brouillons-liste__renommer" onSubmit={(x) => { x.preventDefault(); onRenommer(renommage.trim()); setRenommage(null); }}>
+            <label className="fr-sr-only" htmlFor={`renommer-${e.id}`}>Nom du brouillon</label>
+            <input id={`renommer-${e.id}`} className="fr-input" value={renommage} autoFocus onChange={(x) => setRenommage(x.target.value)} onKeyDown={(x) => { if (x.key === "Escape") { x.stopPropagation(); setRenommage(null); } }} />
+            <button type="submit" className="fr-btn fr-btn--sm">Valider</button>
+          </form>
+        ) : (
+          <p className="brouillons-liste__nom">
+            {nom}
+            {courant && <span className="fr-badge fr-badge--sm fr-badge--info fr-badge--no-icon fr-ml-1w">En cours</span>}
+          </p>
+        )}
+        <p className="brouillons-liste__detail">{detail}</p>
+      </div>
+      <div className="brouillons-liste__actions">
+        {confirmer ? (
+          <>
+            <span className="fr-text--sm fr-mb-0">Supprimer ce brouillon ?</span>
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={() => { setConfirmer(false); onSupprimer(); }}>Supprimer</button>
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={() => setConfirmer(false)}>Annuler</button>
+          </>
+        ) : (
+          <>
+            {!courant && <button type="button" className="fr-btn fr-btn--sm" onClick={onReprendre}>Reprendre</button>}
+            {renommage === null && <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-edit-line fr-btn--icon-left" onClick={() => setRenommage(e.b.titre || nom)}>Renommer</button>}
+            {!brouillonVide(e.b) && <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-delete-line fr-btn--icon-left" onClick={() => setConfirmer(true)}>Supprimer</button>}
+          </>
+        )}
+      </div>
+    </li>
+  );
+}
+
 function AttenteAnnuaire({ enCours }: { enCours: boolean }) {
   return (
     <>
@@ -465,6 +601,7 @@ interface PropsCourrier {
   enTete: EnTeteFeuille | null;
   valeurs: boolean;
   setValeurs: (v: boolean) => void;
+  onVersRediger: () => void;
 }
 
 /** §COURRIERS-ETAPE-COURRIER */
@@ -503,6 +640,7 @@ function EtapeCourrier(p: PropsCourrier) {
       {b.source === "Texte" && (
         <BandeauVersRediger
           nb={p.destinataires.length}
+          onOuvert={p.onVersRediger}
           titre={b.titre || m.courriers.find((x) => x.id === b.modeleId)?.titre || sansMiseEnForme(b.objet).replace(/«[^»]*»/g, "").trim()}
           courrier={{ objet: b.objet, texte: b.texte, signature: b.signature, correspondances: b.correspondances, maireAuMasculin: b.maireAuMasculin, choisis: b.choisis, parCommune: b.parCommune, filtres: b.filtres, registre: b.registre, ouverts: b.ouverts, suivis: b.suivis ?? (m.moiReel ? [m.moiReel.email] : []), suiviTexte: b.suiviTexte, modele: b.modeleId || undefined }}
         />

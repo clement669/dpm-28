@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-931 repères, en 122 domaines.
+933 repères, en 122 domaines.
 
 ## ACADEMIE
 
@@ -433,6 +433,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§COURRIERS-ALERTES` | Ce qu'il faut savoir avant d'envoyer : civilités inconnues, champs vides. | `src/lib/publipostage.ts` |
 | `§COURRIERS-BROUILLON` | Tout ce qu'on a choisi et écrit, gardé sur le poste à chaque changement. | `src/ecrans/Courriers.tsx` |
+| `§COURRIERS-BROUILLONS` | 0.58.0 : plusieurs brouillons de courrier, gardés sur le poste. | `src/lib/brouillonsCourriers.ts` |
+| `§COURRIERS-BROUILLONS-LISTE` | Le bouton « Mes brouillons (n) » et sa fenêtre : reprendre, | `src/ecrans/Courriers.tsx` |
 | `§COURRIERS-CHAMPS` | La liste des champs : leur nom tel qu'on l'écrit, une aide et un exemple. | `src/lib/publipostage.ts` |
 | `§COURRIERS-CHOIX-CHAMP` | Le sélecteur de champ : un champ de recherche, la liste classée selon le | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-CONTEXTE` | Ce que les suggestions savent du courrier : ses destinataires, son texte, et | `src/ecrans/Courriers.tsx` |

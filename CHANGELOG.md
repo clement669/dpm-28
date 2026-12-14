@@ -6,6 +6,13 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.58.0 — plusieurs brouillons dans Courriers (14 décembre 2026)
+
+- **Courriers › Nouveau courrier** ne remplace plus le brouillon en cours : il le range dans
+  **Mes brouillons**, d'où l'on peut le reprendre, le renommer ou le supprimer. Les brouillons
+  restent sur le poste ; l'ancien brouillon unique est repris tel quel.
+- Un courrier envoyé dans Rédiger quitte les brouillons : il y est devenu un document.
+
 ## 0.57.2 — une seule tuile pour Rédiger et Courriers (14 décembre 2026)
 
 - **Accueil** : la tuile **Courriers** disparaît ; **Rédiger** couvre les documents et les courriers.

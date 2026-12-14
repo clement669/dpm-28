@@ -8541,3 +8541,16 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .palette-ecrit__modele { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; padding: 0.75rem 1rem 1rem; border-top: 1px solid var(--border-default-grey); }
 .palette-ecrit__modele form { width: 100%; }
 .palette-ecrit__boutons { display: flex; justify-content: flex-end; gap: 0.25rem; margin-top: 0.5rem; }
+
+/* §COURRIERS-BROUILLONS-LISTE (0.58.0) : les brouillons de courrier gardés sur le poste. */
+.brouillons-liste { margin: 0; padding: 0; list-style: none; }
+.brouillons-liste__ligne { display: flex; align-items: center; gap: 0.875rem; flex-wrap: wrap; padding: 0.875rem 0.75rem; border-top: 1px solid var(--border-default-grey); border-radius: 0.25rem; }
+.brouillons-liste__ligne:last-child { border-bottom: 1px solid var(--border-default-grey); }
+.brouillons-liste__ligne.est-courant { background: var(--background-alt-blue-france); }
+.brouillons-liste__icone { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; color: var(--text-action-high-blue-france); background: var(--background-contrast-blue-france); }
+.brouillons-liste__corps { flex: 1 1 14rem; min-width: 0; }
+.brouillons-liste__nom { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.brouillons-liste__detail { margin: 0.125rem 0 0; font-size: 0.8125rem; color: var(--text-mention-grey); }
+.brouillons-liste__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.brouillons-liste__renommer { display: flex; gap: 0.5rem; align-items: center; }
+.brouillons-liste__renommer .fr-input { margin: 0; }
