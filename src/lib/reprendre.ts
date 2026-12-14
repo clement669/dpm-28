@@ -48,8 +48,22 @@ export interface Refus {
   jusqua: number;
 }
 
+/** Lot K : les derniers endroits visités, pour « Récents » dans « Rechercher partout ». */
+export interface Visite {
+  lien: string;
+  titre: string;
+  icone: string;
+  quand: number;
+}
+
+/** Ajoute un endroit en tête des récents (sans doublon, huit au plus). */
+export function ajouterVisite(recents: Visite[] | undefined, v: Visite): Visite[] {
+  return [v, ...(recents ?? []).filter((r) => r.lien !== v.lien)].slice(0, 8);
+}
+
 export interface Journal {
   page?: PageNotee;
+  recents?: Visite[];
   dossier?: { id: number; quand: number };
   refus: Partial<Record<Genre, Refus>>;
 }

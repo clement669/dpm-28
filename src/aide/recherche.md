@@ -20,6 +20,15 @@ Une seule recherche pour tout l'outil : **Ctrl K** (ou **⌘ K** sur Mac), depui
 
 Les accents et les majuscules ne comptent pas : « luce » trouve Lucé. Plusieurs mots se cherchent ensemble (« carte 2027 »). Les résultats sont rangés par groupe, le plus pertinent en tête.
 
+## Selon ce que vous faites {#contexte}
+
+La recherche tient compte de votre activité, sans jamais rien imposer.
+
+- **Avant de taper**, elle propose vos **Récents** (vos dernières recherches, à relancer d'un clic, et les derniers endroits visités) puis des **Suggérés** : vos dossiers en retard ou à échéance dans la semaine, marqués d'une petite étincelle.
+- **Pendant la frappe**, à pertinence égale, passent devant : vos dossiers en cours et ce qui leur appartient, ce qui touche une recherche faite dans l'heure (dans la barre, sur la carte ou dans l'annuaire : après « Chartres », les écoles et dossiers de Chartres remontent), et ce qui touche une commune citée par l'un de vos dossiers.
+
+Le contexte ne fait que départager : un résultat qui correspond mieux à ce que vous tapez reste devant, et un titre identique à votre saisie passe toujours en tête. Vos recherches récentes restent sur votre poste, une semaine au plus.
+
 ## Au clavier {#clavier}
 
 Les flèches **↑** et **↓** choisissent, **Entrée** ouvre, **Échap** ferme. Sans rien taper, la fenêtre propose les pages de l'outil et « Écrire à un collègue ».

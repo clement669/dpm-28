@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-950 repères, en 123 domaines.
+955 repères, en 123 domaines.
 
 ## ACADEMIE
 
@@ -1135,9 +1135,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§RECHERCHE-BONUS` | Le coup de pouce du contexte pour un résultat déjà trouvé (score > 0). | `src/lib/contexteRecherche.ts` |
 | `§RECHERCHE-CLASSEMENT` | Un score : 0 si un mot manque, plus haut si le titre commence par un mot. | `src/components/RecherchePartout.tsx` |
+| `§RECHERCHE-CONTEXTE` | Lot K (0.63.0) : « Rechercher partout » tient compte de ce que l'on fait. | `src/lib/contexteRecherche.ts` |
 | `§RECHERCHE-COURRIERS` | 0.44.2 : le registre du courrier départ (objet, destinataires) et les modèles de courrier. | `src/components/RecherchePartout.tsx` |
 | `§RECHERCHE-ENTETE-POSTE` | Lot B du logiciel pour Windows : quand l'en-tête a la place (§STYLE-POSTE-RECHERCHE), | `src/components/RecherchePartout.tsx` |
+| `§RECHERCHE-NOTER` | Lot K : toute recherche (la barre, la carte, l'annuaire…) est notée sur le poste | `src/components/Reprendre.tsx` |
+| `§RECHERCHE-OUVERTURE` | Lot K : avant de taper, ce que j'ai fait récemment, puis ce qui presse. | `src/components/RecherchePartout.tsx` |
 | `§RECHERCHE-PARTOUT` | Depuis 0.29.0 (lot 19), Ctrl + K (ou la loupe de la barre du haut) est pour | `src/components/Console.tsx` |
 | `§RECHERCHE-PIECES` | 0.44.2 : les pièces jointes des dossiers visibles, par leur nom et le début de leur | `src/components/RecherchePartout.tsx` |
 | `§RECHERCHE-SOURCES` | Version 0.29.0 (lot 19) : ce que « Rechercher partout » sait trouver. | `src/components/RecherchePartout.tsx` |
@@ -1443,6 +1447,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-PROGRESSION` | Progression | `src/styles/app.css` |
 | `§STYLE-PROJECTIONS` | Version 0.35.0 : l'onglet Projections de la carte scolaire. | `src/styles/app.css` |
 | `§STYLE-RECHERCHE-PARTOUT` | Version 0.29.0 : Rechercher partout (Ctrl K), pour tout le monde. | `src/styles/app.css` |
+| `§STYLE-RECHERCHE-SUGGESTION` | Lot K : dans « Rechercher partout », une suggestion porte une étincelle | `src/styles/app.css` |
 | `§STYLE-REGISTRE` | Version 0.20.0 : le registre du courrier départ, son circuit, le papillon. | `src/styles/app.css` |
 | `§STYLE-REPRENDRE` | Lot J (0.62.0) : la zone « Reprendre », au-dessus des tuiles. Des cartes basses, | `src/styles/app.css` |
 | `§STYLE-ROGNER` | Version 0.44.0 : le cadre de rognage posé sur la page (§BOITE-ROGNER). | `src/styles/app.css` |

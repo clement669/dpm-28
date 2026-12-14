@@ -37,6 +37,8 @@ interface Commande {
   icone: string;
   /** 0.29.0 : une précision sous le titre (commune, dossier, rôle…). */
   detail?: string;
+  /** Lot K : une suggestion, signalée d'une petite étincelle. */
+  suggestion?: boolean;
   /** Texte de confirmation : la commande demande un second « Entrée ». */
   confirmer?: string;
   lancer: () => Promise<string | void> | string | void;
@@ -193,7 +195,11 @@ function Palette({
   fermer: () => void;
 }) {
   const setOuverte = (o: boolean) => !o && fermer();
-  const partout = useResultatsPartout(requete, fermer);
+  const partout = useResultatsPartout(requete, fermer, (texte) => {
+    setRequete(texte);
+    setChoix(0);
+    champ.current?.focus();
+  });
   const filtrees = useMemo(() => {
     const mots = normaliser(requete).split(" ").filter(Boolean);
     const adm = admin && mots.length ? commandes.filter((c) => mots.every((x) => normaliser(`${c.groupe} ${c.titre}`).includes(x))).map((c) => ({ ...c, groupe: `Administration · ${c.groupe}` })) : [];
@@ -256,11 +262,16 @@ function Palette({
           {filtrees.map((c, i) => (
             // 0.29.4 : l'option elle-même reçoit le clic (pas de bouton dans une option, RGAA 7.1).
             <li key={c.id} id={`console-${c.id}`} role="option" aria-selected={i === choix} className={i === 0 || filtrees[i - 1].groupe !== c.groupe ? "console__debut-groupe" : undefined} data-groupe={i === 0 || filtrees[i - 1].groupe !== c.groupe ? c.groupe : undefined}>
-              <div className="console__commande" onMouseEnter={() => setChoix(i)} onClick={() => void executer(c)}>
+              <div className={`console__commande${c.suggestion ? " console__commande--suggestion" : ""}`} onMouseEnter={() => setChoix(i)} onClick={() => void executer(c)}>
                 <span className={`${c.icone} fr-icon--sm console__icone`} aria-hidden="true" />
                 <span className="console__textes">
                   <span className="console__titre">{c.titre}</span>
-                  {c.detail && <span className="console__detail">{c.detail}</span>}
+                  {c.detail && (
+                    <span className="console__detail">
+                      {c.suggestion && <span className="fr-icon-sparkling-2-line fr-icon--xs console__etincelle" aria-hidden="true" />}
+                      {c.detail}
+                    </span>
+                  )}
                 </span>
                 {i === choix && <kbd className="touche console__entree" aria-hidden="true">Entrée</kbd>}
               </div>

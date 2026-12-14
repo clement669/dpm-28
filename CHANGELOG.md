@@ -6,6 +6,14 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.63.0 — une recherche qui tient compte du contexte (14 décembre 2026)
+
+- « Rechercher partout » propose, avant de taper, vos **Récents** (dernières recherches à relancer,
+  derniers endroits visités) et des **Suggérés** (vos dossiers à échéance proche, avec une étincelle).
+- Pendant la frappe, à pertinence égale, passent devant vos dossiers en cours et ce qui leur
+  appartient, ce qui touche une recherche faite dans l'heure (barre, carte, annuaire…) et les
+  communes citées par vos dossiers. Une meilleure correspondance, ou le titre exact, gagne toujours.
+
 ## 0.62.0 — « Reprendre », au-dessus des tuiles (14 décembre 2026)
 
 - Sur l'accueil, la zone **Reprendre** propose en un clic, quand c'est utile : le dernier document

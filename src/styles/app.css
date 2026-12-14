@@ -8668,3 +8668,9 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .reprendre__carte--suggestion .reprendre__icone { background: linear-gradient(135deg, var(--background-alt-blue-france), var(--background-alt-purple-glycine, #fbe8fa)); }
 @keyframes suggestion-tour { to { --angle-suggestion: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .reprendre__carte--suggestion::before { animation: none; } .reprendre__carte { animation: none; } }
+
+/* §STYLE-RECHERCHE-SUGGESTION — Lot K : dans « Rechercher partout », une suggestion porte une étincelle
+   et une lueur très légère, de la même famille que le liseré de la zone « Reprendre » (§STYLE-SUGGESTION). */
+.console__commande--suggestion { background-image: linear-gradient(90deg, rgba(165, 88, 160, 0.07), transparent 70%); }
+.console__etincelle { margin-right: 0.25rem; color: #a558a0; }
+[aria-selected="true"] > .console__commande--suggestion .console__etincelle { color: inherit; }

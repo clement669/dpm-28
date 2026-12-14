@@ -29,6 +29,9 @@ import { estClos } from "../lib/referentiels";
 import { lienRepere, listesVisibles, repereCommune, repereFiche } from "../lib/reperes";
 import { titreConversation } from "../lib/tchat";
 import { statutEnCours, statutLisible } from "../lib/statut";
+import { bonusContexte, construireContexte, lireRecherches } from "../lib/contexteRecherche";
+import { aujourdhui, echeanceRelative, joursEntre } from "../lib/dates";
+import { lireJournal } from "../lib/reprendre";
 import { ouvrirMessagerie } from "./messagerie/Messagerie";
 import { ouvrirRetour } from "./Retour";
 import { lancerVisite } from "./Visite";
@@ -40,6 +43,10 @@ export interface ResultatPartout {
   groupe: string;
   icone: string;
   lancer: () => void;
+  /** Lot K : une suggestion (la liste la signale d'une petite étincelle). */
+  suggestion?: boolean;
+  /** Lot K : le dossier auquel le résultat appartient (pour le contexte, §RECHERCHE-CONTEXTE). */
+  dossier?: number;
 }
 
 /** Les pages de l'outil, avec des mots qui y mènent aussi. */
@@ -95,7 +102,10 @@ export function score(mots: string[], titre: string, autres = ""): number {
   return total;
 }
 
-export function useResultatsPartout(requete: string, fermer: () => void): ResultatPartout[] {
+/**
+ * `remplir` (lot K) : remet un texte dans le champ, pour relancer une recherche récente.
+ */
+export function useResultatsPartout(requete: string, fermer: () => void, remplir?: (texte: string) => void): ResultatPartout[] {
   const m = useMagasin();
   const t = useMessagerie();
   const fiches = useFichesAnnuaire();
@@ -112,9 +122,19 @@ export function useResultatsPartout(requete: string, fermer: () => void): Result
       window.location.hash = lien.replace(/^#/, "");
     };
     const mots = normaliser(requete).split(/\s+/).filter(Boolean);
+    // Lot K (§RECHERCHE-CONTEXTE) : mes dossiers en cours, mes recherches de l'heure, le dernier dossier ouvert.
+    const email = m.session.email;
+    const maintenant = Date.now();
+    const jourJ = aujourdhui();
+    const journal = lireJournal(email);
+    const recentes = lireRecherches(email, maintenant);
+    const contexte = construireContexte({ dossiers: m.dossiers, moi: moi.id, jour: jourJ, recherches: recentes, communes, dernierDossier: journal.dossier?.id, maintenant });
     const groupes: { nom: string; items: (ResultatPartout & { s: number })[] }[] = [];
     const ajouter = (nom: string, items: (ResultatPartout & { s: number })[]) => {
-      const garde = items.filter((x) => !mots.length || x.s > 0).sort((a, b) => b.s - a.s);
+      const garde = items
+        .map((x) => (mots.length && x.s > 0 ? { ...x, s: x.s + bonusContexte(contexte, x, requete) } : x))
+        .filter((x) => !mots.length || x.s > 0)
+        .sort((a, b) => b.s - a.s);
       if (garde.length) groupes.push({ nom, items: garde });
     };
 
@@ -126,7 +146,31 @@ export function useResultatsPartout(requete: string, fermer: () => void): Result
     ];
     // Sans rien tapé : les pages et quelques actions, pour se repérer.
     if (!mots.length) {
+      // §RECHERCHE-OUVERTURE — Lot K : avant de taper, ce que j'ai fait récemment, puis ce qui presse.
+      const ici = window.location.hash || "#/";
+      const recents: ResultatPartout[] = [
+        ...recentes.slice(0, 3).map((r, i) => ({ id: `rr-${i}`, groupe: "Récents", titre: r.texte, detail: "Recherche récente", icone: "fr-icon-search-line", lancer: () => (remplir ? remplir(r.texte) : undefined) })),
+        ...(journal.recents ?? [])
+          .filter((r) => r.lien !== ici)
+          .slice(0, 5)
+          .map((r, i) => ({ id: `rl-${i}`, groupe: "Récents", titre: r.titre, detail: "Visité récemment", icone: r.icone, lancer: aller(r.lien) })),
+      ];
+      const suggeres: ResultatPartout[] = m.dossiers
+        .filter((d) => !d.archive && !estClos(d.avancement) && d.echeance !== null && (d.responsable === moi.id || d.contributeurs.includes(moi.id)) && joursEntre(jourJ, d.echeance) <= 7)
+        .sort((a, b) => (a.echeance ?? 0) - (b.echeance ?? 0))
+        .slice(0, 3)
+        .map((d) => ({
+          id: `sg-${d.id}`,
+          groupe: "Suggérés",
+          titre: d.titre,
+          detail: joursEntre(jourJ, d.echeance!) < 0 ? `En retard : échéance ${echeanceRelative(d.echeance!, jourJ)}` : `Échéance ${echeanceRelative(d.echeance!, jourJ)}`,
+          icone: "fr-icon-timer-line",
+          lancer: aller(`#/dossiers/${d.id}`),
+          suggestion: true,
+        }));
       return [
+        ...recents,
+        ...suggeres,
         { id: "a-conversation", groupe: "Actions", titre: "Écrire à un collègue", icone: "fr-icon-question-answer-line", lancer: () => { fermer(); ouvrirMessagerie(); } },
         ...pages.map(([lien, titre, icone]) => ({ id: `p-${lien}`, groupe: "Pages", titre, icone, lancer: aller(lien) })),
       ];
@@ -145,6 +189,7 @@ export function useResultatsPartout(requete: string, fermer: () => void): Result
         detail: [estClos(d.avancement) ? "Clos" : d.avancement, d.bureauPilote, nomAgent(m.agents.find((a) => a.id === d.responsable))].filter(Boolean).join(" · "),
         icone: "fr-icon-folder-2-line",
         lancer: aller(`#/dossiers/${d.id}`),
+        dossier: d.id,
         // Les dossiers en cours passent devant les dossiers clos.
         // 0.44.2 : la description aussi, pour qui voit le détail du dossier.
         s: score(mots, d.titre, `${d.bureauPilote} ${peutVoirDetail(moi, d, m.taches) ? d.description : ""}`) * (estClos(d.avancement) ? 0.8 : 1),
@@ -155,10 +200,10 @@ export function useResultatsPartout(requete: string, fermer: () => void): Result
     ajouter("Tâches et jalons", [
       ...m.taches
         .filter((x) => visibles.has(x.dossier))
-        .map((x) => ({ id: `t-${x.id}`, groupe: "Tâches et jalons", titre: x.titre, detail: `Tâche · ${visibles.get(x.dossier)!.titre}`, icone: "fr-icon-checkbox-circle-line", lancer: aller(`#/dossiers/${x.dossier}`), s: score(mots, x.titre) })),
+        .map((x) => ({ id: `t-${x.id}`, groupe: "Tâches et jalons", titre: x.titre, detail: `Tâche · ${visibles.get(x.dossier)!.titre}`, icone: "fr-icon-checkbox-circle-line", lancer: aller(`#/dossiers/${x.dossier}`), dossier: x.dossier, s: score(mots, x.titre) })),
       ...m.jalons
         .filter((x) => visibles.has(x.dossier))
-        .map((x) => ({ id: `j-${x.id}`, groupe: "Tâches et jalons", titre: x.titre, detail: `Jalon · ${visibles.get(x.dossier)!.titre}`, icone: "fr-icon-flag-line", lancer: aller(`#/dossiers/${x.dossier}`), s: score(mots, x.titre) })),
+        .map((x) => ({ id: `j-${x.id}`, groupe: "Tâches et jalons", titre: x.titre, detail: `Jalon · ${visibles.get(x.dossier)!.titre}`, icone: "fr-icon-flag-line", lancer: aller(`#/dossiers/${x.dossier}`), dossier: x.dossier, s: score(mots, x.titre) })),
     ]);
 
     // §RECHERCHE-PIECES — 0.44.2 : les pièces jointes des dossiers visibles, par leur nom et le début de leur
@@ -166,10 +211,10 @@ export function useResultatsPartout(requete: string, fermer: () => void): Result
     ajouter("Pièces jointes et liens", [
       ...m.piecesJointes
         .filter((x) => visibles.has(x.dossier))
-        .map((x) => ({ id: `pj-${x.id}`, groupe: "Pièces jointes et liens", titre: x.nom, detail: `Pièce jointe · ${visibles.get(x.dossier)!.titre}`, icone: "fr-icon-attachment-line", lancer: aller(`#/dossiers/${x.dossier}`), s: score(mots, x.nom, x.texte.slice(0, 4000)) * 0.9 })),
+        .map((x) => ({ id: `pj-${x.id}`, groupe: "Pièces jointes et liens", titre: x.nom, detail: `Pièce jointe · ${visibles.get(x.dossier)!.titre}`, icone: "fr-icon-attachment-line", lancer: aller(`#/dossiers/${x.dossier}`), dossier: x.dossier, s: score(mots, x.nom, x.texte.slice(0, 4000)) * 0.9 })),
       ...m.liens
         .filter((x) => visibles.has(x.dossier))
-        .map((x) => ({ id: `li-${x.id}`, groupe: "Pièces jointes et liens", titre: x.titre || x.adresse, detail: `Lien · ${visibles.get(x.dossier)!.titre}`, icone: "fr-icon-link", lancer: aller(`#/dossiers/${x.dossier}`), s: score(mots, x.titre, x.adresse) * 0.9 })),
+        .map((x) => ({ id: `li-${x.id}`, groupe: "Pièces jointes et liens", titre: x.titre || x.adresse, detail: `Lien · ${visibles.get(x.dossier)!.titre}`, icone: "fr-icon-link", lancer: aller(`#/dossiers/${x.dossier}`), dossier: x.dossier, s: score(mots, x.titre, x.adresse) * 0.9 })),
     ]);
 
     // §RECHERCHE-COURRIERS — 0.44.2 : le registre du courrier départ (objet, destinataires) et les modèles de courrier.
@@ -266,7 +311,7 @@ export function useResultatsPartout(requete: string, fermer: () => void): Result
     // Le groupe dont le meilleur résultat est le meilleur passe en tête, avec dix lignes ; les autres, cinq.
     groupes.sort((a, b) => b.items[0].s - a.items[0].s);
     return groupes.flatMap((g, i) => g.items.slice(0, i === 0 ? 10 : 5).map(({ s: _s, ...x }) => x));
-  }, [requete, m.dossiers, m.taches, m.jalons, m.procedures, m.piecesJointes, m.liens, m.registre, m.courriers, m.agents, m.listes, m.evenements, m.periodes, m.moi, fiches, communes, epcis, t?.mesConversations, t?.noms, t?.statut]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [requete, m.dossiers, m.taches, m.jalons, m.procedures, m.piecesJointes, m.liens, m.registre, m.courriers, m.agents, m.listes, m.evenements, m.periodes, m.moi, fiches, communes, epcis, t?.mesConversations, t?.noms, t?.statut, remplir]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 /** La loupe de la barre du haut, pour qui préfère la souris (ou n'a pas de clavier). */

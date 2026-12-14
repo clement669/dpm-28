@@ -10,13 +10,14 @@ import { useMagasin } from "../donnees/magasin";
 import { aujourdhui } from "../lib/dates";
 import { lireIci } from "../lib/ici";
 import { ICONES_REPERE, lienRepere } from "../lib/reperes";
-import { accepter, Carte, choisirCartes, ecrireJournal, lireJournal, refuser } from "../lib/reprendre";
+import { accepter, ajouterVisite, Carte, choisirCartes, ecrireJournal, lireJournal, refuser } from "../lib/reprendre";
+import { noterRecherche } from "../lib/contexteRecherche";
 import { capturer, reprendreA } from "../lib/reprise";
 import { lireRoute } from "../navigation";
 import { BoutonAide } from "./Aide";
 
 /** Les pages qui ne valent pas une carte « Là où vous étiez » (l'accueil lui-même, un dossier : il a la sienne). */
-const SANS_CARTE = new Set(["accueil", "dossier", "bienvenue"]);
+const SANS_CARTE = new Set<string>(["accueil", "dossier"]);
 
 /**
  * §REPRENDRE-CARNET — Note, toutes les deux secondes et à chaque changement de page, la page où l'on
@@ -29,12 +30,18 @@ export function useCarnetReprendre(email: string) {
       if (document.visibilityState === "hidden") return;
       const route = lireRoute(window.location.hash);
       const j = lireJournal(email);
+      if (route.page === "accueil") return;
+      const ici = lireIci();
+      // Lot K : l'endroit rejoint les « Récents » de « Rechercher partout » (§RECHERCHE-OUVERTURE).
+      j.recents = ajouterVisite(j.recents, { lien: window.location.hash, titre: ici.titre || "Page", icone: ICONES_REPERE[ici.type], quand: Date.now() });
       if (route.page === "dossier") {
         ecrireJournal(email, { ...j, dossier: { id: route.id, quand: Date.now() } });
         return;
       }
-      if (SANS_CARTE.has(route.page)) return;
-      const ici = lireIci();
+      if (SANS_CARTE.has(route.page)) {
+        ecrireJournal(email, j);
+        return;
+      }
       const instantane = capturer();
       // Le champ en cours n'a plus le curseur (on vient de cliquer ailleurs) : je garde son texte du moment.
       const avant = j.page?.instantane;
@@ -46,11 +53,24 @@ export function useCarnetReprendre(email: string) {
       const lien = ici.type === "carte" ? lienRepere(ici) : instantane.adresse;
       ecrireJournal(email, { ...j, page: { instantane, lien: lien || instantane.adresse, titre: ici.titre || "Page", detail: ici.type === "page" ? "" : ici.detail, icone: ICONES_REPERE[ici.type] } });
     };
+    // §RECHERCHE-NOTER — Lot K : toute recherche (la barre, la carte, l'annuaire…) est notée sur le poste
+    // quand la frappe s'arrête, pour que « Rechercher partout » en tienne compte dans l'heure qui suit.
+    let attente = 0;
+    const frappe = (e: Event) => {
+      const c = e.target;
+      if (!(c instanceof HTMLInputElement) || !(c.type === "search" || c.getAttribute("role") === "combobox")) return;
+      if (/secret|cle|clé|passe|password/i.test(c.id) || c.closest("[data-sans-reprise]")) return;
+      window.clearTimeout(attente);
+      attente = window.setTimeout(() => noterRecherche(email, c.value), 1500);
+    };
     const minuterie = window.setInterval(noter, 2000);
     window.addEventListener("hashchange", noter);
+    document.addEventListener("input", frappe, true);
     return () => {
       window.clearInterval(minuterie);
+      window.clearTimeout(attente);
       window.removeEventListener("hashchange", noter);
+      document.removeEventListener("input", frappe, true);
     };
   }, [email]);
 }
