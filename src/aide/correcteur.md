@@ -35,7 +35,7 @@ En bas de chaque bulle :
 
 ## Les courriers : la relecture {#relecture}
 
-Sous la feuille du courrier, le panneau **Relecture** fait le compte des remarques, et vérifie ce qui ne se voit pas au fil des mots : les mentions que le droit impose à certains courriers.
+Dans Rédiger, à l'aperçu de **Publiposter**, l'outil vérifie ce qui ne se voit pas au fil des mots : les mentions que le droit impose à certains courriers.
 
 - Un **refus**, un **retrait** ou toute autre **décision** : les voies et délais de recours (sans elles, le délai de deux mois ne court pas), le prénom, le nom et la qualité du signataire, et, pour une décision défavorable, la motivation en droit et en fait.
 - Un **accusé de réception** : la date de réception, la date à laquelle la demande sera réputée acceptée ou rejetée, le téléphone du service.

@@ -67,7 +67,7 @@ Le reste (signataire, destinataire, objet) s'écrit comme du texte : alignez-le 
 
 ## Les champs : formule d'appel, établissement, adresse… {#champs}
 
-Tapez **/** (ou cliquez sur **Champ** dans le ruban) : un menu propose les champs de [Courriers](aide:courriers#champs), les mêmes : **Formule d'appel** (« Madame la Directrice »), **Établissement**, **Commune**, **de + commune**, **Adresse postale**, **Fonction**, **UAI**… Tapez quelques lettres pour filtrer (« /comm »), puis **Entrée**. Le champ se pose comme une étiquette, qu'on déplace ou qu'on efface comme un mot. Les accords (« chère|cher ») et les champs tapés entre « » ou { } marchent aussi. La barre ne s'ouvre qu'en début de mot : « et/ou » ou « 12/03 » restent du texte.
+Tapez **/** (ou cliquez sur **Champ** dans le ruban) : un menu propose les champs de [Courriers](aide:courriers#champs), les mêmes que dans un modèle Word : **Formule d'appel** (« Madame la Directrice »), **Établissement**, **Commune**, **de + commune**, **Adresse postale**, **Fonction**, **UAI**… Tapez quelques lettres pour filtrer (« /comm »), puis **Entrée**. Le champ se pose comme une étiquette, qu'on déplace ou qu'on efface comme un mot. Les accords (« chère|cher ») et les champs tapés entre « » ou { } marchent aussi. La barre ne s'ouvre qu'en début de mot : « et/ou » ou « 12/03 » restent du texte.
 
 Le bouton **Champs**, à côté de **Publiposter**, ouvre la palette de Courriers en panneau flottant : les champs suggérés à l'endroit du curseur, des **blocs** tout faits (formule d'appel, formule de politesse, établissements concernés, vos coordonnées, pièces jointes) et tous les champs. Un clic insère au curseur ; on peut aussi glisser un champ ou un bloc sur la page. En bas, **Enregistrer comme modèle de courrier** range le document parmi les modèles de l'équipe (dans Courriers comme dans Rédiger) ; **Mettre à jour « … »** remplace le modèle d'origine. L'en-tête reste celui du papier de la division ; titres, images et couleurs ne passent pas dans le modèle.
 
@@ -89,7 +89,7 @@ Tout ce que vous choisissez est rangé dans le document : la fenêtre se rouvre 
 
 ## Un courrier {#courrier}
 
-Le modèle de départ **Courrier** (bouton **Nouveau document**) pose l'en-tête de la division, l'**adresse du destinataire** sous la date, l'objet, la formule d'appel, la formule de politesse et la place de la signature. Dans l'en-tête, le bouton **Adresse du destinataire** (cliquez sur l'en-tête pour le voir) l'ajoute ou la retire : elle se remplit pour chaque lettre. Dans le ruban, **Signataire** pose le bloc d'un signataire du registre, et **Bloc de signature** décale un paragraphe à droite, comme dans les courriers. Un courrier commencé dans [Courriers](aide:courriers) s'ouvre ici avec **Ouvrir dans Rédiger**.
+Le modèle de départ **Courrier** (bouton **Nouveau document**) pose l'en-tête de la division, l'**adresse du destinataire** sous la date, l'objet, la formule d'appel, la formule de politesse et la place de la signature. Dans l'en-tête, le bouton **Adresse du destinataire** (cliquez sur l'en-tête pour le voir) l'ajoute ou la retire : elle se remplit pour chaque lettre. Dans le ruban, **Signataire** pose le bloc d'un signataire du registre, et **Bloc de signature** décale un paragraphe à droite, comme dans les courriers. Dans [Courriers](aide:courriers#rediger), **Écrire dans Rédiger** crée un tel document avec les destinataires déjà choisis.
 
 ## En faire une variable ? {#variable}
 

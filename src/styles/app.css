@@ -5783,19 +5783,17 @@ html:has(.courriers-navigation) { scroll-padding-top: calc(var(--hauteur-barre, 
 /* Le panneau de relecture (courriers) */
 .relecture { margin-bottom: 1rem; padding: 0.75rem 1rem; border: 1px solid var(--border-default-grey); border-radius: 0.5rem; background: var(--background-default-grey); }
 .relecture__titre { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.5rem; font-weight: 700; font-size: 0.9375rem; }
-.relecture__compteurs { display: flex; flex-wrap: wrap; gap: 0.375rem 0.875rem; margin: 0 0 0.25rem; padding: 0; list-style: none; font-size: 0.8125rem; color: var(--text-mention-grey); }
-.relecture__compteurs li { display: flex; align-items: center; gap: 0.375rem; }
 .relecture__mentions { margin: 0.5rem 0 0; padding: 0; list-style: none; }
-.mention { padding: 0.5rem 0; border-top: 1px solid var(--border-default-grey); font-size: 0.8125rem; }
-.mention__tete { display: flex; align-items: flex-start; gap: 0.5rem; margin: 0; font-weight: 700; }
-.mention__tete [class*="fr-icon-"] { flex: none; margin-top: 0.0625rem; }
-.mention--ok .mention__tete [class*="fr-icon-"] { color: var(--text-default-success); }
-.mention--manque .mention__tete [class*="fr-icon-"] { color: var(--text-default-warning); }
-.mention--conseil .mention__tete [class*="fr-icon-"] { color: var(--text-default-info); }
-.mention__corps { margin: 0.25rem 0 0 1.5rem; }
-.mention__corps p, .mention__corps ul { margin: 0 0 0.375rem; }
-.mention__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.375rem; }
-.mention__sources { font-size: 0.75rem; }
+.mention-legale { padding: 0.5rem 0; border-top: 1px solid var(--border-default-grey); font-size: 0.8125rem; }
+.mention-legale__tete { display: flex; align-items: flex-start; gap: 0.5rem; margin: 0; font-weight: 700; }
+.mention-legale__tete [class*="fr-icon-"] { flex: none; margin-top: 0.0625rem; }
+.mention-legale--ok .mention-legale__tete [class*="fr-icon-"] { color: var(--text-default-success); }
+.mention-legale--manque .mention-legale__tete [class*="fr-icon-"] { color: var(--text-default-warning); }
+.mention-legale--conseil .mention-legale__tete [class*="fr-icon-"] { color: var(--text-default-info); }
+.mention-legale__corps { margin: 0.25rem 0 0 1.5rem; }
+.mention-legale__corps p, .mention-legale__corps ul { margin: 0 0 0.375rem; }
+.mention-legale__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.375rem; }
+.mention-legale__sources { font-size: 0.75rem; }
 
 /* La page du correcteur */
 .regles-cor { margin: 0; padding: 0; list-style: none; }
@@ -8414,13 +8412,14 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .procedure__texte .en-tete__adresse { display: flex; flex-direction: column; align-items: flex-start; min-height: 5.6em; margin-top: 1.06cm; font-size: var(--taille, 11pt); line-height: 1.3; }
 
 /* 0.52.0 (§COURRIER-VERS-ECRIT-BOUTON) : le bandeau « Ouvrir dans Rédiger » de Courriers. */
-.bandeau-vers-rediger { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin: 0.75rem 0; padding: 0.6rem 0.9rem; border-left: 4px solid var(--border-plain-blue-france); background: var(--background-alt-blue-france); }
-.bandeau-vers-rediger p { flex: 1 1 24rem; }
-.bandeau-vers-rediger .fr-error-text { display: block; }
+/* §COURRIERS-VERS-REDIGER (0.57.0) : à l'étape « Courrier », un courrier écrit s'ouvre dans Rédiger. */
+.vers-rediger { display: flex; gap: 1.25rem; align-items: flex-start; margin: 1.25rem 0 0.5rem; padding: 1.5rem 1.75rem; border-left: 4px solid var(--border-plain-blue-france); border-radius: 0.25rem; background: var(--background-alt-blue-france); max-width: 52rem; }
+.vers-rediger__icone { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; color: var(--text-inverted-blue-france); background: var(--background-action-high-blue-france); }
+.vers-rediger__corps { flex: 1 1 auto; min-width: 0; }
+.vers-rediger__corps p { color: var(--text-mention-grey); }
+.vers-rediger .fr-error-text { margin: 0 0 0.75rem; }
+@media (max-width: 36em) { .vers-rediger { flex-direction: column; padding: 1.25rem; } }
 .procedure__texte p[data-retrait] { margin-right: 0; }
-.publipostage__mentions { margin: 0.25rem 0 0; padding-left: 1rem; font-size: 0.875rem; }
-.publipostage__mentions li { margin-bottom: 0.25rem; }
-.publipostage__mentions .fr-btn { margin-left: 0.25rem; vertical-align: middle; }
 
 /* 0.53.0 (§CHAMP-COURRIELS) : l'onglet « Courriels » du publipostage. */
 .publipostage__courriel-outils { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }

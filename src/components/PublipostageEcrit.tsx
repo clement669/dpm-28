@@ -34,6 +34,7 @@ import { nomDeFichier, PieceJointe } from "../lib/eml";
 import { nomAgent } from "../lib/agents";
 import { zipSync } from "fflate";
 import { Fenetre } from "./Fenetre";
+import { MentionsCourrier } from "./MentionsCourrier";
 import { BadgeEtat, FenetreEnregistrer, useRegistre } from "./Registre";
 import type { DestinataireDocument } from "./EditeurProcedure";
 import type { Noeud } from "../lib/exportWord";
@@ -269,7 +270,7 @@ function OngletEnvoi(p: {
   const utiliseTableur = jetonsDuDocument(json).some((j) => cles.has(cleChamp(j)));
   const sansLigne = utiliseTableur ? destinataires.filter((x) => !x.colonnes) : [];
   const enTete = json.content?.find((n) => n.type === "enTete");
-  const mentions = verifierMentions({ objet: "", texte, signature: texte.split("\n").slice(-6).join("\n"), entete: enTete ? JSON.stringify(enTete.attrs ?? {}) : "" }).filter((x) => x.obligatoire && !x.present);
+  const mentions = verifierMentions({ objet: "", texte, signature: texte.split("\n").slice(-6).join("\n"), entete: enTete ? JSON.stringify(enTete.attrs ?? {}) : "" });
 
   const word = () => {
     setEnCours(true);
@@ -351,24 +352,7 @@ function OngletEnvoi(p: {
             <span className="courriers-resume__nombre">{destinataires.length}</span> courrier{destinataires.length > 1 ? "s" : ""}
           </p>
           <BlocRegistrePublipostage titre={p.titre} etat={etat} maj={maj} destinataires={destinataires} texte={texte} />
-          {mentions.length > 0 && (
-            <div className="fr-alert fr-alert--warning fr-alert--sm fr-mb-2w">
-              <p>Mention{mentions.length > 1 ? "s" : ""} à vérifier :</p>
-              <ul className="publipostage__mentions">
-                {mentions.map((x) => (
-                  <li key={x.id}>
-                    <strong>{x.titre}</strong>{x.manque.length ? ` : ${x.manque.join(", ")}` : ""}.
-                    {x.bloc && (
-                      // Comme la relecture de Courriers (§COURRIERS-RELECTURE) : le paragraphe prêt à l'emploi, ajouté en fin de texte.
-                      <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-add-line fr-btn--icon-left" onClick={() => editeur.chain().insertContentAt(editeur.state.doc.content.size, { type: "paragraph", content: [{ type: "text", text: x.bloc! }] }).run()}>
-                        Ajouter le paragraphe
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          <MentionsCourrier mentions={mentions} editeur={editeur} />
           {alertes > 0 ? (
             <ul className="courriers-alertes fr-text--sm">
               {inconnus.length > 0 && <li className="courriers-alertes__ligne courriers-alertes__ligne--erreur"><span className="fr-icon-error-warning-line fr-icon--sm" aria-hidden="true" /> Champ{inconnus.length > 1 ? "s" : ""} inconnu{inconnus.length > 1 ? "s" : ""}, laissé{inconnus.length > 1 ? "s" : ""} tel{inconnus.length > 1 ? "s" : ""} quel{inconnus.length > 1 ? "s" : ""} : {inconnus.map((x) => `«${x}»`).join(", ")}. Cliquez dessus dans le document pour le préciser.</li>}
@@ -575,7 +559,7 @@ export function paragraphesPositionnes(doc: NoeudPM): { textes: string[]; positi
  * §CHAMP-EN-DUR-ECRIT — « En faire une variable ? » : dans un document rempli pour un destinataire
  * ou publiposté, les valeurs écrites en toutes lettres (« Madame la Directrice », le nom de l'école,
  * sa commune, une valeur du tableur…) sont repérées, et l'on propose d'un clic d'en faire le champ.
- * C'est la même reconnaissance que dans « Courriers » (§COURRIERS-EN-DUR), colonnes du tableur en plus.
+ * C'est la même reconnaissance que dans « Courriers », colonnes du tableur en plus.
  */
 export function EnFaireUneVariable({ editeur }: { editeur: Editor | null }) {
   const fiches = useFichesAnnuaire();

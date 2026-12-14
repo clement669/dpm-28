@@ -12,7 +12,8 @@ import { CourrierAOuvrir, documentDepuisCourrier } from "../lib/courrierVersEcri
 import { texteDuDocument } from "../lib/procedures";
 import { lienVers } from "../navigation";
 
-export function BandeauVersRediger({ titre, courrier }: { titre: string; courrier: CourrierAOuvrir }) {
+/** §COURRIERS-VERS-REDIGER — 0.57.0 : l'étape « Courrier » d'un courrier écrit (et non d'un modèle Word) ouvre Rédiger. */
+export function BandeauVersRediger({ titre, courrier, nb }: { titre: string; courrier: CourrierAOuvrir; nb: number }) {
   const m = useMagasin();
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState("");
@@ -35,15 +36,18 @@ export function BandeauVersRediger({ titre, courrier }: { titre: string; courrie
     }
   };
   return (
-    <div className="bandeau-vers-rediger">
-      <span className="fr-icon-edit-box-line" aria-hidden="true" />
-      <p className="fr-text--sm fr-mb-0">
-        <strong>Courriers rejoint Rédiger.</strong> Ce courrier peut s'y ouvrir comme document : mêmes champs, mêmes destinataires, et en plus l'écriture à plusieurs, la mise en forme, le PDF et les tableurs.
-        {erreur && <span className="fr-error-text fr-mt-1v">{erreur}</span>}
-      </p>
-      <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-icon-arrow-right-line fr-btn--icon-right" disabled={envoi} onClick={() => void ouvrir()}>
-        {envoi ? "Ouverture…" : "Ouvrir dans Rédiger"}
-      </button>
+    <div className="vers-rediger">
+      <span className="vers-rediger__icone fr-icon-edit-box-line" aria-hidden="true" />
+      <div className="vers-rediger__corps">
+        <h2 className="fr-h5 fr-mb-1w">Le courrier s'écrit dans Rédiger</h2>
+        <p className="fr-mb-1w">
+          {nb > 1 ? `Vos ${nb} destinataires sont repris` : nb === 1 ? "Votre destinataire est repris" : "Vos destinataires sont repris"}, avec {courrier.modele ? "le modèle choisi" : "votre brouillon"}. Dans Rédiger : les champs (bouton « Champs » ou « / »), le papier à en-tête, l'écriture à plusieurs, puis « Publiposter » pour l'aperçu lettre par lettre, le Word, les PDF, les courriels et le registre.
+        </p>
+        {erreur && <p className="fr-error-text">{erreur}</p>}
+        <button type="button" className="fr-btn fr-icon-arrow-right-line fr-btn--icon-right" disabled={envoi} onClick={() => void ouvrir()}>
+          {envoi ? "Ouverture…" : "Écrire dans Rédiger"}
+        </button>
+      </div>
     </div>
   );
 }

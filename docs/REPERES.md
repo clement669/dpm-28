@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-930 repères, en 121 domaines.
+930 repères, en 122 domaines.
 
 ## ACADEMIE
 
@@ -442,7 +442,6 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§COURRIERS-EDITEUR-CHAMP` | Le champ (§CHAMP-NOEUD), avec son étiquette à l'écran. | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-EDITEUR-CONVERSION` | Du format rangé (§COURRIERS-FORMAT) au document ProseMirror, et | `src/lib/noeudChamp.ts` |
 | `§COURRIERS-EDITEUR-SUGGESTION` | Deux déclencheurs, « { » et « « », un seul menu. | `src/components/EditeurCourrier.tsx` |
-| `§COURRIERS-EN-DUR` | Les valeurs écrites en toutes lettres alors qu'elles changent d'un destinataire | `src/ecrans/Courriers.tsx` |
 | `§COURRIERS-ENTETE` | Version 0.48.0 : le même en-tête sur la feuille d'un courrier en nombre. | `src/components/VueEnTete.tsx` |
 | `§COURRIERS-ENTETE-WORD` | Version 0.48.0 : l'en-tête seul, pour un courrier en nombre. | `src/lib/exportWord.ts` |
 | `§COURRIERS-FILTRES` | Les filtres de l'étape « Destinataires ». Une valeur vide ne filtre pas. | `src/lib/publipostage.ts` |
@@ -457,10 +456,10 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§COURRIERS-REGISTRE` | Version 0.20.0 : enregistrer le courrier au registre du courrier départ. | `src/ecrans/Courriers.tsx` |
 | `§COURRIERS-REGLAGES` | L'expéditeur et le lieu des courriers rédigés dans l'outil, communs à l'équipe. | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-REGLES` | Lot 16 : le publipostage, côté règles (sans écran ni réseau). | `src/lib/publipostage.ts` |
-| `§COURRIERS-RELECTURE` | Lot 18 : le bilan du correcteur et les mentions que le droit impose. | `src/ecrans/Courriers.tsx` |
 | `§COURRIERS-RUBAN` | Le ruban d'outils, sur la zone active. | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-SUGGESTIONS` | Quels champs proposer d'abord, et pourquoi. | `src/lib/suggestions.ts` |
 | `§COURRIERS-TYPOGRAPHIE` | Les espaces insécables de la typographie française : avant « : », « ; », | `src/lib/publipostage.ts` |
+| `§COURRIERS-VERS-REDIGER` | 0.57.0 : l'étape « Courrier » d'un courrier écrit (et non d'un modèle Word) ouvre Rédiger. | `src/components/OuvrirDansRediger.tsx` |
 | `§COURRIERS-WORD` | Lot 16 : les fichiers Word (.docx), lus, remplis et assemblés dans le navigateur. | `src/lib/word.ts` |
 | `§COURRIERS-WORD-ASSEMBLER` | Un seul fichier Word, une lettre par destinataire. | `src/lib/word.ts` |
 | `§COURRIERS-WORD-CLASSIQUE` | Le nom de colonne d'un champ dans la base Excel, et donc dans Word. | `src/lib/publipostage.ts` |
@@ -1115,6 +1114,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§PUBLICATION` | La publication du widget sur GitHub Pages, à chaque envoi sur « main ». | `.github/workflows/publication.yml` |
+
+## PUBLIPOSTAGE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§PUBLIPOSTAGE-MENTIONS` | 0.57.0 : les mentions que le droit impose, à l'aperçu de « Publiposter ». | `src/components/MentionsCourrier.tsx` |
 
 ## RECHERCHE
 

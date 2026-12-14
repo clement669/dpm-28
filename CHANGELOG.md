@@ -6,6 +6,18 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.57.0 — Courriers ouvre Rédiger : la fusion est terminée (14 décembre 2026)
+
+- **Courriers › Courrier** : **Écrire dans Rédiger** crée le document avec les destinataires choisis
+  (filtres et courrier par commune compris), le modèle de l'équipe s'il y en a un, la case « Madame le
+  Maire », le suivi et le numéro du registre. L'ancienne feuille de Courriers s'efface : tout ce
+  qu'elle offrait se retrouve dans Rédiger (champs, palette, accords, en-tête, correcteur, « En faire
+  une variable ? »), avec en plus l'écriture à plusieurs, les PDF et les courriels avec lettre jointe.
+- **Mon modèle Word** reste dans Courriers, avec son aperçu, son envoi et le publipostage Word classique.
+- **Rédiger › Publiposter › Aperçu et envoi** : la relecture des mentions de Courriers au complet :
+  mentions obligatoires et conseillées, **Pourquoi ?** (avec les textes de référence), **Sans objet**,
+  et **Ajouter le paragraphe** posé avant la formule de politesse.
+
 ## 0.56.0 — Rédiger reprend ce qui restait propre à Courriers (14 décembre 2026)
 
 - **Rédiger › Nouveau document** : **Ou un modèle de courrier de l'équipe** ; les modèles de

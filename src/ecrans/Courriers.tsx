@@ -18,20 +18,17 @@
  * Ce fichier est chargé à part, à la première visite de la page : l'éditeur pèse son poids, et il
  * n'y a aucune raison de le faire payer à qui ouvre l'outil pour poser un congé.
  */
-import type { Editor } from "@tiptap/core";
 import { gagnerXp } from "../technique/experience";
-import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { BoutonAide } from "../components/Aide";
-import { Bloc, ContexteEditeur, ContexteFixe, CLE_EXPEDITEUR, CLE_LIEU, EditeurContexte, EditeurRiche, EXPEDITEUR_PAR_DEFAUT, FenetreEnTete, LIEU_PAR_DEFAUT, PaletteChamps, Ruban } from "../components/EditeurCourrier";
+import { ContexteEditeur, ContexteFixe, CLE_EXPEDITEUR, CLE_LIEU, EditeurContexte, EXPEDITEUR_PAR_DEFAUT, FenetreEnTete, LIEU_PAR_DEFAUT, Ruban } from "../components/EditeurCourrier";
 import { ModeleWordInteractif } from "../components/ModeleWordInteractif";
 import { EtapeDestinataires, NavigationDestinataires } from "../components/ChoixDestinataires";
 import { BandeauVersRediger } from "../components/OuvrirDansRediger";
-import { reconnaitre, remplacerDansTexte } from "../lib/reconnaissance";
 import { EnvoiCourriels } from "../components/EnvoiCourriels";
 import { BadgeEtat, FenetreEnregistrer, useRegistre } from "../components/Registre";
 import { resumeDestinataires } from "../lib/registre";
-import { resumeRemarques, useCorrecteur, useEtatCorrecteur } from "../components/Correcteur";
-import { Mention, Remarque, verifierMentions } from "../lib/redaction";
+import { verifierMentions } from "../lib/redaction";
 import { Fenetre } from "../components/Fenetre";
 import { useMagasin } from "../donnees/magasin";
 import { ModeleCourrier } from "../donnees/modele";
@@ -156,7 +153,7 @@ export default function Courriers() {
   const fiches = useFichesAnnuaire();
   const [b, maj, garde, remettre] = useBrouillon(`dpm.courriers.${m.moiReel?.email ?? "?"}`);
   const date = useMemo(() => new Date(), []);
-  const { numeros, signataires } = useRegistre();
+  const { numeros } = useRegistre();
   const reference = b.registre ? (numeros.get(b.registre) ?? "") : "";
   const options: OptionsFusion = useMemo(() => ({ maireAuMasculin: b.maireAuMasculin, date, reference }), [b.maireAuMasculin, date, reference]);
 
@@ -260,7 +257,10 @@ export default function Courriers() {
   };
   if (!fiches.length) return <AttenteAnnuaire enCours={officiel.enCours} />;
 
-  const pret = destinataires.length > 0 && (b.source === "Texte" ? b.texte.trim().length > 0 : !!word);
+  // 0.57.0 : l'aperçu et l'envoi d'un courrier écrit se font dans Rédiger (Publiposter) ; ici, le modèle Word.
+  const pret = destinataires.length > 0 && b.source === "Word" && !!word;
+  // Un brouillon d'avant 0.57.0 resté à l'étape 3 pour un courrier écrit revient à l'étape 2.
+  const etape = b.etape === 3 && b.source === "Texte" ? 2 : b.etape;
 
   return (
     <EditeurContexte.Provider value={contexte}>
@@ -277,9 +277,9 @@ export default function Courriers() {
         </div>
       </div>
 
-      <Etapes etape={b.etape} onEtape={(e) => maj({ etape: e })} pret={{ 2: destinataires.length > 0, 3: pret }} />
+      <Etapes etape={etape} onEtape={(e) => maj({ etape: e })} pret={{ 2: destinataires.length > 0, 3: pret }} />
 
-      {b.etape === 1 && (
+      {etape === 1 && (
         <EtapeDestinataires
           fiches={fiches}
           zones={zones}
@@ -291,7 +291,7 @@ export default function Courriers() {
         />
       )}
 
-      {b.etape === 2 && (
+      {etape === 2 && (
         <EtapeCourrier
           fiches={fiches}
           b={b}
@@ -316,7 +316,7 @@ export default function Courriers() {
         />
       )}
 
-      {b.etape === 3 && (
+      {etape === 3 && (
         <EtapeEnvoi
           b={b}
           maj={maj}
@@ -335,19 +335,19 @@ export default function Courriers() {
       )}
 
       <nav className="courriers-navigation" aria-label="Étapes">
-        {b.etape > 1 ? (
-          <button type="button" className="fr-btn fr-btn--secondary fr-icon-arrow-left-line fr-btn--icon-left" onClick={() => maj({ etape: (b.etape - 1) as 1 | 2 })}>
-            {b.etape === 2 ? "Destinataires" : "Courrier"}
+        {etape > 1 ? (
+          <button type="button" className="fr-btn fr-btn--secondary fr-icon-arrow-left-line fr-btn--icon-left" onClick={() => maj({ etape: (etape - 1) as 1 | 2 })}>
+            {etape === 2 ? "Destinataires" : "Courrier"}
           </button>
         ) : <span />}
-        {b.etape < 3 && (
+        {etape < 3 && !(etape === 2 && b.source === "Texte") && (
           <button
             type="button"
             className="fr-btn fr-icon-arrow-right-line fr-btn--icon-right"
-            disabled={b.etape === 1 ? !destinataires.length : !pret}
-            onClick={() => maj({ etape: (b.etape + 1) as 2 | 3 })}
+            disabled={etape === 1 ? !destinataires.length : !pret}
+            onClick={() => maj({ etape: (etape + 1) as 2 | 3 })}
           >
-            {b.etape === 1 ? `Écrire le courrier${destinataires.length ? ` (${destinataires.length} destinataire${destinataires.length > 1 ? "s" : ""})` : ""}` : "Aperçu et envoi"}
+            {etape === 1 ? `Écrire le courrier${destinataires.length ? ` (${destinataires.length} destinataire${destinataires.length > 1 ? "s" : ""})` : ""}` : "Aperçu et envoi"}
           </button>
         )}
       </nav>
@@ -470,12 +470,6 @@ function EtapeCourrier(p: PropsCourrier) {
   const { b, maj } = p;
   const m = useMagasin();
   const { signataires } = useRegistre();
-  const [actif, setActif] = useState<Editor | null>(null);
-  const [zone, setZone] = useState<"objet" | "corps" | "signature">("corps");
-  const corps = useRef<Editor | null>(null);
-  const [remarques, setRemarques] = useState<Record<string, Remarque[]>>({});
-  const surRemarques = useCallback((z: string, r: Remarque[]) => setRemarques((x) => ({ ...x, [z]: r })), []);
-
   // §COURRIERS-CONTEXTE — Ce que les suggestions savent du courrier : ses destinataires, son texte, et
   // les autres modèles de l'équipe (celui qu'on modifie ne se compare pas à lui-même).
   const contexte = (): ContexteFixe => ({
@@ -484,31 +478,17 @@ function EtapeCourrier(p: PropsCourrier) {
     courant: b.source === "Word" && p.word ? apercuTexte(p.word.modele, (j) => j).join("\n") : `${b.objet}\n${b.texte}`,
     modeles: m.courriers.filter((x) => x.id !== b.modeleId && x.source === "Texte").map((x) => ({ titre: x.titre, texte: `${x.objet}\n${x.texte}` })),
   });
-  const moi = m.moiReel;
-  const blocs: Bloc[] = [
-    { titre: "Formule d'appel", description: "Le début de la lettre", texte: "«Formule d'appel»," },
-    { titre: "Formule de politesse", description: "Accordée à chaque destinataire", texte: "«Formule de politesse»" },
-    { titre: "Établissements concernés", description: "Pour un courrier par commune", texte: "Sont concernés : «Liste des établissements»." },
-    ...(moi ? [{ titre: "Pour tout renseignement", description: "Vos coordonnées", texte: `Pour tout renseignement, vous pouvez joindre ${nomAgent(moi)} (${moi.email}).` }] : []),
-    { titre: "Pièces jointes", description: "La mention en fin de lettre", texte: "**P. J. :** " },
-  ];
   return (
     <div className="courriers-redaction">
       <BibliothequeModeles {...p} />
       {/* 0.52.0 : Courriers rejoint Rédiger (§COURRIER-VERS-ECRIT-BOUTON) ; le modèle Word reste ici. */}
-      {b.source === "Texte" && (
-        <BandeauVersRediger
-          titre={b.titre || m.courriers.find((x) => x.id === b.modeleId)?.titre || sansMiseEnForme(b.objet).replace(/«[^»]*»/g, "").trim()}
-          courrier={{ objet: b.objet, texte: b.texte, signature: b.signature, correspondances: b.correspondances, maireAuMasculin: b.maireAuMasculin, choisis: b.choisis, parCommune: b.parCommune, filtres: b.filtres, registre: b.registre, ouverts: b.ouverts, suivis: b.suivis ?? (m.moiReel ? [m.moiReel.email] : []), suiviTexte: b.suiviTexte }}
-        />
-      )}
 
       <fieldset className="fr-segmented fr-segmented--sm courriers-source">
         <legend className="fr-segmented__legend fr-sr-only">Le courrier part</legend>
         <div className="fr-segmented__elements">
           <div className="fr-segmented__element">
             <input type="radio" id="source-texte" name="source" checked={b.source === "Texte"} onChange={() => maj({ source: "Texte" })} />
-            <label className="fr-label fr-icon-edit-line" htmlFor="source-texte">Rédiger ici</label>
+            <label className="fr-label fr-icon-edit-line" htmlFor="source-texte">Écrire dans Rédiger</label>
           </div>
           <div className="fr-segmented__element">
             <input type="radio" id="source-word" name="source" checked={b.source === "Word"} onChange={() => maj({ source: "Word" })} />
@@ -517,120 +497,29 @@ function EtapeCourrier(p: PropsCourrier) {
         </div>
       </fieldset>
 
-      <div className="courriers-ruban">
+      {/* 0.57.0 (§COURRIERS-VERS-REDIGER) : un courrier écrit s'écrit dans Rédiger ; le modèle Word reste ici. */}
+      {b.source === "Texte" && (
+        <BandeauVersRediger
+          nb={p.destinataires.length}
+          titre={b.titre || m.courriers.find((x) => x.id === b.modeleId)?.titre || sansMiseEnForme(b.objet).replace(/«[^»]*»/g, "").trim()}
+          courrier={{ objet: b.objet, texte: b.texte, signature: b.signature, correspondances: b.correspondances, maireAuMasculin: b.maireAuMasculin, choisis: b.choisis, parCommune: b.parCommune, filtres: b.filtres, registre: b.registre, ouverts: b.ouverts, suivis: b.suivis ?? (m.moiReel ? [m.moiReel.email] : []), suiviTexte: b.suiviTexte, modele: b.modeleId || undefined }}
+        />
+      )}
+
+      {b.source === "Word" && <div className="courriers-ruban">
         <Ruban
-          editeur={b.source === "Texte" ? actif : null}
-          word={b.source === "Word"}
+          editeur={null}
+          word
           maireAuMasculin={b.maireAuMasculin}
           onMaireAuMasculin={(v) => maj({ maireAuMasculin: v })}
           valeurs={p.valeurs}
           onValeurs={p.setValeurs}
           navigation={<NavigationDestinataires destinataires={p.destinataires} indice={p.indice} setIndice={p.setIndice} />}
-          onEnTete={b.source === "Texte" ? p.onEnTete : undefined}
           signataires={signataires}
-          onSignataire={b.source === "Texte" ? (bloc) => maj({ signature: bloc.split("\n").map((l) => l.replace(/\s+$/, "")).join("\n") }) : undefined}
         />
-      </div>
+      </div>}
 
-      {b.source === "Texte" ? (
-        <div className="courriers-plan">
-          <div>
-            <Feuille {...p} onActif={(e, z) => { setActif(e); setZone(z); }} corps={corps} contexte={contexte} onRemarques={surRemarques} />
-            <ValeursEnDur {...p} />
-            <BarreEtat texte={[b.objet, b.texte, b.signature].join("\n")} inconnus={p.inconnus} />
-            <PanneauRelecture b={b} maj={maj} expediteur={p.enTete ? p.enTete.suivi.join("\n") : p.expediteur} remarques={[...(remarques.objet ?? []), ...(remarques.corps ?? []), ...(remarques.signature ?? [])]} />
-          </div>
-          <PaletteChamps editeur={actif} contexte={contexte} zone={zone} blocs={blocs} />
-        </div>
-      ) : (
-        <ZoneWord {...p} contexte={contexte} />
-      )}
-    </div>
-  );
-}
-
-/** La feuille A4 : ce qui sortira, tel qu'on l'écrit. */
-function Feuille({ b, maj, expediteur, lieu, date, destinataires, indice, valeurs, onEnTete, enTete, onActif, corps, contexte, onRemarques }: PropsCourrier & { onActif: (e: Editor, zone: "objet" | "corps" | "signature") => void; corps: React.MutableRefObject<Editor | null>; contexte: () => ContexteFixe; onRemarques: (zone: string, r: Remarque[]) => void }) {
-  const feuille = useRef<HTMLDivElement>(null);
-  const [repere, setRepere] = useState<number | null>(null);
-  const d = destinataires[Math.min(indice, destinataires.length - 1)];
-  const ctx = { maireAuMasculin: b.maireAuMasculin, date };
-  // Lot 18 : le correcteur relit les trois zones avec le profil « courrier » (§REDACTION).
-  const correction = useMemo(() => ({ profil: "courrier" as const, maireAuMasculin: b.maireAuMasculin }), [b.maireAuMasculin]);
-  const correctionSignature = useMemo(() => ({ ...correction, zone: "signature" as const }), [correction]);
-
-  // Où tombe la fin de la première page ? Une estimation (la police de Word n'est pas tout à fait
-  // celle de l'écran), mais qui suffit à voir venir une lettre trop longue.
-  useEffect(() => {
-    const f = feuille.current;
-    if (!f) return;
-    const o = new ResizeObserver(() => {
-      const hauteurPage = (f.clientWidth * 297) / 210;
-      setRepere(f.scrollHeight > hauteurPage + 4 ? hauteurPage : null);
-    });
-    o.observe(f);
-    return () => o.disconnect();
-  }, []);
-
-  const adresse = valeurs && d ? fusionner("«Adresse postale»", d, ctx, b.correspondances).split("\n") : null;
-  const adresseFeuille = adresse ? adresse.map((l, i) => <span key={i}>{l}</span>) : <span className="etiquette-champ etiquette-champ--champ etiquette-champ--fixe"><span className="etiquette-champ__corps">Adresse postale</span></span>;
-  return (
-    <div className="feuille-cadre">
-      <div className="feuille" ref={feuille} lang="fr">
-        {enTete ? (
-          <EnTeteCourrier papier={enTete.papier} suivi={enTete.suivi} date={enTete.date} adresse={adresseFeuille} onSuivi={enTete.onSuivi} onPapier={enTete.onPapier} />
-        ) : (
-          <>
-            <button type="button" className="feuille__expediteur" onClick={onEnTete} title="Modifier l'en-tête (commun à toute l'équipe)">
-              {expediteur.split("\n").filter((l) => l.trim()).map((l, i) => <span key={i}>{l}</span>)}
-              <span className="feuille__modifier fr-icon-edit-line fr-icon--sm" aria-hidden="true" />
-            </button>
-            <p className="feuille__droite feuille__date">{lieu ? `${lieu}, le ` : "Le "}{datePourFeuille(date)}</p>
-            <div className="feuille__droite feuille__adresse" title="L'adresse du destinataire, placée pour une enveloppe à fenêtre">{adresseFeuille}</div>
-          </>
-        )}
-        <div className="feuille__objet">
-          <strong>Objet :</strong>
-          <EditeurRiche
-            uneLigne
-            etiquette="Objet du courrier"
-            placeholder="l'objet du courrier"
-            valeur={b.objet}
-            onChange={(v) => maj({ objet: v })}
-            onActif={(e) => onActif(e, "objet")}
-            zone="objet"
-            contexte={contexte}
-            correction={correction}
-            onRemarques={(r) => onRemarques("objet", r)}
-            onEntree={() => corps.current?.commands.focus("start")}
-          />
-        </div>
-        <div className="feuille__corps">
-          <EditeurRiche
-            etiquette="Corps du courrier"
-            placeholder="Écrivez ici. Tapez { pour insérer un champ : formule d'appel, établissement, commune…"
-            valeur={b.texte}
-            onChange={(v) => maj({ texte: v })}
-            onActif={(e) => onActif(e, "corps")}
-            zone="corps"
-            contexte={contexte}
-            correction={correction}
-            onRemarques={(r) => onRemarques("corps", r)}
-            onPret={(e) => {
-              corps.current = e;
-              onActif(e, "corps");
-            }}
-          />
-        </div>
-        <div className="feuille__droite feuille__signature">
-          <EditeurRiche etiquette="Signature" placeholder="Signature (par exemple : Pour le directeur académique, …)" valeur={b.signature} onChange={(v) => maj({ signature: v })} onActif={(e) => onActif(e, "signature")} zone="signature" contexte={contexte} correction={correctionSignature} onRemarques={(r) => onRemarques("signature", r)} />
-        </div>
-        {repere !== null && (
-          <div className="feuille__repere" style={{ top: repere }} aria-hidden="true">
-            <span>fin de la page 1, environ</span>
-          </div>
-        )}
-      </div>
+      {b.source === "Word" && <ZoneWord {...p} contexte={contexte} />}
     </div>
   );
 }
@@ -639,124 +528,6 @@ const datePourFeuille = (d: Date) => {
   const j = d.getDate();
   return `${j === 1 ? "1er" : j} ${["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"][d.getMonth()]} ${d.getFullYear()}`;
 };
-
-/** Sous la feuille : la légende des étiquettes, les champs inconnus, la longueur. */
-/**
- * §COURRIERS-RELECTURE — Lot 18 : le bilan du correcteur et les mentions que le droit impose.
- *
- * Les soulignements restent dans la feuille ; ce panneau en fait le compte, et vérifie ce qui ne
- * se voit pas au fil des mots : un refus sans voies de recours, une décision sans le nom de son
- * signataire, un accusé de réception incomplet (§REDACTION-MENTIONS). Une mention qui ne
- * s'applique pas se déclare « sans objet » d'un clic.
- */
-function PanneauRelecture({ b, maj, expediteur, remarques }: { b: Brouillon; maj: (m: Partial<Brouillon>) => void; expediteur: string; remarques: Remarque[] }) {
-  const c = useCorrecteur();
-  const etat = useEtatCorrecteur();
-  const [sansObjet, setSansObjet] = useState<Set<string>>(new Set());
-  const mentions = useMemo(() => verifierMentions({ objet: b.objet, texte: b.texte, signature: b.signature, entete: expediteur }), [b.objet, b.texte, b.signature, expediteur]);
-  if (!c.reglages.actif) {
-    return (
-      <section className="relecture" aria-label="Relecture">
-        <p className="relecture__titre"><span className="fr-icon-quill-pen-line fr-icon--sm" aria-hidden="true" /> Relecture</p>
-        <p className="fr-text--xs texte-discret fr-mb-0">Le correcteur est désactivé. <a href="#/reglages">Le réactiver dans Mes réglages</a></p>
-      </section>
-    );
-  }
-  const n = resumeRemarques(remarques);
-  const visibles = mentions.filter((x) => !sansObjet.has(x.id));
-  const inserer = (bloc: string) => {
-    const lignes = b.texte.split("\n");
-    const i = lignes.findIndex((l) => /agréer|salutations|considération|«\s*Formule de politesse\s*»/iu.test(l));
-    if (i < 0) lignes.push(bloc);
-    else lignes.splice(i, 0, bloc);
-    maj({ texte: lignes.join("\n") });
-  };
-  const pluriel = (x: number, un: string, plusieurs: string) => `${x} ${x > 1 ? plusieurs : un}`;
-  return (
-    <section className="relecture" aria-label="Relecture">
-      <p className="relecture__titre">
-        <span className="fr-icon-quill-pen-line fr-icon--sm" aria-hidden="true" /> Relecture
-        <BoutonAide cible="correcteur" />
-      </p>
-      {etat === "chargement" ? (
-        <p className="fr-text--xs texte-discret fr-mb-0">Le correcteur se prépare : quelques secondes, la première fois seulement.</p>
-      ) : etat === "indisponible" ? (
-        <p className="fr-text--xs texte-discret fr-mb-0">Le correcteur de la langue n'a pas pu démarrer sur ce poste ; les règles de rédaction restent actives.</p>
-      ) : remarques.length === 0 ? (
-        <p className="fr-text--xs texte-discret fr-mb-0">Aucune remarque sur le texte.</p>
-      ) : (
-        <>
-          <ul className="relecture__compteurs">
-            {n.faute > 0 && <li><span className="bulle-cor__pastille bulle-cor__pastille--faute" aria-hidden="true" />{pluriel(n.faute, "faute", "fautes")}</li>}
-            {n.typo > 0 && <li><span className="bulle-cor__pastille bulle-cor__pastille--typo" aria-hidden="true" />{pluriel(n.typo, "détail de typographie", "détails de typographie")}</li>}
-            {n.style > 0 && <li><span className="bulle-cor__pastille bulle-cor__pastille--style" aria-hidden="true" />{pluriel(n.style, "remarque de style", "remarques de style")}</li>}
-          </ul>
-          <p className="fr-text--xs texte-discret fr-mb-0">Cliquez sur un mot souligné : la correction, et pourquoi.</p>
-        </>
-      )}
-      {visibles.length > 0 && (
-        <ul className="relecture__mentions">
-          {visibles.map((x) => <LigneMention key={x.id} m={x} onInserer={inserer} onSansObjet={() => setSansObjet(new Set([...sansObjet, x.id]))} />)}
-        </ul>
-      )}
-    </section>
-  );
-}
-
-function LigneMention({ m, onInserer, onSansObjet }: { m: Mention; onInserer: (bloc: string) => void; onSansObjet: () => void }) {
-  const [ouverte, setOuverte] = useState(false);
-  const classe = m.present ? "mention--ok" : m.obligatoire ? "mention--manque" : "mention--conseil";
-  const icone = m.present ? "fr-icon-checkbox-circle-line" : m.obligatoire ? "fr-icon-warning-line" : "fr-icon-info-line";
-  return (
-    <li className={`mention ${classe}`}>
-      <p className="mention__tete">
-        <span className={`${icone} fr-icon--sm`} aria-hidden="true" />
-        <span>
-          {m.titre}
-          <span className="fr-sr-only">{m.present ? " : présent" : m.obligatoire ? " : manquant" : " : conseillé"}</span>
-        </span>
-      </p>
-      {!m.present && (
-        <div className="mention__corps">
-          <p>{m.pourquoi} {m.obligatoire ? "Il manque" : "Il serait bon d'ajouter"} {m.manque.join(", ")}.</p>
-          {ouverte && (
-            <>
-              <p>{m.explication}</p>
-              <p className="mention__sources">
-                {m.sources.map((s) => <a key={s.url} className="fr-link fr-link--sm fr-mr-2w" href={s.url} target="_blank" rel="noopener noreferrer" title={`${s.libelle} — nouvelle fenêtre`}>{s.libelle}</a>)}
-              </p>
-            </>
-          )}
-          <div className="mention__actions">
-            {m.bloc && <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={() => onInserer(m.bloc!)} title={m.bloc}>Ajouter le paragraphe</button>}
-            <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" aria-expanded={ouverte} onClick={() => setOuverte(!ouverte)}>Pourquoi ?</button>
-            <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={onSansObjet}>Sans objet</button>
-          </div>
-        </div>
-      )}
-    </li>
-  );
-}
-
-function BarreEtat({ texte, inconnus }: { texte: string; inconnus: string[] }) {
-  const jetons = jetonsDe(texte);
-  const nbChamps = jetons.filter((j) => j.sorte === "champ" || j.sorte === "vide").length;
-  const nbAccords = jetons.filter((j) => j.sorte === "accord").length;
-  const mots = sansMiseEnForme(texte).replace(/«[^»]*»/g, "x").split(/\s+/).filter(Boolean).length;
-  return (
-    <div className="barre-etat-courrier">
-      <p className="fr-text--xs fr-mb-0">
-        <span className="legende-champ legende-champ--champ">{nbChamps} champ{nbChamps > 1 ? "s" : ""}</span>
-        <span className="legende-champ legende-champ--accord">{nbAccords} accord{nbAccords > 1 ? "s" : ""}</span>
-        {inconnus.length > 0 && <span className="legende-champ legende-champ--inconnu">{inconnus.length} inconnu{inconnus.length > 1 ? "s" : ""}</span>}
-        <span className="texte-discret">{mots} mot{mots > 1 ? "s" : ""}</span>
-      </p>
-      <p className="fr-text--xs fr-mb-0 texte-discret">
-        <kbd>{"{"}</kbd> insère un champ · <kbd>Ctrl B</kbd> gras · <kbd>Ctrl I</kbd> italique · cliquez une étiquette pour la modifier
-      </p>
-    </div>
-  );
-}
 
 /** Le modèle Word maison : le déposer, voir ses champs, corriger les inconnus. */
 function ZoneWord({ b, maj, word, setWord, erreurWord, setErreurWord, chargementWord, inconnus, expediteur, lieu, enTete, fiches, contexte }: PropsCourrier & { contexte: () => ContexteFixe }) {
@@ -1351,39 +1122,5 @@ function ApercuWord({ modele, d, options, correspondances }: { modele: ModeleWor
         {paragraphes.map((x, i) => <p key={i}>{x ? x.split("\n").flatMap((l, k) => (k ? [<br key={k} />, l] : [l])) : " "}</p>)}
       </article>
     </div>
-  );
-}
-
-/**
- * §COURRIERS-EN-DUR — Les valeurs écrites en toutes lettres alors qu'elles changent d'un destinataire
- * à l'autre (« Madame la Directrice » dans un courrier à douze personnes) : l'outil les repère et
- * propose le champ. On accepte d'un clic, ou l'on écarte la proposition.
- */
-function ValeursEnDur({ b, maj, destinataires }: PropsCourrier) {
-  const [ecartees, setEcartees] = useState<Set<string>>(new Set());
-  const fiches = useMemo(() => [...new Map(destinataires.flatMap((d) => [d.fiche, ...d.etablissements]).map((f) => [f.cle, f])).values()], [destinataires]);
-  const trouvailles = useMemo(() => {
-    if (destinataires.length < 2) return [];
-    return reconnaitre(b.texte.split("\n"), fiches).filter((r) => !r.bloc && r.champ !== "Date" && !ecartees.has(r.cle));
-  }, [b.texte, fiches, destinataires.length, ecartees]);
-  if (!trouvailles.length) return null;
-  return (
-    <section className="valeurs-en-dur" aria-label="Valeurs à remplacer par des champs">
-      <p className="valeurs-en-dur__titre"><span aria-hidden="true">✦</span> Ce courrier part à {destinataires.length} destinataires : {trouvailles.length > 1 ? "ces valeurs sont écrites" : "cette valeur est écrite"} en toutes lettres.</p>
-      <ul>
-        {trouvailles.slice(0, 5).map((r) => (
-          <li key={r.cle}>
-            <span>« {r.valeur} »</span>
-            <span className="fr-icon-arrow-right-line fr-icon--sm texte-discret" aria-hidden="true" />
-            <span className="etiquette-champ etiquette-champ--champ etiquette-champ--fixe"><span className="etiquette-champ__corps">{r.champ}</span></span>
-            <span className="fr-hint-text">{r.raison}</span>
-            <span className="valeurs-en-dur__boutons">
-              <button type="button" className="fr-btn fr-btn--sm" onClick={() => maj({ texte: remplacerDansTexte(b.texte, [r]) })}>Remplacer</button>
-              <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={() => setEcartees(new Set([...ecartees, r.cle]))}>Laisser</button>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
