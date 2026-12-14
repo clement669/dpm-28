@@ -223,7 +223,8 @@ export function BandeauMiseAJour() {
   }, [tour]);
 
   const [faite, oublierFaite] = useMajFaite(version);
-  const nouvellesFaites = faite ? nouveautes(journal, faite.avant ?? "0", __VERSION__) : [];
+  // Une version installée depuis un logiciel d'avant la 0.10.10 n'a pas noté d'où elle partait : les 3 dernières.
+  const nouvellesFaites = faite ? nouveautes(journal, faite.avant ?? "0", __VERSION__).slice(0, faite.avant ? 12 : 3) : [];
 
   let toast: Toast | null = null;
   if (etat.phase === "disponible" && (demande || ecartee.current !== etat.version)) toast = { genre: "disponible", etat };

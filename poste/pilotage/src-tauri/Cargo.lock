@@ -2845,7 +2845,7 @@ dependencies = [
 
 [[package]]
 name = "pilotage-dpm"
-version = "0.10.10"
+version = "0.10.11"
 dependencies = [
  "keyring",
  "reqwest 0.12.28",
