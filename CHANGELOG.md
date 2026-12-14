@@ -6,6 +6,11 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.66.1 — l'installeur gardé dans Grist (14 décembre 2026)
+
+- Le logiciel de l'administrateur, une fois à jour, dépose son installeur dans le document Grist :
+  « Télécharger » le prend là, directement, sans passer par GitHub (qui reste en secours).
+
 ## 0.66.0 — le logiciel pour Windows proposé à tous (14 décembre 2026)
 
 - Dans le navigateur d'un PC Windows (jamais sur un téléphone), l'outil propose le logiciel : une

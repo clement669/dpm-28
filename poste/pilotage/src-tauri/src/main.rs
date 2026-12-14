@@ -235,6 +235,37 @@ async fn grist_fichier_envoyer(request: Request<'_>, reseau: State<'_, Reseau>) 
     r.text().await.map_err(|e| format!("Erreur réseau : {e}"))
 }
 
+/// §POSTE-INSTALLEUR-VERS-GRIST — Lot H : l'installeur de cette version, pris sur GitHub (la publication
+/// de la CI) et déposé dans les pièces jointes du document, pour que l'outil web le propose en
+/// téléchargement direct. Rend la réponse de Grist (la liste des numéros, en JSON).
+#[tauri::command]
+async fn installeur_vers_grist(reseau: State<'_, Reseau>) -> Result<String, String> {
+    let version = env!("CARGO_PKG_VERSION");
+    let source = format!("https://github.com/clement669/dpm-28/releases/download/poste-v{version}/Pilotage-DPM_{version}_x64-setup.exe");
+    let (client, _) = reseau.client(&source).await?;
+    let r = client.get(&source).send().await.map_err(|e| format!("GitHub injoignable : {e}"))?;
+    if !r.status().is_success() {
+        return Err(format!("l'installeur {version} n'est pas (encore) publié sur GitHub ({})", r.status()));
+    }
+    let octets = r.bytes().await.map_err(|e| format!("Erreur réseau : {e}"))?.to_vec();
+    if octets.len() < 1_000_000 || &octets[..2] != b"MZ" {
+        return Err("le fichier reçu de GitHub n'est pas un installeur Windows".into());
+    }
+    let (url, cle) = grist::adresse("attachments")?;
+    let partie = reqwest::multipart::Part::bytes(octets)
+        .file_name("Pilotage-DPM-setup.exe")
+        .mime_str("application/vnd.microsoft.portable-executable")
+        .map_err(|e| format!("{e}"))?;
+    let r = grist::envoyer(&reseau, &url, |c| {
+        c.post(&url).bearer_auth(&cle).header("X-Requested-With", "XMLHttpRequest").multipart(reqwest::multipart::Form::new().part("upload", partie))
+    })
+    .await?;
+    if !r.status().is_success() {
+        return Err(grist::refus(r).await);
+    }
+    r.text().await.map_err(|e| format!("Erreur réseau : {e}"))
+}
+
 /// Lit une pièce jointe. Rend ses octets, précédés de son type et d'un saut de ligne
 /// (« application/pdf\n%PDF-1.7… ») : l'interface en refait un Blob du bon type.
 #[tauri::command]
@@ -402,6 +433,7 @@ fn main() {
             albert_modeles,
             albert_discuter,
             version_logiciel,
+            installeur_vers_grist,
             maj_verifier,
             maj_installer,
             fenetres::ouvrir_fenetre,

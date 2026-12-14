@@ -8,9 +8,11 @@
 import { useEffect, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { adresseApplication } from "../lib/application";
-import { noterPassage, signalAEcrire } from "../lib/logiciel";
+import { CLE_COPIE_INSTALLEUR, lireCopieInstalleur, noterPassage, signalAEcrire } from "../lib/logiciel";
+import { estAdministrateur } from "../lib/agents";
+import { comparerVersions } from "../lib/feuilleDeRoute";
 import { estPrincipale } from "./fenetres";
-import { ouvrirLien, versionLogiciel } from "./pont";
+import { installeurVersGrist, ouvrirLien, versionLogiciel } from "./pont";
 
 const CLE_CODE = "pilotage-dpm:logiciel:code";
 
@@ -41,6 +43,35 @@ export function useSignalLogiciel() {
         return m.enregistrerParametres({ ...m.parametres, logiciels: noterPassage(m.parametres.logiciels, code, version, Date.now()) });
       })
       .catch(() => undefined);
+    return () => {
+      fini = true;
+    };
+  }, [pret]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/**
+ * §LOGICIEL-COPIE-GRIST-POSTE — Le logiciel de l'administrateur, à jour, dépose son installeur dans Grist quand
+ * la copie qui s'y trouve est plus ancienne : l'outil web le propose alors en téléchargement direct, sans
+ * passer par GitHub. L'ancienne copie est retirée (Grist efface ensuite la pièce jointe orpheline).
+ */
+export function useCopieInstalleur() {
+  const m = useMagasin();
+  const pret = Boolean(m.moi) && !m.provisoire && m.horsLigne === null && estAdministrateur(m.moiReel);
+  useEffect(() => {
+    if (!pret || !estPrincipale()) return;
+    let fini = false;
+    void (async () => {
+      const version = await versionLogiciel();
+      const avant = lireCopieInstalleur(m.configuration[CLE_COPIE_INSTALLEUR]);
+      if (avant && comparerVersions(avant.version, version) >= 0) return;
+      const ids = JSON.parse(await installeurVersGrist()) as number[];
+      if (fini || !ids[0]) return;
+      const r = await m.ecrireAvecSignal([
+        ["AddRecord", "PiecesJointes", null, { Dossier: 0, Fichier: ["L", ids[0]], Nom: "Pilotage-DPM-setup.exe", TypeMime: "application/vnd.microsoft.portable-executable", AjouteLe: Math.floor(Date.now() / 1000), Texte: "", Traitement: "" }],
+      ]);
+      await m.configurer(CLE_COPIE_INSTALLEUR, JSON.stringify({ version, piece: Number(r[0]) || 0, fichier: ids[0] }));
+      if (avant?.piece) await m.ecrireAvecSignal([["RemoveRecord", "PiecesJointes", avant.piece]]).catch(() => undefined);
+    })().catch((e) => console.warn("Copie de l'installeur dans Grist :", e));
     return () => {
       fini = true;
     };

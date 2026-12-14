@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-970 repères, en 124 domaines.
+973 repères, en 124 domaines.
 
 ## ACADEMIE
 
@@ -821,10 +821,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§LOGICIEL-COPIE-GRIST` | La copie de l'installeur dans Grist (Configuration « InstalleurLogiciel »). | `src/lib/logiciel.ts` |
+| `§LOGICIEL-COPIE-GRIST-POSTE` | Le logiciel de l'administrateur, à jour, dépose son installeur dans Grist quand | `src/poste/SignalLogiciel.tsx` |
 | `§LOGICIEL-PROPOSER` | Lot H (0.66.0) : proposer le logiciel pour Windows depuis le navigateur. | `src/lib/logiciel.ts` |
 | `§LOGICIEL-PROPOSER-BARRE` | Lot H : dans le navigateur, le bouton « Logiciel pour Windows » de la | `src/components/ProposerLogiciel.tsx` |
 | `§LOGICIEL-RELIER` | Relier ce poste au navigateur : la demande est notée, puis l'outil s'ouvre dans le navigateur. | `src/poste/SignalLogiciel.tsx` |
 | `§LOGICIEL-SIGNAL` | Lot H : côté logiciel, le signal de vie et l'appairage avec le navigateur | `src/poste/SignalLogiciel.tsx` |
+| `§LOGICIEL-TELECHARGER` | La copie gardée dans Grist d'abord (téléchargement direct) ; GitHub sinon. | `src/components/ProposerLogiciel.tsx` |
 
 ## MESSAGERIE
 

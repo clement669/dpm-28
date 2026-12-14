@@ -124,6 +124,9 @@ export const albertDiscuter = (modele: string, messages: { role: string; content
 /** La version du logiciel (le programme), distincte de celle de l'interface. */
 export const versionLogiciel = () => invoquer<string>("version_logiciel");
 
+/** Lot H (§POSTE-INSTALLEUR-VERS-GRIST) : dépose l'installeur de cette version dans les pièces jointes ; rend « [id] ». */
+export const installeurVersGrist = () => invoquer<string>("installeur_vers_grist");
+
 /** Une version plus récente, s'il y en a une (sa version et ses notes), sinon null. */
 export const majVerifier = () => invoquer<{ version: string; notes: string } | null>("maj_verifier");
 

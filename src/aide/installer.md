@@ -28,7 +28,7 @@ Pour les fonctions d'IA, une clé Albert : voir [Activer Albert](aide:installer#
 
 ### 3. Télécharger et installer
 
-1. **Télécharger** (fenêtre de proposition, bouton de la barre ou **Paramètres** → **Installer**) : l'installeur arrive dans vos Téléchargements.
+1. **Télécharger** (fenêtre de proposition, bouton de la barre ou **Paramètres** → **Installer**) : l'installeur arrive dans vos Téléchargements. Il vient directement du document Grist de la division (le logiciel de l'administrateur y dépose chaque nouvelle version) ; à défaut, de GitHub, où il est publié.
 2. Lancez-le. L'installation se fait sans droits d'administrateur, pour vous seul.
 3. **Windows affiche « Windows a protégé votre ordinateur »** (SmartScreen, l'écran bleu). Cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**.
 4. **L'antivirus (Trend Micro) ouvre ensuite sa propre fenêtre, de lui-même.** Il signale un programme inconnu, parfois sous un nom inquiétant (« rançongiciel », « comportement suspect »). Cliquez sur **Afficher plus** (ou **Détails**) si les choix n'apparaissent pas, puis sur **Autoriser**.

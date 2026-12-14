@@ -9,7 +9,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { aller } from "../navigation";
-import { Appareil, appairageEnAttente, appareilConcerne, ecrireAppareil, etatLogiciel, fenetreAuLancement, LIEN_INSTALLEUR, lireAppareil, PLUS_TARD_MS } from "../lib/logiciel";
+import { transport } from "../donnees/transport";
+import { telecharger } from "../technique/xlsx";
+import { CLE_COPIE_INSTALLEUR, lireCopieInstalleur, Appareil, appairageEnAttente, appareilConcerne, ecrireAppareil, etatLogiciel, fenetreAuLancement, LIEN_INSTALLEUR, lireAppareil, PLUS_TARD_MS } from "../lib/logiciel";
 import { Fenetre } from "./Fenetre";
 
 /** La fenêtre de proposition peut aussi s'ouvrir d'ailleurs (page Installer). */
@@ -42,6 +44,8 @@ export function ProposerLogiciel() {
   const [ouverte, setOuverte] = useState(false);
   const [deja, setDeja] = useState(false);
   const [ecarte, setEcarte] = useState("");
+  const [charge, setCharge] = useState(false);
+  const copie = lireCopieInstalleur(m.configuration[CLE_COPIE_INSTALLEUR]);
   const liste = m.parametres.logiciels;
   const maintenant = Date.now();
   const etat = etatLogiciel(appareil, liste, maintenant);
@@ -99,9 +103,21 @@ export function ProposerLogiciel() {
                 href={LIEN_INSTALLEUR}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => changer({ ...lireAppareil(), telecharge: Date.now() })}
+                aria-busy={charge}
+                onClick={(e) => {
+                  changer({ ...lireAppareil(), telecharge: Date.now() });
+                  // §LOGICIEL-TELECHARGER — La copie gardée dans Grist d'abord (téléchargement direct) ; GitHub sinon.
+                  if (!copie) return;
+                  e.preventDefault();
+                  setCharge(true);
+                  transport
+                    .lireFichier(copie.fichier)
+                    .then(async (b) => telecharger(new Uint8Array(await b.arrayBuffer()), `Pilotage-DPM_${copie.version}_setup.exe`, "application/vnd.microsoft.portable-executable"))
+                    .catch(() => window.open(LIEN_INSTALLEUR, "_blank", "noopener"))
+                    .finally(() => setCharge(false));
+                }}
               >
-                Télécharger
+                {charge ? "Téléchargement…" : copie ? `Télécharger (version ${copie.version})` : "Télécharger"}
               </a>
               <button type="button" className="fr-btn fr-btn--secondary" onClick={() => { setOuverte(false); aller({ page: "aide", article: "installer", ancre: "logiciel" }); }}>
                 Le pas-à-pas

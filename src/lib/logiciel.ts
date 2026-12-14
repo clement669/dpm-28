@@ -38,6 +38,25 @@ export const SIGNAL_TOUS_LES_MS = 12 * 3600_000;
 /** L'installeur de la dernière version, sous un nom fixe (publié par la CI, §POSTE-PILOTAGE-CI). */
 export const LIEN_INSTALLEUR = "https://github.com/clement669/dpm-28/releases/latest/download/Pilotage-DPM-setup.exe";
 
+/** §LOGICIEL-COPIE-GRIST — La copie de l'installeur dans Grist (Configuration « InstalleurLogiciel »). */
+export interface CopieInstalleur {
+  version: string;
+  /** Ligne de PiecesJointes qui la retient (sans dossier). */
+  piece: number;
+  /** Numéro de la pièce jointe de Grist. */
+  fichier: number;
+}
+export const CLE_COPIE_INSTALLEUR = "InstalleurLogiciel";
+
+export function lireCopieInstalleur(valeur: string | undefined): CopieInstalleur | null {
+  try {
+    const v = JSON.parse(valeur || "null") as Partial<CopieInstalleur> | null;
+    return v && typeof v.version === "string" && Number(v.fichier) > 0 ? { version: v.version, piece: Number(v.piece) || 0, fichier: Number(v.fichier) } : null;
+  } catch {
+    return null;
+  }
+}
+
 export function lireLogiciels(v: unknown): LogicielPoste[] {
   if (!Array.isArray(v)) return [];
   return v
