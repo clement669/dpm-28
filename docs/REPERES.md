@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-928 repères, en 121 domaines.
+926 repères, en 121 domaines.
 
 ## ACADEMIE
 
@@ -1035,8 +1035,6 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-MAJ-ETAT` | 0.55.0 : un seul état partagé (toast, bouton de l'en-tête, réglages), pour que | `src/poste/MiseAJour.tsx` |
 | `§POSTE-MAJ-FAITE` | 0.9.1 : au redémarrage, « Pilotage DPM est à jour », avec les nouveautés. | `src/poste/MiseAJour.tsx` |
 | `§POSTE-MAJ-NOUVEAUTES` | Les nouveautés à montrer : les versions du journal (CHANGELOG) plus récentes | `src/poste/MiseAJour.tsx` |
-| `§POSTE-MENU-MAJ` | Le menu de l'icône près de l'horloge : « Rechercher… », « Mettre à jour vers… ». | `src/poste/MiseAJour.tsx` |
-| `§POSTE-MENU-MAJ` | 0.55.3 : la version en attente, pour le menu de l'icône près de l'horloge. | `src/poste/pont.ts` |
 | `§POSTE-NAVIGATEUR` | Ce que le navigateur faisait pour l'outil, refait pour le logiciel du poste. | `src/poste/navigateur.ts` |
 | `§POSTE-NOTIFICATIONS-WINDOWS` | Les nouvelles notifications de la cloche, en notifications de Windows. | `src/poste/bureau.tsx` |
 | `§POSTE-NOUVEAUTES` | 0.55.0 : le toast déployé en fenêtre. La carte part de la place et de la taille | `src/poste/MiseAJour.tsx` |

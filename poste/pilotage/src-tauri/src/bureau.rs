@@ -66,7 +66,7 @@ pub fn installer_icone<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
         .on_menu_event(|app, e| match e.id.as_ref() {
             "ouvrir" => montrer(app),
             "quitter" => app.exit(0),
-            // §POSTE-MENU-MAJ — 0.55.3 : l'interface fait la recherche ou l'installation (toast, écran
+            // 0.55.3 (§POSTE-MENU-MAJ) : l'interface fait la recherche ou l'installation (toast, écran
             // d'installation), comme depuis le bouton de l'en-tête.
             quoi @ ("maj-verifier" | "maj-installer") => {
                 montrer(app);

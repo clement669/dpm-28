@@ -218,7 +218,7 @@ export function BandeauMiseAJour() {
     const t = window.setTimeout(() => void verifierMaj(false), DELAI_DEMARRAGE_MS);
     const i = window.setInterval(() => void verifierMaj(false), INTERVALLE_MS);
     versionLogiciel().then(setVersion, () => setVersion(""));
-    // §POSTE-MENU-MAJ — Le menu de l'icône près de l'horloge : « Rechercher… », « Mettre à jour vers… ».
+    // Le menu de l'icône près de l'horloge : « Rechercher… », « Mettre à jour vers… » (§POSTE-MENU-MAJ).
     const fin = ecouter<string>("poste-menu-maj", (quoi) => {
       const e = instantane.etat;
       if (quoi === "installer" && e.phase === "disponible") void installerMaj(e.version, e.notes);
