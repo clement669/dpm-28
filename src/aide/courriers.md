@@ -4,6 +4,8 @@ Un même courrier, adressé à vingt écoles ou à quarante mairies, chacun avec
 
 Tout se passe en trois étapes : les destinataires, le courrier, puis l'aperçu et l'envoi. Les onglets en haut de la page permettent d'y revenir à tout moment ; rien ne se perd entre-temps.
 
+> 💡 Un document de « Rédiger » peut aussi être publiposté, avec les mêmes destinataires et, en plus, les colonnes d'un tableur comme champs : voyez [Publiposter](aide:documents#publipostage).
+
 ![Le courrier, rédigé sur sa feuille](captures/courriers.png)
 
 ## Choisir les destinataires {#destinataires}

@@ -6,6 +6,22 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.51.0 — publiposter depuis Rédiger, tableurs et « En faire une variable ? » (14 décembre 2026)
+
+- **Rédiger** : **Publiposter**, à côté de Word et PDF, fait d'un document un courrier par
+  destinataire. Les destinataires se choisissent dans l'annuaire exactement comme dans Courriers
+  (filtres, listes, un courrier par commune au maire), puis l'aperçu de chaque lettre, les alertes
+  (civilités, champs vides, mentions obligatoires), le **Word une lettre par page** sur le papier à
+  en-tête du document, l'enregistrement au **registre** (champ «Référence») et l'**envoi par
+  courriel**. Le choix est rangé dans le document, pour toute l'équipe.
+- **Tableur** : un tableau Excel ou CSV importé dans le document ; chaque colonne devient un champ,
+  à insérer avec « / » (« Effectif », « Nombre de classes »…). Les lignes se rattachent aux
+  destinataires par l'UAI, ou à défaut par la commune ; « Les cocher » prend ses destinataires.
+- **En faire une variable ?** : une valeur écrite en toutes lettres (« Chartres », « Madame la
+  Directrice », une valeur du tableur…) dans un document rempli pour un établissement ou publiposté
+  est repérée, et devient le champ d'un clic. C'est l'étape b de la réunion de Courriers et de
+  Rédiger ; Courriers ne perd rien.
+
 ## 0.50.0 — les champs de Courriers dans Rédiger (14 décembre 2026)
 
 - **Rédiger** : tapez **/** (ou **Champ** dans le ruban) pour insérer un champ de Courriers : formule

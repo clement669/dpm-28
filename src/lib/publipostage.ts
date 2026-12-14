@@ -38,6 +38,8 @@ export interface Destinataire {
   cle: string;
   fiche: Fiche;
   etablissements: Fiche[];
+  /** 0.51.0 : les valeurs d'un tableur importé pour ce destinataire, par nom de colonne (clé §CHAMP-TABLEUR). */
+  colonnes?: Record<string, string>;
 }
 
 export interface OptionsFusion {
@@ -68,7 +70,7 @@ export function enumerer(noms: string[]): string {
 // ---------------------------------------------------------------------------
 // Les champs
 
-export type GroupeChamp = "Destinataire" | "Formules" | "Établissement" | "Adresse" | "Courrier par commune" | "Divers";
+export type GroupeChamp = "Destinataire" | "Formules" | "Établissement" | "Adresse" | "Courrier par commune" | "Divers" | "Tableur";
 
 /** §COURRIERS-CHAMPS — La liste des champs : leur nom tel qu'on l'écrit, une aide et un exemple. */
 export interface Champ {
@@ -306,7 +308,11 @@ export function valeurJeton(j: Jeton, d: Destinataire, o: OptionsFusion): string
       if (civ === "Monsieur") return j.masculin;
       return j.feminin === j.masculin ? j.feminin : `${j.feminin} ou ${j.masculin}`;
     }
-    case "inconnu":
+    case "inconnu": {
+      // 0.51.0 : une colonne du tableur importé (§CHAMP-TABLEUR).
+      const v = d.colonnes?.[cleChamp(j.nom)];
+      return v ?? `«${j.brut}»`;
+    }
     case "texte":
       return `«${j.brut}»`;
   }
@@ -317,7 +323,8 @@ export function fusionner(texte: string, d: Destinataire, o: OptionsFusion, corr
   return texte.replace(MOTIF_JETON, (m, a: string | undefined, b: string | undefined) => {
     const j = lireJeton(a ?? b ?? "", correspondances);
     // Une citation ou un champ inconnu restent exactement tels qu'ils étaient écrits.
-    return j.sorte === "texte" || j.sorte === "inconnu" ? m : valeurJeton(j, d, o);
+    if (j.sorte === "inconnu") return d.colonnes?.[cleChamp(j.nom)] ?? m;
+    return j.sorte === "texte" ? m : valeurJeton(j, d, o);
   });
 }
 

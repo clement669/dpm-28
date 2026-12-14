@@ -78,6 +78,7 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   liste des fichiers liés dans fichiers-lies.json (seuls lisibles), relevé de date toutes les 4 s, envoi quand la
   date est stable (§POSTE-PILOTAGE-LIAISONS, §POSTE-LIAISONS) ; conflit : version jointe à côté + pause + notification ;
   versions précédentes dans la cellule Fichier (§PIECES-VERSIONS, réglage §POSTE-REGLAGE-VERSIONS).
+- **0.10.5 (14 déc. 2026)** : cœur 0.51.0 (Rédiger : publipostage, tableur en champs, « En faire une variable ? »).
 - **0.10.4 (14 déc. 2026)** : cœur 0.50.0 (Rédiger : champs par « / » et « Remplir pour »).
 - **0.10.3 (14 déc. 2026)** : cœur 0.49.0 (courbes de la carte scolaire : couches superposées, deux axes, légende cliquable).
 - **0.10.2 (11 déc. 2026)** : cœur 0.48.0 (les courriers prennent le papier à en-tête de la division, à l'écran comme dans le Word).

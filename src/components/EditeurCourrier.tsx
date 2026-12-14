@@ -35,7 +35,7 @@ import { createContext, CSSProperties, FormEvent, RefObject, useContext, useEffe
 import { createPortal } from "react-dom";
 import { normaliser } from "../lib/annuaire";
 import {
-  Champ, CHAMPS, cleChamp, Correspondances, Destinataire, ecrireTexteRiche, fusionner, GroupeChamp, LigneRiche, lireJeton, lireTexteRiche, MOTIF_JETON, OptionsFusion, Segment, suggestion,
+  Champ, CHAMPS, cleChamp, Correspondances, Destinataire, ecrireTexteRiche, fusionner, GroupeChamp, Jeton, LigneRiche, lireJeton, lireTexteRiche, MOTIF_JETON, OptionsFusion, Segment, suggestion,
 } from "../lib/publipostage";
 import { ContexteSuggestion, lireUsage, noterUsage, suggerer } from "../lib/suggestions";
 import { Fenetre } from "./Fenetre";
@@ -56,6 +56,16 @@ export interface ContexteEditeur {
   options: OptionsFusion;
   /** Relier un champ inconnu à un champ connu (ou "" : le laisser vide), pour tout le courrier. */
   onCorrespondance: (nomInconnu: string, cible: string | null) => void;
+  /** 0.51.0 : les champs en plus de ceux de l'annuaire, les colonnes d'un tableur (§CHAMP-TABLEUR). */
+  enPlus?: Champ[];
+}
+
+/** Le jeton lu, une colonne du tableur comptant pour un champ connu. */
+export function lireJetonCtx(jeton: string, ctx: Pick<ContexteEditeur, "correspondances" | "enPlus">): Jeton {
+  const j = lireJeton(jeton, ctx.correspondances);
+  if (j.sorte !== "inconnu" || !ctx.enPlus?.length) return j;
+  const c = ctx.enPlus.find((x) => cleChamp(x.nom) === cleChamp(j.nom));
+  return c ? { sorte: "champ", champ: c, brut: j.brut } : j;
 }
 
 export const EditeurContexte = createContext<ContexteEditeur>({
@@ -149,7 +159,7 @@ export const NoeudChamp = NoeudChampBase.extend({
 export function VueChamp({ node, updateAttributes, deleteNode, selected, editor }: ReactNodeViewProps) {
   const ctx = useContext(EditeurContexte);
   const jeton = String(node.attrs.jeton ?? "");
-  const j = lireJeton(jeton, ctx.correspondances);
+  const j = lireJetonCtx(jeton, ctx);
   const [ouvert, setOuvert] = useState(false);
   const ancre = useRef<HTMLButtonElement>(null);
   const valeur = ctx.valeurs ? valeurEnLigne(jeton, ctx) : null;
@@ -157,12 +167,12 @@ export function VueChamp({ node, updateAttributes, deleteNode, selected, editor 
   const vide = valeur !== null && !valeur.trim();
   const sorte = j.sorte === "vide" ? "champ" : j.sorte;
   const description =
-    j.sorte === "champ" ? `Champ « ${j.champ.nom} »${valeur !== null ? ` : ${valeur || "vide pour ce destinataire"}` : ""}` :
+    j.sorte === "champ" ? `${j.champ.groupe === "Tableur" ? "Colonne" : "Champ"} « ${j.champ.nom} »${valeur !== null ? ` : ${valeur || "vide pour ce destinataire"}` : ""}` :
     j.sorte === "accord" ? `Accord : « ${j.feminin} » ou « ${j.masculin} » selon la civilité` :
     j.sorte === "vide" ? `Champ « ${jeton} », laissé vide` :
     `Champ inconnu « ${jeton} » : cliquez pour le corriger`;
   return (
-    <NodeViewWrapper as="span" className={`etiquette-champ etiquette-champ--${sorte}${selected ? " est-choisie" : ""}${valeur !== null ? " etiquette-champ--valeur" : ""}${vide ? " etiquette-champ--vide" : ""}`} data-drag-handle="">
+    <NodeViewWrapper as="span" className={`etiquette-champ etiquette-champ--${sorte}${j.sorte === "champ" && j.champ.groupe === "Tableur" ? " etiquette-champ--tableur" : ""}${selected ? " est-choisie" : ""}${valeur !== null ? " etiquette-champ--valeur" : ""}${vide ? " etiquette-champ--vide" : ""}`} data-drag-handle="">
       <button
         ref={ancre}
         type="button"
@@ -249,10 +259,16 @@ function useFermeture(boite: RefObject<HTMLElement | null>, onFermer: () => void
 
 const GROUPES: GroupeChamp[] = ["Destinataire", "Formules", "Établissement", "Adresse", "Courrier par commune", "Divers"];
 
-/** La liste des champs, groupée, pour un menu déroulant. */
+/** La liste des champs, groupée, pour un menu déroulant (les colonnes du tableur d'abord, s'il y en a). */
 function OptionsChamps() {
+  const ctx = useContext(EditeurContexte);
   return (
     <>
+      {ctx.enPlus?.length ? (
+        <optgroup label="Tableur">
+          {ctx.enPlus.map((c) => <option key={c.nom} value={c.nom}>{c.nom}</option>)}
+        </optgroup>
+      ) : null}
       {GROUPES.map((g) => (
         <optgroup key={g} label={g}>
           {CHAMPS.filter((c) => c.groupe === g).map((c) => <option key={c.nom} value={c.nom}>{c.nom}</option>)}
@@ -268,7 +284,7 @@ function BulleChamp({ ancre, jeton, onFermer, onChanger, onRetirer }: { ancre: R
   const boite = useRef<HTMLDivElement>(null);
   const style = useBulle(ancre, boite, true);
   useFermeture(boite, onFermer, ancre);
-  const j = lireJeton(jeton, ctx.correspondances);
+  const j = lireJetonCtx(jeton, ctx);
   const [f, setF] = useState(j.sorte === "accord" ? j.feminin : "");
   const [m, setM] = useState(j.sorte === "accord" ? j.masculin : "");
   const valeur = valeurEnLigne(jeton, ctx);
@@ -362,7 +378,7 @@ type Proposition = { sorte: "champ"; champ: Champ; raison?: string } | { sorte: 
  * contexte (§COURRIERS-SUGGESTIONS), raisons comprises ; dès qu'on tape, la correspondance avec le
  * nom passe d'abord, et le contexte départage les ex æquo.
  */
-export function propositions(requete: string, contexte?: ContexteSuggestion): Proposition[] {
+export function propositions(requete: string, contexte?: ContexteSuggestion, enPlus: Champ[] = []): Proposition[] {
   // « « » suivi d'une espace : c'est un guillemet de citation, pas un champ.
   if (/^[\s\u00a0\u202f]/.test(requete)) return [];
   if (requete.includes("|")) {
@@ -373,14 +389,15 @@ export function propositions(requete: string, contexte?: ContexteSuggestion): Pr
   const rang = new Map(classement.map((x, i) => [x.champ.nom, i]));
   const raison = new Map(classement.map((x) => [x.champ.nom, x.score > 0.9 ? x.raison : ""]));
   const q = cleChamp(requete);
-  if (!q) return [...classement.map((x): Proposition => ({ sorte: "champ", champ: x.champ, raison: raison.get(x.champ.nom) })), { sorte: "aide-accord" }];
-  const notes = CHAMPS.map((c) => {
+  const enTete: Proposition[] = enPlus.map((c) => ({ sorte: "champ", champ: c }));
+  if (!q) return [...enTete, ...classement.map((x): Proposition => ({ sorte: "champ", champ: x.champ, raison: raison.get(x.champ.nom) })), { sorte: "aide-accord" }];
+  const notes = [...enPlus, ...CHAMPS].map((c) => {
     const n = cleChamp(c.nom);
     const note = n.startsWith(q) ? 0 : n.split(" ").some((mot) => mot.startsWith(q)) ? 1 : n.includes(q) ? 2 : normaliser(c.aide).includes(q) ? 3 : 9;
     return { c, note };
   })
     .filter((x) => x.note < 9)
-    .sort((a, b) => a.note - b.note || (rang.get(a.c.nom) ?? 0) - (rang.get(b.c.nom) ?? 0));
+    .sort((a, b) => a.note - b.note || (rang.get(a.c.nom) ?? -1) - (rang.get(b.c.nom) ?? -1));
   const r: Proposition[] = notes.map((x) => ({ sorte: "champ", champ: x.c, raison: raison.get(x.c.nom) }));
   if ("accord".startsWith(q)) r.push({ sorte: "aide-accord" });
   return r.slice(0, 12);
@@ -410,7 +427,7 @@ interface Pont {
 }
 
 /** §COURRIERS-EDITEUR-SUGGESTION — Deux déclencheurs, « { » et « « », un seul menu. */
-function extensionSuggestion(pont: RefObject<Pont>, contexte: RefObject<(() => ContexteFixe) | undefined>, zone: ContexteSuggestion["zone"], declencheurs: readonly string[] = ["{", "«"]) {
+function extensionSuggestion(pont: RefObject<Pont>, contexte: RefObject<(() => ContexteFixe) | undefined>, zone: ContexteSuggestion["zone"], declencheurs: readonly string[] = ["{", "«"], enPlus?: RefObject<(() => Champ[]) | undefined>) {
   return Extension.create({
     name: "suggestionChamps",
     addProseMirrorPlugins() {
@@ -428,14 +445,15 @@ function extensionSuggestion(pont: RefObject<Pont>, contexte: RefObject<(() => C
           decorationClass: "suggestion-en-cours",
           items: ({ query, editor }) => {
             const fixe = contexte.current?.();
-            if (!fixe) return propositions(query);
-            return propositions(query, { ...fixe, ...contexteCurseur(editor, `${char}${query}`), zone, usage: lireUsage() });
+            const plus = enPlus?.current?.() ?? [];
+            if (!fixe) return propositions(query, undefined, plus);
+            return propositions(query, { ...fixe, ...contexteCurseur(editor, `${char}${query}`), zone, usage: lireUsage() }, plus);
           },
           command: ({ editor, range, props }) => {
             if (props.sorte === "aide-accord") return;
             const jeton = props.sorte === "accord" ? `${props.feminin}|${props.masculin}` : props.champ.nom;
             editor.chain().focus().deleteRange(range).insertContent({ type: "champ", attrs: { jeton } }).run();
-            if (props.sorte === "champ") noterUsage(props.champ.nom);
+            if (props.sorte === "champ" && props.champ.groupe !== "Tableur") noterUsage(props.champ.nom);
           },
           render: () => ({
             onStart: (p) => pont.current.maj(p),
@@ -509,9 +527,11 @@ function MenuSuggestion({ etat, indice, onIndice }: { etat: EtatSuggestion; indi
  * §CHAMP-MENU — Le menu des champs d'un éditeur : son extension (les déclencheurs) et ce qu'il
  * affiche. Courriers l'ouvre par « { » et « « » ; Rédiger aussi par « / » (0.50.0).
  */
-export function useMenuChamps(contexte: (() => ContexteFixe) | undefined, zone: ContexteSuggestion["zone"], declencheurs: readonly string[] = ["{", "«"]) {
+export function useMenuChamps(contexte: (() => ContexteFixe) | undefined, zone: ContexteSuggestion["zone"], declencheurs: readonly string[] = ["{", "«"], enPlus?: () => Champ[]) {
   const contexteRef = useRef(contexte);
   contexteRef.current = contexte;
+  const enPlusRef = useRef(enPlus);
+  enPlusRef.current = enPlus;
   const [sugg, setSugg] = useState<EtatSuggestion | null>(null);
   const [indice, setIndice] = useState(0);
   const etatRef = useRef({ sugg, indice });
@@ -558,7 +578,7 @@ export function useMenuChamps(contexte: (() => ContexteFixe) | undefined, zone: 
   });
 
   // L'extension se crée une fois pour toutes.
-  const extension = useMemo(() => extensionSuggestion(pont, contexteRef, zone, declencheurs), [zone, declencheurs.join("")]); // eslint-disable-line react-hooks/exhaustive-deps
+  const extension = useMemo(() => extensionSuggestion(pont, contexteRef, zone, declencheurs, enPlusRef), [zone, declencheurs.join("")]); // eslint-disable-line react-hooks/exhaustive-deps
   return { extension, ouvert: Boolean(sugg), menu: sugg ? <MenuSuggestion etat={sugg} indice={Math.min(indice, sugg.items.length - 1)} onIndice={setIndice} /> : null };
 }
 

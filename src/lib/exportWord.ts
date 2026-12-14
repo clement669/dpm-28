@@ -25,7 +25,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { echapper } from "./word";
 import { reglagesDe, type AttrsEnTete, type AttrsImage } from "./editeurProcedure";
 
-interface Noeud {
+export interface Noeud {
   type?: string;
   text?: string;
   content?: Noeud[];
@@ -61,6 +61,11 @@ export interface Ressources {
   enTete?: (a: AttrsEnTete) => EnTeteResolu;
   /** 0.50.0 : la valeur d'un champ (§CHAMP-REMPLIR) ; sans elle, le champ reste « «Nom» ». */
   champ?: (jeton: string) => string;
+  /**
+   * 0.51.0 : un publipostage (§CHAMP-PUBLIPOSTAGE) : le document repris une fois par destinataire,
+   * chacun avec ses valeurs, une lettre par page. Prend le pas sur « champ ».
+   */
+  lettres?: ((jeton: string) => string)[];
 }
 
 const W =
@@ -122,6 +127,7 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
   /** Image habillée en attente : ancrée au début du paragraphe suivant, pour que le texte l'entoure. */
   let ancreEnAttente = "";
   const largeurTexte = 21 - reglages.marges.gauche - reglages.marges.droite;
+  let champCourant = ressources.champ;
 
   /** Le fichier d'une image, rangé une seule fois dans le .docx ; son identifiant de relation. */
   const media = (piece: number): string | null => {
@@ -182,7 +188,7 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
           return dessin(rid, cm, cm, String(n.attrs?.libelle ?? ""), null, "");
         }
         // 0.50.0 : un champ devient son texte, sur plusieurs lignes au besoin (une adresse).
-        const texte = n.type === "champ" ? (ressources.champ?.(String(n.attrs?.jeton ?? "")) ?? `«${String(n.attrs?.jeton ?? "")}»`) : n.text;
+        const texte = n.type === "champ" ? (champCourant?.(String(n.attrs?.jeton ?? "")) ?? `«${String(n.attrs?.jeton ?? "")}»`) : n.text;
         if ((n.type !== "text" && n.type !== "champ") || !texte) return "";
         const m = new Map((n.marks ?? []).map((x) => [x.type, x.attrs ?? {}]));
         const lien = m.get("link")?.href;
@@ -324,10 +330,17 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
     }
   };
 
-  // Le titre du document n'est repris en tête que s'il n'y a pas d'en-tête de courrier.
-  if (doc.content?.[0]?.type !== "enTete") corps.push(`<w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr><w:r><w:t xml:space="preserve">${echapper(titre)}</w:t></w:r></w:p>`);
-  blocs(doc.content);
-  if (ancreEnAttente) corps.push(`<w:p>${ancreEnAttente}</w:p>`);
+  // 0.51.0 : une lettre par destinataire, chacune sur sa page (le saut de page suit la précédente).
+  const tours: (((jeton: string) => string) | undefined)[] = ressources.lettres?.length ? ressources.lettres : [ressources.champ];
+  tours.forEach((f, i) => {
+    champCourant = f;
+    if (i > 0) corps.push('<w:p><w:pPr><w:spacing w:after="0"/></w:pPr><w:r><w:br w:type="page"/></w:r></w:p>');
+    // Le titre du document n'est repris en tête que s'il n'y a pas d'en-tête de courrier.
+    if (doc.content?.[0]?.type !== "enTete") corps.push(`<w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr><w:r><w:t xml:space="preserve">${echapper(titre)}</w:t></w:r></w:p>`);
+    blocs(doc.content);
+    if (ancreEnAttente) corps.push(`<w:p>${ancreEnAttente}</w:p>`);
+    ancreEnAttente = "";
+  });
 
   const numbering =
     `${ENTETE}<w:numbering ${W}>` +

@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-902 repères, en 119 domaines.
+910 repères, en 120 domaines.
 
 ## ACADEMIE
 
@@ -295,10 +295,16 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§CHAMP-EN-DUR` | Les valeurs d'un tableur écrites en toutes lettres dans un texte (« 24 élèves » | `src/lib/tableurDocument.ts` |
+| `§CHAMP-EN-DUR-ECRIT` | « En faire une variable ? » : dans un document rempli pour un destinataire | `src/components/PublipostageEcrit.tsx` |
 | `§CHAMP-MENU` | Le menu des champs d'un éditeur : son extension (les déclencheurs) et ce qu'il | `src/components/EditeurCourrier.tsx` |
 | `§CHAMP-NOEUD` | Version 0.50.0 : le champ d'un courrier (« «Formule d'appel» », un accord…), | `src/lib/noeudChamp.ts` |
+| `§CHAMP-PUBLIPOSTAGE` | Version 0.51.0 : publiposter un document de « Rédiger ». | `src/lib/publipostageEcrit.ts` |
+| `§CHAMP-PUBLIPOSTAGE-FENETRE` | Version 0.51.0 : la fenêtre « Publiposter » de « Rédiger ». | `src/components/PublipostageEcrit.tsx` |
+| `§CHAMP-PUBLIPOSTAGE-REGISTRE` | Un numéro du registre pour tout le publipostage (§COURRIERS-REGISTRE). | `src/components/PublipostageEcrit.tsx` |
 | `§CHAMP-REMPLIR` | 0.50.0 : l'établissement pour lequel les champs d'un document se remplissent | `src/components/EditeurProcedure.tsx` |
 | `§CHAMP-RUBAN` | Version 0.50.0 : les champs dans le ruban de « Rédiger ». | `src/components/RemplirPour.tsx` |
+| `§CHAMP-TABLEUR` | Version 0.51.0 : les colonnes d'un tableur, comme champs d'un document. | `src/lib/tableurDocument.ts` |
 
 ## CHIFFREMENT
 
@@ -480,6 +486,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§DEPOT-DOSSIERS` | Version 0.46.0 : un dossier entier déposé depuis l'Explorateur. | `src/technique/depot.ts` |
+
+## DESTINATAIRES
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§DESTINATAIRES-CHOIX` | Version 0.51.0 : le choix des destinataires dans l'annuaire, sorti de | `src/components/ChoixDestinataires.tsx` |
 
 ## DIAGNOSTIC
 
@@ -1454,6 +1466,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-46` | Version 0.46.0 (lot D « Fichiers ») : dossier déposé, documents à modifier. | `src/lib/lot046.test.ts` |
 | `§TESTS-0-49` | Les couches superposées de la vue en courbes (§COURBES-COUCHES). | `src/lib/lot049.test.ts` |
 | `§TESTS-0-50` | Les champs dans « Rédiger » (§CHAMP-NOEUD, §CHAMP-REMPLIR). | `src/lib/lot050.test.ts` |
+| `§TESTS-0-51` | Publiposter un document de « Rédiger » (§CHAMP-PUBLIPOSTAGE), les colonnes d'un | `src/lib/lot051.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |

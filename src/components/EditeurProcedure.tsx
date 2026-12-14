@@ -38,7 +38,11 @@ import { couleurCurseur, DOCUMENT_VIDE, Presence, presencesActives, Procedure, t
 import { Remarque } from "../lib/redaction";
 import { Ancre, BulleCorrection, useCorrecteur } from "./Correcteur";
 import { ContexteEditeur, EditeurContexte, useMenuChamps, VueChamp } from "./EditeurCourrier";
-import { cleChamp, composerDestinataires, Correspondances, fusionner } from "../lib/publipostage";
+import { Champ, cleChamp, composerDestinataires, Correspondances, fusionner } from "../lib/publipostage";
+import type { Fiche } from "../lib/annuaire";
+import { avecTableur, champColonne, colonnesChamps, TableurDocument } from "../lib/tableurDocument";
+import type { EtatPublipostage } from "../lib/publipostageEcrit";
+import { useRegistre } from "./Registre";
 import { useFichesAnnuaire } from "../ecrans/Annuaire";
 import { appliquerSoulignes, extensionCorrecteur, Souligne, texteDuDocument as texteCorrecteur, versSoulignes } from "./ExtensionCorrecteur";
 
@@ -91,25 +95,38 @@ const DECLENCHEURS = ["/", "{", "«"] as const;
 export interface DestinataireDocument {
   cle: string;
   nom: string;
+  /** 0.51.0 : pour un courrier au maire, les établissements qu'il regroupe (clés), comme au publipostage. */
+  etablissements?: string[];
 }
 
 function useContexteChamps(editor: Editor | null): ContexteEditeur {
   const lu = useEditorState({
     editor,
-    selector: ({ editor: e }) => JSON.stringify([e?.state.doc.attrs.destinataire ?? null, e?.state.doc.attrs.correspondances ?? null]),
+    selector: ({ editor: e }) => JSON.stringify([e?.state.doc.attrs.destinataire ?? null, e?.state.doc.attrs.correspondances ?? null, Boolean((e?.state.doc.attrs.publipostage as EtatPublipostage | null)?.maireAuMasculin), (e?.state.doc.attrs.publipostage as EtatPublipostage | null)?.registre ?? 0]),
   });
-  const [dest, corr] = JSON.parse(lu ?? "[null,null]") as [DestinataireDocument | null, Correspondances | null];
+  const [dest, corr, masculin, registre] = JSON.parse(lu ?? "[null,null,false,0]") as [DestinataireDocument | null, Correspondances | null, boolean, number];
+  // Le numéro du registre, pour le champ «Référence» (§CHAMP-PUBLIPOSTAGE-REGISTRE).
+  const { numeros } = useRegistre();
+  const reference = registre ? (numeros.get(registre) ?? "") : "";
+  // Le tableur se compare par référence : il ne change qu'à l'import.
+  const tableur = useEditorState({ editor, selector: ({ editor: e }) => (e?.state.doc.attrs.tableur as TableurDocument | null) ?? null });
   const fiches = useFichesAnnuaire();
-  const options = useMemo(() => ({ maireAuMasculin: false, date: new Date() }), []);
+  const options = useMemo(() => ({ maireAuMasculin: masculin, date: new Date(), reference }), [masculin, reference]);
   const destinataire = useMemo(() => {
     const f = dest && fiches.find((x) => x.cle === dest.cle);
-    return f ? composerDestinataires([f], fiches, false).destinataires[0] ?? null : null;
-  }, [dest?.cle, fiches]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!f) return null;
+    const d = dest.etablissements
+      ? { cle: f.cle, fiche: f, etablissements: dest.etablissements.map((c) => fiches.find((x) => x.cle === c)).filter((x): x is Fiche => Boolean(x)) }
+      : composerDestinataires([f], fiches, false).destinataires[0];
+    return d ? avecTableur(tableur, d) : null;
+  }, [JSON.stringify(dest), fiches, tableur]); // eslint-disable-line react-hooks/exhaustive-deps
+  const enPlus = useMemo(() => (tableur ? colonnesChamps(tableur).map((c) => champColonne(c, tableur)) : []), [tableur]);
   return {
     correspondances: corr ?? {},
     valeurs: Boolean(destinataire),
     destinataire,
     options,
+    enPlus,
     onCorrespondance: (nom, cible) => {
       if (!editor) return;
       const n = { ...(corr ?? {}), [cleChamp(nom)]: cible ?? "" };
@@ -353,7 +370,9 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
 
   const valeurChampRef = useRef<(jeton: string) => string>((j) => `«${j}»`);
   // 0.50.0 : le menu des champs (§CHAMP-MENU), ouvert par « / », « { » ou « « » (§CHAMP-BARRE).
-  const { extension: suggestionChamps, menu: menuChamps } = useMenuChamps(undefined, "corps", DECLENCHEURS);
+  // 0.51.0 : les colonnes du tableur importé s'y ajoutent (§CHAMP-TABLEUR).
+  const enPlusRef = useRef<Champ[]>([]);
+  const { extension: suggestionChamps, menu: menuChamps } = useMenuChamps(undefined, "corps", DECLENCHEURS, () => enPlusRef.current);
   const extensions = useMemo(
     () => [
       ...extensionsProcedure({ image: ReactNodeViewRenderer(VueImage), enTete: ReactNodeViewRenderer(VueEnTete), champ: ReactNodeViewRenderer(VueChamp, { as: "span" }) }),
@@ -690,6 +709,7 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
 
   const echelle = useEchelleEnTete(reglages);
   const champs = useContexteChamps(editor);
+  enPlusRef.current = champs.enPlus ?? [];
   valeurChampRef.current = (j) => (champs.destinataire ? fusionner(`«${j}»`, champs.destinataire, champs.options, champs.correspondances) : `«${j}»`);
   return (
     <div ref={echelle} className="procedure__editeur" style={styleFeuille(reglages)}>

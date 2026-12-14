@@ -69,7 +69,19 @@ Tapez **/** (ou cliquez sur **Champ** dans le ruban) : un menu propose les champ
 
 **Remplir pour…**, à côté, choisit dans l'annuaire l'école, l'établissement ou la mairie à qui vous écrivez : chaque champ prend aussitôt sa valeur, à l'écran, dans le **Word** et dans le **PDF**. Le choix est celui de tout le document, pour toute l'équipe. **Ne plus remplir** remontre le nom des champs. Un champ inconnu (en rouge) se relie d'un clic à un champ connu.
 
-> 💡 Pour envoyer le même document à plusieurs destinataires, une lettre chacun, Courriers reste l'outil à prendre pour l'instant ; Rédiger le fera aussi à l'étape suivante.
+## Publiposter : une lettre par destinataire {#publipostage}
+
+**Publiposter**, à côté de **Word** et **PDF**, fait du document un courrier par destinataire. La fenêtre a trois onglets :
+
+1. **Destinataires** : cochez des écoles, des établissements ou des mairies, avec les filtres de [Courriers](aide:courriers) (circonscription, secteur, bassin, statut, vos listes). **Écrire au maire de chaque commune** regroupe les établissements cochés dans un courrier au maire (champ **Établissements**).
+2. **Tableur** : importez un tableau Excel ou CSV dont la première ligne nomme les colonnes. Chaque colonne devient un champ (en vert), à insérer avec **/** comme les autres : « Effectif », « Nombre de classes »… Les lignes se rattachent aux destinataires par leur **UAI**, ou à défaut par leur **commune**. **Les cocher**, sous Destinataires, prend d'un clic les destinataires du tableau.
+3. **Aperçu et envoi** : chaque lettre telle qu'elle partira, les alertes (civilité inconnue, champ vide, pas de ligne dans le tableur, mention obligatoire manquante), puis **Télécharger le fichier Word** (une lettre par page, sur le papier à en-tête du document), **Enregistrer au registre** (le champ **Référence** reprend le numéro) et **Envoyer par courriel**. **Voir ce courrier dans le document** montre une lettre avec toute sa mise en page.
+
+Tout ce que vous choisissez est rangé dans le document : la fenêtre se rouvre telle que vous l'avez laissée, et vos collègues voient la même chose.
+
+## En faire une variable ? {#variable}
+
+Quand le document est rempli pour un établissement ou publiposté, l'outil repère les valeurs écrites en toutes lettres qui changeraient d'un destinataire à l'autre : « Madame la Directrice », le nom de l'école, sa commune, une valeur du tableur… Un bandeau propose **En faire le champ** ; **Laisser** écarte la proposition.
 
 ## Les images {#images}
 

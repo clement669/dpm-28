@@ -26,6 +26,7 @@ import { BoutonAide } from "../components/Aide";
 import { Avatar } from "../components/Avatar";
 import { ChampTexte } from "../components/ChampTexte";
 import { ActionsEcrit, EditeurProcedure, styleFeuille, SuiviEdition, useEchelleEnTete } from "../components/EditeurProcedure";
+import { EnFaireUneVariable, FenetrePublipostage } from "../components/PublipostageEcrit";
 import { RubanProcedure } from "../components/RubanEcrit";
 import { Fenetre } from "../components/Fenetre";
 import { FilDiscussion } from "../components/FilDiscussion";
@@ -49,7 +50,7 @@ import { octetsImage } from "../technique/images";
 import { lignesDuSuivi } from "../components/VueEnTete";
 
 /** Le texte tel qu'il est à l'écran, téléchargé en Word (§ECRITS-WORD). */
-async function telechargerWord(editeur: Editor | null, titre: string, papier: PapierEnTete, agents: Agent[], champ?: (jeton: string) => string) {
+async function telechargerWord(editeur: Editor | null, titre: string, papier: PapierEnTete, agents: Agent[], champ?: (jeton: string) => string, lettres?: ((jeton: string) => string)[]) {
   if (!editeur) return;
   const json = editeur.getJSON();
   // Les images (et le bloc-marque, s'il y a un en-tête) sont relues avant l'export.
@@ -64,6 +65,7 @@ async function telechargerWord(editeur: Editor | null, titre: string, papier: Pa
     images,
     icones,
     champ,
+    lettres,
     enTete: (a) => ({
       service: a.service ?? papier.service,
       suivi: lignesDuSuivi(a, papier, agents),
@@ -75,7 +77,7 @@ async function telechargerWord(editeur: Editor | null, titre: string, papier: Pa
   const url = URL.createObjectURL(new Blob([new Uint8Array(octets)], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = nomFichierWord(titre);
+  a.download = nomFichierWord(lettres ? `${titre} (${lettres.length} courrier${lettres.length > 1 ? "s" : ""})` : titre);
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -447,6 +449,7 @@ function PageProcedure({ p }: { p: Procedure }) {
   const [valider, setValider] = useState(false);
   const [retirer, setRetirer] = useState(false);
   const [pdf, setPdf] = useState<"" | "en cours" | { erreur: string }>("");
+  const [publiposter, setPubliposter] = useState(false);
   const [voir, setVoir] = useState<{ titre: string; version: number; sousTitre: string } | null>(null);
   const lectureSeule = Boolean(m.enTantQue) || p.archivee;
   const qui = (email: string) => nomAgent(trouverAgent(m.agents, email)) || email;
@@ -533,6 +536,10 @@ function PageProcedure({ p }: { p: Procedure }) {
             {pdf === "en cours" ? "PDF…" : "PDF"}
           </button>
           <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-printer-line fr-btn--icon-left" onClick={() => window.print()}>Imprimer</button>
+          {/* 0.51.0 : un courrier par destinataire, depuis ce document (§CHAMP-PUBLIPOSTAGE). */}
+          {!lectureSeule && (
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-mail-line fr-btn--icon-left" title="Un courrier par destinataire : choisir dans l'annuaire, importer un tableur, télécharger, envoyer" disabled={!editeur} onClick={() => setPubliposter(true)}>Publiposter</button>
+          )}
           {!lectureSeule && (
             <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-archive-line fr-btn--icon-left" onClick={() => setRetirer(true)}>Retirer</button>
           )}
@@ -592,6 +599,7 @@ function PageProcedure({ p }: { p: Procedure }) {
       )}
 
       {!lectureSeule && <div className="procedure__ruban"><RubanProcedure editeur={editeur} actionsRef={actionsRef} envoiImage={suivi.envoiImage} /></div>}
+      {!lectureSeule && <EnFaireUneVariable editeur={editeur} />}
       {/* 0.29.10 : une page A4 sans marge du navigateur, posée par la page elle-même (la règle « page
           nommée » de la feuille de style n'est pas suivie partout) ; les marges sont celles du document. */}
       <style>{"@media print { @page { size: A4; margin: 0; } }"}</style>
@@ -621,6 +629,14 @@ function PageProcedure({ p }: { p: Procedure }) {
             setPanneau("");
           }}
           onFermer={() => setVoir(null)}
+        />
+      )}
+      {publiposter && editeur && (
+        <FenetrePublipostage
+          editeur={editeur}
+          titre={p.titre}
+          onWord={(lettres) => telechargerWord(editeurRef.current, p.titre, lirePapier(m.configuration[CLE_PAPIER]), m.agents, undefined, lettres)}
+          onFermer={() => setPubliposter(false)}
         />
       )}
       {valider && (

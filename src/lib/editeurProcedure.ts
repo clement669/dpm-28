@@ -93,6 +93,9 @@ const Racine = Node.create({
       // 0.50.0 : l'établissement pour lequel les champs se remplissent (clé de sa fiche d'annuaire).
       destinataire: { default: null, rendered: false },
       correspondances: { default: null, rendered: false },
+      // 0.51.0 : le tableur importé (§CHAMP-TABLEUR) et les destinataires du publipostage (§CHAMP-PUBLIPOSTAGE).
+      tableur: { default: null, rendered: false },
+      publipostage: { default: null, rendered: false },
     };
   },
 });

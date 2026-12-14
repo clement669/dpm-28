@@ -8395,3 +8395,19 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 /* Dans le PDF et à l'impression, un champ rempli n'est plus qu'un texte. */
 .export-pdf .etiquette-champ--valeur .etiquette-champ__corps { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; color: inherit !important; font: inherit !important; }
 @media print { .procedure__texte .etiquette-champ--valeur .etiquette-champ__corps { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; color: inherit !important; font: inherit !important; } }
+
+/* 0.51.0 (§CHAMP-PUBLIPOSTAGE-FENETRE) : publiposter un document de « Rédiger ». */
+.fenetre:has(.publipostage__onglets) { max-width: 76rem; width: calc(100vw - 2rem); }
+.publipostage__onglets { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 1px solid var(--border-default-grey); margin-bottom: 1rem; }
+.publipostage__onglet { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.9rem; border: 0; border-bottom: 3px solid transparent; background: none; font-size: 0.9rem; color: var(--text-mention-grey); cursor: pointer; }
+.publipostage__onglet::before { --icon-size: 1rem; }
+.publipostage__onglet:hover { background: var(--background-alt-grey); }
+.publipostage__onglet.est-actif { color: var(--text-action-high-blue-france); border-bottom-color: var(--border-active-blue-france); font-weight: 700; }
+.publipostage__depuis-tableur { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; padding: 0.6rem 0.8rem; border-radius: 0.25rem; background: var(--background-alt-blue-france); }
+.publipostage__depuis-tableur p { flex: 1 1 20rem; }
+.publipostage__colonnes { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.publipostage__apercu p { margin: 0 0 0.35rem; white-space: pre-wrap; }
+/* Une colonne du tableur : même étiquette qu'un champ, teinte verte (§CHAMP-TABLEUR). */
+.etiquette-champ--tableur:not(.etiquette-champ--valeur) .etiquette-champ__corps { background: var(--background-contrast-green-emeraude); color: var(--text-label-green-emeraude); }
+.etiquette-champ--valeur.etiquette-champ--tableur .etiquette-champ__corps { box-shadow: inset 0 -0.12em 0 var(--border-plain-green-emeraude, var(--border-plain-grey)); }
+.valeurs-en-dur--ecrit { max-width: 21cm; margin: 0 auto 0.75rem; }
