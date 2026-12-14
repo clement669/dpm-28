@@ -20,6 +20,10 @@ import { FenetreResume, resumable } from "../poste/FenetreResume";
 import { CopiePiece } from "../poste/copies";
 import { estLiee, LiaisonPiece, lierUnFichier } from "../poste/liaisons";
 import { Depot, LIMITE_FICHIERS, lireDepot } from "../technique/depot";
+import { FenetreCourriel } from "./CourrielDepose";
+
+/** Un courriel enregistré depuis Thunderbird (§COURRIEL-DEPOSE). */
+const estCourriel = (f: File) => /\.eml$/i.test(f.name) || f.type === "message/rfc822";
 
 type Element = { type: "lien"; lien: Lien; quand: number } | { type: "piece"; piece: PieceJointe; quand: number };
 
@@ -59,6 +63,7 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
   const [impression, setImpression] = useState<{ id: number; message: string } | null>(null);
   const [depot, setDepot] = useState<Depot | null>(null);
   const [versionsOuvertes, setVersionsOuvertes] = useState<number | null>(null);
+  const [courriels, setCourriels] = useState<File[]>([]);
   const champFichier = useRef<HTMLInputElement>(null);
   const editable = modifiable && !m.enTantQue;
 
@@ -72,7 +77,10 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
     await m.notifier([{ destinataires: personnes(tache), type: "modification", titre: d.titre, texte, dossier: d.id }]);
   };
 
-  const envoyer = async (fichiers: File[]) => {
+  const envoyer = async (tous: File[], tels = false) => {
+    // 0.54.0 : un courriel s'ouvre d'abord dans « Déposer un courriel » (§COURRIEL-DEPOSE).
+    const fichiers = tels ? tous : tous.filter((f) => !estCourriel(f));
+    if (!tels && fichiers.length < tous.length) setCourriels((avant) => [...avant, ...tous.filter(estCourriel)]);
     if (!fichiers.length) return;
     setEnvois(fichiers.map((f) => ({ nom: f.name })));
     for (const [i, f] of fichiers.entries()) {
@@ -368,6 +376,7 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
         </ul>
       )}
       {survol && <div className="documents__depot" aria-hidden="true"><span className="fr-icon-upload-line" /> Déposez les fichiers (ou un dossier entier) pour les joindre au dossier</div>}
+      {courriels.length > 0 && <FenetreCourriel key={`${courriels[0].name}-${courriels.length}`} fichier={courriels[0]} dossier={d} onDeposer={(f) => envoyer(f, true)} onFermer={() => setCourriels((avant) => avant.slice(1))} />}
       {fenetre?.quoi === "tableau" && <FenetreTableau piece={fenetre.piece} onFermer={() => setFenetre(null)} />}
       {fenetre?.quoi === "dates" && <FenetreDates piece={fenetre.piece} dossier={d} onFermer={() => setFenetre(null)} />}
       {__POSTE__ && fenetre?.quoi === "resume" && (

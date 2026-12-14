@@ -267,7 +267,7 @@ export function echeancesDuTexte(texte: string, reference = new Date()): Echeanc
   const motifs: { re: RegExp; lire: (m: RegExpExecArray) => { debut: [number, number, number]; fin?: [number, number, number] } | null }[] = [
     {
       // du 8 au 19 mars 2027 ; du 28 février au 3 mars 2027
-      re: new RegExp(`du\\s+(?:${JOUR_RE})?(1er|\\d{1,2})(?:\\s+(${MOIS_RE}))?(?:\\s+(\\d{4}))?\\s+au\\s+(?:${JOUR_RE})?(1er|\\d{1,2})\\s+(${MOIS_RE})(?:\\s+(\\d{4}))?`, "giu"),
+      re: new RegExp(`du\\s+(?:${JOUR_RE})?(1er|\\d{1,2})(?:\\s+(${MOIS_RE}))?(?:\\s+(\\d{4}))?\\s+au\\s+(?:${JOUR_RE})?(1er|\\d{1,2})\\s+(${MOIS_RE})(?!\\p{L})(?:\\s+(\\d{4}))?`, "giu"),
       lire: (m) => {
         const j1 = m[1] === "1er" ? 1 : Number(m[1]);
         const j2 = m[4] === "1er" ? 1 : Number(m[4]);
@@ -280,7 +280,7 @@ export function echeancesDuTexte(texte: string, reference = new Date()): Echeanc
     },
     {
       // (lundi) 11 janvier (2027) ; 1er mars
-      re: new RegExp(`(?:${JOUR_RE})?(1er|\\d{1,2})\\s+(${MOIS_RE})(?:\\s+(\\d{4}))?`, "giu"),
+      re: new RegExp(`(?:${JOUR_RE})?(?<!\\d)(1er|\\d{1,2})\\s+(${MOIS_RE})(?!\\p{L})(?:\\s+(\\d{4}))?`, "giu"),
       lire: (m) => {
         const j = m[1] === "1er" ? 1 : Number(m[1]);
         const mo = mois(m[2]);
@@ -293,6 +293,15 @@ export function echeancesDuTexte(texte: string, reference = new Date()): Echeanc
       lire: (m) => {
         const a = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
         return { debut: [a, Number(m[2]), Number(m[1])] };
+      },
+    },
+    {
+      // 0.54.0 (§COURRIEL-LU) : « vendredi 27/11 », sans année, comme on l'écrit dans un courriel.
+      re: /(?<![\d/°.,])(?<!n[°o]\s*)(\d{1,2})\/(\d{1,2})(?![\d/.,]\d|\d|\/)/gu,
+      lire: (m) => {
+        const j = Number(m[1]);
+        const mo = Number(m[2]);
+        return mo >= 1 && mo <= 12 ? { debut: [anneePour(mo, j, reference), mo, j] } : null;
       },
     },
   ];

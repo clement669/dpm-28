@@ -164,11 +164,9 @@ interface Choix extends Echeance {
 
 /** §NUMERISATION-DATES — Les dates d'une note, à placer en jalons du dossier. */
 export function FenetreDates({ piece, dossier, onFermer }: { piece: PieceJointe; dossier: Dossier; onFermer: () => void }) {
-  const m = useMagasin();
   const [avance, setAvance] = useState<{ message: string; part?: number } | null>({ message: "Ouverture du document…" });
-  const [choix, setChoix] = useState<Choix[] | null>(null);
+  const [echeances, setEcheances] = useState<Echeance[] | null>(null);
   const [erreur, setErreur] = useState("");
-  const [fait, setFait] = useState(0);
 
   useEffect(() => {
     let vivant = true;
@@ -176,11 +174,7 @@ export function FenetreDates({ piece, dossier, onFermer }: { piece: PieceJointe;
       try {
         const n = await import("../technique/numerisation");
         const texte = await n.texteDocument(await source(piece), (message, part) => vivant && setAvance({ message, part }));
-        if (!vivant) return;
-        // Les jalons du dossier (date Grist : secondes, minuit UTC), pour ne pas proposer deux fois le même.
-        const deja = new Set(m.jalons.filter((j) => j.dossier === dossier.id && j.date !== null).map((j) => `${new Date(j.date! * 1000).toISOString().slice(0, 10)}|${j.titre.toLowerCase()}`));
-        const aujourdhui = new Date().toISOString().slice(0, 10);
-        setChoix(echeancesDuTexte(texte).map((e) => ({ ...e, garder: e.date >= aujourdhui && !deja.has(`${e.date}|${e.titre.toLowerCase()}`) })));
+        if (vivant) setEcheances(echeancesDuTexte(texte));
       } catch (e) {
         if (vivant) setErreur(`Le document n'a pas pu être lu : ${e instanceof Error ? e.message : String(e)}`);
       } finally {
@@ -192,65 +186,85 @@ export function FenetreDates({ piece, dossier, onFermer }: { piece: PieceJointe;
     };
   }, [piece]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  return (
+    <Fenetre titre="Placer les dates en jalons" onFermer={onFermer} large>
+      {avance && <Avance {...avance} />}
+      {erreur && <p className="fr-error-text">{erreur}</p>}
+      {echeances && <ChoixDates dossier={dossier} origine={piece.nom} echeances={echeances} onFermer={onFermer} />}
+    </Fenetre>
+  );
+}
+
+/**
+ * §NUMERISATION-DATES-CHOIX — 0.54.0 : la liste des dates à cocher, partagée par un document joint
+ * (§NUMERISATION-DATES) et un courriel déposé (§COURRIEL-DEPOSE).
+ */
+export function ChoixDates({ dossier, origine, echeances, onFermer, sansBoutons }: { dossier: Dossier; origine: string; echeances: Echeance[]; onFermer: () => void; sansBoutons?: boolean }) {
+  const m = useMagasin();
+  const [choix, setChoix] = useState<Choix[]>(() => {
+    // Les jalons du dossier (date Grist : secondes, minuit UTC), pour ne pas proposer deux fois le même.
+    const deja = new Set(m.jalons.filter((j) => j.dossier === dossier.id && j.date !== null).map((j) => `${new Date(j.date! * 1000).toISOString().slice(0, 10)}|${j.titre.toLowerCase()}`));
+    const aujourdhui = new Date().toISOString().slice(0, 10);
+    return echeances.map((e) => ({ ...e, garder: e.date >= aujourdhui && !deja.has(`${e.date}|${e.titre.toLowerCase()}`) }));
+  });
+  const [fait, setFait] = useState(0);
+
   const creer = async () => {
-    if (!choix) return;
     const gardes = choix.filter((c) => c.garder && c.titre.trim());
     const quand = Math.floor(Date.now() / 1000);
     const note = (c: Choix) =>
-      [c.nature === "période" ? `Jusqu'au ${new Date(`${c.fin}T12:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.` : c.nature === "échéance" ? "Date limite." : c.nature === "début" ? "À partir de cette date." : "", `D'après « ${piece.nom} ».`]
+      [c.nature === "période" ? `Jusqu'au ${new Date(`${c.fin}T12:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.` : c.nature === "échéance" ? "Date limite." : c.nature === "début" ? "À partir de cette date." : "", `D'après « ${origine} ».`]
         .filter(Boolean)
         .join(" ");
     await m.ecrireAvecSignal(gardes.map((c) => ["AddRecord", "Jalons", null, { Dossier: dossier.id, Titre: c.titre.trim(), Date: dateSaisieVersGrist(c.date), Note: note(c), CreeLe: quand }]));
     setFait(gardes.length);
   };
 
-  const nb = choix?.filter((c) => c.garder).length ?? 0;
-  return (
-    <Fenetre titre="Placer les dates en jalons" onFermer={onFermer} large>
-      {fait > 0 ? (
-        <>
-          <p>{fait} jalon{fait > 1 ? "s ajoutés" : " ajouté"} au dossier « {dossier.titre} ».</p>
+  const nb = choix.filter((c) => c.garder).length;
+  if (fait > 0)
+    return (
+      <>
+        <p>{fait} jalon{fait > 1 ? "s ajoutés" : " ajouté"} au dossier « {dossier.titre} ».</p>
+        {!sansBoutons && (
           <ul className="fr-btns-group fr-btns-group--inline fr-btns-group--right">
             <li><button type="button" className="fr-btn" onClick={onFermer}>Fermer</button></li>
           </ul>
-        </>
-      ) : (
+        )}
+      </>
+    );
+  return (
+    <>
+      <p className="fr-text--sm texte-discret">
+        Les dates trouvées dans « {origine} », chacune avec un titre tiré de sa ligne. Cochez celles qui deviennent des jalons, et retouchez les titres si besoin. Les dates passées et celles déjà en jalon sont décochées.
+      </p>
+      {!choix.length && <p>Aucune date n'a été trouvée.</p>}
+      {choix.length > 0 && (
         <>
-          <p className="fr-text--sm texte-discret">
-            Les dates trouvées dans « {piece.nom} », chacune avec un titre tiré de sa ligne. Cochez celles qui deviennent des jalons, et retouchez les titres si besoin. Les dates passées et celles déjà en jalon sont décochées.
-          </p>
-          {avance && <Avance {...avance} />}
-          {erreur && <p className="fr-error-text">{erreur}</p>}
-          {choix && !choix.length && <p>Aucune date n'a été trouvée dans ce document.</p>}
-          {choix && choix.length > 0 && (
-            <>
-              <ul className="dates-trouvees">
-                {choix.map((c, i) => (
-                  <li key={i} className={c.garder ? "" : "dates-trouvees--ecartee"}>
-                    <div className="fr-checkbox-group fr-checkbox-group--sm">
-                      <input type="checkbox" id={`date-${i}`} checked={c.garder} onChange={(e) => setChoix(choix.map((x, k) => (k === i ? { ...x, garder: e.target.checked } : x)))} />
-                      <label className="fr-label" htmlFor={`date-${i}`}>
-                        <span className="dates-trouvees__date">
-                          {new Date(`${c.date}T12:00`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long", year: "numeric" })}
-                        </span>
-                        {c.fin && <span className="fr-hint-text">jusqu'au {new Date(`${c.fin}T12:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</span>}
-                        {c.nature === "échéance" && <span className="fr-hint-text">date limite</span>}
-                        {c.nature === "début" && <span className="fr-hint-text">à partir de cette date</span>}
-                      </label>
-                    </div>
-                    <input className="fr-input dates-trouvees__titre" aria-label={`Titre du jalon du ${c.date}`} value={c.titre} onChange={(e) => setChoix(choix.map((x, k) => (k === i ? { ...x, titre: e.target.value } : x)))} />
-                    <span className="dates-trouvees__ligne" title="La ligne du document">« {c.ligne} »</span>
-                  </li>
-                ))}
-              </ul>
-              <ul className="fr-btns-group fr-btns-group--inline fr-btns-group--right">
-                <li><button type="button" className="fr-btn fr-btn--secondary" onClick={onFermer}>Annuler</button></li>
-                <li><button type="button" className="fr-btn" disabled={!nb} onClick={() => void creer()}>{nb > 1 ? `Créer ${nb} jalons` : nb === 1 ? "Créer 1 jalon" : "Aucun jalon coché"}</button></li>
-              </ul>
-            </>
-          )}
+          <ul className="dates-trouvees">
+            {choix.map((c, i) => (
+              <li key={i} className={c.garder ? "" : "dates-trouvees--ecartee"}>
+                <div className="fr-checkbox-group fr-checkbox-group--sm">
+                  <input type="checkbox" id={`date-${i}`} checked={c.garder} onChange={(e) => setChoix(choix.map((x, k) => (k === i ? { ...x, garder: e.target.checked } : x)))} />
+                  <label className="fr-label" htmlFor={`date-${i}`}>
+                    <span className="dates-trouvees__date">
+                      {new Date(`${c.date}T12:00`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long", year: "numeric" })}
+                    </span>
+                    {c.fin && <span className="fr-hint-text">jusqu'au {new Date(`${c.fin}T12:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</span>}
+                    {c.nature === "échéance" && <span className="fr-hint-text">date limite</span>}
+                    {c.nature === "début" && <span className="fr-hint-text">à partir de cette date</span>}
+                  </label>
+                </div>
+                <input className="fr-input dates-trouvees__titre" aria-label={`Titre du jalon du ${c.date}`} value={c.titre} onChange={(e) => setChoix(choix.map((x, k) => (k === i ? { ...x, titre: e.target.value } : x)))} />
+                <span className="dates-trouvees__ligne" title="La ligne d'origine">« {c.ligne} »</span>
+              </li>
+            ))}
+          </ul>
+          <ul className="fr-btns-group fr-btns-group--inline fr-btns-group--right">
+            {!sansBoutons && <li><button type="button" className="fr-btn fr-btn--secondary" onClick={onFermer}>Annuler</button></li>}
+            <li><button type="button" className={`fr-btn${sansBoutons ? " fr-btn--secondary" : ""}`} disabled={!nb} onClick={() => void creer()}>{nb > 1 ? `Créer ${nb} jalons` : nb === 1 ? "Créer 1 jalon" : "Aucun jalon coché"}</button></li>
+          </ul>
         </>
       )}
-    </Fenetre>
+    </>
   );
 }

@@ -8432,3 +8432,19 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .publipostage__courriel-apercu p { margin: 0 0 0.25rem; }
 .publipostage__courriel-corps { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border-default-grey); white-space: pre-wrap; }
 .envoi-courriels__actions { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+
+/* 0.54.0 — §COURRIEL-DEPOSE : un courriel déposé dans un dossier, et sa page d'archive (§COURRIEL-PDF). */
+.courriel-depose__entete { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0 0 1rem; font-size: 0.875rem; }
+.courriel-depose__entete dt { font-weight: 700; color: var(--text-mention-grey); }
+.courriel-depose__entete dd { margin: 0; overflow-wrap: anywhere; }
+.courriel-depose__texte summary { cursor: pointer; color: var(--text-action-high-blue-france); font-size: 0.875rem; }
+.courriel-depose__texte > div { margin-top: 0.5rem; max-height: 16rem; overflow: auto; padding: 0.75rem 1rem; border: 1px solid var(--border-default-grey); border-radius: 0.25rem; background: var(--background-alt-grey); white-space: pre-wrap; font-size: 0.875rem; }
+.courriel-depose__suite { padding-top: 1rem; margin-top: 1rem; border-top: 1px solid var(--border-default-grey); }
+.courriel-depose__tableaux { margin: 0 0 0.5rem; padding: 0; list-style: none; }
+.courriel-depose__tableaux li { display: flex; flex-wrap: wrap; gap: 0 0.75rem; align-items: baseline; padding: 0.25rem 0; }
+.courriel-pdf { box-sizing: border-box; width: 21cm; padding: 1.6cm 1.8cm 1.4cm; background: #fff; color: #3a3a3a; font-family: Marianne, arial, sans-serif; font-size: 10pt; line-height: 1.45; }
+.courriel-pdf h1 { margin: 0 0 0.3cm; font-size: 14pt; line-height: 1.6; color: #161616; }
+.courriel-pdf__entete { width: 100%; margin: 0 0 0.6cm; border-collapse: collapse; border-top: 2px solid #000091; border-bottom: 1px solid #ddd; font-size: 9pt; }
+.courriel-pdf__entete th { width: 3cm; padding: 0.12cm 0.3cm 0.12cm 0; text-align: left; vertical-align: top; color: #666; font-weight: 700; }
+.courriel-pdf__entete td { padding: 0.12cm 0; vertical-align: top; overflow-wrap: anywhere; }
+.courriel-pdf p { margin: 0 0 0.3cm; overflow-wrap: anywhere; }

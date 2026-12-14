@@ -6,6 +6,19 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.54.0 — déposer un courriel dans un dossier (14 décembre 2026)
+
+- **Documents et liens** : un courriel enregistré depuis Thunderbird (**.eml**) se dépose comme un
+  fichier (glisser-déposer ou **Joindre un fichier**). Il est lu sur le poste, rien ne part
+  ailleurs. Une fenêtre propose quoi joindre : **le courriel en PDF** (objet, expéditeur,
+  destinataires, date, pièces jointes, puis le texte ; cherchable), ses **pièces jointes** (la carte
+  de visite et les images de signature sont décochées) et le **fichier d'origine**, au choix.
+- Puis **Et ensuite ?** : les **dates** du message en jalons (y compris « le 27/11 », sans année,
+  lues d'après la date d'envoi), les **établissements cités** (UAI ou nom complet, la commune
+  départage les homonymes) en liens vers leur fiche de l'annuaire, et les **tableaux** du message
+  en Excel (à télécharger ou à joindre). Tout est proposé, rien n'est créé sans être coché.
+- Dates trouvées dans un texte : « 28310 Janville » n'est plus lu comme le 10 janvier.
+
 ## 0.53.1 — courriels préparés : le mode d'emploi pour Thunderbird (14 décembre 2026)
 
 - **Publiposter › Courriels** : la division utilise Thunderbird ; l'écran et l'aide disent

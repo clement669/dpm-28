@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-918 repères, en 121 domaines.
+922 repères, en 121 domaines.
 
 ## ACADEMIE
 
@@ -413,8 +413,11 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§COURRIEL-DEPOSE` | Version 0.54.0 : un courriel (.eml, enregistré depuis Thunderbird) déposé | `src/components/CourrielDepose.tsx` |
 | `§COURRIEL-EML` | Version 0.53.0 : un courriel prêt à partir, pièce jointe comprise, en fichier .eml. | `src/lib/eml.ts` |
 | `§COURRIEL-FENETRE` | La fenêtre « Envoyer par courriel » : destinataires, objet et texte, puis la messagerie de l'agent. | `src/components/Courriel.tsx` |
+| `§COURRIEL-LU` | Version 0.54.0 : lire un courriel enregistré depuis Thunderbird (.eml), sur le | `src/lib/courrielLu.ts` |
+| `§COURRIEL-PDF` | La page d'archive : l'en-tête du courriel puis son texte, sans le HTML d'origine. | `src/components/CourrielDepose.tsx` |
 | `§COURRIEL-PREPARER` | Lot 13 : « Envoyer par courriel ». | `src/lib/courriel.ts` |
 
 ## COURRIER
@@ -908,6 +911,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§NUMERISATION-CHERCHABLE` | Un PDF numérisé (ou une image) devient un PDF léger dont le texte | `src/technique/numerisation.ts` |
 | `§NUMERISATION-COUCHE-TEXTE` | Version 0.32.0 : le texte reconnu, posé sous les pages d'un PDF | `src/technique/numerisation.ts` |
 | `§NUMERISATION-DATES` | Les dates d'une note, à placer en jalons du dossier. | `src/components/Numerisation.tsx` |
+| `§NUMERISATION-DATES-CHOIX` | 0.54.0 : la liste des dates à cocher, partagée par un document joint | `src/components/Numerisation.tsx` |
 | `§NUMERISATION-FENETRES` | Tirer d'un document un tableau (vers Excel) ou des dates (vers les | `src/components/Numerisation.tsx` |
 | `§NUMERISATION-GRILLE` | Version 0.21.8 : les traits d'un tableau, repérés sur l'image d'une page. | `src/technique/grille.ts` |
 | `§NUMERISATION-MOTS` | Les mots d'une page, avec leur position : lus dans le PDF s'il est numérique, reconnus sinon. | `src/technique/numerisation.ts` |
