@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-895 repères, en 118 domaines.
+897 repères, en 118 domaines.
 
 ## ACADEMIE
 
@@ -388,6 +388,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§COURBES` | Version 0.36.0 (lot 22) : les séries de la vue en courbes plein écran. | `src/lib/courbes.ts` |
+| `§COURBES-COUCHES` | Version 0.49.0 : des couches superposées dans la vue en courbes plein écran. | `src/lib/couches.ts` |
 | `§COURBES-SERIE` | La série d'un ensemble d'écoles : les rentrées publiées (`completes`, écoles | `src/lib/courbes.ts` |
 | `§COURBES-VUE` | Version 0.36.0 (lot 22) : la vue en courbes plein écran de la carte scolaire. | `src/components/VueCourbes.tsx` |
 
@@ -1442,6 +1443,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-44` | Tests de la version 0.44 : le rognage d'un PDF (cadres, pivotement, marges blanches). | `src/lib/lot044.test.ts` |
 | `§TESTS-0-45` | Tests de la version 0.45 : les données de la DRANE (circonscriptions, TER) et les EPCI. | `src/lib/lot045.test.ts` |
 | `§TESTS-0-46` | Version 0.46.0 (lot D « Fichiers ») : dossier déposé, documents à modifier. | `src/lib/lot046.test.ts` |
+| `§TESTS-0-49` | Les couches superposées de la vue en courbes (§COURBES-COUCHES). | `src/lib/lot049.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |

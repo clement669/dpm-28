@@ -47,14 +47,16 @@ Le bouton **Courbes**, en haut de la page (ou **Plein écran** sur la courbe), o
 
 ![Les courbes en plein écran](captures/carte-scolaire-courbes.png)
 
-- **Mesure** : élèves, classes, élèves par classe, ou un niveau (maternelle, élémentaire, CP à CM2, ULIS).
-- **Comparer** : l'ensemble, ou jusqu'à six circonscriptions, communes ou écoles. Les plus grandes circonscriptions et communes sont proposées d'emblée ; ajoutez ou retirez les autres d'un clic (le champ « Ajouter… » cherche par nom, commune ou UAI). Chaque courbe garde sa couleur tant qu'elle reste affichée.
+- **Mesures** : élèves, classes, élèves par classe, ou un niveau (maternelle, élémentaire, CP à CM2, ULIS). Cochez-en jusqu'à six : elles se superposent, chacune avec son dessin de trait (plein, tirets, points…). La première fixe l'axe de gauche ; une mesure d'une autre unité (des élèves par classe à côté d'élèves, par exemple) passe sur l'axe de droite.
+- **Comparer** : l'ensemble, ou jusqu'à dix circonscriptions, communes ou écoles. Les plus grandes circonscriptions et communes sont proposées d'emblée ; ajoutez ou retirez les autres d'un clic (le champ « Ajouter… » cherche par nom, commune ou UAI). Chaque territoire garde sa couleur tant qu'il reste affiché : la couleur dit le territoire, le trait dit la mesure.
 - **Depuis** : 2009, les 10 ou les 5 dernières années. Pour un intervalle plus fin, faites glisser les **ronds** sous l'axe des années (voir [le zoom](#zoom)).
 - **Projection** et **Fourchette** : la suite en pointillés jusqu'à la rentrée projetée (onglet Projections), avec les mesures simulées, et la bande de la fourchette.
-- **Base 100** : chaque courbe vaut 100 à sa première rentrée ; on compare alors des évolutions (une commune qui perd 20 % de ses élèves), et non des tailles.
-- **Superposer** : les naissances, les logements autorisés ou les logements commencés des mêmes communes, en pointillés fins sur chaque courbe (voir ci-dessous).
+- **Base 100** : chaque courbe vaut 100 à sa première rentrée, sur un seul axe ; on compare alors des évolutions (une commune qui perd 20 % de ses élèves, des CP qui baissent plus vite que l'ensemble), et non des tailles.
+- **Superposer** : les naissances, les logements autorisés et les logements commencés des mêmes communes, un ou plusieurs à la fois, en pointillés sur chaque territoire (voir ci-dessous).
 
-Survolez la courbe (ou, au clavier, utilisez les flèches gauche et droite) : une bulle donne, pour la rentrée visée, la valeur de chaque courbe. **Voir le tableau** donne tous les chiffres. Échap ou la croix referme la vue ; vos choix sont retenus sur votre poste.
+**La légende**, sous le graphique, sert aussi à trier : un clic sur un territoire, une mesure ou un contexte le masque (le graphique se recalcule), un second clic l'affiche à nouveau ; le survol le met en avant en estompant le reste. Avec beaucoup de couches, les points et la bande de la fourchette s'effacent pour garder la lecture claire ; la bulle les donne toujours.
+
+Survolez la courbe (ou, au clavier, utilisez les flèches gauche et droite) : une bulle donne, pour la rentrée visée, la valeur de chaque couche, rangée par territoire. **Voir le tableau** donne tous les chiffres. Échap ou la croix referme la vue ; vos choix sont retenus sur votre poste.
 
 ## Les collèges {#colleges}
 
@@ -147,12 +149,12 @@ L'onglet **RPI** donne une ligne par regroupement pédagogique intercommunal, d'
 
 ### Superposer les naissances ou les logements neufs {#superposer}
 
-**Superposer** pose sur chaque courbe d'élèves, dans sa couleur et en **pointillés fins**, une courbe de contexte pour **les mêmes communes** :
+**Superposer** pose sur chaque territoire, dans sa couleur et en **pointillés** (un dessin de points propre à chacune), une ou plusieurs courbes de contexte pour **les mêmes communes** :
 
 - **Naissances** : les naissances domiciliées (Insee), **décalées de l'âge d'entrée**. Pour les écoles, un enfant né en 2023 entre en petite section à la rentrée 2026 : la courbe des naissances est donc posée trois ans plus loin. Pour les collèges, onze ans plus loin (l'entrée en 6e). On voit d'un coup d'œil si les effectifs suivent les naissances, ou s'en écartent (une école qui attire, un quartier qui vieillit).
 - **Logements autorisés** (permis délivrés) et **logements commencés** (mis en chantier) : les logements neufs de la base Sitadel (voir [les logements neufs](#logements)), à leur année civile. Une poussée de constructions se lit ensuite, souvent un ou deux ans plus tard, dans les effectifs.
 
-Élèves, naissances et logements ne se comptent pas à la même échelle. Plutôt qu'un second axe, la vue passe en **base 100** (l'interrupteur est alors grisé) et la courbe de contexte **part du même point** que la courbe des élèves à leur première rentrée commune : ce qui compte, c'est l'écart qui se creuse ensuite. La bulle et **Voir le tableau** donnent les vrais nombres (naissances de telle année, logements de telle année).
+Élèves, naissances et logements ne se comptent pas à la même échelle : chaque courbe de contexte **part du même point** que la première couche affichée de son territoire, à leur première rentrée commune, puis suit ses propres variations. Ce qui compte, c'est l'écart qui se creuse ensuite. Avec **Base 100**, tout se lit en évolution. La bulle et **Voir le tableau** donnent les vrais nombres (naissances de telle année, logements de telle année).
 
 Pour une courbe de collèges, les communes sont celles de son secteur, chacune pour la part de ses élèves qui va au collège ; pour l'ensemble du département non filtré, toutes les communes d'Eure-et-Loir.
 

@@ -17,7 +17,8 @@ import type { EcoleCS } from "./carteScolaire";
 import { Annee, NIVEAUX_HISTORIQUE, NiveauHistorique } from "./historique";
 import { Controle, corriger, elevesDe, Etat, LigneProj } from "./projections";
 
-export const COULEURS_SERIES = ["#417DC4", "#E4794A", "#009081", "#B8901F", "#A558A0", "#6A6AF4"];
+// 0.49.0 : dix couleurs (§COURBES-COUCHES), les six premières inchangées.
+export const COULEURS_SERIES = ["#417DC4", "#E4794A", "#009081", "#B8901F", "#A558A0", "#6A6AF4", "#68A532", "#D1335B", "#7D4E5B", "#5D5D5D"];
 export const SERIES_MAX = COULEURS_SERIES.length;
 
 export type MesureCourbe = "eleves" | "classes" | "ed" | "maternelle" | "elementaire" | "ulis" | NiveauHistorique;

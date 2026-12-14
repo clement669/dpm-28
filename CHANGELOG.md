@@ -6,6 +6,17 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.49.0 — des couches superposées dans les courbes (14 décembre 2026)
+
+- **Carte scolaire, Courbes en plein écran** : on superpose maintenant **plusieurs mesures** (jusqu'à
+  six : élèves, classes, élèves par classe, maternelle, CP…) sur **jusqu'à dix territoires**, et
+  **plusieurs contextes** à la fois (naissances, logements autorisés, logements commencés). La couleur
+  dit le territoire, le dessin du trait dit la mesure. **Deux axes** : à gauche l'unité de la première
+  mesure, à droite les autres ; **Base 100** ramène tout sur un seul axe. **La légende se clique** :
+  un territoire, une mesure ou un contexte se masque ou s'affiche, et le survol le met en avant. La
+  bulle range les valeurs par territoire ; le tableau donne toutes les couches. Vos anciens choix
+  sont repris. Rien à faire dans Grist.
+
 ## 0.48.0 — le papier à en-tête dans les courriers (11 décembre 2026)
 
 - **Courriers** : la lettre prend le papier à en-tête de la division, comme les documents de

@@ -33,8 +33,8 @@ describe("courbes (0.36.0)", () => {
     expect(enBase100(s).map((p) => p.valeur)).toEqual([100, 45]);
   });
   it("garde six couleurs dans un ordre fixe", () => {
-    expect(COULEURS_SERIES).toHaveLength(6);
-    expect(new Set(COULEURS_SERIES).size).toBe(6);
+    expect(COULEURS_SERIES).toHaveLength(10);
+    expect(new Set(COULEURS_SERIES).size).toBe(10);
   });
 });
 
