@@ -57,7 +57,7 @@ export function EnvoiCourriels({ destinataires, preparer, ouverts, onOuvert, pie
       const m = preparer(d);
       const p = await piece(d);
       telechargerFichier(fichierEml({ a: [d.fiche.courriel], objet: m.objet, corps: m.corps, pieces: [p] }), `${nomDeFichier(`Courriel - ${d.fiche.nom}`)}.eml`, "message/rfc822");
-      setCopie(`Le brouillon pour ${d.fiche.nom} est téléchargé : ouvrez-le (Outlook le montre prêt à envoyer, lettre jointe), relisez, envoyez.`);
+      setCopie(`Le brouillon pour ${d.fiche.nom} est téléchargé : ouvrez-le dans Thunderbird, puis « Modifier en tant que nouveau message » : adresse, objet, message et lettre jointe sont prêts ; relisez, envoyez.`);
       onOuvert(d.cle);
     } catch (x) {
       setCopie(`La lettre n'a pas pu être préparée : ${x instanceof Error ? x.message : String(x)}`);
@@ -81,7 +81,7 @@ export function EnvoiCourriels({ destinataires, preparer, ouverts, onOuvert, pie
       }
       telechargerFichier(zipSync(fichiers, { level: 0 }), `Courriels - ${avec.length} brouillons.zip`, "application/zip");
       for (const d of avec) onOuvert(d.cle);
-      setCopie(`${avec.length} brouillons prêts dans le zip : décompressez-le, puis ouvrez chaque fichier (Outlook le montre prêt à envoyer, lettre jointe).`);
+      setCopie(`${avec.length} brouillons prêts dans le zip : décompressez-le, puis ouvrez chaque fichier dans Thunderbird et faites « Modifier en tant que nouveau message » (Outlook l'ouvre directement prêt à envoyer).`);
     } catch (x) {
       setCopie(`Les brouillons n'ont pas pu être préparés : ${x instanceof Error ? x.message : String(x)}`);
     } finally {
@@ -119,7 +119,7 @@ export function EnvoiCourriels({ destinataires, preparer, ouverts, onOuvert, pie
       <h3 id="envoi-titre" className="fr-h6 fr-mb-1w">Envoi par courriel, un par un</h3>
       <p className="fr-text--sm texte-discret">
         {piece
-          ? "Chaque clic prépare le courriel du destinataire, sa lettre en PDF déjà jointe : ouvrez-le (Outlook, Thunderbird), relisez-le, envoyez-le, puis revenez ici pour le suivant."
+          ? "Chaque clic prépare le courriel du destinataire, sa lettre en PDF déjà jointe. Dans Thunderbird : ouvrez le fichier, puis « Modifier en tant que nouveau message » (menu Message, ou clic droit) ; relisez, envoyez, puis revenez ici pour le suivant."
           : "Chaque clic ouvre votre messagerie avec le message personnalisé : relisez-le, envoyez-le, puis revenez ici pour le suivant."}
       </p>
       <div className="fr-mb-2w" aria-live="polite">
