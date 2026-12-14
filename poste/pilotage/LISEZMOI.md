@@ -78,6 +78,7 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   liste des fichiers liés dans fichiers-lies.json (seuls lisibles), relevé de date toutes les 4 s, envoi quand la
   date est stable (§POSTE-PILOTAGE-LIAISONS, §POSTE-LIAISONS) ; conflit : version jointe à côté + pause + notification ;
   versions précédentes dans la cellule Fichier (§PIECES-VERSIONS, réglage §POSTE-REGLAGE-VERSIONS).
+- **0.12.5 (14 déc. 2026) — lot L, 2e partie** : cœur 0.65.0, préremplir selon d’où l’on vient (§DOSSIERS-NOUVEAU-DEPUIS, §COURRIERS-DEPUIS-DOSSIER).
 - **0.12.4 (14 déc. 2026) — lot L, 1re partie** : cœur 0.64.0, dossiers voisins, coller pour trouver, annuaire qui se souvient, interrupteur des suggestions.
 - **0.12.3 (14 déc. 2026) — lot K** : cœur 0.63.0, recherche contextuelle (§RECHERCHE-CONTEXTE, recherches récentes notées sur le poste).
 - **0.12.2 (14 déc. 2026) — lot J** : cœur 0.62.0, zone « Reprendre » de l’accueil (§REPRENDRE, carnet sur le poste).

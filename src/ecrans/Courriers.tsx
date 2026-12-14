@@ -18,6 +18,7 @@
  * Ce fichier est chargé à part, à la première visite de la page : l'éditeur pèse son poids, et il
  * n'y a aucune raison de le faire payer à qui ouvre l'outil pour poser un congé.
  */
+import { citationsDe } from "../lib/voisins";
 import { gagnerXp } from "../technique/experience";
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BoutonAide } from "../components/Aide";
@@ -171,6 +172,8 @@ function useBrouillons(email: string) {
     garde,
     carnet,
     nouveau: () => setCarnet((c) => nouveauBrouillon(c, { ...NEUF }, brouillonVide)),
+    /** Lot L : un nouveau brouillon déjà commencé (destinataires d'un dossier, §COURRIERS-DEPUIS-DOSSIER). */
+    nouveauAvec: (debut: Partial<Brouillon>) => setCarnet((c) => nouveauBrouillon(c, { ...NEUF, ...debut }, brouillonVide)),
     reprendre: (id: string) => setCarnet((c) => reprendre(c, id, brouillonVide)),
     // Écrit aussitôt : la page peut se fermer juste après (le brouillon devenu document, §COURRIERS-VERS-REDIGER).
     supprimer: (id: string) => {
@@ -191,11 +194,25 @@ const heure = (ms: number) => {
 // ---------------------------------------------------------------------------
 // La page
 
-export default function Courriers() {
+export default function Courriers({ dossier }: { dossier?: number } = {}) {
   const m = useMagasin();
   const officiel = useAnnuaireOfficiel();
   const fiches = useFichesAnnuaire();
   const brouillons = useBrouillons(m.moiReel?.email ?? "?");
+  // §COURRIERS-DEPUIS-DOSSIER — Lot L : arrivé depuis un dossier, un nouveau brouillon s'ouvre avec, pour
+  // destinataires, les établissements que cite le dossier (§DOSSIERS-VOISINS). Une fois seulement :
+  // l'adresse redevient celle de Courriers.
+  const depuisDossier = useRef(false);
+  useEffect(() => {
+    if (!dossier || depuisDossier.current || !fiches.length) return;
+    const d = m.dossiers.find((x) => x.id === dossier);
+    if (!d) return;
+    depuisDossier.current = true;
+    const connues = new Set(fiches.map((f) => f.cle));
+    const choisis = [...citationsDe(d, { reperes: m.reperes, placements: m.placements, fiches, communes: [] }).fiches.keys()].filter((k) => connues.has(k));
+    brouillons.nouveauAvec({ choisis, titre: `Courrier · ${d.titre}` });
+    history.replaceState(history.state, "", "#/courriers");
+  }, [dossier, fiches, m.dossiers, m.reperes, m.placements]); // eslint-disable-line react-hooks/exhaustive-deps
   const { b, maj, garde } = brouillons;
   const date = useMemo(() => new Date(), []);
   const { numeros } = useRegistre();

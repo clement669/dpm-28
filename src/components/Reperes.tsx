@@ -9,6 +9,7 @@
  *    écrit), l'étoile des favoris, « Ranger… » (listes, raccourcis de l'accueil) et « Envoyer… »
  *    (à des collègues, par une notification).
  */
+import { NouveauDossier } from "./NouveauDossier";
 import { ReactNode, useMemo, useRef, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { useReperes } from "../hooks/useReperes";
@@ -308,13 +309,15 @@ function VersDossier({ repere }: { repere: Repere }) {
   const [dossier, setDossier] = useState(0);
   const [cible, setCible] = useState("");
   const [fait, setFait] = useState("");
+  const [creer, setCreer] = useState(false);
   const moi = m.moi;
   const dossiers = useMemo(() => {
     const ouverts = m.dossiers.filter((d) => !d.archive && !estClos(d.avancement) && peutVoirDetail(moi ?? undefined, d, m.taches) && !(repere.type === "dossier" && Number(repere.cible.id) === d.id));
     const miens = (d: (typeof ouverts)[number]) => d.responsable === moi?.id || d.contributeurs.includes(moi?.id ?? -1);
     return [...ouverts.filter(miens), ...ouverts.filter((d) => !miens(d))];
   }, [m.dossiers, m.taches, moi, repere]);
-  if (!dossiers.length) return null;
+  const nouveau = (repere.type === "fiche" || repere.type === "commune") && moi;
+  if (!dossiers.length && !nouveau) return null;
   const taches = m.taches.filter((t) => t.dossier === dossier && !estClos(t.avancement));
   const jalons = m.jalons.filter((j) => j.dossier === dossier);
   const ajouter = async () => {
@@ -346,6 +349,13 @@ function VersDossier({ repere }: { repere: Repere }) {
       )}
       <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" disabled={!dossier} onClick={() => void ajouter()}>Ajouter au contexte</button>
       {fait && <p className="fr-text--xs texte-succes fr-mt-1w fr-mb-0" role="status">Ajouté au contexte de « {fait} ».</p>}
+      {/* Lot L (§DOSSIERS-NOUVEAU-DEPUIS) : un nouveau dossier, avec cet établissement ou cette commune dans son contexte. */}
+      {nouveau && (
+        <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-add-line fr-btn--icon-left fr-mt-1w" onClick={() => setCreer(true)}>
+          Nouveau dossier avec « {repere.titre} »
+        </button>
+      )}
+      {creer && <NouveauDossier avec={repere} onFermer={() => setCreer(false)} />}
     </details>
   );
 }

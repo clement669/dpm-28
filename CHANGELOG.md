@@ -6,6 +6,13 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.65.0 — préremplir selon d'où l'on vient (14 décembre 2026)
+
+- **Nouveau dossier avec « … »** depuis la fiche d'un établissement ou d'une commune (Ranger…) :
+  le dossier naît avec elle dans son contexte. Dans le logiciel, Ctrl N sur une fiche fait de même.
+- Un dossier qui cite des établissements propose **Leur écrire un courrier** : Courriers s'ouvre sur
+  un nouveau brouillon, ces établissements déjà choisis.
+
 ## 0.64.0 — anticipation douce : dossiers voisins, coller pour trouver (14 décembre 2026)
 
 - Dans un dossier, l'encart **Dossiers voisins** liste les autres dossiers en cours qui citent le

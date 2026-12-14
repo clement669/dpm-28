@@ -8701,3 +8701,7 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .souvenirs__puce { display: inline-block; max-width: 18rem; padding: 0.125rem 0.625rem; border-radius: 1rem; font-size: 0.8125rem; line-height: 1.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-action-high-blue-france); background: var(--background-action-low-blue-france); background-image: none; text-decoration: none; }
 .souvenirs__puce:hover { background-color: var(--background-action-low-blue-france-hover); }
 .souvenirs__puce--suggestion { background-image: linear-gradient(90deg, rgba(165, 88, 160, 0.12), transparent); box-shadow: inset 0 0 0 1px rgba(165, 88, 160, 0.35); }
+.ecrire-cites { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; margin: 0.75rem 0 0; padding: 0.5rem 0.75rem; border-radius: 0.75rem; font-size: 0.875rem; color: var(--text-mention-grey); background-image: linear-gradient(90deg, rgba(165, 88, 160, 0.08), transparent 75%); }
+.ecrire-cites > .fr-icon-sparkling-2-line { color: #a558a0; }
+.nouveau-depuis { margin-bottom: 1rem; padding: 0.5rem 0.75rem; border-radius: 0.75rem; background-image: linear-gradient(90deg, rgba(165, 88, 160, 0.08), transparent 75%); }
+.nouveau-depuis .fr-icon-sparkling-2-line { color: #a558a0; }

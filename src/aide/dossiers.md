@@ -25,6 +25,11 @@ L'affichage proposé à l'ouverture se règle dans [Mes réglages](aide:reglages
 
 Le bouton **Nouveau dossier** ouvre un court formulaire : titre, bureau pilote, type (ponctuel, annuel, permanent), échéance. L'encadrement peut confier d'emblée le dossier à quelqu'un.
 
+## Préremplir selon d'où l'on vient {#preremplir}
+
+- Depuis la fiche d'un établissement ou d'une commune, **Ranger…** → **Contexte d'un dossier…** → **Nouveau dossier avec « … »** crée un dossier avec cet établissement déjà rangé dans son contexte. Dans le logiciel pour Windows, **Ctrl N** sur une fiche fait de même : la case est cochée d'avance, décochez-la si ce n'est pas le sujet.
+- Quand un dossier cite des établissements, une ligne discrète sous son contexte propose **Leur écrire un courrier** : Courriers s'ouvre sur un nouveau brouillon, ces établissements déjà choisis pour destinataires.
+
 ## Dossiers voisins {#voisins}
 
 Dans un dossier, l'encart **Dossiers voisins** (bordé d'un liseré de couleur qui tourne doucement : c'est une suggestion) liste les autres dossiers en cours qui citent le **même établissement** ou la **même commune**. De quoi ne pas écrire deux fois à la même mairie.

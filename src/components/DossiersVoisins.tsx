@@ -51,3 +51,26 @@ export function DossiersVoisins({ dossier }: { dossier: Dossier }) {
     </section>
   );
 }
+
+/**
+ * §DOSSIERS-ECRIRE-AUX-CITES — Lot L : quand un dossier cite des établissements, une ligne discrète propose
+ * de leur écrire ; Courriers s'ouvre avec eux pour destinataires (§COURRIERS-DEPUIS-DOSSIER).
+ */
+export function EcrireAuxCites({ dossier }: { dossier: Dossier }) {
+  const m = useMagasin();
+  const fiches = useFichesAnnuaire();
+  const n = useMemo(() => {
+    const connues = new Set(fiches.map((f) => f.cle));
+    return [...citationsDe(dossier, { reperes: m.reperes, placements: m.placements, fiches, communes: [] }).fiches.keys()].filter((k) => connues.has(k)).length;
+  }, [dossier, m.reperes, m.placements, fiches]);
+  if (!m.parametres.suggestions || n < 1) return null;
+  return (
+    <p className="ecrire-cites" title="Suggestion : les établissements rangés dans le contexte de ce dossier. Les suggestions se coupent dans Mes réglages.">
+      <span className="fr-icon-sparkling-2-line fr-icon--xs" aria-hidden="true" />
+      Ce dossier cite {n} établissement{n > 1 ? "s" : ""}.
+      <a className="fr-link fr-link--sm fr-icon-mail-line fr-link--icon-left" href={`#/courriers/dossier/${dossier.id}`}>
+        {n > 1 ? "Leur écrire un courrier" : "Lui écrire un courrier"}
+      </a>
+    </p>
+  );
+}

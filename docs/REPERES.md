@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-962 repères, en 123 domaines.
+965 repères, en 123 domaines.
 
 ## ACADEMIE
 
@@ -442,6 +442,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§COURRIERS-CHOIX-CHAMP` | Le sélecteur de champ : un champ de recherche, la liste classée selon le | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-CONTEXTE` | Ce que les suggestions savent du courrier : ses destinataires, son texte, et | `src/ecrans/Courriers.tsx` |
 | `§COURRIERS-COURRIELS` | L'envoi par courriel, un destinataire après l'autre. | `src/components/EnvoiCourriels.tsx` |
+| `§COURRIERS-DEPUIS-DOSSIER` | Lot L : arrivé depuis un dossier, un nouveau brouillon s'ouvre avec, pour | `src/ecrans/Courriers.tsx` |
 | `§COURRIERS-DESTINATAIRE` | Un destinataire : une fiche de l'annuaire, et pour un courrier par | `src/lib/publipostage.ts` |
 | `§COURRIERS-EDITEUR` | L'éditeur des courriers : un vrai traitement de texte, où les champs sont | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-EDITEUR-CHAMP` | Le champ (§CHAMP-NOEUD), avec son étiquette à l'écran. | `src/components/EditeurCourrier.tsx` |
@@ -582,12 +583,14 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§DOSSIERS-BADGES` | Les petits badges des dossiers : échéance, bureau, avancement, barre de progression. | `src/components/Badges.tsx` |
 | `§DOSSIERS-CARTE` | La carte d'un dossier, commune à « Mes dossiers », aux vues Bureau et au Pilotage. | `src/components/CarteDossier.tsx` |
+| `§DOSSIERS-ECRIRE-AUX-CITES` | Lot L : quand un dossier cite des établissements, une ligne discrète propose | `src/components/DossiersVoisins.tsx` |
 | `§DOSSIERS-FICHE` | La fiche d'un dossier : avancement, météo, situations, personnes, tâches, jalons, documents, | `src/ecrans/FicheDossier.tsx` |
 | `§DOSSIERS-IMPLICATION` | Ma place dans un dossier : responsable, en appui, tâche confiée, ou rien. | `src/lib/dossiers.ts` |
 | `§DOSSIERS-MA-SEMAINE` | Ce qui m'attend : les retards, et les échéances et jalons des 7 prochains jours. | `src/lib/dossiers.ts` |
 | `§DOSSIERS-MES-DOSSIERS` | « Mes dossiers » : ceux dont je suis responsable, ceux où j'aide, ceux où une tâche m'est confiée. | `src/ecrans/MesDossiers.tsx` |
 | `§DOSSIERS-METEO` | La météo d'un dossier (☀️ ⛅ 🌧️) : un ressenti de l'équipe, jamais une note. | `src/components/Meteo.tsx` |
 | `§DOSSIERS-NOUVEAU` | La création d'un dossier ; l'encadrement peut le confier d'emblée à quelqu'un. | `src/components/NouveauDossier.tsx` |
+| `§DOSSIERS-NOUVEAU-DEPUIS` | Lot L : ce que l'on regardait en ouvrant « Nouveau dossier » (une fiche de | `src/components/NouveauDossier.tsx` |
 | `§DOSSIERS-REGLES` | Les règles de gestion autour des dossiers : implication, progression, | `src/lib/dossiers.ts` |
 | `§DOSSIERS-VOISINS` | Lot L (0.64.0) : les autres dossiers en cours qui citent le même établissement | `src/lib/voisins.ts` |
 | `§DOSSIERS-VOISINS-ENCART` | Lot L : l'encart « Dossiers voisins » d'un dossier (règles : §DOSSIERS-VOISINS). | `src/components/DossiersVoisins.tsx` |

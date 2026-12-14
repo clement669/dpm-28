@@ -26,7 +26,7 @@ import { SelecteurMeteo } from "../components/Meteo";
 import { Documents } from "../components/Documents";
 import { BlocEditions } from "../components/Editions";
 import { BoutonsRepere } from "../components/Reperes";
-import { DossiersVoisins } from "../components/DossiersVoisins";
+import { DossiersVoisins, EcrireAuxCites } from "../components/DossiersVoisins";
 import { BoutonContexteLocal, ContexteDossier, ContexteLocal } from "../components/Contexte";
 import { repereDossier } from "../lib/reperes";
 import { FenetreCourriel } from "../components/Courriel";
@@ -295,6 +295,7 @@ export function FicheDossier({ id }: { id: number }) {
       })()}
 
       {voit && <ContexteDossier dossier={d} modifiable={modifiable} />}
+      {voit && <EcrireAuxCites dossier={d} />}
       {voit && <DossiersVoisins dossier={d} />}
       {voit && <Documents dossier={d} modifiable={modifiable} />}
       {voit && <CourriersDuDossier dossier={d.id} />}

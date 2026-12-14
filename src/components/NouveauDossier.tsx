@@ -4,6 +4,9 @@
  *
  * §DOSSIERS-NOUVEAU — La création d'un dossier ; l'encadrement peut le confier d'emblée à quelqu'un.
  */
+import { lireIci } from "../lib/ici";
+import type { Repere } from "../lib/reperes";
+import { useReperes } from "../hooks/useReperes";
 import { FormEvent, useState } from "react";
 import { ZoneCorrigee } from "./Correcteur";
 import { useMagasin } from "../donnees/magasin";
@@ -21,11 +24,29 @@ interface Props {
   onFermer: () => void;
   /** Responsable proposé (création depuis la fiche d'un agent dans Pilotage). */
   responsableParDefaut?: number;
+  /** Lot L : un établissement ou une commune à ranger d'emblée dans le contexte du dossier. */
+  avec?: Repere;
+}
+
+/**
+ * §DOSSIERS-NOUVEAU-DEPUIS — Lot L : ce que l'on regardait en ouvrant « Nouveau dossier » (une fiche de
+ * l'annuaire, une commune de la carte) est proposé pour le contexte du nouveau dossier, case cochée.
+ */
+function origine(): Repere | null {
+  try {
+    const r = lireIci();
+    return r.type === "fiche" || r.type === "commune" ? r : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Création d'un dossier. L'encadrement peut le confier directement à un agent. */
-export function NouveauDossier({ onFermer, responsableParDefaut }: Props) {
+export function NouveauDossier({ onFermer, responsableParDefaut, avec }: Props) {
   const m = useMagasin();
+  const reperes = useReperes();
+  const [depuis] = useState(() => avec ?? (m.parametres.suggestions ? origine() : null));
+  const [rangerDepuis, setRangerDepuis] = useState(true);
   const moi = m.moi!;
   const bureaux = bureauxPilotesPossibles(moi);
   const personne = m.agents.find((a) => a.id === responsableParDefaut);
@@ -64,6 +85,7 @@ export function NouveauDossier({ onFermer, responsableParDefaut }: Props) {
         },
         titre,
       );
+      if (depuis && rangerDepuis) await reperes.placer(depuis, { dossier: id }).catch(() => undefined);
       onFermer();
       aller({ page: "dossier", id });
     } catch (err) {
@@ -75,6 +97,15 @@ export function NouveauDossier({ onFermer, responsableParDefaut }: Props) {
   return (
     <Fenetre titre={personne && personne.id !== moi.id ? `Nouveau dossier pour ${nomAgent(personne)}` : "Nouveau dossier"} onFermer={onFermer}>
       <form onSubmit={(e) => void creer(e)}>
+        {depuis && (
+          <div className="fr-checkbox-group fr-checkbox-group--sm nouveau-depuis">
+            <input type="checkbox" id="nouveau-depuis" checked={rangerDepuis} onChange={(e) => setRangerDepuis(e.target.checked)} />
+            <label className="fr-label" htmlFor="nouveau-depuis">
+              <span><span className="fr-icon-sparkling-2-line fr-icon--xs" aria-hidden="true" /> Ranger « {depuis.titre} » dans le contexte du dossier</span>
+              <span className="fr-hint-text">{depuis.type === "fiche" ? "L'établissement" : "La commune"} que vous regardiez ; décochez si ce n'est pas le sujet.</span>
+            </label>
+          </div>
+        )}
         {modeles.length > 0 && !responsableParDefaut && (
           <div className="depuis-modele">
             <p className="fr-text--sm fr-mb-1w"><span className="fr-icon-stack-line fr-icon--sm" aria-hidden="true" /> Un dossier qui revient chaque année ? Partez d'un modèle :</p>
@@ -87,7 +118,7 @@ export function NouveauDossier({ onFermer, responsableParDefaut }: Props) {
         )}
         <div className="fr-input-group">
           <label className="fr-label" htmlFor="titre">Titre</label>
-          <input className="fr-input" id="titre" name="titre" required placeholder="Ex. : Carte scolaire 2027" />
+          <input className="fr-input" id="titre" name="titre" required placeholder={depuis ? `Ex. : Travaux · ${depuis.titre}` : "Ex. : Carte scolaire 2027"} />
         </div>
         <div className="formulaire__ligne">
           <div className="fr-select-group">

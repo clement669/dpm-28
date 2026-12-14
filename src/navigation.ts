@@ -45,7 +45,7 @@ export type Route =
   | { page: "annuaire"; cle?: string }
   /** Lot 15 bis : la carte ; cible « fiche/<clé> », « commune/<code INSEE> » ou « zone/<couche>/<clé> ». */
   | { page: "carte"; cible?: string }
-  | { page: "courriers" }
+  | { page: "courriers"; dossier?: number }
   | { page: "organigramme" }
   /** 0.31.0 : la feuille de route (versions publiées et étapes à venir). */
   | { page: "feuille-de-route" }
@@ -88,7 +88,7 @@ export function lireRoute(hash: string): Route {
   if (morceaux[0] === "modeles") return { page: "modeles" };
   if (morceaux[0] === "annuaire") return { page: "annuaire", cle: morceaux[1] ? decodeURIComponent(morceaux[1]) : undefined };
   if (morceaux[0] === "carte") return { page: "carte", cible: morceaux.length > 1 ? morceaux.slice(1).map(decodeURIComponent).join("/") : undefined };
-  if (morceaux[0] === "courriers") return { page: "courriers" };
+  if (morceaux[0] === "courriers") return morceaux[1] === "dossier" && Number(morceaux[2]) > 0 ? { page: "courriers", dossier: Number(morceaux[2]) } : { page: "courriers" };
   if (morceaux[0] === "organigramme") return { page: "organigramme" };
   if (morceaux[0] === "feuille-de-route") return { page: "feuille-de-route" };
   if (morceaux[0] === "carte-scolaire") return { page: "carte-scolaire" };
@@ -149,7 +149,7 @@ export function lienVers(r: Route): string {
     case "carte":
       return `#/carte${r.cible ? `/${r.cible.split("/").map(encodeURIComponent).join("/")}` : ""}`;
     case "courriers":
-      return "#/courriers";
+      return r.dossier ? `#/courriers/dossier/${r.dossier}` : "#/courriers";
     case "organigramme":
       return "#/organigramme";
     case "feuille-de-route":
