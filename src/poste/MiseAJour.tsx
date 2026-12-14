@@ -193,7 +193,7 @@ type Toast =
   | { genre: "faite"; version: string; nouvelles: VersionPubliee[] };
 
 /**
- * §POSTE-TOAST-MAJ — 0.55.0 : le toast des mises à jour, en bas à droite. Il entre en glissant, se
+ * §POSTE-TOAST-MAJ — 0.55.0 : le toast des mises à jour, en haut à droite (0.55.2). Il entre en glissant, se
  * retire de lui-même (un filet montre le temps qui reste, la souris le suspend), et « Voir les
  * nouveautés » le déploie en fenêtre (§POSTE-NOUVEAUTES). La recherche automatique ne parle que s'il y
  * a du nouveau ; celle du bouton répond toujours.
@@ -207,6 +207,12 @@ export function BandeauMiseAJour() {
   const [retenu, setRetenu] = useState(false);
   const ecartee = useRef("");
   const boite = useRef<HTMLDivElement>(null);
+  // 0.55.2 : en haut à droite, juste sous l'en-tête (et son bouton de mise à jour), loin de la bulle du tchat.
+  const [haut, setHaut] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const b = document.querySelector(".barre")?.getBoundingClientRect().bottom;
+    setHaut(b ? Math.round(b) + 8 : null);
+  }, [tour]);
 
   useEffect(() => {
     const t = window.setTimeout(() => void verifierMaj(false), DELAI_DEMARRAGE_MS);
@@ -277,6 +283,7 @@ export function BandeauMiseAJour() {
         className={`maj-toast maj-toast--${ton}${sortie ? " maj-toast--sortie" : ""}${ouvert ? " maj-toast--deploye" : ""}`}
         role="status"
         aria-live="polite"
+        style={haut !== null ? { top: haut } : undefined}
         onMouseEnter={() => setRetenu(true)}
         onMouseLeave={() => setRetenu(false)}
         onFocus={() => setRetenu(true)}

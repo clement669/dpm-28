@@ -1053,7 +1053,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-RACCOURCIS` | Les raccourcis clavier du logiciel. | `src/poste/bureau.tsx` |
 | `§POSTE-REGLAGE-VERSIONS` | Lot E : combien de versions précédentes garder pour une pièce mise à jour. | `src/poste/ReglagesPoste.tsx` |
 | `§POSTE-RESUME` | « Résumer avec Albert » : le résumé d'une pièce jointe, dans le logiciel pour Windows. | `src/poste/FenetreResume.tsx` |
-| `§POSTE-TOAST-MAJ` | 0.55.0 : le toast des mises à jour, en bas à droite. Il entre en glissant, se | `src/poste/MiseAJour.tsx` |
+| `§POSTE-TOAST-MAJ` | 0.55.0 : le toast des mises à jour, en haut à droite (0.55.2). Il entre en glissant, se | `src/poste/MiseAJour.tsx` |
 | `§POSTE-TRANSPORT` | Le second transport (§DONNEES-TRANSPORT) : Grist par la clé API, pour le logiciel | `src/poste/transportPoste.ts` |
 
 ## PRESENTATION

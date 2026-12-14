@@ -8449,7 +8449,7 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .maj-toast {
   --ton: var(--text-action-high-blue-france);
   --ton-fond: var(--background-contrast-blue-france);
-  position: fixed; z-index: 2000; right: 1.5rem; bottom: 1.5rem;
+  position: fixed; z-index: 2000; right: 1.5rem; top: 6rem;
   display: grid; grid-template-columns: auto 1fr auto; gap: 0.75rem; align-items: start;
   width: min(25.5rem, calc(100% - 2rem)); padding: 0.875rem 0.75rem 1rem 0.875rem; overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--border-default-grey) 70%, transparent); border-radius: 0.875rem;
@@ -8460,7 +8460,7 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
   animation: maj-toast-entree 0.48s cubic-bezier(0.22, 1.2, 0.36, 1) both;
   transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }
-.maj-toast:hover { transform: translateY(-2px); box-shadow: 0 1px 2px rgba(0, 0, 18, 0.06), 0 16px 34px -8px rgba(0, 0, 18, 0.28); }
+.maj-toast:hover { transform: translateY(1px); box-shadow: 0 1px 2px rgba(0, 0, 18, 0.06), 0 16px 34px -8px rgba(0, 0, 18, 0.28); }
 .maj-toast--succes { --ton: var(--text-default-success); --ton-fond: var(--background-contrast-success); }
 .maj-toast--erreur { --ton: var(--text-default-error); --ton-fond: var(--background-contrast-error); }
 .maj-toast--sortie { animation: maj-toast-sortie 0.22s ease-in both; }
@@ -8493,8 +8493,8 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .maj-toast__fermer:hover { background: var(--background-alt-grey-hover); transform: rotate(90deg); }
 .maj-toast__temps { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--ton); opacity: 0.55; transform-origin: left; animation: maj-toast-temps var(--duree) linear forwards; }
 .maj-toast__temps--retenu { animation-play-state: paused; }
-@keyframes maj-toast-entree { from { opacity: 0; transform: translateY(16px) scale(0.96); } to { opacity: 1; transform: none; } }
-@keyframes maj-toast-sortie { to { opacity: 0; transform: translateY(10px) scale(0.97); } }
+@keyframes maj-toast-entree { from { opacity: 0; transform: translateY(-14px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes maj-toast-sortie { to { opacity: 0; transform: translateY(-10px) scale(0.97); } }
 @keyframes maj-toast-icone { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes maj-toast-tourne { to { transform: rotate(360deg); } }
 @keyframes maj-toast-temps { from { transform: scaleX(1); } to { transform: scaleX(0); } }

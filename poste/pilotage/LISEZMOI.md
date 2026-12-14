@@ -78,6 +78,7 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   liste des fichiers liés dans fichiers-lies.json (seuls lisibles), relevé de date toutes les 4 s, envoi quand la
   date est stable (§POSTE-PILOTAGE-LIAISONS, §POSTE-LIAISONS) ; conflit : version jointe à côté + pause + notification ;
   versions précédentes dans la cellule Fichier (§PIECES-VERSIONS, réglage §POSTE-REGLAGE-VERSIONS).
+- **0.10.12 (14 déc. 2026)** : cœur 0.55.2 (toast des mises à jour en haut à droite, sous l’en-tête).
 - **0.10.11 (14 déc. 2026)** : cœur 0.55.1 (nouveautés bornées aux 3 dernières versions après une mise à jour depuis un logiciel d’avant la 0.10.10).
 - **0.10.10 (14 déc. 2026)** : cœur 0.55.0 (toasts de mise à jour, recherche au lancement puis toutes les 4 h, « Voir les nouveautés » ; la publication met le haut du CHANGELOG dans les notes de latest.json, §POSTE-MAJ-NOUVEAUTES).
 - **0.10.9 (14 déc. 2026)** : cœur 0.54.0 (déposer un courriel .eml dans un dossier : PDF, pièces jointes, jalons, annuaire, tableaux).

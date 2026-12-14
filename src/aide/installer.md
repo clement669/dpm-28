@@ -16,4 +16,4 @@ Autre possibilité : en ajoutant l'outil à l'écran d'accueil, décochez **Ouvr
 
 ## Les mises à jour {#mises-a-jour}
 
-L'application se met à jour d'elle-même à l'ouverture. Le logiciel pour Windows, lui, cherche une nouvelle version au lancement puis toutes les 4 heures : un toast en bas à droite l'annonce, avec **Mettre à jour** et **Voir les nouveautés** ; le bouton rond de l'en-tête (un point bleu y signale une version en attente) lance la recherche à la demande. Si elle reste ouverte longtemps, un bandeau **Une nouvelle version est disponible** propose de la charger.
+L'application se met à jour d'elle-même à l'ouverture. Le logiciel pour Windows, lui, cherche une nouvelle version au lancement puis toutes les 4 heures : un toast en haut à droite, sous l'en-tête, l'annonce, avec **Mettre à jour** et **Voir les nouveautés** ; le bouton rond de l'en-tête (un point bleu y signale une version en attente) lance la recherche à la demande. Si elle reste ouverte longtemps, un bandeau **Une nouvelle version est disponible** propose de la charger.

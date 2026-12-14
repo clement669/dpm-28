@@ -6,6 +6,11 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.55.2 — le toast des mises à jour en haut à droite (14 décembre 2026)
+
+- **Logiciel pour Windows** : le toast des mises à jour apparaît en haut à droite, juste sous
+  l'en-tête et son bouton de mise à jour, loin de la bulle du tchat (en bas à droite).
+
 ## 0.55.1 — nouveautés après une mise à jour depuis une ancienne version (14 décembre 2026)
 
 - **Logiciel pour Windows** : après une mise à jour lancée depuis une version d'avant la 0.10.10,
