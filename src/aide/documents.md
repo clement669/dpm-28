@@ -123,6 +123,7 @@ Le bouton **Signer** du ruban pose votre signature manuscrite. La première fois
 
 - **Tracer la zone**, comme dans Adobe : dessinez à la souris le cadre où va la signature, n'importe où sur la page (un simple clic la pose à cet endroit, à sa taille habituelle). Elle passe par-dessus le texte, sans le pousser. Faites-la ensuite **glisser** pour la déplacer, tirez son **coin** pour changer sa taille ; **Suppr** la retire. **Échap** annule le tracé.
 - **Au curseur** : décalée à droite, dans le fil du texte, comme un bloc de signature.
+- **Nom en toutes lettres** (Prénom NOM) : au-dessus, en dessous ou sur la signature, ou aucun. **Horodatage** : « le JJ/MM/AAAA à HHhMM », au-dessus, en Marianne fine et plus petite. Vos choix sont retenus pour les signatures suivantes ; cliquez sur une signature posée pour les changer.
 
 Le PDF et le Word la reprennent à sa place exacte.
 

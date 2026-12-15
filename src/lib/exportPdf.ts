@@ -31,6 +31,7 @@ import { PDFArray, PDFDocument, PDFFont, PDFHexString, PDFName, PDFPage, PDFStri
 // lettres utilisées) ne sait pas relire les glyphes d'un WOFF2 : le texte en Marianne sortait
 // invisible dans le PDF. Le WOFF garde les glyphes tels quels.
 import marianneRegulier from "@gouvfr/dsfr/dist/fonts/Marianne-Regular.woff?url";
+import marianneFin from "@gouvfr/dsfr/dist/fonts/Marianne-Light.woff?url";
 import marianneGras from "@gouvfr/dsfr/dist/fonts/Marianne-Bold.woff?url";
 import marianneItalique from "@gouvfr/dsfr/dist/fonts/Marianne-Regular_Italic.woff?url";
 import marianneGrasItalique from "@gouvfr/dsfr/dist/fonts/Marianne-Bold_Italic.woff?url";
@@ -54,6 +55,8 @@ const POLICES: Record<string, string> = {
   "liberation-i": liberationItalique,
   "liberation-bi": liberationGrasItalique,
   "marianne-r": marianneRegulier,
+  // 0.75.0 : Marianne fine (l'horodatage d'une signature).
+  "marianne-l": marianneFin,
   "marianne-b": marianneGras,
   "marianne-i": marianneItalique,
   "marianne-bi": marianneGrasItalique,
@@ -198,6 +201,7 @@ function cleDePolice(s: CSSStyleDeclaration): string {
   const famille = s.fontFamily.split(",")[0].replace(/["']/g, "").trim().toLowerCase();
   const gras = (parseInt(s.fontWeight, 10) || 400) >= 600;
   const italique = s.fontStyle === "italic" || s.fontStyle.startsWith("oblique");
+  if (famille.startsWith("marianne") && !italique && (parseInt(s.fontWeight, 10) || 400) <= 300) return "marianne-l";
   return `${famille.startsWith("marianne") ? "marianne" : "liberation"}-${gras ? (italique ? "bi" : "b") : italique ? "i" : "r"}`;
 }
 

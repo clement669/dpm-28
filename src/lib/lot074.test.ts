@@ -36,3 +36,12 @@ describe("0.74.0 — nettoyage d'une signature importée", () => {
     expect(d.x + d.largeur).toBe(l);
   });
 });
+
+describe("0.75.0 — horodatage de la signature", () => {
+  it("le JJ/MM/AAAA à HHhMM, sans l'heure pour une ancienne signature", async () => {
+    const { texteHorodatage } = await import("./signature");
+    expect(texteHorodatage({ le: "2026-12-15", heure: "9:05" })).toBe("le 15/12/2026 à 09h05");
+    expect(texteHorodatage({ le: "2026-12-15", heure: "" })).toBe("le 15/12/2026");
+    expect(texteHorodatage({ le: "" })).toBe("");
+  });
+});

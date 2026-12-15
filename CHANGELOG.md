@@ -6,6 +6,13 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.75.0 — nom et horodatage de la signature (15 décembre 2026)
+
+- Signer : le nom en toutes lettres (Prénom NOM) au-dessus, en dessous ou sur la signature, et un
+  horodatage « le JJ/MM/AAAA à HHhMM » au-dessus, en Marianne fine et plus petite (idée de
+  Clément). Les choix se font dans la bulle « Signer » et sont retenus ; un clic sur une
+  signature posée les change. Le PDF (Marianne fine intégrée) et le Word les reprennent.
+
 ## 0.74.0 — signature tracée comme dans Adobe, scan nettoyé (15 décembre 2026)
 
 - Signer, « Tracer la zone » : on dessine à la souris le cadre de la signature, n'importe où sur la

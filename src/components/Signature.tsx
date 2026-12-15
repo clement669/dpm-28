@@ -18,7 +18,7 @@ import { createPortal } from "react-dom";
 import { useMagasin } from "../donnees/magasin";
 import { nomAgent } from "../lib/agents";
 import { aujourdhuiIso, dateEnLettres } from "../lib/papierEnTete";
-import { abonnerSignature, AttrsSignature, detourer, ecrireSignature, lireSignature, Signature, texteSignature } from "../lib/signature";
+import { abonnerSignature, AttrsSignature, detourer, ecrireOptionsSignature, ecrireSignature, lireOptionsSignature, lireSignature, OptionsSignature, PlaceDuNom, Signature, texteHorodatage, texteSignature } from "../lib/signature";
 import { BulleFlottante } from "./BulleFlottante";
 import { Fenetre } from "./Fenetre";
 
@@ -279,10 +279,16 @@ export function BoutonSigner({ editeur }: { editeur: Editor | null }) {
   const [ancre, setAncre] = useState<HTMLElement | null>(null);
   const [fenetre, setFenetre] = useState(false);
   const [trace, setTrace] = useState(false);
-  const attrsDuJour = (): AttrsSignature => ({ email, nom: nomAgent(m.moi) || email, le: aujourdhuiIso(), largeur: 4.5 });
+  const [options, setOptions] = useState<OptionsSignature>(lireOptionsSignature);
+  const choisir = (o: Partial<OptionsSignature>) => setOptions((v) => { const n = { ...v, ...o }; ecrireOptionsSignature(n); return n; });
+  // 0.75.0 : le jour et l'heure de la signature, le nom et l'horodatage selon les choix de l'agent.
+  const attrsDuJour = (): AttrsSignature => {
+    const t = new Date();
+    return { email, nom: nomEnToutesLettres(m.moi) || email, le: aujourdhuiIso(), heure: `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`, largeur: 4.5, ...options };
+  };
   const poser = () => {
     if (!editeur) return;
-    const attrs: AttrsSignature = { email, nom: nomAgent(m.moi) || email, le: aujourdhuiIso(), largeur: 4.5 };
+    const attrs = attrsDuJour();
     editeur.chain().focus().insertContent({ type: "signature", attrs }).run();
     setAncre(null);
   };
@@ -304,6 +310,7 @@ export function BoutonSigner({ editeur }: { editeur: Editor | null }) {
         <BulleFlottante ancre={ancre} titre="Signer" onFermer={() => setAncre(null)} largeur={18}>
           <p className="bulle-flottante__titre">Signer de votre main</p>
           <img className="signature__apercu" src={signature.png} alt="Votre signature" />
+          <ChoixMentions options={options} onChoix={choisir} />
           <p className="fr-text--xs texte-discret fr-mb-1w">Tracez son cadre sur la page, ou posez-la au curseur. Vos collègues verront « Signé par {nomAgent(m.moi) || "vous"} ».</p>
           <div className="signature__boutons">
             <button type="button" className="fr-btn fr-btn--sm fr-icon-crop-line fr-btn--icon-left" onClick={() => { setAncre(null); setTrace(true); }}>Tracer la zone</button>
@@ -317,6 +324,51 @@ export function BoutonSigner({ editeur }: { editeur: Editor | null }) {
       {fenetre && createPortal(<FenetreSignature email={email} onFermer={() => setFenetre(false)} onEnregistree={() => window.setTimeout(() => setTrace(true), 0)} />, document.body)}
     </>
   );
+}
+
+/** « Prénom NOM », comme sous une signature administrative. */
+function nomEnToutesLettres(a: { prenom?: string; nom?: string } | undefined) {
+  return a ? `${a.prenom ?? ""} ${(a.nom ?? "").toLocaleUpperCase("fr")}`.trim() : "";
+}
+
+const PLACES: [PlaceDuNom, string][] = [["aucun", "Aucun"], ["dessus", "Au-dessus"], ["dessous", "En dessous"], ["centre", "Sur la signature"]];
+
+/** 0.75.0 — Le nom en toutes lettres (où ?) et l'horodatage (oui ou non) : dans la bulle « Signer » et sur une signature posée. */
+function ChoixMentions({ options, onChoix, compact }: { options: OptionsSignature; onChoix: (o: Partial<OptionsSignature>) => void; compact?: boolean }) {
+  const id = useRef(`mentions-${Math.random().toString(36).slice(2, 8)}`).current;
+  return (
+    <div className={`signature-mentions${compact ? " signature-mentions--compact" : ""}`} onPointerDown={(e) => e.stopPropagation()} onMouseDown={(e) => e.preventDefault()}>
+      <span className="signature-mentions__libelle">Nom en toutes lettres</span>
+      <div className="signature-mentions__places" role="radiogroup" aria-label="Le nom en toutes lettres">
+        {PLACES.map(([v, l]) => (
+          <button key={v} type="button" role="radio" aria-checked={options.nomPlace === v} className={`signature-mentions__place${options.nomPlace === v ? " est-actif" : ""}`} onClick={() => onChoix({ nomPlace: v })}>
+            {l}
+          </button>
+        ))}
+      </div>
+      <div className="fr-checkbox-group fr-checkbox-group--sm signature-mentions__horo">
+        <input type="checkbox" id={id} checked={options.horodatage} onChange={(e) => onChoix({ horodatage: e.target.checked })} />
+        <label className="fr-label" htmlFor={id}>Horodatage (le JJ/MM/AAAA à HHhMM)</label>
+      </div>
+    </div>
+  );
+}
+
+/** Le nom et l'horodatage autour de la signature, à l'écran comme au PDF (§SIGNATURE-POSTE). */
+function Mentions({ a, ou }: { a: AttrsSignature; ou: "dessus" | "dessous" | "centre" }) {
+  const place = a.nomPlace ?? "aucun";
+  const horo = a.horodatage ? texteHorodatage(a) : "";
+  if (ou === "dessus") {
+    if (!horo && place !== "dessus") return null;
+    return (
+      <span className="signature-ecrit__dessus">
+        {horo && <span className="signature-ecrit__horo">{horo}</span>}
+        {place === "dessus" && <span className="signature-ecrit__nom">{a.nom}</span>}
+      </span>
+    );
+  }
+  if (place !== ou) return null;
+  return <span className={`signature-ecrit__${ou}`}><span className="signature-ecrit__nom">{a.nom}</span></span>;
 }
 
 /** La signature dans la page : l'image chez le signataire, « Signé par … » chez les autres. */
@@ -363,6 +415,7 @@ export function VueSignature({ node, selected, editor, updateAttributes, getPos 
           onPointerUp={lacher}
           onPointerCancel={lacher}
         >
+          <Mentions a={a} ou="dessus" />
           {s ? (
             <img src={s.png} alt={`Signature de ${a.nom}`} draggable={false} />
           ) : (
@@ -370,20 +423,32 @@ export function VueSignature({ node, selected, editor, updateAttributes, getPos 
               {texteSignature(a, dateEnLettres)}
             </span>
           )}
+          <Mentions a={a} ou="centre" />
+          <Mentions a={a} ou="dessous" />
           {modifiable && <span className="signature-ecrit__coin" aria-hidden="true" onPointerDown={saisir(true)} onPointerMove={bouger} onPointerUp={lacher} onPointerCancel={lacher} />}
+          {modifiable && selected && moi && (
+            <div className="signature-ecrit__barre">
+              <ChoixMentions compact options={{ nomPlace: a.nomPlace ?? "aucun", horodatage: Boolean(a.horodatage) }} onChoix={(o) => updateAttributes(o)} />
+            </div>
+          )}
         </div>
       </NodeViewWrapper>
     );
   }
   return (
-    <NodeViewWrapper as="div" className={`signature-ecrit${selected ? " est-choisie" : ""}`} data-drag-handle="">
+    <NodeViewWrapper as="div" className={`signature-ecrit signature-ecrit--fil${selected ? " est-choisie" : ""}`} data-drag-handle="">
+      <Mentions a={a} ou="dessus" />
       {s ? (
-        <img src={s.png} alt={`Signature de ${a.nom}`} style={{ width: `${a.largeur || 4.5}cm` }} draggable={false} />
+        <span className="signature-ecrit__image">
+          <img src={s.png} alt={`Signature de ${a.nom}`} style={{ width: `${a.largeur || 4.5}cm` }} draggable={false} />
+          <Mentions a={a} ou="centre" />
+        </span>
       ) : (
         <span className="signature-ecrit__texte" title={moi ? "Votre signature n'est pas sur ce poste : « Signer » dans le ruban pour la dessiner." : "L'image de la signature n'est visible que sur le poste du signataire."}>
           {texteSignature(a, dateEnLettres)}
         </span>
       )}
+      <Mentions a={a} ou="dessous" />
     </NodeViewWrapper>
   );
 }

@@ -36,6 +36,94 @@ export interface AttrsSignature {
    */
   gauche?: number | null;
   haut?: number | null;
+  /** 0.75.0 (idée de Clément) — L'heure de la signature (HH:MM), pour l'horodatage. */
+  heure?: string;
+  /** Le nom en toutes lettres : au-dessus, en dessous, sur la signature, ou pas du tout. */
+  nomPlace?: PlaceDuNom;
+  /** « le JJ/MM/AAAA à HHhMM » au-dessus de la signature, en Marianne fine. */
+  horodatage?: boolean;
+}
+
+export type PlaceDuNom = "aucun" | "dessus" | "dessous" | "centre";
+
+/** Les choix de l'agent pour ses prochaines signatures, gardés sur ce poste. */
+export interface OptionsSignature {
+  nomPlace: PlaceDuNom;
+  horodatage: boolean;
+}
+const CLE_OPTIONS = "pilotage-dpm:signature-options";
+export function lireOptionsSignature(): OptionsSignature {
+  try {
+    const o = JSON.parse(localStorage.getItem(CLE_OPTIONS) || "null") as Partial<OptionsSignature> | null;
+    return { nomPlace: o?.nomPlace ?? "dessous", horodatage: o?.horodatage ?? true };
+  } catch {
+    return { nomPlace: "dessous", horodatage: true };
+  }
+}
+export function ecrireOptionsSignature(o: OptionsSignature) {
+  localStorage.setItem(CLE_OPTIONS, JSON.stringify(o));
+}
+
+/** « le 15/12/2026 à 11h36 » (sans l'heure pour une signature d'avant 0.75.0). */
+export function texteHorodatage(a: Pick<AttrsSignature, "le" | "heure">): string {
+  const [an, mois, jour] = (a.le || "").split("-");
+  if (!an) return "";
+  const h = /^(\d{1,2}):(\d{2})$/.exec(a.heure || "");
+  return `le ${jour}/${mois}/${an}${h ? ` à ${h[1].padStart(2, "0")}h${h[2]}` : ""}`;
+}
+
+/** Les tailles des mentions, en points (les mêmes à l'écran, au PDF et au Word). */
+export const TAILLE_HORODATAGE = 7;
+export const TAILLE_NOM = 9;
+const PT_CM = 2.54 / 72;
+
+/**
+ * Pour le Word : la signature et ses mentions en une seule image, dessinée comme à l'écran (Marianne
+ * fine pour l'horodatage, Marianne pour le nom). Les cotes sont en centimètres ; dx et dy disent de
+ * combien l'image composée déborde à gauche et en haut de la signature seule (pour la poser au même endroit).
+ */
+export async function composerSignature(s: Signature, a: AttrsSignature): Promise<{ octets: Uint8Array; largeur: number; hauteur: number; dx: number; dy: number }> {
+  const largeur = Number(a.largeur) || 4.5;
+  const hauteur = s.largeurPx ? (largeur * s.hauteurPx) / s.largeurPx : largeur / 3;
+  const place = a.nomPlace ?? "aucun";
+  const horo = a.horodatage ? texteHorodatage(a) : "";
+  const ligneH = TAILLE_HORODATAGE * 1.3 * PT_CM;
+  const ligneN = TAILLE_NOM * 1.3 * PT_CM;
+  const haut = (horo ? ligneH : 0) + (place === "dessus" ? ligneN : 0);
+  const bas = place === "dessous" ? ligneN : 0;
+  const k = 300 / 2.54; // 300 points par pouce
+  await document.fonts.load(`300 ${TAILLE_HORODATAGE}pt Marianne`).catch(() => undefined);
+  await document.fonts.load(`400 ${TAILLE_NOM}pt Marianne`).catch(() => undefined);
+  const mesure = document.createElement("canvas").getContext("2d")!;
+  const police = (poids: number, pt: number) => `${poids} ${pt * PT_CM * k}px Marianne, Arial, sans-serif`;
+  mesure.font = police(300, TAILLE_HORODATAGE);
+  const lH = horo ? mesure.measureText(horo).width / k : 0;
+  mesure.font = police(400, TAILLE_NOM);
+  const lN = place !== "aucun" ? mesure.measureText(a.nom).width / k : 0;
+  const L = Math.max(largeur, lH, lN);
+  const H = haut + hauteur + bas;
+  const c = document.createElement("canvas");
+  c.width = Math.ceil(L * k);
+  c.height = Math.ceil(H * k);
+  const g = c.getContext("2d")!;
+  const img = new Image();
+  img.src = s.png;
+  await img.decode();
+  const x0 = (L - largeur) / 2;
+  g.drawImage(img, x0 * k, haut * k, largeur * k, hauteur * k);
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  const ecrire = (texte: string, poids: number, pt: number, couleur: string, y: number) => {
+    g.font = police(poids, pt);
+    g.fillStyle = couleur;
+    g.fillText(texte, (L / 2) * k, y * k);
+  };
+  if (horo) ecrire(horo, 300, TAILLE_HORODATAGE, "#3a3a3a", ligneH / 2);
+  if (place === "dessus") ecrire(a.nom, 400, TAILLE_NOM, "#161616", (horo ? ligneH : 0) + ligneN / 2);
+  if (place === "centre") ecrire(a.nom, 400, TAILLE_NOM, "#161616", haut + hauteur / 2);
+  if (place === "dessous") ecrire(a.nom, 400, TAILLE_NOM, "#161616", haut + hauteur + ligneN / 2);
+  const png = c.toDataURL("image/png");
+  return { octets: octetsDataUrl(png), largeur: L, hauteur: H, dx: x0, dy: haut };
 }
 
 const cle = (email: string) => `pilotage-dpm:signature:${email.trim().toLowerCase()}`;
@@ -229,7 +317,10 @@ export function extensionSignature(vue?: NodeViewRenderer) {
     draggable: false,
     selectable: true,
     addAttributes() {
-      return { email: { default: "" }, nom: { default: "" }, le: { default: "" }, largeur: { default: 4.5 }, gauche: { default: null }, haut: { default: null } };
+      return {
+        email: { default: "" }, nom: { default: "" }, le: { default: "" }, largeur: { default: 4.5 }, gauche: { default: null }, haut: { default: null },
+        heure: { default: "" }, nomPlace: { default: "aucun" }, horodatage: { default: false },
+      };
     },
     parseHTML: () => [{ tag: "div[data-signature]" }],
     renderHTML: ({ HTMLAttributes }) => ["div", mergeAttributes({ "data-signature": "" }, { "data-email": HTMLAttributes.email })],

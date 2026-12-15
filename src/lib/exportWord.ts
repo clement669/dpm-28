@@ -68,7 +68,8 @@ export interface Ressources {
    */
   lettres?: ((jeton: string) => string)[];
   /** 0.72.0 (§SIGNATURE-POSTE) : l'image d'une signature, si elle est sur ce poste ; sinon une ligne de texte. */
-  signature?: (email: string) => (ImageWord & { largeurPx: number; hauteurPx: number }) | null;
+  // 0.75.0 : par nœud, l'image composée (signature, nom, horodatage), en cm ; dx, dy : son débord à gauche et en haut.
+  signature?: (a: AttrsSignature) => (ImageWord & { largeur: number; hauteur: number; dx: number; dy: number }) | null;
 }
 
 const W =
@@ -253,8 +254,8 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
   const signature = (n: Noeud) => {
     const a = n.attrs as unknown as AttrsSignature;
     const retrait = `<w:ind w:left="${Math.round(9 * TWIPS_CM)}"/>`;
-    const img = ressources.signature?.(String(a.email ?? ""));
-    const cle = `signature:${a.email}`;
+    const img = ressources.signature?.(a);
+    const cle = `signature:${JSON.stringify(a)}`;
     let rid = mediaParPiece.get(cle) ?? null;
     if (img && !rid) {
       rid = `rIdImg${medias.length + 1}`;
@@ -263,14 +264,13 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
     }
     // 0.74.0 : posée librement, elle s'accroche au paragraphe qui suit, à sa place exacte.
     if (img && rid && a.gauche != null) {
-      const largeur = Number(a.largeur) || 4.5;
-      const hauteur = img.largeurPx ? (largeur * img.hauteurPx) / img.largeurPx : largeur / 3;
-      ancreEnAttente += dessin(rid, largeur, hauteur, `Signature de ${a.nom ?? ""}`, null, { x: Number(a.gauche) || 0, y: Number(a.haut) || 0 });
+      ancreEnAttente += dessin(rid, img.largeur, img.hauteur, `Signature de ${a.nom ?? ""}`, null, { x: (Number(a.gauche) || 0) - img.dx, y: (Number(a.haut) || 0) - img.dy });
       return;
     }
     if (img && rid) {
-      const largeur = Math.min(Number(a.largeur) || 4.5, largeurTexte - 9);
-      const hauteur = img.largeurPx ? (largeur * img.hauteurPx) / img.largeurPx : largeur / 3;
+      const k = Math.min(1, (largeurTexte - 9) / img.largeur);
+      const largeur = img.largeur * k;
+      const hauteur = img.hauteur * k;
       corps.push(`<w:p><w:pPr><w:spacing w:before="60" w:after="60"/>${retrait}</w:pPr>${dessin(rid, largeur, hauteur, `Signature de ${a.nom ?? ""}`, null, "")}</w:p>`);
     } else {
       corps.push(`<w:p><w:pPr>${retrait}</w:pPr><w:r><w:rPr><w:i/></w:rPr><w:t xml:space="preserve">${echapper(texteSignature(a, dateEnLettres))}</w:t></w:r></w:p>`);

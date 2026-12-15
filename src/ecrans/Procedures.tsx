@@ -54,7 +54,7 @@ import { documentDepuisCourrier } from "../lib/courrierVersEcrit";
 import { FILTRES_VIDES } from "../lib/publipostage";
 import type { Categorie } from "../lib/annuaire";
 import { VueSignature } from "../components/Signature";
-import { lireSignature, octetsDataUrl } from "../lib/signature";
+import { AttrsSignature, composerSignature, lireSignature } from "../lib/signature";
 
 /** Le texte tel qu'il est à l'écran, téléchargé en Word (§ECRITS-WORD). */
 async function telechargerWord(editeur: Editor | null, titre: string, papier: PapierEnTete, agents: Agent[], moi: string, champ?: (jeton: string) => string, lettres?: ((jeton: string) => string)[]) {
@@ -66,6 +66,16 @@ async function telechargerWord(editeur: Editor | null, titre: string, papier: Pa
   const images = new Map<number, ImageWord>();
   await Promise.all(pieces.map(async (p) => images.set(p, await octetsImage(p)).size).map((x) => x.catch(() => 0)));
   // 0.29.8 : les icônes, dessinées en PNG dans leur couleur.
+  // 0.75.0 : chacune de mes signatures, composée avec son nom et son horodatage (§SIGNATURE-POSTE).
+  const signatures = new Map<string, Awaited<ReturnType<typeof composerSignature>>>();
+  const mesSignatures: AttrsSignature[] = [];
+  const parcourir = (n: { type?: string; attrs?: Record<string, unknown>; content?: unknown[] }) => {
+    if (n.type === "signature" && String(n.attrs?.email ?? "").trim().toLowerCase() === moi.trim().toLowerCase()) mesSignatures.push(n.attrs as unknown as AttrsSignature);
+    (n.content as (typeof n)[] | undefined)?.forEach(parcourir);
+  };
+  parcourir(json);
+  const maSignature = lireSignature(moi);
+  if (maSignature) await Promise.all(mesSignatures.map(async (a) => signatures.set(JSON.stringify(a), await composerSignature(maSignature, a))).map((x) => x.catch(() => 0)));
   const icones = new Map<string, ImageWord>();
   await Promise.all(iconesDuDocument(json).map(async (i) => icones.set(i.cle, { octets: await pngIcone(i.dessin, i.couleur, 128), type: "image/png" }).size).map((x) => x.catch(() => 0)));
   const octets = docxDepuisDocument(json, titre, {
@@ -74,9 +84,9 @@ async function telechargerWord(editeur: Editor | null, titre: string, papier: Pa
     champ,
     lettres,
     // 0.72.0 (§SIGNATURE-POSTE) : l'image de ma signature, gardée sur ce poste, et elle seule.
-    signature: (email) => {
-      const s = email.trim().toLowerCase() === moi.trim().toLowerCase() ? lireSignature(email) : null;
-      return s ? { octets: octetsDataUrl(s.png), type: "image/png", largeurPx: s.largeurPx, hauteurPx: s.hauteurPx } : null;
+    signature: (a) => {
+      const s = signatures.get(JSON.stringify(a));
+      return s ? { ...s, type: "image/png" } : null;
     },
     enTete: (a) => ({
       service: a.service ?? papier.service,
