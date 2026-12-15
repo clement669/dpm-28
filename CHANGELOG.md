@@ -6,6 +6,11 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.73.1 — Rédiger : les boutons de droite en colonne (15 décembre 2026)
+
+- Sur grand écran, les boutons à droite de la page (Historique, Discussion, Word, PDF…) sont un par
+  ligne, de la même largeur, texte à gauche ; l'étoile et les repères en dessous, après un filet.
+
 ## 0.73.0 — grand écran : les barres contre le bord (15 décembre 2026)
 
 - Sur un grand écran (dès 1 440 pixels de large), dans le logiciel comme dans le widget : le

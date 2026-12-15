@@ -8845,7 +8845,11 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
   .procedure__statut { grid-column: 1; grid-row: 5; margin-bottom: 1rem; }
   .procedure__ruban { grid-column: 1; grid-row: 6; }
   .procedure__barre { grid-column: 2; grid-row: 1; justify-content: center; border-top: 0; padding: 0; margin-bottom: 0.75rem; }
-  .procedure__actions { grid-column: 3; grid-row: 1 / 7; justify-content: flex-end; margin-top: 0; }
+  /* 0.73.1 : un bouton par ligne, tous de la même largeur, texte à gauche (Clément : « un peu fouillis »). */
+  .procedure__actions { grid-column: 3; grid-row: 1 / 7; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0.25rem; margin-top: 0; }
+  .procedure__actions > .fr-btn { width: 100%; justify-content: flex-start; margin: 0; }
+  .procedure__actions > .fr-btn--secondary + .fr-btn--tertiary-no-outline { margin-top: 0.5rem; }
+  .procedure__actions > .boutons-repere { display: flex; gap: 0.25rem; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border-default-grey); }
   /* Les avis (PDF en échec, collègue dans le même paragraphe, document retiré) : sous les boutons. */
   .procedure__tete > .fr-alert, .procedure__partage, .procedure > .fr-notice { grid-column: 3; grid-row: 7; margin-top: 1rem; }
   .procedure__feuille { grid-column: 2; grid-row: 2 / -1; }
