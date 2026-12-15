@@ -212,6 +212,18 @@ function SectionCorrecteur() {
           </p>
         </div>
       )}
+      {__POSTE__ && (
+        <div className="fr-toggle fr-toggle--label-left fr-mt-2w">
+          <input type="checkbox" className="fr-toggle__input" id="correcteur-completion" aria-describedby="correcteur-completion-aide" checked={c.completion} onChange={(e) => changer({ completion: e.target.checked })} />
+          <label className="fr-toggle__label" htmlFor="correcteur-completion" data-fr-checked-label="Activée" data-fr-unchecked-label="Désactivée">
+            Suite proposée par Albert au fil de la saisie
+          </label>
+          <p className="fr-hint-text" id="correcteur-completion-aide">
+            Après une courte pause au milieu d'une phrase, Albert propose la fin, en gris : <kbd>Tab</kbd> la prend, <kbd>Ctrl</kbd> + <kbd>→</kbd> un mot,
+            toute autre frappe la laisse. Le texte qui précède le curseur part chez Albert.
+          </p>
+        </div>
+      )}
       {c.actif && (
         <div className="cartes-choix fr-mt-2w" role="radiogroup" aria-label="Ce que le correcteur signale">
           {[

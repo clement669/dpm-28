@@ -43,9 +43,11 @@ export interface ReglagesCorrecteur {
   regles: string[];
   /** Logiciel pour Windows : Albert relit aussi, discrètement, les paragraphes achevés (§ALBERT-RELECTURE). */
   albert: boolean;
+  /** Logiciel pour Windows : la suite proposée au fil de la saisie, Tab pour la prendre (§ALBERT-COMPLETION). */
+  completion: boolean;
 }
 
-export const REGLAGES_CORRECTEUR_PAR_DEFAUT: ReglagesCorrecteur = { actif: true, niveau: "complet", ignores: [], regles: [], albert: true };
+export const REGLAGES_CORRECTEUR_PAR_DEFAUT: ReglagesCorrecteur = { actif: true, niveau: "complet", ignores: [], regles: [], albert: true, completion: true };
 
 const FAMILLES: Famille[] = ["orthographe", "grammaire", "typographie", "style", "redaction"];
 

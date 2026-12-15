@@ -16,6 +16,7 @@
  *
  * Le correcteur y travaille comme dans les courriers (profil « document »).
  */
+import { extensionCompletion } from "./ExtensionCompletion";
 import { Editor, Extension, JSONContent } from "@tiptap/core";
 import { Placeholder } from "@tiptap/extensions";
 import { Node as NoeudPM } from "@tiptap/pm/model";
@@ -379,6 +380,8 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
       suggestionChamps,
       Placeholder.configure({ placeholder: "Écrivez ici…", showOnlyCurrent: true }),
       extensionCorrecteur(surClic),
+      // §COMPLETION-EDITEUR : la suite d'Albert, Tab pour la prendre (logiciel pour Windows).
+      extensionCompletion(),
       Extension.create({
         name: "collaboration",
         addProseMirrorPlugins: () => [greffonCollaboration(photo.version, client), greffonPresence()],

@@ -6,6 +6,14 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.70.0 — la suite proposée par Albert, Tab pour la prendre (15 décembre 2026)
+
+- Dans le logiciel pour Windows, après une courte pause au milieu d'une phrase, Albert propose la fin :
+  en gris dans Rédiger et Courriers, dans une petite étiquette sous les zones de texte ailleurs.
+  Tab la prend, Ctrl + → un mot, Échap ou une autre frappe la laisse.
+- Discret : seulement au bout du texte, jamais dans un champ d'une ligne ; il se tait un moment si ses
+  suites restent de côté. Un interrupteur dans Mes réglages → Correcteur.
+
 ## 0.69.0 — Albert, relecteur discret (15 décembre 2026)
 
 - Dans le logiciel pour Windows, Albert relit aussi, en arrière-plan, les paragraphes achevés : tournures,

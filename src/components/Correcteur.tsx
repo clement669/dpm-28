@@ -13,6 +13,7 @@
  * comme dans un simple champ : la raison, les suggestions d'un clic, « Pourquoi ? » avec la
  * source, et les trois gestes. Elle ne prend jamais le curseur : on peut continuer d'écrire.
  */
+import { reglerCompletion } from "../poste/completionAlbert";
 import { abonnerRelecteur, reglerRelecteur, versionRelecteur } from "../poste/relecteurAlbert";
 import { createContext, CSSProperties, FormEvent, ReactNode, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -112,6 +113,10 @@ export function FournisseurCorrecteur({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (__POSTE__) reglerRelecteur(reglages.actif && reglages.albert);
   }, [reglages.actif, reglages.albert]);
+  // §POSTE-ALBERT-COMPLETION : la suite au fil de la saisie, indépendante du soulignement.
+  useEffect(() => {
+    if (__POSTE__) reglerCompletion(reglages.completion);
+  }, [reglages.completion]);
 
   const enregistrer = useCallback(
     (c: Partial<ReglagesCorrecteur>) => void m.enregistrerParametres({ ...m.parametres, correcteur: { ...m.parametres.correcteur, ...c } }),

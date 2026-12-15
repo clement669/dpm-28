@@ -52,6 +52,16 @@ Ses remarques sont soulignées comme les autres, en pointillé, et signées **Al
 
 Chaque paragraphe relu part chez Albert, hébergé en France, avec votre clé Albert ; rien d'autre. Pour l'arrêter : **Mes réglages** → **Correcteur** → **Relecture discrète par Albert**. Sans clé Albert, ou sans réseau, il se tait simplement.
 
+## La suite proposée au fil de la saisie (logiciel pour Windows) {#completion}
+
+Quand vous marquez une courte pause au milieu d'une phrase, Albert propose de la finir, en gris après le curseur (dans Rédiger et Courriers) ou dans une petite étiquette sous la zone de texte (descriptions, notes, messages).
+
+- **Tab** prend toute la suite ;
+- **Ctrl + →** en prend un mot ;
+- **Échap**, ou simplement continuer d'écrire, la laisse.
+
+Il ne propose qu'au bout d'un texte et au milieu d'une phrase commencée, jamais dans un champ d'une ligne (recherche, nom, date). S'il voit que vous laissez ses suites de côté, il se tait un moment. Le texte qui précède le curseur part chez Albert, hébergé en France, avec votre clé. Pour l'arrêter : **Mes réglages** → **Correcteur** → **Suite proposée par Albert au fil de la saisie**.
+
 ## Vos réglages {#reglages}
 
 Dans [Mes réglages](aide:reglages), rubrique **Correcteur** :

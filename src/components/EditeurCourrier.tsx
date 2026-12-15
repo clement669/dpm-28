@@ -24,6 +24,7 @@
  *   - Le ruban (§COURRIERS-RUBAN) agit sur la zone où se trouve le curseur (objet, corps ou
  *     signature), et montre l'état du texte sélectionné (gras, liste…).
  */
+import { extensionCompletion } from "./ExtensionCompletion";
 import { Editor, Extension, JSONContent, Node } from "@tiptap/core";
 import { NoeudChampBase } from "../lib/noeudChamp";
 import { Placeholder } from "@tiptap/extensions";
@@ -632,6 +633,8 @@ export function EditeurRiche({
       NoeudChamp,
       suggestionChamps,
       extensionCorrecteur(surClic),
+      // §COMPLETION-EDITEUR : la suite d'Albert, Tab pour la prendre (logiciel pour Windows).
+      extensionCompletion(),
       Extension.create({
         name: "entreeUneLigne",
         addKeyboardShortcuts: (): Record<string, () => boolean> =>

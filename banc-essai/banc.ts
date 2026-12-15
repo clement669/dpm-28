@@ -929,6 +929,8 @@ const emettre = (nom: string, payload: unknown) => ecouteurs.get(nom)?.forEach((
           // §POSTE-ALBERT-REDIGER au banc : une réécriture fictive, reconnaissable, qui garde les champs.
           {
             const msgs = (args.messages ?? []) as { role: string; content: string }[];
+            // §POSTE-ALBERT-COMPLETION au banc : une fin de phrase fictive.
+            if (msgs[0]?.content.includes("Vous complétez")) return "dans les meilleurs délais, et au plus tard le 15 janvier.";
             // §POSTE-ALBERT-RELECTEUR au banc : une remarque sur « par contre » ou « il faut que », s'il y en a.
             if (msgs[0]?.content.includes("Vous relisez")) {
               const t = msgs[1]?.content ?? "";

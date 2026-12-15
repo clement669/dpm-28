@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-993 repères, en 124 domaines.
+998 repères, en 125 domaines.
 
 ## ACADEMIE
 
@@ -69,6 +69,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§ALBERT` | Albert, l'IA de l'État, dans le logiciel pour Windows : le choix du modèle, la consigne | `src/lib/albert.ts` |
+| `§ALBERT-COMPLETION` | La suite proposée au fil de la saisie, validée par Tab : la demande, et la réponse | `src/lib/albertCompletion.ts` |
 | `§ALBERT-CONSIGNE` | La demande de résumé : la consigne, puis le document. | `src/lib/albert.ts` |
 | `§ALBERT-LECTURE` | La réponse d'Albert : le JSON demandé, même entouré de texte ou de ```json. | `src/lib/albert.ts` |
 | `§ALBERT-REDACTION` | Albert dans Rédiger : les demandes, et la lecture des réponses. | `src/lib/albertRedaction.ts` |
@@ -338,6 +339,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§COLLEGES` | Version 0.36.1 (lot 22) : les collèges dans le temps, et leurs projections. | `src/lib/colleges.ts` |
 | `§COLLEGES-CONTROLE` | La justesse, rejouée : la dernière rentrée connue projetée à partir de la | `src/lib/colleges.ts` |
 | `§COLLEGES-ONGLET` | Version 0.36.1 : l'onglet « Collèges » de la carte scolaire. | `src/components/CollegesCS.tsx` |
+
+## COMPLETION
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§COMPLETION-CHAMPS` | La suite proposée par Albert dans les zones de texte de tout l'outil (descriptions, | `src/poste/CompletionChamps.tsx` |
+| `§COMPLETION-EDITEUR` | La suite proposée par Albert, en gris après le curseur, dans les éditeurs (Rédiger, | `src/components/ExtensionCompletion.ts` |
 
 ## CONGES
 
@@ -1046,6 +1054,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§POSTE-ALBERT-COMPLETION` | Le moteur de la complétion au fil de la saisie (§ALBERT-COMPLETION), dans le | `src/poste/completionAlbert.ts` |
 | `§POSTE-ALBERT-MODELE` | Le modèle d'Albert retenu, demandé une fois par ouverture du logiciel (choisirModele, dans lib/albert.ts), | `src/poste/albertPoste.ts` |
 | `§POSTE-ALBERT-REDIGER` | Albert dans Rédiger, à la manière des meilleurs éditeurs : là où l'on écrit. | `src/components/AlbertRediger.tsx` |
 | `§POSTE-ALBERT-RELECTEUR` | Dans le logiciel pour Windows, Albert relit en arrière-plan (§ALBERT-RELECTURE). | `src/poste/relecteurAlbert.ts` |
@@ -1402,6 +1411,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-CELEBRATION-ERREURS` | Lot 7 : célébration et erreurs | `src/styles/app.css` |
 | `§STYLE-CHARGEMENT-PAGE` | Version 0.29.3 : une page chargée à part, le temps d'arriver. | `src/styles/app.css` |
 | `§STYLE-CLE-ALBERT-RAPIDE` | La clé Albert, tant qu'elle manque (logiciel pour Windows). | `src/styles/app.css` |
+| `§STYLE-COMPLETION` | La suite proposée par Albert (§COMPLETION-EDITEUR, §COMPLETION-CHAMPS) : du texte en gris, | `src/styles/app.css` |
 | `§STYLE-CONGES-CALENDRIER-DIVISION` | Lot 11 : congés et calendrier de la division | `src/styles/app.css` |
 | `§STYLE-CONSTAT` | Version 0.30.0 : les effectifs d'une école, sur sa fiche de l'annuaire. | `src/styles/app.css` |
 | `§STYLE-CONTENU` | Contenu | `src/styles/app.css` |

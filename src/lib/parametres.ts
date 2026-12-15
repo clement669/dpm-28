@@ -157,6 +157,7 @@ export function lireParametres(json: string): Parametres {
         ignores: chaines(c.ignores).slice(-400),
         regles: chaines(c.regles),
         albert: typeof c.albert === "boolean" ? c.albert : true,
+        completion: typeof c.completion === "boolean" ? c.completion : true,
       } as ReglagesCorrecteur;
     })(),
     widgets: lireWidgets(brut.widgets),

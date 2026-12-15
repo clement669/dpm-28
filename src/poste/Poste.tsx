@@ -21,6 +21,7 @@ import { lireReglages } from "./pont";
 import { installerLienProfond } from "./lienProfond";
 import { ReglagesPoste } from "./ReglagesPoste";
 import { BandeauMiseAJour } from "./MiseAJour";
+import { CompletionChamps } from "./CompletionChamps";
 import { transport } from "../donnees/transport";
 
 const ADRESSE_REGLAGES = "#/reglages-poste";
@@ -80,6 +81,8 @@ export function Poste() {
         <App />
       </div>
       {!reglagesOuverts && estPrincipale() && <BandeauMiseAJour />}
+      {/* §COMPLETION-CHAMPS : la suite d'Albert dans les zones de texte de tout l'outil. */}
+      {!reglagesOuverts && <CompletionChamps />}
       {reglagesOuverts && (
         <ReglagesPoste
           dansLOutil
