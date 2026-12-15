@@ -39,6 +39,7 @@ import liberationGras from "../polices/LiberationSans-Bold.ttf?url";
 import liberationItalique from "../polices/LiberationSans-Italic.ttf?url";
 import liberationGrasItalique from "../polices/LiberationSans-BoldItalic.ttf?url";
 import { pngIcone } from "./icones";
+import { policeDuSysteme } from "./policeSysteme";
 
 /** Pixels CSS (96 par pouce) → points PDF (72 par pouce). */
 const PT = 72 / 96;
@@ -329,6 +330,44 @@ function releverLaPage(racine: HTMLElement) {
  * 3. Les images : la partie visible (recadrage), à 300 points par pouce au plus.
  * --------------------------------------------------------------------------------------------- */
 
+const DPI_LOGOS = 600;
+
+/**
+ * L'image réduite à la résolution voulue, par moitiés successives : une réduction d'un coup (de
+ * 2 000 à 400 pixels, par exemple) saute des pixels et rend les traits fins baveux.
+ */
+function reduire(img: HTMLImageElement, source: { x: number; y: number; l: number; h: number }, largeurPx: number, dpi: number): HTMLCanvasElement {
+  const voulu = Math.min(source.l, (largeurPx / 96) * dpi);
+  const k = voulu / source.l;
+  let c = document.createElement("canvas");
+  let l = source.l, h = source.h;
+  // Première étape : la partie visible, à pleine taille (ou au double du but, au plus).
+  const depart = Math.min(1, (2 * voulu) / source.l);
+  c.width = Math.max(1, Math.round(l * depart));
+  c.height = Math.max(1, Math.round(h * depart));
+  let g = c.getContext("2d")!;
+  g.imageSmoothingQuality = "high";
+  g.drawImage(img, source.x, source.y, source.l, source.h, 0, 0, c.width, c.height);
+  l = c.width;
+  h = c.height;
+  const finL = Math.max(1, Math.round(source.l * k));
+  const finH = Math.max(1, Math.round(source.h * k));
+  while (l > finL) {
+    const nl = Math.max(finL, Math.round(l / 2));
+    const nh = Math.max(finH, Math.round(h / 2));
+    const d = document.createElement("canvas");
+    d.width = nl;
+    d.height = nh;
+    g = d.getContext("2d")!;
+    g.imageSmoothingQuality = "high";
+    g.drawImage(c, 0, 0, l, h, 0, 0, nl, nh);
+    c = d;
+    l = nl;
+    h = nh;
+  }
+  return c;
+}
+
 async function chargerImages(racine: HTMLElement, elements: Trace[]) {
   const o = racine.getBoundingClientRect();
   for (const img of racine.querySelectorAll("img")) {
@@ -349,19 +388,14 @@ async function chargerImages(racine: HTMLElement, elements: Trace[]) {
     const sx = img.naturalWidth / r.width;
     const sy = img.naturalHeight / r.height;
     const source = { x: (v.left - r.left) * sx, y: (v.top - r.top) * sy, l: l * sx, h: h * sy };
-    const voulu = (l / 96) * DPI_IMAGES;
-    const echelle = Math.min(1, voulu / source.l);
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(source.l * echelle));
-    canvas.height = Math.max(1, Math.round(source.h * echelle));
-    const ctx = canvas.getContext("2d")!;
-    ctx.imageSmoothingQuality = "high";
     try {
-      ctx.drawImage(img, source.x, source.y, source.l, source.h, 0, 0, canvas.width, canvas.height);
-      // Une image avec de la transparence (un logo) reste en PNG ; une photo passe en JPEG.
-      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      // 0.73.3 : un logo (image avec transparence : le bloc-marque) passe à 600 points par pouce, ses
+      // petites lettres restent nettes ; une photo garde 300 points par pouce, en JPEG.
+      let canvas = reduire(img, source, l, DPI_LOGOS);
+      const pixels = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
       let transparente = false;
       for (let i = 3; i < pixels.length; i += 4) if (pixels[i] < 250) { transparente = true; break; }
+      if (!transparente) canvas = reduire(img, source, l, DPI_IMAGES);
       const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, transparente ? "image/png" : "image/jpeg", 0.9));
       if (!blob) continue;
       elements.push({ k: "image", x: v.left - o.left, y: v.top - o.top, l, h, octets: new Uint8Array(await blob.arrayBuffer()), png: transparente });
@@ -410,7 +444,11 @@ async function ecrirePdf(elements: Trace[], pages: [number, number][], marges: {
   const police = async (cle: string) => {
     let p = polices.get(cle);
     if (!p) {
-      const octets = await (await fetch(POLICES[cle])).arrayBuffer();
+      let octets: ArrayBuffer | null = null;
+      // 0.73.3 (§POSTE-POLICE-SYSTEME) : l'Arial du poste, dans le logiciel pour Windows.
+      const systeme = policeDuSysteme();
+      if (cle.startsWith("liberation") && systeme) octets = await systeme(cle.split("-")[1]).catch(() => null);
+      octets ??= await (await fetch(POLICES[cle])).arrayBuffer();
       const f = await pdf.embedFont(octets, { subset: true });
       p = { police: f, lettres: new Set(f.getCharacterSet()) };
       polices.set(cle, p);

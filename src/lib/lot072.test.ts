@@ -24,6 +24,13 @@ describe("signature manuscrite", () => {
     expect(d.x + d.largeur - 1).toBeGreaterThanOrEqual(14);
     expect(d.largeur).toBeLessThan(l);
     expect(detourer(new Uint8ClampedArray(l * h * 4).fill(255), l, h)).toBeNull();
+    // 0.73.3 : une photo sur papier gris (190), encre gris foncé (70) : le papier part quand même.
+    const gris = new Uint8ClampedArray(l * h * 4);
+    for (let k = 0; k < l * h; k++) { const y = Math.floor(k / l), x = k % l; const c = y >= 4 && y <= 5 && x >= 5 && x <= 14 ? 70 : 190 + (k % 3); gris.set([c, c, c, 255], k * 4); }
+    const g = detourer(gris, l, h)!;
+    expect(g.pixels[3]).toBe(0);
+    expect(g.pixels[(4 * l + 5) * 4 + 3]).toBe(255);
+    expect(g.pixels[(4 * l + 5) * 4]).toBe(70);
   });
   it("chez les autres, une ligne de texte ; jamais dans un modèle", () => {
     expect(texteSignature({ nom: "Léa MARTIN", le: "2026-12-15" }, () => "15 décembre 2026")).toBe("Signé par Léa MARTIN le 15 décembre 2026");

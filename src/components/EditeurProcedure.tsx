@@ -330,11 +330,16 @@ export function EditeurProcedure(props: {
  */
 function identifiantDuPoste(secours: string): string {
   try {
-    const cle = "dpm.presence.onglet";
-    let v = sessionStorage.getItem(cle);
+    // 0.73.3 : dans le logiciel pour Windows, une mise à jour relance le programme et efface la
+    // mémoire de l'onglet (sessionStorage) : le curseur fantôme revenait. L'identifiant y est donc
+    // gardé par fenêtre (« main », …), dans la mémoire du poste, qui survit au redémarrage.
+    const fenetre = (window as unknown as { __TAURI__?: { window?: { getCurrentWindow(): { label: string } } } }).__TAURI__?.window?.getCurrentWindow().label;
+    const memoire = fenetre ? localStorage : sessionStorage;
+    const cle = fenetre ? `dpm.presence.fenetre:${fenetre}` : "dpm.presence.onglet";
+    let v = memoire.getItem(cle);
     if (!v) {
       v = `o-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-      sessionStorage.setItem(cle, v);
+      memoire.setItem(cle, v);
     }
     return v;
   } catch {

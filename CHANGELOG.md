@@ -6,6 +6,17 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.73.3 — signature détourée, PDF plus fidèle, curseur fantôme (15 décembre 2026)
+
+- Signature importée : le fond part même sur une photo grise ou mal éclairée. Le papier et l'encre
+  sont mesurés sur l'image elle-même, le papier devient transparent, les bords du trait restent
+  doux, et le trait prend la couleur de l'encre, sans halo.
+- PDF de Rédiger, dans le logiciel : la police Arial est celle du poste (et non plus Liberation
+  Sans, au dessin un peu différent) ; le bloc-marque passe à 600 points par pouce, réduit par
+  étapes : ses petites lettres restent nettes.
+- Logiciel : après une mise à jour, votre propre curseur ne reste plus figé dans le document ouvert
+  (la présence est rattachée à la fenêtre, qui survit au redémarrage).
+
 ## 0.73.2 — signature : un scan en PDF accepté (15 décembre 2026)
 
 - « Ma signature » accepte un PDF : sa première page est dessinée en image, puis détourée comme une

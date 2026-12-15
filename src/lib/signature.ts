@@ -57,26 +57,62 @@ export function ecrireSignature(email: string, s: Signature | null) {
 }
 
 /**
- * Le détourage d'une signature : le papier (clair) devient transparent, l'encre garde sa couleur, et
- * l'image est recadrée au plus près du trait, avec une petite marge. Rend null s'il n'y a pas d'encre.
+ * Le détourage d'une signature : le papier devient transparent, le trait reste, et l'image est recadrée
+ * au plus près du trait, avec une petite marge. Rend null s'il n'y a pas d'encre.
+ *
+ * 0.73.3 (idée de Clément : contraste, puis le blanc transparent et des bords adoucis) : je mesure
+ * d'abord le papier et l'encre de l'image elle-même, car une photo n'a presque jamais un papier
+ * blanc pur (gris, ombre, jaune). Le papier est la clarté de la majorité des pixels (85e centile),
+ * l'encre celle des plus sombres (les 0,2 % les plus foncés). Entre les deux, une rampe douce : tout ce qui est
+ * proche du papier devient transparent, tout ce qui est proche de l'encre opaque, les bords du trait
+ * entre les deux. Le trait prend partout la couleur moyenne de l'encre : net, sans halo gris.
  * `pixels` est RGBA, comme ImageData.data.
  */
-export function detourer(pixels: Uint8ClampedArray, largeur: number, hauteur: number, seuil = 200): { pixels: Uint8ClampedArray; x: number; y: number; largeur: number; hauteur: number } | null {
-  const sortie = new Uint8ClampedArray(pixels) as Uint8ClampedArray<ArrayBuffer>;
+export function detourer(pixels: Uint8ClampedArray, largeur: number, hauteur: number): { pixels: Uint8ClampedArray; x: number; y: number; largeur: number; hauteur: number } | null {
+  const n = largeur * hauteur;
+  const clarte = new Float32Array(n);
+  const histo = new Uint32Array(256);
+  for (let k = 0; k < n; k++) {
+    const i = k * 4;
+    // Un pixel déjà transparent compte comme du papier.
+    const l = pixels[i + 3] === 0 ? 255 : (pixels[i] * 299 + pixels[i + 1] * 587 + pixels[i + 2] * 114) / 1000;
+    clarte[k] = l;
+    histo[Math.round(l)]++;
+  }
+  const centile = (p: number) => {
+    let cumul = 0;
+    for (let v = 0; v < 256; v++) if ((cumul += histo[v]) >= p * n) return v;
+    return 255;
+  };
+  const papier = centile(0.85);
+  // 0,2 % seulement : un trait fin dessiné à la souris couvre à peine 1 % de la toile.
+  const encre = centile(0.002);
+  const ecart = papier - encre;
+  if (ecart < 40) return null;
+  const bas = encre + ecart * 0.25;
+  const haut = papier - ecart * 0.12;
+  // La couleur de l'encre : la moyenne des pixels les plus sombres.
+  let r = 0, v = 0, b = 0, compte = 0;
+  for (let k = 0; k < n; k++) {
+    if (clarte[k] > encre + ecart * 0.1) continue;
+    r += pixels[k * 4]; v += pixels[k * 4 + 1]; b += pixels[k * 4 + 2]; compte++;
+  }
+  const sortie = new Uint8ClampedArray(n * 4) as Uint8ClampedArray<ArrayBuffer>;
   let x0 = largeur, y0 = hauteur, x1 = -1, y1 = -1;
-  for (let y = 0; y < hauteur; y++) {
-    for (let x = 0; x < largeur; x++) {
-      const i = (y * largeur + x) * 4;
-      const clarte = (sortie[i] * 299 + sortie[i + 1] * 587 + sortie[i + 2] * 114) / 1000;
-      // Plus c'est clair, plus c'est transparent : les bords du trait restent doux.
-      const encre = sortie[i + 3] === 0 ? 0 : Math.max(0, Math.min(1, (seuil + 40 - clarte) / 80));
-      sortie[i + 3] = Math.round(sortie[i + 3] * encre);
-      if (sortie[i + 3] > 24) {
-        if (x < x0) x0 = x;
-        if (x > x1) x1 = x;
-        if (y < y0) y0 = y;
-        if (y > y1) y1 = y;
-      }
+  for (let k = 0; k < n; k++) {
+    const t = Math.max(0, Math.min(1, (haut - clarte[k]) / (haut - bas)));
+    const alpha = Math.round(255 * t * t * (3 - 2 * t));
+    const i = k * 4;
+    sortie[i] = r / compte;
+    sortie[i + 1] = v / compte;
+    sortie[i + 2] = b / compte;
+    sortie[i + 3] = alpha;
+    if (alpha > 24) {
+      const x = k % largeur, y = (k - x) / largeur;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
     }
   }
   if (x1 < 0) return null;

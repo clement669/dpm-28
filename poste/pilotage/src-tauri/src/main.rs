@@ -285,6 +285,23 @@ async fn grist_fichier_lire(id: u64, reseau: State<'_, Reseau>) -> Result<Respon
     Ok(Response::new(sortie))
 }
 
+/// §POSTE-POLICE-SYSTEME — 0.14.10 : Arial, lue dans les polices de Windows, pour que le PDF de
+/// Rédiger ait exactement la police de l'écran (sans elle, Liberation Sans, de mêmes largeurs mais
+/// au dessin un peu différent). Seuls ces quatre fichiers peuvent être lus, rien d'autre du disque.
+#[tauri::command]
+fn police_systeme(style: String) -> Result<Response, String> {
+    let nom = match style.as_str() {
+        "r" => "arial.ttf",
+        "b" => "arialbd.ttf",
+        "i" => "ariali.ttf",
+        "bi" => "arialbi.ttf",
+        _ => return Err("style de police inconnu".into()),
+    };
+    let windows = std::env::var("WINDIR").unwrap_or_else(|_| "C:\\Windows".into());
+    let chemin = PathBuf::from(windows).join("Fonts").join(nom);
+    std::fs::read(&chemin).map(Response::new).map_err(|e| format!("{nom} : {e}"))
+}
+
 fn dossier_telechargements(app: &AppHandle) -> Result<PathBuf, String> {
     app.path().download_dir().map_err(|e| format!("dossier Téléchargements introuvable : {e}"))
 }
@@ -444,6 +461,7 @@ fn main() {
             grist_fichier_envoyer,
             grist_fichier_lire,
             grist_telecharger,
+            police_systeme,
             enregistrer_fichier,
             ouvrir_fichier,
             ouvrir_chemin,

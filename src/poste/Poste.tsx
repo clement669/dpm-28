@@ -17,12 +17,13 @@ import { installerFenetre } from "./fenetre";
 import { installerFluidite } from "./fluidite";
 import { installerBureau } from "./bureau";
 import { estPrincipale, installerFenetres } from "./fenetres";
-import { lireReglages } from "./pont";
+import { lireReglages, policeSysteme } from "./pont";
 import { installerLienProfond } from "./lienProfond";
 import { ReglagesPoste } from "./ReglagesPoste";
 import { BandeauMiseAJour } from "./MiseAJour";
 import { CompletionChamps } from "./CompletionChamps";
 import { transport } from "../donnees/transport";
+import { fournirPoliceSysteme } from "../lib/policeSysteme";
 
 const ADRESSE_REGLAGES = "#/reglages-poste";
 
@@ -34,6 +35,8 @@ export function Poste() {
   if (!installe) {
     installe = true;
     installerNavigateurPoste(() => adresseDocument);
+    // §POSTE-POLICE-SYSTEME : l'Arial de Windows pour le PDF de Rédiger.
+    fournirPoliceSysteme(policeSysteme);
     // Repère pour les styles propres au logiciel (§STYLE-POSTE-PLEIN-ECRAN).
     document.documentElement.classList.add("poste");
     installerDefilementDoux();

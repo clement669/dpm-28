@@ -94,6 +94,9 @@ export async function gristFichierLire(id: number): Promise<Blob> {
   return new Blob([brut.subarray(fin + 1)], { type });
 }
 
+/** §POSTE-POLICE-SYSTEME : Arial du poste (style r, b, i ou bi), pour le PDF. */
+export const policeSysteme = (style: string) => invoquer<ArrayBuffer>("police_systeme", { style });
+
 /** Le document complet (« download ») ou sa copie Excel (« download/xlsx »), dans les Téléchargements. */
 export const gristTelecharger = (chemin: string) => invoquer<string>("grist_telecharger", { chemin });
 

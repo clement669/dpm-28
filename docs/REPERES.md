@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1007 repères, en 126 domaines.
+1008 repères, en 126 domaines.
 
 ## ACADEMIE
 
@@ -1101,6 +1101,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-PIED` | Dans le logiciel pour Windows, rien à installer : ses réglages à la place. | `src/App.tsx` |
 | `§POSTE-PILOTAGE-CI` | Fabrique Pilotage DPM pour Windows (poste/pilotage) sur un Windows de GitHub : d'abord | `.github/workflows/poste-pilotage.yml` |
 | `§POSTE-PILOTAGE-PUBLICATION` | Quand la version de tauri.conf.json est nouvelle (pas encore d'étiquette | `.github/workflows/poste-pilotage.yml` |
+| `§POSTE-POLICE-SYSTEME-LIEN` | 0.73.3 : le logiciel pour Windows fournit l'Arial du poste au PDF de | `src/lib/policeSysteme.ts` |
 | `§POSTE-PONT` | Le pont entre l'interface et le programme du logiciel du poste (poste/pilotage). | `src/poste/pont.ts` |
 | `§POSTE-PONT-ALBERT` | Albert | `src/poste/pont.ts` |
 | `§POSTE-PONT-BUREAU` | Lot C : Windows natif | `src/poste/pont.ts` |
