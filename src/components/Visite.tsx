@@ -9,6 +9,7 @@
  */
 import { CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
+import { nomOutil } from "../lib/marque";
 
 const EVENEMENT = "dpm:visite";
 
@@ -25,7 +26,7 @@ interface Etape {
 }
 
 export const ETAPES: Etape[] = [
-  { titre: "Bienvenue dans Pilotage DPM 👋", texte: "En une minute, voici l'essentiel. Vous pourrez rejouer cette visite quand vous voulez, depuis le menu." },
+  { get titre() { return `Bienvenue dans ${nomOutil()} 👋`; }, texte: "En une minute, voici l'essentiel. Vous pourrez rejouer cette visite quand vous voulez, depuis le menu." },
   { cible: "menu", titre: "Le menu", texte: "Toutes les pages, rangées par familles : les dossiers, la division, écrire, ranger, l'aide. La page où vous êtes y est mise en couleur." },
   { cible: "accueil", titre: "Votre accueil", texte: "Chaque jour, un petit mot pour bien commencer, ce qui vous attend au plus court terme et vos victoires du jour." },
   { cible: "tuiles", titre: "Tout en un clic", texte: "Vos dossiers et ceux de votre bureau, le calendrier, les congés, l'annuaire, la carte, l'état de la division et les indicateurs. « Personnaliser l'accueil », juste dessous, les range à votre goût." },

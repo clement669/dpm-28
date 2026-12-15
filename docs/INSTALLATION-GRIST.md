@@ -17,7 +17,8 @@ L'adresse du widget est **https://clement669.github.io/dpm-28/**.
    lire ni écrire quoi que ce soit.
 4. Le widget propose de créer ses tables. Sur un document neuf, il demande d'abord le **mot de passe
    d'installation**, que seul l'auteur connaît (voir « Le mot de passe d'installation » plus bas), puis
-   il crée tout. Des pages techniques
+   vous laisse choisir le nom, le sous-titre et l'icône de l'outil (modifiables ensuite dans « Gérer
+   l'équipe »), puis il crée tout. Des pages techniques
    apparaissent alors dans Grist (Agents, Dossiers, Taches, Historique, Signal, Connexions…). Ne
    vous en inquiétez pas, c'est l'arrière-boutique de l'outil.
 5. **Rattachez le widget à la table « Signal »** : dans le panneau de droite, onglet « Données »

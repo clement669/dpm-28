@@ -13,6 +13,7 @@ import { Dossier, Evenement, Jalon, Tache } from "../donnees/modele";
 import { Agent, nomAgent } from "./agents";
 import { texteJour } from "./conges";
 import { estClos } from "./referentiels";
+import { nomOutil } from "./marque";
 
 /** Au-delà, certaines messageries (Outlook notamment) coupent le message ou refusent de l'ouvrir. */
 export const LONGUEUR_MAX_MAILTO = 1900;
@@ -72,7 +73,7 @@ export function courrielDossier(
   const corps =
     `Bonjour,\n\nVoici où en est le dossier « ${d.titre} » :\n${lignes.join("\n")}` +
     (etapes.length ? `\n\nProchaines étapes :\n${etapes.join("\n")}` : "") +
-    `\n\nLe dossier complet est dans l'outil Pilotage DPM (Mes dossiers › ${d.titre}).` +
+    `\n\nLe dossier complet est dans l'outil ${nomOutil()} (Mes dossiers › ${d.titre}).` +
     signature(x.moi);
   return { objet: `Dossier « ${d.titre} »`, corps };
 }

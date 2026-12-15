@@ -15,6 +15,7 @@ import { adresseApplication, detecterPlateforme, Plateforme } from "../lib/appli
 import { estAdministrateur } from "../lib/agents";
 import { appareilConcerne } from "../lib/logiciel";
 import { AtoutsLogiciel, ouvrirProposition } from "../components/ProposerLogiciel";
+import { nomOutil } from "../lib/marque";
 
 const CLE_ADRESSE = "AdresseApplication";
 
@@ -33,7 +34,7 @@ const ETAPES: Record<Plateforme, { nom: string; intro: string; etapes: Etape[] }
       { titre: "Ouvrez l'adresse de l'application dans Edge", detail: "Utilisez le bouton « Ouvrir » ci-dessus, ou copiez l'adresse dans la barre d'adresse d'Edge.", capture: "windows-1" },
       { titre: "Ouvrez le menu « … »", detail: "Les trois points, tout en haut à droite de la fenêtre d'Edge.", capture: "windows-2" },
       { titre: "Applications → Installer ce site en tant qu'application", detail: "Le libellé peut varier légèrement selon la version d'Edge.", capture: "windows-3" },
-      { titre: "Nommez-la « Pilotage DPM » puis Installer", detail: "Edge propose ensuite d'épingler l'application à la barre des tâches et au menu Démarrer : cochez ce qui vous arrange.", capture: "windows-4" },
+      { titre: `Nommez-la « ${nomOutil()} » puis Installer`, detail: "Edge propose ensuite d'épingler l'application à la barre des tâches et au menu Démarrer : cochez ce qui vous arrange.", capture: "windows-4" },
     ],
   },
   ios: {
@@ -43,7 +44,7 @@ const ETAPES: Record<Plateforme, { nom: string; intro: string; etapes: Etape[] }
       { titre: "Ouvrez l'adresse de l'application dans Safari", detail: "Depuis un ordinateur, scannez le QR code ci-dessus avec l'appareil photo de l'iPhone.", capture: "ios-1" },
       { titre: "Touchez le bouton Partager", detail: "Le carré avec une flèche vers le haut (selon la présentation de Safari, il se trouve dans le menu « … »).", capture: "ios-2" },
       { titre: "Choisissez « Sur l'écran d'accueil »", detail: "Faites défiler la liste des actions si besoin.", capture: "ios-3" },
-      { titre: "Laissez « Ouvrir en tant qu'app web » activé, puis Ajouter", detail: "Renommez au passage en « Pilotage DPM ».", capture: "ios-4" },
+      { titre: "Laissez « Ouvrir en tant qu'app web » activé, puis Ajouter", detail: `Renommez au passage en « ${nomOutil()} ».`, capture: "ios-4" },
       { titre: "Au premier lancement, reconnectez-vous", detail: "L'application garde ses propres informations de connexion, séparées de Safari : une connexion ProConnect peut être demandée une fois.", capture: "ios-5" },
     ],
   },
@@ -127,7 +128,7 @@ export function Installer() {
     <>
       <h1 className="titre-page fr-mb-1w">Installer l'application <BoutonAide cible="installer" /></h1>
       <p className="texte-intro texte-discret">
-        Ajoutez Pilotage DPM à votre ordinateur ou à votre téléphone : il s'ouvrira comme une application, sans les menus de Grist. Rien n'est
+        Ajoutez {nomOutil()} à votre ordinateur ou à votre téléphone : il s'ouvrira comme une application, sans les menus de Grist. Rien n'est
         installé sur le poste : c'est la page de l'outil, présentée autrement.
       </p>
 

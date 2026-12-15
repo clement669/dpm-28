@@ -16,7 +16,7 @@ import { chargerCatalogue, chercherIcones, iconesRecentes, libelleIcone, retenir
 
 const PAR_PAGE = 240;
 
-export function CatalogueIcones({ onChoisir, onFermer }: { onChoisir: (i: Icone) => void; onFermer: () => void }) {
+export function CatalogueIcones({ onChoisir, onFermer, titre = "Insérer une icône" }: { onChoisir: (i: Icone) => void; onFermer: () => void; titre?: string }) {
   const [catalogue, setCatalogue] = useState<Catalogue | null>(null);
   const [erreur, setErreur] = useState("");
   const [requete, setRequete] = useState("");
@@ -60,7 +60,7 @@ export function CatalogueIcones({ onChoisir, onFermer }: { onChoisir: (i: Icone)
 
   // Hors du ruban (collé en haut de l'écran, il enfermerait la fenêtre) : directement dans la page.
   return createPortal(
-    <Fenetre titre="Insérer une icône" onFermer={onFermer} large>
+    <Fenetre titre={titre} onFermer={onFermer} large>
       <div className="icones__recherche">
         <div className="fr-input-group">
           <label className="fr-label" htmlFor="icones-recherche">

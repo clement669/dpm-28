@@ -9150,3 +9150,15 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .modele-carte__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; margin-top: auto; padding-top: 0.25rem; }
 .modele-carte__actions .fr-btn { margin: 0; }
 .modele-carte__renommer .fr-input { margin-top: 0.25rem; }
+
+/* 0.84.0 — §STYLE-MARQUE (§MARQUE-COMPOSANTS) : l'icône choisie pour l'outil, et le formulaire qui la choisit. */
+.icone-marque::before {
+  content: ""; display: block; width: var(--icon-size, 1.5rem); height: var(--icon-size, 1.5rem);
+  background-color: currentColor; -webkit-mask: var(--icone) center / contain no-repeat; mask: var(--icone) center / contain no-repeat;
+}
+.choix-marque { text-align: left; }
+.choix-marque__apercu { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; padding: 0.75rem 1rem; border: 1px solid var(--border-default-grey); border-radius: 0.75rem; background: var(--background-default-grey); min-width: 0; }
+.choix-marque__apercu > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.choix-marque__icone { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; }
+.choix-marque__icone .fr-label { width: 100%; }
+.choix-marque__icone .fr-btn { margin: 0; }

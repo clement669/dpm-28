@@ -16,6 +16,7 @@
 import { useEffect, useRef } from "react";
 import { lireRoute } from "../navigation";
 import { decoderVue, Repere, repereCommune, repereDossier, repereEcrit, reperePage, reperePoint, repereVue } from "./reperes";
+import { nomOutil } from "./marque";
 
 type Source = Repere | (() => Repere);
 const pile: { id: number; lire: () => Repere }[] = [];
@@ -151,7 +152,7 @@ export function repereDepuisAdresse(adresse: string): Repere | null {
       const v = decoderVue(x[2]);
       if (v) return repereVue(v, "Vue de la carte", "Carte");
     }
-    return reperePage(a, PAGES[x[0]] || "Pilotage DPM");
+    return reperePage(a, PAGES[x[0]] || nomOutil());
   } catch {
     return null;
   }

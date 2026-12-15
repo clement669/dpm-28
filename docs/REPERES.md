@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1052 repères, en 133 domaines.
+1061 repères, en 134 domaines.
 
 ## ACADEMIE
 
@@ -883,6 +883,19 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§LOGICIEL-SIGNAL` | Lot H : côté logiciel, le signal de vie et l'appairage avec le navigateur | `src/poste/SignalLogiciel.tsx` |
 | `§LOGICIEL-TELECHARGER` | La copie gardée dans Grist d'abord (téléchargement direct) ; GitHub sinon. | `src/components/ProposerLogiciel.tsx` |
 
+## MARQUE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§MARQUE` | Version 0.84.0 : le nom, le sous-titre et l'icône de l'outil, propres à chaque document. | `src/lib/marque.ts` |
+| `§MARQUE-APPLIQUER` | Retient la marque du document, sur le poste aussi, et renomme l'onglet. | `src/lib/marque.ts` |
+| `§MARQUE-COMPOSANTS` | L'icône de l'outil (d'origine ou choisie), et le formulaire qui choisit nom, | `src/components/Marque.tsx` |
+| `§MARQUE-EQUIPE` | 0.84.0 : le nom, le sous-titre et l'icône de l'outil, modifiables après l'installation. | `src/ecrans/Equipe.tsx` |
+| `§MARQUE-FORMULAIRE` | Nom, sous-titre et icône, avec l'aperçu de l'en-tête tel qu'il sera. | `src/components/Marque.tsx` |
+| `§MARQUE-INSTALLATION` | 0.84.0 : le mot de passe accepté, on choisit le nom et l'icône avant de tout créer. | `src/ecrans/Installation.tsx` |
+| `§MARQUE-LIRE` | La marque d'après la valeur de Configuration ; l'origine si elle manque ou est abîmée. | `src/lib/marque.ts` |
+| `§MARQUE-PIED` | Un outil renommé garde la mention d'origine, après son propre nom. | `src/App.tsx` |
+
 ## MATIERE
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1690,6 +1703,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-LOT7` | Tests du lot 7 : tirage sans répétition, temps qui passe, messages, victoires, blagues. | `src/lib/lot7.test.ts` |
 | `§TESTS-LOT8` | Tests du lot 8 : la documentation intégrée (articles, ancres, captures, liens). | `src/lib/lot8.test.ts` |
 | `§TESTS-LOT9` | Tests du lot 9 : classeur Excel, export, archives, usage anonyme et erreurs. | `src/lib/lot9.test.ts` |
+| `§TESTS-MARQUE` | Le nom et l'icône propres à un document. | `src/lib/marque.test.ts` |
 | `§TESTS-POSTE` | Tests du logiciel du poste : lecture de l'adresse du document, verdict des vérifications. | `src/lib/poste.test.ts` |
 | `§TESTS-PROTECTION` | Reconnaître une base de l'outil (même en retard) et vérifier le mot de passe. | `src/grist/protection.test.ts` |
 | `§TESTS-REPERES` | Garde-fou des repères « § » : chacun est unique, et la table docs/REPERES.md | `src/lib/reperes.test.ts` |

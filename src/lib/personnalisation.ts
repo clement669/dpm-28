@@ -9,6 +9,7 @@
  * les liens restent bleu France, comme le demandent les modalités du DSFR, et comme le veut le bon
  * sens (principe 14 de la charte : chacun chez soi, mais l'action reste lisible).
  */
+import { nomOutil } from "./marque";
 
 /**
  * Couleurs illustratives du DSFR proposées pour l'avatar et l'accent. Le bleu France n'y figure
@@ -173,7 +174,7 @@ export function lireRaccourcis(v: unknown): Raccourci[] {
 
 /** Nom de site lisible (« docs.numerique.gouv.fr »), sans icône distante. */
 export function domaine(adresse: string): string {
-  if (adresse.startsWith("#/")) return "Pilotage DPM";
+  if (adresse.startsWith("#/")) return nomOutil();
   try {
     return new URL(adresse).hostname.replace(/^www\./, "");
   } catch {

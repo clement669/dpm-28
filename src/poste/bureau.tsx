@@ -24,6 +24,7 @@ import { ouvrirConsole } from "../components/Console";
 import { notifierWindows, reglerFond } from "./pont";
 import { SynchroLiaisons } from "./liaisons";
 import { estPrincipale } from "./fenetres";
+import { nomOutil } from "../lib/marque";
 
 const CLE_FOND = "dpm-poste-fond";
 const CLE_PREVENU = "dpm-poste-fond-prevenu";
@@ -100,7 +101,7 @@ function NotificationsWindows() {
     for (const e of nouvelles) vues.current.add(e.cle);
     if (!nouvelles.length || sousLesYeux() || !notificationsWindows()) return;
     // Trois au plus d'un coup : au-delà, une seule qui les résume.
-    const aDire = nouvelles.length > 3 ? [{ titre: "Pilotage DPM", texte: `${nouvelles.length} nouvelles notifications vous attendent.` }] : nouvelles;
+    const aDire = nouvelles.length > 3 ? [{ titre: nomOutil(), texte: `${nouvelles.length} nouvelles notifications vous attendent.` }] : nouvelles;
     for (const e of aDire) void notifierWindows(e.titre, e.texte).catch(() => undefined);
   }, [elements, moi]);
   return null;

@@ -24,6 +24,7 @@ import { Vacances } from "../lib/moments";
 import { useCalendrierScolaire } from "../technique/calendrierScolaire";
 import { aller } from "../navigation";
 import { telecharger } from "../technique/xlsx";
+import { nomOutil } from "../lib/marque";
 
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
@@ -289,7 +290,7 @@ function FenetreExport({ onFermer }: { onFermer: () => void }) {
 
   const telechargerTout = () => {
     const liste = [...(choix.evenements ? evenements.map(evenementVersIcs) : []), ...(choix.conges ? conges : []), ...(choix.dossiers ? dossiers : [])];
-    telecharger(new TextEncoder().encode(calendrierIcs(liste, "Pilotage DPM")), "Pilotage-DPM.ics", "text/calendar");
+    telecharger(new TextEncoder().encode(calendrierIcs(liste, nomOutil())), `${nomOutil().replace(/[^\p{L}\p{N}]+/gu, "-")}.ics`, "text/calendar");
     onFermer();
   };
   const ligne = (cle: keyof typeof choix, libelle: string, n: number) => (

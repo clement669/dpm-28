@@ -13,6 +13,8 @@ import { Agent, BUREAUX, libelleRole, lirePoste, nomAgent, ROLES } from "../lib/
 import { ChampTexte } from "../components/ChampTexte";
 import { peutGererEquipe } from "../lib/droits";
 import { ecrireHeure, HORAIRES_PAR_DEFAUT, lireHeure } from "../lib/moments";
+import { ChoixMarque, useMarque } from "../components/Marque";
+import { CLE_MARQUE, ecrireMarque, Marque } from "../lib/marque";
 
 const LIBELLES_ROLES: Record<string, string> = { Agent: "Agent", "Cheffe de bureau": "Chef ou cheffe de bureau", "Chef de division": "Chef ou cheffe de division" };
 
@@ -120,6 +122,7 @@ export function Equipe() {
         </table>
       </div>
       <HorairesDivision />
+      <MarqueOutil />
     </>
   );
 }
@@ -162,6 +165,36 @@ function HorairesDivision() {
         ))}
       </div>
       {ok && <p className="fr-text--sm texte-succes" role="status">{ok}</p>}
+    </section>
+  );
+}
+
+/** §MARQUE-EQUIPE — 0.84.0 : le nom, le sous-titre et l'icône de l'outil, modifiables après l'installation. */
+function MarqueOutil() {
+  const m = useMagasin();
+  const actuelle = useMarque();
+  const [choix, setChoix] = useState<Marque>(actuelle);
+  const [etat, setEtat] = useState("");
+  const change = ecrireMarque(choix) !== ecrireMarque(actuelle);
+  const enregistrer = async () => {
+    try {
+      await m.configurer(CLE_MARQUE, ecrireMarque(choix));
+      setEtat("Enregistré : chacun verra le nouveau nom à sa prochaine ouverture, ou tout de suite s'il a l'outil ouvert.");
+    } catch (e) {
+      setEtat(`L'enregistrement a échoué : ${e instanceof Error ? e.message : String(e)}`);
+    }
+  };
+  return (
+    <section className="bloc fr-mt-3w">
+      <h2 className="bloc__titre"><span className="fr-icon-palette-line" aria-hidden="true" /> Nom et icône de l'outil</h2>
+      <p className="fr-text--sm texte-discret">Ce que l'équipe voit en haut de chaque page, dans l'onglet et les fenêtres. La mention de l'auteur reste en pied de page.</p>
+      <div style={{ maxWidth: "36rem" }}>
+        <ChoixMarque valeur={choix} onChange={(c) => { setChoix(c); setEtat(""); }} idPrefixe="equipe-marque" />
+      </div>
+      <button type="button" className="fr-btn fr-btn--icon-left fr-icon-check-line" disabled={!change || !choix.nom.trim()} onClick={() => void enregistrer()}>
+        Enregistrer
+      </button>
+      {etat && <p className="fr-text--sm fr-mt-1w" role="status">{etat}</p>}
     </section>
   );
 }

@@ -14,6 +14,7 @@ import journal from "../../CHANGELOG.md?raw";
 import { Ligne } from "../components/Markdown";
 import { comparerVersions, lireJournal, pointsLisibles, VersionPubliee } from "../lib/feuilleDeRoute";
 import { ecouter, majInstaller, majVerifier, reglerMenuMaj, versionLogiciel } from "./pont";
+import { nomOutil } from "../lib/marque";
 
 /** 0.9.1 : la version en cours d'installation, retenue pour le dire au redémarrage (§POSTE-MAJ-FAITE). */
 const CLE_INSTALLEE = "dpm-poste-maj-installee";
@@ -305,7 +306,7 @@ export function BandeauMiseAJour() {
           {toast.genre === "recherche" && <p className="maj-toast__titre">Recherche d'une nouvelle version…</p>}
           {toast.genre === "a-jour" && (
             <>
-              <p className="maj-toast__titre">Pilotage DPM est à jour</p>
+              <p className="maj-toast__titre">{nomOutil()} est à jour</p>
               {version && <p className="maj-toast__texte">Version {version}, la dernière publiée.</p>}
             </>
           )}
@@ -324,7 +325,7 @@ export function BandeauMiseAJour() {
           {toast.genre === "faite" && (
             <>
               <p className="maj-toast__titre">Mise à jour faite : version {toast.version}</p>
-              <p className="maj-toast__texte">{nouvelles.length ? titres(nouvelles) : "Pilotage DPM a redémarré dans sa nouvelle version."}</p>
+              <p className="maj-toast__texte">{nouvelles.length ? titres(nouvelles) : `${nomOutil()} a redémarré dans sa nouvelle version.`}</p>
             </>
           )}
           {(toast.genre === "disponible" || nouvelles.length > 0) && (

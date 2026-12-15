@@ -16,6 +16,7 @@ import { ReactNode, useEffect, useRef, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { NOMS_TEINTES, Theme } from "../lib/personnalisation";
 import { Avatar } from "./Avatar";
+import { IconeMarque, useMarque } from "./Marque";
 import { ouvrirConsole } from "./Console";
 import { EntreeMenuLogiciel } from "./OuvrirDansLogiciel";
 import { ProposerLogiciel } from "./ProposerLogiciel";
@@ -198,6 +199,7 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
   const zoneMenu = useRef<HTMLDivElement>(null);
   const [hash, setHash] = useState(() => window.location.hash);
   const m = useMagasin();
+  const marque = useMarque();
   const p = m.parametres;
 
   useEffect(() => {
@@ -273,10 +275,10 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
         )}
       </div>
       <a className="barre__marque" href="#/" title="Retour à l'accueil">
-        <span className="barre__logo fr-icon-dashboard-3-line" aria-hidden="true" />
+        <IconeMarque marque={marque} className="barre__logo" />
         <span>
-          <span className="barre__titre">Pilotage DPM</span>
-          <span className="barre__sous-titre">DSDEN d'Eure-et-Loir · Division de la prospective et des moyens</span>
+          <span className="barre__titre">{marque.nom}</span>
+          {marque.sousTitre && <span className="barre__sous-titre">{marque.sousTitre}</span>}
         </span>
       </a>
 

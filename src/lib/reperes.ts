@@ -21,6 +21,7 @@
  */
 import type { Action } from "../donnees/actions";
 import type { Couche } from "./carte";
+import { nomOutil } from "./marque";
 
 export type TypeRepere = "fiche" | "commune" | "carte" | "point" | "dossier" | "tache" | "jalon" | "ecrit" | "page";
 
@@ -315,7 +316,7 @@ export const repereTache = (t: { id: number; titre: string; dossier: number }, t
 export const repereJalon = (j: { id: number; titre: string; dossier: number }, titreDossier: string): Repere => ({ type: "jalon", cible: { id: j.id, dossier: j.dossier }, titre: j.titre, detail: `Jalon · ${titreDossier}` });
 export const repereEcrit = (p: { id: number; titre: string; nature: string }): Repere => ({ type: "ecrit", cible: { id: p.id, nature: p.nature }, titre: p.titre || "Sans titre", detail: p.nature === "Procédure" ? "Procédure" : "Document" });
 /** 0.28.0 : une page de l'outil, quand rien de plus précis n'est à l'écran (« où j'en suis », par défaut). */
-export const reperePage = (adresse: string, titre: string): Repere => ({ type: "page", cible: { adresse }, titre: titre || "Pilotage DPM", detail: "Page de l'outil" });
+export const reperePage = (adresse: string, titre: string): Repere => ({ type: "page", cible: { adresse }, titre: titre || nomOutil(), detail: "Page de l'outil" });
 export const repereVue = (v: VueCarte, titre: string, detail: string): Repere => ({ type: "carte", cible: v as unknown as Record<string, unknown>, titre, detail });
 
 /**

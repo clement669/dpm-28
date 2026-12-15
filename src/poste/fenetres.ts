@@ -14,6 +14,7 @@
  * une écriture (événement « poste-donnees », §POSTE-TRANSPORT).
  */
 import { ouvrirFenetre } from "./pont";
+import { nomOutil } from "../lib/marque";
 
 interface FenetreCourante {
   label: string;
@@ -86,7 +87,7 @@ export function installerFenetres() {
       window.clearTimeout(minuteur);
       minuteur = window.setTimeout(() => {
         const t = titreDeLaPage();
-        void f.setTitle(t ? `${t} · Pilotage DPM` : "Pilotage DPM").catch(() => undefined);
+        void f.setTitle(t ? `${t} · ${nomOutil()}` : nomOutil()).catch(() => undefined);
       }, 700);
     };
     window.addEventListener("hashchange", nommer);

@@ -16,6 +16,7 @@ import { NOMS_TEINTES, Theme } from "../lib/personnalisation";
 import { REGLES } from "../lib/redaction";
 import { useEffect, useState } from "react";
 import { demanderPermission, ecrireAlertes, EtatPermission, etatPermission, jouerCarillon, notifierSysteme, useAlertesTchat } from "../technique/alertesTchat";
+import { nomOutil } from "../lib/marque";
 
 const THEMES: { valeur: Theme; titre: string; texte: string; icone: string }[] = [
   { valeur: "clair", titre: "Clair", texte: "Fond blanc, l'affichage habituel.", icone: "fr-icon-sun-line" },
@@ -314,7 +315,7 @@ function SectionMessagerie() {
     else setPermission(r);
   };
   const essayer = () => {
-    const ok = notifierSysteme("Pilotage DPM", "Les notifications de la messagerie fonctionnent sur cet appareil.");
+    const ok = notifierSysteme(nomOutil(), "Les notifications de la messagerie fonctionnent sur cet appareil.");
     setNote(
       ok
         ? "Une notification vient de partir. Si elle ne s'est pas affichée, vérifiez le mode « Ne pas déranger » ou « Concentration » de l'ordinateur."

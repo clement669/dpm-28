@@ -14,6 +14,7 @@ import { Agent, nomAgent, trouverAgent } from "../lib/agents";
 import { debutAnneeScolaire, libelleAnneeScolaire } from "../lib/indicateurs";
 import { jourIso } from "../lib/moments";
 import { Cellule, Feuille } from "./xlsx";
+import { nomOutil } from "../lib/marque";
 
 export interface DonneesExport {
   agents: Agent[];
@@ -148,7 +149,7 @@ export function feuillesExport(x: DonneesExport, annee?: string): Feuille[] {
 
 export function nomFichierExport(annee?: string): string {
   const jour = jourIso(new Date());
-  return `Pilotage DPM - ${annee ? `année ${annee}` : "toutes les données"} - ${jour}.xlsx`;
+  return `${nomOutil()} - ${annee ? `année ${annee}` : "toutes les données"} - ${jour}.xlsx`;
 }
 
 export { debutAnneeScolaire };

@@ -101,6 +101,7 @@ import { Visite } from "./components/Visite";
 import { VueBureau } from "./ecrans/VueBureau";
 import { FicheDossier } from "./ecrans/FicheDossier";
 import { Installation } from "./ecrans/Installation";
+import { appliquerMarque, CLE_MARQUE, ecrireMarque, lireMarque, Marque, NOM_ORIGINE, nomOutil } from "./lib/marque";
 import { Reglages } from "./ecrans/Reglages";
 import { MesDossiers } from "./ecrans/MesDossiers";
 import { elementsManquants, EtatDocument } from "./grist/schema";
@@ -183,6 +184,7 @@ export function App() {
         arreterSignal.current = entretenirSession(session.current);
       }
       const donnees = await chargerDonnees();
+      appliquerMarque(lireMarque(donnees.configuration[CLE_MARQUE]));
       if (!trouverAgent(donnees.agents, session.current.email)) {
         setPhase({ nom: "bienvenue", session: session.current });
         return;
@@ -267,10 +269,15 @@ export function App() {
    * §DEMARRAGE-INSTALLATION — L'administrateur a accepté la mise à jour du document : on crée ce qui manque,
    * puis on redémarre. En cas d'échec, on reste sur l'écran d'installation avec le message.
    */
-  async function lancerInstallation(etat: EtatDocument) {
+  async function lancerInstallation(etat: EtatDocument, choix?: Marque) {
     setPhase({ nom: "installation", etat, occupe: true });
     try {
       await installer(etat);
+      // §MARQUE-INSTALLATION : le nom et l'icône choisis sur un document neuf.
+      if (choix) {
+        await transport.appliquer([["AddRecord", "Configuration", null, { Cle: CLE_MARQUE, Valeur: ecrireMarque(choix) }]]);
+        appliquerMarque(lireMarque(ecrireMarque(choix)));
+      }
       await demarrer();
     } catch (e) {
       setPhase({ nom: "installation", etat, occupe: false, erreur: `La mise à jour a échoué : ${messageErreur(e)}` });
@@ -317,7 +324,7 @@ export function App() {
         </div>
       );
     case "installation":
-      return <Installation etat={phase.etat} occupe={phase.occupe} erreur={phase.erreur} onInstaller={() => void lancerInstallation(phase.etat)} />;
+      return <Installation etat={phase.etat} occupe={phase.occupe} erreur={phase.erreur} onInstaller={(choix) => void lancerInstallation(phase.etat, choix)} />;
     case "bienvenue":
       return <Bienvenue session={phase.session} onTermine={() => void demarrer()} />;
     case "deconnecte":
@@ -481,7 +488,8 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
       <footer className="pied">
         {/* §AUTEUR-PIED — Mention d'auteur exigée par la licence (AGPL v3, article 7) : à laisser visible. */}
         <span className="pied__auteur">
-          Pilotage DPM, conçu et développé par {AUTEUR} · <a href={`mailto:${CONTACT_AUTEUR}`}>{CONTACT_AUTEUR}</a>
+          {/* §MARQUE-PIED — Un outil renommé garde la mention d'origine, après son propre nom. */}
+          {nomOutil() !== NOM_ORIGINE && `${nomOutil()} · `}Pilotage DPM, conçu et développé par {AUTEUR} · <a href={`mailto:${CONTACT_AUTEUR}`}>{CONTACT_AUTEUR}</a>
         </span>
         {/* 0.29.6 : les liens sur leur ligne, dont « Installer comme application », toujours à portée. */}
         <span className="pied__liens">

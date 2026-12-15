@@ -6,6 +6,20 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.84.0 — le nom et l'icône de l'outil, au choix de chaque document (15 décembre 2026)
+
+- **Installation sur un document neuf** : après le mot de passe, une étape « Le nom et l'icône de votre
+  outil » : nom (« Pilotage DPM » par défaut), sous-titre (le service) et icône, prise dans le catalogue
+  du DSFR et de Remix Icon, avec l'en-tête en aperçu.
+- **Gérer l'équipe** : un bloc « Nom et icône de l'outil » pour les changer ensuite ; chacun voit le
+  changement aussitôt. Le choix est rangé dans Configuration (clé « Marque ») ; un document qui n'en a
+  pas garde le nom et l'icône d'origine.
+- Le nom choisi remplace « Pilotage DPM » dans l'en-tête, l'écran d'ouverture, la visite guidée, le titre
+  des fenêtres du logiciel, les notifications, les noms des fichiers exportés et les courriels. La mention
+  d'auteur reste en pied de page (« Outil X · Pilotage DPM, conçu et développé par Clément Gagnot »).
+- Logiciel pour Windows (0.14.24) : mêmes nouveautés. Le programme lui-même (menu Démarrer, barre des
+  tâches) garde le nom et l'icône de Pilotage DPM.
+
 ## 0.83.1 — les listes profitent du grand écran (15 décembre 2026)
 
 - **Largeur sur grand écran** : à partir de 1600 px de large, les pages de listes, de tableaux et de

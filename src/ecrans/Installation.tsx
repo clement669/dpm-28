@@ -10,12 +10,15 @@
 import { FormEvent, useState } from "react";
 import { elementsManquants, EtatDocument, TABLES } from "../grist/schema";
 import { natureDocument, verifierMotDePasse } from "../grist/protection";
+import { ChoixMarque } from "../components/Marque";
+import { Marque, NOM_ORIGINE } from "../lib/marque";
 
 interface Props {
   etat: EtatDocument;
   occupe: boolean;
   erreur?: string;
-  onInstaller: () => void;
+  /** Sur un document neuf, la marque choisie (nom, sous-titre, icône) part avec l'installation. */
+  onInstaller: (marque?: Marque) => void;
 }
 
 /** Écran affiché quand le document ne contient pas encore tout ce qu'attend cette version. */
@@ -30,7 +33,7 @@ export function Installation({ etat, occupe, erreur, onInstaller }: Props) {
         <p>Elle a besoin de quelques éléments supplémentaires dans le document. Rien de ce qui existe n'est modifié ni supprimé.</p>
         <Detail manquants={manquants} />
         {erreur && <Erreur texte={erreur} />}
-        <button className="fr-btn fr-btn--icon-left fr-icon-check-line" disabled={occupe} onClick={onInstaller}>
+        <button className="fr-btn fr-btn--icon-left fr-icon-check-line" disabled={occupe} onClick={() => onInstaller()}>
           {occupe ? "Mise à jour en cours…" : "Mettre à jour le document"}
         </button>
       </div>
@@ -47,6 +50,9 @@ function InstallationProtegee({ etat, occupe, erreur, onInstaller }: Props) {
   const [voir, setVoir] = useState(false);
   const [verification, setVerification] = useState(false);
   const [refus, setRefus] = useState("");
+  // §MARQUE-INSTALLATION — 0.84.0 : le mot de passe accepté, on choisit le nom et l'icône avant de tout créer.
+  const [accepte, setAccepte] = useState(false);
+  const [choix, setChoix] = useState<Marque>({ nom: NOM_ORIGINE, sousTitre: "", icone: null });
   const vierge = TABLES.every((t) => etat[t.id] === undefined);
 
   async function valider(e: FormEvent) {
@@ -55,11 +61,26 @@ function InstallationProtegee({ etat, occupe, erreur, onInstaller }: Props) {
     setRefus("");
     const [bon] = await Promise.all([verifierMotDePasse(motDePasse), new Promise((r) => setTimeout(r, 800))]);
     setVerification(false);
-    if (bon) onInstaller();
+    if (bon) setAccepte(true);
     else setRefus("Ce mot de passe n'est pas le bon. Vérifiez les majuscules, puis réessayez.");
   }
 
   const enCours = occupe || verification;
+  if (accepte || occupe)
+    return (
+      <div className="page page--centree">
+        <form className="carte-centrale carte-centrale--large" onSubmit={(e) => { e.preventDefault(); onInstaller(choix); }}>
+          <span className="carte-centrale__icone fr-icon-palette-line" aria-hidden="true" />
+          <h1 className="fr-h4">Le nom et l'icône de votre outil</h1>
+          <p>Gardez « {NOM_ORIGINE} » ou donnez-lui le nom de votre service. Vous pourrez le changer plus tard, dans « Gérer l'équipe ».</p>
+          <ChoixMarque valeur={choix} onChange={setChoix} idPrefixe="installation-marque" />
+          {erreur && <Erreur texte={erreur} />}
+          <button type="submit" className="fr-btn fr-btn--icon-left fr-icon-check-line" disabled={occupe || !choix.nom.trim()}>
+            {occupe ? "Installation en cours…" : "Installer l'outil"}
+          </button>
+        </form>
+      </div>
+    );
   return (
     <div className="page page--centree">
       <form className="carte-centrale carte-centrale--large" onSubmit={(e) => void valider(e)}>
@@ -95,7 +116,7 @@ function InstallationProtegee({ etat, occupe, erreur, onInstaller }: Props) {
         <Detail manquants={elementsManquants(etat)} />
         {erreur && <Erreur texte={erreur} />}
         <button type="submit" className="fr-btn fr-btn--icon-left fr-icon-check-line" disabled={enCours || !motDePasse}>
-          {occupe ? "Installation en cours…" : verification ? "Vérification…" : "Installer l'outil"}
+          {verification ? "Vérification…" : "Continuer"}
         </button>
       </form>
     </div>
