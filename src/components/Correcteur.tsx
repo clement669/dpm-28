@@ -13,6 +13,7 @@
  * comme dans un simple champ : la raison, les suggestions d'un clic, « Pourquoi ? » avec la
  * source, et les trois gestes. Elle ne prend jamais le curseur : on peut continuer d'écrire.
  */
+import { abonnerRelecteur, reglerRelecteur, versionRelecteur } from "../poste/relecteurAlbert";
 import { createContext, CSSProperties, FormEvent, ReactNode, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useMagasin } from "../donnees/magasin";
@@ -106,6 +107,12 @@ export function FournisseurCorrecteur({ children }: { children: ReactNode }) {
     definirMotsConnus([...connus].sort());
   }, [m.dictionnaire, m.agents, officiel.fiches, officiel.maires]);
 
+  // §POSTE-ALBERT-RELECTEUR : dans le logiciel, Albert relit aussi ; ses réponses relancent la relecture.
+  const versionAlbert = useSyncExternalStore(abonnerRelecteur, versionRelecteur);
+  useEffect(() => {
+    if (__POSTE__) reglerRelecteur(reglages.actif && reglages.albert);
+  }, [reglages.actif, reglages.albert]);
+
   const enregistrer = useCallback(
     (c: Partial<ReglagesCorrecteur>) => void m.enregistrerParametres({ ...m.parametres, correcteur: { ...m.parametres.correcteur, ...c } }),
     [m],
@@ -115,7 +122,7 @@ export function FournisseurCorrecteur({ children }: { children: ReactNode }) {
     () => ({
       reglages,
       ecartees,
-      version: `${reglages.actif}|${reglages.niveau}|${reglages.ignores.length}|${reglages.regles.join(",")}|${[...ecartees].join(",")}|${m.dictionnaire.length}`,
+      version: `${reglages.actif}|${reglages.niveau}|${reglages.ignores.length}|${reglages.regles.join(",")}|${[...ecartees].join(",")}|${m.dictionnaire.length}|${reglages.albert}|${versionAlbert}`,
       filtrer: (r) => appliquerReglages(r, reglages, ecartees),
       ignorer: (r) => enregistrer({ ignores: [...reglages.ignores.filter((x) => x !== cleIgnore(r)), cleIgnore(r)] }),
       ajouterMot: (mot) => {
@@ -128,7 +135,7 @@ export function FournisseurCorrecteur({ children }: { children: ReactNode }) {
       },
       decideur: estChefDivision(m.moi) || estAdministrateur(m.moi),
     }),
-    [reglages, ecartees, enregistrer, m],
+    [reglages, ecartees, enregistrer, m, versionAlbert],
   );
 
   return (
@@ -191,7 +198,7 @@ export interface Ancre {
   bas: number;
 }
 
-const ORIGINE = (r: Remarque) => (r.origine === "grammalecte" ? "Grammalecte" : r.source.libelle.startsWith("Charte") ? "Charte de l'État" : r.source.libelle.startsWith("Article") ? "Droit" : "Règle maison");
+const ORIGINE = (r: Remarque) => (r.origine === "albert" ? "Albert (IA)" : r.origine === "grammalecte" ? "Grammalecte" : r.source.libelle.startsWith("Charte") ? "Charte de l'État" : r.source.libelle.startsWith("Article") ? "Droit" : "Règle maison");
 
 /**
  * §CORRECTEUR-BULLE — La bulle d'une remarque (ou de plusieurs au même endroit).
@@ -268,9 +275,12 @@ export function BulleCorrection({ remarques, ancre, onAppliquer, onFermer, texte
                 Ajouter au dictionnaire
               </button>
             )}
-            <button type="button" className="bulle-cor__action" onMouseDown={retenir} onClick={() => { c.contester(r, texte); onFermer(); }}>
-              Contester
-            </button>
+            {/* Une remarque d'Albert ne vient pas d'une règle : rien à contester auprès de la division, on l'ignore. */}
+            {r.origine !== "albert" && (
+              <button type="button" className="bulle-cor__action" onMouseDown={retenir} onClick={() => { c.contester(r, texte); onFermer(); }}>
+                Contester
+              </button>
+            )}
           </p>
         </section>
       ))}

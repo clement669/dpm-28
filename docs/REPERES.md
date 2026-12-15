@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-990 repères, en 124 domaines.
+993 repères, en 124 domaines.
 
 ## ACADEMIE
 
@@ -75,6 +75,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ALBERT-REDACTION-DEMANDE` | Les messages envoyés à Albert. | `src/lib/albertRedaction.ts` |
 | `§ALBERT-REDACTION-ECARTS` | Ce qui change, mot à mot (plus longue sous-suite commune). Au-delà de 1 500 | `src/lib/albertRedaction.ts` |
 | `§ALBERT-REDACTION-LECTURE` | La réponse, débarrassée de ce qu'un modèle ajoute parfois autour du texte. | `src/lib/albertRedaction.ts` |
+| `§ALBERT-RELECTURE` | Albert en relecteur discret, à côté de Grammalecte et des règles maison (§CORRECTEUR). | `src/lib/albertRelecture.ts` |
 
 ## ANNUAIRE
 
@@ -393,6 +394,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§CORRECTEUR` | Le correcteur : Grammalecte et les règles maison, réunis. | `src/lib/correcteur.ts` |
 | `§CORRECTEUR-BULLE` | La bulle d'une remarque (ou de plusieurs au même endroit). | `src/components/Correcteur.tsx` |
+| `§CORRECTEUR-COMPLEMENT` | Un relecteur de plus, branché par le logiciel pour Windows (§POSTE-ALBERT-RELECTEUR) : | `src/lib/correcteur.ts` |
 | `§CORRECTEUR-CONTEXTE` | Le correcteur dans l'interface : ce qui est commun à toutes les zones. | `src/components/Correcteur.tsx` |
 | `§CORRECTEUR-EDITEUR` | Le texte d'un éditeur riche, paragraphe par paragraphe, avec ses positions. | `src/lib/correcteur.ts` |
 | `§CORRECTEUR-ESSAIS` | Le travailleur du correcteur, lancé hors navigateur pour les essais. | `src/lib/correcteur-noeud.ts` |
@@ -1046,6 +1048,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§POSTE-ALBERT-MODELE` | Le modèle d'Albert retenu, demandé une fois par ouverture du logiciel (choisirModele, dans lib/albert.ts), | `src/poste/albertPoste.ts` |
 | `§POSTE-ALBERT-REDIGER` | Albert dans Rédiger, à la manière des meilleurs éditeurs : là où l'on écrit. | `src/components/AlbertRediger.tsx` |
+| `§POSTE-ALBERT-RELECTEUR` | Dans le logiciel pour Windows, Albert relit en arrière-plan (§ALBERT-RELECTURE). | `src/poste/relecteurAlbert.ts` |
 | `§POSTE-BARRE` | Dans le logiciel pour Windows, l'en-tête sert aussi à déplacer la fenêtre (double-clic : | `src/components/BarreHaute.tsx` |
 | `§POSTE-BOUTON-MAJ` | Le bouton rond de l'en-tête : « Rechercher une mise à jour ». La réponse arrive | `src/poste/MiseAJour.tsx` |
 | `§POSTE-BOUTON-PLEIN-ECRAN` | Fenêtre ordinaire : un bouton rond dans l'en-tête, à côté de la cloche, pour | `src/poste/CommandesFenetre.tsx` |

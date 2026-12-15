@@ -6,6 +6,13 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.69.0 — Albert, relecteur discret (15 décembre 2026)
+
+- Dans le logiciel pour Windows, Albert relit aussi, en arrière-plan, les paragraphes achevés : tournures,
+  vocabulaire, répétitions, accords éloignés, majuscules de l'usage administratif. Ses remarques sont
+  soulignées comme les autres et signées « Albert (IA) » ; là où Grammalecte ou la charte ont parlé, il se tait.
+- Un interrupteur dans Mes réglages → Correcteur ; l'aide « Qui voit quoi » dit ce qui part chez Albert.
+
 ## 0.68.0 — Albert dans Rédiger (15 décembre 2026)
 
 - Dans le logiciel pour Windows, Albert aide là où l'on écrit : bouton « IA » du ruban, clic droit dans le

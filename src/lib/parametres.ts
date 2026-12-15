@@ -156,6 +156,7 @@ export function lireParametres(json: string): Parametres {
         // Bornes : ces listes vivent dans une cellule ; les plus anciennes s'effacent d'elles-mêmes.
         ignores: chaines(c.ignores).slice(-400),
         regles: chaines(c.regles),
+        albert: typeof c.albert === "boolean" ? c.albert : true,
       } as ReglagesCorrecteur;
     })(),
     widgets: lireWidgets(brut.widgets),

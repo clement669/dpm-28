@@ -41,9 +41,11 @@ export interface ReglagesCorrecteur {
   ignores: string[];
   /** Règles que l'agent a écartées pour lui-même. */
   regles: string[];
+  /** Logiciel pour Windows : Albert relit aussi, discrètement, les paragraphes achevés (§ALBERT-RELECTURE). */
+  albert: boolean;
 }
 
-export const REGLAGES_CORRECTEUR_PAR_DEFAUT: ReglagesCorrecteur = { actif: true, niveau: "complet", ignores: [], regles: [] };
+export const REGLAGES_CORRECTEUR_PAR_DEFAUT: ReglagesCorrecteur = { actif: true, niveau: "complet", ignores: [], regles: [], albert: true };
 
 const FAMILLES: Famille[] = ["orthographe", "grammaire", "typographie", "style", "redaction"];
 
@@ -262,10 +264,22 @@ function grammalecte(texte: string): Promise<RemarqueBrute[]> {
   }).catch(() => []);
 }
 
+/**
+ * §CORRECTEUR-COMPLEMENT — Un relecteur de plus, branché par le logiciel pour Windows (§POSTE-ALBERT-RELECTEUR) :
+ * il rend tout de suite ce qu'il sait déjà du texte, et travaille en arrière-plan pour le reste.
+ */
+let complement: ((texte: string) => Remarque[]) | null = null;
+export function brancherRelecteur(f: ((texte: string) => Remarque[]) | null) {
+  complement = f;
+}
+
 /** Toutes les remarques sur un texte, avant les réglages de chacun. */
 export async function corriger(texte: string, ctx: ContexteRedaction): Promise<Remarque[]> {
   if (!texte.trim()) return [];
   const maison = relire(texte, ctx);
   const brutes = await grammalecte(texte);
-  return fusionner(texte, brutes, maison);
+  const res = fusionner(texte, brutes, maison);
+  // Albert ne vient qu'en dernier : là où une règle ou Grammalecte ont déjà parlé, il se tait.
+  for (const a of complement?.(texte) ?? []) if (!res.some((r) => recouvre(r, a))) res.push(a);
+  return res;
 }

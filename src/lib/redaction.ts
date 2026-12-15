@@ -38,7 +38,7 @@ export interface Remarque {
   titre: string;
   message: string;
   suggestions: string[];
-  origine: "grammalecte" | "maison";
+  origine: "grammalecte" | "maison" | "albert";
   explication: string;
   source: Source;
   /** Le texte souligné. */

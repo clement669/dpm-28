@@ -929,6 +929,14 @@ const emettre = (nom: string, payload: unknown) => ecouteurs.get(nom)?.forEach((
           // §POSTE-ALBERT-REDIGER au banc : une réécriture fictive, reconnaissable, qui garde les champs.
           {
             const msgs = (args.messages ?? []) as { role: string; content: string }[];
+            // §POSTE-ALBERT-RELECTEUR au banc : une remarque sur « par contre » ou « il faut que », s'il y en a.
+            if (msgs[0]?.content.includes("Vous relisez")) {
+              const t = msgs[1]?.content ?? "";
+              const m = /par contre|il faut que/i.exec(t);
+              if (!m) return "[]";
+              const sugg = /contre/i.test(m[0]) ? (m[0][0] === "P" ? "En revanche" : "en revanche") : "il convient que";
+              return JSON.stringify([{ extrait: m[0], suggestion: sugg, type: "style", message: "Tournure orale : une formule plus soutenue convient mieux à un courrier." }]);
+            }
             if (msgs[0]?.content.includes("à rédiger")) {
               const demande = msgs[1]?.content ?? "";
               const texte = demande.includes("Texte :\n") ? demande.split("Texte :\n")[1] : "Madame, Monsieur,\nJe me permets de revenir vers vous au sujet des prévisions d'effectifs de «Commune», attendues avant le 15 janvier.";

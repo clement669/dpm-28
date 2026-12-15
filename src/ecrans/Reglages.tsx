@@ -194,8 +194,24 @@ function SectionCorrecteur() {
         <label className="fr-toggle__label" htmlFor="correcteur-actif" data-fr-checked-label="Activé" data-fr-unchecked-label="Désactivé">
           Souligner les fautes et les remarques de rédaction
         </label>
-        <p className="fr-hint-text" id="correcteur-actif-aide">Dans les courriers, les descriptions, les discussions… Tout se passe sur votre poste : aucun texte n'est envoyé ailleurs.</p>
+        <p className="fr-hint-text" id="correcteur-actif-aide">
+          Dans les courriers, les descriptions, les discussions… Grammalecte et les règles de la charte travaillent sur votre poste : aucun texte n'est envoyé ailleurs
+          {__POSTE__ && c.albert ? ", sauf à Albert si sa relecture est activée ci-dessous" : ""}.
+        </p>
       </div>
+      {/* §ALBERT-RELECTURE : dans le logiciel pour Windows seulement (l'API d'Albert refuse les pages web). */}
+      {__POSTE__ && c.actif && (
+        <div className="fr-toggle fr-toggle--label-left fr-mt-2w">
+          <input type="checkbox" className="fr-toggle__input" id="correcteur-albert" aria-describedby="correcteur-albert-aide" checked={c.albert} onChange={(e) => changer({ albert: e.target.checked })} />
+          <label className="fr-toggle__label" htmlFor="correcteur-albert" data-fr-checked-label="Activée" data-fr-unchecked-label="Désactivée">
+            Relecture discrète par Albert
+          </label>
+          <p className="fr-hint-text" id="correcteur-albert-aide">
+            Albert, l'IA de l'État, relit les paragraphes achevés : tournures, vocabulaire, répétitions, accords, majuscules de l'usage administratif. Ses
+            remarques sont soulignées comme les autres, marquées « Albert (IA) ». Chaque paragraphe part chez Albert, hébergé en France, avec votre clé.
+          </p>
+        </div>
+      )}
       {c.actif && (
         <div className="cartes-choix fr-mt-2w" role="radiogroup" aria-label="Ce que le correcteur signale">
           {[

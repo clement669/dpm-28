@@ -23,7 +23,7 @@ Chaque remarque dit sur quoi elle s'appuie, avec un lien vers le texte :
 
 Quand la charte ne fixe pas de seuil, l'outil le dit : il signale les phrases de plus de quarante mots et les phrases de trois conjonctions ou plus, et ces seuils sont les siens.
 
-> 💡 Tout se passe sur votre poste. Aucun texte n'est envoyé à un service extérieur : Grammalecte travaille dans votre navigateur. La première fois, il charge son dictionnaire (quelques secondes) ; ensuite, le navigateur le garde.
+> 💡 Grammalecte et les règles de la charte travaillent sur votre poste : aucun texte n'est envoyé à un service extérieur. La première fois, Grammalecte charge son dictionnaire (quelques secondes) ; ensuite, il le garde. Seule exception, dans le logiciel pour Windows : la [relecture par Albert](aide:correcteur#albert), que vous pouvez couper.
 
 ## Ignorer, ajouter, contester {#gestes}
 
@@ -43,6 +43,14 @@ Dans Rédiger, à l'aperçu de **Publiposter**, l'outil vérifie ce qui ne se vo
 - Pour tout courrier : l'agent qui suit l'affaire (« Affaire suivie par… »), obligatoire envers un particulier, conseillé envers une autre administration.
 
 L'outil reconnaît la nature du courrier à ses tournures ; il peut se tromper. Une mention qui ne s'applique pas se déclare **Sans objet** d'un clic. Pour les voies de recours, **Ajouter le paragraphe** insère un texte prêt à l'emploi (tribunal administratif d'Orléans, Télérecours citoyens), juste avant la formule de politesse. À l'étape d'envoi, un rappel signale les mentions encore manquantes.
+
+## Albert, en relecteur discret (logiciel pour Windows) {#albert}
+
+Dans le logiciel pour Windows, Albert, l'IA de l'État, relit aussi vos textes, en arrière-plan, sans rien vous demander. Il ne lit que les paragraphes achevés (terminés par un point), quelques secondes après la dernière frappe, et cherche ce que les règles ne voient pas : une tournure lourde ou orale, un mot impropre, une répétition, un accord de genre éloigné, une majuscule de l'usage administratif.
+
+Ses remarques sont soulignées comme les autres, en pointillé, et signées **Albert (IA)** dans la bulle. Là où Grammalecte ou une règle de la charte ont déjà parlé, il se tait. Un clic sur sa proposition l'applique ; **Ignorer** l'écarte.
+
+Chaque paragraphe relu part chez Albert, hébergé en France, avec votre clé Albert ; rien d'autre. Pour l'arrêter : **Mes réglages** → **Correcteur** → **Relecture discrète par Albert**. Sans clé Albert, ou sans réseau, il se tait simplement.
 
 ## Vos réglages {#reglages}
 
