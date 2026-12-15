@@ -12,6 +12,7 @@ Le serveur du banc doit tourner (LISEZMOI.md). Le thème sombre se force dans la
 que soit le réglage enregistré au banc.
 """
 import asyncio, sys, json
+from pathlib import Path
 sys.path.insert(0, "/home/user/dpm-28/outils/banc")
 from playwright.async_api import async_playwright
 from sources import CHROME, sources

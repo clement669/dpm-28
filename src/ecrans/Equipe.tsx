@@ -93,12 +93,15 @@ export function Equipe() {
                   />
                 </td>
                 <td>
-                  <label className="case">
-                    <input type="checkbox" checked={a.administrateur} onChange={() => void modifier(a, { Administrateur: a.administrateur }, { Administrateur: !a.administrateur })} /> Administrateur de l'outil
-                  </label>
-                  <label className="case">
-                    <input type="checkbox" checked={!a.horsOrganigramme} onChange={() => void modifier(a, { HorsOrganigramme: a.horsOrganigramme }, { HorsOrganigramme: !a.horsOrganigramme })} /> Dans l'organigramme
-                  </label>
+                  {/* 0.83.1 : les deux cases dans une rangée .cases, espacées, qui passe à la ligne s'il le faut. */}
+                  <span className="cases">
+                    <label className="case">
+                      <input type="checkbox" checked={a.administrateur} onChange={() => void modifier(a, { Administrateur: a.administrateur }, { Administrateur: !a.administrateur })} /> Administrateur de l'outil
+                    </label>
+                    <label className="case">
+                      <input type="checkbox" checked={!a.horsOrganigramme} onChange={() => void modifier(a, { HorsOrganigramme: a.horsOrganigramme }, { HorsOrganigramme: !a.horsOrganigramme })} /> Dans l'organigramme
+                    </label>
+                  </span>
                 </td>
                 <td>
                   <label className="case">

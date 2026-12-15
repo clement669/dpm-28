@@ -108,6 +108,7 @@ import { entretenirSession, fermerSession, ouvrirSession, Session } from "./gris
 import { libelleRole, nomAgent, trouverAgent } from "./lib/agents";
 import { peutGererEquipe } from "./lib/droits";
 import { useRoute } from "./navigation";
+import { largeurPage } from "./lib/largeurPage";
 import { remettreLaVue } from "./lib/reprise";
 import { useCarnetReprendre } from "./components/Reprendre";
 import { useCopieInstalleur, useSignalLogiciel } from "./poste/SignalLogiciel";
@@ -428,7 +429,8 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
           <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={() => m.voirEnTantQue(null)}>Revenir à mon compte</button>
         </div>
       )}
-      <main className="contenu" key={window.location.hash}>
+      {/* §LARGEUR-PAGE : les listes et tableaux s'élargissent sur grand écran, les pages de lecture non. */}
+      <main className={largeurPage(route) === "large" ? "contenu contenu--large" : "contenu"} key={window.location.hash}>
         <LimiteErreur cle={window.location.hash}>
         {/* 0.29.3 : une page chargée à part s'annonce discrètement le temps d'arriver. */}
         <Suspense fallback={<ChargementPage />}>

@@ -206,9 +206,24 @@ body {
 .contenu {
   flex: 1;
   width: 100%;
-  max-width: 78rem;
+  max-width: var(--largeur-lecture);
   margin: 0 auto;
   padding: 2rem 1.5rem;
+}
+
+/*
+ * §STYLE-LARGEUR-PAGE — 0.83.1 : deux largeurs de contenu, en jetons réutilisables. La largeur de lecture
+ * (78 rem) reste celle de toutes les pages ; à partir de 100em (1600 px), les pages de listes et de tableaux
+ * (classe contenu--large, posée par App.tsx d'après src/lib/largeurPage.ts) passent à la largeur large, avec
+ * des marges un peu plus généreuses. Dans une page large, les textes d'introduction gardent leur longueur
+ * de ligne (.texte-intro, 48 rem). Le logiciel et le widget dans Grist en profitent tous deux.
+ */
+:root {
+  --largeur-lecture: 78rem;
+  --largeur-large: 106rem;
+}
+@media (min-width: 100em) {
+  .contenu--large { max-width: var(--largeur-large); padding-left: 2rem; padding-right: 2rem; }
 }
 
 .accueil {

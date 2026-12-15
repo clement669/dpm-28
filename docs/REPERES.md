@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1048 repères, en 132 domaines.
+1052 repères, en 133 domaines.
 
 ## ACADEMIE
 
@@ -840,6 +840,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§INTERFACE-PANNEAU` | Le panneau qui glisse depuis la droite (discussions, fiches de l'annuaire). | `src/components/PanneauLateral.tsx` |
 | `§INTERFACE-VERROU` | Version 0.35.4 : tant qu'une fenêtre ou un panneau est ouvert, la page | `src/hooks/useVerrouDefilement.ts` |
 
+## LARGEUR
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§LARGEUR-PAGE` | 0.83.1 : sur un grand écran (à partir de 1600 px), les pages de listes et de tableaux | `src/lib/largeurPage.ts` |
+| `§LARGEUR-PAGE-CHOIX` | La largeur d'une page. Les procédures et les documents sont larges en liste, mais une | `src/lib/largeurPage.ts` |
+
 ## LISTE
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1536,6 +1543,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-JALONS` | Jalons | `src/styles/app.css` |
 | `§STYLE-JOURNAL` | Journal | `src/styles/app.css` |
 | `§STYLE-LANCEUR` | Version 0.29.6 : le menu des paramètres en familles et en vignettes, quatre par ligne. | `src/styles/app.css` |
+| `§STYLE-LARGEUR-PAGE` | 0.83.1 : deux largeurs de contenu, en jetons réutilisables. La largeur de lecture | `src/styles/app.css` |
 | `§STYLE-LIAISONS` | Lot E du logiciel : une pièce liée à un fichier du poste, et les versions précédentes (0.47.0). | `src/styles/app.css` |
 | `§STYLE-LIMITES-CIRCONSCRIPTIONS` | Les limites officielles des circonscriptions (DRANE), par-dessus les communes. | `src/styles/app.css` |
 | `§STYLE-LISTE-MESURES` | 0.40.0 : la liste des mesures (CTSD, CDEN), sur le modèle des fiches. | `src/styles/app.css` |
@@ -1665,6 +1673,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-80` | Version 0.80.0 (lot 23) : la sectorisation des rues du Département (§SECTO-RUES). | `src/lib/lot080.test.ts` |
 | `§TESTS-0-82` | Version 0.82.0 (passe qualité) : l'aimant des boutons d'icône (§MATIERE-GESTES) et le chemin | `src/lib/lot082.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
+| `§TESTS-LARGEUR-PAGE` | Version 0.83.1 : la largeur des pages sur grand écran (§LARGEUR-PAGE). | `src/lib/largeurPage.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |
 | `§TESTS-LOT11` | Tests du lot 11 : tableaux de congés, calendrier, reprise du fichier Excel. | `src/lib/lot11.test.ts` |

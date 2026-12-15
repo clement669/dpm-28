@@ -6,6 +6,20 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.83.1 — les listes profitent du grand écran (15 décembre 2026)
+
+- **Largeur sur grand écran** : à partir de 1600 px de large, les pages de listes, de tableaux et de
+  tableaux de bord (annuaire, équipe, registre, procédures et documents, mes dossiers, bureaux, état de la
+  division, indicateurs, calendrier, congés, modèles, courriers, organigramme, étiquettes, carte scolaire,
+  espace technicien) passent de 78 à 106 rem (≈ 1 700 px) au lieu de laisser environ 330 px vides de chaque
+  côté. Les pages de lecture (fiche d'un dossier, procédure ou document ouvert, réglages, profil, correcteur,
+  feuille de route…) gardent leur largeur, et les textes d'introduction leur longueur de ligne. Deux jetons
+  réutilisables (`--largeur-lecture`, `--largeur-large`) et une seule règle de choix (§LARGEUR-PAGE). Logiciel
+  et widget dans Grist ; rien ne change en dessous de 1600 px.
+- Gérer l'équipe : les cases « Administrateur de l'outil » et « Dans l'organigramme » ne se touchent plus
+  quand la colonne s'élargit.
+- Logiciel pour Windows (0.14.23) : mêmes nouveautés.
+
 ## 0.83.0 — un outil qui s'installe sur n'importe quel document Grist (15 décembre 2026)
 
 - **Installation sur un document neuf** : l'outil (widget comme logiciel pour Windows) se branche sur

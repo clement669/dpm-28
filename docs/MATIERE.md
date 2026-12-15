@@ -46,3 +46,11 @@ Tout passe par des variables, réglées une fois pour le clair et une fois pour 
   `prefers-reduced-transparency`, rien n'est imprimé (`@media print`).
 - **Curseur** : on ne remplace pas le curseur de Windows (il porte les réglages d'accessibilité : taille,
   couleur) ; on soigne ce qu'il touche (aimant, reflet, appui, curseur de texte bleu France).
+
+## La largeur des pages
+
+Deux largeurs de contenu seulement, en jetons (`src/styles/app.css`, §STYLE-LARGEUR-PAGE) :
+`--largeur-lecture` (78 rem, toutes les pages) et `--largeur-large` (106 rem, à partir de 1600 px, pour
+les pages de listes, de tableaux et de tableaux de bord). Une page nouvelle garde la largeur de lecture ;
+pour l'élargir, on l'ajoute à `PAGES_LARGES` dans `src/lib/largeurPage.ts` (§LARGEUR-PAGE), jamais par
+un `max-width` posé à la main. Dans une page large, un texte d'introduction garde `.texte-intro` (48 rem).
