@@ -9030,3 +9030,27 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
   .aide__article :is(p, ul, ol, blockquote, h2, h3) { max-width: 90ch; }
   .listes { grid-template-columns: 17rem minmax(0, 1fr); gap: 2.5rem; }
 }
+
+/* §STYLE-SECTO-RUES : onglet « Sectorisation » de la carte scolaire (0.80.0). Je reprends les couleurs
+   de décision du DSFR : vert pour un collège trouvé sans doute possible, orange pour ce qu'il faut vérifier. */
+.sr-rentree { display: flex; align-items: center; gap: 0.5rem; }
+.sr-rentree .fr-label { margin: 0; white-space: nowrap; }
+.sr-rentree .fr-select { margin: 0; width: auto; }
+.sr-vide { text-align: center; max-width: 40rem; margin: 2.5rem auto; }
+.sr-vide__icone { display: inline-block; color: var(--text-action-high-blue-france); margin-bottom: 0.75rem; }
+.sr-vide__icone::before { --icon-size: 3rem; }
+.sr-question { margin-top: 0.5rem; }
+.sr-question__champs { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(14rem, 2fr); gap: 0 1rem; }
+.sr-question__champs .fr-input-group { margin-bottom: 0.75rem; }
+@media (max-width: 48em) { .sr-question__champs { grid-template-columns: 1fr; } }
+.sr-reponse { margin: 0.25rem 0 0; padding: 0.75rem 1rem; border-left: 4px solid var(--border-default-grey); background: var(--background-alt-grey); animation: sr-apparition 0.18s ease-out; }
+.sr-reponse--ok { border-left-color: var(--border-plain-success); background: var(--background-alt-green-emeraude); }
+.sr-reponse--attention { border-left-color: var(--border-plain-warning); background: var(--background-alt-yellow-moutarde); }
+.sr-reponse--neutre { color: var(--text-mention-grey); }
+.sr-reponse__college { font-size: 1.25rem; font-weight: 700; }
+.sr-portions { margin: 0; padding-left: 1.25rem; }
+.sr-portions li { margin: 0.125rem 0; }
+.sr-filtre { width: auto; min-width: 12rem; margin: 0; }
+.sr-note { color: var(--text-default-warning); }
+@keyframes sr-apparition { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sr-reponse { animation: none; } }

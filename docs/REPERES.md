@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1018 repères, en 129 domaines.
+1028 repères, en 129 domaines.
 
 ## ACADEMIE
 
@@ -1371,6 +1371,15 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§SECTO-IMPORT` | Version 0.41.1 : l'import des fichiers Secto dans l'onglet Collèges (§SECTO). | `src/components/ImportSecto.tsx` |
 | `§SECTO-LIRE` | Les affectations d'un classeur Secto (ses feuilles en lignes de cellules). Une feuille | `src/lib/secto.ts` |
 | `§SECTO-RAPPROCHER` | Le collège publié qui correspond à un libellé de Secto : les mots du nom en | `src/lib/secto.ts` |
+| `§SECTO-RUES` | Version 0.80.0 (lot 23) : la sectorisation des collèges rue par rue, d'après le | `src/lib/sectoRues.ts` |
+| `§SECTO-RUES-BASE` | Les lignes de la feuille Base de Secto (ÉTABLISSEMENT, COMMUNE, CP, ADRESSE) : | `src/lib/sectoRues.ts` |
+| `§SECTO-RUES-CHANGEMENTS` | Les voies dont le ou les collèges changent d'une rentrée à l'autre. | `src/lib/sectoRues.ts` |
+| `§SECTO-RUES-CHERCHER` | Le collège d'une adresse, parmi les portions d'une rentrée. On cherche la | `src/lib/sectoRues.ts` |
+| `§SECTO-RUES-HOOK` | Les portions de rue enregistrées, lues à la demande (cette page seule s'en sert). | `src/components/SectoRuesCS.tsx` |
+| `§SECTO-RUES-IMPORT` | L'import du fichier du Département : une colonne de collège = une rentrée. | `src/components/SectoRuesCS.tsx` |
+| `§SECTO-RUES-LIRE` | Le fichier du Département dans un classeur (ses feuilles en lignes de cellules) : | `src/lib/sectoRues.ts` |
+| `§SECTO-RUES-ONGLET` | Version 0.80.0 (lot 23) : l'onglet « Sectorisation » de la carte scolaire. | `src/components/SectoRuesCS.tsx` |
+| `§SECTO-RUES-REGLES` | Les portions de rue d'une colonne de collège du fichier. | `src/lib/sectoRues.ts` |
 
 ## SESSION
 
@@ -1620,6 +1629,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-51` | Publiposter un document de « Rédiger » (§CHAMP-PUBLIPOSTAGE), les colonnes d'un | `src/lib/lot051.test.ts` |
 | `§TESTS-0-52` | Courriers rejoint Rédiger : un courrier devient un document (§COURRIER-VERS-ECRIT), | `src/lib/lot052.test.ts` |
 | `§TESTS-0-53` | Les courriels préparés avec la lettre en PDF jointe (§COURRIEL-EML). Données fictives. | `src/lib/lot053.test.ts` |
+| `§TESTS-0-80` | Version 0.80.0 (lot 23) : la sectorisation des rues du Département (§SECTO-RUES). | `src/lib/lot080.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |

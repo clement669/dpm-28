@@ -962,6 +962,34 @@ export const TABLE_AFFECTATIONS_SECTO: DefTable = {
 };
 
 /**
+ * 0.80.0 (lot 23) : la sectorisation des collèges rue par rue, importée du fichier du Conseil
+ * départemental (§SECTO-RUES). Une ligne par portion de rue et par rentrée ; données publiques.
+ */
+export const TABLE_SECTO_RUES: DefTable = {
+  id: "SectoRues",
+  colonnes: [
+    /** La rentrée de la sectorisation, « 2027-2028 ». */
+    { id: "Rentree", type: "Text" },
+    { id: "CodeCommune", type: "Text" },
+    { id: "Commune", type: "Text" },
+    { id: "CodePostal", type: "Text" },
+    /** La voie, type en toutes lettres (« RUE DE CIVRY ») ; les numéros tels qu'écrits (« 37 bis »). */
+    { id: "Voie", type: "Text" },
+    { id: "NumDebut", type: "Text" },
+    { id: "NumFin", type: "Text" },
+    /** « P » (pairs), « I » (impairs) ou « PI » (les deux). */
+    { id: "Parite", type: "Text" },
+    { id: "Ecole", type: "Text" },
+    /** Le collège tel que le Département l'écrit, sans la commune, et le collège publié retenu. */
+    { id: "College", type: "Text" },
+    { id: "UAICollege", type: "Text" },
+    { id: "Fichier", type: "Text" },
+    { id: "ImporteLe", type: "DateTime:Europe/Paris" },
+    { id: "ImportePar", type: "Text" },
+  ],
+};
+
+/**
  * 0.31.0 : les étapes à venir de la feuille de route (§FEUILLE-DE-ROUTE), tenues par l'administrateur.
  * Le passé, lui, vient du journal des versions.
  */
@@ -1056,6 +1084,7 @@ export const TABLES: DefTable[] = [
   TABLE_SCENARIOS,
   TABLE_NAISSANCES,
   TABLE_AFFECTATIONS_SECTO,
+  TABLE_SECTO_RUES,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

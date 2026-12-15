@@ -6,6 +6,19 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.80.0 — la sectorisation des rues du Département (15 décembre 2026)
+
+- Carte scolaire, nouvel onglet **Sectorisation** (lot 23, demande de Clément) : il enregistre le
+  fichier de sectorisation des rues du Conseil départemental (une ligne par rue ou portion de rue),
+  pour gérer la secto sans passer par Excel. Chaque colonne de collège du fichier est une rentrée ;
+  l'import remplace les communes du fichier et garde les autres ; chaque libellé est rapproché d'un
+  collège publié (un collège en projet peut rester sans correspondance).
+- « Quel collège pour cette adresse ? » : numéro, bis/ter, abréviations (av, bd…) et petites fautes
+  compris ; la commune est facultative ; la réponse dit quand il faut vérifier.
+- « Ce qui change » entre deux rentrées, toutes les rues filtrables, et **Exporter pour Secto** : la
+  feuille Base de l'outil Excel, prête à coller.
+- À faire dans Grist : « Mettre à jour le document » (Paramètres) crée la table **SectoRues**.
+
 ## 0.79.0 — panneaux mobiles, clic droit sur les mots (15 décembre 2026)
 
 - Le bandeau « Champs à remplir » est là où Clément l'attendait : sur un grand écran, dans sa

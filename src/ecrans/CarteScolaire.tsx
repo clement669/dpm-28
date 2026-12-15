@@ -17,6 +17,7 @@ import { BoutonAide } from "../components/Aide";
 import { FenetreDansLeTemps, CourbeEcole } from "../components/HistoriqueEcole";
 import { PanneauLateral } from "../components/PanneauLateral";
 import { OngletColleges, useColleges } from "../components/CollegesCS";
+import { OngletSecto } from "../components/SectoRuesCS";
 import { EnveloppeClasses } from "../components/EnveloppeCS";
 import { Fenetre } from "../components/Fenetre";
 import { VueCourbes } from "../components/VueCourbes";
@@ -56,7 +57,7 @@ const PERIODES: { ans: number; libelle: string }[] = [
 ];
 
 type Colonne = "nom" | "circonscription" | "eleves" | "taux" | "delta" | "classes" | "ed" | "deltaEd";
-type Onglet = "ecoles" | "rpi" | "projections" | "colleges";
+type Onglet = "ecoles" | "rpi" | "projections" | "colleges" | "secto";
 
 interface Vue {
   periode: number;
@@ -330,7 +331,10 @@ export function CarteScolaire() {
             <button type="button" role="tab" aria-selected={vue.onglet === "colleges"} onClick={() => changer({ onglet: "colleges" })}>
               <span className="fr-icon-building-line fr-icon--sm" aria-hidden="true" /> Collèges <span className="cs-onglets__compte">{s.colleges.length || "—"}</span>
             </button>
-            {vue.onglet !== "projections" && vue.onglet !== "colleges" && <span className="cs-onglets__actions">
+            <button type="button" role="tab" aria-selected={vue.onglet === "secto"} onClick={() => changer({ onglet: "secto" })}>
+              <span className="fr-icon-road-map-line fr-icon--sm" aria-hidden="true" /> Sectorisation
+            </button>
+            {vue.onglet !== "projections" && vue.onglet !== "colleges" && vue.onglet !== "secto" && <span className="cs-onglets__actions">
               {copie && <span className="fr-text--xs texte-discret" role="status">{copie}</span>}
               <button
                 type="button"
@@ -342,7 +346,9 @@ export function CarteScolaire() {
             </span>}
           </div>
 
-          {vue.onglet === "colleges" ? (
+          {vue.onglet === "secto" ? (
+            <OngletSecto colleges={s.colleges} />
+          ) : vue.onglet === "colleges" ? (
             <OngletColleges liste={s.colleges} pc={pc} cible={pr.cible} secteursImportes={m.secteurs.some((x) => x.uai)} affectations={tablesCS.affectations} sansSecto={tablesCS.sansSecto} onRecharger={tablesCS.recharger} />
           ) : vue.onglet === "projections" ? (
             <OngletProjections ecoles={ensemble} ecolesHisto={ensembleHisto} toutes={lignesPj} completes={completes} pr={pr} options={vue.projection} reglages={reglagesCS} onOptions={projection} onMesure={mesurer} onMethode={() => setMethode(true)} onReglages={() => setReglages(true)} onFiche={(uai) => setFiche({ type: "ecole", uai })} titreEnsemble={titreEnsemble} />

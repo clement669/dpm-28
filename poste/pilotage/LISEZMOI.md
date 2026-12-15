@@ -78,6 +78,7 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   liste des fichiers liés dans fichiers-lies.json (seuls lisibles), relevé de date toutes les 4 s, envoi quand la
   date est stable (§POSTE-PILOTAGE-LIAISONS, §POSTE-LIAISONS) ; conflit : version jointe à côté + pause + notification ;
   versions précédentes dans la cellule Fichier (§PIECES-VERSIONS, réglage §POSTE-REGLAGE-VERSIONS).
+- **0.14.19 (15 déc. 2026)** : outil 0.80.0 (sectorisation des rues du Département dans la carte scolaire).
 - **0.14.18 (15 déc. 2026)** : outil 0.79.0 (bandeau des champs dans sa colonne, outils et bandeau déplaçables, clic droit sur les mots).
 - **0.14.17 (15 déc. 2026)** : outil 0.78.0 (champ à remplir à glisser, zone de signature réactive, police de l'en-tête).
 - **0.14.16 (15 déc. 2026)** : outil 0.77.0 (champs à remplir reliés, bandeau, glisser-déposer).

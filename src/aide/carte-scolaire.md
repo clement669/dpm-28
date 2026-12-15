@@ -87,6 +87,31 @@ Pour cette rentrée, les 6e d'un collège couvert par Secto deviennent ses **él
 
 Dans les **courbes en plein écran**, **Établissements : Collèges** compare l'ensemble des collèges, des communes ou des collèges choisis (élèves, 6e à 3e, SEGPA, ULIS).
 
+## La sectorisation des rues {#sectorisation}
+
+Le Conseil départemental fixe le collège de secteur **rue par rue** et l'envoie dans un classeur Excel : une ligne par rue ou portion de rue (numéros de début et de fin, pairs, impairs ou les deux), avec l'école de secteur et le collège de chaque rentrée. L'onglet **Sectorisation** l'enregistre dans le document, pour que la sectorisation se consulte et se tienne sans passer par Excel.
+
+**Importer le fichier du Département** ouvre une fenêtre :
+
+- chaque **colonne de collège** du fichier (par exemple « collège de secteur rentrée 2026 » et « NOUVELLE SECTORISATION 2027 ») est une **rentrée** ; l'année est lue dans l'en-tête, vous la corrigez si besoin, ou décochez une colonne pour ne pas l'importer ;
+- l'outil signale les lignes **sans collège** (ignorées) et les lignes **sans commune** (rattachées à la commune des lignes voisines) ;
+- chaque libellé de collège est **rapproché d'un collège publié**, pour que les projections et la carte le reconnaissent ; un collège en projet peut rester sans correspondance ;
+- l'enregistrement remplace, pour chaque rentrée, **les communes du fichier** ; les autres communes ne bougent pas. Un fichier par commune, ou un seul pour le département : les deux marchent.
+
+![L'import du fichier du Département](captures/carte-scolaire-sectorisation-import.png)
+
+L'onglet montre ensuite, pour la rentrée choisie :
+
+- **Quel collège pour cette adresse ?** : tapez une adresse (« 12 bis rue de la Gare », les abréviations comme « av » ou « bd » sont comprises) ; la commune est facultative si la voie n'existe que dans une commune. La réponse est **verte** quand le collège est sûr, **jaune** quand il faut vérifier : voie rapprochée d'une orthographe voisine, ou plusieurs collèges selon le numéro ;
+- **Ce qui change** depuis la rentrée précédente : les voies qui changent de collège ;
+- **Toutes les rues**, à filtrer par commune, par collège ou par nom de voie. Un astérisque marque un collège qui n'a pas été rapproché d'un collège publié.
+
+![L'onglet Sectorisation](captures/carte-scolaire-sectorisation.png)
+
+**Exporter pour Secto** donne la feuille **Base** de l'outil Excel Secto (établissement, commune, code postal, adresse), prête à coller : une voie qui va entièrement au même collège tient en une ligne, sinon une ligne par portion, comme « RUE DU LAVOIR (du 21 au 999 PI) ».
+
+Seule la sectorisation est enregistrée (table SectoRues, créée par « Mettre à jour le document ») : aucune donnée d'élève.
+
 ## Les fiches en PDF {#fiches}
 
 Le bouton **Fiches**, en haut de la page, prépare une fiche d'une page ou deux, à télécharger en PDF :

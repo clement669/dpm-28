@@ -460,6 +460,8 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
     // 0.41.0 : les naissances importées à la main (vide : le banc lit l'Insee, simulé).
     // 0.41.1 : les affectations des fichiers Secto (vide au départ).
     creerTableSimple("AffectationsSecto", [["Rentree", "Text"], ["College", "Text"], ["UAICollege", "Text"], ["Eleves", "Numeric"], ["Fichier", "Text"], ["ImporteLe", "DateTime:Europe/Paris"], ["ImportePar", "Text"]]);
+    // 0.80.0 : la sectorisation des rues du Département (vide au départ ; fichier fictif dans secto/).
+    creerTableSimple("SectoRues", [["Rentree", "Text"], ["CodeCommune", "Text"], ["Commune", "Text"], ["CodePostal", "Text"], ["Voie", "Text"], ["NumDebut", "Text"], ["NumFin", "Text"], ["Parite", "Text"], ["Ecole", "Text"], ["College", "Text"], ["UAICollege", "Text"], ["Fichier", "Text"], ["ImporteLe", "DateTime:Europe/Paris"], ["ImportePar", "Text"]]);
     creerTableSimple("Naissances", [["Commune", "Text"], ["Annee", "Int"], ["Naissances", "Numeric"], ["ImporteLe", "DateTime:Europe/Paris"], ["ImportePar", "Text"]]);
     creerTableSimple("ScenariosCarteScolaire", [["Nom", "Text"], ["Rentree", "Text"], ["Mesures", "Text"], ["Reserve", "Numeric"], ["Commentaire", "Text"], ["ModifieLe", "DateTime:Europe/Paris"], ["ModifiePar", "Text"], ["CreePar", "Text"]]);
     if (etat === "complet") {
