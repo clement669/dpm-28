@@ -6,6 +6,11 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.72.1 — réglages du logiciel sans page blanche (15 décembre 2026)
+
+- Logiciel : ouvrir les réglages du poste depuis l'outil donnait une page blanche depuis la 0.66.0
+  (la section « Mon navigateur » cherchait les données de l'outil, hors de sa portée). Corrigé.
+
 ## 0.72.0 — signer de sa main, page plus haute, charte du Journal officiel (15 décembre 2026)
 
 - Rédiger : bouton « Signer ». Chaque agent dessine ou importe sa signature manuscrite (le papier

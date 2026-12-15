@@ -6,7 +6,7 @@
  * (règles : §LOGICIEL-PROPOSER). Le code de l'appareil est tiré une fois et gardé sur le poste.
  */
 import { useEffect, useState } from "react";
-import { useMagasin } from "../donnees/magasin";
+import { useMagasin, useMagasinFacultatif } from "../donnees/magasin";
 import { adresseApplication } from "../lib/application";
 import { CLE_COPIE_INSTALLEUR, lireCopieInstalleur, noterPassage, signalAEcrire } from "../lib/logiciel";
 import { estAdministrateur } from "../lib/agents";
@@ -80,11 +80,13 @@ export function useCopieInstalleur() {
 
 /** §LOGICIEL-RELIER — Relier ce poste au navigateur : la demande est notée, puis l'outil s'ouvre dans le navigateur. */
 export function SectionRelier() {
-  const m = useMagasin();
+  // (§DONNEES-MAGASIN-HORS-ARBRE) : ces réglages sont hors du fournisseur de l'outil.
+  const m = useMagasinFacultatif();
   const [etat, setEtat] = useState("");
-  const adresse = adresseApplication(m.configuration.AdresseApplication ?? "");
+  const adresse = adresseApplication(m?.configuration.AdresseApplication ?? "");
   const relier = async () => {
     setEtat("");
+    if (!m) return;
     try {
       const code = codeDuPoste();
       const version = await versionLogiciel();
@@ -96,6 +98,7 @@ export function SectionRelier() {
       setEtat(`Impossible de relier : ${(e as Error).message}`);
     }
   };
+  if (!m) return null;
   return (
     <section className="bloc">
       <h2 className="bloc__titre"><span className="fr-icon-link" aria-hidden="true" /> Mon navigateur</h2>

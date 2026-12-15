@@ -290,6 +290,17 @@ export function useAvatars(): Map<string, ReglageAvatar> | null {
   return useContext(ContexteMagasin)?.avatars ?? null;
 }
 
+/**
+ * §DONNEES-MAGASIN-HORS-ARBRE — 0.72.1 : les réglages du logiciel s'affichent par-dessus l'outil, hors
+ * de son fournisseur (§POSTE-REGLAGES). Ce qui s'y sert du magasin (« Relier ce navigateur ») prend le
+ * dernier connu, ou null si l'outil n'est pas encore ouvert. useMagasin, lui, aurait fait planter la
+ * page entière (page blanche, 0.66.0 à 0.72.0).
+ */
+let magasinCourant: Magasin | null = null;
+export function useMagasinFacultatif(): Magasin | null {
+  return useContext(ContexteMagasin) ?? magasinCourant;
+}
+
 export function useMagasin(): Magasin {
   const m = useContext(ContexteMagasin);
   if (!m) throw new Error("useMagasin doit être utilisé dans <FournisseurMagasin>.");
@@ -659,5 +670,6 @@ export function FournisseurMagasin({ session, initiales, provisoire = false, hor
     [surDirect, actionDirect, donnees, sessionEffective, moi, moiReel, enTantQue, voirEnTantQue, enDirect, derniereLecture, provisoire, horsLigne, recharger, ecrire, ecrireAvecSignal, creer, modifier, supprimer, lireHistorique, parametres, parametresReels, avatars, enregistrerParametres, ajouterSituation, leverSituation, notifier, marquerLues, configurer],
   );
 
+  magasinCourant = valeur;
   return <ContexteMagasin.Provider value={valeur}>{children}</ContexteMagasin.Provider>;
 }

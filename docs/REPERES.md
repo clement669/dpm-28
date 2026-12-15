@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1006 repères, en 126 domaines.
+1007 repères, en 126 domaines.
 
 ## ACADEMIE
 
@@ -579,6 +579,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DONNEES-INDICATEUR-RESEAU` | Le petit indicateur « Hors ligne — 3 modifications en attente », en bas à gauche. | `src/components/IndicateurReseau.tsx` |
 | `§DONNEES-INSTALLATION` | La lecture de la structure du document, et la création de ce qui manque. | `src/donnees/installation.ts` |
 | `§DONNEES-MAGASIN` | Le magasin : toutes les données de l'outil, en mémoire, et toutes les écritures. | `src/donnees/magasin.tsx` |
+| `§DONNEES-MAGASIN-HORS-ARBRE` | 0.72.1 : les réglages du logiciel s'affichent par-dessus l'outil, hors | `src/donnees/magasin.tsx` |
 | `§DONNEES-MODELE` | Les objets manipulés par l'interface, et leur lecture depuis les lignes Grist. | `src/donnees/modele.ts` |
 | `§DONNEES-MODIFIER` | La modification ordinaire d'une ligne, et sa trace champ par champ. | `src/donnees/actions.ts` |
 | `§DONNEES-NUMEROS-PROVISOIRES` | Numéros provisoires : négatifs et très grands, impossibles à confondre avec une vraie ligne. | `src/donnees/resilience.ts` |
