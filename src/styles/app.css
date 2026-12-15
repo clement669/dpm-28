@@ -8389,6 +8389,14 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .remplir-pour__liste button:hover, .remplir-pour__liste button:focus-visible { background: var(--background-alt-blue-france); }
 .procedure__texte .etiquette-champ { font-size: inherit; }
 /* Dans le PDF et à l'impression, un champ rempli n'est plus qu'un texte. */
+/* 0.76.0 — §CHAMP-A-REMPLIR : « [date de naissance] », bien visible, rempli d'un clic. */
+.etiquette-champ--aRemplir .etiquette-champ__corps { background: var(--background-contrast-yellow-tournesol); box-shadow: inset 0 0 0 1px var(--border-default-yellow-tournesol, #c8aa39); border-radius: 0.25rem; color: #3b3300; font-weight: 500; cursor: text; animation: champ-a-remplir 2.6s ease-in-out infinite; }
+.etiquette-champ--aRemplir .etiquette-champ__corps:hover { background: var(--background-contrast-yellow-tournesol-hover); }
+@keyframes champ-a-remplir { 0%, 100% { box-shadow: inset 0 0 0 1px #c8aa39; } 50% { box-shadow: inset 0 0 0 1px #c8aa39, 0 0 0 3px rgba(200, 170, 57, 0.25); } }
+.etiquette-champ__crochet { display: none; }
+.etiquette-champ__saisie { font: inherit; padding: 0 0.25rem; border: 0; border-radius: 0.25rem; outline: 2px solid var(--border-active-blue-france); background: #fff; color: inherit; }
+.export-pdf .etiquette-champ--aRemplir .etiquette-champ__corps { background: none !important; box-shadow: none !important; animation: none; padding: 0 !important; color: inherit !important; font: inherit !important; }
+.export-pdf .etiquette-champ__crochet { display: inline; }
 .export-pdf .etiquette-champ--valeur .etiquette-champ__corps { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; color: inherit !important; font: inherit !important; }
 @media print { .procedure__texte .etiquette-champ--valeur .etiquette-champ__corps { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; color: inherit !important; font: inherit !important; } }
 
@@ -8891,6 +8899,17 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .signature-trace__consigne kbd { margin-left: 0.5rem; padding: 0 0.35rem; border: 1px solid var(--border-default-grey); border-radius: 0.25rem; font-size: 0.75rem; }
 .signature-trace__cadre { position: fixed; border: 2px dashed var(--border-active-blue-france); border-radius: 0.25rem; background: rgba(0, 0, 145, 0.06); pointer-events: none; }
 .export-pdf .signature-ecrit__coin, .export-pdf .signature-ecrit__barre { display: none; }
+/* 0.76.0 — l'emplacement de signature d'un modèle, et le choix des mots à accorder (§MODELE-AUTEUR). */
+.signature-ecrit--vide.signature-ecrit--fil, .signature-ecrit--vide:not(.signature-ecrit--posee) { line-height: 1.4; }
+.signature-ecrit__emplacement { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; width: 100%; min-height: 2.5rem; padding: 0.375rem 0.75rem; border: 2px dashed #c8aa39; border-radius: 0.5rem; background: var(--background-contrast-yellow-tournesol); color: #3b3300; font: 500 0.875rem/1.3 Marianne, Arial, sans-serif; cursor: pointer; animation: champ-a-remplir 2.6s ease-in-out infinite; }
+.signature-ecrit__emplacement:hover { background: var(--background-contrast-yellow-tournesol-hover); }
+.export-pdf .signature-ecrit--vide { display: none; }
+@media print { .signature-ecrit--vide { display: none; } }
+.modele-auteur { margin: 0 0 1.5rem; padding: 0.75rem 1rem; border: 1px solid var(--border-default-grey); border-radius: 0.75rem; }
+.modele-auteur__titre { padding: 0 0.25rem; font-weight: 700; font-size: 0.875rem; }
+.modele-auteur__liste { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; gap: 0.25rem; max-height: 14rem; overflow-y: auto; }
+.modele-auteur__ajout { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.5rem; align-items: center; }
+.modele-auteur__ajout .fr-input { margin: 0; }
 /* 0.75.0 — le nom en toutes lettres et l'horodatage autour de la signature (§SIGNATURE-VUE). */
 .signature-ecrit__nom, .signature-ecrit__horo { display: block; white-space: nowrap; font-family: Marianne, Arial, sans-serif; line-height: 1.3; text-align: center; }
 .signature-ecrit__nom { font-size: 9pt; font-weight: 400; color: #161616; }

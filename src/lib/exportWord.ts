@@ -253,6 +253,8 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
   /** 0.72.0 (§SIGNATURE-POSTE) : la signature, décalée à 9 cm comme un bloc de signature. */
   const signature = (n: Noeud) => {
     const a = n.attrs as unknown as AttrsSignature;
+    // 0.76.0 : un emplacement « Signer ici » que personne n'a rempli ne s'imprime pas.
+    if (!a.email) return;
     const retrait = `<w:ind w:left="${Math.round(9 * TWIPS_CM)}"/>`;
     const img = ressources.signature?.(a);
     const cle = `signature:${JSON.stringify(a)}`;

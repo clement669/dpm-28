@@ -49,6 +49,24 @@ export interface OptionsFusion {
   date: Date;
   /** Version 0.20.0 : le numéro du registre du courrier départ (vide tant qu'il n'est pas enregistré). */
   reference?: string;
+  /** 0.76.0 (§CHAMP-AUTEUR) : qui écrit le document (champs « Mon nom »…, accords selon l'auteur). */
+  auteur?: Auteur;
+}
+
+/**
+ * §CHAMP-AUTEUR — 0.76.0 (souhait de Clément) : l'auteur du document, pour les champs qui le concernent
+ * (« Mon nom », « Ma fonction »…) et pour les accords qui se rapportent à lui (« je soussigné·e »).
+ * L'auteur est celui qui a créé le document : un collègue qui l'ouvre ne le voit pas changer de nom.
+ */
+export interface Auteur {
+  prenom: string;
+  nom: string;
+  fonction: string;
+  telephone: string;
+  courriel: string;
+  bureau: string;
+  /** « Féminin », « Masculin » ou vide (Agents, colonne Genre). */
+  genre: string;
 }
 
 const civiliteDe = (d: Destinataire): Civilite => d.fiche.responsable?.civilite ?? "";
@@ -70,7 +88,7 @@ export function enumerer(noms: string[]): string {
 // ---------------------------------------------------------------------------
 // Les champs
 
-export type GroupeChamp = "Destinataire" | "Formules" | "Établissement" | "Adresse" | "Courrier par commune" | "Divers" | "Tableur";
+export type GroupeChamp = "Destinataire" | "Formules" | "Établissement" | "Adresse" | "Courrier par commune" | "Divers" | "Auteur" | "Tableur";
 
 /** §COURRIERS-CHAMPS — La liste des champs : leur nom tel qu'on l'écrit, une aide et un exemple. */
 export interface Champ {
@@ -171,6 +189,14 @@ export const CHAMPS: Champ[] = [
     exemple: "2",
     valeur: (d) => (d.etablissements.length ? String(d.etablissements.length) : ""),
   },
+  // 0.76.0 (§CHAMP-AUTEUR) : l'auteur du document.
+  { nom: "Mon prénom", groupe: "Auteur", aide: "Le prénom de l'auteur du document.", exemple: "Claire", valeur: (_d, o) => o.auteur?.prenom ?? "" },
+  { nom: "Mon nom", groupe: "Auteur", aide: "Le nom de l'auteur, en capitales.", exemple: "MARTIN", valeur: (_d, o) => (o.auteur?.nom ?? "").toLocaleUpperCase("fr") },
+  { nom: "Mon nom complet", groupe: "Auteur", aide: "Prénom NOM de l'auteur du document.", exemple: "Claire MARTIN", valeur: (_d, o) => nomComplet(o.auteur) },
+  { nom: "Ma fonction", groupe: "Auteur", aide: "La fonction de l'auteur, accordée.", exemple: "Cheffe de bureau", valeur: (_d, o) => o.auteur?.fonction ?? "" },
+  { nom: "Mon téléphone", groupe: "Auteur", aide: "La ligne directe de l'auteur.", exemple: "02 36 15 11 00", valeur: (_d, o) => o.auteur?.telephone ?? "" },
+  { nom: "Mon courriel", groupe: "Auteur", aide: "L'adresse électronique de l'auteur.", exemple: "claire.martin@ac-orleans-tours.fr", valeur: (_d, o) => o.auteur?.courriel ?? "" },
+  { nom: "Mon bureau", groupe: "Auteur", aide: "Le bureau de l'auteur.", exemple: "Bureau 1D", valeur: (_d, o) => o.auteur?.bureau ?? "" },
   { nom: "Date", groupe: "Divers", aide: "La date du jour, en toutes lettres.", exemple: "3 décembre 2026", valeur: (_d, o) => dateEnLettres(o.date) },
   {
     nom: "Référence",
@@ -180,6 +206,11 @@ export const CHAMPS: Champ[] = [
     valeur: (_d, o) => o.reference ?? "",
   },
 ];
+
+/** « Claire MARTIN ». */
+export function nomComplet(a: Auteur | undefined): string {
+  return a ? `${a.prenom} ${a.nom.toLocaleUpperCase("fr")}`.trim() : "";
+}
 
 /** Quelques autres noms reconnus d'emblée (anciens modèles, fautes courantes). */
 const ALIAS: Record<string, string> = {
@@ -233,14 +264,22 @@ export const MOTIF_JETON = /«([^«»\n]{1,80})»|<<([^<>\n]{1,80})>>/g;
 export type Jeton =
   | { sorte: "texte"; brut: string }
   | { sorte: "champ"; champ: Champ; brut: string }
-  | { sorte: "vide"; brut: string } | { sorte: "accord"; feminin: string; masculin: string; brut: string } | { sorte: "inconnu"; nom: string; brut: string };
+  | { sorte: "vide"; brut: string }
+  /** auteur : 0.76.0, l'accord suit l'auteur du document (jeton « @soussignée|soussigné »), et non le destinataire. */
+  | { sorte: "accord"; feminin: string; masculin: string; brut: string; auteur?: boolean }
+  | { sorte: "inconnu"; nom: string; brut: string }
+  /** 0.76.0 (§CHAMP-A-REMPLIR) : un champ à remplir à la main (jeton « ?date de naissance »). */
+  | { sorte: "aRemplir"; nom: string; brut: string };
 
 export function lireJeton(interieur: string, correspondances: Correspondances = {}): Jeton {
   const brut = interieur;
-  const propre = nettoyer(interieur);
+  let propre = nettoyer(interieur);
+  if (propre.startsWith("?") && propre.length > 1) return { sorte: "aRemplir", nom: propre.slice(1).trim(), brut };
+  const auteur = propre.startsWith("@") && propre.includes("|");
+  if (auteur) propre = propre.slice(1).trim();
   if (propre.includes("|")) {
     const i = propre.indexOf("|");
-    return { sorte: "accord", feminin: propre.slice(0, i).trim(), masculin: propre.slice(i + 1).trim(), brut };
+    return { sorte: "accord", feminin: propre.slice(0, i).trim(), masculin: propre.slice(i + 1).trim(), brut, ...(auteur ? { auteur: true } : {}) };
   }
   const c = trouverChamp(propre, correspondances);
   if (c === "vide") return { sorte: "vide", brut };
@@ -303,6 +342,7 @@ export function valeurJeton(j: Jeton, d: Destinataire, o: OptionsFusion): string
     case "vide":
       return "";
     case "accord": {
+      if (j.auteur) return accordAuteur(j, o.auteur);
       const civ = civiliteDe(d);
       if (civ === "Madame") return j.feminin;
       if (civ === "Monsieur") return j.masculin;
@@ -315,7 +355,29 @@ export function valeurJeton(j: Jeton, d: Destinataire, o: OptionsFusion): string
     }
     case "texte":
       return `«${j.brut}»`;
+    case "aRemplir":
+      return `[${j.nom}]`;
   }
+}
+
+/** « soussignée », « soussigné », ou « soussigné·e » quand le genre de l'auteur n'est pas connu. */
+export function accordAuteur(j: { feminin: string; masculin: string }, a: Auteur | undefined): string {
+  if (a?.genre === "Féminin") return j.feminin;
+  if (a?.genre === "Masculin") return j.masculin;
+  if (j.feminin === j.masculin) return j.feminin;
+  return j.feminin.startsWith(j.masculin) ? `${j.masculin}·${j.feminin.slice(j.masculin.length)}` : `${j.feminin} ou ${j.masculin}`;
+}
+
+/**
+ * La valeur d'un jeton qui ne dépend d'aucun destinataire : les champs de l'auteur, les accords de
+ * l'auteur, les champs à remplir. null pour les autres (ils attendent « Remplir pour » ou le publipostage).
+ */
+export function valeurSansDestinataire(interieur: string, o: OptionsFusion): string | null {
+  const j = lireJeton(interieur);
+  if (j.sorte === "champ" && j.champ.groupe === "Auteur") return j.champ.valeur({} as Destinataire, o);
+  if (j.sorte === "accord" && j.auteur) return accordAuteur(j, o.auteur);
+  if (j.sorte === "aRemplir") return `[${j.nom}]`;
+  return null;
 }
 
 /** §COURRIERS-FUSION — Un texte, rempli pour un destinataire. */

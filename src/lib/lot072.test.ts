@@ -32,10 +32,13 @@ describe("signature manuscrite", () => {
     expect(g.pixels[(4 * l + 5) * 4 + 3]).toBe(255);
     expect(g.pixels[(4 * l + 5) * 4]).toBe(70);
   });
-  it("chez les autres, une ligne de texte ; jamais dans un modèle", () => {
+  it("chez les autres, une ligne de texte ; dans un modèle, la place seule", () => {
     expect(texteSignature({ nom: "Léa MARTIN", le: "2026-12-15" }, () => "15 décembre 2026")).toBe("Signé par Léa MARTIN le 15 décembre 2026");
     const doc = { type: "doc", content: [{ type: "paragraph" }, { type: "signature", attrs: { email: "a@b.fr", nom: "A", le: "2026-12-15", largeur: 4.5 } }] };
-    expect(documentPourModele(doc).content?.map((n) => n.type)).toEqual(["paragraph"]);
+    // 0.76.0 : la place reste, sans personne (un emplacement « Signer ici »).
+    const m = documentPourModele(doc).content!;
+    expect(m.map((n) => n.type)).toEqual(["paragraph", "signature"]);
+    expect(m[1].attrs).toMatchObject({ email: "", nom: "", le: "", largeur: 4.5 });
   });
   it("le Word : le texte sans l'image du poste", () => {
     const doc = { type: "doc", content: [{ type: "signature", attrs: { email: "a@b.fr", nom: "Léa MARTIN", le: "2026-12-15", largeur: 4.5 } }] };

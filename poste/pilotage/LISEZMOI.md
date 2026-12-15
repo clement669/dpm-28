@@ -78,6 +78,7 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   liste des fichiers liés dans fichiers-lies.json (seuls lisibles), relevé de date toutes les 4 s, envoi quand la
   date est stable (§POSTE-PILOTAGE-LIAISONS, §POSTE-LIAISONS) ; conflit : version jointe à côté + pause + notification ;
   versions précédentes dans la cellule Fichier (§PIECES-VERSIONS, réglage §POSTE-REGLAGE-VERSIONS).
+- **0.14.14 (15 déc. 2026)** : outil 0.76.0 (modèles adaptés à leur auteur, champs à remplir).
 - **0.14.13 (15 déc. 2026)** : outil 0.75.0 (nom et horodatage autour de la signature).
 - **0.14.12 (15 déc. 2026)** : outil 0.74.0 (signature tracée sur la page, scan nettoyé).
 - **0.14.11 (15 déc. 2026)** : outil 0.73.4 (PDF fidèle à l'écran, « Affaire suivie par » en gras).

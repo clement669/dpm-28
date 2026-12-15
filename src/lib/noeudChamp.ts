@@ -14,6 +14,9 @@ import { InputRule, JSONContent, Node, PasteRule } from "@tiptap/core";
 import { LigneRiche, lireJeton, lireTexteRiche, MOTIF_JETON, Segment } from "./publipostage";
 
 const MOTIFS_SAISIE = [/«([^«»\n]{1,80})»$/, /<<([^<>\n]{1,80})>>$/, /\{([^{}\n]{1,80})\}$/];
+/** 0.76.0 (§CHAMP-A-REMPLIR) : « [[date de naissance]] », tapé ou collé, devient un champ à remplir. */
+const A_REMPLIR_SAISIE = /\[\[([^[\]\n]{1,60})\]\]$/;
+const A_REMPLIR_COLLAGE = /\[\[([^[\]\n]{1,60})\]\]/g;
 const MOTIFS_COLLAGE = [/«([^«»\n]{1,80})»/g, /<<([^<>\n]{1,80})>>/g, /\{([^{}\n]{1,80})\}/g];
 
 /** Une accolade n'a pas l'usage d'un guillemet : « {texte} » n'est un champ que s'il est connu, ou un accord. */
@@ -46,28 +49,34 @@ export const NoeudChampBase = Node.create({
     return `«${node.attrs.jeton}»`;
   },
   addInputRules() {
-    return MOTIFS_SAISIE.map(
-      (find) =>
-        new InputRule({
-          find,
-          handler: ({ state, range, match }) => {
-            if (!champAccepte(match[1], find)) return null;
-            state.tr.replaceWith(range.from, range.to, this.type.create({ jeton: match[1] }));
-          },
-        }),
-    );
+    return [
+      ...MOTIFS_SAISIE.map(
+        (find) =>
+          new InputRule({
+            find,
+            handler: ({ state, range, match }) => {
+              if (!champAccepte(match[1], find)) return null;
+              state.tr.replaceWith(range.from, range.to, this.type.create({ jeton: match[1] }));
+            },
+          }),
+      ),
+      new InputRule({ find: A_REMPLIR_SAISIE, handler: ({ state, range, match }) => void state.tr.replaceWith(range.from, range.to, this.type.create({ jeton: `?${match[1].trim()}` })) }),
+    ];
   },
   addPasteRules() {
-    return MOTIFS_COLLAGE.map(
-      (find) =>
-        new PasteRule({
-          find,
-          handler: ({ state, range, match }) => {
-            if (!champAccepte(match[1], find)) return null;
-            state.tr.replaceWith(range.from, range.to, this.type.create({ jeton: match[1] }));
-          },
-        }),
-    );
+    return [
+      ...MOTIFS_COLLAGE.map(
+        (find) =>
+          new PasteRule({
+            find,
+            handler: ({ state, range, match }) => {
+              if (!champAccepte(match[1], find)) return null;
+              state.tr.replaceWith(range.from, range.to, this.type.create({ jeton: match[1] }));
+            },
+          }),
+      ),
+      new PasteRule({ find: A_REMPLIR_COLLAGE, handler: ({ state, range, match }) => void state.tr.replaceWith(range.from, range.to, this.type.create({ jeton: `?${match[1].trim()}` })) }),
+    ];
   },
 });
 

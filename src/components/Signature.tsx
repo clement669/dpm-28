@@ -375,11 +375,39 @@ function Mentions({ a, ou }: { a: AttrsSignature; ou: "dessus" | "dessous" | "ce
 export function VueSignature({ node, selected, editor, updateAttributes, getPos }: NodeViewProps) {
   const a = node.attrs as AttrsSignature;
   const m = useMagasin();
-  const moi = (m.moi?.email ?? m.session.email).trim().toLowerCase() === a.email.trim().toLowerCase();
+  const monEmail = m.moi?.email ?? m.session.email;
+  const moi = monEmail.trim().toLowerCase() === a.email.trim().toLowerCase();
   const s = useMaSignature(moi ? a.email : "");
+  const maSignature = useMaSignature(a.email ? "" : monEmail);
+  const [fenetre, setFenetre] = useState(false);
   // Pendant un glisser : la place et la taille suivent la souris ; le document n'est changé qu'au lâcher.
   const [vol, setVol] = useState<{ gauche: number; haut: number; largeur: number } | null>(null);
   const depart = useRef<{ x: number; y: number; gauche: number; haut: number; largeur: number; coin: boolean; echelle: number } | null>(null);
+  // 0.76.0 (§MODELE-AUTEUR) : l'emplacement de signature d'un document né d'un modèle. Un clic, et c'est signé.
+  if (!a.email) {
+    const signer = () => {
+      const t = new Date();
+      updateAttributes({ email: monEmail, nom: nomEnToutesLettres(m.moi) || monEmail, le: aujourdhuiIso(), heure: `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}` });
+    };
+    const bouton = (
+      <button
+        type="button"
+        className="signature-ecrit__emplacement"
+        disabled={!editor.isEditable}
+        onPointerDown={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => (maSignature ? signer() : setFenetre(true))}
+      >
+        <span className="fr-icon-quill-pen-line fr-icon--sm" aria-hidden="true" /> Signer ici
+      </button>
+    );
+    return (
+      <NodeViewWrapper as="div" className={`signature-ecrit signature-ecrit--vide${a.gauche != null ? " signature-ecrit--posee" : ""}${selected ? " est-choisie" : ""}`}>
+        {a.gauche != null ? <div className="signature-ecrit__place" style={{ left: `${a.gauche}cm`, top: `${a.haut ?? 0}cm`, width: `${a.largeur || 4.5}cm` }}>{bouton}</div> : bouton}
+        {fenetre && createPortal(<FenetreSignature email={monEmail} onFermer={() => setFenetre(false)} onEnregistree={() => window.setTimeout(signer, 0)} />, document.body)}
+      </NodeViewWrapper>
+    );
+  }
   if (a.gauche != null) {
     const place = vol ?? { gauche: Number(a.gauche) || 0, haut: Number(a.haut) || 0, largeur: Number(a.largeur) || 4.5 };
     const modifiable = editor.isEditable;

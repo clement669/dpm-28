@@ -428,7 +428,9 @@ export function FenetreNouveauDocument({ onFermer }: { onFermer: () => void }) {
         : (MODELES_DOCUMENT.find((x) => x.id === modele) ?? MODELES_DOCUMENT[0]).doc;
       // 0.52.0 : dans un courrier, l'affaire est suivie d'office par qui le crée (comme dans Courriers).
       const moi = m.moiReel?.email;
-      const depart = JSON.stringify(moi ? { ...choisi, content: choisi.content?.map((n) => (n.type === "enTete" ? { ...n, attrs: { ...n.attrs, suivis: [moi] } } : n)) } : choisi);
+      // 0.76.0 (§CHAMP-AUTEUR) : le document retient son auteur, pour ses champs « Mon nom »… et ses accords.
+      const signe = moi ? { ...choisi, attrs: { ...(choisi.attrs ?? {}), auteur: moi } } : choisi;
+      const depart = JSON.stringify(moi ? { ...signe, content: choisi.content?.map((n) => (n.type === "enTete" ? { ...n, attrs: { ...n.attrs, suivis: [moi] } } : n)) } : choisi);
       const quand = Math.floor(Date.now() / 1000);
       const id = await m.creer(
         "Procedures",

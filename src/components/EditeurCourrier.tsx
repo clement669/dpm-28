@@ -37,6 +37,7 @@ import { createPortal } from "react-dom";
 import { normaliser } from "../lib/annuaire";
 import {
   Champ, CHAMPS, cleChamp, Correspondances, Destinataire, ecrireTexteRiche, fusionner, GroupeChamp, Jeton, LigneRiche, lireJeton, lireTexteRiche, MOTIF_JETON, OptionsFusion, Segment, suggestion,
+  valeurSansDestinataire,
 } from "../lib/publipostage";
 import { ContexteSuggestion, lireUsage, noterUsage, suggerer } from "../lib/suggestions";
 import { Fenetre } from "./Fenetre";
@@ -79,7 +80,8 @@ export const EditeurContexte = createContext<ContexteEditeur>({
 
 /** La valeur d'un champ pour le destinataire, sur une ligne. */
 export function valeurEnLigne(jeton: string, ctx: ContexteEditeur): string | null {
-  if (!ctx.destinataire) return null;
+  // 0.76.0 : les champs de l'auteur et les champs à remplir n'attendent pas de destinataire.
+  if (!ctx.destinataire) return valeurSansDestinataire(jeton, ctx.options);
   return fusionner(`«${jeton}»`, ctx.destinataire, ctx.options, ctx.correspondances).replace(/\n+/g, " · ");
 }
 
@@ -124,18 +126,66 @@ export const NoeudChamp = NoeudChampBase.extend({
 });
 
 /** L'étiquette d'un champ, telle qu'on la voit dans le texte, et sa bulle au clic. */
-export function VueChamp({ node, updateAttributes, deleteNode, selected, editor }: ReactNodeViewProps) {
+export function VueChamp({ node, updateAttributes, deleteNode, selected, editor, getPos }: ReactNodeViewProps) {
   const ctx = useContext(EditeurContexte);
   const jeton = String(node.attrs.jeton ?? "");
   const j = lireJetonCtx(jeton, ctx);
   const [ouvert, setOuvert] = useState(false);
+  const [saisie, setSaisie] = useState<string | null>(null);
+  const fait = useRef(false);
   const ancre = useRef<HTMLButtonElement>(null);
-  const valeur = ctx.valeurs ? valeurEnLigne(jeton, ctx) : null;
+  // §CHAMP-A-REMPLIR — 0.76.0 (souhait de Clément) : « né le [date de naissance] ». Bien visible ; un clic
+  // ouvre une petite saisie, et ce qu'on tape prend sa place, sans rien sélectionner ni effacer.
+  if (j.sorte === "aRemplir") {
+    const remplir = (texte: string) => {
+      // Une seule fois : la saisie qui disparaît perd aussi le focus, et redemanderait le remplacement.
+      if (fait.current) return;
+      setSaisie(null);
+      const pos = typeof getPos === "function" ? getPos() : undefined;
+      if (!texte.trim() || typeof pos !== "number") return void editor.commands.focus();
+      fait.current = true;
+      editor.chain().focus().insertContentAt({ from: pos, to: pos + node.nodeSize }, texte).run();
+    };
+    return (
+      <NodeViewWrapper as="span" data-jeton={jeton} className={`etiquette-champ etiquette-champ--aRemplir${selected ? " est-choisie" : ""}`} data-drag-handle="">
+        {saisie !== null ? (
+          <input
+            className="etiquette-champ__saisie"
+            autoFocus
+            value={saisie}
+            placeholder={j.nom}
+            aria-label={`Remplir : ${j.nom}`}
+            size={Math.max(8, Math.max(saisie.length, j.nom.length) + 1)}
+            onChange={(e) => setSaisie(e.target.value)}
+            onKeyDown={(e) => {
+              e.stopPropagation();
+              if (e.key === "Enter") { e.preventDefault(); remplir(saisie); }
+              if (e.key === "Escape") { e.preventDefault(); setSaisie(null); editor.commands.focus(); }
+            }}
+            onBlur={() => remplir(saisie)}
+          />
+        ) : (
+          <button
+            type="button"
+            className="etiquette-champ__corps"
+            title={editor.isEditable ? `À remplir : ${j.nom}. Cliquez et tapez.` : `À remplir : ${j.nom}`}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => editor.isEditable && setSaisie("")}
+          >
+            <span className="etiquette-champ__crochet">[</span>{j.nom}<span className="etiquette-champ__crochet">]</span>
+          </button>
+        )}
+      </NodeViewWrapper>
+    );
+  }
+  // 0.76.0 : les champs de l'auteur montrent toujours leur valeur (§CHAMP-AUTEUR).
+  const valeur = ctx.valeurs ? valeurEnLigne(jeton, ctx) : valeurSansDestinataire(jeton, ctx.options);
   const nom = j.sorte === "accord" ? `${j.feminin} / ${j.masculin}` : j.sorte === "champ" ? j.champ.nom : j.sorte === "inconnu" ? j.nom : jeton;
   const vide = valeur !== null && !valeur.trim();
   const sorte = j.sorte === "vide" ? "champ" : j.sorte;
   const description =
     j.sorte === "champ" ? `${j.champ.groupe === "Tableur" ? "Colonne" : "Champ"} « ${j.champ.nom} »${valeur !== null ? ` : ${valeur || "vide pour ce destinataire"}` : ""}` :
+    j.sorte === "accord" && j.auteur ? `Accord selon l'auteur du document : « ${j.feminin} » ou « ${j.masculin} »` :
     j.sorte === "accord" ? `Accord : « ${j.feminin} » ou « ${j.masculin} » selon la civilité` :
     j.sorte === "vide" ? `Champ « ${jeton} », laissé vide` :
     `Champ inconnu « ${jeton} » : cliquez pour le corriger`;
@@ -153,6 +203,7 @@ export function VueChamp({ node, updateAttributes, deleteNode, selected, editor 
         onClick={() => editor.isEditable && setOuvert(!ouvert)}
       >
         {j.sorte === "accord" && valeur === null && <span className="etiquette-champ__icone fr-icon-parent-line" aria-hidden="true" />}
+        {((j.sorte === "accord" && j.auteur) || (j.sorte === "champ" && j.champ.groupe === "Auteur")) && <span className="etiquette-champ__icone fr-icon-user-line" aria-hidden="true" />}
         {j.sorte === "inconnu" && <span className="etiquette-champ__icone fr-icon-question-line" aria-hidden="true" />}
         {valeur !== null ? (vide ? nom : valeur) : nom}
       </button>
@@ -225,7 +276,7 @@ function useFermeture(boite: RefObject<HTMLElement | null>, onFermer: () => void
   }, [boite, aussi]);
 }
 
-const GROUPES: GroupeChamp[] = ["Destinataire", "Formules", "Établissement", "Adresse", "Courrier par commune", "Divers"];
+const GROUPES: GroupeChamp[] = ["Destinataire", "Formules", "Établissement", "Adresse", "Courrier par commune", "Auteur", "Divers"];
 
 /** La liste des champs, groupée, pour un menu déroulant (les colonnes du tableur d'abord, s'il y en a). */
 function OptionsChamps() {
@@ -339,7 +390,11 @@ function BulleChamp({ ancre, jeton, onFermer, onChanger, onRetirer }: { ancre: R
 // ---------------------------------------------------------------------------
 // Le menu qui s'ouvre en tapant « { » ou « « »
 
-type Proposition = { sorte: "champ"; champ: Champ; raison?: string } | { sorte: "accord"; feminin: string; masculin: string } | { sorte: "aide-accord" };
+type Proposition = { sorte: "champ"; champ: Champ; raison?: string } | { sorte: "accord"; feminin: string; masculin: string; auteur?: boolean } | { sorte: "aide-accord" } | { sorte: "aRemplir"; nom: string };
+
+/** Le jeton qu'une proposition insère. */
+const jetonDe = (p: Exclude<Proposition, { sorte: "aide-accord" }>) =>
+  p.sorte === "accord" ? `${p.auteur ? "@" : ""}${p.feminin}|${p.masculin}` : p.sorte === "aRemplir" ? `?${p.nom}` : p.champ.nom;
 
 /**
  * Les champs qui répondent à ce qu'on tape. Sans rien tapé, l'ordre est celui des suggestions du
@@ -350,8 +405,10 @@ export function propositions(requete: string, contexte?: ContexteSuggestion, enP
   // « « » suivi d'une espace : c'est un guillemet de citation, pas un champ.
   if (/^[\s\u00a0\u202f]/.test(requete)) return [];
   if (requete.includes("|")) {
-    const [f, m] = requete.split("|").map((x) => x.trim());
-    return f && m ? [{ sorte: "accord", feminin: f, masculin: m }] : [{ sorte: "aide-accord" }];
+    // 0.76.0 : « @soussignée|soussigné », un accord selon l'auteur du document (§CHAMP-AUTEUR).
+    const auteur = requete.trim().startsWith("@");
+    const [f, m] = requete.trim().replace(/^@/, "").split("|").map((x) => x.trim());
+    return f && m ? [{ sorte: "accord", feminin: f, masculin: m, ...(auteur ? { auteur: true } : {}) }] : [{ sorte: "aide-accord" }];
   }
   const classement = contexte ? suggerer(contexte) : CHAMPS.map((c) => ({ champ: c, score: 0, raison: "" }));
   const rang = new Map(classement.map((x, i) => [x.champ.nom, i]));
@@ -368,7 +425,9 @@ export function propositions(requete: string, contexte?: ContexteSuggestion, enP
     .sort((a, b) => a.note - b.note || (rang.get(a.c.nom) ?? -1) - (rang.get(b.c.nom) ?? -1));
   const r: Proposition[] = notes.map((x) => ({ sorte: "champ", champ: x.c, raison: raison.get(x.c.nom) }));
   if ("accord".startsWith(q)) r.push({ sorte: "aide-accord" });
-  return r.slice(0, 12);
+  // 0.76.0 (§CHAMP-A-REMPLIR) : ce qu'on a tapé, en champ à remplir à la main.
+  const nom = requete.trim().replace(/^\?/, "").trim();
+  return nom ? [...r.slice(0, 11), { sorte: "aRemplir", nom }] : r.slice(0, 12);
 }
 
 /** Le contexte figé d'un éditeur (destinataires, modèles…), que l'éditeur complète avec la position du curseur. */
@@ -419,7 +478,7 @@ function extensionSuggestion(pont: RefObject<Pont>, contexte: RefObject<(() => C
           },
           command: ({ editor, range, props }) => {
             if (props.sorte === "aide-accord") return;
-            const jeton = props.sorte === "accord" ? `${props.feminin}|${props.masculin}` : props.champ.nom;
+            const jeton = jetonDe(props);
             editor.chain().focus().deleteRange(range).insertContent({ type: "champ", attrs: { jeton } }).run();
             if (props.sorte === "champ" && props.champ.groupe !== "Tableur") noterUsage(props.champ.nom);
           },
@@ -458,11 +517,11 @@ function MenuSuggestion({ etat, indice, onIndice }: { etat: EtatSuggestion; indi
           if (p.sorte === "aide-accord")
             return (
               <li key="accord" data-indice={i} className={`menu-champs__aide${choisi ? " est-choisi" : ""}`} role="option" aria-selected={choisi} onMouseEnter={() => onIndice(i)}>
-                <span className="fr-icon-parent-line fr-icon--sm" aria-hidden="true" /> <span><strong>Un accord ?</strong> Tapez la forme féminine, une barre, puis la masculine : <kbd>chère|cher</kbd></span>
+                <span className="fr-icon-parent-line fr-icon--sm" aria-hidden="true" /> <span><strong>Un accord ?</strong> Tapez la forme féminine, une barre, puis la masculine : <kbd>chère|cher</kbd> (selon le destinataire), <kbd>@soussignée|soussigné</kbd> (selon l'auteur)</span>
               </li>
             );
-          const jeton = p.sorte === "accord" ? `${p.feminin}|${p.masculin}` : p.champ.nom;
-          const valeur = valeurEnLigne(jeton, ctx);
+          const jeton = jetonDe(p);
+          const valeur = p.sorte === "aRemplir" ? null : valeurEnLigne(jeton, ctx);
           return (
             <li
               key={jeton}
@@ -476,9 +535,9 @@ function MenuSuggestion({ etat, indice, onIndice }: { etat: EtatSuggestion; indi
                 etat.choisir(p);
               }}
             >
-              <span className={`menu-champs__nom menu-champs__nom--${p.sorte}`}>{p.sorte === "accord" ? `${p.feminin} / ${p.masculin}` : p.champ.nom}</span>
+              <span className={`menu-champs__nom menu-champs__nom--${p.sorte}`}>{p.sorte === "accord" ? `${p.feminin} / ${p.masculin}` : p.sorte === "aRemplir" ? `[${p.nom}]` : p.champ.nom}</span>
               <span className="menu-champs__exemple">
-                {p.sorte === "accord" ? "Accord selon la civilité" : valeur !== null ? valeur || "vide pour ce destinataire" : p.champ.exemple.replace(/\n/g, " · ")}
+                {p.sorte === "aRemplir" ? "À remplir à la main, d'un clic" : p.sorte === "accord" ? (p.auteur ? "Accord selon l'auteur du document" : "Accord selon la civilité") : valeur !== null ? valeur || "vide pour ce destinataire" : p.champ.exemple.replace(/\n/g, " · ")}
               </span>
               {p.sorte === "champ" && (p.raison ? <span className="menu-champs__raison" title="Pourquoi cette proposition">✦ {p.raison}</span> : <span className="menu-champs__groupe">{p.champ.groupe}</span>)}
             </li>

@@ -23,6 +23,8 @@ Un document bien rodé (une convocation, un compte rendu type, une note récurre
 
 Le modèle garde tout : titres, mise en page, en-tête, images, champs et signature. Il est proposé en tête de **Nouveau document**, sous « Les modèles de l'équipe ». Les personnes qui suivent l'affaire dans l'en-tête et la liste du publipostage ne passent pas dans le modèle.
 
+Avant d'enregistrer, la fenêtre propose de rendre le modèle **adaptable à son auteur** : les mots qui s'accordent avec vous dans les phrases où vous dites « je » (« je soussigné », « né le », « je suis ravi »…) et vos coordonnées écrites en toutes lettres (votre nom, votre téléphone, votre courriel). Cochez ceux à changer en champs : dans chaque nouveau document, « soussigné » s'écrira « soussignée » sous la plume d'une collègue (d'après le genre de sa fiche Agents), et ce seront ses coordonnées. Un mot oublié s'ajoute à la main (masculin et féminin, le féminin est deviné). Une signature posée dans le document devient un emplacement **Signer ici**, que l'auteur de chaque nouveau document remplit d'un clic.
+
 Un document né d'un modèle s'en souvient : **Enregistrer comme modèle** propose alors de **mettre ce modèle à jour** avec vos améliorations, ou de le **retirer**. Le document lui-même ne change jamais.
 
 ## Écrire ensemble {#ensemble}
@@ -78,6 +80,10 @@ Le reste (signataire, destinataire, objet) s'écrit comme du texte : alignez-le 
 Tapez **/** (ou cliquez sur **Champ** dans le ruban) : un menu propose les champs de [Courriers](aide:courriers#champs), les mêmes que dans un modèle Word : **Formule d'appel** (« Madame la Directrice »), **Établissement**, **Commune**, **de + commune**, **Adresse postale**, **Fonction**, **UAI**… Tapez quelques lettres pour filtrer (« /comm »), puis **Entrée**. Le champ se pose comme une étiquette, qu'on déplace ou qu'on efface comme un mot. Les accords (« chère|cher ») et les champs tapés entre « » ou { } marchent aussi. La barre ne s'ouvre qu'en début de mot : « et/ou » ou « 12/03 » restent du texte.
 
 Le bouton **Champs**, à côté de **Publiposter**, ouvre la palette de Courriers en panneau flottant : les champs suggérés à l'endroit du curseur, des **blocs** tout faits (formule d'appel, formule de politesse, établissements concernés, vos coordonnées, pièces jointes) et tous les champs. Un clic insère au curseur ; on peut aussi glisser un champ ou un bloc sur la page. En bas, **Enregistrer comme modèle de courrier** range le document parmi les modèles de l'équipe (dans Courriers comme dans Rédiger) ; **Mettre à jour « … »** remplace le modèle d'origine. L'en-tête reste celui du papier de la division ; titres, images et couleurs ne passent pas dans le modèle.
+
+**Les champs de l'auteur** (dans le menu, groupe « Auteur ») : **Mon prénom**, **Mon nom**, **Mon nom complet** (Prénom NOM), **Ma fonction**, **Mon téléphone**, **Mon courriel**, **Mon bureau**. L'auteur est la personne qui a créé le document : un collègue qui l'ouvre voit toujours votre nom. Un accord selon l'auteur s'écrit avec un **@** : `@soussignée|soussigné`.
+
+**Les champs à remplir** : tapez `[[date de naissance]]`, ou tapez des mots dans le menu des champs puis choisissez **[…] À remplir**. Le champ s'affiche en jaune, bien visible ; un clic dessus, et ce que vous tapez prend sa place (**Entrée** pour valider, **Échap** pour laisser). Oublié, il sort entre crochets dans le Word et le PDF : « [date de naissance] ».
 
 **Remplir pour…**, à côté, choisit dans l'annuaire l'école, l'établissement ou la mairie à qui vous écrivez : chaque champ prend aussitôt sa valeur, à l'écran, dans le **Word** et dans le **PDF**. Le choix est celui de tout le document, pour toute l'équipe. **Ne plus remplir** remontre le nom des champs. Un champ inconnu (en rouge) se relie d'un clic à un champ connu.
 

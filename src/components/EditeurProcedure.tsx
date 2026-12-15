@@ -39,7 +39,8 @@ import { couleurCurseur, DOCUMENT_VIDE, Presence, presencesActives, Procedure, t
 import { Remarque } from "../lib/redaction";
 import { Ancre, BulleCorrection, useCorrecteur } from "./Correcteur";
 import { ContexteEditeur, EditeurContexte, useMenuChamps, VueChamp } from "./EditeurCourrier";
-import { Champ, cleChamp, composerDestinataires, Correspondances, fusionner } from "../lib/publipostage";
+import { Champ, cleChamp, composerDestinataires, Correspondances, fusionner, valeurSansDestinataire } from "../lib/publipostage";
+import { useAuteurDocument } from "./AuteurDocument";
 import type { Fiche } from "../lib/annuaire";
 import { avecTableur, champColonne, colonnesChamps, TableurDocument } from "../lib/tableurDocument";
 import type { EtatPublipostage } from "../lib/publipostageEcrit";
@@ -113,7 +114,8 @@ function useContexteChamps(editor: Editor | null): ContexteEditeur {
   // Le tableur se compare par référence : il ne change qu'à l'import.
   const tableur = useEditorState({ editor, selector: ({ editor: e }) => (e?.state.doc.attrs.tableur as TableurDocument | null) ?? null });
   const fiches = useFichesAnnuaire();
-  const options = useMemo(() => ({ maireAuMasculin: masculin, date: new Date(), reference }), [masculin, reference]);
+  const auteur = useAuteurDocument(editor);
+  const options = useMemo(() => ({ maireAuMasculin: masculin, date: new Date(), reference, auteur }), [masculin, reference, auteur]);
   const destinataire = useMemo(() => {
     const f = dest && fiches.find((x) => x.cle === dest.cle);
     if (!f) return null;
@@ -725,7 +727,7 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
   const echelle = useEchelleEnTete(reglages);
   const champs = useContexteChamps(editor);
   enPlusRef.current = champs.enPlus ?? [];
-  valeurChampRef.current = (j) => (champs.destinataire ? fusionner(`«${j}»`, champs.destinataire, champs.options, champs.correspondances) : `«${j}»`);
+  valeurChampRef.current = (j) => (champs.destinataire ? fusionner(`«${j}»`, champs.destinataire, champs.options, champs.correspondances) : (valeurSansDestinataire(j, champs.options) ?? `«${j}»`));
   return (
     <div ref={echelle} className="procedure__editeur" style={styleFeuille(reglages)}>
       <EditeurContexte.Provider value={champs}>

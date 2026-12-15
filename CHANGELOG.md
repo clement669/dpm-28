@@ -6,6 +6,19 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.76.0 — modèles qui s'adaptent à leur auteur, champs à remplir (15 décembre 2026)
+
+- Champs de l'auteur : Mon prénom, Mon nom, Mon nom complet (Prénom NOM), Ma fonction, Mon
+  téléphone, Mon courriel, Mon bureau. L'auteur est qui a créé le document ; un collègue qui l'ouvre
+  ne le voit pas changer. Aussi au publipostage, au Word et au PDF.
+- Champs à remplir (idée de Clément) : « né le [date de naissance] ». En jaune, bien visibles ; un
+  clic, on tape, le texte prend leur place. `[[…]]` au clavier, ou « À remplir » dans le menu des champs.
+- Accords selon l'auteur : `@soussignée|soussigné`. À l'enregistrement d'un modèle, la fenêtre
+  propose les mots qui s'accordent avec l'auteur (dans les phrases en « je ») et ses coordonnées
+  écrites en toutes lettres ; seuls les mots cochés deviennent des champs, et l'on peut en ajouter.
+- Une signature posée dans un modèle devient un emplacement « Signer ici », rempli d'un clic par
+  l'auteur de chaque nouveau document (rien ne s'imprime tant qu'il est vide).
+
 ## 0.75.0 — nom et horodatage de la signature (15 décembre 2026)
 
 - Signer : le nom en toutes lettres (Prénom NOM) au-dessus, en dessous ou sur la signature, et un

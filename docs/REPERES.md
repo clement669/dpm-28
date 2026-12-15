@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1008 repères, en 126 domaines.
+1012 repères, en 126 domaines.
 
 ## ACADEMIE
 
@@ -305,6 +305,9 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§CHAMP-A-REMPLIR` | 0.76.0 (souhait de Clément) : « né le [date de naissance] ». Bien visible ; un clic | `src/components/EditeurCourrier.tsx` |
+| `§CHAMP-AUTEUR` | 0.76.0 (souhait de Clément) : l'auteur du document, pour les champs qui le concernent | `src/lib/publipostage.ts` |
+| `§CHAMP-AUTEUR-LIEN` | 0.76.0 : l'auteur d'un document (§CHAMP-AUTEUR), tiré de la fiche Agents. | `src/components/AuteurDocument.ts` |
 | `§CHAMP-COURRIELS` | Version 0.53.0 : l'onglet « Courriels ». Un objet et un message à part, qui | `src/components/PublipostageEcrit.tsx` |
 | `§CHAMP-EN-DUR` | Les valeurs d'un tableur écrites en toutes lettres dans un texte (« 24 élèves » | `src/lib/tableurDocument.ts` |
 | `§CHAMP-EN-DUR-ECRIT` | « En faire une variable ? » : dans un document rempli pour un destinataire | `src/components/PublipostageEcrit.tsx` |
@@ -896,6 +899,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§MODELE-AUTEUR` | 0.76.0 (idée de Clément) : à l'enregistrement d'un modèle, ce qui se rapporte à son | `src/lib/modeleAuteur.ts` |
 | `§MODELE-CORRECTEUR` | Lot 18 : un mot du dictionnaire de la division. | `src/donnees/modele.ts` |
 | `§MODELE-PROCEDURE` | Version 0.20.2 : une procédure de la bibliothèque. | `src/donnees/modele.ts` |
 | `§MODELE-REGISTRE` | Lot 16 (0.20.0) : une ligne du registre du courrier départ. | `src/donnees/modele.ts` |

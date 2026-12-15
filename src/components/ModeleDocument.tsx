@@ -12,8 +12,10 @@
  * l'en-tête, le tableur et la liste du publipostage) n'est pas gardé dans le modèle.
  */
 import type { Editor, JSONContent } from "@tiptap/core";
-import { FormEvent, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
+import { appliquerRemplacements, detecterRemplacements, femininProbable, Remplacement, remplacementManuel } from "../lib/modeleAuteur";
+import { useAuteurDocument } from "./AuteurDocument";
 import { Fenetre } from "./Fenetre";
 
 /** Le document à garder comme modèle : sans ce qui n'appartient qu'à lui. */
@@ -22,11 +24,15 @@ export function documentPourModele(doc: JSONContent): JSONContent {
   delete attrs.tableur;
   delete attrs.publipostage;
   delete attrs.modeleDocument;
+  delete attrs.auteur;
   return {
     ...doc,
     attrs,
-    // 0.72.0 : une signature (§SIGNATURE-POSTE) ne passe jamais dans un modèle.
-    content: doc.content?.filter((n) => n.type !== "signature").map((n) => (n.type === "enTete" ? { ...n, attrs: { ...n.attrs, suivis: [] } } : n)),
+    // 0.72.0 : une signature (§SIGNATURE-POSTE) ne passe jamais dans un modèle. 0.76.0 : sa place, oui ;
+    // elle devient un emplacement « Signer ici », que l'auteur de chaque nouveau document remplit d'un clic.
+    content: doc.content?.map((n) =>
+      n.type === "enTete" ? { ...n, attrs: { ...n.attrs, suivis: [] } } : n.type === "signature" ? { ...n, attrs: { ...n.attrs, email: "", nom: "", le: "", heure: "" } } : n,
+    ),
   };
 }
 
@@ -48,6 +54,22 @@ export function FenetreModeleDocument({ editeur, titreDocument, onFermer }: { ed
   const [etat, setEtat] = useState<"" | "envoi" | "fait" | "retire">("");
   const [erreur, setErreur] = useState("");
   const [retirer, setRetirer] = useState(false);
+  // 0.76.0 (§MODELE-AUTEUR) : ce qui se rapporte à l'auteur, proposé en champs.
+  const auteur = useAuteurDocument(editeur);
+  const detectes = useMemo(() => detecterRemplacements(editeur.getJSON(), auteur), [editeur, auteur]);
+  const [manuels, setManuels] = useState<Remplacement[]>([]);
+  const [coches, setCoches] = useState<Set<string>>(() => new Set(detectes.filter((r) => r.conseille).map((r) => r.cle)));
+  const [mot, setMot] = useState({ masculin: "", feminin: "" });
+  const tous = [...detectes, ...manuels];
+  const choisis = tous.filter((r) => coches.has(r.cle));
+  const cocher = (cle: string, oui: boolean) => setCoches((s) => { const n = new Set(s); if (oui) n.add(cle); else n.delete(cle); return n; });
+  const ajouterMot = () => {
+    if (!mot.masculin.trim() || !mot.feminin.trim()) return;
+    const r = remplacementManuel(editeur.getJSON(), mot.masculin, mot.feminin);
+    setManuels((l) => [...l.filter((x) => x.cle !== r.cle), r]);
+    cocher(r.cle, true);
+    setMot({ masculin: "", feminin: "" });
+  };
 
   const enregistrer = async (nouveau: boolean, e?: FormEvent) => {
     e?.preventDefault();
@@ -62,7 +84,7 @@ export function FenetreModeleDocument({ editeur, titreDocument, onFermer }: { ed
         Destinataires: "",
         ParCommune: false,
         Objet: nouveau ? description.trim() : (description.trim() || origine?.objet || ""),
-        Texte: JSON.stringify(documentPourModele(editeur.getJSON())),
+        Texte: JSON.stringify(appliquerRemplacements(documentPourModele(editeur.getJSON()), choisis)),
         Signature: "",
         Fichier: null,
         NomFichier: "",
@@ -145,6 +167,36 @@ export function FenetreModeleDocument({ editeur, titreDocument, onFermer }: { ed
           </label>
           <input id="md-description" className="fr-input" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={140} />
         </div>
+        <fieldset className="modele-auteur">
+          <legend className="modele-auteur__titre">
+            <span className="fr-icon-user-line fr-icon--sm" aria-hidden="true" /> S'adapter à l'auteur de chaque nouveau document
+          </legend>
+          <p className="fr-text--xs texte-discret fr-mb-1w">
+            Les mots cochés deviennent des champs : « soussigné » s'écrira « soussignée » sous la plume d'une collègue, et vos coordonnées seront celles de qui crée le document.
+          </p>
+          {tous.length ? (
+            <ul className="modele-auteur__liste">
+              {tous.map((r) => (
+                <li key={r.cle} className="fr-checkbox-group fr-checkbox-group--sm">
+                  <input type="checkbox" id={`ma-${r.cle}`} checked={coches.has(r.cle)} onChange={(e) => cocher(r.cle, e.target.checked)} />
+                  <label className="fr-label" htmlFor={`ma-${r.cle}`}>
+                    <span>
+                      {r.sorte === "accord" ? <>Accorder <strong>{r.formes[0]}</strong> <span className="texte-discret">({r.libelle})</span></> : <>« {r.cle} » devient <strong>{r.libelle}</strong></>}
+                      <span className="texte-discret"> · {r.occurrences} fois</span>
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="fr-text--xs fr-mb-1w">Je n'ai rien trouvé qui se rapporte à vous dans ce document.</p>
+          )}
+          <div className="modele-auteur__ajout">
+            <input className="fr-input fr-input--sm" aria-label="Autre mot, au masculin" placeholder="Autre mot (masculin)" value={mot.masculin} onChange={(e) => setMot({ masculin: e.target.value, feminin: e.target.value.trim() ? femininProbable(e.target.value) : "" })} />
+            <input className="fr-input fr-input--sm" aria-label="Le même au féminin" placeholder="au féminin" value={mot.feminin} onChange={(e) => setMot({ ...mot, feminin: e.target.value })} />
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" disabled={!mot.masculin.trim() || !mot.feminin.trim()} onClick={ajouterMot}>Ajouter</button>
+          </div>
+        </fieldset>
         {erreur && <p className="fr-error-text">L'enregistrement n'a pas abouti : {erreur}</p>}
         <div className="fenetre__actions">
           <button type="button" className="fr-btn fr-btn--secondary" onClick={onFermer}>Annuler</button>

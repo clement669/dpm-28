@@ -13,6 +13,7 @@
  * Tout ce qu'on y choisit est rangé dans le document : la fenêtre se rouvre telle qu'on l'a laissée,
  * et les collègues voient la même chose.
  */
+import { useAuteurDocument } from "./AuteurDocument";
 import type { Editor } from "@tiptap/core";
 import { useEditorState } from "@tiptap/react";
 import type { Node as NoeudPM } from "@tiptap/pm/model";
@@ -87,7 +88,8 @@ export function FenetrePublipostage({ editeur, titre, onWord, onFermer }: { edit
   const [onglet, setOnglet] = useState<Onglet>(etat.choisis.length ? "envoi" : "destinataires");
   const { numeros } = useRegistre();
   const reference = etat.registre ? (numeros.get(etat.registre) ?? "") : "";
-  const options: OptionsFusion = useMemo(() => ({ maireAuMasculin: etat.maireAuMasculin, date: new Date(), reference }), [etat.maireAuMasculin, reference]);
+  const auteur = useAuteurDocument(editeur);
+  const options: OptionsFusion = useMemo(() => ({ maireAuMasculin: etat.maireAuMasculin, date: new Date(), reference, auteur }), [etat.maireAuMasculin, reference, auteur]);
 
   const onglets: [Onglet, string, string][] = [
     ["destinataires", "Destinataires", "fr-icon-team-line"],
