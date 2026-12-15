@@ -95,12 +95,22 @@ export function FenetreSignature({ email, onFermer, onEnregistree }: { email: st
     setErreur("");
     if (!fichier) return;
     try {
-      const image = await createImageBitmap(fichier);
+      // 0.73.2 : un scan en PDF aussi ; sa première page est dessinée en image (200 points par pouce).
+      let image: CanvasImageSource & { width: number; height: number };
+      if (fichier.type === "application/pdf" || /\.pdf$/i.test(fichier.name)) {
+        const { ouvrirPdf, dessinerPage } = await import("../technique/numerisation");
+        const doc = await ouvrirPdf(new Uint8Array(await fichier.arrayBuffer()));
+        try {
+          image = await dessinerPage(await doc.getPage(1), 200);
+        } finally {
+          void doc.fermer();
+        }
+      } else image = await createImageBitmap(fichier);
       const s = await versSignature(image, image.width, image.height);
       if (!s) setErreur("Je ne trouve pas de trait sur cette image : essayez une photo plus contrastée, sur papier blanc.");
       setProposee(s);
     } catch {
-      setErreur("Cette image n'a pas pu être lue (formats acceptés : PNG, JPEG).");
+      setErreur("Ce fichier n'a pas pu être lu (formats acceptés : PNG, JPEG, PDF).");
     }
   };
   const garder = async () => {
@@ -128,7 +138,7 @@ export function FenetreSignature({ email, onFermer, onEnregistree }: { email: st
           {(["dessin", "import"] as const).map((m) => (
             <div key={m} className="fr-segmented__element">
               <input type="radio" id={`signature-${m}`} name="signature-mode" checked={mode === m} onChange={() => { setMode(m); setProposee(null); setTraits(0); setErreur(""); }} />
-              <label className={`fr-label ${m === "dessin" ? "fr-icon-ball-pen-line" : "fr-icon-image-line"}`} htmlFor={`signature-${m}`}>{m === "dessin" ? "La dessiner" : "Importer une image"}</label>
+              <label className={`fr-label ${m === "dessin" ? "fr-icon-ball-pen-line" : "fr-icon-image-line"}`} htmlFor={`signature-${m}`}>{m === "dessin" ? "La dessiner" : "Importer un fichier"}</label>
             </div>
           ))}
         </div>
@@ -152,10 +162,10 @@ export function FenetreSignature({ email, onFermer, onEnregistree }: { email: st
       ) : (
         <div className="fr-upload-group fr-mb-2w">
           <label className="fr-label" htmlFor="signature-fichier">
-            Une photo ou un scan de votre signature, sur papier blanc
-            <span className="fr-hint-text">Le papier devient transparent et l'image est recadrée sur le trait.</span>
+            Une photo ou un scan de votre signature, sur papier blanc (PNG, JPEG ou PDF)
+            <span className="fr-hint-text">Le papier devient transparent et l'image est recadrée sur le trait. Pour un PDF, la première page est prise : qu'elle ne porte que la signature.</span>
           </label>
-          <input className="fr-upload" type="file" id="signature-fichier" accept="image/png,image/jpeg" onChange={(e) => void importer(e.target.files?.[0])} />
+          <input className="fr-upload" type="file" id="signature-fichier" accept="image/png,image/jpeg,application/pdf,.pdf" onChange={(e) => void importer(e.target.files?.[0])} />
           {proposee && <div className="signature__actuelle signature__actuelle--nouvelle"><img src={proposee.png} alt="Aperçu de la signature importée" /></div>}
         </div>
       )}

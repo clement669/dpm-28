@@ -119,7 +119,7 @@ Cliquez sur une image pour la régler :
 
 ## Signer de votre main {#signer}
 
-Le bouton **Signer** du ruban pose votre signature manuscrite au curseur, décalée à droite comme un bloc de signature. La première fois, il vous la fait créer : **dessinez-la** à la souris, au stylet ou au doigt, ou **importez une photo ou un scan** sur papier blanc. Le papier devient transparent et l'image est recadrée sur le trait.
+Le bouton **Signer** du ruban pose votre signature manuscrite au curseur, décalée à droite comme un bloc de signature. La première fois, il vous la fait créer : **dessinez-la** à la souris, au stylet ou au doigt, ou **importez une photo ou un scan** sur papier blanc (PNG, JPEG ou PDF : pour un PDF, sa première page). Le papier devient transparent et l'image est recadrée sur le trait.
 
 Votre signature reste **sur ce poste**, jamais dans Grist : vos collègues ne peuvent pas la copier. Le document ne garde que « signé par qui, et quel jour » : sur votre poste, l'image s'affiche ; chez les autres, « Signé par … le … » à sa place. C'est donc vous qui téléchargez le **PDF** ou le **Word** signé. **Signer**, puis **Changer**, permet de la refaire ; **Effacer de ce poste**, de la retirer. Un modèle de document ne garde jamais de signature.
 

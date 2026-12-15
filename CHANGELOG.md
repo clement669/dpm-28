@@ -6,6 +6,11 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.73.2 — signature : un scan en PDF accepté (15 décembre 2026)
+
+- « Ma signature » accepte un PDF : sa première page est dessinée en image, puis détourée comme une
+  photo (papier transparent, recadrage sur le trait).
+
 ## 0.73.1 — Rédiger : les boutons de droite en colonne (15 décembre 2026)
 
 - Sur grand écran, les boutons à droite de la page (Historique, Discussion, Word, PDF…) sont un par
