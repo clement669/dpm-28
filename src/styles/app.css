@@ -8771,3 +8771,40 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 /* §STYLE-LOGICIEL-OUVRIR — Lot H : « Ouvrir dans le logiciel » (§LOGICIEL-OUVRIR), dans le menu et la fenêtre de proposition. */
 .menu__logiciel { color: var(--text-action-high-blue-france); }
 .logiciel-proposition__ouvrir { display: flex; flex-direction: column; gap: 0.375rem; align-items: flex-start; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-default-grey); }
+
+/* §STYLE-ALBERT-REDIGER — Albert dans Rédiger (§POSTE-ALBERT-REDIGER) : le bouton « IA », le panneau sous le
+   texte, le menu du clic droit et l'étincelle au bout d'une sélection. Le violet des suggestions (§STYLE-SUGGESTION). */
+.albert__ancre { position: fixed; pointer-events: none; }
+.ruban__bouton--ia { color: #a558a0; }
+.ruban__bouton--ia .ruban__texte { font-weight: 700; background: linear-gradient(90deg, #a558a0, var(--text-action-high-blue-france)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.albert { display: flex; flex-direction: column; gap: 0.625rem; }
+.albert__entete { margin: 0; font-size: 0.8125rem; font-weight: 700; color: #a558a0; }
+.albert__actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.375rem; }
+.albert__action { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.625rem; border-radius: 0.5rem; text-align: left; font-size: 0.875rem; background: var(--background-alt-grey); --hover-tint: var(--background-alt-grey-hover); --active-tint: var(--background-alt-grey-active); }
+.albert__action > span { color: #a558a0; }
+.albert__consigne { margin: 0; }
+.albert__consigne .fr-label { margin-bottom: 0.25rem; }
+.albert__consigne-ligne { display: flex; gap: 0.375rem; align-items: center; }
+.albert__consigne-ligne .fr-input { margin: 0; }
+.albert__pied { margin: 0; font-size: 0.75rem; color: var(--text-mention-grey); }
+.albert--attente { flex-direction: row; align-items: center; gap: 0.75rem; font-size: 0.875rem; }
+.albert--attente > span:nth-child(2) { flex: 1; }
+.albert__onde { width: 1.25rem; height: 1.25rem; border-radius: 50%; background: conic-gradient(from var(--angle-suggestion, 0deg), #a558a0, var(--background-action-high-blue-france), #a558a0); animation: suggestion-tour 1.4s linear infinite; mask: radial-gradient(circle, transparent 45%, #000 47%); -webkit-mask: radial-gradient(circle, transparent 45%, #000 47%); }
+.albert__texte { max-height: 16rem; overflow: auto; white-space: pre-wrap; padding: 0.75rem; border-radius: 0.5rem; font-size: 0.9375rem; line-height: 1.55; background: var(--background-alt-grey); }
+.albert__texte ins { text-decoration: none; background: var(--background-contrast-success); color: var(--text-default-success); border-radius: 0.125rem; }
+.albert__texte del { color: var(--text-default-error); text-decoration-color: var(--text-default-error); opacity: 0.8; }
+.albert__retouche-texte { margin: 0; font-size: 0.9375rem; }
+.albert__boutons { display: flex; flex-wrap: wrap; gap: 0.375rem; align-items: center; }
+.albert__affiner { margin: 0; }
+.albert__affiner .fr-input { margin: 0; font-size: 0.875rem; }
+.albert--proposition { animation: fondu 0.25s ease both; }
+.menu-texte { display: flex; flex-direction: column; margin: -0.25rem -0.5rem; }
+.menu-texte__entree { display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.4rem 0.625rem; border-radius: 0.375rem; text-align: left; font-size: 0.875rem; --hover-tint: var(--background-alt-grey-hover); --active-tint: var(--background-alt-grey-active); }
+.menu-texte__entree kbd { margin-left: auto; font-size: 0.6875rem; color: var(--text-mention-grey); font-family: inherit; }
+.menu-texte__titre { margin: 0.25rem 0.625rem 0.125rem; font-size: 0.75rem; font-weight: 700; color: #a558a0; }
+.menu-texte__separation { margin: 0.25rem 0; padding: 0; height: 1px; border: 0; background: var(--border-default-grey); }
+.menu-texte__pied { margin: 0.375rem 0.625rem 0.125rem; font-size: 0.6875rem; color: var(--text-mention-grey); }
+.albert__etincelle { position: fixed; z-index: 700; width: 1.75rem; height: 1.75rem; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #a558a0, var(--background-action-high-blue-france)); box-shadow: 0 0.25rem 0.75rem rgb(165 88 160 / 0.35); animation: albert-etincelle 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+.albert__etincelle:hover { filter: brightness(1.1); }
+@keyframes albert-etincelle { from { opacity: 0; transform: scale(0.6); } }
+@media (prefers-reduced-motion: reduce) { .albert__onde, .albert__etincelle { animation: none; } }

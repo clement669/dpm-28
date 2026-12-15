@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-983 repères, en 124 domaines.
+990 repères, en 124 domaines.
 
 ## ACADEMIE
 
@@ -71,6 +71,10 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ALBERT` | Albert, l'IA de l'État, dans le logiciel pour Windows : le choix du modèle, la consigne | `src/lib/albert.ts` |
 | `§ALBERT-CONSIGNE` | La demande de résumé : la consigne, puis le document. | `src/lib/albert.ts` |
 | `§ALBERT-LECTURE` | La réponse d'Albert : le JSON demandé, même entouré de texte ou de ```json. | `src/lib/albert.ts` |
+| `§ALBERT-REDACTION` | Albert dans Rédiger : les demandes, et la lecture des réponses. | `src/lib/albertRedaction.ts` |
+| `§ALBERT-REDACTION-DEMANDE` | Les messages envoyés à Albert. | `src/lib/albertRedaction.ts` |
+| `§ALBERT-REDACTION-ECARTS` | Ce qui change, mot à mot (plus longue sous-suite commune). Au-delà de 1 500 | `src/lib/albertRedaction.ts` |
+| `§ALBERT-REDACTION-LECTURE` | La réponse, débarrassée de ce qu'un modèle ajoute parfois autour du texte. | `src/lib/albertRedaction.ts` |
 
 ## ANNUAIRE
 
@@ -1040,6 +1044,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§POSTE-ALBERT-MODELE` | Le modèle d'Albert retenu, demandé une fois par ouverture du logiciel (choisirModele, dans lib/albert.ts), | `src/poste/albertPoste.ts` |
+| `§POSTE-ALBERT-REDIGER` | Albert dans Rédiger, à la manière des meilleurs éditeurs : là où l'on écrit. | `src/components/AlbertRediger.tsx` |
 | `§POSTE-BARRE` | Dans le logiciel pour Windows, l'en-tête sert aussi à déplacer la fenêtre (double-clic : | `src/components/BarreHaute.tsx` |
 | `§POSTE-BOUTON-MAJ` | Le bouton rond de l'en-tête : « Rechercher une mise à jour ». La réponse arrive | `src/poste/MiseAJour.tsx` |
 | `§POSTE-BOUTON-PLEIN-ECRAN` | Fenêtre ordinaire : un bouton rond dans l'en-tête, à côté de la cloche, pour | `src/poste/CommandesFenetre.tsx` |
@@ -1372,6 +1378,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-ACCUEIL-PERSONNALISE` | Lot 7 : accueil personnalisé | `src/styles/app.css` |
 | `§STYLE-AFFECTATION-DANS-FICHE` | Affectation dans la fiche | `src/styles/app.css` |
 | `§STYLE-AIDE-CONTEXTUELLE` | Lot 8 : aide contextuelle | `src/styles/app.css` |
+| `§STYLE-ALBERT-REDIGER` | Albert dans Rédiger (§POSTE-ALBERT-REDIGER) : le bouton « IA », le panneau sous le | `src/styles/app.css` |
 | `§STYLE-ANNUAIRE` | Lot 14 : annuaire | `src/styles/app.css` |
 | `§STYLE-ANNUAIRE-VUES` | Lot B : les vues Grille, Compacte et Tableau de l'annuaire (logiciel pour Windows). | `src/styles/app.css` |
 | `§STYLE-AVANCEMENT-CERCLE-ANNULATION` | Avancement + cercle d'annulation | `src/styles/app.css` |

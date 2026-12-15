@@ -24,6 +24,7 @@
  * doigt. L'outil vit dans un cadre de Grist : il ne peut pas se coller au-dessus du clavier du
  * téléphone de façon fiable ; la ligne reste donc en haut, comme le ruban sur un ordinateur.
  */
+import { AlbertRediger, BoutonIA } from "./AlbertRediger";
 import { Editor } from "@tiptap/core";
 import { useEditorState } from "@tiptap/react";
 import { Fragment, RefObject, useEffect, useRef, useState } from "react";
@@ -387,6 +388,11 @@ export function RubanProcedure({ editeur, actionsRef, envoiImage }: { editeur: E
         <BoutonSignataire editeur={editeur} />
         {champFichier}
         {catalogue}
+      </div>
+      {/* §POSTE-ALBERT-REDIGER : Albert, au ruban, au clic droit, à Ctrl J. */}
+      <div className="ruban__groupe" aria-label="IA">
+        <BoutonIA actif={actif} />
+        <AlbertRediger editeur={editeur} />
       </div>
       <div className="ruban__groupe" aria-label="Mise en page">
         <button type="button" className="ruban__bouton ruban__bouton--texte" aria-haspopup="dialog" disabled={!actif} title="Police, taille et interligne par défaut, marges" onMouseDown={(e) => e.preventDefault()} onClick={(e) => setPage(page ? null : e.currentTarget)}>

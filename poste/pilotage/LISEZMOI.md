@@ -78,6 +78,7 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   liste des fichiers liés dans fichiers-lies.json (seuls lisibles), relevé de date toutes les 4 s, envoi quand la
   date est stable (§POSTE-PILOTAGE-LIAISONS, §POSTE-LIAISONS) ; conflit : version jointe à côté + pause + notification ;
   versions précédentes dans la cellule Fichier (§PIECES-VERSIONS, réglage §POSTE-REGLAGE-VERSIONS).
+- **0.14.1 (15 déc. 2026) — Albert dans Rédiger** : cœur 0.68.0, Albert au ruban, au clic droit et à Ctrl J dans Rédiger (§POSTE-ALBERT-REDIGER, §ALBERT-REDACTION).
 - **0.14.0 (14 déc. 2026) — lot H, 2e partie** : cœur 0.67.0, liens pilotage-dpm:// (module deep-link, §POSTE-LIEN-PROFOND) vérifiés avant usage ; premier lancement guidé (§POSTE-PREMIER-LANCEMENT).
 - **0.13.1 (14 déc. 2026) — lot H** : cœur 0.66.1, commande installeur_vers_grist (§POSTE-INSTALLEUR-VERS-GRIST) : le logiciel de l’administrateur dépose son installeur dans Grist.
 - **0.13.0 (14 déc. 2026) — lot H, 1re partie** : cœur 0.66.0, signal de vie et appairage avec le navigateur (§LOGICIEL-SIGNAL, §LOGICIEL-RELIER) ; installeur aussi publié sous le nom fixe Pilotage-DPM-setup.exe.

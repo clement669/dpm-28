@@ -926,6 +926,15 @@ const emettre = (nom: string, payload: unknown) => ecouteurs.get(nom)?.forEach((
           return JSON.stringify({ data: [{ id: "whisper-large-v3" }, { id: "gemma-4-31b-it" }, { id: "gpt-oss-120b" }] });
         case "albert_discuter":
           await new Promise((ok) => setTimeout(ok, 1200));
+          // §POSTE-ALBERT-REDIGER au banc : une réécriture fictive, reconnaissable, qui garde les champs.
+          {
+            const msgs = (args.messages ?? []) as { role: string; content: string }[];
+            if (msgs[0]?.content.includes("à rédiger")) {
+              const demande = msgs[1]?.content ?? "";
+              const texte = demande.includes("Texte :\n") ? demande.split("Texte :\n")[1] : "Madame, Monsieur,\nJe me permets de revenir vers vous au sujet des prévisions d'effectifs de «Commune», attendues avant le 15 janvier.";
+              return "Voici le texte proposé :\n\n" + texte.replace(/\bmerci\b/i, "je vous remercie").replace(/ ,/g, ",").replace(/\s*$/, "") + " Je vous remercie par avance de votre diligence.";
+            }
+          }
           return '```json\n{"resume":"Note fictive du banc d\'essai : la DSDEN demande aux écoles de saisir leurs prévisions d\'effectifs pour la rentrée 2027. Les directeurs valident dans ONDE, puis les IEN contrôlent.","points":["Saisie des prévisions dans ONDE","Validation par les directeurs puis les IEN"],"demandes":["Saisir les prévisions avant le 16 janvier 2027"],"cites":["École fictive des Tilleuls","Circonscription fictive Nord"]}\n```';
         case "version_logiciel":
           return "0.4.0";

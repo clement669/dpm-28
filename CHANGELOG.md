@@ -6,6 +6,16 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.68.0 — Albert dans Rédiger (15 décembre 2026)
+
+- Dans le logiciel pour Windows, Albert aide là où l'on écrit : bouton « IA » du ruban, clic droit dans le
+  texte, Ctrl J au curseur, ou l'étincelle au bout d'une sélection.
+- Corriger, style administratif, raccourcir, développer, plus courtois, votre consigne, ou écrire à partir
+  de notes. Sur la sélection, sinon sur le paragraphe du curseur.
+- La proposition s'affiche sous le texte, changements marqués ; rien n'est appliqué sans un clic
+  (Remplacer, Insérer après, Retoucher, demander une retouche). Les champs «…» sont gardés et vérifiés.
+- Dans le navigateur, le bouton « IA » explique pourquoi Albert passe par le logiciel, et propose d'y ouvrir le document.
+
 ## 0.67.0 — le logiciel pour Windows, du premier lancement à l'ouvrir d'un clic (14 décembre 2026)
 
 - « Ouvrir dans le logiciel », depuis le navigateur : le logiciel s'ouvre (ou revient au premier plan) sur la

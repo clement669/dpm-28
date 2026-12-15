@@ -22,6 +22,21 @@ Le ruban propose ce qu'il faut à une procédure : titres de rubrique, gras, ita
 
 > 💡 Une procédure nouvelle part d'un **plan** : à quoi elle sert, quand, qui fait quoi, les étapes, les textes de référence, les contacts. Une rubrique inutile s'efface comme du texte.
 
+## Écrire avec Albert, l'IA de l'État {#albert}
+
+Dans le logiciel pour Windows, Albert vous aide là où vous écrivez. Quatre façons de l'appeler :
+
+- le bouton **IA** de la barre d'outils ;
+- un **clic droit** dans le texte : Corriger, Style administratif, Raccourcir, Plus courtois (**Maj + clic droit** garde le menu habituel de Windows, pour coller ou l'orthographe) ;
+- **Ctrl J**, au curseur ;
+- la petite **étincelle** qui paraît au bout d'un passage sélectionné.
+
+Albert travaille sur la sélection ou, sans sélection, sur le paragraphe du curseur. Il peut aussi suivre votre consigne (« mettez en liste à puces ») ou, sur une ligne vide, **écrire à partir de notes** (« relance aux mairies, réponse avant le 15 janvier, ton cordial »).
+
+Sa proposition s'affiche sous le texte, les changements marqués (ajouts en vert, retraits barrés). Rien n'est appliqué sans votre clic : **Remplacer**, **Insérer après**, **Retoucher** à la main, ou demandez une retouche (« plus court », « plus ferme »). **Ctrl Z** annule un remplacement. Les champs comme «Commune» sont gardés tels quels ; si Albert en oublie un, l'outil vous le signale.
+
+Le passage choisi part chez Albert, le service d'IA de l'État, hébergé en France, avec votre clé Albert ([où la trouver](aide:installer#albert)). Rien d'autre n'est envoyé. Une IA peut se tromper : relisez avant d'envoyer. Dans le navigateur, le bouton **IA** propose d'ouvrir le document dans le logiciel : le service d'Albert refuse les appels venus d'une page web.
+
 ## La validation par la hiérarchie {#validation}
 
 Tout le monde peut modifier une procédure. Une procédure **nouvelle**, elle, est soumise au chef de bureau et au chef de division, qui sont prévenus à sa création ; elle reste marquée **À valider** jusqu'à leur accord.

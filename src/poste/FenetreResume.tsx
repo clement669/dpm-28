@@ -12,20 +12,10 @@ import { useEffect, useState } from "react";
 import { Fenetre } from "../components/Fenetre";
 import { Avance, estImage, estPdf, source } from "../components/Numerisation";
 import { PieceJointe } from "../donnees/modele";
-import { choisirModele, lireResume, messagesResume, Resume, resumeEnTexte } from "../lib/albert";
-import { albertDiscuter, albertModeles, lireReglages } from "./pont";
+import { lireResume, messagesResume, Resume, resumeEnTexte } from "../lib/albert";
+import { albertDiscuter, lireReglages } from "./pont";
+import { modeleAlbert as modele } from "./albertPoste";
 
-/** Le modèle retenu, demandé une fois par ouverture du logiciel. */
-let modeleRetenu: Promise<string> | null = null;
-function modele(): Promise<string> {
-  modeleRetenu ??= albertModeles().then((liste) => {
-    const m = choisirModele(liste);
-    if (!m) throw new Error("Albert ne propose aucun modèle de conversation en ce moment.");
-    return m;
-  });
-  modeleRetenu.catch(() => (modeleRetenu = null));
-  return modeleRetenu;
-}
 
 /** Une pièce que l'on sait lire : texte déjà connu, PDF ou image. */
 export const resumable = (p: PieceJointe) => Boolean(p.fichier) && (Boolean(p.texte?.trim()) || estPdf(p) || estImage(p));
