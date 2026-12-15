@@ -6,6 +6,16 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.74.0 — signature tracée comme dans Adobe, scan nettoyé (15 décembre 2026)
+
+- Signer, « Tracer la zone » : on dessine à la souris le cadre de la signature, n'importe où sur la
+  page. Elle passe par-dessus le texte sans le pousser, se déplace en la faisant glisser et change
+  de taille par son coin. Le PDF et le Word la reprennent à sa place exacte (dans Word, une image
+  posée devant le texte). « Au curseur » garde l'ancienne façon.
+- Signature importée (scan, photo) : le bord de la feuille, l'ombre du scanner et les poussières
+  sont retirés ; seul le trait reste, avec ses points et ses accents. Le fichier est détouré à sa
+  pleine taille, puis réduit : une signature dans un coin de page A4 reste nette.
+
 ## 0.73.4 — PDF fidèle à l'écran, « Affaire suivie par » en gras (15 décembre 2026)
 
 - « Affaire suivie par » est en gras dans l'en-tête de Rédiger, à l'écran comme dans le PDF et le

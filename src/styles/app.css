@@ -8877,6 +8877,21 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .signature__apercu { display: block; max-width: 100%; max-height: 5rem; margin: 0.25rem 0 0.5rem; padding: 0.5rem; border-radius: 0.5rem; background: #fff; border: 1px solid var(--border-default-grey); }
 .signature__boutons { display: flex; gap: 0.5rem; align-items: center; }
 @media print { .signature-ecrit.est-choisie { outline: 0; } }
+/* 0.74.0 — la signature posée librement (tracée sur la page) : par-dessus le texte, sans le pousser. */
+.signature-ecrit--posee { position: relative; height: 0; margin: 0; max-width: none; width: auto; line-height: 0; }
+.signature-ecrit--posee.est-choisie { outline: 0; }
+.signature-ecrit__place { position: absolute; z-index: 2; line-height: 0; cursor: grab; touch-action: none; border-radius: 0.25rem; }
+.signature-ecrit__place:active { cursor: grabbing; }
+.signature-ecrit__place img { display: block; width: 100%; height: auto; }
+.signature-ecrit__place:hover, .signature-ecrit--posee.est-choisie .signature-ecrit__place { outline: 1px dashed var(--border-active-blue-france); outline-offset: 3px; }
+.signature-ecrit__coin { position: absolute; right: -0.45rem; bottom: -0.45rem; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: #fff; border: 2px solid var(--border-active-blue-france); cursor: nwse-resize; opacity: 0; transition: opacity 0.15s; }
+.signature-ecrit__place:hover .signature-ecrit__coin, .signature-ecrit--posee.est-choisie .signature-ecrit__coin { opacity: 1; }
+.signature-trace { position: fixed; inset: 0; z-index: 1000; cursor: crosshair; background: rgba(0, 0, 18, 0.04); touch-action: none; }
+.signature-trace__consigne { position: fixed; top: 4.75rem; left: 0; right: 0; width: fit-content; margin: 0 auto; padding: 0.5rem 1rem; border-radius: 2rem; background: #fff; color: var(--text-title-grey); font-size: 0.875rem; box-shadow: 0 6px 18px rgba(0, 0, 18, 0.16); pointer-events: none; animation: apparition-etiquette 0.25s var(--ressort); }
+.signature-trace__consigne kbd { margin-left: 0.5rem; padding: 0 0.35rem; border: 1px solid var(--border-default-grey); border-radius: 0.25rem; font-size: 0.75rem; }
+.signature-trace__cadre { position: fixed; border: 2px dashed var(--border-active-blue-france); border-radius: 0.25rem; background: rgba(0, 0, 145, 0.06); pointer-events: none; }
+.export-pdf .signature-ecrit__coin { display: none; }
+@media print { .signature-ecrit__place { outline: 0 !important; } .signature-ecrit__coin { display: none; } }
 
 /* 0.73.0 — §STYLE-BARRES-AU-BORD : sur un grand écran (logiciel et widget), les pages à barre latérale
    (sommaire de l'aide, menu de Mes listes) prennent toute la largeur : la barre contre le bord gauche,

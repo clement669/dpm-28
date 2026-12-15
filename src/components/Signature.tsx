@@ -7,6 +7,9 @@
  *     papier devient transparent, le trait est recadré. Elle reste sur ce poste.
  *   - « Signer » (ruban) : pose la signature au curseur, décalée à droite comme un bloc de signature,
  *     avec le jour. Seul le signataire voit l'image ; les autres voient « Signé par … le … ».
+ *   - 0.74.0 (souhait de Clément, « comme dans Adobe ») : « Tracer la zone » ; on dessine à la souris le
+ *     cadre où va la signature, n'importe où sur la page. Elle passe par-dessus le texte ; on la déplace
+ *     ensuite en la faisant glisser, et on change sa taille par son coin.
  */
 import { NodeViewProps, NodeViewWrapper } from "@tiptap/react";
 import type { Editor } from "@tiptap/core";
@@ -25,24 +28,31 @@ export function useMaSignature(email: string): Signature | null {
   return brut ? lireSignature(email) : null;
 }
 
-/** Une image (fichier ou dessin) ramenée à une signature détourée, au plus 900 px de large. */
-async function versSignature(source: CanvasImageSource, largeur: number, hauteur: number): Promise<Signature | null> {
-  const k = Math.min(1, 900 / largeur);
+/**
+ * Une image (fichier ou dessin) ramenée à une signature détourée, au plus 900 px de large.
+ * 0.74.0 : un fichier est détouré à sa pleine taille (jusqu'à 2 400 px), puis seulement réduit : sur une
+ * page A4 scannée, la signature n'occupe qu'un coin, et elle restait floue une fois toute la page réduite.
+ */
+async function versSignature(source: CanvasImageSource, largeur: number, hauteur: number, nettoyer = false): Promise<Signature | null> {
+  const k = Math.min(1, (nettoyer ? 2400 : 900) / largeur);
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(largeur * k));
   c.height = Math.max(1, Math.round(hauteur * k));
   const g = c.getContext("2d")!;
   g.drawImage(source, 0, 0, c.width, c.height);
   const donnees = g.getImageData(0, 0, c.width, c.height);
-  const d = detourer(donnees.data, c.width, c.height);
+  const d = detourer(donnees.data, c.width, c.height, nettoyer);
   if (!d) return null;
+  const r = Math.min(1, 900 / d.largeur);
   const sortie = document.createElement("canvas");
-  sortie.width = d.largeur;
-  sortie.height = d.hauteur;
+  sortie.width = Math.max(1, Math.round(d.largeur * r));
+  sortie.height = Math.max(1, Math.round(d.hauteur * r));
   const plein = new ImageData(d.pixels as Uint8ClampedArray<ArrayBuffer>, c.width, c.height);
   g.putImageData(plein, 0, 0);
-  sortie.getContext("2d")!.drawImage(c, d.x, d.y, d.largeur, d.hauteur, 0, 0, d.largeur, d.hauteur);
-  return { png: sortie.toDataURL("image/png"), largeurPx: d.largeur, hauteurPx: d.hauteur };
+  const gs = sortie.getContext("2d")!;
+  gs.imageSmoothingQuality = "high";
+  gs.drawImage(c, d.x, d.y, d.largeur, d.hauteur, 0, 0, sortie.width, sortie.height);
+  return { png: sortie.toDataURL("image/png"), largeurPx: sortie.width, hauteurPx: sortie.height };
 }
 
 /** La fenêtre « Ma signature » : dessiner, importer, garder ou effacer. */
@@ -106,7 +116,7 @@ export function FenetreSignature({ email, onFermer, onEnregistree }: { email: st
           void doc.fermer();
         }
       } else image = await createImageBitmap(fichier);
-      const s = await versSignature(image, image.width, image.height);
+      const s = await versSignature(image, image.width, image.height, true);
       if (!s) setErreur("Je ne trouve pas de trait sur cette image : essayez une photo plus contrastée, sur papier blanc.");
       setProposee(s);
     } catch {
@@ -185,6 +195,82 @@ export function FenetreSignature({ email, onFermer, onEnregistree }: { email: st
   );
 }
 
+const PX_CM = 96 / 2.54;
+
+/** L'échelle d'affichage de la feuille (1 à 100 %), pour passer des pixels de l'écran aux centimètres. */
+function echelleDe(el: HTMLElement) {
+  return el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth : 1;
+}
+
+/**
+ * Le tracé du cadre : un voile sur tout l'écran, une croix pour curseur, le cadre qui suit la souris.
+ * Au lâcher, la signature est accrochée au bloc du document qui se trouve à la hauteur du cadre, puis
+ * placée exactement dans le cadre (centrée, sans être déformée).
+ */
+function TracerZone({ editeur, attrs, ratio, onFin }: { editeur: Editor; attrs: AttrsSignature; ratio: number; onFin: () => void }) {
+  const [cadre, setCadre] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
+  useEffect(() => {
+    const clavier = (e: KeyboardEvent) => e.key === "Escape" && onFin();
+    window.addEventListener("keydown", clavier);
+    return () => window.removeEventListener("keydown", clavier);
+  }, [onFin]);
+
+  const poser = (c: { x0: number; y0: number; x1: number; y1: number }) => {
+    const vue = editeur.view;
+    const page = vue.dom as HTMLElement;
+    const zone = page.getBoundingClientRect();
+    const echelle = echelleDe(page);
+    let gauche = Math.min(c.x0, c.x1), haut = Math.min(c.y0, c.y1);
+    let l = Math.abs(c.x1 - c.x0), h = Math.abs(c.y1 - c.y0);
+    // Un simple clic : un cadre de 4,5 cm, là où on a cliqué.
+    if (l < 12 && h < 12) { l = 4.5 * PX_CM * echelle; h = l / ratio; }
+    // L'image tient dans le cadre, sans être déformée, centrée.
+    const largeur = Math.min(l, h * ratio);
+    gauche += (l - largeur) / 2;
+    haut += (h - largeur / ratio) / 2;
+    // Le bloc du document à cette hauteur (jamais avant l'en-tête).
+    const fin = vue.state.doc.content.size;
+    let pos = fin;
+    vue.state.doc.forEach((n, p) => {
+      const dom = vue.nodeDOM(p) as HTMLElement | null;
+      if (pos !== fin || !dom?.getBoundingClientRect) return;
+      if (dom.getBoundingClientRect().bottom > haut) pos = n.type.name === "enTete" ? p + n.nodeSize : p;
+    });
+    const cm = (px: number) => Math.round((px / echelle / PX_CM) * 100) / 100;
+    editeur.chain().insertContentAt(pos, { type: "signature", attrs: { ...attrs, largeur: cm(largeur), gauche: cm(gauche - zone.left - parseFloat(getComputedStyle(page).paddingLeft) * echelle), haut: 0 } }).setNodeSelection(pos).run();
+    // La hauteur exacte se mesure une fois la signature dans la page : depuis sa propre place.
+    requestAnimationFrame(() => {
+      const dom = editeur.view.nodeDOM(pos) as HTMLElement | null;
+      if (!dom) return;
+      const top = dom.getBoundingClientRect().top;
+      const tr = editeur.state.tr.setNodeMarkup(pos, undefined, { ...editeur.state.doc.nodeAt(pos)?.attrs, haut: cm(haut - top) });
+      editeur.view.dispatch(tr);
+    });
+  };
+
+  return createPortal(
+    <div
+      className="signature-trace"
+      role="application"
+      aria-label="Tracez le cadre de la signature sur la page. Échap pour annuler."
+      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setCadre({ x0: e.clientX, y0: e.clientY, x1: e.clientX, y1: e.clientY }); }}
+      onPointerMove={(e) => cadre && setCadre({ ...cadre, x1: e.clientX, y1: e.clientY })}
+      onPointerUp={() => { if (cadre) poser(cadre); onFin(); }}
+    >
+      <p className="signature-trace__consigne" aria-hidden="true">
+        <span className="fr-icon-quill-pen-line fr-icon--sm" /> Tracez le cadre de la signature sur la page <kbd>Échap</kbd> pour annuler
+      </p>
+      {cadre && (
+        <div
+          className="signature-trace__cadre"
+          style={{ left: Math.min(cadre.x0, cadre.x1), top: Math.min(cadre.y0, cadre.y1), width: Math.abs(cadre.x1 - cadre.x0), height: Math.abs(cadre.y1 - cadre.y0) }}
+        />
+      )}
+    </div>,
+    document.body,
+  );
+}
+
 /** Le bouton « Signer » du ruban. */
 export function BoutonSigner({ editeur }: { editeur: Editor | null }) {
   const m = useMagasin();
@@ -192,6 +278,8 @@ export function BoutonSigner({ editeur }: { editeur: Editor | null }) {
   const signature = useMaSignature(email);
   const [ancre, setAncre] = useState<HTMLElement | null>(null);
   const [fenetre, setFenetre] = useState(false);
+  const [trace, setTrace] = useState(false);
+  const attrsDuJour = (): AttrsSignature => ({ email, nom: nomAgent(m.moi) || email, le: aujourdhuiIso(), largeur: 4.5 });
   const poser = () => {
     if (!editeur) return;
     const attrs: AttrsSignature = { email, nom: nomAgent(m.moi) || email, le: aujourdhuiIso(), largeur: 4.5 };
@@ -216,25 +304,77 @@ export function BoutonSigner({ editeur }: { editeur: Editor | null }) {
         <BulleFlottante ancre={ancre} titre="Signer" onFermer={() => setAncre(null)} largeur={18}>
           <p className="bulle-flottante__titre">Signer de votre main</p>
           <img className="signature__apercu" src={signature.png} alt="Votre signature" />
-          <p className="fr-text--xs texte-discret fr-mb-1w">Posée au curseur, avec la date du jour. Vos collègues verront « Signé par {nomAgent(m.moi) || "vous"} ».</p>
+          <p className="fr-text--xs texte-discret fr-mb-1w">Tracez son cadre sur la page, ou posez-la au curseur. Vos collègues verront « Signé par {nomAgent(m.moi) || "vous"} ».</p>
           <div className="signature__boutons">
-            <button type="button" className="fr-btn fr-btn--sm" onClick={poser}>Signer ici</button>
+            <button type="button" className="fr-btn fr-btn--sm fr-icon-crop-line fr-btn--icon-left" onClick={() => { setAncre(null); setTrace(true); }}>Tracer la zone</button>
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={poser}>Au curseur</button>
             <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={() => { setAncre(null); setFenetre(true); }}>Changer</button>
           </div>
         </BulleFlottante>
       )}
       {/* Hors du ruban (collé en haut, il enfermerait la fenêtre) : posée sur la page entière. */}
-      {fenetre && createPortal(<FenetreSignature email={email} onFermer={() => setFenetre(false)} onEnregistree={() => window.setTimeout(poser, 0)} />, document.body)}
+      {trace && editeur && signature && <TracerZone editeur={editeur} attrs={attrsDuJour()} ratio={signature.largeurPx / Math.max(1, signature.hauteurPx)} onFin={() => setTrace(false)} />}
+      {fenetre && createPortal(<FenetreSignature email={email} onFermer={() => setFenetre(false)} onEnregistree={() => window.setTimeout(() => setTrace(true), 0)} />, document.body)}
     </>
   );
 }
 
 /** La signature dans la page : l'image chez le signataire, « Signé par … » chez les autres. */
-export function VueSignature({ node, selected }: NodeViewProps) {
+export function VueSignature({ node, selected, editor, updateAttributes, getPos }: NodeViewProps) {
   const a = node.attrs as AttrsSignature;
   const m = useMagasin();
   const moi = (m.moi?.email ?? m.session.email).trim().toLowerCase() === a.email.trim().toLowerCase();
   const s = useMaSignature(moi ? a.email : "");
+  // Pendant un glisser : la place et la taille suivent la souris ; le document n'est changé qu'au lâcher.
+  const [vol, setVol] = useState<{ gauche: number; haut: number; largeur: number } | null>(null);
+  const depart = useRef<{ x: number; y: number; gauche: number; haut: number; largeur: number; coin: boolean; echelle: number } | null>(null);
+  if (a.gauche != null) {
+    const place = vol ?? { gauche: Number(a.gauche) || 0, haut: Number(a.haut) || 0, largeur: Number(a.largeur) || 4.5 };
+    const modifiable = editor.isEditable;
+    const saisir = (coin: boolean) => (e: EvtPointeur<HTMLElement>) => {
+      if (!modifiable || e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      const pos = typeof getPos === "function" ? getPos() : undefined;
+      if (typeof pos === "number") editor.commands.setNodeSelection(pos);
+      depart.current = { x: e.clientX, y: e.clientY, ...place, coin, echelle: echelleDe(editor.view.dom as HTMLElement) * PX_CM };
+    };
+    const bouger = (e: EvtPointeur<HTMLElement>) => {
+      const d = depart.current;
+      if (!d) return;
+      const dx = (e.clientX - d.x) / d.echelle, dy = (e.clientY - d.y) / d.echelle;
+      setVol(d.coin ? { gauche: d.gauche, haut: d.haut, largeur: Math.max(1.5, Math.round((d.largeur + dx) * 100) / 100) } : { gauche: Math.round((d.gauche + dx) * 100) / 100, haut: Math.round((d.haut + dy) * 100) / 100, largeur: d.largeur });
+    };
+    const lacher = () => {
+      if (!depart.current) return;
+      depart.current = null;
+      if (vol) updateAttributes(vol);
+      setVol(null);
+    };
+    return (
+      <NodeViewWrapper as="div" className={`signature-ecrit signature-ecrit--posee${selected ? " est-choisie" : ""}`}>
+        <div
+          className="signature-ecrit__place"
+          style={{ left: `${place.gauche}cm`, top: `${place.haut}cm`, width: `${place.largeur}cm` }}
+          title={modifiable ? "Faites glisser pour déplacer la signature ; son coin change sa taille. Suppr pour la retirer." : undefined}
+          onPointerDown={saisir(false)}
+          onPointerMove={bouger}
+          onPointerUp={lacher}
+          onPointerCancel={lacher}
+        >
+          {s ? (
+            <img src={s.png} alt={`Signature de ${a.nom}`} draggable={false} />
+          ) : (
+            <span className="signature-ecrit__texte" title={moi ? "Votre signature n'est pas sur ce poste : « Signer » dans le ruban pour la dessiner." : "L'image de la signature n'est visible que sur le poste du signataire."}>
+              {texteSignature(a, dateEnLettres)}
+            </span>
+          )}
+          {modifiable && <span className="signature-ecrit__coin" aria-hidden="true" onPointerDown={saisir(true)} onPointerMove={bouger} onPointerUp={lacher} onPointerCancel={lacher} />}
+        </div>
+      </NodeViewWrapper>
+    );
+  }
   return (
     <NodeViewWrapper as="div" className={`signature-ecrit${selected ? " est-choisie" : ""}`} data-drag-handle="">
       {s ? (

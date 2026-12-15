@@ -157,7 +157,7 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
   };
 
   /** Le dessin d'une image : en ligne, ou flottant (habillage carré) à gauche ou à droite. */
-  const dessin = (rid: string, largeur: number, hauteur: number, alt: string, recadrage: AttrsImage["recadrage"], flottant: "" | "left" | "right") => {
+  const dessin = (rid: string, largeur: number, hauteur: number, alt: string, recadrage: AttrsImage["recadrage"], flottant: "" | "left" | "right" | { x: number; y: number }) => {
     dessins += 1;
     const cx = Math.round(largeur * EMU_CM);
     const cy = Math.round(hauteur * EMU_CM);
@@ -170,6 +170,14 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
       `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>` +
       `</pic:pic></a:graphicData></a:graphic>`;
     const docPr = `<wp:docPr id="${dessins}" name="Image ${dessins}" descr="${echapper(alt)}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>`;
+    // 0.74.0 : une image posée à une place précise (la signature tracée), par-dessus le texte.
+    if (typeof flottant === "object") {
+      return (
+        `<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${251659264 + dessins}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">` +
+        `<wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="column"><wp:posOffset>${Math.round(flottant.x * EMU_CM)}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="paragraph"><wp:posOffset>${Math.round(flottant.y * EMU_CM)}</wp:posOffset></wp:positionV>` +
+        `<wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/>${docPr}${graphique}</wp:anchor></w:drawing></w:r>`
+      );
+    }
     if (!flottant) return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/>${docPr}${graphique}</wp:inline></w:drawing></w:r>`;
     return (
       `<w:r><w:drawing><wp:anchor distT="45720" distB="45720" distL="${flottant === "right" ? 180000 : 0}" distR="${flottant === "left" ? 180000 : 0}" simplePos="0" relativeHeight="${251659264 + dessins}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">` +
@@ -252,6 +260,13 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
       rid = `rIdImg${medias.length + 1}`;
       medias.push({ nom: `image${medias.length + 1}.png`, octets: img.octets });
       mediaParPiece.set(cle, rid);
+    }
+    // 0.74.0 : posée librement, elle s'accroche au paragraphe qui suit, à sa place exacte.
+    if (img && rid && a.gauche != null) {
+      const largeur = Number(a.largeur) || 4.5;
+      const hauteur = img.largeurPx ? (largeur * img.hauteurPx) / img.largeurPx : largeur / 3;
+      ancreEnAttente += dessin(rid, largeur, hauteur, `Signature de ${a.nom ?? ""}`, null, { x: Number(a.gauche) || 0, y: Number(a.haut) || 0 });
+      return;
     }
     if (img && rid) {
       const largeur = Math.min(Number(a.largeur) || 4.5, largeurTexte - 9);
