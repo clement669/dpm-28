@@ -83,7 +83,9 @@ Le bouton **Champs**, à côté de **Publiposter**, ouvre la palette de Courrier
 
 **Les champs de l'auteur** (dans le menu, groupe « Auteur ») : **Mon prénom**, **Mon nom**, **Mon nom complet** (Prénom NOM), **Ma fonction**, **Mon téléphone**, **Mon courriel**, **Mon bureau**. L'auteur est la personne qui a créé le document : un collègue qui l'ouvre voit toujours votre nom. Un accord selon l'auteur s'écrit avec un **@** : `@soussignée|soussigné`.
 
-**Les champs à remplir** : tapez `[[date de naissance]]`, ou tapez des mots dans le menu des champs puis choisissez **[…] À remplir**. Le champ s'affiche en jaune, bien visible ; un clic dessus, et ce que vous tapez prend sa place (**Entrée** pour valider, **Échap** pour laisser). Oublié, il sort entre crochets dans le Word et le PDF : « [date de naissance] ».
+**Les champs à remplir** : tapez `[[date de naissance]]`, ou tapez des mots dans le menu des champs puis choisissez **[…] À remplir**. Le champ s'affiche en jaune, bien visible ; un clic dessus, et ce que vous tapez prend sa place (**Entrée** pour valider, **Échap** pour laisser). Oublié, il sort entre crochets dans le Word et le PDF : « [date de naissance] ». Les champs **de même nom** (à la lettre près) sont reliés : en remplir un remplit tous les autres.
+
+Le bandeau **Champs à remplir**, au-dessus de la feuille (sous les outils, à gauche, sur un grand écran), liste ceux du document, avec leur nombre d'emplois ; tapez une valeur et **Entrée** pour les remplir tous. Il sert aussi à préparer un modèle : **Nouveau champ** l'insère au curseur, et les noms déjà employés sur ce poste sont proposés pour être réutilisés. Un champ du bandeau se **glisse** aussi sur la page, à l'endroit voulu ; dans la page, un champ se déplace en le faisant glisser.
 
 **Remplir pour…**, à côté, choisit dans l'annuaire l'école, l'établissement ou la mairie à qui vous écrivez : chaque champ prend aussitôt sa valeur, à l'écran, dans le **Word** et dans le **PDF**. Le choix est celui de tout le document, pour toute l'équipe. **Ne plus remplir** remontre le nom des champs. Un champ inconnu (en rouge) se relie d'un clic à un champ connu.
 

@@ -8392,6 +8392,21 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .remplir-pour__liste button:hover, .remplir-pour__liste button:focus-visible { background: var(--background-alt-blue-france); }
 .procedure__texte .etiquette-champ { font-size: inherit; }
 /* Dans le PDF et à l'impression, un champ rempli n'est plus qu'un texte. */
+/* 0.77.0 — §CHAMP-A-REMPLIR-BANDEAU : le bandeau des champs à remplir (au-dessus de la feuille ; à gauche, sous les outils, sur grand écran). */
+.procedure__champs { margin-bottom: 0.75rem; }
+.champs-bandeau { padding: 0.75rem; border: 1px solid var(--border-default-grey); border-radius: 0.75rem; background: var(--background-default-grey); }
+.champs-bandeau__titre { display: flex; align-items: center; gap: 0.35rem; margin: 0 0 0.5rem; font-size: 0.875rem; line-height: 1.4; }
+.champs-bandeau__liste { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; gap: 0.5rem; }
+.champs-bandeau__nom { display: inline-flex; align-items: center; gap: 0.35rem; margin-bottom: 0.2rem; padding: 0 0.4rem; border-radius: 0.25rem; background: var(--background-contrast-yellow-tournesol); box-shadow: inset 0 0 0 1px #c8aa39; color: #3b3300; font-size: 0.8125rem; font-weight: 500; cursor: grab; }
+.champs-bandeau__compte { font-weight: 400; opacity: 0.75; }
+.champs-bandeau__saisie { display: flex; gap: 0.25rem; }
+.champs-bandeau__saisie .fr-input, .champs-bandeau__nouveau .fr-input { margin: 0; min-width: 0; }
+.champs-bandeau__saisie .fr-btn { flex: none; }
+.champs-bandeau__nouveau { display: flex; gap: 0.25rem; }
+.champs-bandeau__nouveau .fr-btn { flex: none; }
+.champs-bandeau__recents { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; margin-top: 0.5rem; }
+.champs-bandeau__recent { padding: 0 0.45rem; border: 1px dashed #c8aa39; border-radius: 0.25rem; background: #fff; color: #3b3300; font-size: 0.75rem; cursor: grab; }
+.champs-bandeau__recent:hover { background: var(--background-contrast-yellow-tournesol); }
 /* 0.76.0 — §CHAMP-A-REMPLIR : « [date de naissance] », bien visible, rempli d'un clic. */
 .etiquette-champ--aRemplir .etiquette-champ__corps { background: var(--background-contrast-yellow-tournesol); box-shadow: inset 0 0 0 1px var(--border-default-yellow-tournesol, #c8aa39); border-radius: 0.25rem; color: #3b3300; font-weight: 500; cursor: text; animation: champ-a-remplir 2.6s ease-in-out infinite; }
 .etiquette-champ--aRemplir .etiquette-champ__corps:hover { background: var(--background-contrast-yellow-tournesol-hover); }
@@ -8855,6 +8870,8 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
   .procedure__resume { grid-column: 1; grid-row: 4; font-size: 1rem; }
   .procedure__statut { grid-column: 1; grid-row: 5; margin-bottom: 1rem; }
   .procedure__ruban { grid-column: 1; grid-row: 6; }
+  /* 0.77.0 : le bandeau des champs à remplir, sous les outils, entre eux et la feuille. */
+  .procedure__champs { grid-column: 1; grid-row: 7; }
   .procedure__barre { grid-column: 2; grid-row: 1; justify-content: center; border-top: 0; padding: 0; margin-bottom: 0.75rem; }
   /* 0.73.1 : un bouton par ligne, tous de la même largeur, texte à gauche (Clément : « un peu fouillis »). */
   .procedure__actions { grid-column: 3; grid-row: 1 / 7; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0.25rem; margin-top: 0; }

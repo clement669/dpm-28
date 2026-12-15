@@ -13,6 +13,7 @@
  * procédure s'ouvre en pleine page : l'en-tête (titre, résumé, statut, validation), le ruban, puis
  * le texte, sur une feuille. L'historique et la discussion s'ouvrent dans le panneau de droite.
  */
+import { BandeauChampsARemplir } from "../components/ChampsARemplir";
 import { FenetreModeleDocument, lireModeleDocument } from "../components/ModeleDocument";
 import { Editor } from "@tiptap/core";
 import { BoutonsRepere } from "../components/Reperes";
@@ -695,6 +696,7 @@ function PageProcedure({ p }: { p: Procedure }) {
       )}
 
       {!lectureSeule && <div className="procedure__ruban"><RubanProcedure editeur={editeur} actionsRef={actionsRef} envoiImage={suivi.envoiImage} /></div>}
+      {!lectureSeule && <div className="procedure__champs"><BandeauChampsARemplir editeur={editeur} /></div>}
       {!lectureSeule && <EnFaireUneVariable editeur={editeur} />}
       {/* 0.29.10 : une page A4 sans marge du navigateur, posée par la page elle-même (la règle « page
           nommée » de la feuille de style n'est pas suivie partout) ; les marges sont celles du document. */}

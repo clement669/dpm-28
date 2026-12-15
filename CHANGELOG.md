@@ -6,6 +6,15 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.77.0 — champs à remplir reliés, bandeau, glisser-déposer (15 décembre 2026)
+
+- Les champs à remplir de même nom sont reliés (idée de Clément) : en remplir un remplit tous les
+  autres, en une seule étape (Ctrl Z les ramène tous).
+- Bandeau « Champs à remplir » à côté de la feuille : la liste des champs du document et leur
+  nombre, à remplir d'un coup ; « Nouveau champ » pour en créer au curseur ; les noms déjà employés
+  sur ce poste, pour les réutiliser d'un modèle à l'autre.
+- Les champs du bandeau se glissent sur la page.
+
 ## 0.76.1 — champs sans blanc (15 décembre 2026)
 
 - Un champ qui montre sa valeur (« Mon nom complet », par exemple) n'a plus d'icône devant lui :

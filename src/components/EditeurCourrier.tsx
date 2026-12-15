@@ -24,6 +24,7 @@
  *   - Le ruban (§COURRIERS-RUBAN) agit sur la zone où se trouve le curseur (objet, corps ou
  *     signature), et montre l'état du texte sélectionné (gras, liste…).
  */
+import { remplirChamp } from "./ChampsARemplir";
 import { extensionCompletion } from "./ExtensionCompletion";
 import { Editor, Extension, JSONContent, Node } from "@tiptap/core";
 import { NoeudChampBase } from "../lib/noeudChamp";
@@ -126,7 +127,7 @@ export const NoeudChamp = NoeudChampBase.extend({
 });
 
 /** L'étiquette d'un champ, telle qu'on la voit dans le texte, et sa bulle au clic. */
-export function VueChamp({ node, updateAttributes, deleteNode, selected, editor, getPos }: ReactNodeViewProps) {
+export function VueChamp({ node, updateAttributes, deleteNode, selected, editor }: ReactNodeViewProps) {
   const ctx = useContext(EditeurContexte);
   const jeton = String(node.attrs.jeton ?? "");
   const j = lireJetonCtx(jeton, ctx);
@@ -141,10 +142,11 @@ export function VueChamp({ node, updateAttributes, deleteNode, selected, editor,
       // Une seule fois : la saisie qui disparaît perd aussi le focus, et redemanderait le remplacement.
       if (fait.current) return;
       setSaisie(null);
-      const pos = typeof getPos === "function" ? getPos() : undefined;
-      if (!texte.trim() || typeof pos !== "number") return void editor.commands.focus();
+      if (!texte.trim()) return void editor.commands.focus();
       fait.current = true;
-      editor.chain().focus().insertContentAt({ from: pos, to: pos + node.nodeSize }, texte).run();
+      // 0.77.0 (§CHAMP-A-REMPLIR-BANDEAU) : tous les champs de même nom, d'un coup.
+      remplirChamp(editor, jeton, texte);
+      editor.commands.focus();
     };
     return (
       <NodeViewWrapper as="span" data-jeton={jeton} className={`etiquette-champ etiquette-champ--aRemplir${selected ? " est-choisie" : ""}`} data-drag-handle="">
