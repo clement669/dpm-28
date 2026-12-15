@@ -10,6 +10,8 @@ Le bouton rond en bas à droite de l'écran ouvre la messagerie ; le nombre en r
 
 Sur ordinateur, la fenêtre se **déplace** par son bandeau : lâchez-la, elle se range dans le coin le plus proche et y restera à votre prochaine visite. Le bouton à quatre coins l'agrandit en **plein écran**, le trait la **réduit**. Sur un téléphone, elle occupe tout l'écran.
 
+Au clavier, Tab tourne dans la fenêtre ; **F6** passe de la messagerie à la page et inversement, sans la fermer ; Échap revient à la liste des conversations, puis la réduit.
+
 Pour écrire à quelqu'un : le bouton **Nouvelle conversation** (la bulle avec un plus), ou **Message** sur sa fiche dans l'[organigramme](aide:organigramme). Choisissez plusieurs personnes pour créer un **groupe**, et donnez-lui un nom si vous voulez.
 
 ## Être prévenu {#prevenu}

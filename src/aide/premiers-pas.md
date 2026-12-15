@@ -10,6 +10,8 @@ Pilotage DPM rassemble les dossiers de la division : ce que chacun a sur le feu,
 - **Le nom de l'outil**, juste à côté, vous ramène toujours à l'accueil, d'où que vous veniez.
 - En haut à droite, des boutons ronds : **la loupe** (rechercher partout, aussi avec Ctrl K), **Une pause ?** (une blague pour souffler), **la cloche** (vos notifications), **les paramètres** et **votre profil**.
 - **Les paramètres** (l'écrou) changent l'affichage en un clic : thème clair, sombre ou comme votre appareil, et couleur d'accent. Ils mènent aussi à vos réglages, à votre profil, au correcteur, à l'installation, au diagnostic et, pour l'administrateur, à l'équipe et à l'espace technicien.
+- **Au clavier** : dans le menu, les flèches passent d'une vignette à l'autre et une lettre saute à la page qui commence par elle (« c » pour Calendrier, puis Congés…) ; Entrée ouvre la page. Dans un panneau ouvert (menu, notifications, fiche de l'annuaire, discussion), Tab tourne à l'intérieur sans s'échapper vers la page derrière, et Échap le referme en vous rendant là où vous étiez.
+- **Au pavé tactile** : un panneau ouvert sur la droite (fiche de l'annuaire, discussion, notifications) se range en le poussant vers la droite, deux doigts posés sur le pavé ; sur un téléphone, du doigt.
 - Les **grosses tuiles** de l'accueil mènent à vos dossiers, à ceux de votre bureau, au calendrier, aux congés, à l'annuaire, à la carte, aux courriers, à l'état de la division et aux indicateurs.
 
 ## La visite guidée {#visite}

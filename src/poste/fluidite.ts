@@ -21,6 +21,7 @@ const SORTIES = ".fenetre-fond, .panneau, .poste-bandeau, .champ-etiquettes__men
 /** Les listes qui glissent. */
 const LISTES = "ul.cartes-dossiers, ul.taches, ul.jalons, ul.demandes, ul.notifications, ol.listes__elements, .tuiles, ul.widgets-reglages__liste";
 const DUREE_SORTIE_MS = 180;
+const DEJA_SORTIS = ".fenetre-fond--sortie, .lateral-fond--sortie, .panneau--sortie";
 
 let enCours: ViewTransition | null = null;
 
@@ -56,6 +57,8 @@ export function installerFluidite() {
       // 2. Les sorties : l'élément refermé revient un instant, en copie inerte, le temps de s'effacer.
       c.removedNodes.forEach((n) => {
         if (!(n instanceof HTMLElement) || !n.matches(SORTIES) || n.classList.contains("fantome-sortie")) return;
+        // 0.86.0 : un élément qui a déjà joué sa propre sortie (§SORTIE-ANIMEE) ne revient pas en fantôme.
+        if (n.matches(DEJA_SORTIS)) return;
         if (!c.target.isConnected) return;
         const fantome = n.cloneNode(true) as HTMLElement;
         fantome.classList.add("fantome-sortie");

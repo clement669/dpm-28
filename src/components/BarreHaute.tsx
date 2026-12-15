@@ -8,11 +8,20 @@
  * Chaque bouton ouvre un petit panneau ; un clic ailleurs ou la touche Échap le referme. Depuis le lot I
  * (0.61.0), le **menu** (à gauche) est le plan du site : toute nouvelle page doit y trouver sa place.
  * L'écrou ne garde que les **paramètres** : thème, couleur, réglages, diagnostic, administration.
+ *
+ * 0.86.0 : chaque panneau garde le clavier (§PIEGE-FOCUS) et repart en douceur (classe « panneau--sortie ») ;
+ * celui des notifications se range aussi en le poussant vers la droite (§GLISSER-FERMER). Le menu se
+ * parcourt aux flèches et à la première lettre, sous une pastille qui glisse (§MENU-CLAVIER).
  */
 import { BoutonNouvelleFenetre, BoutonPleinEcran, CommandesFenetre, estPrincipale } from "../poste/CommandesFenetre";
 import { BoutonMiseAJour } from "../poste/MiseAJour";
 import { CleAlbertRapide } from "../poste/CleAlbertRapide";
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { KeyboardEvent as ToucheReact, ReactNode, useEffect, useRef, useState } from "react";
+import { usePiegeFocus } from "../hooks/usePiegeFocus";
+import { usePastilleGlissante } from "../hooks/usePastilleGlissante";
+import { useGlisserPourFermer } from "../hooks/useGlisserPourFermer";
+import { animationsReduites } from "../hooks/useSortie";
+import { parSaisie, Sens, voisin } from "../lib/navigationMenu";
 import { useMagasin } from "../donnees/magasin";
 import { NOMS_TEINTES, Theme } from "../lib/personnalisation";
 import { Avatar } from "./Avatar";
@@ -147,7 +156,7 @@ function Grille({ entrees, fermer, hash }: { entrees: Entree[]; fermer: () => vo
       {entrees.map((e) => (
         <li key={e.libelle}>
           {e.adresse ? (
-            <a className="lanceur__entree" href={e.adresse} title={e.long} aria-current={hash !== undefined && estIci(e.adresse, hash) ? "page" : undefined} onClick={fermer}>
+            <a className="lanceur__entree" href={e.adresse} title={e.long} aria-current={hash !== undefined && estIci(e.adresse, hash) ? "page" : undefined} data-focus-initial={hash !== undefined && estIci(e.adresse, hash) ? "" : undefined} onClick={fermer}>
               <span className={`lanceur__icone ${e.icone}`} aria-hidden="true" />
               {e.libelle}
             </a>
@@ -169,6 +178,51 @@ function Grille({ entrees, fermer, hash }: { entrees: Entree[]; fermer: () => vo
       ))}
     </ul>
   );
+}
+
+/** Les entrées du menu, dans l'ordre de lecture (recherche, logiciel, puis les vignettes des familles). */
+const ENTREES_MENU = ".menu__chercher, .lanceur__entree";
+
+/**
+ * §MENU-CLAVIER — 0.86.0 : dans le menu, les flèches vont d'une vignette à sa voisine (haut et bas d'une
+ * ligne à l'autre, même d'une famille à la suivante), Début et Fin aux extrémités, et une lettre saute à
+ * la prochaine entrée qui commence par elle (plusieurs lettres tapées vite : le début du nom). Tab garde
+ * son rôle habituel. Calculs dans src/lib/navigationMenu.ts.
+ */
+function useClavierMenu() {
+  const saisie = useRef({ texte: "", quand: 0 });
+  return (e: ToucheReact<HTMLElement>) => {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    const nav = e.currentTarget;
+    const entrees = [...nav.querySelectorAll<HTMLElement>(ENTREES_MENU)].filter((x) => x.offsetParent !== null);
+    const ici = entrees.indexOf(document.activeElement as HTMLElement);
+    const sens: Record<string, Sens> = { ArrowLeft: "gauche", ArrowRight: "droite", ArrowUp: "haut", ArrowDown: "bas" };
+    let cible = -1;
+    if (sens[e.key]) {
+      const boites = entrees.map((x) => {
+        const r = x.getBoundingClientRect();
+        return { x: r.left, y: r.top, l: r.width, h: r.height };
+      });
+      cible = ici < 0 ? 0 : voisin(boites, ici, sens[e.key]);
+    } else if (e.key === "Home") cible = 0;
+    else if (e.key === "End") cible = entrees.length - 1;
+    else if (e.key.length === 1 && /\p{L}|\d/u.test(e.key)) {
+      const maintenant = Date.now();
+      const s = saisie.current;
+      s.texte = maintenant - s.quand < 700 ? s.texte + e.key : e.key;
+      s.quand = maintenant;
+      cible = parSaisie(
+        entrees.map((x) => x.textContent ?? ""),
+        ici,
+        s.texte,
+      );
+    } else return;
+    e.preventDefault();
+    if (cible >= 0) {
+      entrees[cible].focus();
+      entrees[cible].scrollIntoView({ block: "nearest" });
+    }
+  };
 }
 
 interface Props {
@@ -194,7 +248,36 @@ interface Props {
  * paramètres et profil. Chaque bouton ouvre un petit panneau ; un clic ailleurs ou Échap le ferme.
  */
 export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administrateur, onDeconnexion, nonLues = 0, notifications, avant, profil }: Props) {
-  const [ouvert, setOuvert] = useState<Panneau>(null);
+  const [ouvert, setOuvertBrut] = useState<Panneau>(null);
+  // §BARRE-SORTIE — 0.86.0 : le panneau qu'on vient de fermer reste un instant, le temps de repartir.
+  const [partant, setPartant] = useState<Panneau>(null);
+  const ouvertRef = useRef<Panneau>(null);
+  const minuteur = useRef(0);
+  const setOuvert = (suivant: Panneau | ((actuel: Panneau) => Panneau)) => {
+    const actuel = ouvertRef.current;
+    const n = typeof suivant === "function" ? suivant(actuel) : suivant;
+    if (n === actuel) return;
+    ouvertRef.current = n;
+    window.clearTimeout(minuteur.current);
+    if (actuel && !animationsReduites()) {
+      setPartant(actuel);
+      minuteur.current = window.setTimeout(() => setPartant(null), 170);
+    } else setPartant(null);
+    setOuvertBrut(n);
+  };
+  const visible = (x: Exclude<Panneau, null>) => ouvert === x || (partant === x && ouvert !== x);
+  const sortie = (x: Exclude<Panneau, null>) => (partant === x && ouvert !== x ? " panneau--sortie" : "");
+  const refMenu = useRef<HTMLElement>(null);
+  const refNotifications = useRef<HTMLDivElement>(null);
+  const refParametres = useRef<HTMLDivElement>(null);
+  const refProfil = useRef<HTMLDivElement>(null);
+  usePiegeFocus(refMenu, { actif: ouvert === "menu", initial: "champ-ou-bouton" });
+  usePiegeFocus(refNotifications, { actif: ouvert === "notifications", initial: "conteneur" });
+  usePiegeFocus(refParametres, { actif: ouvert === "parametres", initial: "conteneur" });
+  usePiegeFocus(refProfil, { actif: ouvert === "profil", initial: "conteneur" });
+  usePastilleGlissante(refMenu, ENTREES_MENU, ouvert === "menu");
+  usePastilleGlissante(refParametres, ".lanceur__entree", ouvert === "parametres");
+  useGlisserPourFermer(refNotifications, () => setOuvert(null), ouvert === "notifications");
   const zone = useRef<HTMLDivElement>(null);
   const zoneMenu = useRef<HTMLDivElement>(null);
   const [hash, setHash] = useState(() => window.location.hash);
@@ -225,6 +308,7 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
   }, [ouvert]);
 
   const basculer = (panneau: Panneau) => setOuvert((actuel) => (actuel === panneau ? null : panneau));
+  const clavierMenu = useClavierMenu();
   const fermer = () => setOuvert(null);
 
   return (
@@ -250,8 +334,8 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
             <span />
           </span>
         </button>
-        {ouvert === "menu" && (
-          <nav id="panneau-menu" className="panneau panneau--menu" aria-label="Menu principal">
+        {visible("menu") && (
+          <nav id="panneau-menu" ref={refMenu} className={`panneau panneau--menu${sortie("menu")}`} aria-label="Menu principal" onKeyDown={clavierMenu}>
             <button
               type="button"
               className="menu__chercher"
@@ -323,8 +407,8 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
           <Avatar nom={nom} email={email} statut />
         </button>
 
-        {ouvert === "notifications" && (
-          <div className="panneau panneau--notifications" role="dialog" aria-label="Notifications">
+        {visible("notifications") && (
+          <div ref={refNotifications} className={`panneau panneau--notifications${sortie("notifications")}`} role="dialog" aria-label="Notifications">
             {notifications ? (
               notifications(() => setOuvert(null))
             ) : (
@@ -335,8 +419,8 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
             )}
           </div>
         )}
-        {ouvert === "parametres" && (
-          <div className="panneau panneau--parametres" role="dialog" aria-label="Paramètres">
+        {visible("parametres") && (
+          <div ref={refParametres} className={`panneau panneau--parametres${sortie("parametres")}`} role="dialog" aria-label="Paramètres">
             <div className="lanceur__entete">
               <p className="panneau__titre">Paramètres</p>
               <p className="panneau__etat" title={enDirect ? "Les changements des collègues s'affichent aussitôt" : "L'affichage se met à jour toutes les 30 secondes : voir le Diagnostic"}>
@@ -381,8 +465,8 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
             </section>
           </div>
         )}
-        {ouvert === "profil" && (
-          <div className="panneau" role="dialog" aria-label="Mon profil">
+        {visible("profil") && (
+          <div ref={refProfil} className={`panneau${sortie("profil")}`} role="dialog" aria-label="Mon profil">
             <div className="profil">
               <Avatar nom={nom} email={email} taille="lg" />
               <div>

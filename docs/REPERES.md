@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1063 repères, en 134 domaines.
+1073 repères, en 138 domaines.
 
 ## ACADEMIE
 
@@ -159,6 +159,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BARRE-MENU` | Lot I : le menu, à gauche. Le bouton à trois traits devient une croix quand le menu est | `src/components/BarreHaute.tsx` |
 | `§BARRE-PARAMETRES` | Lot I (0.61.0) : sous l'écrou, les seuls paramètres. Les liens vers les pages | `src/components/BarreHaute.tsx` |
 | `§BARRE-PARAMETRES-GROUPES` | Version 0.29.6 : le plan du site, rangé en familles. | `src/components/BarreHaute.tsx` |
+| `§BARRE-SORTIE` | 0.86.0 : le panneau qu'on vient de fermer reste un instant, le temps de repartir. | `src/components/BarreHaute.tsx` |
 
 ## BOITE
 
@@ -779,6 +780,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§GLISSER-FERMER` | Version 0.86.0 : un panneau ouvert sur la droite se referme en le poussant vers la | `src/hooks/useGlisserPourFermer.ts` |
+| `§GLISSER-FERMER-CALCUL` | Version 0.86.0 : quand un panneau poussé vers la droite (deux doigts sur le | `src/lib/glisser.ts` |
 | `§GLISSER-MATIERE` | 0.81.0 (souhait de Clément) : glisser un champ sur la page à la souris, sans le | `src/lib/glisserMatiere.ts` |
 
 ## HISTORIQUE
@@ -908,6 +911,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MATIERE-REFRACTION` | Dans le logiciel (Chromium), le verre courbe la lumière sur ses bords : le décor | `src/styles/matiere.css` |
 | `§MATIERE-REUTILISER` | Pour un nouvel élément, ne pas réinventer la matière : prendre une classe ci-dessous | `src/styles/matiere.css` |
 
+## MENU
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§MENU-CLAVIER` | 0.86.0 : dans le menu, les flèches vont d'une vignette à sa voisine (haut et bas d'une | `src/components/BarreHaute.tsx` |
+| `§MENU-CLAVIER-CALCUL` | Version 0.86.0 : se déplacer dans le menu principal au clavier (calculs purs, | `src/lib/navigationMenu.ts` |
+
 ## MESSAGERIE
 
 | Repère | De quoi il s'agit | Fichier |
@@ -917,6 +927,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MESSAGERIE-APERCUS` | Version 0.29.5 : un lien de l'outil collé dans un message s'affiche aussi sous la bulle, | `src/components/messagerie/ConversationTchat.tsx` |
 | `§MESSAGERIE-AUTOCOLLANTS` | Version 0.28.3 (lot 17c) : les autocollants maison. | `src/components/messagerie/Autocollants.tsx` |
 | `§MESSAGERIE-BANDEAU-DIRECT` | Version 0.28.1 (lot 17c) : le bandeau d'un partage en direct. | `src/components/messagerie/Direct.tsx` |
+| `§MESSAGERIE-CLAVIER` | 0.86.0 : ouverte d'un geste, la fenêtre prend le focus ; rouverte au lancement | `src/components/messagerie/Messagerie.tsx` |
 | `§MESSAGERIE-COMPLETER` | Remettre les clés que je tiens aux postes fiables qui ne les ont pas. | `src/hooks/useMessagerie.tsx` |
 | `§MESSAGERIE-CONVERSATION` | Version 0.27.0 (lot 17b) : une conversation ouverte. | `src/components/messagerie/ConversationTchat.tsx` |
 | `§MESSAGERIE-DEPOT` | 0.28.0 : un repère lâché sur la liste attend qu'on choisisse sa conversation. | `src/components/messagerie/Messagerie.tsx` |
@@ -1071,6 +1082,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PARTICULES` | Version 0.25.0 : la gerbe de particules autour de l'avatar, quand on monte d'un | `src/components/Particules.tsx` |
 | `§PARTICULES-LANCER` | Une gerbe autour d'un élément (l'avatar). `intensite` multiplie le nombre de | `src/components/Particules.tsx` |
 
+## PASTILLE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§PASTILLE-GLISSANTE` | Version 0.86.0 : la brique commune de « l'entrée active qui glisse ». Dans un | `src/hooks/usePastilleGlissante.ts` |
+
 ## PAUSE
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1112,6 +1129,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PIECES-VERSIONS-CELLULE` | 0.47.0 : la cellule « Fichier » d'une pièce qui reçoit une nouvelle version : | `src/lib/documents.ts` |
 | `§PIECES-VERSIONS-LISTE` | 0.47.0 : les versions précédentes, à télécharger ou à rétablir. | `src/components/Documents.tsx` |
 | `§PIECES-VERSIONS-RETABLIR` | 0.47.0 : une version précédente repasse en tête (la courante est gardée). | `src/components/Documents.tsx` |
+
+## PIEGE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§PIEGE-FOCUS` | Version 0.86.0 : la brique commune qui garde le clavier dans ce qui est ouvert | `src/hooks/usePiegeFocus.ts` |
 
 ## PILOTAGE
 
@@ -1467,6 +1490,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§SITUATIONS-PROPOSER` | La personne proposée d'office : la cheffe du bureau pour une validation, le chef pour une signature. | `src/lib/situations.ts` |
 | `§SITUATIONS-REGLES` | Les situations (« à envoyer », « en attente de signature »…) et les demandes internes. | `src/lib/situations.ts` |
 
+## SORTIE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§SORTIE-ANIMEE` | Version 0.86.0 : la brique commune des sorties en douceur (fenêtres, panneaux | `src/hooks/useSortie.ts` |
+
 ## STATUT
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1687,6 +1716,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-80` | Version 0.80.0 (lot 23) : la sectorisation des rues du Département (§SECTO-RUES). | `src/lib/lot080.test.ts` |
 | `§TESTS-0-82` | Version 0.82.0 (passe qualité) : l'aimant des boutons d'icône (§MATIERE-GESTES) et le chemin | `src/lib/lot082.test.ts` |
 | `§TESTS-0-85` | Version 0.85.0 : la perle des groupes de choix (§MATIERE-PISTES). | `src/lib/lot085.test.ts` |
+| `§TESTS-0-86` | Version 0.86.0 : le menu au clavier (§MENU-CLAVIER-CALCUL) et le geste qui range un | `src/lib/lot086.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-LARGEUR-PAGE` | Version 0.83.1 : la largeur des pages sur grand écran (§LARGEUR-PAGE). | `src/lib/largeurPage.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |

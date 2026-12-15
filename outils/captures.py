@@ -163,6 +163,29 @@ async def main():
         await page.wait_for_timeout(1500)
         await capturer("carte-evolution")
         await w.locator("label", has_text="Aucune").first.click()
+        # Lot 18, refait en 0.86.0 : le correcteur dans Rédiger, une bulle ouverte sur une faute d'accord.
+        # Sur un banc neuf (aucune image insérée), juste avant un nouveau départ : la phrase tapée ne reste
+        # dans aucune autre capture.
+        try:
+            await aller("#/documents", 1200)
+            await w.get_by_role("link", name="Compte rendu de la réunion de division").click()
+            await w.locator(".procedure__texte").wait_for()
+            await page.wait_for_timeout(1000)
+            await w.locator(".procedure__texte > p").last.click()
+            await page.keyboard.press("End")
+            await page.keyboard.press("Enter")
+            await page.keyboard.type("Les dossier de demande de dérogation doivent nous parvenir avant le 15 Janvier ; merci de prévoir un RDV.")
+            faute = w.locator(".procedure__texte .cor", has_text="dossier").first
+            await faute.wait_for(timeout=20000)
+            await faute.evaluate("e => e.scrollIntoView({ block: 'center' })")
+            await page.wait_for_timeout(300)
+            await faute.click()
+            await page.wait_for_timeout(700)
+            await capturer("correcteur")
+            await page.keyboard.press("Escape")
+        except Exception as e:  # noqa: BLE001
+            print("capture gardée (étape en échec) : correcteur :", str(e).splitlines()[0][:120])
+            await page.keyboard.press("Escape")
         # Lot 16 : les courriers, rédigés sur leur feuille, à partir d'un modèle de l'équipe.
         await ouvrir()
         await aller("#/courriers", 2500)
@@ -174,29 +197,19 @@ async def main():
         await w.locator("#modele-equipe").select_option(label="EILE : information des maires")
         await page.wait_for_timeout(1500)
         await capturer("courriers")
-        # 0.82.0 : depuis 0.57, un courrier écrit s'ouvre dans Rédiger ; ces deux captures (correcteur sur la
-        # feuille du courrier, modèle Word) ne s'enchaînent plus ici. En cas d'échec, je garde les anciennes
-        # images et je continue, au lieu d'arrêter toutes les captures (§CAPTURES-TOLERANCE).
+        # 0.86.0 : depuis 0.57, un courrier écrit s'ouvre dans Rédiger. Le modèle Word reste sur la page des
+        # courriers ; le correcteur se montre dans Rédiger (plus bas). Une étape en échec garde son ancienne
+        # image et n'arrête pas les autres (§CAPTURES-TOLERANCE).
         try:
-            # Lot 18 : le correcteur, une bulle ouverte sur une faute d'accord.
-            corps = w.locator(".feuille__corps .ProseMirror")
-            await corps.focus(timeout=5000)
-            await page.keyboard.press("Control+End")
-            await page.keyboard.press("Enter")
-            await page.keyboard.type("Les dossier de demande de dérogation doivent nous parvenir avant le 15 Janvier ; merci de prévoir un RDV.")
-            await w.locator(".feuille__corps .cor", has_text="dossier").first.wait_for(timeout=20000)
-            await w.locator(".feuille__corps .cor", has_text="dossier").first.click()
-            await page.wait_for_timeout(600)
-            await capturer("correcteur")
-            await page.keyboard.press("Escape")
-            # Version 0.18.1 : une vraie lettre (fictive) transformée en modèle, et l'organigramme.
+            # Version 0.18.1 : une vraie lettre (fictive) transformée en modèle.
             await w.locator("label[for=source-word]").click()
             await w.locator(".zone-word__depot input").set_input_files(str(Path(__file__).resolve().parent.parent / "banc-essai" / "courriers" / "lettre-exemple.docx"))
-            await page.wait_for_timeout(1500)
+            await w.locator(".modele-word__trouvailles").wait_for(timeout=15000)
+            await page.wait_for_timeout(800)
             await w.locator(".modele-word__trouvailles").scroll_into_view_if_needed()
             await capturer("courriers-word")
         except Exception as e:  # noqa: BLE001
-            print("capture gardée (étape en échec) : correcteur, courriers-word :", str(e).splitlines()[0][:120])
+            print("capture gardée (étape en échec) : courriers-word :", str(e).splitlines()[0][:120])
             await page.keyboard.press("Escape")
         await aller("#/organigramme", 1500)
         await capturer("organigramme")

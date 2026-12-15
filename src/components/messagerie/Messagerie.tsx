@@ -20,6 +20,8 @@ import { PointerEvent as EvPointeur, useEffect, useLayoutEffect, useMemo, useRef
 import { useMagasin } from "../../donnees/magasin";
 import { Dossier, Tache } from "../../donnees/modele";
 import { useEcranEtroit } from "../../hooks/useEcranEtroit";
+import { usePiegeFocus } from "../../hooks/usePiegeFocus";
+import { useSortie } from "../../hooks/useSortie";
 import { useMessagerie } from "../../hooks/useMessagerie";
 import { Agent, nomAgent, normaliserEmail, trouverAgent } from "../../lib/agents";
 import { lireCleFil, nonLus as nonLusFil, peutVoirFil } from "../../lib/discussions";
@@ -96,15 +98,26 @@ export function Messagerie() {
   const avantSaut = useRef<DOMRect | null>(null);
   const moi = m.moi;
 
+  // §MESSAGERIE-CLAVIER — 0.86.0 : ouverte d'un geste, la fenêtre prend le focus ; rouverte au lancement
+  // (elle était restée ouverte), elle ne le prend pas. Tab tourne dedans, F6 passe d'elle à la page
+  // (§PIEGE-FOCUS, non modal : elle peut rester ouverte dans son coin) ; refermée, le focus revient sur la
+  // bulle. Elle repart vers sa bulle en douceur (§SORTIE-ANIMEE).
+  const parGeste = useRef(false);
   const ouvrir = (v?: Vue) => {
+    if (!ouverte) parGeste.current = true;
     setOuverte(true);
     ecrire(CLE_OUVERTE, "1");
     if (v) setVue(v);
   };
-  const fermer = () => {
+  const fermerTout = () => {
+    const rendre = Boolean(fenetre.current?.contains(document.activeElement));
+    parGeste.current = false;
     setOuverte(false);
     ecrire(CLE_OUVERTE, "0");
+    if (rendre) requestAnimationFrame(() => document.querySelector<HTMLElement>(".tchat-bouton")?.focus({ preventScroll: true }));
   };
+  const [sortieTchat, fermer] = useSortie(fermerTout);
+  usePiegeFocus(fenetre, { actif: ouverte && Boolean(t && moi && t.statut !== "lecture"), nonModal: true, initial: parGeste.current ? "champ-ou-conteneur" : "aucun" });
 
   // Ouverture depuis le reste de l'outil.
   useEffect(() => {
@@ -527,7 +540,7 @@ export function Messagerie() {
       {annonces(plein_ ? "haut" : coin, vue.v === "conv" ? vue.id : null)}
       <div
         ref={fenetre}
-        className={`tchat-fenetre tchat-fenetre--${coin}${plein_ ? " tchat-fenetre--plein" : ""}`}
+        className={`tchat-fenetre tchat-fenetre--${coin}${plein_ ? " tchat-fenetre--plein" : ""}${sortieTchat ? " tchat-fenetre--sortie" : ""}`}
         role="dialog"
         aria-label="Messagerie"
       >

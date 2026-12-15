@@ -39,6 +39,20 @@ Tout passe par des variables, réglées une fois pour le clair et une fois pour 
 `--m-verre-fond` / `-dense`, `--m-verre-reflet`, `--m-verre-bord`, `--m-verre-flou`, `--m-voile`,
 `--m-creux`, `--m-reflet`, `--m-doux` (courbe sans rebond), `--m-ressort` (courbe avec un léger dépassement).
 
+## Le clavier et les sorties (0.86.0)
+
+Tout ce qui s'ouvre au-dessus de la page se branche sur quatre crochets communs (`src/hooks`), jamais sur un
+écouteur maison :
+
+| Crochet | Repère | Pour |
+| --- | --- | --- |
+| `usePiegeFocus(ref, { initial, onEchap, nonModal })` | §PIEGE-FOCUS | Tab tourne dedans, focus rendu à la fermeture, Échap seulement pour l'élément du dessus ; `nonModal` : F6 entre et sort |
+| `useSortie(onFermer)` → `[sortie, partir]` | §SORTIE-ANIMEE | poser la classe `--sortie` le temps de l'animation, puis fermer |
+| `useGlisserPourFermer(ref, partir)` | §GLISSER-FERMER | ranger un panneau de droite en le poussant (deux doigts, doigt) ; `data-sans-glisse` sur une zone qui garde ses gestes |
+| `usePastilleGlissante(ref, selecteur)` | §PASTILLE-GLISSANTE | une pastille douce qui glisse sous l'entrée survolée ou choisie au clavier (styles §MATIERE-PASTILLE) |
+
+`<Fenetre>` et `<PanneauLateral>` les utilisent d'office ; les sorties sont dans `matiere.css` (§MATIERE-SORTIES).
+
 ## Les pièges connus
 
 - **Verre dans du verre** : un élément à `backdrop-filter` enferme ses descendants (ils ne voient plus la

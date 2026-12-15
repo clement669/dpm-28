@@ -344,6 +344,55 @@ html.m-refraction .barre::before {
   from { opacity: 0; transform: translateY(-6px) scale(0.96); }
   to { opacity: 1; transform: none; }
 }
+
+/* ————————————————————————————————————— §MATIERE-SORTIES : tout ce qui s'ouvre repart en douceur (0.86.0)
+   Les classes « --sortie » sont posées le temps de la sortie par src/hooks/useSortie.ts (§SORTIE-ANIMEE) ou
+   par la barre du haut (§BARRE-SORTIE). Une sortie ne réagit plus à la souris. */
+.lateral-fond--sortie,
+.panneau--sortie,
+.tchat-fenetre--sortie { pointer-events: none; }
+/* Un panneau latéral repart vers la droite, d'où le geste l'a laissé (--glisse, §GLISSER-FERMER) ; le voile
+   s'éclaircit en même temps (sans estomper le panneau, qui glisse entier). */
+.lateral-fond--sortie { animation: m-voile-part 0.2s ease both; }
+.lateral-fond--sortie .lateral { animation: m-lateral-part 0.2s var(--m-doux) both; }
+@keyframes m-voile-part { to { background-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@keyframes m-lateral-part {
+  from { transform: translateX(var(--glisse, 0px)); }
+  to { transform: translateX(calc(100% + 2rem)); }
+}
+/* Un panneau de la barre se replie vers son bouton. */
+.panneau.panneau--sortie { animation: m-replie 0.16s var(--m-doux) both; }
+@keyframes m-replie { to { opacity: 0; transform: translateY(-6px) scale(0.97); } }
+/* La messagerie rentre dans sa bulle. */
+.tchat-fenetre.tchat-fenetre--sortie { animation: m-rentre 0.2s var(--m-doux) both; }
+@keyframes m-rentre { to { opacity: 0; transform: translateY(0.75rem) scale(0.92); } }
+/* Un panneau qui reçoit lui-même le focus à l'ouverture (§PIEGE-FOCUS) n'est pas encadré : c'est le
+   panneau entier qui vient d'apparaître ; l'anneau revient dès Tab, sur l'élément choisi. */
+.lateral[tabindex="-1"]:focus-visible,
+.panneau[tabindex="-1"]:focus-visible,
+.tchat-fenetre[tabindex="-1"]:focus-visible,
+.fenetre[tabindex="-1"]:focus-visible { outline: none; }
+/* Le panneau latéral se pousse au doigt vers la droite : le navigateur garde pour lui le défilement vertical. */
+.lateral { touch-action: pan-y; }
+
+/* ————————————————————————————————————— §MATIERE-PASTILLE : l'entrée active qui glisse (0.86.0)
+   Une seule pastille par menu, placée par src/hooks/usePastilleGlissante.ts sous l'entrée survolée ou
+   choisie au clavier ; elle glisse d'une entrée à l'autre et prend leur forme. */
+.m-pastille {
+  position: absolute; top: 0; left: 0; z-index: 0; width: 0; height: 0;
+  pointer-events: none; opacity: 0;
+  background-color: var(--background-contrast-grey);
+  box-shadow: var(--m-rebord), var(--m-filet);
+  transition: transform 0.28s var(--m-doux), width 0.28s var(--m-doux), height 0.28s var(--m-doux), opacity 0.18s ease, background-color 0.2s ease;
+}
+.m-pastille--visible { opacity: 1; }
+.m-pastille--sur-place { transition: opacity 0.18s ease; }
+.m-pastille--courante { background-color: var(--background-alt-blue-france); }
+/* Les entrées passent au-dessus de la pastille et lui laissent le survol. */
+:has(> .m-pastille) .lanceur__entree { position: relative; z-index: 1; }
+:has(> .m-pastille) .lanceur__entree:hover,
+:has(> .m-pastille) .lanceur__entree:active { background-color: transparent; }
+:has(> .m-pastille) .lanceur__entree:active .lanceur__icone { transform: scale(0.94); }
 /* Les entrées d'un menu : une pastille douce sous le pointeur, qui glisse d'une entrée à l'autre. */
 .menu-ligne__liste button,
 .menu-texte__entree,
@@ -499,6 +548,7 @@ html.m-refraction .barre::before {
 }
 @media (prefers-reduced-motion: reduce) {
   .m-pose, .m-deplie, .fenetre, .console, .panneau, .menu-ligne__liste, .menu-champs { animation: none; }
+  .m-pastille { transition: opacity 0.18s ease; }
   .m-surface-vivante:not(:disabled):hover { transform: none; }
   .m-aimant { transform: none; }
   .tuile:not(:disabled):hover .tuile__icone { transform: none; }

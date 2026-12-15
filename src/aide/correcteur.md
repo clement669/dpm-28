@@ -2,7 +2,7 @@
 
 Partout où l'on écrit dans l'outil (un courrier, la description d'un dossier, un message de discussion), le correcteur souligne ce qui mérite un second regard. Il ne corrige jamais rien de lui-même : il propose, vous décidez.
 
-![Le correcteur dans un courrier](captures/correcteur.png)
+![Le correcteur dans Rédiger](captures/correcteur.png)
 
 ## Trois soulignements {#soulignements}
 

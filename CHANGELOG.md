@@ -6,6 +6,31 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.86.0 — le clavier et les panneaux latéraux (15 décembre 2026)
+
+- **Le clavier reste dans ce qui est ouvert** : dans les panneaux latéraux (fiche de l'annuaire,
+  discussions, aide, photos et scénarios de la carte scolaire…), les panneaux de la barre (menu,
+  notifications, paramètres, profil) et la messagerie, Tab tourne à l'intérieur au lieu de filer vers la
+  page cachée derrière ; à la fermeture, le focus revient sur le bouton qui avait ouvert. Échap ne ferme
+  plus que l'élément du dessus (une fenêtre ouverte depuis un panneau ne ferme plus le panneau avec elle).
+  La messagerie, qui peut rester ouverte dans son coin, ne prend pas le focus d'elle-même : **F6** passe
+  d'elle à la page et inversement.
+- **Menu principal au clavier** : flèches d'une vignette à l'autre (haut et bas d'une famille à la
+  suivante), Début et Fin, et une lettre pour sauter à la page qui commence par elle (plusieurs lettres
+  tapées vite : le début du nom). À l'ouverture, le focus est sur la page où l'on est.
+- **Une pastille qui glisse** sous l'entrée survolée ou choisie au clavier, d'une vignette à l'autre (menu
+  et paramètres) ; brique commune réutilisable (§PASTILLE-GLISSANTE).
+- **Sorties en douceur** : un panneau latéral repart vers la droite, la messagerie rentre dans sa bulle, les
+  panneaux de la barre se replient vers leur bouton (dans le navigateur comme dans le logiciel).
+- **Glisser pour fermer** : un panneau ouvert sur la droite (fiche, discussion, notifications) se range en
+  le poussant vers la droite, deux doigts sur le pavé tactile, ou du doigt sur un téléphone ; lâché trop
+  tôt, il revient à sa place avec un léger ressort.
+- Aide : deux captures refaites (le correcteur, désormais montré dans Rédiger ; le modèle Word des
+  courriers), « Premiers pas » et « Messagerie » complétés.
+- Briques communes pour la suite : `usePiegeFocus`, `useSortie`, `useGlisserPourFermer`,
+  `usePastilleGlissante` (src/hooks), utilisées aussi par la fenêtre commune.
+- Logiciel pour Windows (0.14.26) : mêmes nouveautés.
+
 ## 0.85.0 — la matière jusqu'au bout des doigts (15 décembre 2026)
 
 - **Groupes de choix** (filtres des dossiers, périodes de l'agenda, bascules, choix de la carte scolaire,
