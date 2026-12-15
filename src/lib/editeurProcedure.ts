@@ -98,6 +98,8 @@ const Racine = Node.create({
       publipostage: { default: null, rendered: false },
       /** 0.56.0 (§ECRITS-MODELES-COURRIER) : le modèle de courrier de l'équipe dont vient le document. */
       modeleCourrier: { default: null, rendered: false },
+      /** 0.71.0 (§ECRITS-MODELES-DOCUMENT) : le modèle de document de l'équipe dont vient le document. */
+      modeleDocument: { default: null, rendered: false },
     };
   },
 });

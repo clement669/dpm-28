@@ -11,7 +11,7 @@
  * Sans clé Albert, ou après trois échecs de suite (réseau coupé), il se tait un moment.
  */
 import { brancherRelecteur } from "../lib/correcteur";
-import { lireRelecture, messagesRelecture, paragraphesARelire } from "../lib/albertRelecture";
+import { filtrerConstance, lireRelecture, messagesRelecture, paragraphesARelire } from "../lib/albertRelecture";
 import type { Remarque } from "../lib/redaction";
 import { modeleAlbert } from "./albertPoste";
 import { albertDiscuter, lireReglages } from "./pont";
@@ -25,6 +25,26 @@ let silenceJusqua = 0;
 let cle: { oui: boolean; lu: number } | null = null;
 let version = 0;
 const abonnes = new Set<() => void>();
+
+/** §ALBERT-RELECTURE-CONSTANCE : les propositions déjà faites, gardées sur le poste d'une séance à l'autre. */
+const CLE_PROPOSITIONS = "pilotage-dpm:albert:propositions";
+let propositions: { extrait: string; suggestion: string }[] = (() => {
+  try {
+    const v = JSON.parse(localStorage.getItem(CLE_PROPOSITIONS) ?? "[]") as unknown;
+    return Array.isArray(v) ? (v as { extrait: string; suggestion: string }[]) : [];
+  } catch {
+    return [];
+  }
+})();
+function retenir(r: Remarque[]) {
+  if (!r.length) return;
+  propositions = [...propositions, ...r.map((x) => ({ extrait: x.extrait, suggestion: x.suggestions[0] ?? "" }))].slice(-400);
+  try {
+    localStorage.setItem(CLE_PROPOSITIONS, JSON.stringify(propositions));
+  } catch {
+    /* sans stockage, la mémoire tient le temps de la séance */
+  }
+}
 
 export const versionRelecteur = () => version;
 export function abonnerRelecteur(f: () => void) {
@@ -62,7 +82,9 @@ async function traiter() {
   try {
     const reponse = await albertDiscuter(await modeleAlbert(), messagesRelecture(paragraphe));
     if (memoire.size > 300) memoire.delete(memoire.keys().next().value!);
-    memoire.set(paragraphe, lireRelecture(reponse, paragraphe));
+    const nouvelles = filtrerConstance(lireRelecture(reponse, paragraphe), propositions);
+    retenir(nouvelles);
+    memoire.set(paragraphe, nouvelles);
     echecs = 0;
     version++;
     abonnes.forEach((f) => f());

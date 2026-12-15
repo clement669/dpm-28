@@ -17,6 +17,14 @@ Plus bas, **Ou un modèle de courrier de l'équipe** reprend un modèle enregist
 
 Le document est visible de toute la division ; la recherche porte sur les titres et sur tout le texte.
 
+## Faire d'un document un modèle {#modele}
+
+Un document bien rodé (une convocation, un compte rendu type, une note récurrente) peut servir de point de départ à toute l'équipe. Ouvrez-le, puis **Enregistrer comme modèle**, dans la barre d'actions du document (à côté de Word, PDF et Imprimer). Donnez-lui un nom et, si vous voulez, une ligne qui dit à quoi il sert.
+
+Le modèle garde tout : titres, mise en page, en-tête, images, champs et signature. Il est proposé en tête de **Nouveau document**, sous « Les modèles de l'équipe ». Les personnes qui suivent l'affaire dans l'en-tête et la liste du publipostage ne passent pas dans le modèle.
+
+Un document né d'un modèle s'en souvient : **Enregistrer comme modèle** propose alors de **mettre ce modèle à jour** avec vos améliorations, ou de le **retirer**. Le document lui-même ne change jamais.
+
 ## Écrire ensemble {#ensemble}
 
 Tout fonctionne comme pour les procédures ([le détail](aide:procedures#ensemble)) : rien à enregistrer, les curseurs des collègues avec leur prénom, aucune saisie écrasée, un bandeau quand deux personnes écrivent dans le même paragraphe, avec **En parler**. L'**Historique** permet de relire le texte à chaque séance de travail et d'y revenir.

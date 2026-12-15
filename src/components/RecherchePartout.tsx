@@ -242,7 +242,7 @@ export function useResultatsPartout(requete: string, fermer: () => void, remplir
     // §RECHERCHE-COURRIERS — 0.44.2 : le registre du courrier départ (objet, destinataires) et les modèles de courrier.
     ajouter("Courriers", [
       ...m.registre.map((x) => ({ id: `r-${x.id}`, groupe: "Courriers", titre: x.objet || "Courrier sans objet", detail: `Registre · ${x.destinataires}`.slice(0, 120), icone: "fr-icon-draft-line", lancer: aller(`#/registre/${x.id}`), s: score(mots, x.objet, x.destinataires) })),
-      ...m.courriers.map((x) => ({ id: `mc-${x.id}`, groupe: "Courriers", titre: x.titre, detail: "Modèle de courrier", icone: "fr-icon-mail-line", lancer: aller("#/courriers"), s: score(mots, x.titre, x.objet) * 0.9 })),
+      ...m.courriers.map((x) => ({ id: `mc-${x.id}`, groupe: "Courriers", titre: x.titre, detail: x.source === "Document" ? "Modèle de document" : "Modèle de courrier", icone: x.source === "Document" ? "fr-icon-file-text-line" : "fr-icon-mail-line", lancer: aller(x.source === "Document" ? "#/procedures" : "#/courriers"), s: score(mots, x.titre, x.objet) * 0.9 })),
     ]);
 
     ajouter(

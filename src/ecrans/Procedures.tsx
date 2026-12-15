@@ -13,6 +13,7 @@
  * procédure s'ouvre en pleine page : l'en-tête (titre, résumé, statut, validation), le ruban, puis
  * le texte, sur une feuille. L'historique et la discussion s'ouvrent dans le panneau de droite.
  */
+import { FenetreModeleDocument, lireModeleDocument } from "../components/ModeleDocument";
 import { Editor } from "@tiptap/core";
 import { BoutonsRepere } from "../components/Reperes";
 import { repereEcrit } from "../lib/reperes";
@@ -387,12 +388,17 @@ export function FenetreNouveauDocument({ onFermer }: { onFermer: () => void }) {
   // §ECRITS-MODELES-COURRIER — 0.56.0 : les modèles de courrier de l'équipe (table Courriers, source Texte).
   const courriersEquipe = m.courriers.filter((x) => x.source === "Texte").sort((a, b) => a.titre.localeCompare(b.titre, "fr"));
   const equipe = courriersEquipe.find((x) => `equipe-${x.id}` === modele);
+  // 0.71.0 (§ECRITS-MODELES-DOCUMENT) : les modèles de document de l'équipe, proposés en premier.
+  const documentsEquipe = m.courriers.filter((x) => x.source === "Document" && lireModeleDocument(x.texte)).sort((a, b) => a.titre.localeCompare(b.titre, "fr"));
+  const documentEquipe = documentsEquipe.find((x) => `doc-${x.id}` === modele);
   const creer = async (e: FormEvent) => {
     e.preventDefault();
     if (!titre.trim() || envoi) return;
     setEnvoi(true);
     try {
-      const choisi = equipe
+      const choisi = documentEquipe
+        ? { ...lireModeleDocument(documentEquipe.texte)!, attrs: { ...lireModeleDocument(documentEquipe.texte)!.attrs, modeleDocument: documentEquipe.id } }
+        : equipe
         ? documentDepuisCourrier({
             objet: equipe.objet,
             texte: equipe.texte,
@@ -426,8 +432,22 @@ export function FenetreNouveauDocument({ onFermer }: { onFermer: () => void }) {
           <label className="fr-label" htmlFor="nd-titre">Titre<span className="fr-hint-text">Par exemple : « Compte rendu de la réunion de division du 8 décembre ».</span></label>
           <input id="nd-titre" className="fr-input" value={titre} onChange={(e) => setTitre(e.target.value)} required />
         </div>
+        {documentsEquipe.length > 0 && (
+          <fieldset className="fr-fieldset" aria-label="Les modèles de l'équipe">
+            <legend className="fr-fieldset__legend fr-text--regular">Les modèles de l'équipe</legend>
+            <div className="modeles-document">
+              {documentsEquipe.map((x) => (
+                <label key={x.id} className={`modele-document${modele === `doc-${x.id}` ? " modele-document--choisi" : ""}`}>
+                  <input type="radio" name="nd-modele" className="fr-sr-only" checked={modele === `doc-${x.id}`} onChange={() => { setModele(`doc-${x.id}`); if (!titre.trim()) setTitre(x.titre); }} />
+                  <span className="modele-document__titre"><span className="fr-icon-file-text-line fr-icon--xs" aria-hidden="true" /> {x.titre}</span>
+                  <span className="modele-document__texte">{x.objet || "Modèle enregistré par l'équipe."}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         <fieldset className="fr-fieldset" aria-label="Pour commencer">
-          <legend className="fr-fieldset__legend fr-text--regular">Pour commencer</legend>
+          <legend className="fr-fieldset__legend fr-text--regular">{documentsEquipe.length ? "Ou un départ simple" : "Pour commencer"}</legend>
           <div className="modeles-document">
             {MODELES_DOCUMENT.map((x) => (
               <label key={x.id} className={`modele-document${modele === x.id ? " modele-document--choisi" : ""}`}>
@@ -451,6 +471,11 @@ export function FenetreNouveauDocument({ onFermer }: { onFermer: () => void }) {
               ))}
             </div>
           </fieldset>
+        )}
+        {documentsEquipe.length === 0 && (
+          <p className="fr-text--sm texte-discret">
+            <span className="fr-icon-lightbulb-line fr-icon--xs" aria-hidden="true" /> Un document bien rodé peut devenir un modèle : ouvrez-le, puis <strong>Enregistrer comme modèle</strong>. Il sera proposé ici à toute l'équipe.
+          </p>
         )}
         <p className="fr-text--sm texte-discret">Le document sera visible de toute la division. Vos collègues pourront l'écrire avec vous, en même temps.</p>
         {erreur && <p className="fr-error-text">{erreur}</p>}
@@ -489,6 +514,7 @@ function PageProcedure({ p }: { p: Procedure }) {
   const [pdf, setPdf] = useState<"" | "en cours" | { erreur: string }>("");
   const [publiposter, setPubliposter] = useState(false);
   const [palette, setPalette] = useState(false);
+  const [modeleDoc, setModeleDoc] = useState(false);
   const [voir, setVoir] = useState<{ titre: string; version: number; sousTitre: string } | null>(null);
   const lectureSeule = Boolean(m.enTantQue) || p.archivee;
   const qui = (email: string) => nomAgent(trouverAgent(m.agents, email)) || email;
@@ -575,6 +601,12 @@ function PageProcedure({ p }: { p: Procedure }) {
             {pdf === "en cours" ? "PDF…" : "PDF"}
           </button>
           <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-printer-line fr-btn--icon-left" onClick={() => window.print()}>Imprimer</button>
+          {/* 0.71.0 (§ECRITS-MODELES-DOCUMENT) : ce document devient un modèle pour l'équipe. */}
+          {!lectureSeule && (
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-file-add-line fr-btn--icon-left" title="Faire de ce document un modèle, proposé à toute l'équipe dans « Nouveau document »" disabled={!editeur} onClick={() => setModeleDoc(true)}>
+              Enregistrer comme modèle
+            </button>
+          )}
           {/* 0.51.0 : un courrier par destinataire, depuis ce document (§CHAMP-PUBLIPOSTAGE). */}
           {!lectureSeule && (
             <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-mail-line fr-btn--icon-left" title="Un courrier par destinataire : choisir dans l'annuaire, importer un tableur, télécharger, envoyer" disabled={!editeur} onClick={() => setPubliposter(true)}>Publiposter</button>
@@ -675,6 +707,7 @@ function PageProcedure({ p }: { p: Procedure }) {
         />
       )}
       {palette && editeur && !lectureSeule && <PaletteEcrit editeur={editeur} onFermer={() => setPalette(false)} />}
+      {modeleDoc && editeur && <FenetreModeleDocument editeur={editeur} titreDocument={p.titre} onFermer={() => setModeleDoc(false)} />}
       {publiposter && editeur && (
         <FenetrePublipostage
           editeur={editeur}

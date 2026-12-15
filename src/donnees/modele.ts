@@ -491,7 +491,8 @@ export function versCorrectionAnnuaire(l: Ligne): CorrectionAnnuaire {
 export interface ModeleCourrier {
   id: number;
   titre: string;
-  source: "Texte" | "Word";
+  /** « Document » (0.71.0, §ECRITS-MODELES-DOCUMENT) : un document de Rédiger entier, gardé dans Texte (JSON). */
+  source: "Texte" | "Word" | "Document";
   destinataires: string;
   parCommune: boolean;
   objet: string;
@@ -517,7 +518,7 @@ export function versModeleCourrier(l: Ligne): ModeleCourrier {
   return {
     id: l.id,
     titre: texte(l.Titre),
-    source: texte(l.Source) === "Word" ? "Word" : "Texte",
+    source: texte(l.Source) === "Word" ? "Word" : texte(l.Source) === "Document" ? "Document" : "Texte",
     destinataires: texte(l.Destinataires),
     parCommune: l.ParCommune === true,
     objet: texte(l.Objet),

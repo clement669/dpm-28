@@ -6,6 +6,15 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.71.0 — faire d'un document un modèle (15 décembre 2026)
+
+- Rédiger : « Enregistrer comme modèle », dans la barre d'actions du document. Le document entier
+  (titres, mise en page, en-tête, images, champs, signature) devient un modèle proposé en tête de
+  « Nouveau document » à toute l'équipe ; un document né d'un modèle peut le mettre à jour, ou le retirer.
+- Albert relecteur : il ne se contredit plus. Une remarque sur une formulation qu'il a lui-même proposée,
+  ou qui ramènerait au texte de départ, est écartée ; il ne signale plus une tournure correcte au seul
+  motif qu'une autre serait possible.
+
 ## 0.70.0 — la suite proposée par Albert, Tab pour la prendre (15 décembre 2026)
 
 - Dans le logiciel pour Windows, après une courte pause au milieu d'une phrase, Albert propose la fin :

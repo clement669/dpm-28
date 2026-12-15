@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-998 repères, en 125 domaines.
+1001 repères, en 125 domaines.
 
 ## ACADEMIE
 
@@ -77,6 +77,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ALBERT-REDACTION-ECARTS` | Ce qui change, mot à mot (plus longue sous-suite commune). Au-delà de 1 500 | `src/lib/albertRedaction.ts` |
 | `§ALBERT-REDACTION-LECTURE` | La réponse, débarrassée de ce qu'un modèle ajoute parfois autour du texte. | `src/lib/albertRedaction.ts` |
 | `§ALBERT-RELECTURE` | Albert en relecteur discret, à côté de Grammalecte et des règles maison (§CORRECTEUR). | `src/lib/albertRelecture.ts` |
+| `§ALBERT-RELECTURE-CONSTANCE` | Albert ne se contredit pas. Une IA relue deux fois peut critiquer sa propre | `src/lib/albertRelecture.ts` |
 
 ## ANNUAIRE
 
@@ -645,6 +646,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ECRITS-LISTES-MELANGEES` | Version 0.29.7 : des listes à plusieurs niveaux, mélangées. | `src/lib/editeurProcedure.ts` |
 | `§ECRITS-MISE-EN-PAGE` | Les réglages du document : partagés en direct, comme le texte. | `src/components/RubanEcrit.tsx` |
 | `§ECRITS-MODELES-COURRIER` | 0.56.0 : les modèles de courrier de l'équipe (table Courriers, source Texte). | `src/ecrans/Procedures.tsx` |
+| `§ECRITS-MODELES-DOCUMENT` | « Enregistrer comme modèle » : un document de Rédiger, tel quel, devient un | `src/components/ModeleDocument.tsx` |
 | `§ECRITS-PALETTE` | Version 0.56.0 (fin de la réunion de Courriers et Rédiger) : la palette de | `src/components/PaletteEcrit.tsx` |
 | `§ECRITS-PDF` | Version 0.29.9 : un document ou une procédure, téléchargé en PDF, d'un clic. | `src/lib/exportPdf.ts` |
 | `§ECRITS-PDF-BOUTON` | Version 0.29.9 : le PDF de la feuille, tel qu'à l'écran (§ECRITS-PDF). Le | `src/ecrans/Procedures.tsx` |
@@ -1472,6 +1474,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-MESSAGERIE-SONDAGES` | Version 0.28.3 : sondages, autocollants. | `src/styles/app.css` |
 | `§STYLE-MINI-TCHAT` | Mini-tchat | `src/styles/app.css` |
 | `§STYLE-MISES-JOUR` | Mises à jour | `src/styles/app.css` |
+| `§STYLE-MODELES-DOCUMENT` | « Enregistrer comme modèle » (§ECRITS-MODELES-DOCUMENT). | `src/styles/app.css` |
 | `§STYLE-NOTIFICATIONS` | Lot 5 : notifications | `src/styles/app.css` |
 | `§STYLE-NUMERISATION` | Version 0.20.1 : lecture des documents, tableaux et dates extraits. | `src/styles/app.css` |
 | `§STYLE-ORGANIGRAMME` | L'organigramme : la tête, les bureaux, et les traits qui les relient | `src/styles/app.css` |

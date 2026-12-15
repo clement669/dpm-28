@@ -850,7 +850,8 @@ function BibliothequeModeles({ b, maj, word, setWord, onChargerEquipe }: PropsCo
     maj({
       modeleId: x.id,
       titre: x.titre,
-      source: x.source,
+      // Un modèle de document (§ECRITS-MODELES-DOCUMENT) n'est pas proposé ici : il s'ouvre dans Rédiger.
+      source: x.source === "Word" ? "Word" : "Texte",
       objet: x.objet,
       texte: x.texte || (x.source === "Texte" ? TEXTE_DE_DEPART : ""),
       signature: x.signature,
@@ -925,7 +926,7 @@ function BibliothequeModeles({ b, maj, word, setWord, onChargerEquipe }: PropsCo
             } else ouvrir(x);
           }}
         >
-          <option value="" disabled>{m.courriers.length ? "Partir d'un modèle…" : "Aucun modèle pour l'instant"}</option>
+          <option value="" disabled>{m.courriers.some((x) => x.source !== "Document") ? "Partir d'un modèle…" : "Aucun modèle pour l'instant"}</option>
           {(["Texte", "Word"] as const).map((s) =>
             parSource(s).length ? (
               <optgroup key={s} label={s === "Texte" ? "Rédigés dans l'outil" : "Modèles Word"}>

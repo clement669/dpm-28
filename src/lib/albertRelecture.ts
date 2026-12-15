@@ -23,7 +23,7 @@ export function messagesRelecture(paragraphe: string): Message[] {
   const consigne = [
     "Vous relisez, pour un agent d'une direction des services départementaux de l'Éducation nationale, un paragraphe d'un courrier ou d'un document administratif.",
     "Un correcteur orthographique est déjà passé : ne signalez que ce qu'il ne voit pas. Tournure lourde ou ambiguë, mot impropre ou familier, répétition proche, accord de genre ou de nombre éloigné, majuscules de l'usage administratif (« le recteur », « l'inspecteur d'académie », « la Ville de Chartres »), formule peu adaptée à la fonction publique.",
-    "Soyez sobre : seulement ce qui améliore vraiment le texte, au plus 4 remarques ; aucune si le paragraphe est correct. Ne touchez pas aux champs entre chevrons comme «Commune».",
+    "Soyez sobre : seulement une vraie faute ou une maladresse nette, au plus 4 remarques ; aucune si le paragraphe est correct. Ne signalez jamais une formulation correcte au seul motif qu'une autre serait possible. Ne touchez pas aux champs entre chevrons comme «Commune».",
     'Répondez uniquement par un tableau JSON : [{"extrait": "le passage exact, recopié du texte, quelques mots", "suggestion": "le passage corrigé", "type": "grammaire | style | redaction | typographie", "message": "pourquoi, en une phrase courte"}]. Tableau vide [] si rien.',
   ].join("\n");
   return [
@@ -85,6 +85,28 @@ export function lireRelecture(reponse: string, paragraphe: string): Remarque[] {
     });
   }
   return res;
+}
+
+/**
+ * §ALBERT-RELECTURE-CONSTANCE — Albert ne se contredit pas. Une IA relue deux fois peut critiquer sa propre
+ * proposition, puis proposer de revenir au texte de départ, et ainsi de suite sans fin. Je garde donc les
+ * propositions déjà faites (extrait → suggestion) et j'écarte une nouvelle remarque :
+ *   - qui porte sur un passage qu'Albert a lui-même proposé (on l'a accepté : il ne le critique plus) ;
+ *   - ou qui ramènerait à un passage qu'il a déjà fait changer (un aller-retour).
+ */
+const norme = (t: string) => t.toLowerCase().replace(/\s+/g, " ").replace(/[’']/g, "'").trim();
+
+export function filtrerConstance(remarques: Remarque[], deja: { extrait: string; suggestion: string }[]): Remarque[] {
+  return remarques.filter((r) => {
+    const e = norme(r.extrait);
+    const s = norme(r.suggestions[0] ?? "");
+    return !deja.some((d) => {
+      const de = norme(d.extrait);
+      const ds = norme(d.suggestion);
+      const contient = (a: string, b: string) => b.length >= 4 && a.includes(b);
+      return contient(ds, e) || contient(e, ds) || contient(de, s) || contient(s, de);
+    });
+  });
 }
 
 /** Les paragraphes d'un texte qui méritent une relecture : assez longs, et achevés (un point à la fin). */

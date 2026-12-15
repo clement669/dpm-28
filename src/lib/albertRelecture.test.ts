@@ -5,7 +5,7 @@
  * Albert en relecteur (§ALBERT-RELECTURE) : ce qui part, et ce qui revient en remarques.
  */
 import { describe, expect, it } from "vitest";
-import { lireRelecture, paragraphesARelire } from "./albertRelecture";
+import { filtrerConstance, lireRelecture, paragraphesARelire } from "./albertRelecture";
 
 const p = "Par contre, il faut que les écoles de «Commune» répondent avant le 15 janvier.";
 
@@ -30,5 +30,15 @@ describe("relecture par Albert", () => {
     const l = paragraphesARelire(t);
     expect(l).toHaveLength(1);
     expect(t.slice(l[0].debut, l[0].debut + l[0].texte.length)).toBe(p);
+  });
+});
+
+describe("Albert ne se contredit pas (§ALBERT-RELECTURE-CONSTANCE)", () => {
+  const remarque = (extrait: string, suggestion: string) => lireRelecture(JSON.stringify([{ extrait, suggestion, type: "style", message: "x" }]), `Début ${extrait} fin.`)[0];
+  it("ne critique plus sa propre proposition, ni ne revient en arrière", () => {
+    const deja = [{ extrait: "Par contre", suggestion: "En revanche" }];
+    expect(filtrerConstance([remarque("En revanche", "Toutefois")], deja)).toEqual([]);
+    expect(filtrerConstance([remarque("Toutefois", "Par contre")], deja)).toEqual([]);
+    expect(filtrerConstance([remarque("il faut que", "il convient que")], deja)).toHaveLength(1);
   });
 });
