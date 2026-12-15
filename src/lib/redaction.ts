@@ -81,6 +81,17 @@ const legifrance = (article: string, code: string, id: string): Source => ({
   libelle: `Article ${article} du ${code}`,
   url: `https://www.legifrance.gouv.fr/codes/article_lc/${id}`,
 });
+/**
+ * §REDACTION-CHARTE-JO — 0.72.0 : la charte orthotypographique du Journal officiel (DILA, janvier 2021),
+ * demandée par Clément. Elle est faite pour les lois et décrets ; la charte de l'État (SIG, 2024) reste
+ * la référence des courriers. Je n'ai donc repris que ses règles qui ne contredisent pas celle-ci :
+ * là où elles divergent (majuscules accentuées, « 12 h 30 » contre « 12h30 », âges en lettres,
+ * civilités abrégées), le correcteur garde la charte de l'État, pour ne jamais se contredire.
+ */
+const PAGE_CHARTE_JO = "https://www.legifrance.gouv.fr/contenu/Media/Files/autour-de-la-loi/legislatif-et-reglementaire/charte_typographique_jo_janvier_2021.pdf";
+const chartejo = (section: string): Source => ({ libelle: `Charte orthotypographique du Journal officiel (DILA, janvier 2021) — ${section}`, url: PAGE_CHARTE_JO });
+const ORDINAUX_LETTRES: Record<string, string> = { "2": "deuxième", "3": "troisième", "4": "quatrième" };
+
 const CRPA = "code des relations entre le public et l'administration";
 const CJA = "code de justice administrative";
 
@@ -771,6 +782,168 @@ export const REGLES: RegleMaison[] = [
         if (m[2] === "Maire" && ctx.maireAuMasculin) continue;
         const [d, f] = groupe(m, 1);
         res.push({ debut: d, fin: f, message: `Fonction tenue par une femme : « Madame ${FEMININS[m[2]]} ».`, suggestions: [FEMININS[m[2]]] });
+      }
+      return res;
+    },
+  },
+  // ——— §REDACTION-CHARTE-JO : les règles de la charte du Journal officiel.
+  {
+    id: "jo.ordinaux",
+    titre: "Ordinal abrégé",
+    famille: "typographie",
+    profils: ["courrier", "document"],
+    explication: "Les ordinaux abrégés prennent « e » seul : 2e, 3e, XVIIIe siècle ; jamais « 2ème », « 2ième » ni « 1ier ». On ne fait pas non plus suivre une fraction d'un « e » : 1/25 et non 1/25e.",
+    source: chartejo("Exposants et Fractions"),
+    chercher(texte) {
+      const res: Trouvaille[] = [];
+      for (const m of correspondances(texte, motif(`${G}(\\d+|[IVXLC]{1,6})(ème|eme|ième|ieme|è)${D}`))) {
+        if (m[1] === "1") continue;
+        res.push({ debut: m.index, fin: m.index + m[0].length, message: `L'ordinal s'abrège en « ${m[1]}e ».`, suggestions: [`${m[1]}e`] });
+      }
+      // « 1ier », « 1ière » : la charte de l'État préfère « premier » en toutes lettres (§REDACTION-CHARTE-JO).
+      for (const m of correspondances(texte, motif(`${G}1(ier|ière|ere|eme|ème)${D}`))) {
+        const f = /i?[eè]re$/.test(m[1]);
+        res.push({ debut: m.index, fin: m.index + m[0].length, message: `Écrivez « ${f ? "première" : "premier"} ».`, suggestions: [f ? "première" : "premier"] });
+      }
+      for (const m of correspondances(texte, motif(`${G}(\\d+/\\d+)(?:e|ème|ième)${D}`))) {
+        res.push({ debut: m.index, fin: m.index + m[0].length, message: "Pas de « e » après une fraction.", suggestions: [m[1]] });
+      }
+      return res;
+    },
+  },
+  {
+    id: "jo.semestres",
+    titre: "Trimestre, semestre",
+    famille: "typographie",
+    profils: ["courrier", "document"],
+    explication: "La numérotation des trimestres et des semestres s'écrit en toutes lettres : le premier trimestre, le second semestre.",
+    source: chartejo("Numérotation"),
+    chercher(texte) {
+      const res: Trouvaille[] = [];
+      for (const m of correspondances(texte, motif(`${G}(1er|1ᵉʳ|[2-4](?:e|ème|ᵉ)|2nd)(\\s+)(trimestres?|semestres?)${D}`, "gdu"))) {
+        const n = m[1].charAt(0);
+        const mot = n === "1" ? "premier" : m[3].startsWith("semestre") ? "second" : (ORDINAUX_LETTRES[n] ?? m[1]);
+        const [d, f] = groupe(m, 1);
+        res.push({ debut: d, fin: f, message: `En toutes lettres : « ${mot} ${m[3]} ».`, suggestions: [mot] });
+      }
+      return res;
+    },
+  },
+  {
+    id: "jo.etc",
+    titre: "« etc. »",
+    famille: "typographie",
+    profils: ["courrier", "document", "message"],
+    explication: "Jamais de points de suspension derrière « etc. » : c'est un pléonasme. Et les points de suspension sont toujours au nombre de trois.",
+    source: chartejo("Ponctuation"),
+    chercher(texte) {
+      const res: Trouvaille[] = [];
+      for (const m of correspondances(texte, motif(`${G}etc(?:\\.{2,}|\\.?…)`))) res.push({ debut: m.index, fin: m.index + m[0].length, message: "« etc. » suffit : pas de points de suspension.", suggestions: ["etc."] });
+      for (const m of correspondances(texte, /(?<!\.)\.{4,}(?!\.)/gu)) res.push({ debut: m.index, fin: m.index + m[0].length, message: "Les points de suspension sont au nombre de trois.", suggestions: ["…"] });
+      return res;
+    },
+  },
+  {
+    id: "jo.parentheses",
+    titre: "Parenthèses",
+    famille: "typographie",
+    profils: ["courrier", "document", "message"],
+    explication: "Les parenthèses ouvrantes et fermantes collent au texte placé à l'intérieur : (texte), et non ( texte ).",
+    source: chartejo("Ponctuation"),
+    chercher(texte) {
+      const res: Trouvaille[] = [];
+      for (const m of correspondances(texte, /\([ \u00a0\u202f]+(?=\S)|(?<=\S)[ \u00a0\u202f]+\)/gu)) {
+        res.push({ debut: m.index, fin: m.index + m[0].length, message: "La parenthèse colle au texte.", suggestions: [m[0].trim()] });
+      }
+      return res;
+    },
+  },
+  {
+    id: "jo.sigles-points",
+    titre: "Sigle sans points",
+    famille: "typographie",
+    profils: ["courrier", "document", "message"],
+    explication: "Jamais de points dans les sigles et acronymes, toujours en majuscules : SNCF, AFNOR, INSERM.",
+    source: chartejo("Acronymes et sigles"),
+    chercher(texte) {
+      const res: Trouvaille[] = [];
+      for (const m of correspondances(texte, motif(`${G}(?:\\p{Lu}\\.){2,}\\p{Lu}\\.?(?![\\p{L}-])`))) {
+        const sigle = m[0].replace(/\./g, "");
+        // « S.V.P. » et « J.O. » ont leur propre remarque (en toutes lettres, charte de l'État).
+        if (sigle === "SVP" || sigle === "JO" || sigle.length < 3) continue;
+        res.push({ debut: m.index, fin: m.index + m[0].length, message: `Sans points : « ${sigle} ».`, suggestions: [sigle] });
+      }
+      return res;
+    },
+  },
+  {
+    id: "jo.civilites",
+    titre: "Civilité",
+    famille: "typographie",
+    profils: ["courrier", "document"],
+    explication: "« Mr » n'est pas une abréviation française de Monsieur (c'est « M. ») ; « Melle » n'existe pas, et « Mademoiselle » n'a plus cours dans les textes administratifs. Dans un courrier, la charte de l'État demande d'écrire la civilité en toutes lettres.",
+    source: chartejo("Titres de civilité"),
+    chercher(texte) {
+      const res: Trouvaille[] = [];
+      for (const m of correspondances(texte, motif(`${G}(Mr\\.?|MR\\.?|Mrs)(?=\\s+\\p{Lu})`))) {
+        res.push({ debut: m.index, fin: m.index + m[0].length, message: "« Mr » est anglais : écrivez « Monsieur ».", suggestions: [m[1] === "Mrs" ? "Messieurs" : "Monsieur"] });
+      }
+      for (const m of correspondances(texte, motif(`${G}(?:Melle|Melles)${D}`))) {
+        res.push({ debut: m.index, fin: m.index + m[0].length, message: "Écrivez « Madame ».", suggestions: [m[0].endsWith("s") ? "Mesdames" : "Madame"] });
+      }
+      return res;
+    },
+  },
+  {
+    id: "jo.numero",
+    titre: "Numéro",
+    famille: "typographie",
+    profils: ["courrier", "document"],
+    explication: "Le mot « numéro » s'abrège en « n° » (minuscule) devant un nombre, collé au mot qui précède et suivi d'une espace : la question n° 1230.",
+    source: chartejo("Numérotation"),
+    chercher(texte) {
+      const res: Trouvaille[] = [];
+      // « N° » au milieu d'une phrase (« la question N° 12 »).
+      for (const m of correspondances(texte, motif(`(?<=\\p{Ll}[ \\u00a0])N°`))) res.push({ debut: m.index, fin: m.index + 2, message: "En minuscule : « n° ».", suggestions: ["n°"] });
+      // « n°12 » : une espace (insécable) après « n° ».
+      for (const m of correspondances(texte, /(?<![\p{L}])([nN]°)(\d)/gdu)) {
+        const [d, f] = groupe(m, 1);
+        res.push({ debut: d, fin: f + 1, message: "Une espace après « n° ».", suggestions: [`${m[1]}${NBSP}${m[2]}`] });
+      }
+      return res;
+    },
+  },
+  {
+    id: "jo.code-postal",
+    titre: "Code postal",
+    famille: "typographie",
+    profils: ["courrier", "document"],
+    explication: "Le code postal se met devant le nom de la ville, sans espace à l'intérieur : 28000 Chartres.",
+    source: chartejo("Adresses"),
+    chercher(texte) {
+      const res: Trouvaille[] = [];
+      for (const m of correspondances(texte, motif(`(?<=^|\\n|,\\s)((?:[0-8]\\d|9[0-8]))[ \\u00a0\\u202f.](\\d{3})(?=[ \\u00a0]+\\p{Lu}\\p{L})`, "gmdu"))) {
+        res.push({ debut: m.index, fin: m.index + m[0].length, message: "Pas d'espace dans un code postal.", suggestions: [`${m[1]}${m[2]}`] });
+      }
+      return res;
+    },
+  },
+  {
+    id: "jo.unites",
+    titre: "Unité de mesure",
+    famille: "typographie",
+    profils: ["courrier", "document", "message"],
+    explication: "Les symboles des unités sont invariables, sans point et en minuscules (sauf ceux qui viennent d'un nom propre) : 4 km, 20 kg. Les degrés Celsius sont séparés du nombre : 37,6 °C.",
+    source: chartejo("Unités de mesure"),
+    chercher(texte) {
+      const res: Trouvaille[] = [];
+      const justes: Record<string, string> = { kms: "km", Km: "km", KM: "km", Kms: "km", kgs: "kg", Kg: "kg", KG: "kg", Kgs: "kg" };
+      for (const m of correspondances(texte, motif(`(?<=\\d[ \\u00a0\\u202f]?)(kms|Kms|Km|KM|kgs|Kgs|Kg|KG)${D}`))) {
+        res.push({ debut: m.index, fin: m.index + m[0].length, message: `Le symbole est « ${justes[m[1]]} ».`, suggestions: [justes[m[1]]] });
+      }
+      for (const m of correspondances(texte, /(\d)(°C)/gdu)) {
+        const [d] = groupe(m, 2);
+        res.push({ debut: d - 1, fin: d + 2, message: "Une espace avant « °C ».", suggestions: [`${m[1]}${NBSP}°C`] });
       }
       return res;
     },

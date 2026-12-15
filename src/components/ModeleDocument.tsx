@@ -25,7 +25,8 @@ export function documentPourModele(doc: JSONContent): JSONContent {
   return {
     ...doc,
     attrs,
-    content: doc.content?.map((n) => (n.type === "enTete" ? { ...n, attrs: { ...n.attrs, suivis: [] } } : n)),
+    // 0.72.0 : une signature (§SIGNATURE-POSTE) ne passe jamais dans un modèle.
+    content: doc.content?.filter((n) => n.type !== "signature").map((n) => (n.type === "enTete" ? { ...n, attrs: { ...n.attrs, suivis: [] } } : n)),
   };
 }
 

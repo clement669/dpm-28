@@ -20,7 +20,8 @@
  * des images, papier à en-tête, agents) : l'appelant les lui fournit (Ressources), ce qui garde
  * cette fonction testable sans navigateur.
  */
-import { largeurLogoUtile, lignesMention, proportionsMention } from "./papierEnTete";
+import { dateEnLettres, largeurLogoUtile, ligneSuiviForte, lignesMention, proportionsMention } from "./papierEnTete";
+import { AttrsSignature, texteSignature } from "./signature";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { echapper } from "./word";
 import { reglagesDe, type AttrsEnTete, type AttrsImage } from "./editeurProcedure";
@@ -66,6 +67,8 @@ export interface Ressources {
    * chacun avec ses valeurs, une lettre par page. Prend le pas sur « champ ».
    */
   lettres?: ((jeton: string) => string)[];
+  /** 0.72.0 (§SIGNATURE-POSTE) : l'image d'une signature, si elle est sur ce poste ; sinon une ligne de texte. */
+  signature?: (email: string) => (ImageWord & { largeurPx: number; hauteurPx: number }) | null;
 }
 
 const W =
@@ -238,6 +241,27 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
     ancreEnAttente = "";
   };
 
+  /** 0.72.0 (§SIGNATURE-POSTE) : la signature, décalée à 9 cm comme un bloc de signature. */
+  const signature = (n: Noeud) => {
+    const a = n.attrs as unknown as AttrsSignature;
+    const retrait = `<w:ind w:left="${Math.round(9 * TWIPS_CM)}"/>`;
+    const img = ressources.signature?.(String(a.email ?? ""));
+    const cle = `signature:${a.email}`;
+    let rid = mediaParPiece.get(cle) ?? null;
+    if (img && !rid) {
+      rid = `rIdImg${medias.length + 1}`;
+      medias.push({ nom: `image${medias.length + 1}.png`, octets: img.octets });
+      mediaParPiece.set(cle, rid);
+    }
+    if (img && rid) {
+      const largeur = Math.min(Number(a.largeur) || 4.5, largeurTexte - 9);
+      const hauteur = img.largeurPx ? (largeur * img.hauteurPx) / img.largeurPx : largeur / 3;
+      corps.push(`<w:p><w:pPr><w:spacing w:before="60" w:after="60"/>${retrait}</w:pPr>${dessin(rid, largeur, hauteur, `Signature de ${a.nom ?? ""}`, null, "")}</w:p>`);
+    } else {
+      corps.push(`<w:p><w:pPr>${retrait}</w:pPr><w:r><w:rPr><w:i/></w:rPr><w:t xml:space="preserve">${echapper(texteSignature(a, dateEnLettres))}</w:t></w:r></w:p>`);
+    }
+  };
+
   /** L'en-tête : un tableau sans bordure, deux colonnes, deux rangées. */
   const enTete = (n: Noeud) => {
     const brut = ressources.enTete?.(n.attrs as unknown as AttrsEnTete);
@@ -284,7 +308,7 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
       )
       .join("");
     const suivi = e.suivi
-      .map((l, i) => `<w:p><w:pPr><w:spacing w:before="${i === 0 ? 800 : 0}" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:rPr>${rFonts("Arial")}${i === 0 ? "<w:b/>" : ""}<w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr><w:t xml:space="preserve">${echapper(l)}</w:t></w:r></w:p>`)
+      .map((l, i) => `<w:p><w:pPr><w:spacing w:before="${i === 0 ? 800 : 0}" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:rPr>${rFonts("Arial")}${ligneSuiviForte(l, i) ? "<w:b/>" : ""}<w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr><w:t xml:space="preserve">${echapper(l)}</w:t></w:r></w:p>`)
       .join("");
     const date =
       `<w:p><w:pPr><w:spacing w:before="800" w:after="0"/><w:jc w:val="right"/></w:pPr><w:r><w:t xml:space="preserve">${echapper(e.date)}</w:t></w:r></w:p>` +
@@ -310,6 +334,7 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
       else if (n.type === "heading") paragraphe(n, `<w:pStyle w:val="${Number(n.attrs?.level) >= 3 ? "Heading2" : "Heading1"}"/>`);
       else if (n.type === "image") image(n);
       else if (n.type === "enTete") enTete(n);
+      else if (n.type === "signature") signature(n);
       else if (n.type === "horizontalRule") corps.push(`<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="DDDDDD"/></w:pBdr></w:pPr></w:p>`);
       else if (n.type === "blockquote") blocs(n.content, { ...contexte, style: "ARetenir" });
       else if (n.type === "bulletList" || n.type === "orderedList") {

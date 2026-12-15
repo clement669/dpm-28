@@ -6,6 +6,23 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.72.0 — signer de sa main, page plus haute, charte du Journal officiel (15 décembre 2026)
+
+- Rédiger : bouton « Signer ». Chaque agent dessine ou importe sa signature manuscrite (le papier
+  devient transparent) ; elle reste sur son poste, jamais dans Grist. Le document ne garde que
+  « signé par qui, et quel jour » : l'image n'apparaît que chez le signataire, qui télécharge le PDF
+  ou le Word signé ; les autres voient « Signé par … le … ». Un modèle ne garde pas de signature.
+- « Affaire suivie par » en gras ; le téléphone est mis d'office : « 02 36 15 » et le poste de
+  l'agent, ou le standard (« 11 00 ») s'il n'est pas renseigné.
+- Logiciel : « Enregistré dans Téléchargements » s'affiche dans un toast centré en haut, du même
+  dessin que celui des mises à jour (il était en bas de page, hors de vue).
+- Logiciel, grand écran : dans Rédiger, le titre et les outils passent dans une colonne à gauche,
+  les boutons (Word, PDF…) en haut à droite, l'état d'enregistrement au centre : la page du document
+  prend toute la hauteur.
+- Correcteur : les règles de la charte orthotypographique du Journal officiel (DILA, 2021) qui ne
+  contredisent pas la charte de l'État : ordinaux, trimestres, « etc. », parenthèses, sigles sans
+  points, « Mr » et « Melle », « n° », code postal, symboles des unités.
+
 ## 0.71.0 — faire d'un document un modèle (15 décembre 2026)
 
 - Rédiger : « Enregistrer comme modèle », dans la barre d'actions du document. Le document entier

@@ -78,6 +78,7 @@ l'équipe attendra l'accord du service informatique (signature du code, liste bl
   liste des fichiers liés dans fichiers-lies.json (seuls lisibles), relevé de date toutes les 4 s, envoi quand la
   date est stable (§POSTE-PILOTAGE-LIAISONS, §POSTE-LIAISONS) ; conflit : version jointe à côté + pause + notification ;
   versions précédentes dans la cellule Fichier (§PIECES-VERSIONS, réglage §POSTE-REGLAGE-VERSIONS).
+- **0.14.5 (15 déc. 2026)** : avec l'outil 0.72.0. « Enregistré dans Téléchargements » en toast centré en haut ; sur grand écran, Rédiger range titre et outils à gauche, boutons à droite ; signature manuscrite gardée sur le poste.
 - **0.14.4 (15 déc. 2026)** : cœur 0.71.0, modèles de document ; Albert relecteur ne se contredit plus (§ALBERT-RELECTURE-CONSTANCE).
 - **0.14.3 (15 déc. 2026) — complétion** : cœur 0.70.0, suite proposée par Albert au fil de la saisie, Tab pour la prendre (§COMPLETION-EDITEUR, §COMPLETION-CHAMPS).
 - **0.14.2 (15 déc. 2026) — Albert relecteur** : cœur 0.69.0, relecture discrète des paragraphes achevés (§POSTE-ALBERT-RELECTEUR, §ALBERT-RELECTURE).

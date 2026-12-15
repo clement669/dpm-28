@@ -9,7 +9,7 @@
  * téléchargements. Plutôt que de retoucher chaque écran, j'intercepte ces gestes ici, une fois :
  *   - un lien vers l'extérieur s'ouvre dans le navigateur habituel (ou la messagerie, pour mailto:) ;
  *   - le téléchargement du document Grist passe par le programme, avec la clé ;
- *   - un fichier produit par l'outil va dans les Téléchargements, avec un bandeau « Ouvrir » ;
+ *   - un fichier produit par l'outil va dans les Téléchargements, avec un toast « Ouvrir » ;
  *   - un document ouvert par window.open s'ouvre dans son application habituelle (Acrobat…).
  */
 import { enregistrerFichier, gristTelecharger, ouvrirChemin, ouvrirFichier, ouvrirLien } from "./pont";
@@ -42,39 +42,90 @@ export function gesteDuLien(href: string, adresseDocument: string, origine: stri
   return href.startsWith(origine) ? { type: "interne" } : { type: "lien" };
 }
 
-// ---------------------------------------------------------------- le bandeau
+// ---------------------------------------------------------------- le toast
 
 let bandeau: HTMLDivElement | null = null;
 let minuteur = 0;
 
-/** Un petit bandeau en bas de la fenêtre, à la manière de la barre de téléchargements d'un navigateur. */
+/**
+ * §POSTE-TOAST-FICHIER — 0.72.0 : « Enregistré dans Téléchargements », en toast centré en haut de la
+ * fenêtre, du même dessin que celui des mises à jour (§POSTE-TOAST-MAJ). Avant, c'était un bandeau
+ * ajouté au bas de la page : il fallait descendre pour le voir. La souris dessus le retient.
+ */
 function annoncer(texte: string, erreur: boolean, chemin?: string) {
   bandeau?.remove();
   window.clearTimeout(minuteur);
+  const duree = erreur ? 15000 : 8000;
   const b = document.createElement("div");
-  b.className = `poste-bandeau fr-alert fr-alert--sm ${erreur ? "fr-alert--error" : "fr-alert--success"}`;
+  b.className = `poste-bandeau maj-toast maj-toast--centre ${erreur ? "maj-toast--erreur" : "maj-toast--succes"}`;
   b.setAttribute("role", erreur ? "alert" : "status");
-  const p = document.createElement("p");
-  p.textContent = texte;
-  b.append(p);
+  const icone = document.createElement("span");
+  icone.className = `maj-toast__icone ${erreur ? "fr-icon-error-warning-line" : "fr-icon-check-line"}`;
+  icone.setAttribute("aria-hidden", "true");
+  const corps = document.createElement("div");
+  corps.className = "maj-toast__corps";
+  // Le titre court, puis le nom du fichier en dessous.
+  const [titre, ...reste] = texte.split(" : ");
+  const t = document.createElement("p");
+  t.className = "maj-toast__titre";
+  t.textContent = reste.length ? titre : texte;
+  corps.append(t);
+  if (reste.length) {
+    const d = document.createElement("p");
+    d.className = "maj-toast__texte";
+    d.textContent = reste.join(" : ");
+    corps.append(d);
+  }
   if (chemin) {
+    const actions = document.createElement("div");
+    actions.className = "maj-toast__actions";
     const ouvrir = document.createElement("button");
     ouvrir.type = "button";
-    ouvrir.className = "fr-btn fr-btn--sm fr-btn--secondary";
+    ouvrir.className = "maj-toast__bouton maj-toast__bouton--plein";
     ouvrir.textContent = "Ouvrir";
-    ouvrir.onclick = () => void ouvrirChemin(chemin).catch((e) => annoncer((e as Error).message, true));
-    b.append(ouvrir);
+    ouvrir.onclick = () => {
+      fermer();
+      void ouvrirChemin(chemin).catch((e) => annoncer((e as Error).message, true));
+    };
+    actions.append(ouvrir);
+    corps.append(actions);
   }
-  const fermer = document.createElement("button");
-  fermer.type = "button";
-  fermer.className = "fr-btn--close fr-btn";
-  fermer.title = "Fermer";
-  fermer.textContent = "Fermer";
-  fermer.onclick = () => b.remove();
-  b.append(fermer);
+  const croix = document.createElement("button");
+  croix.type = "button";
+  croix.className = "maj-toast__fermer fr-icon-close-line";
+  croix.title = "Fermer";
+  croix.setAttribute("aria-label", "Fermer");
+  const temps = document.createElement("span");
+  temps.className = "maj-toast__temps";
+  temps.style.setProperty("--duree", `${duree}ms`);
+  temps.setAttribute("aria-hidden", "true");
+  b.append(icone, corps, croix, temps);
+
+  let restant = duree;
+  let depuis = Date.now();
+  function fermer() {
+    window.clearTimeout(minuteur);
+    b.classList.add("maj-toast--sortie");
+    window.setTimeout(() => b.remove(), 220);
+    if (bandeau === b) bandeau = null;
+  }
+  croix.onclick = fermer;
+  // Retenu tant que la souris ou le clavier est dessus ; le temps restant repart ensuite.
+  const retenir = () => {
+    window.clearTimeout(minuteur);
+    restant -= Date.now() - depuis;
+    temps.classList.add("maj-toast__temps--retenu");
+  };
+  const relacher = () => {
+    depuis = Date.now();
+    temps.classList.remove("maj-toast__temps--retenu");
+    minuteur = window.setTimeout(fermer, Math.max(restant, 1500));
+  };
+  b.addEventListener("mouseenter", retenir);
+  b.addEventListener("mouseleave", relacher);
   document.body.append(b);
   bandeau = b;
-  minuteur = window.setTimeout(() => b.remove(), erreur ? 15000 : 10000);
+  minuteur = window.setTimeout(fermer, duree);
 }
 
 const nomDuChemin = (chemin: string) => chemin.split(/[\\/]/).pop() ?? chemin;

@@ -21,7 +21,7 @@ import { useMagasin } from "../donnees/magasin";
 import { transport } from "../donnees/transport";
 import { Agent, nomAgent, normaliserEmail } from "../lib/agents";
 import { AttrsEnTete } from "../lib/editeurProcedure";
-import { aujourdhuiIso, BureauPapier, CLE_PAPIER, ligneDate, lignesSuivi, lirePapier, PapierEnTete, LARGEUR_LOGO_CHARTE, largeurLogoUtile, lignesMention, proportionsMention } from "../lib/papierEnTete";
+import { aujourdhuiIso, BureauPapier, CLE_PAPIER, ligneDate, lignesSuivi, ligneSuiviForte, lirePapier, PapierEnTete, LARGEUR_LOGO_CHARTE, largeurLogoUtile, lignesMention, proportionsMention } from "../lib/papierEnTete";
 import { BUREAUX } from "../lib/referentiels";
 import { preparerImage } from "../technique/images";
 import { reglagesDe } from "../lib/editeurProcedure";
@@ -230,7 +230,7 @@ export function EnTeteCourrier({ papier, suivi, date, adresse, onSuivi, onPapier
         <div className="en-tete__bas">
           <p className={`en-tete__suivi${onSuivi ? " en-tete__modifiable" : ""}`} {...cliquable(onSuivi, "Choisir les agents qui suivent l'affaire")}>
             {suivi.some((l) => l.trim()) ? (
-              suivi.map((l, i) => (i === 0 ? <strong key={i}>{l}<br /></strong> : <span key={i}>{l || " "}<br /></span>))
+              suivi.map((l, i) => (ligneSuiviForte(l, i) ? <strong key={i}>{l}<br /></strong> : <span key={i}>{l || " "}<br /></span>))
             ) : (
               <span className="en-tete__a-remplir">Affaire suivie par : cliquez pour choisir</span>
             )}
@@ -390,7 +390,7 @@ export function FenetrePapierEnTete({ onFermer }: { onFermer: () => void }) {
             <input id="papier-ville" className="fr-input" value={p.ville} onChange={(e) => setP({ ...p, ville: e.target.value })} />
           </div>
           <div className="fr-input-group">
-            <label className="fr-label" htmlFor="papier-indicatif">Début des lignes directes<span className="fr-hint-text">Suivi du poste d'un agent (fiche agent), il donne sa ligne directe : « 02 36 15 » + « 1191 ».</span></label>
+            <label className="fr-label" htmlFor="papier-indicatif">Début des lignes directes<span className="fr-hint-text">Suivi du poste d'un agent (fiche agent), il donne sa ligne directe : « 02 36 15 » + « 1191 ». Sans poste renseigné : le standard, « 11 00 ». Laissé vide : « 02 36 15 ».</span></label>
             <input id="papier-indicatif" className="fr-input" placeholder="02 36 15" value={p.indicatif} onChange={(e) => setP({ ...p, indicatif: e.target.value })} />
           </div>
         </div>

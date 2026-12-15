@@ -54,7 +54,10 @@ describe("papier à en-tête", () => {
     ]);
     // Sans poste connu : le téléphone du bureau.
     const sansPoste = [agent(3, "Ana", "Roy", ["1D"])];
-    expect(lignesSuivi(papier, sansPoste, [sansPoste[0].email])).toContain("Tél : 02 00 00 00 10");
+    // 0.72.0 : sans poste connu, le standard (« 11 00 ») ; sans agent, le téléphone du bureau.
+    expect(lignesSuivi(papier, sansPoste, [sansPoste[0].email])).toContain("Tél : 02 00 00 11 00");
+    // Sans indicatif réglé : celui de la DSDEN.
+    expect(lignesSuivi(lirePapier("{}"), [agents[0]], [agents[0].email])).toContain("Tél : 02 36 15 11 91");
   });
 });
 

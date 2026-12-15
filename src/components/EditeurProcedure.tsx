@@ -46,6 +46,7 @@ import type { EtatPublipostage } from "../lib/publipostageEcrit";
 import { useRegistre } from "./Registre";
 import { useFichesAnnuaire } from "../ecrans/Annuaire";
 import { appliquerSoulignes, extensionCorrecteur, Souligne, texteDuDocument as texteCorrecteur, versSoulignes } from "./ExtensionCorrecteur";
+import { VueSignature } from "./Signature";
 
 /** Une écriture de collègue dans le paragraphe où l'on vient soi-même d'écrire. */
 export interface Partage {
@@ -376,7 +377,7 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
   const { extension: suggestionChamps, menu: menuChamps } = useMenuChamps(undefined, "corps", DECLENCHEURS, () => enPlusRef.current);
   const extensions = useMemo(
     () => [
-      ...extensionsProcedure({ image: ReactNodeViewRenderer(VueImage), enTete: ReactNodeViewRenderer(VueEnTete), champ: ReactNodeViewRenderer(VueChamp, { as: "span" }) }),
+      ...extensionsProcedure({ image: ReactNodeViewRenderer(VueImage), enTete: ReactNodeViewRenderer(VueEnTete), champ: ReactNodeViewRenderer(VueChamp, { as: "span" }), signature: ReactNodeViewRenderer(VueSignature) }),
       suggestionChamps,
       Placeholder.configure({ placeholder: "Écrivez ici…", showOnlyCurrent: true }),
       extensionCorrecteur(surClic),

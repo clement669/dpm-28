@@ -66,7 +66,7 @@ Le ruban tient en une ligne : annuler, rétablir, gras, italique, souligné, pui
 Le bouton **En-tête** place en haut du document l'en-tête de nos courriers : le bloc-marque, le nom de la division, le bloc « suivi par » et la date. Tout se remplit seul ; tout se modifie d'un clic sur la partie voulue :
 
 - **la date** : un petit calendrier s'ouvre (les flèches du clavier y marchent aussi), avec la ville et le bouton **Aujourd'hui**. À l'insertion, c'est la date du jour ;
-- **le bloc « suivi par »** : cochez un ou plusieurs agents, dans l'ordre voulu. Le bureau, les noms, le téléphone (« 02 36 15 11 91/93 » quand les lignes se suivent) et les adresses du bureau s'y reportent. **Retoucher le texte du bloc** permet d'écrire autre chose ; **Revenir au texte automatique** efface la retouche ;
+- **le bloc « suivi par »** : cochez un ou plusieurs agents, dans l'ordre voulu. Le bureau, la mention **Affaire suivie par** (en gras), les noms, le téléphone et les adresses du bureau s'y reportent. Le téléphone est mis d'office : « 02 36 15 » suivi du poste de chaque agent (« 02 36 15 11 91/93 » quand les lignes se suivent) ; pour un agent dont le poste n'est pas renseigné sur sa fiche, le standard, « 02 36 15 11 00 ». **Retoucher le texte du bloc** permet d'écrire autre chose ; **Revenir au texte automatique** efface la retouche ;
 - **le nom du service**, à droite du bloc-marque.
 
 Le reste (signataire, destinataire, objet) s'écrit comme du texte : alignez-le à droite d'un clic.
@@ -117,9 +117,18 @@ Cliquez sur une image pour la régler :
 - **recadrer** : la fenêtre montre l'image entière et le cadre gardé ; tirez ses bords ou déplacez-le, ou choisissez des proportions (carré, 4:3, 16:9). **Image entière** annule le recadrage : l'image d'origine n'est jamais coupée pour de bon ;
 - **Alt** : une phrase qui décrit l'image, lue par les lecteurs d'écran et reprise dans Word (en orange tant qu'elle manque).
 
+## Signer de votre main {#signer}
+
+Le bouton **Signer** du ruban pose votre signature manuscrite au curseur, décalée à droite comme un bloc de signature. La première fois, il vous la fait créer : **dessinez-la** à la souris, au stylet ou au doigt, ou **importez une photo ou un scan** sur papier blanc. Le papier devient transparent et l'image est recadrée sur le trait.
+
+Votre signature reste **sur ce poste**, jamais dans Grist : vos collègues ne peuvent pas la copier. Le document ne garde que « signé par qui, et quel jour » : sur votre poste, l'image s'affiche ; chez les autres, « Signé par … le … » à sa place. C'est donc vous qui téléchargez le **PDF** ou le **Word** signé. **Signer**, puis **Changer**, permet de la refaire ; **Effacer de ce poste**, de la retirer. Un modèle de document ne garde jamais de signature.
+
+> 💡 C'est une signature manuscrite reproduite, comme un scan : elle ne vaut pas signature électronique certifiée.
+
 ## En sortir : Word, PDF, impression {#word}
 
 - **Word** télécharge le document en .docx, fidèle à l'écran : police, tailles, couleurs, alignements, interlignes et marges ; les titres gardent les styles « Titre 1 » et « Titre 2 » (le volet de navigation de Word les reconnaît) ; les listes restent de vraies listes, les liens restent cliquables ; les images gardent leur taille, leur recadrage et leur habillage ; l'en-tête devient un tableau sans bordure, facile à retoucher. Pour la police Marianne, elle doit être installée sur le poste (elle l'est sur les postes de l'administration).
 - **PDF** télécharge la feuille en PDF, d'un clic, telle qu'à l'écran et page par page. Le texte y est du vrai texte : il se sélectionne, se copie et se retrouve par une recherche, sans reconnaissance de caractères. Les polices sont intégrées (Arial est remplacée par Liberation Sans, de mêmes largeurs : la mise en page ne bouge pas), les images sont gardées à 300 points par pouce à leur taille sur la page (nettes à l'impression, sans alourdir le fichier : quelques dizaines de kilo-octets par page), les icônes restent des dessins nets, les liens restent cliquables. Le fichier suit la norme d'archivage **PDF/A-2b** (polices intégrées, profil de couleur, métadonnées) ; il n'est pas passé par un validateur officiel : pour un dépôt qui l'exige, vérifiez-le avec veraPDF. Tout se fait sur le poste ; le premier PDF prend quelques secondes, le temps de charger les polices.
+- Dans le logiciel pour Windows, le fichier va dans vos **Téléchargements** ; une petite fenêtre, centrée en haut, le confirme, avec **Ouvrir**. Sur un grand écran, le logiciel range le titre et les outils à gauche et les boutons à droite : la page prend toute la hauteur.
 - **Imprimer** : la feuille seule, page par page, avec les marges du document : ni le titre, ni le résumé, ni la date, ni les boutons. Dans la fenêtre d'impression, laissez l'échelle à 100 %.
 - **Retirer** : le document quitte la liste, sans être effacé ; **Voir les documents retirés**, en bas de la liste, permet de le remettre en usage.

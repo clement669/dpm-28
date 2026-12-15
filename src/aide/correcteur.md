@@ -19,6 +19,7 @@ Chaque remarque dit sur quoi elle s'appuie, avec un lien vers le texte :
 - la **langue** : Grammalecte, correcteur grammatical libre, qui connaît plusieurs centaines de milliers de formes et des milliers de règles d'accord, de conjugaison et de typographie ;
 - la **charte des grands principes rédactionnels de l'État** (2024) : abréviations, anglicismes, dates et horaires, majuscules des fonctions et des institutions, négations, nombres, ponctuation, sigles ;
 - le **droit** : le code des relations entre le public et l'administration et le code de justice administrative, pour les mentions que certains courriers doivent porter ;
+- la **charte orthotypographique du Journal officiel** (DILA, 2021), pour ce qu'elle ajoute sans contredire la charte de l'État : ordinaux (« 2e », jamais « 2ème »), trimestres et semestres en lettres, « etc. » sans points de suspension, parenthèses collées au texte, sigles sans points, « Mr » et « Melle », « n° », code postal sans espace, symboles des unités (« km », « kg », « 37 °C »). Là où les deux chartes divergent (majuscules accentuées, « 12h30 »), c'est la charte de l'État, faite pour les courriers, qui l'emporte : le correcteur ne se contredit jamais ;
 - deux **circulaires** : celle du Premier ministre du 21 février 2012 (« Madame » plutôt que « Mademoiselle ») et celle du 5 mai 2021 (pas de point médian ; féminisation des fonctions).
 
 Quand la charte ne fixe pas de seuil, l'outil le dit : il signale les phrases de plus de quarante mots et les phrases de trois conjonctions ou plus, et ces seuils sont les siens.

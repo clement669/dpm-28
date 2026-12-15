@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1001 repères, en 125 domaines.
+1006 repères, en 126 domaines.
 
 ## ACADEMIE
 
@@ -992,6 +992,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PAPIER-ENTETE` | Version 0.21.0 : le papier à en-tête de la division, et l'en-tête qu'on en tire. | `src/lib/papierEnTete.ts` |
 | `§PAPIER-ENTETE-REGLAGES` | Le papier à en-tête de la division (l'administrateur le règle). | `src/components/VueEnTete.tsx` |
 | `§PAPIER-LARGEUR-UTILE` | Version 0.21.6 : avec une mention, la première rangée de l'en-tête tient | `src/lib/papierEnTete.ts` |
+| `§PAPIER-LIGNE-AGENT` | 0.72.0 : dans « Affaire suivie par », le numéro de chaque agent est mis | `src/lib/papierEnTete.ts` |
 | `§PAPIER-MENTION-PROPORTIONS` | Version 0.21.3 : la mention suit le logo, quelle que soit sa taille. | `src/lib/papierEnTete.ts` |
 | `§PAPIER-SERVICE-PROPORTIONS` | Version 0.21.4 : avec une mention, le nom du service suit lui | `src/components/VueEnTete.tsx` |
 
@@ -1111,6 +1112,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-RACCOURCIS` | Les raccourcis clavier du logiciel. | `src/poste/bureau.tsx` |
 | `§POSTE-REGLAGE-VERSIONS` | Lot E : combien de versions précédentes garder pour une pièce mise à jour. | `src/poste/ReglagesPoste.tsx` |
 | `§POSTE-RESUME` | « Résumer avec Albert » : le résumé d'une pièce jointe, dans le logiciel pour Windows. | `src/poste/FenetreResume.tsx` |
+| `§POSTE-TOAST-FICHIER` | 0.72.0 : « Enregistré dans Téléchargements », en toast centré en haut de la | `src/poste/navigateur.ts` |
 | `§POSTE-TOAST-MAJ` | 0.55.0 : le toast des mises à jour, en haut à droite (0.55.2). Il entre en glissant, se | `src/poste/MiseAJour.tsx` |
 | `§POSTE-TRANSPORT` | Le second transport (§DONNEES-TRANSPORT) : Grist par la clé API, pour le logiciel | `src/poste/transportPoste.ts` |
 
@@ -1198,6 +1200,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§REDACTION` | Les règles maison du correcteur : la manière d'écrire de l'administration. | `src/lib/redaction.ts` |
 | `§REDACTION-ACCENTS` | Les mots dont la majuscule porte un accent. La liste vise l'usage courant de la division. | `src/lib/redaction.ts` |
+| `§REDACTION-CHARTE-JO` | 0.72.0 : la charte orthotypographique du Journal officiel (DILA, janvier 2021), | `src/lib/redaction.ts` |
 | `§REDACTION-FONCTIONS` | Les fonctions, qui s'écrivent en minuscules. | `src/lib/redaction.ts` |
 | `§REDACTION-MENTIONS` | Ce que le droit impose à certains courriers. | `src/lib/redaction.ts` |
 | `§REDACTION-SIGLES` | Les sigles de l'éducation et leur signification. | `src/lib/redaction.ts` |
@@ -1358,6 +1361,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§SEUILS` | Version 0.35.1 (lot 22) : les seuils d'ouverture et de fermeture de classe. | `src/lib/seuils.ts` |
 | `§SEUILS-DIAGNOSTIC` | Où en est une école face à ses seuils, avec `eleves` élèves (classes | `src/lib/seuils.ts` |
+
+## SIGNATURE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§SIGNATURE-POSTE` | 0.72.0 : la signature manuscrite de chaque agent, gardée sur son poste. | `src/lib/signature.ts` |
+| `§SIGNATURE-VUE` | 0.72.0 : signer un document de sa main (§SIGNATURE-POSTE). | `src/components/Signature.tsx` |
 
 ## SITUATIONS
 

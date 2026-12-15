@@ -167,6 +167,19 @@ export function nomCourrier(a: Pick<Agent, "prenom" | "nom">): string {
   return [a.prenom.trim(), a.nom.trim().toLocaleUpperCase("fr-FR")].filter(Boolean).join(" ");
 }
 
+/**
+ * §PAPIER-LIGNE-AGENT — 0.72.0 : dans « Affaire suivie par », le numéro de chaque agent est mis
+ * d'office : l'indicatif de la DSDEN (« 02 36 15 », sauf s'il est changé dans le papier à en-tête),
+ * puis le poste à 4 chiffres de sa fiche ; sans poste renseigné, celui du standard (« 11 00 »).
+ */
+export const INDICATIF_PAR_DEFAUT = "02 36 15";
+export const POSTE_STANDARD = "1100";
+
+/** La ligne « Affaire suivie par : », en gras comme le nom du bureau au-dessus. */
+export function ligneSuiviForte(ligne: string, rang: number): boolean {
+  return rang === 0 || /^affaire suivie par/i.test(ligne.trim());
+}
+
 /** La ligne directe d'un agent : l'indicatif, puis son poste, par paires (« 02 36 15 11 91 »). */
 export function ligneDirecte(indicatif: string, poste: string): string {
   const chiffres = poste.replace(/\D/g, "");
@@ -198,8 +211,10 @@ export function lignesSuivi(papier: PapierEnTete, agents: Agent[], suivis: strin
     lignes.push("Affaire suivie par :");
     for (const a of choisis) lignes.push(nomCourrier(a));
   }
-  const directs = choisis.map((a) => ligneDirecte(papier.indicatif, a.poste));
-  const tel = directs.every(Boolean) && directs.length ? joindreNumeros(directs) : bureau?.telephone.trim() || "";
+  // 0.72.0 (§PAPIER-LIGNE-AGENT) : chaque agent a sa ligne ; sans poste connu, le standard.
+  const indicatif = papier.indicatif.trim() || INDICATIF_PAR_DEFAUT;
+  const directs = choisis.map((a) => ligneDirecte(indicatif, a.poste) || ligneDirecte(indicatif, POSTE_STANDARD));
+  const tel = directs.length ? joindreNumeros(directs) : bureau?.telephone.trim() || "";
   if (tel) lignes.push(`Tél : ${tel}`);
   const fonctionnelles = (bureau?.mels ?? "").split("\n").map((x) => x.trim()).filter(Boolean);
   const mels = fonctionnelles.length ? fonctionnelles : [...new Set(choisis.map((a) => normaliserEmail(a.email)).filter(Boolean))];

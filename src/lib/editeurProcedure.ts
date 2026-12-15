@@ -24,6 +24,7 @@ import TextAlign from "@tiptap/extension-text-align";
 import { Color, FontFamily, FontSize, TextStyle } from "@tiptap/extension-text-style";
 import { Extension } from "@tiptap/core";
 import { urlIcone } from "./icones";
+import { extensionSignature } from "./signature";
 
 /* ------------------------------------------------------------------------------------------------
  * §ECRITS-REGLAGES — Les réglages du document.
@@ -322,7 +323,7 @@ export const IconeTexte = Node.create({
  * L'ensemble.
  * --------------------------------------------------------------------------------------------- */
 
-export function extensionsProcedure(vues: { image?: NodeViewRenderer; enTete?: NodeViewRenderer; champ?: NodeViewRenderer } = {}): AnyExtension[] {
+export function extensionsProcedure(vues: { image?: NodeViewRenderer; enTete?: NodeViewRenderer; champ?: NodeViewRenderer; signature?: NodeViewRenderer } = {}): AnyExtension[] {
   return [
     StarterKit.configure({
       document: false,
@@ -348,6 +349,8 @@ export function extensionsProcedure(vues: { image?: NodeViewRenderer; enTete?: N
     extensionEnTete(vues.enTete),
     // 0.50.0 : les champs de Courriers (§CHAMP-NOEUD), étape a de la fusion des deux outils.
     vues.champ ? NoeudChampBase.extend({ addNodeView: () => vues.champ! }) : NoeudChampBase,
+    // 0.72.0 : la signature manuscrite, dont l'image reste sur le poste du signataire (§SIGNATURE-POSTE).
+    extensionSignature(vues.signature),
   ];
 }
 

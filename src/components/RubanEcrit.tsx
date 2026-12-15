@@ -35,6 +35,7 @@ import { CatalogueIcones } from "./CatalogueIcones";
 import { libelleIcone, type Icone } from "../lib/icones";
 import type { ActionsEcrit } from "./EditeurProcedure";
 import { BoutonSignataire, ouvrirMenuChamps, RemplirPour } from "./RemplirPour";
+import { BoutonSigner } from "./Signature";
 
 /** Couleurs du texte : lisibles sur fond blanc (contraste suffisant), dans l'esprit du DSFR. */
 export const COULEURS_TEXTE: { nom: string; valeur: string }[] = [
@@ -386,6 +387,8 @@ export function RubanProcedure({ editeur, actionsRef, envoiImage }: { editeur: E
         {bouton("Insérer un champ : formule d'appel, établissement, commune, adresse… (ou tapez « / »)", "/", undefined, () => editeur && ouvrirMenuChamps(editeur), <><span className="ruban__accolades" aria-hidden="true">{"{ }"}</span><span className="ruban__texte">Champ</span></>)}
         <RemplirPour editeur={editeur} />
         <BoutonSignataire editeur={editeur} />
+        {/* 0.72.0 (§SIGNATURE-VUE) : signer de sa main. */}
+        <BoutonSigner editeur={editeur} />
         {champFichier}
         {catalogue}
       </div>
