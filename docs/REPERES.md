@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1042 repères, en 131 domaines.
+1048 repères, en 132 domaines.
 
 ## ACADEMIE
 
@@ -526,6 +526,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DEMARRAGE-PHASES` | Les états possibles de l'application, du chargement à l'outil prêt. | `src/App.tsx` |
 | `§DEMARRAGE-POINT-ENTREE` | Le tout premier fichier exécuté : il monte l'application dans la page. | `src/main.tsx` |
 | `§DEMARRAGE-POSTE` | Dans le logiciel pour Windows (construction « poste », voir poste/pilotage), le | `src/main.tsx` |
+| `§DEMARRAGE-PREMIER-ADMIN` | Sur un document tout neuf, personne n'est encore administrateur : la | `src/ecrans/Bienvenue.tsx` |
 | `§DEMARRAGE-SEQUENCE` | Les étapes 1 à 6 décrites en tête de fichier. Rappelée après une installation, | `src/App.tsx` |
 
 ## DEPOT
@@ -1213,6 +1214,15 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PROJECTIONS-NAISSANCES` | 0.41.0 : le rapport des naissances de la commune de l'école entre les | `src/lib/projections.ts` |
 | `§PROJECTIONS-ONGLET` | Version 0.35.0 : l'onglet « Projections » de la carte scolaire. | `src/components/ProjectionsCS.tsx` |
 
+## PROTECTION
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§PROTECTION-DOCUMENT` | Reconnaître un document de l'outil, et demander un mot de passe avant | `src/grist/protection.ts` |
+| `§PROTECTION-ECRAN` | Document inconnu : on explique, puis on demande le mot de passe avant de créer | `src/ecrans/Installation.tsx` |
+| `§PROTECTION-NATURE` | Complet, en retard (mise à jour libre) ou inconnu (mot de passe). | `src/grist/protection.ts` |
+| `§PROTECTION-VERIFIER` | Le mot de passe donne-t-il l'empreinte attendue ? | `src/grist/protection.ts` |
+
 ## PUBLICATION
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1672,6 +1682,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-LOT8` | Tests du lot 8 : la documentation intégrée (articles, ancres, captures, liens). | `src/lib/lot8.test.ts` |
 | `§TESTS-LOT9` | Tests du lot 9 : classeur Excel, export, archives, usage anonyme et erreurs. | `src/lib/lot9.test.ts` |
 | `§TESTS-POSTE` | Tests du logiciel du poste : lecture de l'adresse du document, verdict des vérifications. | `src/lib/poste.test.ts` |
+| `§TESTS-PROTECTION` | Reconnaître une base de l'outil (même en retard) et vérifier le mot de passe. | `src/grist/protection.test.ts` |
 | `§TESTS-REPERES` | Garde-fou des repères « § » : chacun est unique, et la table docs/REPERES.md | `src/lib/reperes.test.ts` |
 | `§TESTS-SCHEMA` | Tests du schéma : installation des tables sur un document vide, et mises à niveau d'une version à l'autre. | `src/grist/schema.test.ts` |
 | `§TESTS-SOCLE` | Tests du socle : sessions, connexions périmées, agents, absence de ressources extérieures. | `src/lib/lib.test.ts` |

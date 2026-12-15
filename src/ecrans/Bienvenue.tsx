@@ -4,7 +4,7 @@
  *
  * §DEMARRAGE-BIENVENUE — La première visite : la personne complète sa fiche (prénom, nom, rôle, bureaux).
  */
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { Session } from "../grist/session";
 import { BUREAUX, decouperNom, ROLES } from "../lib/agents";
 import { transport } from "../donnees/transport";
@@ -15,6 +15,14 @@ export function Bienvenue({ session, onTermine }: { session: Session; onTermine:
   const propose = decouperNom(session.nom);
   const [occupe, setOccupe] = useState(false);
   const [erreur, setErreur] = useState("");
+  /*
+   * §DEMARRAGE-PREMIER-ADMIN — Sur un document tout neuf, personne n'est encore administrateur : la
+   * première fiche le devient d'office, sans détour par la table Agents de Grist.
+   */
+  const [premier, setPremier] = useState(false);
+  useEffect(() => {
+    void transport.lireTable("Agents").then((l) => setPremier(l.length === 0), () => undefined);
+  }, []);
 
   async function enregistrer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -23,6 +31,7 @@ export function Bienvenue({ session, onTermine }: { session: Session; onTermine:
     if (bureaux.length === 0) return setErreur("Choisissez au moins un bureau.");
     setOccupe(true);
     try {
+      const premiere = (await transport.lireTable("Agents")).length === 0;
       await transport.appliquer([
         ["AddRecord", "Agents", null, {
           Email: session.email,
@@ -31,6 +40,7 @@ export function Bienvenue({ session, onTermine }: { session: Session; onTermine:
           Role: String(f.get("role") ?? "Agent"),
           Bureau: versListeGrist(bureaux),
           Actif: true,
+          ...(premiere ? { Administrateur: true } : {}),
         }],
       ]);
       onTermine();
@@ -45,6 +55,7 @@ export function Bienvenue({ session, onTermine }: { session: Session; onTermine:
       <form className="carte-centrale carte-centrale--large carte-centrale--gauche" onSubmit={(e) => void enregistrer(e)}>
         <h1 className="fr-h4">Bienvenue{propose.prenom ? ` ${propose.prenom}` : ""} !</h1>
         <p>C'est votre première visite. Vérifiez ces quelques informations : elles servent à vous présenter vos dossiers.</p>
+        {premier && <p className="fr-text--sm texte-discret">Vous êtes la première personne inscrite dans ce document : vous en serez l'administrateur (vous pourrez confier ce rôle à d'autres dans « Gérer l'équipe »).</p>}
         <div className="formulaire__ligne">
           <div className="fr-input-group">
             <label className="fr-label" htmlFor="prenom">Prénom</label>

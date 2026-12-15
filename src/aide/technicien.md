@@ -42,3 +42,7 @@ Un classeur Excel (lisible dans LibreOffice) avec un onglet par sujet, les noms 
 ## Voir l'outil en tant que… {#en-tant-que}
 
 Pour vérifier ce que voit chaque rôle, l'outil s'affiche avec les droits d'une autre personne. Il est alors **en lecture seule**, et les **données personnelles** de cette personne restent masquées (notifications, lectures des discussions, étiquettes personnelles, réglages). Un bandeau jaune rappelle le mode et permet de revenir à son propre compte.
+
+## Installer l'outil sur un autre document {#autre-document}
+
+L'outil peut se brancher sur n'importe quel document Grist vierge : il y crée lui-même toutes ses tables, et la première personne qui complète sa fiche en devient l'administrateur. Sur un document qu'il ne reconnaît pas comme une base de Pilotage DPM, il demande d'abord le **mot de passe d'installation**, que seul l'auteur de l'outil connaît. Une base simplement restée quelques versions en arrière se met à jour sans mot de passe, comme toujours. Le pas-à-pas complet est dans le guide d'installation du dépôt (docs/INSTALLATION-GRIST.md).

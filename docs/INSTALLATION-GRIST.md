@@ -15,14 +15,35 @@ L'adresse du widget est **https://clement669.github.io/dpm-28/**.
 3. Dans le panneau de droite, onglet du widget, choisissez l'**URL personnalisée** et collez
    l'adresse du widget. Accordez-lui l'**Accès complet au document** : sans cela, il ne peut ni
    lire ni écrire quoi que ce soit.
-4. Le widget propose de créer ses tables : cliquez sur le bouton. Des pages techniques
+4. Le widget propose de créer ses tables. Sur un document neuf, il demande d'abord le **mot de passe
+   d'installation**, que seul l'auteur connaît (voir « Le mot de passe d'installation » plus bas), puis
+   il crée tout. Des pages techniques
    apparaissent alors dans Grist (Agents, Dossiers, Taches, Historique, Signal, Connexions…). Ne
    vous en inquiétez pas, c'est l'arrière-boutique de l'outil.
 5. **Rattachez le widget à la table « Signal »** : dans le panneau de droite, onglet « Données »
    (ou « Sélectionner les données »), choisissez **Signal**. C'est grâce à elle que les
    modifications des uns apparaissent aussitôt chez les autres. Pour vérifier : menu Paramètres
    (la roue dentée) → « Mise à jour en direct ».
-6. À votre première visite, complétez votre fiche : prénom, nom, rôle, bureaux.
+6. À votre première visite, complétez votre fiche : prénom, nom, rôle, bureaux. Sur un document
+   neuf, la première fiche devient administrateur d'office (depuis la version 0.83.0).
+
+### Le mot de passe d'installation (depuis la version 0.83.0)
+
+L'outil distingue trois cas en s'ouvrant. Un document complet s'ouvre directement. Une base de
+l'outil restée quelques versions en arrière (elle contient toutes les tables de la version 0.41)
+propose « Mettre à jour le document », sans mot de passe. Tout autre document (vierge, ou d'une autre
+structure) demande le mot de passe d'installation avant de créer quoi que ce soit.
+
+Le code ne contient que l'**empreinte** du mot de passe (constante `REFERENCE_SOCLE` de
+`src/grist/protection.ts`). Pour en changer : ouvrez `https://clement669.github.io/dpm-28/empreinte.html`,
+saisissez la nouvelle phrase de passe (le calcul se fait sur le poste, rien n'est envoyé), puis
+remplacez la constante par l'empreinte obtenue et publiez une version.
+
+Ce que cette protection vaut : elle arrête une personne qui voudrait utiliser l'outil sans vous. Elle
+n'arrête pas un développeur décidé, puisque le code est public et libre : il peut retirer ce contrôle
+d'une version modifiée (la licence l'y autorise, à condition de garder la mention d'auteur et de
+signaler la modification). Et l'empreinte étant publique, un mot de passe court se retrouve par essais
+successifs : choisissez une phrase de passe d'au moins quatre mots sans lien entre eux.
 
 ## 2. Passer à une nouvelle version
 

@@ -6,6 +6,20 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.83.0 — un outil qui s'installe sur n'importe quel document Grist (15 décembre 2026)
+
+- **Installation sur un document neuf** : l'outil (widget comme logiciel pour Windows) se branche sur
+  n'importe quel document Grist vierge et y crée toutes ses tables et colonnes. La première personne qui
+  complète sa fiche devient administrateur d'office : plus besoin de cocher la case dans la table Agents.
+- **Protection** : sur un document que l'outil ne reconnaît pas (vierge, ou d'une autre structure), il
+  demande le mot de passe d'installation de l'auteur avant de créer quoi que ce soit. Seule une empreinte
+  du mot de passe figure dans le code (PBKDF2, 600 000 tours) ; Grist n'en garde rien. Une base de l'outil
+  restée en arrière, même de plusieurs dizaines de versions, se met à jour comme avant, sans mot de passe
+  (elle est reconnue à ses tables de la version 0.41).
+- Page `empreinte.html` (à côté du widget) : calcule sur le poste l'empreinte d'un nouveau mot de passe,
+  sans rien envoyer.
+- Logiciel pour Windows (0.14.22) : mêmes nouveautés.
+
 ## 0.82.0 — la matière, et une passe qualité sur tout l'outil (15 décembre 2026)
 
 - **La matière** (souhait de Clément) : les blocs, tuiles et cartes ont un grain de papier très fin, un
