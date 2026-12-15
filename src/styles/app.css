@@ -6259,8 +6259,12 @@ button.palette-couleurs__pastille:hover { transform: scale(1.12); }
 .en-tete__bloc-vide { display: inline-flex; flex-direction: column; justify-content: center; min-height: 2.6cm; padding: 0.5rem; border: 1px dashed #929292; border-radius: 0.25rem; color: #666; font-family: Marianne, sans-serif; font-size: 0.8125rem; text-align: center; line-height: 1.4; }
 .procedure__texte .en-tete__service { margin: 0; font-family: Marianne, Arial, sans-serif; font-size: 13pt; font-weight: 700; text-align: right; line-height: 1.35; }
 .en-tete__bas { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-top: 1.4cm; }
-.procedure__texte .en-tete__suivi { margin: 0; font-family: Arial, "Liberation Sans", sans-serif; font-size: 8pt; line-height: 1.25; }
-.procedure__texte .en-tete__date { margin: 0; font-size: var(--taille, 11pt); line-height: 1.3; text-align: right; white-space: nowrap; }
+/* 0.78.0 — §ENTETE-POLICE : dans Rédiger, l'en-tête suit la police du document (ou celle qu'on lui choisit). */
+.procedure__texte .en-tete { font-family: var(--police-en-tete, var(--police, Arial, "Liberation Sans", sans-serif)); }
+.en-tete-police__ligne { display: grid; gap: 0.25rem; margin-bottom: 0.75rem; }
+.en-tete-police__ligne .fr-label { font-size: 0.8125rem; }
+.procedure__texte .en-tete__suivi { margin: 0; font-family: inherit; font-size: var(--taille-suivi, 8pt); line-height: 1.25; }
+.procedure__texte .en-tete__date { margin: 0; font-size: var(--taille-date, var(--taille, 11pt)); line-height: 1.3; text-align: right; white-space: nowrap; }
 .en-tete__a-remplir { color: #666; font-style: italic; }
 .en-tete__modifiable[role="button"] { margin: -0.25rem; padding: 0.25rem; border-radius: 0.25rem; cursor: pointer; transition: background 0.15s, box-shadow 0.15s; }
 .en-tete__modifiable[role="button"]:hover { background: #f5f5fe; box-shadow: 0 0 0 1px #cacafb; }
@@ -8404,6 +8408,17 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .champs-bandeau__saisie .fr-btn { flex: none; }
 .champs-bandeau__nouveau { display: flex; gap: 0.25rem; }
 .champs-bandeau__nouveau .fr-btn { flex: none; }
+.champs-bandeau__vide { display: flex; align-items: center; gap: 0.6rem; width: 100%; margin: 0 0 0.75rem; padding: 0.6rem 0.75rem; border: 2px dashed #c8aa39; border-radius: 0.6rem; background: var(--background-contrast-yellow-tournesol); color: #3b3300; text-align: left; cursor: grab; transition: transform 0.15s var(--ressort), box-shadow 0.15s; }
+.champs-bandeau__vide:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(120, 100, 20, 0.18); }
+.champs-bandeau__vide:active { cursor: grabbing; }
+.champs-bandeau__vide > span:last-child { display: grid; line-height: 1.3; }
+.champs-bandeau__vide strong { font-size: 0.875rem; }
+.champs-bandeau__vide-aide { font-size: 0.75rem; opacity: 0.8; }
+.champs-bandeau__tete { display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; }
+.champs-bandeau__crayon { flex: none; opacity: 0.6; }
+.champs-bandeau__crayon:hover { opacity: 1; }
+.champs-bandeau__renommer { margin: 0 0 0.25rem; }
+.etiquette-champ--anonyme .etiquette-champ__corps { font-style: italic; border: 0; box-shadow: inset 0 0 0 1.5px #c8aa39; animation: champ-a-remplir 1.4s ease-in-out infinite; }
 .champs-bandeau__recents { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; margin-top: 0.5rem; }
 .champs-bandeau__recent { padding: 0 0.45rem; border: 1px dashed #c8aa39; border-radius: 0.25rem; background: #fff; color: #3b3300; font-size: 0.75rem; cursor: grab; }
 .champs-bandeau__recent:hover { background: var(--background-contrast-yellow-tournesol); }
@@ -8436,7 +8451,7 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 
 /* 0.52.0 (§ENTETE-ADRESSE) : l'adresse du destinataire sous la date, dans l'en-tête de « Rédiger ». */
 .procedure__texte .en-tete__droite { flex: none; }
-.procedure__texte .en-tete__adresse { display: flex; flex-direction: column; align-items: flex-start; min-height: 5.6em; margin-top: 1.06cm; font-size: var(--taille, 11pt); line-height: 1.3; }
+.procedure__texte .en-tete__adresse { display: flex; flex-direction: column; align-items: flex-start; min-height: 5.6em; margin-top: 1.06cm; font-size: var(--taille-date, var(--taille, 11pt)); line-height: 1.3; }
 
 /* 0.52.0 (§COURRIER-VERS-ECRIT-BOUTON) : le bandeau « Ouvrir dans Rédiger » de Courriers. */
 /* §COURRIERS-VERS-REDIGER (0.57.0) : à l'étape « Courrier », un courrier écrit s'ouvre dans Rédiger. */
@@ -8924,6 +8939,13 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .signature-ecrit__emplacement { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; width: 100%; min-height: 2.5rem; padding: 0.375rem 0.75rem; border: 2px dashed #c8aa39; border-radius: 0.5rem; background: var(--background-contrast-yellow-tournesol); color: #3b3300; font: 500 0.875rem/1.3 Marianne, Arial, sans-serif; cursor: pointer; animation: champ-a-remplir 2.6s ease-in-out infinite; }
 .signature-ecrit__emplacement:hover { background: var(--background-contrast-yellow-tournesol-hover); }
 .export-pdf .signature-ecrit--vide { display: none; }
+/* 0.78.0 — §SIGNATURE-ZONE : la zone de signature, qui prend la signature de qui ouvre le document. */
+.signature-ecrit__emplacement > span:last-child { display: grid; text-align: left; }
+.signature-ecrit__emplacement small { font-size: 0.6875rem; font-weight: 400; opacity: 0.8; line-height: 1.25; }
+.signature-ecrit__emplacement--attente { cursor: default; animation: none; background: #fff; }
+.signature-ecrit--zone .signature-ecrit__place::after { content: "Zone de signature"; position: absolute; left: 0; bottom: calc(100% + 0.15rem); padding: 0 0.3rem; border-radius: 0.2rem; background: var(--background-contrast-yellow-tournesol); color: #3b3300; font: 500 0.625rem/1.4 Marianne, Arial, sans-serif; white-space: nowrap; opacity: 0; transition: opacity 0.15s; pointer-events: none; }
+.signature-ecrit--zone .signature-ecrit__place:hover::after, .signature-ecrit--zone.est-choisie .signature-ecrit__place::after { opacity: 1; }
+.signature__zone-reactive { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-default-grey); }
 @media print { .signature-ecrit--vide { display: none; } }
 .modele-auteur { margin: 0 0 1.5rem; padding: 0.75rem 1rem; border: 1px solid var(--border-default-grey); border-radius: 0.75rem; }
 .modele-auteur__titre { padding: 0 0.25rem; font-weight: 700; font-size: 0.875rem; }

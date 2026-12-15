@@ -54,7 +54,7 @@ import { lignesDuSuivi } from "../components/VueEnTete";
 import { documentDepuisCourrier } from "../lib/courrierVersEcrit";
 import { FILTRES_VIDES } from "../lib/publipostage";
 import type { Categorie } from "../lib/annuaire";
-import { VueSignature } from "../components/Signature";
+import { seulSurLeDocument, VueSignature } from "../components/Signature";
 import { AttrsSignature, composerSignature, lireSignature } from "../lib/signature";
 
 /** Le texte tel qu'il est à l'écran, téléchargé en Word (§ECRITS-WORD). */
@@ -69,14 +69,20 @@ async function telechargerWord(editeur: Editor | null, titre: string, papier: Pa
   // 0.29.8 : les icônes, dessinées en PNG dans leur couleur.
   // 0.75.0 : chacune de mes signatures, composée avec son nom et son horodatage (§SIGNATURE-POSTE).
   const signatures = new Map<string, Awaited<ReturnType<typeof composerSignature>>>();
-  const mesSignatures: AttrsSignature[] = [];
+  // 0.78.0 (§SIGNATURE-ZONE) : une zone de signature prend la mienne, si je suis seul sur le document.
+  const agent = agents.find((x) => x.email.trim().toLowerCase() === moi.trim().toLowerCase());
+  const t = new Date();
+  const remplie = (a: AttrsSignature): AttrsSignature => ({ ...a, email: moi, nom: agent ? `${agent.prenom} ${agent.nom.toLocaleUpperCase("fr")}`.trim() : moi, le: aujourdhuiIso(), heure: `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}` });
+  const mesSignatures: [string, AttrsSignature][] = [];
   const parcourir = (n: { type?: string; attrs?: Record<string, unknown>; content?: unknown[] }) => {
-    if (n.type === "signature" && String(n.attrs?.email ?? "").trim().toLowerCase() === moi.trim().toLowerCase()) mesSignatures.push(n.attrs as unknown as AttrsSignature);
+    const a = n.attrs as unknown as AttrsSignature;
+    if (n.type === "signature" && String(a.email ?? "").trim().toLowerCase() === moi.trim().toLowerCase()) mesSignatures.push([JSON.stringify(a), a]);
+    if (n.type === "signature" && !a.email && seulSurLeDocument()) mesSignatures.push([JSON.stringify(a), remplie(a)]);
     (n.content as (typeof n)[] | undefined)?.forEach(parcourir);
   };
   parcourir(json);
   const maSignature = lireSignature(moi);
-  if (maSignature) await Promise.all(mesSignatures.map(async (a) => signatures.set(JSON.stringify(a), await composerSignature(maSignature, a))).map((x) => x.catch(() => 0)));
+  if (maSignature) await Promise.all(mesSignatures.map(async ([cle, a]) => signatures.set(cle, await composerSignature(maSignature, a))).map((x) => x.catch(() => 0)));
   const icones = new Map<string, ImageWord>();
   await Promise.all(iconesDuDocument(json).map(async (i) => icones.set(i.cle, { octets: await pngIcone(i.dessin, i.couleur, 128), type: "image/png" }).size).map((x) => x.catch(() => 0)));
   const octets = docxDepuisDocument(json, titre, {

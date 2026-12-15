@@ -246,6 +246,10 @@ export interface AttrsEnTete {
   suiviTexte: string | null;
   /** Nom du service, à droite du bloc-marque, s'il a été modifié à la main. */
   service: string | null;
+  /** 0.78.0 (§ENTETE-POLICE) : police de l'en-tête (null : celle du document), tailles en points (null : d'office). */
+  police?: string | null;
+  tailleSuivi?: number | null;
+  tailleDate?: number | null;
   /** 0.52.0 : l'adresse du destinataire sous la date, comme dans un courrier (champ «Adresse postale»). */
   adresse?: boolean;
 }
@@ -265,6 +269,11 @@ export function extensionEnTete(vue?: NodeViewRenderer) {
         suiviTexte: { default: null },
         service: { default: null },
         adresse: { default: false },
+        // 0.78.0 (§ENTETE-POLICE, souhait de Clément) : la police de l'en-tête (null : celle du document),
+        // la taille du bloc « Affaire suivie par » (null : 8 pt) et celle de la date (null : celle du document).
+        police: { default: null },
+        tailleSuivi: { default: null },
+        tailleDate: { default: null },
       };
     },
     parseHTML: () => [{ tag: "header[data-en-tete]" }],

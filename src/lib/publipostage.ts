@@ -274,7 +274,8 @@ export type Jeton =
 export function lireJeton(interieur: string, correspondances: Correspondances = {}): Jeton {
   const brut = interieur;
   let propre = nettoyer(interieur);
-  if (propre.startsWith("?") && propre.length > 1) return { sorte: "aRemplir", nom: propre.slice(1).trim(), brut };
+  // 0.78.0 : « ? » seul, un champ à remplir glissé sur la page et pas encore nommé.
+  if (propre.startsWith("?")) return { sorte: "aRemplir", nom: propre.slice(1).trim(), brut };
   const auteur = propre.startsWith("@") && propre.includes("|");
   if (auteur) propre = propre.slice(1).trim();
   if (propre.includes("|")) {
@@ -356,7 +357,7 @@ export function valeurJeton(j: Jeton, d: Destinataire, o: OptionsFusion): string
     case "texte":
       return `«${j.brut}»`;
     case "aRemplir":
-      return `[${j.nom}]`;
+      return `[${j.nom || "…"}]`;
   }
 }
 
@@ -376,7 +377,7 @@ export function valeurSansDestinataire(interieur: string, o: OptionsFusion): str
   const j = lireJeton(interieur);
   if (j.sorte === "champ" && j.champ.groupe === "Auteur") return j.champ.valeur({} as Destinataire, o);
   if (j.sorte === "accord" && j.auteur) return accordAuteur(j, o.auteur);
-  if (j.sorte === "aRemplir") return `[${j.nom}]`;
+  if (j.sorte === "aRemplir") return `[${j.nom || "…"}]`;
   return null;
 }
 

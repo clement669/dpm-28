@@ -253,10 +253,10 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
   /** 0.72.0 (§SIGNATURE-POSTE) : la signature, décalée à 9 cm comme un bloc de signature. */
   const signature = (n: Noeud) => {
     const a = n.attrs as unknown as AttrsSignature;
-    // 0.76.0 : un emplacement « Signer ici » que personne n'a rempli ne s'imprime pas.
-    if (!a.email) return;
-    const retrait = `<w:ind w:left="${Math.round(9 * TWIPS_CM)}"/>`;
+    // 0.76.0, 0.78.0 : une zone de signature ne s'imprime qu'avec la signature de qui exporte (§SIGNATURE-ZONE).
     const img = ressources.signature?.(a);
+    if (!a.email && !img) return;
+    const retrait = `<w:ind w:left="${Math.round(9 * TWIPS_CM)}"/>`;
     const cle = `signature:${JSON.stringify(a)}`;
     let rid = mediaParPiece.get(cle) ?? null;
     if (img && !rid) {
@@ -324,12 +324,17 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
           : `<w:p><w:pPr><w:spacing w:after="0" w:line="264" w:lineRule="auto"/><w:jc w:val="right"/></w:pPr><w:r><w:rPr>${rFonts("Marianne")}<w:b/><w:sz w:val="26"/><w:szCs w:val="26"/></w:rPr><w:t xml:space="preserve">${echapper(l)}</w:t></w:r></w:p>`,
       )
       .join("");
+    // 0.78.0 (§ENTETE-POLICE) : la police de l'en-tête suit celle du document, sauf choix contraire.
+    const policeEnTete = String(n.attrs?.police || reglages.police);
+    const szSuivi = Math.round((Number(n.attrs?.tailleSuivi) || 8) * 2);
+    const tailleDate = Number(n.attrs?.tailleDate) || 0;
+    const rPrDate = `<w:rPr>${n.attrs?.police ? rFonts(policeEnTete) : ""}${tailleDate ? `<w:sz w:val="${tailleDate * 2}"/><w:szCs w:val="${tailleDate * 2}"/>` : ""}</w:rPr>`;
     const suivi = e.suivi
-      .map((l, i) => `<w:p><w:pPr><w:spacing w:before="${i === 0 ? 800 : 0}" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:rPr>${rFonts("Arial")}${ligneSuiviForte(l, i) ? "<w:b/>" : ""}<w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr><w:t xml:space="preserve">${echapper(l)}</w:t></w:r></w:p>`)
+      .map((l, i) => `<w:p><w:pPr><w:spacing w:before="${i === 0 ? 800 : 0}" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:rPr>${rFonts(policeEnTete)}${ligneSuiviForte(l, i) ? "<w:b/>" : ""}<w:sz w:val="${szSuivi}"/><w:szCs w:val="${szSuivi}"/></w:rPr><w:t xml:space="preserve">${echapper(l)}</w:t></w:r></w:p>`)
       .join("");
     const date =
-      `<w:p><w:pPr><w:spacing w:before="800" w:after="0"/><w:jc w:val="right"/></w:pPr><w:r><w:t xml:space="preserve">${echapper(e.date)}</w:t></w:r></w:p>` +
-      (e.adresse ?? []).map((l, i) => `<w:p><w:pPr><w:spacing w:before="${i === 0 ? 600 : 0}" w:after="0"/></w:pPr><w:r><w:t xml:space="preserve">${echapper(l)}</w:t></w:r></w:p>`).join("");
+      `<w:p><w:pPr><w:spacing w:before="800" w:after="0"/><w:jc w:val="right"/></w:pPr><w:r>${rPrDate}<w:t xml:space="preserve">${echapper(e.date)}</w:t></w:r></w:p>` +
+      (e.adresse ?? []).map((l, i) => `<w:p><w:pPr><w:spacing w:before="${i === 0 ? 600 : 0}" w:after="0"/></w:pPr><w:r>${rPrDate}<w:t xml:space="preserve">${echapper(l)}</w:t></w:r></w:p>`).join("");
     const sansBord = ["top", "left", "bottom", "right", "insideH", "insideV"].map((c) => `<w:${c} w:val="nil"/>`).join("");
     corps.push(
       `<w:tbl><w:tblPr><w:tblW w:w="${total}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders>${sansBord}</w:tblBorders><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr>` +

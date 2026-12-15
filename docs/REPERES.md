@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1013 repères, en 126 domaines.
+1015 repères, en 127 domaines.
 
 ## ACADEMIE
 
@@ -661,6 +661,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ECRITS-VERS-COURRIER` | Le document redevient un modèle de Courriers : l'objet (« Objet : … »), le | `src/components/PaletteEcrit.tsx` |
 | `§ECRITS-VERS-COURRIERS` | 0.57.2 : Courriers n'a plus de tuile ; on y entre d'ici (choisir les destinataires, ou un modèle Word). | `src/ecrans/Procedures.tsx` |
 | `§ECRITS-WORD` | Un document ou une procédure, téléchargé en Word (.docx). | `src/lib/exportWord.ts` |
+
+## ENTETE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§ENTETE-POLICE` | 0.78.0 : les polices proposées pour l'en-tête (les mêmes que celles du document). | `src/components/VueEnTete.tsx` |
 
 ## ENVELOPPE
 
@@ -1375,6 +1381,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§SIGNATURE-POSTE` | 0.72.0 : la signature manuscrite de chaque agent, gardée sur son poste. | `src/lib/signature.ts` |
 | `§SIGNATURE-VUE` | 0.72.0 : signer un document de sa main (§SIGNATURE-POSTE). | `src/components/Signature.tsx` |
+| `§SIGNATURE-ZONE` | 0.78.0 (souhait de Clément) : qui, sur ce document, ouvre aussi le document en ce moment | `src/components/Signature.tsx` |
 
 ## SITUATIONS
 

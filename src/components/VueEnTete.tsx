@@ -84,6 +84,25 @@ function ImageBlocMarque({ papier }: { papier: PapierEnTete }) {
   return src ? <img className="en-tete__bloc" src={src} alt="Bloc-marque" style={{ width: `${papier.largeurBloc}cm`, height: `${h}cm` }} /> : <span className="en-tete__bloc-vide" style={{ width: `${papier.largeurBloc}cm`, height: `${h}cm` }} aria-busy="true" />;
 }
 
+/** §ENTETE-POLICE — 0.78.0 : les polices proposées pour l'en-tête (les mêmes que celles du document). */
+const PILES: Record<string, string> = { Arial: "Arial, 'Liberation Sans', Helvetica, sans-serif", Marianne: "Marianne, Arial, sans-serif" };
+
+/** Un réglage de l'en-tête : quelques choix en boutons, l'actif en évidence. */
+function ReglageEnTete({ libelle, valeur, choix, onChoix }: { libelle: string; valeur: string; choix: [string, string][]; onChoix: (v: string) => void }) {
+  return (
+    <div className="en-tete-police__ligne" role="radiogroup" aria-label={libelle}>
+      <span className="fr-label">{libelle}</span>
+      <div className="signature-mentions__places">
+        {choix.map(([v, l]) => (
+          <button key={v || "defaut"} type="button" role="radio" aria-checked={valeur === v} className={`signature-mentions__place${valeur === v ? " est-actif" : ""}`} onMouseDown={(e) => e.preventDefault()} onClick={() => onChoix(v)}>
+            {l}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function VueEnTete({ node, updateAttributes, deleteNode, selected, editor }: NodeViewProps) {
   const m = useMagasin();
   const a = node.attrs as AttrsEnTete;
@@ -94,7 +113,7 @@ export function VueEnTete({ node, updateAttributes, deleteNode, selected, editor
     const p = lirePapier(m.configuration[CLE_PAPIER]);
     return { ...p, largeurBloc: largeurLogoUtile(p, largeurTexte) };
   }, [m.configuration, largeurTexte]);
-  const [bulle, setBulle] = useState<{ quoi: "date" | "suivi" | "service"; ancre: HTMLElement } | null>(null);
+  const [bulle, setBulle] = useState<{ quoi: "date" | "suivi" | "service" | "police"; ancre: HTMLElement } | null>(null);
   const [reglages, setReglages] = useState(false);
   const modifiable = editor.isEditable;
   const date = a.date || aujourdhuiIso();
@@ -111,7 +130,16 @@ export function VueEnTete({ node, updateAttributes, deleteNode, selected, editor
       : {};
 
   return (
-    <NodeViewWrapper as="div" className={`en-tete${selected ? " est-choisi" : ""}`} contentEditable={false}>
+    <NodeViewWrapper
+      as="div"
+      className={`en-tete${selected ? " est-choisi" : ""}`}
+      contentEditable={false}
+      style={{
+        ...(a.police ? { ["--police-en-tete" as string]: PILES[a.police] ?? a.police } : {}),
+        ...(a.tailleSuivi ? { ["--taille-suivi" as string]: `${a.tailleSuivi}pt` } : {}),
+        ...(a.tailleDate ? { ["--taille-date" as string]: `${a.tailleDate}pt` } : {}),
+      }}
+    >
       <div className="en-tete__haut">
         <BlocMarque papier={papier} />
         <p className="en-tete__service en-tete__modifiable" style={styleService(papier)} {...cliquable("service", "Modifier le nom du service")}>
@@ -139,6 +167,9 @@ export function VueEnTete({ node, updateAttributes, deleteNode, selected, editor
       {selected && modifiable && (
         <span className="en-tete__outils" role="toolbar" aria-label="Réglages de l'en-tête" onMouseDown={(e) => e.preventDefault()}>
           <button type="button" className="ruban__bouton ruban__bouton--texte" onClick={() => setReglages(true)}>Papier à en-tête…</button>
+          <button type="button" className={`ruban__bouton ruban__bouton--texte${a.police || a.tailleSuivi || a.tailleDate ? " est-actif" : ""}`} title="Police et tailles du texte de l'en-tête" onClick={(e) => setBulle({ quoi: "police", ancre: e.currentTarget })}>
+            <span className="fr-icon-font-size fr-icon--sm" aria-hidden="true" /> Police
+          </button>
           <button type="button" className={`ruban__bouton ruban__bouton--texte${a.adresse ? " est-actif" : ""}`} aria-pressed={Boolean(a.adresse)} title="L'adresse du destinataire sous la date, remplie pour chaque destinataire" onClick={() => updateAttributes({ adresse: !a.adresse })}>Adresse du destinataire</button>
           <button type="button" className="ruban__bouton" title="Retirer l'en-tête" aria-label="Retirer l'en-tête" onClick={() => deleteNode()}>
             <span className="fr-icon-delete-line fr-icon--sm" aria-hidden="true" />
@@ -146,6 +177,15 @@ export function VueEnTete({ node, updateAttributes, deleteNode, selected, editor
         </span>
       )}
 
+      {bulle?.quoi === "police" && (
+        <BulleFlottante ancre={bulle.ancre} titre="Police de l'en-tête" onFermer={() => setBulle(null)} largeur={19}>
+          <p className="bulle-flottante__titre">Texte de l'en-tête</p>
+          <p className="fr-text--xs texte-discret fr-mb-1w">Le nom du service, à côté du bloc-marque, reste en Marianne grasse, comme le veut la charte de l'État.</p>
+          <ReglageEnTete libelle="Police" valeur={a.police ?? ""} choix={[["", "Comme le document"], ["Marianne", "Marianne"], ["Arial", "Arial"]]} onChoix={(v) => updateAttributes({ police: v || null })} />
+          <ReglageEnTete libelle="« Affaire suivie par »" valeur={String(a.tailleSuivi ?? "")} choix={[["7", "7 pt"], ["", "8 pt"], ["9", "9 pt"], ["10", "10 pt"]]} onChoix={(v) => updateAttributes({ tailleSuivi: v ? Number(v) : null })} />
+          <ReglageEnTete libelle="Date et adresse" valeur={String(a.tailleDate ?? "")} choix={[["", "Comme le texte"], ["10", "10 pt"], ["11", "11 pt"], ["12", "12 pt"]]} onChoix={(v) => updateAttributes({ tailleDate: v ? Number(v) : null })} />
+        </BulleFlottante>
+      )}
       {bulle?.quoi === "date" && (
         <BulleFlottante ancre={bulle.ancre} titre="Date de la lettre" onFermer={() => setBulle(null)} largeur={18} alignement="droite">
           <MiniCalendrier valeur={date} onChoisir={(d) => { updateAttributes({ date: d }); setBulle(null); }} />

@@ -133,6 +133,7 @@ export function VueChamp({ node, updateAttributes, deleteNode, selected, editor 
   const j = lireJetonCtx(jeton, ctx);
   const [ouvert, setOuvert] = useState(false);
   const [saisie, setSaisie] = useState<string | null>(null);
+  const [nommer, setNommer] = useState<string | null>(null);
   const fait = useRef(false);
   const ancre = useRef<HTMLButtonElement>(null);
   // §CHAMP-A-REMPLIR — 0.76.0 (souhait de Clément) : « né le [date de naissance] ». Bien visible ; un clic
@@ -148,6 +149,39 @@ export function VueChamp({ node, updateAttributes, deleteNode, selected, editor 
       remplirChamp(editor, jeton, texte);
       editor.commands.focus();
     };
+    // 0.78.0 : un champ glissé vide se nomme d'abord (« date de naissance »), puis se remplit.
+    const baptiser = (nom: string) => {
+      setNommer(null);
+      if (nom.trim()) updateAttributes({ jeton: `?${nom.trim()}` });
+      editor.commands.focus();
+    };
+    if (!j.nom) {
+      return (
+        <NodeViewWrapper as="span" data-jeton={jeton} className={`etiquette-champ etiquette-champ--aRemplir etiquette-champ--anonyme${selected ? " est-choisie" : ""}`} data-drag-handle="">
+          {nommer !== null ? (
+            <input
+              className="etiquette-champ__saisie"
+              autoFocus
+              value={nommer}
+              placeholder="Nom du champ"
+              aria-label="Nom du champ à remplir"
+              size={Math.max(14, nommer.length + 1)}
+              onChange={(e) => setNommer(e.target.value)}
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === "Enter") { e.preventDefault(); baptiser(nommer); }
+                if (e.key === "Escape") { e.preventDefault(); setNommer(null); editor.commands.focus(); }
+              }}
+              onBlur={() => baptiser(nommer)}
+            />
+          ) : (
+            <button type="button" className="etiquette-champ__corps" title="Champ à remplir sans nom : cliquez pour le nommer" onMouseDown={(e) => e.preventDefault()} onClick={() => editor.isEditable && setNommer("")}>
+              <span className="etiquette-champ__crochet">[</span>Nommer ce champ…<span className="etiquette-champ__crochet">]</span>
+            </button>
+          )}
+        </NodeViewWrapper>
+      );
+    }
     return (
       <NodeViewWrapper as="span" data-jeton={jeton} className={`etiquette-champ etiquette-champ--aRemplir${selected ? " est-choisie" : ""}`} data-drag-handle="">
         {saisie !== null ? (

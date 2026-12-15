@@ -6,6 +6,20 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.78.0 — champ à glisser, zone de signature, police de l'en-tête (15 décembre 2026)
+
+- Bloc « Champ à remplir » en tête du bandeau (idée de Clément : `[[…]]` est trop technique) : on
+  le glisse sur la page, ou un clic le pose au curseur, puis on tape son nom. `[[…]]` marche toujours.
+  « Renommer » change le nom d'un champ partout dans le document.
+- Zone de signature réactive (demande de Clément) : « Signer », puis « Tracer une zone de
+  signature ». La zone prend la signature de qui ouvre le document (nom et horodatage compris),
+  à l'écran, au Word et au PDF ; elle attend quand plusieurs personnes ont le document ouvert. Sans
+  signature sur le poste, un clic dans la zone la fait créer.
+- Police de l'en-tête (demande de Clément) : il suit d'office la police du document (un document
+  en Marianne n'a plus son en-tête en Arial) ; bouton « Police » sur l'en-tête sélectionné pour
+  choisir Marianne ou Arial, la taille de « Affaire suivie par » et celle de la date et de
+  l'adresse. Le nom du service reste en Marianne grasse. Word à l'identique.
+
 ## 0.77.0 — champs à remplir reliés, bandeau, glisser-déposer (15 décembre 2026)
 
 - Les champs à remplir de même nom sont reliés (idée de Clément) : en remplir un remplit tous les

@@ -278,7 +278,7 @@ export function BoutonSigner({ editeur }: { editeur: Editor | null }) {
   const signature = useMaSignature(email);
   const [ancre, setAncre] = useState<HTMLElement | null>(null);
   const [fenetre, setFenetre] = useState(false);
-  const [trace, setTrace] = useState(false);
+  const [trace, setTrace] = useState<false | "moi" | "zone">(false);
   const [options, setOptions] = useState<OptionsSignature>(lireOptionsSignature);
   const choisir = (o: Partial<OptionsSignature>) => setOptions((v) => { const n = { ...v, ...o }; ecrireOptionsSignature(n); return n; });
   // 0.75.0 : le jour et l'heure de la signature, le nom et l'horodatage selon les choix de l'agent.
@@ -301,27 +301,48 @@ export function BoutonSigner({ editeur }: { editeur: Editor | null }) {
         disabled={!editeur}
         title="Signer ce document de votre main (signature gardée sur ce poste)"
         onMouseDown={(e) => e.preventDefault()}
-        onClick={(e) => (signature ? setAncre(ancre ? null : e.currentTarget) : setFenetre(true))}
+        onClick={(e) => setAncre(ancre ? null : e.currentTarget)}
       >
         <span className="fr-icon-quill-pen-line fr-icon--sm" aria-hidden="true" />
         <span className="ruban__texte">Signer</span>
       </button>
-      {ancre && signature && (
-        <BulleFlottante ancre={ancre} titre="Signer" onFermer={() => setAncre(null)} largeur={18}>
+      {ancre && (
+        <BulleFlottante ancre={ancre} titre="Signer" onFermer={() => setAncre(null)} largeur={19}>
           <p className="bulle-flottante__titre">Signer de votre main</p>
-          <img className="signature__apercu" src={signature.png} alt="Votre signature" />
-          <ChoixMentions options={options} onChoix={choisir} />
-          <p className="fr-text--xs texte-discret fr-mb-1w">Tracez son cadre sur la page, ou posez-la au curseur. Vos collègues verront « Signé par {nomAgent(m.moi) || "vous"} ».</p>
-          <div className="signature__boutons">
-            <button type="button" className="fr-btn fr-btn--sm fr-icon-crop-line fr-btn--icon-left" onClick={() => { setAncre(null); setTrace(true); }}>Tracer la zone</button>
-            <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={poser}>Au curseur</button>
-            <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={() => { setAncre(null); setFenetre(true); }}>Changer</button>
+          {signature ? (
+            <>
+              <img className="signature__apercu" src={signature.png} alt="Votre signature" />
+              <ChoixMentions options={options} onChoix={choisir} />
+              <p className="fr-text--xs texte-discret fr-mb-1w">Tracez son cadre sur la page, ou posez-la au curseur. Vos collègues verront « Signé par {nomAgent(m.moi) || "vous"} ».</p>
+              <div className="signature__boutons">
+                <button type="button" className="fr-btn fr-btn--sm fr-icon-crop-line fr-btn--icon-left" onClick={() => { setAncre(null); setTrace("moi"); }}>Tracer la zone</button>
+                <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={poser}>Au curseur</button>
+                <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={() => { setAncre(null); setFenetre(true); }}>Changer</button>
+              </div>
+            </>
+          ) : (
+            <div className="signature__boutons fr-mb-1w">
+              <button type="button" className="fr-btn fr-btn--sm fr-icon-ball-pen-line fr-btn--icon-left" onClick={() => { setAncre(null); setFenetre(true); }}>Créer ma signature</button>
+            </div>
+          )}
+          {/* la zone (§SIGNATURE-ZONE) qui prend la signature de qui ouvre le document. */}
+          <div className="signature__zone-reactive">
+            <p className="bulle-flottante__titre">Zone de signature</p>
+            <p className="fr-text--xs texte-discret fr-mb-1w">Pour un modèle ou un document que plusieurs agents signent : la signature de qui l'ouvre s'y pose d'elle-même, avec son nom et l'heure. S'ils sont plusieurs à l'avoir ouvert en même temps, elle attend.</p>
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-icon-crop-line fr-btn--icon-left" onClick={() => { setAncre(null); setTrace("zone"); }}>Tracer une zone de signature</button>
           </div>
         </BulleFlottante>
       )}
       {/* Hors du ruban (collé en haut, il enfermerait la fenêtre) : posée sur la page entière. */}
-      {trace && editeur && signature && <TracerZone editeur={editeur} attrs={attrsDuJour()} ratio={signature.largeurPx / Math.max(1, signature.hauteurPx)} onFin={() => setTrace(false)} />}
-      {fenetre && createPortal(<FenetreSignature email={email} onFermer={() => setFenetre(false)} onEnregistree={() => window.setTimeout(() => setTrace(true), 0)} />, document.body)}
+      {trace && editeur && (trace === "zone" || signature) && (
+        <TracerZone
+          editeur={editeur}
+          attrs={trace === "zone" ? { ...attrsDuJour(), email: "", nom: "", le: "", heure: "" } : attrsDuJour()}
+          ratio={signature ? signature.largeurPx / Math.max(1, signature.hauteurPx) : 3}
+          onFin={() => setTrace(false)}
+        />
+      )}
+      {fenetre && createPortal(<FenetreSignature email={email} onFermer={() => setFenetre(false)} onEnregistree={() => window.setTimeout(() => setTrace("moi"), 0)} />, document.body)}
     </>
   );
 }
@@ -371,40 +392,71 @@ function Mentions({ a, ou }: { a: AttrsSignature; ou: "dessus" | "dessous" | "ce
   return <span className={`signature-ecrit__${ou}`}><span className="signature-ecrit__nom">{a.nom}</span></span>;
 }
 
+/**
+ * §SIGNATURE-ZONE — 0.78.0 (souhait de Clément) : qui, sur ce document, ouvre aussi le document en ce moment
+ * (les autres agents, pas mes autres fenêtres). L'éditeur le dit à chaque relevé des présences.
+ */
+let autresPresents: string[] = [];
+const abonnesPresents = new Set<() => void>();
+export function signalerPresents(emails: string[], moi: string) {
+  const l = [...new Set(emails.map((e) => e.trim().toLowerCase()))].filter((e) => e && e !== moi.trim().toLowerCase()).sort();
+  if (l.join() === autresPresents.join()) return;
+  autresPresents = l;
+  abonnesPresents.forEach((f) => f());
+}
+/** Pour le Word : personne d'autre sur le document ? */
+export const seulSurLeDocument = () => autresPresents.length === 0;
+function useAutresPresents(): string[] {
+  return useSyncExternalStore((f) => (abonnesPresents.add(f), () => void abonnesPresents.delete(f)), () => autresPresents);
+}
+const heureMaintenant = () => {
+  const t = new Date();
+  return `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
+};
+
 /** La signature dans la page : l'image chez le signataire, « Signé par … » chez les autres. */
 export function VueSignature({ node, selected, editor, updateAttributes, getPos }: NodeViewProps) {
-  const a = node.attrs as AttrsSignature;
+  const brut = node.attrs as AttrsSignature;
   const m = useMagasin();
   const monEmail = m.moi?.email ?? m.session.email;
+  const maSignature = useMaSignature(brut.email ? "" : monEmail);
+  const autres = useAutresPresents();
+  // Une zone de signature (sans signataire) prend la signature de qui ouvre le document, s'il est seul.
+  const zone = !brut.email;
+  const reactive = zone && Boolean(maSignature) && autres.length === 0;
+  const a: AttrsSignature = reactive ? { ...brut, email: monEmail, nom: nomEnToutesLettres(m.moi) || monEmail, le: aujourdhuiIso(), heure: heureMaintenant() } : brut;
   const moi = monEmail.trim().toLowerCase() === a.email.trim().toLowerCase();
-  const s = useMaSignature(moi ? a.email : "");
-  const maSignature = useMaSignature(a.email ? "" : monEmail);
+  const s = useMaSignature(moi && !zone ? a.email : "") ?? (reactive ? maSignature : null);
   const [fenetre, setFenetre] = useState(false);
   // Pendant un glisser : la place et la taille suivent la souris ; le document n'est changé qu'au lâcher.
   const [vol, setVol] = useState<{ gauche: number; haut: number; largeur: number } | null>(null);
   const depart = useRef<{ x: number; y: number; gauche: number; haut: number; largeur: number; coin: boolean; echelle: number } | null>(null);
-  // 0.76.0 (§MODELE-AUTEUR) : l'emplacement de signature d'un document né d'un modèle. Un clic, et c'est signé.
-  if (!a.email) {
-    const signer = () => {
-      const t = new Date();
-      updateAttributes({ email: monEmail, nom: nomEnToutesLettres(m.moi) || monEmail, le: aujourdhuiIso(), heure: `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}` });
-    };
-    const bouton = (
+  // 0.76.0 (§MODELE-AUTEUR), 0.78.0 (§SIGNATURE-ZONE) : la zone de signature, quand elle ne peut pas montrer la
+  // signature de qui l'ouvre : pas encore de signature sur ce poste, ou plusieurs personnes sur le document.
+  if (zone && !reactive) {
+    const nomsAutres = autres.map((e) => nomEnToutesLettres(m.agents.find((x) => x.email.trim().toLowerCase() === e)) || e).join(", ");
+    const bouton = maSignature ? (
+      <span className="signature-ecrit__emplacement signature-ecrit__emplacement--attente" title={`Aussi sur le document : ${nomsAutres}`}>
+        <span className="fr-icon-quill-pen-line fr-icon--sm" aria-hidden="true" />
+        <span>Zone de signature<small>Plusieurs personnes ont ouvert le document : la signature de chacun s'y pose quand il est seul.</small></span>
+      </span>
+    ) : (
       <button
         type="button"
         className="signature-ecrit__emplacement"
-        disabled={!editor.isEditable}
+        disabled={!editor.isEditable && !m.moi}
         onPointerDown={(e) => e.stopPropagation()}
         onMouseDown={(e) => e.preventDefault()}
-        onClick={() => (maSignature ? signer() : setFenetre(true))}
+        onClick={() => setFenetre(true)}
       >
-        <span className="fr-icon-quill-pen-line fr-icon--sm" aria-hidden="true" /> Signer ici
+        <span className="fr-icon-quill-pen-line fr-icon--sm" aria-hidden="true" />
+        <span>Zone de signature<small>Créez votre signature : elle s'y posera d'elle-même.</small></span>
       </button>
     );
     return (
       <NodeViewWrapper as="div" className={`signature-ecrit signature-ecrit--vide${a.gauche != null ? " signature-ecrit--posee" : ""}${selected ? " est-choisie" : ""}`}>
         {a.gauche != null ? <div className="signature-ecrit__place" style={{ left: `${a.gauche}cm`, top: `${a.haut ?? 0}cm`, width: `${a.largeur || 4.5}cm` }}>{bouton}</div> : bouton}
-        {fenetre && createPortal(<FenetreSignature email={monEmail} onFermer={() => setFenetre(false)} onEnregistree={() => window.setTimeout(signer, 0)} />, document.body)}
+        {fenetre && createPortal(<FenetreSignature email={monEmail} onFermer={() => setFenetre(false)} />, document.body)}
       </NodeViewWrapper>
     );
   }
@@ -433,7 +485,7 @@ export function VueSignature({ node, selected, editor, updateAttributes, getPos 
       setVol(null);
     };
     return (
-      <NodeViewWrapper as="div" className={`signature-ecrit signature-ecrit--posee${selected ? " est-choisie" : ""}`}>
+      <NodeViewWrapper as="div" className={`signature-ecrit signature-ecrit--posee${reactive ? " signature-ecrit--zone" : ""}${selected ? " est-choisie" : ""}`} title={reactive ? "Zone de signature : la vôtre, tant que vous êtes seul sur le document. Un collègue qui l'ouvre seul y verra la sienne." : undefined}>
         <div
           className="signature-ecrit__place"
           style={{ left: `${place.gauche}cm`, top: `${place.haut}cm`, width: `${place.largeur}cm` }}
@@ -464,7 +516,7 @@ export function VueSignature({ node, selected, editor, updateAttributes, getPos 
     );
   }
   return (
-    <NodeViewWrapper as="div" className={`signature-ecrit signature-ecrit--fil${selected ? " est-choisie" : ""}`} data-drag-handle="">
+    <NodeViewWrapper as="div" className={`signature-ecrit signature-ecrit--fil${reactive ? " signature-ecrit--zone" : ""}${selected ? " est-choisie" : ""}`} data-drag-handle="" title={reactive ? "Zone de signature : la vôtre, tant que vous êtes seul sur le document." : undefined}>
       <Mentions a={a} ou="dessus" />
       {s ? (
         <span className="signature-ecrit__image">

@@ -46,6 +46,17 @@ export function remplirChamp(editor: Editor, jeton: string, texte: string): bool
 
 const echapper = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
+/** Renomme toutes les occurrences d'un champ à remplir. */
+export function renommerChamp(editor: Editor, jeton: string, nom: string) {
+  const n = nom.trim();
+  if (!n || `?${n}` === jeton) return;
+  let tr = editor.state.tr;
+  editor.state.doc.descendants((x, pos) => {
+    if (x.type.name === "champ" && x.attrs.jeton === jeton) tr = tr.setNodeMarkup(pos, undefined, { ...x.attrs, jeton: `?${n}` });
+  });
+  editor.view.dispatch(tr);
+}
+
 /** Pour glisser un champ sur la page : le même HTML que celui du nœud « champ ». */
 const glisser = (nom: string) => (e: DragEvent) => {
   const j = `?${nom}`;
@@ -69,6 +80,7 @@ export function BandeauChampsARemplir({ editeur }: { editeur: Editor | null }) {
   const [valeurs, setValeurs] = useState<Record<string, string>>({});
   const [nouveau, setNouveau] = useState("");
   const [recents, setRecents] = useState(lireRecents);
+  const [renomme, setRenomme] = useState<{ jeton: string; nom: string } | null>(null);
   const presents = new Set(liste.map(([j]) => j.slice(1)));
   const proposes = recents.filter((r) => !presents.has(r)).slice(0, 6);
 
@@ -93,13 +105,49 @@ export function BandeauChampsARemplir({ editeur }: { editeur: Editor | null }) {
       <h2 className="champs-bandeau__titre">
         <span className="fr-icon-edit-box-line fr-icon--sm" aria-hidden="true" /> Champs à remplir
       </h2>
+      {/* 0.78.0 (Clément : « trop technique ») : un bloc à glisser sur la page, nommé ensuite, sur place. */}
+      <button
+        type="button"
+        className="champs-bandeau__vide"
+        draggable
+        onDragStart={glisser("")}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => editeur?.chain().focus().insertContent({ type: "champ", attrs: { jeton: "?" } }).run()}
+        title="Glissez-le à l'endroit voulu de la page (ou cliquez pour l'insérer au curseur), puis nommez-le"
+      >
+        <span className="fr-icon-drag-move-2-line fr-icon--sm" aria-hidden="true" />
+        <span>
+          <strong>Champ à remplir</strong>
+          <span className="champs-bandeau__vide-aide">Glissez-le sur la page, puis nommez-le</span>
+        </span>
+      </button>
       {liste.length ? (
         <ul className="champs-bandeau__liste">
           {liste.map(([jeton, n]) => (
             <li key={jeton}>
-              <label className="champs-bandeau__nom" htmlFor={`cb-${jeton}`} draggable onDragStart={glisser(jeton.slice(1))} title="Glissez-le sur la page pour l'y ajouter">
-                {jeton.slice(1)} {n > 1 && <span className="champs-bandeau__compte">× {n}</span>}
-              </label>
+              {renomme?.jeton === jeton ? (
+                <input
+                  className="fr-input fr-input--sm champs-bandeau__renommer"
+                  autoFocus
+                  aria-label="Nouveau nom du champ"
+                  value={renomme.nom}
+                  onChange={(e) => setRenomme({ jeton, nom: e.target.value })}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") { e.preventDefault(); if (editeur) renommerChamp(editeur, jeton, renomme.nom); setRenomme(null); }
+                    if (e.key === "Escape") setRenomme(null);
+                  }}
+                  onBlur={() => { if (editeur) renommerChamp(editeur, jeton, renomme.nom); setRenomme(null); }}
+                />
+              ) : (
+                <div className="champs-bandeau__tete">
+                  <label className="champs-bandeau__nom" htmlFor={`cb-${jeton}`} draggable onDragStart={glisser(jeton.slice(1))} title="Glissez-le sur la page pour l'y ajouter encore">
+                    {jeton.slice(1) || "sans nom"} {n > 1 && <span className="champs-bandeau__compte">× {n}</span>}
+                  </label>
+                  <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-edit-line champs-bandeau__crayon" title="Renommer (partout dans le document)" onClick={() => setRenomme({ jeton, nom: jeton.slice(1) })}>
+                    Renommer
+                  </button>
+                </div>
+              )}
               <div className="champs-bandeau__saisie">
                 <input
                   id={`cb-${jeton}`}

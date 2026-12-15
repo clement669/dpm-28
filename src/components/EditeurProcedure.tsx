@@ -47,7 +47,7 @@ import type { EtatPublipostage } from "../lib/publipostageEcrit";
 import { useRegistre } from "./Registre";
 import { useFichesAnnuaire } from "../ecrans/Annuaire";
 import { appliquerSoulignes, extensionCorrecteur, Souligne, texteDuDocument as texteCorrecteur, versSoulignes } from "./ExtensionCorrecteur";
-import { VueSignature } from "./Signature";
+import { signalerPresents, VueSignature } from "./Signature";
 
 /** Une écriture de collègue dans le paragraphe où l'on vient soi-même d'écrire. */
 export interface Partage {
@@ -605,6 +605,8 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
         const toutes = (await transport.lireDepuis("PresencesProcedures", "Procedure", id, 0)).map(versPresence);
         const presents = presencesActives(toutes, id, posteActuel, secondes()).filter((p) => p.client !== client);
         publier({ presents });
+        // 0.78.0 (§SIGNATURE-ZONE) : seul sur le document ? La zone de signature en dépend.
+        signalerPresents(presents.map((p) => p.email), m.moiReel?.email ?? m.session.email);
         if (!editor.isDestroyed) {
           const curseurs = presents.map((p) => ({ ancre: p.ancre, tete: p.tete, nom: nomDe(p.email), couleur: couleurCurseur(p.email) }));
           editor.view.dispatch(editor.state.tr.setMeta(clePresence, { curseurs }).setMeta("addToHistory", false));
@@ -669,6 +671,7 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
     window.addEventListener("pagehide", partir);
     document.addEventListener("visibilitychange", auMasquage);
     return () => {
+      signalerPresents([], "");
       window.removeEventListener("pagehide", partir);
       document.removeEventListener("visibilitychange", auMasquage);
       window.clearInterval(secours);
