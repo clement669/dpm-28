@@ -6,6 +6,15 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.73.0 — grand écran : les barres contre le bord (15 décembre 2026)
+
+- Sur un grand écran (dès 1 440 pixels de large), dans le logiciel comme dans le widget : le
+  sommaire de l'aide et le menu de « Mes listes » se placent contre le bord gauche, le contenu prend
+  le reste de la largeur ; les lignes de l'aide restent lisibles (90 signes au plus).
+- L'accueil pleine largeur (widgets à gauche, tuiles sur quatre colonnes) et Rédiger en trois
+  colonnes (outils à gauche, boutons à droite), jusqu'ici réservés au logiciel, valent aussi dans
+  le widget.
+
 ## 0.72.1 — réglages du logiciel sans page blanche (15 décembre 2026)
 
 - Logiciel : ouvrir les réglages du poste depuis l'outil donnait une page blanche depuis la 0.66.0

@@ -1500,7 +1500,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-POSTE-ECRAN-MAJ` | 0.9.1 : l'écran d'installation d'une mise à jour (src/poste/MiseAJour.tsx), sobre, | `src/styles/app.css` |
 | `§STYLE-POSTE-FENETRE` | Les commandes de la fenêtre en plein écran fenêtré (src/poste/CommandesFenetre.tsx) | `src/styles/app.css` |
 | `§STYLE-POSTE-FLUIDITE` | Lot A du logiciel pour Windows (src/poste/fluidite.ts). Tout est coupé si le poste | `src/styles/app.css` |
-| `§STYLE-POSTE-PLEIN-ECRAN` | Dans le logiciel pour Windows (html.poste), l'accueil profite du grand écran : | `src/styles/app.css` |
+| `§STYLE-POSTE-PLEIN-ECRAN` | L'accueil profite du grand écran : à partir de 90em (1440 px), toute la | `src/styles/app.css` |
 | `§STYLE-POSTE-RACCOURCIS` | La liste des raccourcis clavier du logiciel (touche « ? », src/poste/bureau.tsx). | `src/styles/app.css` |
 | `§STYLE-POSTE-RECHERCHE` | Lot B : la barre de recherche de l'en-tête (logiciel pour Windows), à la façon d'un | `src/styles/app.css` |
 | `§STYLE-POSTE-RESUME` | Le résumé d'une pièce jointe par Albert (src/poste/FenetreResume.tsx) | `src/styles/app.css` |

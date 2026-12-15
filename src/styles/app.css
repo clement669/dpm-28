@@ -8049,15 +8049,15 @@ html:has(.poste-page) { background: var(--background-alt-grey); }
 .resume-albert__liste { margin: 0; padding-left: 1.25rem; }
 .resume-albert__liste li + li { margin-top: 0.25rem; }
 /*
- * §STYLE-POSTE-PLEIN-ECRAN — Dans le logiciel pour Windows (html.poste), l'accueil profite du grand écran :
- * à partir de 90em (1440 px), toute la largeur de la fenêtre, les widgets à gauche contre le bord, et les
- * tuiles sur quatre colonnes. Le widget dans Grist garde sa mise en page.
+ * §STYLE-POSTE-PLEIN-ECRAN — L'accueil profite du grand écran : à partir de 90em (1440 px), toute la
+ * largeur de la fenêtre, les widgets à gauche contre le bord, et les tuiles sur quatre colonnes. D'abord
+ * réservé au logiciel ; depuis 0.73.0, le widget dans Grist aussi (§STYLE-BARRES-AU-BORD).
  */
 @media (min-width: 90em) {
-  html.poste .contenu:has(.accueil-grille) { max-width: none; padding-left: 1rem; padding-right: 2rem; }
-  html.poste .accueil-grille:has(.widgets) { grid-template-columns: 18rem minmax(0, 1fr); gap: 0 2rem; }
-  html.poste .accueil-grille .widgets { order: -1; }
-  html.poste .accueil-grille .tuiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .contenu:has(.accueil-grille) { max-width: none; padding-left: 1rem; padding-right: 2rem; }
+  .accueil-grille:has(.widgets) { grid-template-columns: 18rem minmax(0, 1fr); gap: 0 2rem; }
+  .accueil-grille .widgets { order: -1; }
+  .accueil-grille .tuiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 /* §STYLE-POSTE-FENETRE — Les commandes de la fenêtre en plein écran fenêtré (src/poste/CommandesFenetre.tsx) */
 .commandes-fenetre { display: flex; align-self: stretch; margin: -0.75rem -1.5rem -0.75rem 0; }
@@ -8823,38 +8823,38 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .fenetre__actions--gauche { justify-content: flex-start; flex-wrap: wrap; margin-top: 0; }
 .modele-doc__origine { padding: 0.75rem 1rem; margin-bottom: 1rem; border-radius: 0.5rem; background: var(--background-alt-blue-france); }
 
-/* 0.72.0 — §STYLE-REDIGER-LARGE : dans le logiciel, sur un écran assez large, la page du document
+/* 0.72.0 — §STYLE-REDIGER-LARGE : sur un écran assez large (logiciel et widget, 0.73.0), la page du document
    prend la hauteur. À gauche : le retour, le titre, puis les outils en colonne (collés en haut quand
    on descend) ; au centre : l'état d'enregistrement, puis la feuille ; à droite : les boutons
    (Historique, Word, PDF…). L'en-tête passe en « display: contents » : ses enfants entrent dans la
    grille sans changer le HTML, ni l'ordre de lecture au clavier. */
 @media (min-width: 1560px) {
-  html.poste .contenu:has(> .procedure > .procedure__feuille) { max-width: none; padding-top: 1rem; }
+  .contenu:has(> .procedure > .procedure__feuille) { max-width: none; padding-top: 1rem; }
   /* La dernière rangée, en « 1fr », prend la hauteur de la feuille : les rangées de la colonne de
      gauche restent à leur taille, sans trous. */
-  html.poste .procedure {
+  .procedure {
     display: grid; max-width: none; align-items: start;
     grid-template-columns: 17rem minmax(21cm, 1fr) 20rem; grid-template-rows: repeat(6, auto) 1fr; column-gap: 2rem;
   }
-  html.poste .procedure > * { grid-column: 2; }
-  html.poste .procedure__tete { display: contents; }
-  html.poste .procedure__retour { grid-column: 1; grid-row: 1; align-self: center; margin: 0 !important; }
-  html.poste .procedure__badges { grid-column: 1; grid-row: 2; }
-  html.poste .procedure__titre { grid-column: 1; grid-row: 3; font-size: 1.5rem; }
-  html.poste .procedure__resume { grid-column: 1; grid-row: 4; font-size: 1rem; }
-  html.poste .procedure__statut { grid-column: 1; grid-row: 5; margin-bottom: 1rem; }
-  html.poste .procedure__ruban { grid-column: 1; grid-row: 6; }
-  html.poste .procedure__barre { grid-column: 2; grid-row: 1; justify-content: center; border-top: 0; padding: 0; margin-bottom: 0.75rem; }
-  html.poste .procedure__actions { grid-column: 3; grid-row: 1 / 7; justify-content: flex-end; margin-top: 0; }
+  .procedure > * { grid-column: 2; }
+  .procedure__tete { display: contents; }
+  .procedure__retour { grid-column: 1; grid-row: 1; align-self: center; margin: 0 !important; }
+  .procedure__badges { grid-column: 1; grid-row: 2; }
+  .procedure__titre { grid-column: 1; grid-row: 3; font-size: 1.5rem; }
+  .procedure__resume { grid-column: 1; grid-row: 4; font-size: 1rem; }
+  .procedure__statut { grid-column: 1; grid-row: 5; margin-bottom: 1rem; }
+  .procedure__ruban { grid-column: 1; grid-row: 6; }
+  .procedure__barre { grid-column: 2; grid-row: 1; justify-content: center; border-top: 0; padding: 0; margin-bottom: 0.75rem; }
+  .procedure__actions { grid-column: 3; grid-row: 1 / 7; justify-content: flex-end; margin-top: 0; }
   /* Les avis (PDF en échec, collègue dans le même paragraphe, document retiré) : sous les boutons. */
-  html.poste .procedure__tete > .fr-alert, html.poste .procedure__partage, html.poste .procedure > .fr-notice { grid-column: 3; grid-row: 7; margin-top: 1rem; }
-  html.poste .procedure__feuille { grid-column: 2; grid-row: 2 / -1; }
+  .procedure__tete > .fr-alert, .procedure__partage, .procedure > .fr-notice { grid-column: 3; grid-row: 7; margin-top: 1rem; }
+  .procedure__feuille { grid-column: 2; grid-row: 2 / -1; }
   /* Les outils, en colonne : un groupe par ligne, séparés par un filet. */
-  html.poste .procedure__ruban .ruban--procedure { flex-direction: column; align-items: stretch; padding: 0.25rem 0.5rem; }
-  html.poste .procedure__ruban .ruban__groupe { flex-wrap: wrap; padding: 0.375rem 0; }
-  html.poste .procedure__ruban .ruban__groupe + .ruban__groupe { border-left: 0; border-top: 1px solid var(--border-default-grey); }
-  html.poste .procedure__ruban .ruban__groupe--fin { margin-left: 0; }
-  html.poste .procedure__ruban .ruban__panneau--signataire { left: 0; right: auto; }
+  .procedure__ruban .ruban--procedure { flex-direction: column; align-items: stretch; padding: 0.25rem 0.5rem; }
+  .procedure__ruban .ruban__groupe { flex-wrap: wrap; padding: 0.375rem 0; }
+  .procedure__ruban .ruban__groupe + .ruban__groupe { border-left: 0; border-top: 1px solid var(--border-default-grey); }
+  .procedure__ruban .ruban__groupe--fin { margin-left: 0; }
+  .procedure__ruban .ruban__panneau--signataire { left: 0; right: auto; }
 }
 
 /* 0.72.0 — §STYLE-SIGNATURE : la signature dans la page (§SIGNATURE-VUE) et la fenêtre « Ma signature ». */
@@ -8873,3 +8873,13 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .signature__apercu { display: block; max-width: 100%; max-height: 5rem; margin: 0.25rem 0 0.5rem; padding: 0.5rem; border-radius: 0.5rem; background: #fff; border: 1px solid var(--border-default-grey); }
 .signature__boutons { display: flex; gap: 0.5rem; align-items: center; }
 @media print { .signature-ecrit.est-choisie { outline: 0; } }
+
+/* 0.73.0 — §STYLE-BARRES-AU-BORD : sur un grand écran (logiciel et widget), les pages à barre latérale
+   (sommaire de l'aide, menu de Mes listes) prennent toute la largeur : la barre contre le bord gauche,
+   le contenu dans le reste. Les lignes de texte de l'aide restent à une longueur lisible (90 signes au plus). */
+@media (min-width: 90em) {
+  .contenu:has(.aide__sommaire), .contenu:has(.listes__menu) { max-width: none; padding-left: 1rem; padding-right: 2rem; }
+  .aide { grid-template-columns: 17rem minmax(0, 1fr); gap: 2.5rem; }
+  .aide__article :is(p, ul, ol, blockquote, h2, h3) { max-width: 90ch; }
+  .listes { grid-template-columns: 17rem minmax(0, 1fr); gap: 2.5rem; }
+}

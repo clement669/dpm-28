@@ -538,7 +538,7 @@ function PageProcedure({ p }: { p: Procedure }) {
 
   return (
     <div className="procedure">
-      {/* 0.72.0 (§STYLE-REDIGER-LARGE) : dans le logiciel, sur un grand écran, ce lien, le titre et les
+      {/* 0.72.0 (§STYLE-REDIGER-LARGE) : sur un grand écran (logiciel, et widget depuis 0.73.0), ce lien, le titre et les
           outils passent dans une colonne à gauche ; les exports en haut à droite. Tout se fait en CSS. */}
       <p className="procedure__retour fr-mb-1w">
         <a className="fr-link fr-icon-arrow-left-line fr-link--icon-left fr-text--sm" href={lienVers({ page: mots.page })}>{mots.tous}</a>
