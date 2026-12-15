@@ -20,9 +20,14 @@ On ne réinvente pas une ombre, un flou ou un dégradé dans un écran. On chois
 | Aimant | `.m-aimantable` | — | un bouton d'icône qui se penche vers la souris |
 | Voile | `.m-voile` | — | le fond flouté derrière une modale |
 | Arrivées | `.m-pose`, `.m-deplie` | — | une plaque qui se pose ; un menu qui se déplie |
+| Piste | `.m-piste` | `<Piste>` | un groupe de choix (un seul actif) : rainure creusée, perle en relief qui glisse jusqu'au choix (`aria-pressed`, `aria-selected` ou `aria-checked` sur l'enfant actif) |
+| Fantôme | `.m-fantome` | `<Fantome hauteur largeur>` | un emplacement qui attend ses données, traversé d'une lueur lente |
 
 Les boutons DSFR (`fr-btn`, `fr-btn--secondary`), les champs (`fr-input`, `fr-select`), les étiquettes
-(`fr-tag`) et la fenêtre commune (`<Fenetre>`) reçoivent la matière d'office : rien à faire.
+(`fr-tag`), les interrupteurs (`fr-toggle` : bille qui roule et s'écrase à l'appui), les cases et boutons
+radio (la coche se pose), la jauge `.progression`, les groupes historiques `.filtres`, `.bascule`,
+`.cs-barre__periode` et `.segments` (perle qui glisse), et la fenêtre commune (`<Fenetre>`) reçoivent la
+matière d'office : rien à faire.
 
 Une classe historique (`.bloc`, `.tuile`, `.panneau`…) se rattache à un matériau en l'ajoutant à la liste
 de sélecteurs du bon bloc de `matiere.css`, jamais en copiant ses ombres.

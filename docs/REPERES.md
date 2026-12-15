@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1061 repères, en 134 domaines.
+1063 repères, en 134 domaines.
 
 ## ACADEMIE
 
@@ -904,6 +904,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MATIERE-CHOIX` | Les cartes à choisir (thème, affichage, modèle d'un nouveau document) : des touches posées ; | `src/styles/matiere.css` |
 | `§MATIERE-COMPOSANTS` | 0.82.0 : les matériaux de l'outil en composants (styles : §MATIERE, guide : | `src/components/Matiere.tsx` |
 | `§MATIERE-GESTES` | 0.82.0 : les gestes de la matière (styles : src/styles/matiere.css, §MATIERE). | `src/lib/matiere.ts` |
+| `§MATIERE-PISTES` | La perle qui glisse dans les groupes de choix. | `src/lib/matiere.ts` |
 | `§MATIERE-REFRACTION` | Dans le logiciel (Chromium), le verre courbe la lumière sur ses bords : le décor | `src/styles/matiere.css` |
 | `§MATIERE-REUTILISER` | Pour un nouvel élément, ne pas réinventer la matière : prendre une classe ci-dessous | `src/styles/matiere.css` |
 
@@ -1685,6 +1686,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-53` | Les courriels préparés avec la lettre en PDF jointe (§COURRIEL-EML). Données fictives. | `src/lib/lot053.test.ts` |
 | `§TESTS-0-80` | Version 0.80.0 (lot 23) : la sectorisation des rues du Département (§SECTO-RUES). | `src/lib/lot080.test.ts` |
 | `§TESTS-0-82` | Version 0.82.0 (passe qualité) : l'aimant des boutons d'icône (§MATIERE-GESTES) et le chemin | `src/lib/lot082.test.ts` |
+| `§TESTS-0-85` | Version 0.85.0 : la perle des groupes de choix (§MATIERE-PISTES). | `src/lib/lot085.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-LARGEUR-PAGE` | Version 0.83.1 : la largeur des pages sur grand écran (§LARGEUR-PAGE). | `src/lib/largeurPage.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |

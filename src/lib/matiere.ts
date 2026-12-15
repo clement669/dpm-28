@@ -65,12 +65,76 @@ function poserRefraction() {
   document.documentElement.classList.add("m-refraction");
 }
 
+/*
+ * §MATIERE-PISTES — La perle qui glisse dans les groupes de choix.
+ * Un groupe de boutons dont un seul est choisi (filtres, bascules, périodes,
+ * segments, ou tout élément qui porte la classe m-piste) reçoit une « perle » :
+ * une pastille en relief, dessinée par le ::before du groupe, qui glisse
+ * jusqu'au choix actif avec un léger ressort.
+ * Je n'ajoute aucun élément au DOM (React garde la main sur ses enfants) :
+ * je pose seulement quatre variables CSS sur le groupe (--m-bx, --m-by,
+ * --m-bw, --m-bh), mesurées sur le bouton actif.
+ * Pour en profiter ailleurs, mettez la classe m-piste sur le conteneur et
+ * aria-selected, aria-pressed, aria-checked ou aria-current sur l'enfant actif.
+ */
+export const PISTES = ".m-piste, .filtres, .bascule, .cs-barre__periode, .segments";
+const ACTIF = ':scope > [aria-selected="true"], :scope > [aria-pressed="true"], :scope > [aria-checked="true"], :scope > [aria-current]:not([aria-current="false"])';
+
+/** Mesure la place de la perle dans le groupe (en px, arrondie). */
+export function placePerle(enfant: { offsetLeft: number; offsetTop: number; offsetWidth: number; offsetHeight: number } | null) {
+  if (!enfant || !enfant.offsetWidth) return null;
+  return { x: Math.round(enfant.offsetLeft), y: Math.round(enfant.offsetTop), l: Math.round(enfant.offsetWidth), h: Math.round(enfant.offsetHeight) };
+}
+
+function placerPiste(groupe: HTMLElement) {
+  const actif = groupe.querySelector<HTMLElement>(ACTIF);
+  const p = placePerle(actif);
+  // Je n'écris une classe que si elle manque : sinon l'observateur
+  // se réveillerait de sa propre écriture.
+  if (!groupe.classList.contains("m-piste-vive")) groupe.classList.add("m-piste-vive");
+  if (!p) {
+    if (groupe.classList.contains("m-piste-pleine")) groupe.classList.remove("m-piste-pleine");
+    return;
+  }
+  groupe.style.setProperty("--m-bx", `${p.x}px`);
+  groupe.style.setProperty("--m-by", `${p.y}px`);
+  groupe.style.setProperty("--m-bw", `${p.l}px`);
+  groupe.style.setProperty("--m-bh", `${p.h}px`);
+  if (!groupe.classList.contains("m-piste-pleine")) {
+    // Première pose : la perle apparaît en place, sans glisser depuis le bord.
+    groupe.classList.add("m-piste-pleine");
+    window.requestAnimationFrame(() => groupe.classList.add("m-piste-prete"));
+  }
+}
+
+function suivrePistes() {
+  let image = 0;
+  const tout = () => {
+    image = 0;
+    document.querySelectorAll<HTMLElement>(PISTES).forEach(placerPiste);
+  };
+  const plus_tard = () => {
+    if (!image) image = window.requestAnimationFrame(tout);
+  };
+  new MutationObserver(plus_tard).observe(document.body, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ["aria-selected", "aria-pressed", "aria-checked", "aria-current", "class", "hidden"],
+  });
+  window.addEventListener("resize", plus_tard, { passive: true });
+  // Les polices arrivent après le premier rendu : les largeurs changent.
+  void document.fonts?.ready.then(plus_tard);
+  plus_tard();
+}
+
 let installe = false;
 
 export function installerMatiere() {
   if (installe || typeof window === "undefined") return;
   installe = true;
   poserRefraction();
+  suivrePistes();
   const fin = window.matchMedia?.("(pointer: fine)");
   const sobre = window.matchMedia?.("(prefers-reduced-motion: reduce)");
   let surface: HTMLElement | null = null;

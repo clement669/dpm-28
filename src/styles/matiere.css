@@ -29,6 +29,7 @@
  *   .m-relief           touche bombée qui s'enfonce          .m-creux            champ creusé dans la matière
  *   .m-galet            petite pastille d'icône bombée       .m-aimantable       bouton d'icône aimanté par le pointeur
  *   .m-voile            fond flouté derrière une modale      .m-pose / .m-deplie arrivée d'une modale / d'un menu
+ *   .m-piste            groupe de choix, perle qui glisse    .m-fantome          emplacement qui attend ses données
  */
 
 /* ————————————————————————————————————— §MATIERE-JETONS : les réglages de la matière, clair puis sombre */
@@ -361,6 +362,132 @@ html.m-refraction .barre::before {
 /* ————————————————————————————————————— §MATIERE-FOCUS : un anneau qui se pose, au clavier seulement */
 :focus-visible { transition: outline-offset 0.2s var(--m-ressort); }
 
+/* ————————————————————————————————————— §MATIERE-PISTES : la perle qui glisse
+ * Les groupes de choix (filtres, bascules, périodes, segments, .m-piste) sont
+ * des rainures creusées dans la matière ; le choix actif est une perle en relief
+ * qui glisse d'une option à l'autre. La place de la perle vient de
+ * src/lib/matiere.ts (variables --m-bx, --m-by, --m-bw, --m-bh). */
+.m-piste, .filtres, .bascule, .cs-barre__periode, .segments, .selecteur-affichage {
+  box-shadow: var(--m-creux);
+}
+.m-piste {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 2rem;
+  background: var(--background-contrast-grey);
+}
+.m-piste > button { padding: 0.375rem 1rem; border-radius: 2rem; font-size: 0.875rem; font-weight: 500; color: var(--text-mention-grey); }
+.m-piste-vive { position: relative; isolation: isolate; }
+.m-piste-vive::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: var(--m-bw, 0);
+  height: var(--m-bh, 0);
+  transform: translate(var(--m-bx, 0), var(--m-by, 0));
+  border-radius: var(--m-perle-rayon, 999px);
+  background: var(--m-bombe), var(--m-perle-fond, var(--background-default-grey));
+  box-shadow: var(--m-ombre-repos), inset 0 1px 0 var(--m-reflet-perle, rgba(255, 255, 255, 0.9));
+  opacity: 0;
+  pointer-events: none;
+}
+.m-piste-vive.m-piste-pleine::before { opacity: 1; }
+.m-piste-vive.m-piste-prete::before {
+  transition: transform 0.42s var(--m-ressort), width 0.42s var(--m-ressort), height 0.3s var(--m-doux), opacity 0.2s var(--m-doux);
+}
+/* Le choix actif laisse voir la perle : il ne garde que sa couleur de texte. */
+.m-piste-vive.m-piste-pleine > :is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])) {
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-action-high-blue-france);
+}
+.m-piste-vive > :is(button, a, [role="tab"], [role="radio"]) { transition: color 0.2s var(--m-doux); }
+.m-piste-vive > :is(button, a, [role="tab"], [role="radio"]):not([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"]):hover { color: var(--text-title-grey); }
+/* L'ancien sélecteur d'affichage a déjà sa pastille : je lui donne la même matière. */
+.selecteur-affichage__pastille {
+  background: var(--m-bombe), var(--m-perle-fond, var(--background-default-grey));
+  box-shadow: var(--m-ombre-repos), inset 0 1px 0 var(--m-reflet-perle, rgba(255, 255, 255, 0.9));
+  transition: transform 0.42s var(--m-ressort), width 0.42s var(--m-ressort);
+}
+/* Les segments (choix d'avatar…) deviennent une rainure comme les autres. */
+.segments {
+  --m-perle-rayon: 0.5rem;
+  gap: 0.125rem;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: 0.75rem;
+  overflow: visible;
+  background: var(--background-contrast-grey);
+}
+.segments__option { border-radius: 0.5rem; }
+.segments__option + .segments__option { border-left: 0; }
+.segments__option:hover { background: transparent; }
+:root[data-fr-theme="dark"] {
+  --m-reflet-perle: rgba(255, 255, 255, 0.07);
+  /* Dans le noir, la perle est plus claire que sa rainure : elle vient vers la lumière. */
+  --m-perle-fond: color-mix(in srgb, #fff 11%, var(--background-contrast-grey));
+}
+
+/* ————————————————————————————————————— §MATIERE-ONGLETS : les onglets se posent */
+.cs-onglets > button { transition: color 0.2s var(--m-doux), background-color 0.2s var(--m-doux), box-shadow 0.25s var(--m-doux); }
+.cs-onglets > button:not([aria-selected="true"]):hover { color: var(--text-title-grey); background: var(--background-default-grey-hover); }
+.cs-onglets > button[aria-selected="true"] { background: var(--m-bombe), var(--background-default-grey); }
+
+/* ————————————————————————————————————— §MATIERE-INTERRUPTEURS : une bille qui roule */
+.fr-toggle .fr-toggle__label::after {
+  transition: transform 0.38s var(--m-ressort), scale 0.18s var(--m-doux), background-color 0.2s var(--m-doux);
+  box-shadow: inset 0 0 0 1px var(--border-action-high-blue-france), 0 1px 2px rgba(0, 0, 40, 0.18), 0 2px 5px -2px rgba(0, 0, 40, 0.2);
+}
+.fr-toggle .fr-toggle__label::before { transition: background-image 0.2s var(--m-doux); }
+/* À l'appui, la bille s'écrase un peu, comme une goutte. */
+.fr-toggle input[type="checkbox"]:active:not(:disabled) ~ .fr-toggle__label::after { scale: 1.14 0.9; }
+
+/* ————————————————————————————————————— §MATIERE-CASES : la coche se pose */
+@keyframes m-case { 0% { scale: 0.72; } 55% { scale: 1.1; } 100% { scale: 1; } }
+.fr-checkbox-group input[type="checkbox"] ~ label::before,
+.fr-radio-group input[type="radio"] ~ label::before,
+.fr-toggle .fr-toggle__label::after { transform-origin: center; }
+.fr-checkbox-group input[type="checkbox"]:checked:focus ~ label::before,
+.fr-radio-group:not(.fr-radio-rich) input[type="radio"]:checked:focus ~ label::before {
+  animation: m-case 0.32s var(--m-ressort);
+}
+.fr-checkbox-group input[type="checkbox"]:not(:disabled) ~ label:hover::before,
+.fr-radio-group input[type="radio"]:not(:disabled) ~ label:hover::before {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 145, 0.18));
+}
+
+/* ————————————————————————————————————— §MATIERE-PROGRESSION : une jauge en verre */
+.progression__piste { box-shadow: var(--m-creux); }
+.progression__barre {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 60%),
+    var(--border-plain-success);
+  box-shadow: 0 0 6px -1px color-mix(in srgb, var(--border-plain-success) 60%, transparent);
+}
+
+/* ————————————————————————————————————— §MATIERE-FANTOME : ce qui va venir
+ * .m-fantome : un bloc gris où passe une lueur lente, en attendant les données.
+ * Donnez-lui une hauteur (style ou classe) ; le composant <Fantome> le fait pour vous. */
+@keyframes m-lueur { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.m-fantome {
+  display: block;
+  border-radius: 0.5rem;
+  background:
+    linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%) 150% 0 / 200% 100% no-repeat,
+    var(--background-contrast-grey);
+  animation: m-lueur 1.6s var(--m-doux) infinite;
+}
+:root[data-fr-theme="dark"] .m-fantome {
+  background:
+    linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.06) 50%, transparent 70%) 150% 0 / 200% 100% no-repeat,
+    var(--background-contrast-grey);
+}
+.ligne-annuaire--fantome { border-radius: 0.75rem; animation-duration: 1.6s; }
+
 /* ————————————————————————————————————— §MATIERE-SOBRIETE : ce que demande le poste */
 @media (prefers-reduced-transparency: reduce) {
   .m-verre, .m-verre-leger, .barre::before, .boite-barre, .fenetre, .console, .lateral, .panneau, .menu-ligne__liste, .menu-champs, .bulle-champ, .bulle-flottante, .maj-toast {
@@ -375,6 +502,11 @@ html.m-refraction .barre::before {
   .m-surface-vivante:not(:disabled):hover { transform: none; }
   .m-aimant { transform: none; }
   .tuile:not(:disabled):hover .tuile__icone { transform: none; }
+  .m-piste-vive.m-piste-prete::before, .selecteur-affichage__pastille, .fr-toggle .fr-toggle__label::after { transition: none; }
+  .fr-checkbox-group input[type="checkbox"]:checked:focus ~ label::before,
+  .fr-radio-group input[type="radio"]:checked:focus ~ label::before { animation: none; }
+  .fr-toggle input[type="checkbox"]:active ~ .fr-toggle__label::after { scale: none; }
+  .m-fantome { animation: none; }
 }
 /* À l'impression, aucune matière : du papier blanc. */
 @media print {

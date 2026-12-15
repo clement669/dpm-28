@@ -6,6 +6,20 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.85.0 — la matière jusqu'au bout des doigts (15 décembre 2026)
+
+- **Groupes de choix** (filtres des dossiers, périodes de l'agenda, bascules, choix de la carte scolaire,
+  segments) : une rainure creusée dans la matière, et une perle en relief qui glisse jusqu'au choix
+  avec un léger ressort. Dans le thème sombre, la perle est plus claire que sa rainure.
+- **Interrupteurs** : la bille roule avec un ressort, porte une petite ombre et s'écrase un peu à l'appui.
+- **Cases et boutons radio** : la coche se pose d'un petit bond ; au survol, la case s'éclaire.
+- **Jauges de progression** : une jauge en verre dans une rainure.
+- **Onglets** (carte scolaire) : survol et onglet actif adoucis.
+- **Pour la suite** : classes `.m-piste` et `.m-fantome`, composants `<Piste>` et `<Fantome>`
+  (emplacement qui attend ses données, traversé d'une lueur lente), décrits dans docs/MATIERE.md.
+- Tout s'arrête si Windows demande moins d'animations.
+- Logiciel pour Windows : 0.14.25.
+
 ## 0.84.0 — le nom et l'icône de l'outil, au choix de chaque document (15 décembre 2026)
 
 - **Installation sur un document neuf** : après le mot de passe, une étape « Le nom et l'icône de votre

@@ -58,3 +58,24 @@ export function Galet({ teinte = "blue-france", icone, taille = 3, className }: 
     />
   );
 }
+
+/**
+ * Un emplacement « fantôme » qui attend ses données (§MATIERE-FANTOME) : un bloc gris
+ * où passe une lueur lente. `hauteur` et `largeur` en rem ou en toute unité CSS.
+ * Il est muet pour les lecteurs d'écran : annoncez le chargement à côté (aria-busy…).
+ */
+export function Fantome({ hauteur = "1rem", largeur = "100%", rayon, className }: { hauteur?: string; largeur?: string; rayon?: string; className?: string }) {
+  return <span className={classes("m-fantome", className)} aria-hidden="true" style={{ height: hauteur, width: largeur, borderRadius: rayon }} />;
+}
+
+/**
+ * Un groupe de choix en rainure, avec la perle qui glisse (§MATIERE-PISTES).
+ * Donnez à l'enfant choisi aria-pressed, aria-selected ou aria-checked : la perle le suit.
+ */
+export function Piste({ as: Balise = "div", className, children, ...reste }: Polymorphe<object>) {
+  return (
+    <Balise className={classes("m-piste", className)} {...reste}>
+      {children}
+    </Balise>
+  );
+}
