@@ -27,11 +27,24 @@ Avant d'enregistrer, la fenêtre propose de rendre le modèle **adaptable à son
 
 Un document né d'un modèle s'en souvient : **Enregistrer comme modèle** propose alors de **mettre ce modèle à jour** avec vos améliorations, ou de le **retirer**. Le document lui-même ne change jamais.
 
+## Le clic droit sur des mots {#clic-droit}
+
+Sélectionnez des mots, puis **clic droit** :
+
+- **Transformer en champ à remplir** : « date de naissance » devient [date de naissance], en jaune, à remplir d'un clic ;
+- **Rendre accordable selon l'auteur…** (sur un seul mot) : « soussigné » prendra la forme qui convient à l'auteur du document. Les deux formes sont devinées ; vérifiez-les, puis **Rendre accordable** ;
+- **Remplacer par « Mon nom complet »** (ou « Mon courriel », « Ma fonction »…) quand les mots sont une coordonnée de l'auteur : utile pour faire d'un courrier un modèle ;
+- **AA**, **aa**, **Aa** : en majuscules, en minuscules, ou avec la première lettre en capitale.
+
+Sur un champ à remplir ou un accord, **Remettre ce champ en texte** le défait. Dans le logiciel, le même menu propose aussi Albert. **Maj + clic droit** ouvre le menu habituel (coller, orthographe).
+
 ## Écrire ensemble {#ensemble}
 
 Tout fonctionne comme pour les procédures ([le détail](aide:procedures#ensemble)) : rien à enregistrer, les curseurs des collègues avec leur prénom, aucune saisie écrasée, un bandeau quand deux personnes écrivent dans le même paragraphe, avec **En parler**. L'**Historique** permet de relire le texte à chaque séance de travail et d'y revenir.
 
 ## Mettre en forme {#mise-en-forme}
+
+> 💡 **Les outils et le bandeau des champs se déplacent** : tirez la petite poignée au-dessus d'eux, et ils flottent où vous les posez ; le coin en bas à droite change leur taille. **À sa place** (ou un double-clic sur la poignée) les ramène dans la page. Leur place est retenue sur ce poste.
 
 Le ruban suit l'ordre dans lequel on s'en sert :
 
@@ -87,7 +100,7 @@ Le bouton **Champs**, à côté de **Publiposter**, ouvre la palette de Courrier
 
 **Les champs à remplir** : le plus simple est de faire **glisser** le bloc jaune **Champ à remplir**, en tête du bandeau (voir plus bas), à l'endroit voulu de la page (ou de cliquer dessus pour le poser au curseur), puis de taper son nom (« date de naissance ») et **Entrée**. Au clavier, tapez `[[date de naissance]]`, ou tapez des mots dans le menu des champs puis choisissez **[…] À remplir**. Le champ s'affiche en jaune, bien visible ; un clic dessus, et ce que vous tapez prend sa place (**Entrée** pour valider, **Échap** pour laisser). Oublié, il sort entre crochets dans le Word et le PDF : « [date de naissance] ». Les champs **de même nom** (à la lettre près) sont reliés : en remplir un remplit tous les autres.
 
-Le bandeau **Champs à remplir**, au-dessus de la feuille (sous les outils, à gauche, sur un grand écran), liste ceux du document, avec leur nombre d'emplois ; tapez une valeur et **Entrée** pour les remplir tous. Le crayon **Renommer** change le nom d'un champ partout où il est employé. Il sert aussi à préparer un modèle : **Nouveau champ** l'insère au curseur, et les noms déjà employés sur ce poste sont proposés pour être réutilisés. Un champ du bandeau se **glisse** aussi sur la page, à l'endroit voulu ; dans la page, un champ se déplace en le faisant glisser.
+Le bandeau **Champs à remplir**, au-dessus de la feuille (sur un grand écran, dans sa colonne entre les outils et la feuille ; il reste visible quand la page défile), liste ceux du document, avec leur nombre d'emplois ; tapez une valeur et **Entrée** pour les remplir tous. Le crayon **Renommer** change le nom d'un champ partout où il est employé. Il sert aussi à préparer un modèle : **Nouveau champ** l'insère au curseur, et les noms déjà employés sur ce poste sont proposés pour être réutilisés. Un champ du bandeau se **glisse** aussi sur la page, à l'endroit voulu ; dans la page, un champ se déplace en le faisant glisser.
 
 **Remplir pour…**, à côté, choisit dans l'annuaire l'école, l'établissement ou la mairie à qui vous écrivez : chaque champ prend aussitôt sa valeur, à l'écran, dans le **Word** et dans le **PDF**. Le choix est celui de tout le document, pour toute l'équipe. **Ne plus remplir** remontre le nom des champs. Un champ inconnu (en rouge) se relie d'un clic à un champ connu.
 

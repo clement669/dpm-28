@@ -45,6 +45,20 @@ const LEXIQUE: [string, string, boolean][] = [
   ["informé", "informée", false], ["conscient", "consciente", false], ["venu", "venue", false], ["arrivé", "arrivée", false],
 ];
 
+/**
+ * 0.79.0 : les deux formes d'un mot choisi au clic droit (« soussignée » donne soussigné / soussignée),
+ * en gardant sa majuscule. Le mot peut être au masculin ou au féminin.
+ */
+export function formesAccord(mot: string): { masculin: string; feminin: string } {
+  const m = mot.trim();
+  const maj = m.charAt(0) !== m.charAt(0).toLocaleLowerCase("fr");
+  const remettre = (x: string) => (maj ? x.charAt(0).toLocaleUpperCase("fr") + x.slice(1) : x);
+  const bas = m.toLocaleLowerCase("fr");
+  const feminin = LEXIQUE.find(([, f]) => f === bas);
+  if (feminin && feminin[0] !== bas) return { masculin: remettre(feminin[0]), feminin: remettre(feminin[1]) };
+  return { masculin: m, feminin: remettre(femininProbable(bas)) };
+}
+
 /** Le féminin le plus probable d'un mot (à vérifier : on peut le corriger). */
 export function femininProbable(masculin: string): string {
   const m = masculin.trim();

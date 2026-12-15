@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1015 repères, en 127 domaines.
+1018 repères, en 129 domaines.
 
 ## ACADEMIE
 
@@ -33,6 +33,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ACCUEIL-RENDRE` | Applique la syntaxe des textes : tutoiement, accords, valeurs. | `src/lib/accueil.ts` |
 | `§ACCUEIL-TIRAGE` | Le tirage au sort sans répétition, pour les messages d'accueil et les blagues. | `src/lib/tirage.ts` |
 | `§ACCUEIL-VICTOIRES` | Les petites victoires du jour, lues dans le journal. | `src/lib/accueil.ts` |
+
+## ACTIONS
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§ACTIONS-SELECTION` | 0.79.0 (souhait de Clément) : ce que le clic droit propose sur les mots | `src/lib/actionsSelection.ts` |
+| `§ACTIONS-SELECTION-MENU` | 0.79.0 : le champ sous la souris, pour « Remettre en texte ». | `src/components/AlbertRediger.tsx` |
 
 ## AGENDA
 
@@ -996,6 +1003,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§PAGE-HOTE` | La page qui accueille le widget dans Grist. | `index.html` |
+
+## PANNEAU
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§PANNEAU-DEPLACABLE` | 0.79.0 (souhait de Clément) : les outils de Rédiger et le bandeau des champs à | `src/components/PanneauDeplacable.tsx` |
 
 ## PAPIER
 

@@ -6,6 +6,19 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.79.0 — panneaux mobiles, clic droit sur les mots (15 décembre 2026)
+
+- Le bandeau « Champs à remplir » est là où Clément l'attendait : sur un grand écran, dans sa
+  colonne entre les outils et la feuille, et il reste visible quand la page défile (il ne glisse
+  plus sous les outils). Sur un écran un peu moins large, outils et bandeau défilent ensemble.
+- Outils et bandeau se déplacent et se redimensionnent à la souris (souhait de Clément) : une
+  poignée au-dessus de chacun, le coin pour la taille, « À sa place » pour les ramener. Retenu
+  sur le poste ; flèches du clavier sur la poignée.
+- Clic droit sur des mots (souhait de Clément), aussi dans le navigateur : transformer en champ
+  à remplir, rendre accordable selon l'auteur (formes devinées, à vérifier), remplacer une
+  coordonnée de l'auteur par son champ, changer la casse ; « Remettre ce champ en texte » sur un
+  champ à remplir ou un accord.
+
 ## 0.78.0 — champ à glisser, zone de signature, police de l'en-tête (15 décembre 2026)
 
 - Bloc « Champ à remplir » en tête du bandeau (idée de Clément : `[[…]]` est trop technique) : on

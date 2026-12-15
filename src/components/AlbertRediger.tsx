@@ -27,6 +27,9 @@ import { versDocument } from "../lib/noeudChamp";
 import { albertDiscuter, lireReglages } from "../poste/pont";
 import { modeleAlbert } from "../poste/albertPoste";
 import { BulleFlottante } from "./BulleFlottante";
+import { useAuteurDocument } from "./AuteurDocument";
+import { accordPropose, champAuteurPour, changerCasse, estUnMot, jetonAccord, jetonARemplir, selectionConvertible } from "../lib/actionsSelection";
+import { accordAuteur, lireJeton } from "../lib/publipostage";
 import { BoutonOuvrirDansLogiciel } from "./OuvrirDansLogiciel";
 
 const EVENEMENT = "pilotage-dpm:albert-rediger";
@@ -120,13 +123,25 @@ export function BoutonIA({ actif }: { actif: boolean }) {
 }
 
 /** Le panneau, le menu du clic droit et l'étincelle : posés une fois, à côté du ruban. */
+interface Contextuel {
+  x: number;
+  y: number;
+  selection: boolean;
+  /** Les mots choisis, s'ils peuvent devenir un champ (sinon vide). */
+  texte: string;
+  /** Le champ sous la souris, s'il peut redevenir du texte. */
+  champ?: { pos: number; jeton: string };
+}
+
 export function AlbertRediger({ editeur }: { editeur: Editor | null }) {
   const [cible, setCible] = useState<Cible | null>(null);
   const [etape, setEtape] = useState<Etape>({ nom: "menu" });
   const [consigne, setConsigne] = useState("");
   const [retouche, setRetouche] = useState("");
   const [edition, setEdition] = useState<string | null>(null);
-  const [contextuel, setContextuel] = useState<{ x: number; y: number; selection: boolean } | null>(null);
+  const [contextuel, setContextuel] = useState<Contextuel | null>(null);
+  const [accord, setAccord] = useState<{ masculin: string; feminin: string } | null>(null);
+  const auteur = useAuteurDocument(editeur);
   const [etincelle, setEtincelle] = useState<{ gauche: number; haut: number } | null>(null);
   const ancre = useRef<HTMLSpanElement>(null);
   const ancreMenu = useRef<HTMLSpanElement>(null);
@@ -166,14 +181,32 @@ export function AlbertRediger({ editeur }: { editeur: Editor | null }) {
       }
     };
     const clicDroit = (e: MouseEvent) => {
-      if (!__POSTE__ || e.shiftKey || !editeur.isEditable) return;
-      e.preventDefault();
+      if (e.shiftKey || !editeur.isEditable) return;
+      // §ACTIONS-SELECTION-MENU — 0.79.0 : le champ sous la souris, pour « Remettre en texte ».
+      const etiquette = (e.target as HTMLElement).closest?.(".etiquette-champ");
+      let champ: Contextuel["champ"];
+      if (etiquette) {
+        editeur.state.doc.descendants((n, p) => {
+          if (champ) return false;
+          if (n.type.name === "champ" && editeur.view.nodeDOM(p)?.contains(etiquette)) champ = { pos: p, jeton: String(n.attrs.jeton ?? "") };
+          return true;
+        });
+      }
       // Un clic droit hors de la sélection place d'abord le curseur là, comme partout.
       const pos = editeur.view.posAtCoords({ left: e.clientX, top: e.clientY })?.pos;
       const { from, to } = editeur.state.selection;
-      if (pos !== undefined && (pos < from || pos > to)) editeur.commands.setTextSelection(pos);
+      const dedans = pos === undefined || (pos >= from && pos <= to);
+      const sel = editeur.state.selection;
+      const texte = dedans && !sel.empty && sel.$from.parent === sel.$to.parent ? editeur.state.doc.textBetween(sel.from, sel.to, "\n", "\uFFFC") : "";
+      const convertible = selectionConvertible(texte);
+      const champUtile = champ && ["aRemplir", "accord"].includes(lireJeton(champ.jeton).sorte);
+      // Dans le navigateur, sans Albert, je laisse le menu habituel quand je n'ai rien à proposer.
+      if (!__POSTE__ && !convertible && !champUtile) return;
+      e.preventDefault();
+      if (!dedans && pos !== undefined) editeur.commands.setTextSelection(pos);
       setEtincelle(null);
-      setContextuel({ x: e.clientX, y: e.clientY, selection: !editeur.state.selection.empty });
+      setAccord(null);
+      setContextuel({ x: e.clientX, y: e.clientY, selection: !editeur.state.selection.empty, texte: convertible ? texte : "", champ: champUtile ? champ : undefined });
     };
     dom.addEventListener("keydown", touche);
     dom.addEventListener("contextmenu", clicDroit);
@@ -239,6 +272,34 @@ export function AlbertRediger({ editeur }: { editeur: Editor | null }) {
     }
     chaine.run();
     setCible(null);
+  };
+
+  /** Les mots choisis remplacés par un champ (§ACTIONS-SELECTION). */
+  const remplacerSelection = (noeud: { type: string; attrs: Record<string, unknown> }) => {
+    if (!editeur) return;
+    const { from, to } = editeur.state.selection;
+    editeur.chain().focus().insertContentAt({ from, to }, noeud).run();
+    setContextuel(null);
+    setAccord(null);
+  };
+  const casse = (c: "majuscules" | "minuscules" | "phrase") => {
+    if (!editeur) return;
+    const { from, to } = editeur.state.selection;
+    const t = editeur.state.doc.textBetween(from, to);
+    editeur.chain().focus().command(({ tr }) => {
+      tr.insertText(changerCasse(t, c), from, to);
+      return true;
+    }).setTextSelection({ from, to }).run();
+    setContextuel(null);
+  };
+  /** Un champ à remplir ou un accord redevient du texte : son nom, ou la forme qui convient. */
+  const remettreEnTexte = () => {
+    const c = contextuel?.champ;
+    if (!editeur || !c) return;
+    const j = lireJeton(c.jeton);
+    const texte = j.sorte === "aRemplir" ? j.nom : j.sorte === "accord" ? accordAuteur(j, auteur) : "";
+    if (texte && editeur.state.doc.nodeAt(c.pos)?.type.name === "champ") editeur.chain().focus().insertContentAt({ from: c.pos, to: c.pos + 1 }, texte).run();
+    setContextuel(null);
   };
 
   const copier = (texte: string) => void navigator.clipboard.writeText(texte).catch(() => undefined);
@@ -388,7 +449,26 @@ export function AlbertRediger({ editeur }: { editeur: Editor | null }) {
 
       {createPortal(<span ref={ancreMenu} className="albert__ancre" style={contextuel ? { position: "fixed", left: contextuel.x, top: contextuel.y, width: 1, height: 1 } : undefined} aria-hidden="true" />, document.body)}
       {contextuel && (
-        <BulleFlottante ancre={ancreMenu.current} titre="Menu du texte" onFermer={() => setContextuel(null)} largeur={16}>
+        <BulleFlottante ancre={ancreMenu.current} titre="Menu du texte" onFermer={() => { setContextuel(null); setAccord(null); }} largeur={18}>
+          {accord ? (
+            <form
+              className="menu-texte menu-texte__accord"
+              onSubmit={(e: FormEvent) => {
+                e.preventDefault();
+                if (accord.masculin.trim() && accord.feminin.trim()) remplacerSelection({ type: "champ", attrs: { jeton: jetonAccord(accord) } });
+              }}
+            >
+              <p className="fr-text--sm fr-mb-1w">Le mot prendra la forme qui convient à l'auteur du document. Vérifiez les deux formes :</p>
+              <label className="fr-label" htmlFor="accord-f">Au féminin</label>
+              <input id="accord-f" className="fr-input" value={accord.feminin} onChange={(e) => setAccord({ ...accord, feminin: e.target.value })} autoFocus />
+              <label className="fr-label fr-mt-1w" htmlFor="accord-m">Au masculin</label>
+              <input id="accord-m" className="fr-input" value={accord.masculin} onChange={(e) => setAccord({ ...accord, masculin: e.target.value })} />
+              <div className="albert__boutons fr-mt-2w">
+                <button type="submit" className="fr-btn fr-btn--sm fr-btn--icon-left fr-icon-check-line">Rendre accordable</button>
+                <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={() => setAccord(null)}>Retour</button>
+              </div>
+            </form>
+          ) : (
           <div className="menu-texte" role="menu">
             {contextuel.selection && (
               <>
@@ -401,6 +481,41 @@ export function AlbertRediger({ editeur }: { editeur: Editor | null }) {
                 <hr className="menu-texte__separation" />
               </>
             )}
+            {contextuel.texte && (
+              <>
+                <p className="menu-texte__titre menu-texte__titre--outil">
+                  <span className="fr-icon-edit-box-line fr-icon--xs" aria-hidden="true" /> Les mots choisis
+                </p>
+                <button type="button" role="menuitem" className="menu-texte__entree" onClick={() => remplacerSelection({ type: "champ", attrs: { jeton: jetonARemplir(contextuel.texte) } })}>
+                  <span className="fr-icon-edit-box-line fr-icon--sm" aria-hidden="true" /> Transformer en champ à remplir
+                </button>
+                {estUnMot(contextuel.texte) && (
+                  <button type="button" role="menuitem" className="menu-texte__entree" onClick={() => setAccord(accordPropose(contextuel.texte))}>
+                    <span className="fr-icon-user-line fr-icon--sm" aria-hidden="true" /> Rendre accordable selon l'auteur…
+                  </button>
+                )}
+                {champAuteurPour(contextuel.texte, auteur) && (
+                  <button type="button" role="menuitem" className="menu-texte__entree" onClick={() => remplacerSelection({ type: "champ", attrs: { jeton: champAuteurPour(contextuel.texte, auteur)! } })}>
+                    <span className="fr-icon-user-line fr-icon--sm" aria-hidden="true" /> Remplacer par « {champAuteurPour(contextuel.texte, auteur)} »
+                  </button>
+                )}
+                <div className="menu-texte__casse" role="group" aria-label="Changer la casse">
+                  <button type="button" role="menuitem" title="EN MAJUSCULES" onClick={() => casse("majuscules")}>AA</button>
+                  <button type="button" role="menuitem" title="en minuscules" onClick={() => casse("minuscules")}>aa</button>
+                  <button type="button" role="menuitem" title="Première lettre en capitale" onClick={() => casse("phrase")}>Aa</button>
+                </div>
+                {__POSTE__ && <hr className="menu-texte__separation" />}
+              </>
+            )}
+            {contextuel.champ && (
+              <>
+                <button type="button" role="menuitem" className="menu-texte__entree" onClick={remettreEnTexte}>
+                  <span className="fr-icon-link-unlink fr-icon--sm" aria-hidden="true" /> Remettre ce champ en texte
+                </button>
+                {__POSTE__ && <hr className="menu-texte__separation" />}
+              </>
+            )}
+            {__POSTE__ && <>
             <p className="menu-texte__titre">
               <span className="fr-icon-sparkling-2-line fr-icon--xs" aria-hidden="true" /> Albert {contextuel.selection ? "· la sélection" : "· ce paragraphe"}
             </p>
@@ -423,8 +538,10 @@ export function AlbertRediger({ editeur }: { editeur: Editor | null }) {
             <button type="button" role="menuitem" className="menu-texte__entree" onClick={() => ouvrir(contextuel.x, contextuel.y)}>
               <span className="fr-icon-more-line fr-icon--sm" aria-hidden="true" /> Autre demande… <kbd>Ctrl J</kbd>
             </button>
+            </>}
             <p className="menu-texte__pied">Maj + clic droit : le menu habituel (coller, orthographe).</p>
           </div>
+          )}
         </BulleFlottante>
       )}
 
