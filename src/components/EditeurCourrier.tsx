@@ -24,6 +24,7 @@
  *   - Le ruban (§COURRIERS-RUBAN) agit sur la zone où se trouve le curseur (objet, corps ou
  *     signature), et montre l'état du texte sélectionné (gras, liste…).
  */
+import { apercuChamp, prendreAuPointeur } from "../lib/glisserMatiere";
 import { remplirChamp } from "./ChampsARemplir";
 import { extensionCompletion } from "./ExtensionCompletion";
 import { Editor, Extension, JSONContent, Node } from "@tiptap/core";
@@ -127,7 +128,13 @@ export const NoeudChamp = NoeudChampBase.extend({
 });
 
 /** L'étiquette d'un champ, telle qu'on la voit dans le texte, et sa bulle au clic. */
-export function VueChamp({ node, updateAttributes, deleteNode, selected, editor }: ReactNodeViewProps) {
+export function VueChamp({ node, updateAttributes, deleteNode, selected, editor, getPos }: ReactNodeViewProps) {
+  /** 0.81.0 : un champ de la page se prend à la souris et se repose ailleurs (§GLISSER-MATIERE). */
+  const prendre = (e: React.PointerEvent<HTMLElement>) => {
+    if (!editor.isEditable || (e.target as HTMLElement).closest("input, textarea, select")) return;
+    const pos = typeof getPos === "function" ? getPos() : undefined;
+    if (typeof pos === "number") prendreAuPointeur(e, { source: e.currentTarget, deplacer: { editeur: editor, pos } });
+  };
   const ctx = useContext(EditeurContexte);
   const jeton = String(node.attrs.jeton ?? "");
   const j = lireJetonCtx(jeton, ctx);
@@ -157,7 +164,7 @@ export function VueChamp({ node, updateAttributes, deleteNode, selected, editor 
     };
     if (!j.nom) {
       return (
-        <NodeViewWrapper as="span" data-jeton={jeton} className={`etiquette-champ etiquette-champ--aRemplir etiquette-champ--anonyme${selected ? " est-choisie" : ""}`} data-drag-handle="">
+        <NodeViewWrapper as="span" data-jeton={jeton} className={`etiquette-champ etiquette-champ--aRemplir etiquette-champ--anonyme${selected ? " est-choisie" : ""}`} onPointerDown={prendre} onDragStart={(e: React.DragEvent) => e.preventDefault()}>
           {nommer !== null ? (
             <input
               className="etiquette-champ__saisie"
@@ -183,7 +190,7 @@ export function VueChamp({ node, updateAttributes, deleteNode, selected, editor 
       );
     }
     return (
-      <NodeViewWrapper as="span" data-jeton={jeton} className={`etiquette-champ etiquette-champ--aRemplir${selected ? " est-choisie" : ""}`} data-drag-handle="">
+      <NodeViewWrapper as="span" data-jeton={jeton} className={`etiquette-champ etiquette-champ--aRemplir${selected ? " est-choisie" : ""}`} onPointerDown={prendre} onDragStart={(e: React.DragEvent) => e.preventDefault()}>
         {saisie !== null ? (
           <input
             className="etiquette-champ__saisie"
@@ -226,7 +233,7 @@ export function VueChamp({ node, updateAttributes, deleteNode, selected, editor 
     j.sorte === "vide" ? `Champ « ${jeton} », laissé vide` :
     `Champ inconnu « ${jeton} » : cliquez pour le corriger`;
   return (
-    <NodeViewWrapper as="span" data-jeton={jeton} className={`etiquette-champ etiquette-champ--${sorte}${j.sorte === "champ" && j.champ.groupe === "Tableur" ? " etiquette-champ--tableur" : ""}${selected ? " est-choisie" : ""}${valeur !== null ? " etiquette-champ--valeur" : ""}${vide ? " etiquette-champ--vide" : ""}`} data-drag-handle="">
+    <NodeViewWrapper as="span" data-jeton={jeton} className={`etiquette-champ etiquette-champ--${sorte}${j.sorte === "champ" && j.champ.groupe === "Tableur" ? " etiquette-champ--tableur" : ""}${selected ? " est-choisie" : ""}${valeur !== null ? " etiquette-champ--valeur" : ""}${vide ? " etiquette-champ--vide" : ""}`} onPointerDown={prendre} onDragStart={(e: React.DragEvent) => e.preventDefault()}>
       <button
         ref={ancre}
         type="button"
@@ -1242,18 +1249,14 @@ export function PaletteChamps({ editeur, contexte, zone, blocs }: { editeur: Edi
   // Rien ne désigne un champ en particulier à cet endroit : les plus courants, tout simplement.
   const courants = ["Formule d'appel", "Établissement", "Commune"];
 
-  const glisser = (html: string, texte: string) => (e: React.DragEvent) => {
-    e.dataTransfer.setData("text/html", html);
-    e.dataTransfer.setData("text/plain", texte);
-    e.dataTransfer.effectAllowed = "copy";
-  };
+  // 0.81.0 : glisser à la souris, avec la copie qui suit vraiment (§GLISSER-MATIERE).
+  const glisser = (html: string, apercu?: string) => (e: React.PointerEvent<HTMLElement>) => prendreAuPointeur(e, { source: e.currentTarget, html, apercu });
   const champ = (nom: string, raison?: string) => (
     <button
       key={nom}
       type="button"
       className="palette__champ"
-      draggable
-      onDragStart={glisser(`<span data-champ="${nom}">«${nom}»</span>`, `«${nom}»`)}
+      onPointerDown={glisser(`<span data-champ="${nom}">«${nom}»</span>`, apercuChamp(nom, "champ"))}
       onMouseDown={(e) => e.preventDefault()}
       onClick={() => insererChamp(editeur, nom)}
       disabled={!editeur}
@@ -1284,8 +1287,7 @@ export function PaletteChamps({ editeur, contexte, zone, blocs }: { editeur: Edi
             key={b.titre}
             type="button"
             className="palette__bloc"
-            draggable
-            onDragStart={glisser(htmlDepuisTexte(b.texte), b.texte)}
+            onPointerDown={glisser(htmlDepuisTexte(b.texte))}
             onMouseDown={(e) => e.preventDefault()}
             disabled={!editeur}
             onClick={() => {

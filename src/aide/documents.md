@@ -27,6 +27,15 @@ Avant d'enregistrer, la fenêtre propose de rendre le modèle **adaptable à son
 
 Un document né d'un modèle s'en souvient : **Enregistrer comme modèle** propose alors de **mettre ce modèle à jour** avec vos améliorations, ou de le **retirer**. Le document lui-même ne change jamais.
 
+**Gérer les modèles** : dans la liste des documents, l'onglet **Modèles de l'équipe** les montre tous, avec ce qu'ils contiennent (en-tête, champs à remplir, accords selon l'auteur, zone de signature). Pour chacun :
+
+- **Utiliser** ouvre **Nouveau document** avec ce modèle déjà choisi ;
+- **Modifier** ouvre une copie de travail du modèle, à écrire comme un document. Un bandeau le rappelle ; **Mettre à jour le modèle**, puis **Terminer et retirer cette copie de travail**, et le modèle est à jour pour toute l'équipe ;
+- **Renommer** change son nom et la ligne qui dit à quoi il sert ;
+- la corbeille le supprime, après confirmation. Les documents déjà créés à partir de lui ne changent pas.
+
+Les modèles de courrier à plusieurs destinataires y sont aussi, pour être utilisés ; ils se modifient dans **Courrier à plusieurs destinataires**.
+
 ## Le clic droit sur des mots {#clic-droit}
 
 Sélectionnez des mots, puis **clic droit** :
@@ -100,7 +109,7 @@ Le bouton **Champs**, à côté de **Publiposter**, ouvre la palette de Courrier
 
 **Les champs à remplir** : le plus simple est de faire **glisser** le bloc jaune **Champ à remplir**, en tête du bandeau (voir plus bas), à l'endroit voulu de la page (ou de cliquer dessus pour le poser au curseur), puis de taper son nom (« date de naissance ») et **Entrée**. Au clavier, tapez `[[date de naissance]]`, ou tapez des mots dans le menu des champs puis choisissez **[…] À remplir**. Le champ s'affiche en jaune, bien visible ; un clic dessus, et ce que vous tapez prend sa place (**Entrée** pour valider, **Échap** pour laisser). Oublié, il sort entre crochets dans le Word et le PDF : « [date de naissance] ». Les champs **de même nom** (à la lettre près) sont reliés : en remplir un remplit tous les autres.
 
-Le bandeau **Champs à remplir**, au-dessus de la feuille (sur un grand écran, dans sa colonne entre les outils et la feuille ; il reste visible quand la page défile), liste ceux du document, avec leur nombre d'emplois ; tapez une valeur et **Entrée** pour les remplir tous. Le crayon **Renommer** change le nom d'un champ partout où il est employé. Il sert aussi à préparer un modèle : **Nouveau champ** l'insère au curseur, et les noms déjà employés sur ce poste sont proposés pour être réutilisés. Un champ du bandeau se **glisse** aussi sur la page, à l'endroit voulu ; dans la page, un champ se déplace en le faisant glisser.
+Le bandeau **Champs à remplir**, au-dessus de la feuille (sur un grand écran, dans sa colonne entre les outils et la feuille ; il reste visible quand la page défile), liste ceux du document, avec leur nombre d'emplois ; tapez une valeur et **Entrée** pour les remplir tous. Le crayon **Renommer** change le nom d'un champ partout où il est employé. Il sert aussi à préparer un modèle : **Nouveau champ** l'insère au curseur, et les noms déjà employés sur ce poste sont proposés pour être réutilisés. Un champ du bandeau se **glisse** aussi sur la page, à l'endroit voulu ; dans la page, un champ se déplace en le faisant glisser. Pendant le geste, le champ suit la souris, et un trait bleu montre où il va se poser ; **Échap** annule. Si Windows demande de réduire les animations, le champ se déplace sans effet.
 
 **Remplir pour…**, à côté, choisit dans l'annuaire l'école, l'établissement ou la mairie à qui vous écrivez : chaque champ prend aussitôt sa valeur, à l'écran, dans le **Word** et dans le **PDF**. Le choix est celui de tout le document, pour toute l'équipe. **Ne plus remplir** remontre le nom des champs. Un champ inconnu (en rouge) se relie d'un clic à un champ connu.
 

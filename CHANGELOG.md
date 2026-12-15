@@ -6,6 +6,18 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.81.0 — gérer les modèles, glisser-déposer qui suit la souris (15 décembre 2026)
+
+- Onglet « Modèles de l'équipe » dans Rédiger (souhait de Clément) : utiliser, modifier (par une
+  copie de travail, puis « Mettre à jour le modèle »), renommer et supprimer chaque modèle de
+  document ; ce qu'il contient se lit sur sa carte. Les modèles de courrier s'y utilisent aussi.
+- Glisser-déposer des champs refait (Clément : le champ ne suivait pas la souris, curseur en
+  « saisie ») : le champ suit vraiment la souris, la main le tient, un trait montre où il se pose,
+  Échap annule. Pour le bandeau, la palette « Champs » et les champs de la page.
+- Des matières (idée de Clément) : les panneaux en plastique doux (sombre en mode sombre), qui se
+  soulèvent quand on les tire et se reposent avec un léger amorti ; les champs souples comme une
+  gelée, qui s'étirent dans le sens du geste et rebondissent quand on les pose. Tout s'efface si
+  Windows demande de réduire les animations.
 ## 0.80.0 — la sectorisation des rues du Département (15 décembre 2026)
 
 - Carte scolaire, nouvel onglet **Sectorisation** (lot 23, demande de Clément) : il enregistre le

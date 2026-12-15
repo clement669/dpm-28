@@ -101,6 +101,8 @@ const Racine = Node.create({
       modeleCourrier: { default: null, rendered: false },
       /** 0.71.0 (§ECRITS-MODELES-DOCUMENT) : le modèle de document de l'équipe dont vient le document. */
       modeleDocument: { default: null, rendered: false },
+      /** 0.81.0 (§MODELES-GESTION) : ce document est la copie de travail d'un modèle (son numéro). */
+      editionModele: { default: null, rendered: false },
       /** 0.76.0 (§CHAMP-AUTEUR) : qui a créé le document (son adresse) ; ses champs « Mon nom »… le suivent. */
       auteur: { default: null, rendered: false },
     };

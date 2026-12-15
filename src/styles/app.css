@@ -9054,3 +9054,69 @@ html.transition-carte .carte-outil__panneau { view-transition-name: carte-pannea
 .sr-note { color: var(--text-default-warning); }
 @keyframes sr-apparition { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .sr-reponse { animation: none; } }
+/* 0.81.0 — §STYLE-GLISSER-MATIERE (§GLISSER-MATIERE, idée de Clément) : des matières.
+   Un panneau ou un menu : un plastique blanc, doux (sombre en mode sombre), rigide quand on le
+   tient : il se soulève un peu, puis se repose avec un léger amorti.
+   Un champ : une gelée, souple : il s'étire en suivant la souris et rebondit quand on le pose.
+   Si Windows demande de réduire les animations, tout cela s'efface. */
+:root {
+  --plastique: linear-gradient(180deg, var(--background-raised-grey) 0%, color-mix(in srgb, var(--background-raised-grey) 82%, var(--background-contrast-grey)) 100%);
+  --plastique-ombre: inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--border-default-grey) 45%, transparent), 0 0 0 1px color-mix(in srgb, var(--border-default-grey) 80%, transparent), 0 1px 2px rgba(0, 0, 18, 0.06), 0 6px 18px rgba(0, 0, 18, 0.06);
+  --plastique-ombre-haute: inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent), 0 0 0 1px color-mix(in srgb, var(--border-default-grey) 80%, transparent), 0 4px 8px rgba(0, 0, 18, 0.08), 0 22px 48px rgba(0, 0, 18, 0.2);
+}
+[data-fr-theme="dark"] { --plastique-ombre: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.35);
+  --plastique-ombre-haute: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 4px 8px rgba(0, 0, 0, 0.4), 0 22px 48px rgba(0, 0, 0, 0.55); }
+.procedure__ruban .ruban--procedure, .champs-bandeau, .bulle-flottante, .panneau-mobile.est-flottant { background: var(--plastique); border-color: transparent; box-shadow: var(--plastique-ombre); }
+.panneau-mobile.est-flottant .ruban--procedure, .panneau-mobile.est-flottant .champs-bandeau { box-shadow: none; background: transparent; }
+.panneau-mobile.est-souleve { transform: translateY(-3px) scale(1.012); box-shadow: var(--plastique-ombre-haute) !important; transition: transform 0.18s var(--ressort), box-shadow 0.18s; }
+.panneau-mobile.est-souleve:not(.est-flottant) > .panneau-mobile__corps { transform: translateY(-3px) scale(1.012); box-shadow: var(--plastique-ombre-haute); border-radius: 0.75rem; }
+.panneau-mobile.est-pose { animation: panneau-se-pose 0.32s cubic-bezier(0.3, 0.7, 0.4, 1); }
+@keyframes panneau-se-pose { 0% { transform: translateY(-3px) scale(1.012); } 55% { transform: translateY(0.5px) scale(0.997); } 100% { transform: none; } }
+
+/* La gelée : un champ de la page a un léger reflet, et se prend à pleine main. */
+.procedure__texte .etiquette-champ__corps, .glisse .etiquette-champ__corps { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 60%); }
+[data-fr-theme="dark"] .procedure__texte .etiquette-champ__corps, [data-fr-theme="dark"] .glisse .etiquette-champ__corps { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 60%); }
+.ProseMirror[contenteditable="true"] .etiquette-champ, .champs-bandeau__nom, .champs-bandeau__vide, .champs-bandeau__recent, .palette__champ, .palette__bloc { cursor: grab; }
+.ProseMirror[contenteditable="true"] .etiquette-champ--aRemplir .etiquette-champ__corps { cursor: text; }
+body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user-select: none !important; }
+.glisse { position: fixed; left: 0; top: 0; z-index: 2000; pointer-events: none; transform-origin: 30% 50%; will-change: transform; font-size: 0.9375rem; line-height: 1.5; white-space: nowrap; filter: drop-shadow(0 10px 14px rgba(0, 0, 18, 0.22)) drop-shadow(0 2px 3px rgba(0, 0, 18, 0.12)); animation: glisse-prise 0.22s var(--ressort); }
+.glisse > * { margin: 0 !important; }
+.glisse .etiquette-champ { animation: none; }
+.glisse .etiquette-champ__corps { display: inline-block; padding: 0.1em 0.5em; border-radius: 0.5em; }
+@keyframes glisse-prise { 0% { opacity: 0.4; scale: 0.92; } 60% { scale: 1.08; } 100% { opacity: 1; scale: 1.04; } }
+.glisse { scale: 1.04; }
+.glisse--pose { transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.4, 1), opacity 0.2s; opacity: 0; }
+.glisse--retour { transition: transform 0.22s cubic-bezier(0.3, 0.7, 0.4, 1), opacity 0.22s 0.05s; opacity: 0; }
+.glisse--sobre { animation: none; scale: 1; }
+.glisse-trait { position: fixed; left: 0; top: 0; z-index: 1999; width: 2px; border-radius: 1px; background: var(--border-active-blue-france); box-shadow: 0 0 0 3px color-mix(in srgb, var(--border-active-blue-france) 18%, transparent); pointer-events: none; animation: glisse-trait 1s ease-in-out infinite; }
+@keyframes glisse-trait { 50% { opacity: 0.55; } }
+.vient-de-poser { display: inline-block; animation: gel-pose 0.6s linear; transform-origin: 50% 85%; }
+@keyframes gel-pose {
+  0% { transform: scale(1.16, 0.84); }
+  22% { transform: scale(0.9, 1.1); }
+  42% { transform: scale(1.06, 0.95); }
+  62% { transform: scale(0.98, 1.02); }
+  80% { transform: scale(1.01, 0.995); }
+  100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glisse, .glisse-trait, .vient-de-poser, .panneau-mobile.est-pose, .panneau-mobile.est-flottant { animation: none !important; }
+  .glisse { scale: 1; }
+  .panneau-mobile.est-souleve, .panneau-mobile.est-souleve > .panneau-mobile__corps { transform: none !important; transition: none !important; }
+}
+
+/* 0.81.0 — §STYLE-MODELES-GESTION (§MODELES-GESTION) : l'onglet « Modèles de l'équipe » de Rédiger. */
+.onglets-documents { display: flex; gap: 0.25rem; margin: 0 0 1.25rem; border-bottom: 1px solid var(--border-default-grey); }
+.onglets-documents__onglet { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.6rem 1rem; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: var(--text-mention-grey); font-weight: 500; cursor: pointer; transition: color 0.15s, border-color 0.2s var(--ressort); }
+.onglets-documents__onglet:hover { color: var(--text-default-grey); }
+.onglets-documents__onglet.est-actif { color: var(--text-action-high-blue-france); border-bottom-color: var(--border-active-blue-france); }
+.onglets-documents__nombre { min-width: 1.4rem; padding: 0 0.4rem; border-radius: 0.7rem; background: var(--background-contrast-grey); color: var(--text-default-grey); font-size: 0.75rem; line-height: 1.4rem; text-align: center; }
+.onglets-documents__onglet.est-actif .onglets-documents__nombre { background: var(--background-action-low-blue-france); color: var(--text-action-high-blue-france); }
+.modele-carte { display: flex; flex-direction: column; gap: 0.5rem; }
+.modele-carte .procedure-carte__titre { display: flex; align-items: center; gap: 0.4rem; }
+.modele-carte__traits { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+.modele-carte__traits li { padding: 0 0.5rem; border-radius: 0.25rem; background: var(--background-contrast-grey); font-size: 0.75rem; line-height: 1.5rem; }
+.modele-carte__traits li.modele-carte__trait--remplir { background: var(--background-contrast-yellow-tournesol); color: #3b3300; }
+.modele-carte__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; margin-top: auto; padding-top: 0.25rem; }
+.modele-carte__actions .fr-btn { margin: 0; }
+.modele-carte__renommer .fr-input { margin-top: 0.25rem; }

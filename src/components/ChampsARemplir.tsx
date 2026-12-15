@@ -8,6 +8,7 @@
  *    d'un coup, et de quoi en créer (insérés au curseur, ou glissés sur la page) ; les noms déjà
  *    employés sur ce poste sont proposés, pour les réutiliser d'un modèle à l'autre.
  */
+import { apercuChamp, prendreAuPointeur } from "../lib/glisserMatiere";
 import type { Editor } from "@tiptap/core";
 import { useEditorState } from "@tiptap/react";
 import { DragEvent, FormEvent, useState } from "react";
@@ -57,12 +58,13 @@ export function renommerChamp(editor: Editor, jeton: string, nom: string) {
   editor.view.dispatch(tr);
 }
 
-/** Pour glisser un champ sur la page : le même HTML que celui du nœud « champ ». */
-const glisser = (nom: string) => (e: DragEvent) => {
+/**
+ * Pour glisser un champ sur la page : le même HTML que celui du nœud « champ ». 0.81.0 : à la souris,
+ * sans le glisser-déposer du navigateur (§GLISSER-MATIERE).
+ */
+const glisser = (nom: string) => (e: React.PointerEvent<HTMLElement>) => {
   const j = `?${nom}`;
-  e.dataTransfer.setData("text/html", `<span data-champ="${echapper(j)}">«${echapper(j)}»</span>`);
-  e.dataTransfer.setData("text/plain", `[[${nom}]]`);
-  e.dataTransfer.effectAllowed = "copy";
+  prendreAuPointeur(e, { source: e.currentTarget, html: `<span data-champ="${echapper(j)}">«${echapper(j)}»</span>`, apercu: apercuChamp(nom ? `[${nom}]` : "[…]") });
 };
 
 export function BandeauChampsARemplir({ editeur }: { editeur: Editor | null }) {
@@ -109,8 +111,7 @@ export function BandeauChampsARemplir({ editeur }: { editeur: Editor | null }) {
       <button
         type="button"
         className="champs-bandeau__vide"
-        draggable
-        onDragStart={glisser("")}
+        onPointerDown={glisser("")}
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => editeur?.chain().focus().insertContent({ type: "champ", attrs: { jeton: "?" } }).run()}
         title="Glissez-le à l'endroit voulu de la page (ou cliquez pour l'insérer au curseur), puis nommez-le"
@@ -140,7 +141,7 @@ export function BandeauChampsARemplir({ editeur }: { editeur: Editor | null }) {
                 />
               ) : (
                 <div className="champs-bandeau__tete">
-                  <label className="champs-bandeau__nom" htmlFor={`cb-${jeton}`} draggable onDragStart={glisser(jeton.slice(1))} title="Glissez-le sur la page pour l'y ajouter encore">
+                  <label className="champs-bandeau__nom" htmlFor={`cb-${jeton}`} onPointerDown={glisser(jeton.slice(1))} title="Glissez-le sur la page pour l'y ajouter encore">
                     {jeton.slice(1) || "sans nom"} {n > 1 && <span className="champs-bandeau__compte">× {n}</span>}
                   </label>
                   <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-edit-line champs-bandeau__crayon" title="Renommer (partout dans le document)" onClick={() => setRenomme({ jeton, nom: jeton.slice(1) })}>
@@ -175,7 +176,7 @@ export function BandeauChampsARemplir({ editeur }: { editeur: Editor | null }) {
         <div className="champs-bandeau__recents">
           <span className="fr-text--xs texte-discret">Déjà employés :</span>
           {proposes.map((r) => (
-            <button key={r} type="button" className="champs-bandeau__recent" draggable onDragStart={glisser(r)} onMouseDown={(e) => e.preventDefault()} onClick={() => inserer(r)} title="Cliquez pour l'insérer au curseur, ou glissez-le sur la page">
+            <button key={r} type="button" className="champs-bandeau__recent" onPointerDown={glisser(r)} onMouseDown={(e) => e.preventDefault()} onClick={() => inserer(r)} title="Cliquez pour l'insérer au curseur, ou glissez-le sur la page">
               {r}
             </button>
           ))}

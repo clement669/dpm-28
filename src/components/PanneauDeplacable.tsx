@@ -65,7 +65,8 @@ export function PanneauDeplacable({ cle, nom, hauteurLibre = false, className, c
   }, [place !== null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Un geste à la souris (déplacer ou redimensionner), retenu quand on lâche. */
-  const geste = useCallback((e: React.PointerEvent, faire: (depart: Place, dx: number, dy: number) => Place) => {
+  const [souleve, setSouleve] = useState<"" | "souleve" | "pose">("");
+  const geste = useCallback((e: React.PointerEvent, faire: (depart: Place, dx: number, dy: number) => Place, soulever = false) => {
     if (e.button !== 0 || !boite.current) return;
     e.preventDefault();
     const r = boite.current.getBoundingClientRect();
@@ -77,15 +78,21 @@ export function PanneauDeplacable({ cle, nom, hauteurLibre = false, className, c
       setPlace(derniere);
     };
     const lacher = () => {
+      // 0.81.0 : un panneau rigide qu'on repose, avec un léger amorti (§GLISSER-MATIERE).
+      if (soulever) {
+        setSouleve("pose");
+        window.setTimeout(() => setSouleve(""), 320);
+      }
       window.removeEventListener("pointermove", bouger);
       window.removeEventListener("pointerup", lacher);
       document.body.classList.remove("panneau-en-geste");
       ecrirePlace(cle, derniere);
     };
     document.body.classList.add("panneau-en-geste");
+    if (soulever) setSouleve("souleve");
     window.addEventListener("pointermove", bouger);
     window.addEventListener("pointerup", lacher);
-  }, [place, cle, hauteurLibre]);
+  }, [place, cle, hauteurLibre]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [ordre, setOrdre] = useState(0);
   const passerDevant = () => {
@@ -115,14 +122,14 @@ export function PanneauDeplacable({ cle, nom, hauteurLibre = false, className, c
 
   const style: CSSProperties | undefined = place ? { left: place.x, top: place.y, width: place.l, height: place.h, zIndex: ordre || 60 } : undefined;
   return (
-    <div ref={boite} className={`panneau-mobile${place ? " est-flottant" : ""}${hauteurLibre ? " panneau-mobile--haut" : ""}${className ? ` ${className}` : ""}`} style={style} onPointerDownCapture={passerDevant}>
+    <div ref={boite} className={`panneau-mobile${place ? " est-flottant" : ""}${souleve ? ` est-${souleve}` : ""}${hauteurLibre ? " panneau-mobile--haut" : ""}${className ? ` ${className}` : ""}`} style={style} onPointerDownCapture={passerDevant}>
       <div className="panneau-mobile__poignee">
         <button
           type="button"
           className="panneau-mobile__prise"
           title={`${nom} : faites glisser (ou flèches du clavier). Double-clic : remettre à sa place.`}
           aria-label={nom}
-          onPointerDown={(e) => geste(e, (p, dx, dy) => ({ ...p, x: p.x + dx, y: p.y + dy }))}
+          onPointerDown={(e) => geste(e, (p, dx, dy) => ({ ...p, x: p.x + dx, y: p.y + dy }), true)}
           onDoubleClick={remettre}
           onKeyDown={clavier}
         >

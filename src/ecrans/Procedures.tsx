@@ -17,11 +17,12 @@ import { BandeauChampsARemplir } from "../components/ChampsARemplir";
 import { PanneauDeplacable } from "../components/PanneauDeplacable";
 
 import { FenetreModeleDocument, lireModeleDocument } from "../components/ModeleDocument";
+import { ecrireOngletDocuments, GestionModeles, lireOngletDocuments } from "../components/GestionModeles";
 import { Editor } from "@tiptap/core";
 import { BoutonsRepere } from "../components/Reperes";
 import { repereEcrit } from "../lib/reperes";
 import { Node as NoeudPM } from "@tiptap/pm/model";
-import { EditorContent, ReactNodeViewRenderer, useEditor } from "@tiptap/react";
+import { EditorContent, ReactNodeViewRenderer, useEditor, useEditorState } from "@tiptap/react";
 import { VueImage } from "../components/VueImage";
 import { VueEnTete } from "../components/VueEnTete";
 import { getVersion } from "prosemirror-collab";
@@ -210,6 +211,14 @@ function ListeProcedures({ nature }: { nature: NatureEcrit }) {
   const [aValider, setAValider] = useState(false);
   const [retirees, setRetirees] = useState(false);
   const [nouvelle, setNouvelle] = useState(false);
+  // 0.81.0 (§MODELES-GESTION) : l'onglet des modèles, et le modèle choisi pour « Utiliser ».
+  const [onglet, setOnglet] = useState<"documents" | "modeles">(() => (procedure ? "documents" : lireOngletDocuments()));
+  const [modeleChoisi, setModeleChoisi] = useState<string | undefined>(undefined);
+  const changerOnglet = (o: "documents" | "modeles") => {
+    setOnglet(o);
+    ecrireOngletDocuments(o);
+  };
+  const nbModeles = m.courriers.filter((x) => (x.source === "Document" && lireModeleDocument(x.texte)) || x.source === "Texte").length;
   const presences = usePresences();
   const maintenant = Math.floor(Date.now() / 1000);
   const qui = (email: string) => nomAgent(trouverAgent(m.agents, email)) || email;
@@ -239,6 +248,21 @@ function ListeProcedures({ nature }: { nature: NatureEcrit }) {
           ? "Ce que fait la division, écrit une fois et tenu à jour à plusieurs. Chacun peut modifier une procédure, en même temps que ses collègues ; une procédure nouvelle est soumise au chef de bureau et au chef de division."
           : "Comptes rendus, notes, ordres du jour, courriers : des documents écrits à plusieurs, en même temps, et visibles de toute la division. Chacun voit les autres écrire, rien n'est jamais écrasé, et tout se télécharge en Word ou en PDF ; un courrier part aussi en une lettre par destinataire (« Publiposter »)."}
       </p>
+
+      {!procedure && (
+        <div className="onglets-documents" role="tablist" aria-label="Documents ou modèles">
+          <button type="button" role="tab" aria-selected={onglet === "documents"} className={`onglets-documents__onglet${onglet === "documents" ? " est-actif" : ""}`} onClick={() => changerOnglet("documents")}>
+            <span className="fr-icon-file-text-line fr-icon--sm" aria-hidden="true" /> Documents
+          </button>
+          <button type="button" role="tab" aria-selected={onglet === "modeles"} className={`onglets-documents__onglet${onglet === "modeles" ? " est-actif" : ""}`} onClick={() => changerOnglet("modeles")}>
+            <span className="fr-icon-file-add-line fr-icon--sm" aria-hidden="true" /> Modèles de l'équipe{nbModeles ? <span className="onglets-documents__nombre">{nbModeles}</span> : null}
+          </button>
+        </div>
+      )}
+
+      {onglet === "modeles" && !procedure ? (
+        <GestionModeles onUtiliser={(cle) => { setModeleChoisi(cle); setNouvelle(true); }} />
+      ) : (<>
 
       <div className="procedures-outils">
         <div className="fr-search-bar procedures-outils__recherche" role="search">
@@ -313,8 +337,9 @@ function ListeProcedures({ nature }: { nature: NatureEcrit }) {
           {retirees ? `Revenir ${procedure ? "aux procédures en usage" : "aux documents en usage"}` : `Voir les ${mots.retires}`}
         </button>
       </p>
+      </>)}
 
-      {nouvelle && (procedure ? <FenetreNouvelleProcedure onFermer={() => setNouvelle(false)} /> : <FenetreNouveauDocument onFermer={() => setNouvelle(false)} />)}
+      {nouvelle && (procedure ? <FenetreNouvelleProcedure onFermer={() => setNouvelle(false)} /> : <FenetreNouveauDocument modeleInitial={modeleChoisi} onFermer={() => { setNouvelle(false); setModeleChoisi(undefined); }} />)}
     </>
   );
 }
@@ -405,10 +430,11 @@ function FenetreNouvelleProcedure({ onFermer }: { onFermer: () => void }) {
  * Un document nouveau (0.20.3) : un titre, un modèle, et l'on écrit.
  * --------------------------------------------------------------------------------------------- */
 
-export function FenetreNouveauDocument({ onFermer }: { onFermer: () => void }) {
+export function FenetreNouveauDocument({ onFermer, modeleInitial }: { onFermer: () => void; modeleInitial?: string }) {
   const m = useMagasin();
-  const [titre, setTitre] = useState("");
-  const [modele, setModele] = useState(MODELES_DOCUMENT[0].id);
+  const [modele, setModele] = useState(modeleInitial ?? MODELES_DOCUMENT[0].id);
+  // 0.81.0 : « Utiliser » un modèle de l'onglet Modèles : son nom est proposé comme titre.
+  const [titre, setTitre] = useState(() => (modeleInitial ? m.courriers.find((x) => `doc-${x.id}` === modeleInitial || `equipe-${x.id}` === modeleInitial)?.titre ?? "" : ""));
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState("");
   // §ECRITS-MODELES-COURRIER — 0.56.0 : les modèles de courrier de l'équipe (table Courriers, source Texte).
@@ -543,6 +569,9 @@ function PageProcedure({ p }: { p: Procedure }) {
   const [publiposter, setPubliposter] = useState(false);
   const [palette, setPalette] = useState(false);
   const [modeleDoc, setModeleDoc] = useState(false);
+  // 0.81.0 (§MODELES-GESTION) : ce document est-il la copie de travail d'un modèle ?
+  const editionModele = useEditorState({ editor: editeur, selector: ({ editor: e }) => (e?.state.doc.attrs.editionModele as number | null) ?? null });
+  const modeleEnEdition = editionModele ? m.courriers.find((x) => x.id === editionModele) : undefined;
   const [voir, setVoir] = useState<{ titre: string; version: number; sousTitre: string } | null>(null);
   const lectureSeule = Boolean(m.enTantQue) || p.archivee;
   const qui = (email: string) => nomAgent(trouverAgent(m.agents, email)) || email;
@@ -571,6 +600,17 @@ function PageProcedure({ p }: { p: Procedure }) {
             <p className="fr-notice__title">
               {procedure ? "Cette procédure a été retirée de la bibliothèque : elle se lit, mais ne se modifie plus." : "Ce document a été retiré : il se lit, mais ne se modifie plus."}{" "}
               {!m.enTantQue && <button type="button" className="fr-link" onClick={() => modifier("Archivee", true, false)}>La remettre en usage</button>}
+            </p>
+          </div></div>
+        </div>
+      )}
+
+      {modeleEnEdition && !p.archivee && (
+        <div className="fr-notice fr-notice--info fr-mb-2w procedure__edition-modele">
+          <div className="fr-container--fluid"><div className="fr-notice__body">
+            <p className="fr-notice__title">
+              Vous modifiez le modèle « {modeleEnEdition.titre} ». Quand il vous convient :{" "}
+              <button type="button" className="fr-btn fr-btn--sm fr-icon-refresh-line fr-btn--icon-left fr-mt-1w" onClick={() => setModeleDoc(true)} disabled={!editeur}>Mettre à jour le modèle</button>
             </p>
           </div></div>
         </div>
@@ -742,7 +782,19 @@ function PageProcedure({ p }: { p: Procedure }) {
         />
       )}
       {palette && editeur && !lectureSeule && <PaletteEcrit editeur={editeur} onFermer={() => setPalette(false)} />}
-      {modeleDoc && editeur && <FenetreModeleDocument editeur={editeur} titreDocument={p.titre} onFermer={() => setModeleDoc(false)} />}
+      {modeleDoc && editeur && (
+        <FenetreModeleDocument
+          editeur={editeur}
+          titreDocument={p.titre}
+          onFermer={() => setModeleDoc(false)}
+          onTerminer={modeleEnEdition ? () => {
+            // La copie de travail a servi : je la retire, et je ramène aux modèles.
+            modifier("Archivee", false, true);
+            ecrireOngletDocuments("modeles");
+            window.location.hash = lienVers({ page: mots.page });
+          } : undefined}
+        />
+      )}
       {publiposter && editeur && (
         <FenetrePublipostage
           editeur={editeur}

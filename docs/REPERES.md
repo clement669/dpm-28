@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1028 repères, en 129 domaines.
+1030 repères, en 130 domaines.
 
 ## ACADEMIE
 
@@ -771,6 +771,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§FRAGILITE` | Version 0.39.0 (lot 22) : les écoles fragiles, et la tolérance de leurs seuils. | `src/lib/fragilite.ts` |
 | `§FRAGILITE-MARQUE` | 0.39.0 : les critères de fragilité d'une école, en une étiquette discrète. | `src/components/ProjectionsCS.tsx` |
 
+## GLISSER
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§GLISSER-MATIERE` | 0.81.0 (souhait de Clément) : glisser un champ sur la page à la souris, sans le | `src/lib/glisserMatiere.ts` |
+
 ## HISTORIQUE
 
 | Repère | De quoi il s'agit | Fichier |
@@ -925,6 +931,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MODELES-ASSISTANT` | L'assistant « Préparer l'édition suivante » et la fenêtre des modèles. | `src/components/Editions.tsx` |
 | `§MODELES-DECALER` | Une date décalée d'un an (ou plus), ramenée au jour ouvré précédent si besoin. | `src/lib/modeles.ts` |
 | `§MODELES-EDITIONS` | Les modèles de dossiers annuels (lot 12). | `src/lib/modeles.ts` |
+| `§MODELES-GESTION` | 0.81.0 (souhait de Clément) : l'onglet « Modèles » de Rédiger, à côté de la liste | `src/components/GestionModeles.tsx` |
 | `§MODELES-PAGE` | Les modèles de dossiers annuels : la liste, l'édition suivante en un clic, l'entretien. | `src/ecrans/Modeles.tsx` |
 | `§MODELES-SUIVANTE` | La proposition d'édition suivante : tâches, jalons et dates, prêts à être revus. | `src/lib/modeles.ts` |
 

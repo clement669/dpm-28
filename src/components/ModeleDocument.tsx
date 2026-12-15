@@ -24,6 +24,7 @@ export function documentPourModele(doc: JSONContent): JSONContent {
   delete attrs.tableur;
   delete attrs.publipostage;
   delete attrs.modeleDocument;
+  delete attrs.editionModele;
   delete attrs.auteur;
   return {
     ...doc,
@@ -46,7 +47,7 @@ export function lireModeleDocument(texte: string): JSONContent | null {
   }
 }
 
-export function FenetreModeleDocument({ editeur, titreDocument, onFermer }: { editeur: Editor; titreDocument: string; onFermer: () => void }) {
+export function FenetreModeleDocument({ editeur, titreDocument, onFermer, onTerminer }: { editeur: Editor; titreDocument: string; onFermer: () => void; onTerminer?: () => void }) {
   const m = useMagasin();
   const origine = m.courriers.find((x) => x.id === Number(editeur.state.doc.attrs.modeleDocument ?? 0) && x.source === "Document");
   const [titre, setTitre] = useState(origine ? "" : titreDocument);
@@ -122,9 +123,16 @@ export function FenetreModeleDocument({ editeur, titreDocument, onFermer }: { ed
         <div className="fr-alert fr-alert--success fr-alert--sm">
           <p>{etat === "fait" ? "C'est enregistré : le modèle est proposé à toute l'équipe dans « Nouveau document »." : "Le modèle est retiré. Le document, lui, ne change pas."}</p>
         </div>
-        <div className="fenetre__actions">
-          <button type="button" className="fr-btn" onClick={onFermer} autoFocus>Fermer</button>
-        </div>
+        {etat === "fait" && onTerminer ? (
+          <div className="fenetre__actions">
+            <button type="button" className="fr-btn fr-btn--secondary" onClick={onFermer}>Continuer à le modifier</button>
+            <button type="button" className="fr-btn fr-icon-check-line fr-btn--icon-left" onClick={() => { onFermer(); onTerminer(); }} autoFocus>Terminer et retirer cette copie de travail</button>
+          </div>
+        ) : (
+          <div className="fenetre__actions">
+            <button type="button" className="fr-btn" onClick={onFermer} autoFocus>Fermer</button>
+          </div>
+        )}
       </Fenetre>
     );
   }

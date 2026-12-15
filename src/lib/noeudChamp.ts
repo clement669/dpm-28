@@ -34,7 +34,8 @@ export const NoeudChampBase = Node.create({
   inline: true,
   atom: true,
   selectable: true,
-  draggable: true,
+  // 0.81.0 : déplacé à la souris par sa vue (§GLISSER-MATIERE), plus par le glisser-déposer du navigateur.
+  draggable: false,
   addAttributes() {
     return { jeton: { default: "" } };
   },

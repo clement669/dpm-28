@@ -33,3 +33,11 @@ describe("0.79.0 : le clic droit sur une sélection", () => {
     expect(changerCasse("ÉCOLE DE CHARTRES", "phrase")).toBe("École de chartres");
   });
 });
+
+import { traitsDuModele } from "../components/GestionModeles";
+describe("0.81.0 : la carte d'un modèle", () => {
+  it("dit ce que le modèle contient", () => {
+    const doc = { type: "doc", content: [{ type: "enTete" }, { type: "paragraph", content: [{ type: "champ", attrs: { jeton: "?date" } }, { type: "champ", attrs: { jeton: "?date" } }, { type: "champ", attrs: { jeton: "@née|né" } }] }, { type: "signature", attrs: { email: "" } }] };
+    expect(traitsDuModele(doc)).toEqual({ aRemplir: 1, accords: 1, zoneSignature: true, enTete: true });
+  });
+});
