@@ -5367,6 +5367,9 @@ button.feuille__expediteur:hover .feuille__modifier, button.feuille__expediteur:
 .etiquette-champ--valeur .etiquette-champ__corps { background: transparent; box-shadow: inset 0 -0.12em 0 var(--border-plain-blue-france); border-radius: 0; padding: 0; margin: 0; color: inherit; white-space: normal; }
 .etiquette-champ--valeur.etiquette-champ--accord .etiquette-champ__corps { box-shadow: inset 0 -0.12em 0 var(--border-plain-purple-glycine, var(--border-plain-grey)); }
 .etiquette-champ--valeur { white-space: normal; }
+/* 0.76.1 — une valeur se lit comme du texte : pas d'icône qui laisserait un blanc (à l'écran, au PDF, à l'impression).
+   Le soulignement bleu et la bulle au survol disent assez que c'est un champ. */
+.etiquette-champ--valeur .etiquette-champ__icone, .export-pdf .etiquette-champ__icone { display: none; }
 .etiquette-champ--vide .etiquette-champ__corps { color: var(--text-mention-grey); font-style: italic; box-shadow: inset 0 -0.12em 0 var(--border-plain-warning); }
 .etiquette-champ--fixe .etiquette-champ__corps { cursor: default; }
 .etiquette-champ.est-choisie .etiquette-champ__corps, .ProseMirror-selectednode .etiquette-champ__corps { box-shadow: 0 0 0 2px var(--border-active-blue-france); }

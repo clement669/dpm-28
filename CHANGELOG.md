@@ -6,6 +6,11 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.76.1 — champs sans blanc (15 décembre 2026)
+
+- Un champ qui montre sa valeur (« Mon nom complet », par exemple) n'a plus d'icône devant lui :
+  elle laissait un blanc à l'écran et dans le PDF. Le soulignement et la bulle au survol suffisent.
+
 ## 0.76.0 — modèles qui s'adaptent à leur auteur, champs à remplir (15 décembre 2026)
 
 - Champs de l'auteur : Mon prénom, Mon nom, Mon nom complet (Prénom NOM), Ma fonction, Mon
