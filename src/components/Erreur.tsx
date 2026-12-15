@@ -30,7 +30,7 @@ export function detailsTechniques(erreur: unknown): string {
   ].join("\n");
 }
 
-function InfosTechniques({ erreur }: { erreur: unknown }) {
+export function InfosTechniques({ erreur }: { erreur: unknown }) {
   const [copie, setCopie] = useState(false);
   const texte = detailsTechniques(erreur);
   return (

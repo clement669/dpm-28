@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1030 repères, en 130 domaines.
+1042 repères, en 131 domaines.
 
 ## ACADEMIE
 
@@ -141,6 +141,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§BANC-ACTIONS` | Les actions Grist simulées : AddRecord, BulkAddRecord, UpdateRecord, RemoveRecord, AddTable… | `banc-essai/banc.ts` |
+| `§BANC-BALAYAGE` | 0.82.0 (passe qualité) : faire le tour de toutes les pages et en rapporter ce qui cloche. | `outils/banc/balayage.py` |
 | `§BANC-BRANCHER` | Relie un widget (une iframe) au faux document, au nom d'une personne. | `banc-essai/banc.ts` |
 | `§BANC-ESSAI` | Le banc d'essai : un faux document Grist, dans le navigateur, pour essayer le | `banc-essai/banc.ts` |
 | `§BANC-ETATS` | Les états de départ, du document vide au document « complet » de démonstration. | `banc-essai/banc.ts` |
@@ -518,6 +519,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DEMARRAGE-CONSTANTES` | Les valeurs que Vite inscrit dans le code au moment de la construction. | `src/global.d.ts` |
 | `§DEMARRAGE-COQUILLE` | Le cadre commun de toutes les pages : barre du haut, bandeaux, contenu et pied. | `src/App.tsx` |
 | `§DEMARRAGE-ECRAN-INSTALLATION` | L'écran affiché quand le document ne contient pas encore tout ce qu'attend cette version. | `src/ecrans/Installation.tsx` |
+| `§DEMARRAGE-ERREUR` | Passe qualité (0.82.0) : un message humain (principe 9 de la charte), le détail | `src/App.tsx` |
+| `§DEMARRAGE-ERREUR-RESEAU` | Passe qualité (0.82.0) : si le démarrage a échoué faute de réseau (sans copie du | `src/App.tsx` |
 | `§DEMARRAGE-INSTALLATION` | L'administrateur a accepté la mise à jour du document : on crée ce qui manque, | `src/App.tsx` |
 | `§DEMARRAGE-PAGES-A-PART` | Lot 16, puis 0.29.3 (lot 19) : les pages lourdes ou rares se chargent à | `src/App.tsx` |
 | `§DEMARRAGE-PHASES` | Les états possibles de l'application, du chargement à l'outil prêt. | `src/App.tsx` |
@@ -871,6 +874,17 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§LOGICIEL-RELIER` | Relier ce poste au navigateur : la demande est notée, puis l'outil s'ouvre dans le navigateur. | `src/poste/SignalLogiciel.tsx` |
 | `§LOGICIEL-SIGNAL` | Lot H : côté logiciel, le signal de vie et l'appairage avec le navigateur | `src/poste/SignalLogiciel.tsx` |
 | `§LOGICIEL-TELECHARGER` | La copie gardée dans Grist d'abord (téléchargement direct) ; GitHub sinon. | `src/components/ProposerLogiciel.tsx` |
+
+## MATIERE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§MATIERE` | 0.82.0 (passe qualité, souhait de Clément) : la matière de l'outil. | `src/styles/matiere.css` |
+| `§MATIERE-CHOIX` | Les cartes à choisir (thème, affichage, modèle d'un nouveau document) : des touches posées ; | `src/styles/matiere.css` |
+| `§MATIERE-COMPOSANTS` | 0.82.0 : les matériaux de l'outil en composants (styles : §MATIERE, guide : | `src/components/Matiere.tsx` |
+| `§MATIERE-GESTES` | 0.82.0 : les gestes de la matière (styles : src/styles/matiere.css, §MATIERE). | `src/lib/matiere.ts` |
+| `§MATIERE-REFRACTION` | Dans le logiciel (Chromium), le verre courbe la lumière sur ses bords : le décor | `src/styles/matiere.css` |
+| `§MATIERE-REUTILISER` | Pour un nouvel élément, ne pas réinventer la matière : prendre une classe ci-dessous | `src/styles/matiere.css` |
 
 ## MESSAGERIE
 
@@ -1479,6 +1493,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-COURRIERS` | Lot 16 : la page des courriers, sa feuille A4, son ruban et ses étiquettes | `src/styles/app.css` |
 | `§STYLE-COURRIERS-SUGGESTIONS` | Version 0.18.1 : la palette, le sélecteur de champ, le modèle Word au clic, les conflits | `src/styles/app.css` |
 | `§STYLE-CURSEUR-TON` | Lot 7 : curseur de ton | `src/styles/app.css` |
+| `§STYLE-DEMARRAGE-ERREUR` | Passe qualité (0.82.0) : l'écran d'échec au démarrage, au milieu de la fenêtre. | `src/styles/app.css` |
 | `§STYLE-DOCUMENTATION` | Lot 8 : documentation | `src/styles/app.css` |
 | `§STYLE-DOCUMENTS-DEPOT-DOSSIER` | 0.46.0 : la question avant de joindre tout un dossier déposé. | `src/styles/app.css` |
 | `§STYLE-ECRAN-CHARGEMENT` | Lot H : l'écran d'ouverture (§ECRAN-CHARGEMENT). Un anneau qui se dessine et | `src/styles/app.css` |
@@ -1536,6 +1551,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-PANNEAU-LATERAL` | Panneau latéral | `src/styles/app.css` |
 | `§STYLE-PARAMETRES` | Paramètres | `src/styles/app.css` |
 | `§STYLE-PERSONNALISATION-VISUELLE` | Lot 10 : personnalisation visuelle | `src/styles/app.css` |
+| `§STYLE-PERSONNE-MARGES` | Passe qualité (0.82.0) : dans cette colonne, un texte DSFR (fr-text--sm…) devient un | `src/styles/app.css` |
 | `§STYLE-PETITE-PAUSE` | Lot 7 : une petite pause | `src/styles/app.css` |
 | `§STYLE-PILOTAGE` | Pilotage | `src/styles/app.css` |
 | `§STYLE-POSTE` | Les réglages du logiciel Pilotage DPM pour Windows (src/poste/ReglagesPoste.tsx) | `src/styles/app.css` |
@@ -1637,6 +1653,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-52` | Courriers rejoint Rédiger : un courrier devient un document (§COURRIER-VERS-ECRIT), | `src/lib/lot052.test.ts` |
 | `§TESTS-0-53` | Les courriels préparés avec la lettre en PDF jointe (§COURRIEL-EML). Données fictives. | `src/lib/lot053.test.ts` |
 | `§TESTS-0-80` | Version 0.80.0 (lot 23) : la sectorisation des rues du Département (§SECTO-RUES). | `src/lib/lot080.test.ts` |
+| `§TESTS-0-82` | Version 0.82.0 (passe qualité) : l'aimant des boutons d'icône (§MATIERE-GESTES) et le chemin | `src/lib/lot082.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |

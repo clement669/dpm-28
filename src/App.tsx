@@ -28,7 +28,7 @@ import { BandeauMiseAJour } from "./components/BandeauMiseAJour";
 import { BarreHaute } from "./components/BarreHaute";
 import { BoutonPause } from "./components/Pause";
 import { Celebration } from "./components/Celebration";
-import { LimiteErreur } from "./components/Erreur";
+import { InfosTechniques, LimiteErreur } from "./components/Erreur";
 import { CentreNotifications, useNotifications, useRappels } from "./components/CentreNotifications";
 import { chargerDonnees, Donnees, FournisseurMagasin, useMagasin } from "./donnees/magasin";
 import { FournisseurCorrecteur } from "./components/Correcteur";
@@ -128,7 +128,7 @@ function ChargementPage() {
 /** §DEMARRAGE-PHASES — Les états possibles de l'application, du chargement à l'outil prêt. */
 type Phase =
   | { nom: "connexion" }
-  | { nom: "erreur"; message: string }
+  | { nom: "erreur"; message: string; reseau?: boolean; erreur?: unknown }
   | { nom: "installation"; etat: EtatDocument; occupe: boolean; erreur?: string }
   | { nom: "bienvenue"; session: Session }
   | { nom: "pret"; session: Session; donnees: Donnees; provisoire?: boolean; document?: string; horsLigne?: number }
@@ -207,7 +207,7 @@ export function App() {
         }
       }
       if (discret) return;
-      setPhase({ nom: "erreur", message: messageErreur(e) });
+      setPhase({ nom: "erreur", message: messageErreur(e), reseau: erreurReseau(e), erreur: e });
     }
   }, []);
 
@@ -225,6 +225,23 @@ export function App() {
       window.removeEventListener(EVENEMENT_REESSAYER, essayer);
     };
   }, [horsLigne, demarrer]);
+
+  /*
+   * §DEMARRAGE-ERREUR-RESEAU — Passe qualité (0.82.0) : si le démarrage a échoué faute de réseau (sans copie du
+   * poste à montrer), l'outil réessaie seul toutes les 30 secondes et au retour du réseau, en silence : la
+   * personne n'a rien à faire, l'outil s'ouvre dès que Grist répond.
+   */
+  const echecReseau = phase.nom === "erreur" && Boolean(phase.reseau);
+  useEffect(() => {
+    if (!echecReseau) return;
+    const essayer = () => void demarrer(true);
+    const minuteur = window.setInterval(essayer, 30000);
+    window.addEventListener("online", essayer);
+    return () => {
+      window.clearInterval(minuteur);
+      window.removeEventListener("online", essayer);
+    };
+  }, [echecReseau, demarrer]);
 
   // 0.29.11 (§REPRISE-VUE) : l'outil prêt, le défilement et le champ en cours d'avant le redémarrage.
   const pret = phase.nom === "pret";
@@ -277,11 +294,24 @@ export function App() {
     case "erreur":
       return (
         <div className="page page--centree">
-          <div className="carte-centrale carte-centrale--large">
-            <span className="carte-centrale__icone carte-centrale__icone--erreur fr-icon-error-warning-line" aria-hidden="true" />
-            <h1 className="fr-h4">L'outil n'a pas pu démarrer</h1>
-            <p>{phase.message}</p>
-            <button className="fr-btn fr-btn--icon-left fr-icon-refresh-line" onClick={() => void demarrer()}>Réessayer</button>
+          {/* §DEMARRAGE-ERREUR — Passe qualité (0.82.0) : un message humain (principe 9 de la charte), le détail
+              technique replié pour l'administrateur ; dans le logiciel, les réglages du poste à portée de clic. */}
+          <div className="carte-centrale carte-centrale--large demarrage-erreur">
+            <span className={`carte-centrale__icone ${phase.reseau ? "fr-icon-wifi-line" : "carte-centrale__icone--erreur fr-icon-error-warning-line"}`} aria-hidden="true" />
+            <h1 className="fr-h4">{phase.reseau ? "Grist ne répond pas pour l'instant" : "L'outil n'a pas pu démarrer"}</h1>
+            {phase.reseau ? (
+              <p>
+                Le réseau du poste ou le site de Grist est sans doute indisponible un moment. Rien n'est perdu : l'outil réessaie tout seul
+                toutes les 30 secondes et s'ouvrira dès que Grist répondra.
+              </p>
+            ) : (
+              <p>Un nouvel essai suffit souvent. Si le souci revient, copiez les infos techniques ci-dessous pour l'administrateur de l'outil.</p>
+            )}
+            <div className="demarrage-erreur__actions">
+              <button className="fr-btn fr-btn--icon-left fr-icon-refresh-line" onClick={() => void demarrer()}>Réessayer maintenant</button>
+              {__POSTE__ && <a className="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-settings-5-line" href="#/reglages-poste">Réglages du poste</a>}
+            </div>
+            <InfosTechniques erreur={phase.erreur ?? new Error(phase.message)} />
           </div>
         </div>
       );

@@ -6,6 +6,30 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.82.0 — la matière, et une passe qualité sur tout l'outil (15 décembre 2026)
+
+- **La matière** (souhait de Clément) : les blocs, tuiles et cartes ont un grain de papier très fin, un
+  rebord éclairé et une ombre en deux couches ; un reflet suit la souris sur les tuiles et les cartes.
+  Les boutons pleins sont légèrement bombés et s'enfoncent vraiment sous le clic ; les champs de saisie
+  sont creusés dans la page. Les menus, fenêtres, panneaux, bulles et l'en-tête sont en verre dépoli ;
+  dans le logiciel pour Windows, le verre courbe aussi la lumière sur ses bords. Derrière une fenêtre, la
+  page se floute au lieu de seulement s'assombrir ; une fenêtre se pose avec un léger ressort et repart en
+  douceur. Les boutons d'icône de l'en-tête se penchent vers la souris. Barres de défilement fines.
+  Tout s'arrête si Windows demande moins d'animations, et le verre devient opaque s'il demande moins de
+  transparence. Pour la suite : des classes et des composants réutilisables (guide : docs/MATIERE.md).
+- **Démarrage sans réseau** : au lieu de « Erreur réseau : … », un message clair (« Grist ne répond pas pour
+  l'instant »), un nouvel essai automatique toutes les 30 secondes et au retour du réseau, les infos
+  techniques repliées pour l'administrateur et, dans le logiciel, un bouton « Réglages du poste ». La carte
+  est au milieu de la fenêtre (elle restait collée en haut dans le logiciel).
+- **En-tête** : il va désormais jusqu'au bord droit sur toutes les pages ; il laissait un carré gris au-dessus
+  de la boîte à outils et sautait vers la droite en ouvrant la page Boîte à outils.
+- **Gérer l'équipe** : l'avatar est de nouveau en face du nom, le courriel ne se coupe plus au tiret, le rôle
+  « Chef ou cheffe de bureau » se lit en entier.
+- Logiciel pour Windows (0.14.21) : une seule relecture des changements par fenêtre (un remontage de
+  l'outil pouvait la doubler) ; un document ouvert depuis un lien s'ouvre dans son application au lieu d'être
+  seulement enregistré ; noms de fichiers sans espace avant l'extension et sans nom réservé de Windows
+  (CON, PRN…) ; contrôle des adresses de Grist renforcé (« %2e%2e » et « \ » refusés).
+- Une fenêtre a désormais un titre propre (deux fenêtres ouvertes l'une sur l'autre ne se le disputaient plus).
 ## 0.81.0 — gérer les modèles, glisser-déposer qui suit la souris (15 décembre 2026)
 
 - Onglet « Modèles de l'équipe » dans Rédiger (souhait de Clément) : utiliser, modifier (par une

@@ -1,0 +1,382 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §MATIERE — 0.82.0 (passe qualité, souhait de Clément) : la matière de l'outil.
+ *
+ * Cette feuille vient après app.css et ne touche qu'à la matière : surfaces, reliefs, verre, mouvements.
+ * Les couleurs, la police et les icônes restent celles du DSFR ; les actions restent bleu France (principe 14).
+ *
+ *   - Surfaces (blocs, tuiles, cartes) : un grain très fin, un rebord éclairé par le haut, une ombre en deux
+ *     couches (contact + ambiance), comme une feuille de papier épais posée sur la table.
+ *   - Boutons : un léger bombé, qui s'enfonce réellement sous le doigt (ombre intérieure, 1 px plus bas).
+ *   - Champs de saisie : creusés dans la matière (ombre intérieure), le trait DSFR du bas conservé.
+ *   - Menus, modales, panneaux, bulles : du verre dépoli. Dans le logiciel (moteur Chromium de WebView2), le verre
+ *     réfracte aussi ce qu'il y a derrière lui, sur ses bords (filtre SVG §MATIERE-REFRACTION, posé par
+ *     src/lib/matiere.ts) ; ailleurs, un dépoli simple.
+ *   - Le fond derrière une modale se floute (profondeur de champ) au lieu de seulement s'assombrir.
+ *   - Micro-interactions : un reflet suit le pointeur sur les tuiles et les cartes, les boutons d'icône sont
+ *     légèrement aimantés par lui (src/lib/matiere.ts), les menus se déplient depuis leur bouton.
+ *
+ * Tout est coupé si le poste demande moins d'animations, et le verre devient opaque s'il demande moins de
+ * transparence (réglages d'accessibilité de Windows).
+ *
+ * §MATIERE-REUTILISER — Pour un nouvel élément, ne pas réinventer la matière : prendre une classe ci-dessous
+ * (ou les composants de src/components/Matiere.tsx), et ajouter les classes historiques à la liste du bon
+ * matériau plutôt que d'écrire de nouvelles ombres. Le guide complet : docs/MATIERE.md.
+ *   .m-surface          surface posée (bloc, carte)          .m-surface-vivante  + reflet et soulèvement au survol
+ *   .m-verre            verre dense (modale, panneau)        .m-verre-leger      verre clair (menu, bulle, toast)
+ *   .m-relief           touche bombée qui s'enfonce          .m-creux            champ creusé dans la matière
+ *   .m-galet            petite pastille d'icône bombée       .m-aimantable       bouton d'icône aimanté par le pointeur
+ *   .m-voile            fond flouté derrière une modale      .m-pose / .m-deplie arrivée d'une modale / d'un menu
+ */
+
+/* ————————————————————————————————————— §MATIERE-JETONS : les réglages de la matière, clair puis sombre */
+:root {
+  /* Un grain de papier, très fin : du bruit fractal, 4 % d'opacité, en tuile de 180 px. */
+  --m-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* Le rebord éclairé (haut) et le filet sombre (pourtour) d'une surface. */
+  --m-rebord: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --m-filet: 0 0 0 1px rgba(0, 0, 40, 0.07);
+  /* Ombres : contact (net, court) + ambiance (large, douce). */
+  --m-ombre-repos: 0 1px 1px rgba(0, 0, 40, 0.04), 0 2px 6px -2px rgba(0, 0, 40, 0.06);
+  --m-ombre-survol: 0 2px 4px -1px rgba(0, 0, 40, 0.07), 0 14px 32px -10px rgba(0, 0, 60, 0.2);
+  --m-ombre-flottant: 0 2px 6px -2px rgba(0, 0, 40, 0.12), 0 22px 56px -14px rgba(0, 0, 60, 0.34);
+  /* Le bombé d'une surface : une lumière qui vient d'en haut. */
+  --m-bombe: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 38%, rgba(0, 0, 40, 0.018));
+  /* Le verre : sa teinte, son dépoli, son reflet. */
+  --m-verre-fond: rgba(255, 255, 255, 0.78);
+  --m-verre-fond-dense: rgba(255, 255, 255, 0.93);
+  --m-verre-reflet: linear-gradient(160deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.08) 30%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.18));
+  --m-verre-bord: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  --m-verre-flou: blur(26px) saturate(1.8);
+  --m-voile: rgba(16, 18, 40, 0.26);
+  /* Le creux d'un champ de saisie. */
+  --m-creux: inset 0 1px 2px rgba(0, 0, 40, 0.07), inset 0 0 0 1px rgba(0, 0, 40, 0.04);
+  /* Le reflet qui suit le pointeur (position posée par matiere.ts). */
+  --m-reflet: rgba(255, 255, 255, 0.55);
+  /* Mouvements. */
+  --m-doux: cubic-bezier(0.22, 1, 0.36, 1);
+  --m-ressort: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+:root[data-fr-theme="dark"] {
+  --m-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --m-rebord: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --m-filet: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --m-ombre-repos: 0 1px 1px rgba(0, 0, 0, 0.3), 0 2px 6px -2px rgba(0, 0, 0, 0.35);
+  --m-ombre-survol: 0 2px 4px -1px rgba(0, 0, 0, 0.4), 0 16px 36px -10px rgba(0, 0, 0, 0.6);
+  --m-ombre-flottant: 0 2px 6px -2px rgba(0, 0, 0, 0.5), 0 24px 60px -14px rgba(0, 0, 0, 0.75);
+  --m-bombe: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.08));
+  --m-verre-fond: rgba(30, 30, 36, 0.66);
+  --m-verre-fond-dense: rgba(30, 30, 36, 0.9);
+  --m-verre-reflet: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02) 30%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.05));
+  --m-verre-bord: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --m-voile: rgba(0, 0, 0, 0.42);
+  --m-creux: inset 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  --m-reflet: rgba(255, 255, 255, 0.045);
+}
+
+/* ————————————————————————————————————— §MATIERE-FOND : la table sur laquelle tout est posé */
+body {
+  background-image: var(--m-grain);
+  background-attachment: fixed;
+}
+::selection { background: color-mix(in srgb, var(--background-action-high-blue-france) 22%, transparent); }
+input, textarea, [contenteditable="true"] { caret-color: var(--text-action-high-blue-france); }
+
+/* Des barres de défilement fines et discrètes (celles de Windows font daté dans une fenêtre soignée). */
+html { scrollbar-color: color-mix(in srgb, var(--text-mention-grey) 45%, transparent) transparent; }
+* { scrollbar-width: thin; }
+
+/* ————————————————————————————————————— §MATIERE-SURFACES : blocs, tuiles, cartes */
+.m-surface,
+.m-surface-vivante,
+.boite-carte,
+.bloc,
+.tuile,
+.carte-dossier,
+.carte-personne,
+.reprendre__carte,
+.carte-centrale {
+  border-color: transparent;
+  background-image: var(--m-bombe), var(--m-grain);
+  box-shadow: var(--m-rebord), var(--m-filet), var(--m-ombre-repos);
+}
+/* Le liseré de couleur du bureau (haut des cartes de dossier) reste visible : seul le pourtour devient filet. */
+.carte-dossier { border-left-color: transparent; border-right-color: transparent; border-bottom-color: transparent; }
+
+.m-surface-vivante,
+.boite-carte,
+.tuile,
+.carte-dossier,
+.reprendre__carte {
+  transition:
+    transform 0.45s var(--m-ressort),
+    box-shadow 0.35s var(--m-doux),
+    background-color 0.2s ease;
+}
+/* Le reflet suit le pointeur (--m-x, --m-y posés par matiere.ts) : la surface a l'air de prendre la lumière. */
+.m-surface-vivante:not(:disabled):hover,
+.boite-carte:hover,
+.tuile:not(:disabled):hover,
+.carte-dossier:hover,
+.reprendre__carte:hover {
+  background-image:
+    radial-gradient(22rem circle at var(--m-x, 50%) var(--m-y, 0%), var(--m-reflet), transparent 62%),
+    var(--m-bombe),
+    var(--m-grain);
+  box-shadow: var(--m-rebord), var(--m-filet), var(--m-ombre-survol);
+}
+.m-surface-vivante:not(:disabled):hover { transform: translateY(-3px); }
+.m-surface-vivante:not(:disabled):active,
+.boite-carte:active,
+.tuile:not(:disabled):active,
+.carte-dossier:active,
+.reprendre__carte:active {
+  box-shadow: var(--m-rebord), var(--m-filet), 0 1px 2px rgba(0, 0, 40, 0.1);
+  transition-duration: 0.12s;
+}
+/* §MATIERE-CHOIX — Les cartes à choisir (thème, affichage, modèle d'un nouveau document) : des touches posées ;
+   la carte choisie est enfoncée dans la matière, bordée de bleu, comme un interrupteur resté baissé. */
+.carte-choix,
+.modele-document {
+  border-color: transparent;
+  background-image: var(--m-bombe), var(--m-grain);
+  box-shadow: var(--m-rebord), var(--m-filet), var(--m-ombre-repos);
+  transition: transform 0.45s var(--m-ressort), box-shadow 0.3s var(--m-doux), background-color 0.2s ease;
+}
+.carte-choix:hover,
+.modele-document:hover { box-shadow: var(--m-rebord), var(--m-filet), var(--m-ombre-survol); }
+.carte-choix:active,
+.modele-document:active { transform: scale(0.985); transition-duration: 0.1s; }
+.carte-choix[aria-checked="true"],
+.modele-document--choisi {
+  border-color: transparent;
+  background-image: var(--m-grain);
+  box-shadow: inset 0 0 0 2px var(--border-action-high-blue-france), inset 0 2px 6px rgba(0, 0, 90, 0.12);
+  transform: none;
+}
+
+/* L'icône d'une tuile, un petit galet coloré : bombé et ombré. */
+.m-galet,
+.boite-carte__icone,
+.tuile__icone {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -1px 0 rgba(0, 0, 40, 0.06), 0 2px 6px -2px rgba(0, 0, 40, 0.18);
+  transition: transform 0.5s var(--m-ressort);
+}
+.m-surface-vivante:not(:disabled):hover .m-galet,
+.tuile:not(:disabled):hover .tuile__icone { transform: translateY(-1px) scale(1.06) rotate(-3deg); }
+:root[data-fr-theme="dark"] .m-galet,
+:root[data-fr-theme="dark"] .tuile__icone { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 55%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 6px -2px rgba(0, 0, 0, 0.5); }
+
+/* L'en-tête : une bande de verre, le contenu passe dessous en se floutant. Le verre est porté par un
+   pseudo-élément, pas par l'en-tête lui-même : un élément à « backdrop-filter » enferme ses descendants, et le
+   menu, les notifications et les panneaux (qui sont dans l'en-tête) n'auraient plus vu la page à travers eux. */
+.barre {
+  border-bottom-color: transparent;
+  background: transparent;
+  box-shadow: 0 1px 0 rgba(0, 0, 40, 0.06), 0 8px 24px -18px rgba(0, 0, 60, 0.35);
+}
+.barre::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--m-verre-fond-dense);
+  background-image: var(--m-grain);
+  -webkit-backdrop-filter: var(--m-verre-flou);
+  backdrop-filter: var(--m-verre-flou);
+}
+:root[data-fr-theme="dark"] .barre { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px -18px rgba(0, 0, 0, 0.8); }
+.boite-barre {
+  background-color: var(--m-verre-fond-dense);
+  background-image: var(--m-grain);
+  -webkit-backdrop-filter: var(--m-verre-flou);
+  backdrop-filter: var(--m-verre-flou);
+}
+
+/* ————————————————————————————————————— §MATIERE-BOUTONS : bombés, qui s'enfoncent */
+.fr-btn {
+  transition:
+    background-color 0.18s ease,
+    box-shadow 0.25s var(--m-doux),
+    transform 0.35s var(--m-ressort),
+    color 0.18s ease;
+}
+/* Bouton plein : une lentille bleue, éclairée par le haut, posée avec une ombre teintée. */
+.fr-btn:not([class*="fr-btn--secondary"]):not([class*="fr-btn--tertiary"]):not(:disabled) {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 55%, rgba(0, 0, 40, 0.08));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 40, 0.18),
+    0 1px 2px rgba(0, 0, 80, 0.18),
+    0 4px 12px -4px rgba(0, 0, 145, 0.45);
+}
+.fr-btn:not([class*="fr-btn--secondary"]):not([class*="fr-btn--tertiary"]):not(:disabled):hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(0, 0, 40, 0.18),
+    0 2px 4px rgba(0, 0, 80, 0.2),
+    0 8px 20px -6px rgba(0, 0, 145, 0.5);
+}
+/* .m-relief : la même touche bombée, pour un élément qui n'est pas un bouton DSFR (pastille, poignée…). */
+.m-relief {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 70%);
+  box-shadow: var(--m-rebord), var(--m-filet), 0 1px 2px rgba(0, 0, 40, 0.08), 0 3px 8px -4px rgba(0, 0, 60, 0.18);
+  transition: transform 0.35s var(--m-ressort), box-shadow 0.25s var(--m-doux);
+}
+.m-relief:active { transform: translateY(1px) scale(0.985); box-shadow: var(--m-filet), inset 0 2px 4px rgba(0, 0, 60, 0.14); transition-duration: 0.08s; }
+:root[data-fr-theme="dark"] .m-relief { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 70%); }
+/* Bouton secondaire : un rebord net et un léger bombé blanc, comme une touche. */
+.fr-btn--secondary:not(:disabled) {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0) 70%);
+  box-shadow: inset 0 0 0 1px var(--border-action-high-blue-france), 0 1px 2px rgba(0, 0, 40, 0.08), 0 3px 8px -4px rgba(0, 0, 60, 0.18);
+}
+:root[data-fr-theme="dark"] .fr-btn--secondary:not(:disabled) { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 70%); }
+/* Sous le doigt, tous s'enfoncent : 1 px plus bas, l'ombre portée remplacée par une ombre intérieure. */
+.fr-btn:not(:disabled):active {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: 0.08s;
+}
+.fr-btn:not([class*="fr-btn--secondary"]):not([class*="fr-btn--tertiary"]):not(:disabled):active {
+  box-shadow: inset 0 2px 5px rgba(0, 0, 40, 0.35), 0 0 0 rgba(0, 0, 0, 0);
+}
+.fr-btn--secondary:not(:disabled):active { box-shadow: inset 0 0 0 1px var(--border-action-high-blue-france), inset 0 2px 4px rgba(0, 0, 60, 0.14); }
+
+/* Étiquettes et pastilles cliquables : un appui qui répond. */
+.fr-tag { transition: transform 0.3s var(--m-ressort), background-color 0.15s ease, box-shadow 0.2s ease; }
+button.fr-tag:not(:disabled):active, a.fr-tag:active { transform: scale(0.95); transition-duration: 0.08s; }
+.fr-tag[aria-pressed="true"] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 6px -2px rgba(0, 0, 145, 0.45); }
+
+/* Les boutons d'icône (en-tête, barre d'outils) : aimantés par le pointeur (matiere.ts, --m-dx/--m-dy). */
+.m-aimant {
+  transform: translate(var(--m-dx, 0px), var(--m-dy, 0px));
+  transition: transform 0.4s var(--m-ressort), background-color 0.15s ease;
+}
+
+/* ————————————————————————————————————— §MATIERE-CHAMPS : creusés dans la matière */
+.m-creux { box-shadow: var(--m-creux); }
+.fr-input,
+.fr-select {
+  box-shadow: inset 0 -2px 0 0 var(--border-plain-grey), var(--m-creux);
+  transition: box-shadow 0.25s var(--m-doux), background-color 0.2s ease;
+}
+.fr-input:focus,
+.fr-select:focus {
+  box-shadow: inset 0 -2px 0 0 var(--border-active-blue-france, #0a76f6), var(--m-creux), 0 0 0 4px color-mix(in srgb, var(--background-action-high-blue-france) 12%, transparent);
+}
+.fr-input-group--error .fr-input, .fr-input--error { box-shadow: inset 0 -2px 0 0 var(--border-plain-error), var(--m-creux); }
+
+/* ————————————————————————————————————— §MATIERE-VERRE : menus, modales, panneaux, bulles */
+.m-verre,
+.m-verre-leger,
+.fenetre,
+.console,
+.lateral,
+.panneau,
+.menu-ligne__liste,
+.menu-champs,
+.bulle-champ,
+.bulle-flottante,
+.maj-toast {
+  background-color: var(--m-verre-fond-dense);
+  background-image: var(--m-verre-reflet), var(--m-grain);
+  -webkit-backdrop-filter: var(--m-verre-flou);
+  backdrop-filter: var(--m-verre-flou);
+  border-color: transparent;
+  box-shadow: var(--m-verre-bord), var(--m-filet), var(--m-ombre-flottant);
+}
+/* Les petits verres (menus, bulles, toasts) sont plus clairs : on y devine mieux ce qu'il y a dessous. */
+.m-verre-leger,
+.panneau,
+.menu-ligne__liste,
+.menu-champs,
+.bulle-champ,
+.bulle-flottante,
+.maj-toast { background-color: var(--m-verre-fond); }
+/* §MATIERE-REFRACTION — Dans le logiciel (Chromium), le verre courbe la lumière sur ses bords : le décor
+   derrière lui se déforme légèrement, comme à travers une lentille (filtre SVG posé par matiere.ts). */
+html.m-refraction .m-verre-leger,
+html.m-refraction .panneau,
+html.m-refraction .menu-ligne__liste,
+html.m-refraction .menu-champs,
+html.m-refraction .bulle-flottante,
+html.m-refraction .maj-toast,
+html.m-refraction .barre::before {
+  -webkit-backdrop-filter: url(#m-refraction) var(--m-verre-flou);
+  backdrop-filter: url(#m-refraction) var(--m-verre-flou);
+}
+
+/* Le fond derrière une modale : la page se floute et recule (profondeur de champ). */
+.m-voile,
+.fenetre-fond,
+.lateral-fond,
+.console-fond {
+  background: var(--m-voile);
+  -webkit-backdrop-filter: blur(7px) saturate(1.15);
+  backdrop-filter: blur(7px) saturate(1.15);
+}
+/* Une modale arrive comme une plaque de verre qui se pose : du flou au net, avec un léger ressort. */
+.m-pose,
+.fenetre { animation: m-pose 0.5s var(--m-ressort) both; }
+.console { animation: m-pose 0.42s var(--m-ressort) both; }
+@keyframes m-pose {
+  from { opacity: 0; transform: translateY(14px) scale(0.965); filter: blur(6px); }
+  60% { filter: blur(0); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+/* Et repart de même, plus vite (Fenetre.tsx pose ces classes le temps de la sortie). */
+.m-voile--sortie, .fenetre-fond--sortie { animation: m-fondu-sortie 0.2s ease both; }
+.fenetre-fond--sortie .fenetre { animation: m-repart 0.2s var(--m-doux) both; }
+@keyframes m-fondu-sortie { to { opacity: 0; } }
+@keyframes m-repart { to { opacity: 0; transform: translateY(8px) scale(0.975); } }
+/* Un menu se déplie depuis son bouton. */
+.m-deplie,
+.panneau,
+.menu-ligne__liste,
+.menu-champs { transform-origin: top right; animation: m-deplie 0.32s var(--m-ressort) both; }
+.menu-ligne__liste { transform-origin: top left; }
+.panneau--menu { transform-origin: top left; }
+@keyframes m-deplie {
+  from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+/* Les entrées d'un menu : une pastille douce sous le pointeur, qui glisse d'une entrée à l'autre. */
+.menu-ligne__liste button,
+.menu-texte__entree,
+.menu-champs__item,
+.console__commande {
+  transition: background-color 0.16s ease, transform 0.25s var(--m-ressort), box-shadow 0.2s ease;
+}
+.menu-ligne__liste button:active,
+.menu-texte__entree:active,
+.menu-champs__item:active { transform: scale(0.98); }
+[aria-selected="true"] > .console__commande,
+.console__commande[aria-selected="true"] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 16px -8px rgba(0, 0, 145, 0.6); }
+/* §STYLE-RECHERCHE-SUGGESTION revu : une lueur qui s'efface sans arête visible. */
+.console__commande--suggestion { background-image: linear-gradient(90deg, rgba(165, 88, 160, 0.075), rgba(165, 88, 160, 0.03) 45%, rgba(165, 88, 160, 0)); }
+
+/* ————————————————————————————————————— §MATIERE-FOCUS : un anneau qui se pose, au clavier seulement */
+:focus-visible { transition: outline-offset 0.2s var(--m-ressort); }
+
+/* ————————————————————————————————————— §MATIERE-SOBRIETE : ce que demande le poste */
+@media (prefers-reduced-transparency: reduce) {
+  .m-verre, .m-verre-leger, .barre::before, .boite-barre, .fenetre, .console, .lateral, .panneau, .menu-ligne__liste, .menu-champs, .bulle-champ, .bulle-flottante, .maj-toast {
+    background-color: var(--background-default-grey);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .m-voile, .fenetre-fond, .lateral-fond, .console-fond { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-pose, .m-deplie, .fenetre, .console, .panneau, .menu-ligne__liste, .menu-champs { animation: none; }
+  .m-surface-vivante:not(:disabled):hover { transform: none; }
+  .m-aimant { transform: none; }
+  .tuile:not(:disabled):hover .tuile__icone { transform: none; }
+}
+/* À l'impression, aucune matière : du papier blanc. */
+@media print {
+  body, .bloc, .tuile, .carte-dossier, .carte-centrale { background-image: none !important; box-shadow: none !important; }
+}

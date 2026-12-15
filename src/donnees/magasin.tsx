@@ -397,7 +397,7 @@ export function FournisseurMagasin({ session, initiales, provisoire = false, hor
 
   // Mise à jour en direct : Grist prévient quand la table rattachée (« Signal ») change.
   useEffect(() => {
-    transport.surChangement(() => {
+    const desabonner = transport.surChangement(() => {
       window.clearTimeout(minuteur.current);
       minuteur.current = window.setTimeout(() => void trierChangement(), REGROUPEMENT_MS);
     });
@@ -411,6 +411,7 @@ export function FournisseurMagasin({ session, initiales, provisoire = false, hor
     const auRetour = () => document.visibilityState === "visible" && void recharger();
     document.addEventListener("visibilitychange", auRetour);
     return () => {
+      desabonner();
       window.clearTimeout(premier);
       window.clearInterval(secours);
       document.removeEventListener("visibilitychange", auRetour);

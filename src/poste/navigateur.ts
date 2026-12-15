@@ -171,7 +171,10 @@ function traiter(a: HTMLAnchorElement, adresseDocument: () => string): boolean {
   if (!href) return false;
   const g = gesteDuLien(href, adresseDocument(), location.origin);
   if (g.type === "fichier-local") {
-    void enregistrer(href, a.download);
+    // Passe qualité (0.82.0) : un document à « ouvrir » (lien vers un blob, nouvel onglet, sans nom de fichier)
+    // s'ouvre dans son application, comme window.open ; seul un lien « download » enregistre le fichier.
+    if (!a.hasAttribute("download") && a.target === "_blank") void ouvrir(href);
+    else void enregistrer(href, a.download);
     return true;
   }
   if (g.type === "document-grist") {

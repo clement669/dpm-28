@@ -1,0 +1,48 @@
+# La matière de Pilotage DPM — guide pour la suite
+
+Version 0.82.0. Styles : `src/styles/matiere.css` (§MATIERE), gestes : `src/lib/matiere.ts` (§MATIERE-GESTES),
+composants : `src/components/Matiere.tsx` (§MATIERE-COMPOSANTS). La charte graphique complète (intentions,
+couleurs, typographie, mouvement, ton) est dans le projet : « Charte graphique - DSFR augmente ».
+
+## La règle
+
+On ne réinvente pas une ombre, un flou ou un dégradé dans un écran. On choisit un **matériau** :
+
+| Matériau | Classe | Composant | Pour |
+| --- | --- | --- | --- |
+| Surface posée | `.m-surface` | `<Surface>` | un bloc, une carte d'information |
+| Surface vivante | `.m-surface-vivante` | `<Surface vivante as="button">` | une carte cliquable : reflet qui suit la souris, soulèvement, appui |
+| Verre dense | `.m-verre` | `<Verre>` | une modale, un panneau latéral, une palette |
+| Verre léger | `.m-verre-leger` | `<Verre leger>` | un menu, une bulle, un toast (réfractant dans le logiciel) |
+| Relief | `.m-relief` | — | une touche qui n'est pas un `fr-btn` (poignée, pastille cliquable) |
+| Creux | `.m-creux` | — | une zone de saisie qui n'est pas un `fr-input` |
+| Galet | `.m-galet` | `<Galet teinte icone>` | la pastille d'icône des tuiles |
+| Aimant | `.m-aimantable` | — | un bouton d'icône qui se penche vers la souris |
+| Voile | `.m-voile` | — | le fond flouté derrière une modale |
+| Arrivées | `.m-pose`, `.m-deplie` | — | une plaque qui se pose ; un menu qui se déplie |
+
+Les boutons DSFR (`fr-btn`, `fr-btn--secondary`), les champs (`fr-input`, `fr-select`), les étiquettes
+(`fr-tag`) et la fenêtre commune (`<Fenetre>`) reçoivent la matière d'office : rien à faire.
+
+Une classe historique (`.bloc`, `.tuile`, `.panneau`…) se rattache à un matériau en l'ajoutant à la liste
+de sélecteurs du bon bloc de `matiere.css`, jamais en copiant ses ombres.
+
+## Les jetons
+
+Tout passe par des variables, réglées une fois pour le clair et une fois pour le sombre :
+`--m-grain`, `--m-rebord`, `--m-filet`, `--m-ombre-repos` / `-survol` / `-flottant`, `--m-bombe`,
+`--m-verre-fond` / `-dense`, `--m-verre-reflet`, `--m-verre-bord`, `--m-verre-flou`, `--m-voile`,
+`--m-creux`, `--m-reflet`, `--m-doux` (courbe sans rebond), `--m-ressort` (courbe avec un léger dépassement).
+
+## Les pièges connus
+
+- **Verre dans du verre** : un élément à `backdrop-filter` enferme ses descendants (ils ne voient plus la
+  page à travers eux). D'où l'en-tête dont le verre est porté par `::before`. Faire de même pour tout
+  conteneur qui abrite un menu.
+- **Réfraction** : seulement là où Chromium l'applique (logiciel, Edge, Chrome), signalé par
+  `html.m-refraction`. Ailleurs, le dépoli simple suffit ; ne jamais en dépendre pour la lisibilité.
+- **Lisibilité d'abord** : un verre qui porte du texte dense reste au moins à 0,9 d'opacité (`-dense`).
+- **Sobriété** : tout mouvement s'arrête sous `prefers-reduced-motion`, tout verre devient opaque sous
+  `prefers-reduced-transparency`, rien n'est imprimé (`@media print`).
+- **Curseur** : on ne remplace pas le curseur de Windows (il porte les réglages d'accessibilité : taille,
+  couleur) ; on soigne ce qu'il touche (aimant, reflet, appui, curseur de texte bleu France).

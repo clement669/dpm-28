@@ -18,6 +18,9 @@ import { createRoot } from "react-dom/client";
 import "@gouvfr/dsfr/dist/dsfr.min.css";
 import "@gouvfr/dsfr/dist/utility/icons/icons.min.css";
 import "./styles/app.css";
+// 0.82.0 (§MATIERE) : la matière (surfaces, verre, reliefs, mouvements), après les styles de l'outil.
+import "./styles/matiere.css";
+import { installerMatiere } from "./lib/matiere";
 import { App } from "./App";
 import { reprendreAuDemarrage, suivreLaPosition } from "./lib/reprise";
 import { Poste } from "./poste/Poste";
@@ -25,6 +28,7 @@ import { Poste } from "./poste/Poste";
 // 0.29.11 (§REPRISE) : après un redémarrage imprévu, rouvrir la page où l'on était, avant tout affichage.
 reprendreAuDemarrage();
 suivreLaPosition();
+installerMatiere();
 
 // §DEMARRAGE-POSTE — Dans le logiciel pour Windows (construction « poste », voir poste/pilotage), le
 // démarrage passe par les réglages du poste (§POSTE-DEMARRAGE). Dans le widget, __POSTE__ vaut false

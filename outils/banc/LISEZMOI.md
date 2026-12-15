@@ -18,3 +18,6 @@ Prérequis : `pip install playwright --break-system-packages` ; Chrome dans `/us
 (sinon `python3 -m playwright install chromium` et retirer `executable_path`).
 
 Aucune donnée réelle dans ces scripts ni dans leurs fichiers : seulement les fictives du banc.
+
+Avant une livraison qui touche à l'apparence : `balayage.py` fait le tour de toutes les pages (captures,
+débordements, erreurs), à lancer en 1366 et 1920 px, en clair et en sombre (voir son en-tête).

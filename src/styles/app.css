@@ -35,6 +35,9 @@ body {
   align-items: center;
   justify-content: center;
   padding: 2rem;
+  /* Passe qualité (0.82.0) : dans le logiciel, la page est dans un bloc sans hauteur ; 100 % n'y valait rien et la
+     carte restait collée en haut de la fenêtre. */
+  min-height: 100vh;
 }
 
 /* ---------- Barre du haut ---------- */
@@ -403,6 +406,9 @@ body {
 .carte-centrale__icone--erreur {
   color: var(--text-default-error);
 }
+/* §STYLE-DEMARRAGE-ERREUR — Passe qualité (0.82.0) : l'écran d'échec au démarrage, au milieu de la fenêtre. */
+.demarrage-erreur__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-bottom: 1rem; }
+.demarrage-erreur .infos-techniques { text-align: left; }
 
 .details summary {
   cursor: pointer;
@@ -1255,6 +1261,12 @@ body {
   display: flex;
   flex-direction: column;
 }
+/* §STYLE-PERSONNE-MARGES — Passe qualité (0.82.0) : dans cette colonne, un texte DSFR (fr-text--sm…) devient un
+   bloc et reprend sa marge basse de 1,5 rem ; le nom et le courriel s'écartaient, l'avatar tombait à côté du courriel. */
+.carte-personne__tete > span:last-child > * { margin: 0; }
+/* Le courriel ne se coupe pas au tiret d'« ac-orleans-tours » ; le rôle se lit en entier. */
+.tableau-equipe__courriel { white-space: nowrap; }
+.tableau-equipe .fr-select { min-width: 15.5rem; }
 
 .carte-personne__nom {
   font-weight: 700;
@@ -8091,10 +8103,13 @@ html:has(.poste-page) { background: var(--background-alt-grey); }
 .commandes-fenetre__bouton::before { --icon-size: 1rem; }
 .commandes-fenetre .commandes-fenetre__bouton:hover { background-color: var(--background-alt-grey-hover); }
 .commandes-fenetre .commandes-fenetre__bouton--fermer:hover { color: #fff; background-color: var(--background-flat-error); }
-/* L'en-tête va jusqu'au bord droit (par-dessus la marge laissée à la boîte à outils) : « Fermer » dans le coin. */
+/* L'en-tête va jusqu'au bord droit (par-dessus la marge laissée à la boîte à outils) : « Fermer » dans le coin.
+   Passe qualité (0.82.0) : partout, plus seulement en plein écran fenêtré. Avant, l'en-tête s'arrêtait au-dessus
+   de la barre de la boîte à outils, laissant un carré gris dans le coin, et sautait de 3 rem vers la droite en
+   ouvrant la page Boîte à outils (où la barre n'est pas affichée). */
 @media (min-width: 68em) {
-  html.sans-cadre.avec-boite .barre { margin-right: -3.25rem; }
-  html.sans-cadre.avec-boite-repliee .barre { margin-right: -0.75rem; }
+  html.avec-boite .barre { margin-right: -3.25rem; }
+  html.avec-boite-repliee .barre { margin-right: -0.75rem; }
 }
 /* §STYLE-POSTE-FLUIDITE — Lot A du logiciel pour Windows (src/poste/fluidite.ts). Tout est coupé si le poste
    demande moins d'animations : les règles générales de prefers-reduced-motion s'appliquent aussi ici. */

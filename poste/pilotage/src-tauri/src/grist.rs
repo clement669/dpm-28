@@ -17,7 +17,10 @@ const DEBUTS_PERMIS: &[&str] = &["tables", "apply", "sql", "attachments", "downl
 /// Vérifie un chemin relatif au document : pas de retour en arrière, pas d'adresse complète.
 pub fn chemin_permis(chemin: &str) -> Result<(), String> {
     let premier = chemin.split(['/', '?']).next().unwrap_or("");
-    if chemin.contains("..") || chemin.contains("://") || chemin.starts_with('/') || !DEBUTS_PERMIS.contains(&premier) {
+    // Passe qualité (0.14.21) : « %2e%2e » vaut « .. » pour l'analyseur d'adresses (norme WHATWG), et « \ » vaut
+    // « / » : sans ces deux refus, un chemin pouvait remonter hors du document malgré la vérification.
+    let bas = chemin.to_ascii_lowercase();
+    if chemin.contains("..") || bas.contains("%2e") || chemin.contains('\\') || chemin.contains("://") || chemin.starts_with('/') || !DEBUTS_PERMIS.contains(&premier) {
         return Err(format!("chemin refusé : {chemin}"));
     }
     Ok(())
@@ -110,6 +113,9 @@ mod tests {
         assert!(chemin_permis("https://ailleurs.fr/x").is_err());
         assert!(chemin_permis("/tables").is_err());
         assert!(chemin_permis("remove").is_err());
+        assert!(chemin_permis("tables/%2e%2e/%2E%2E/orgs").is_err());
+        assert!(chemin_permis("tables\\..\\x").is_err());
+        assert!(chemin_permis("tables/Dossiers/data?filter=%7B%7D").is_ok());
     }
 
     #[test]

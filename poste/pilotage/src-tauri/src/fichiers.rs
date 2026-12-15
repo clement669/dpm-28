@@ -40,7 +40,19 @@ pub fn nom_sur(nom: &str) -> String {
         .join(" ");
     let propre = propre.trim_matches(|c| c == '.' || c == ' ').to_string();
     let propre: String = propre.chars().take(150).collect();
-    if propre.is_empty() { "fichier".into() } else { propre }
+    // Passe qualité (0.14.21) : pas d'espace avant l'extension (« 2028 .pdf » → « 2028.pdf »).
+    let propre = match propre.rfind('.') {
+        Some(i) if i > 0 => format!("{}{}", propre[..i].trim_end(), &propre[i..]),
+        _ => propre,
+    };
+    if propre.is_empty() {
+        return "fichier".into();
+    }
+    // Les noms que Windows se réserve (CON, PRN, AUX, NUL, COM1…, LPT1…), avec ou sans extension.
+    let base = propre.split('.').next().unwrap_or("").trim().to_ascii_uppercase();
+    let reserve = ["CON", "PRN", "AUX", "NUL"].contains(&base.as_str())
+        || ((base.starts_with("COM") || base.starts_with("LPT")) && base.len() == 4 && base.as_bytes()[3].is_ascii_digit());
+    if reserve { format!("_{propre}") } else { propre }
 }
 
 /// Un chemin libre dans ce dossier : « Note.pdf », sinon « Note (2).pdf », « Note (3).pdf »…
@@ -103,7 +115,10 @@ mod tests {
 
     #[test]
     fn noms_surs() {
-        assert_eq!(nom_sur("Carte scolaire : 2027/2028?.pdf"), "Carte scolaire 2027 2028 .pdf");
+        assert_eq!(nom_sur("Carte scolaire : 2027/2028?.pdf"), "Carte scolaire 2027 2028.pdf");
+        assert_eq!(nom_sur("CON.pdf"), "_CON.pdf");
+        assert_eq!(nom_sur("com1"), "_com1");
+        assert_eq!(nom_sur("Console.pdf"), "Console.pdf");
         assert_eq!(nom_sur("  ..  "), "fichier");
         assert_eq!(nom_sur("Note au DASEN.pdf"), "Note au DASEN.pdf");
     }

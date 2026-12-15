@@ -22,7 +22,7 @@ class FauxGrist implements Transport {
   connecter = async () => undefined;
   listerTables = async () => [...this.tables.keys()];
   lireTable = async (t: string): Promise<Ligne[]> => [...(this.tables.get(t) ?? new Map()).entries()].map(([id, l]) => ({ id, ...l }) as Ligne);
-  surChangement = () => undefined;
+  surChangement = () => () => undefined;
   tableRattachee = () => "Signal";
   envoyerFichier = async () => 1;
   lireFichier = async () => new Blob();

@@ -40,6 +40,33 @@ export const empreinteSignal = (lignes: Ligne[]) => JSON.stringify(lignes.map((l
 
 let adresse = "";
 
+// La relecture de Signal, partagée par tous les abonnés de la fenêtre (§POSTE-SIGNAL-UNIQUE).
+const abonnesSignal = new Set<() => void>();
+let minuteurSignal = 0;
+let ecouteAutresFenetres = false;
+let derniereEmpreinte: string | null = null;
+let relectureEnCours = false;
+let derniereLecture = 0;
+const prevenirAbonnes = () => {
+  for (const r of abonnesSignal) r();
+};
+async function relireSignal() {
+  // 0.8.0 (lot C) : fenêtre rangée près de l'horloge ou réduite, la relecture continue, plus calme
+  // (toutes les 30 s), pour que les notifications de Windows arrivent quand même (§POSTE-NOTIFICATIONS).
+  if (relectureEnCours || (document.visibilityState !== "visible" && Date.now() - derniereLecture < INTERVALLE_CACHE_MS)) return;
+  relectureEnCours = true;
+  derniereLecture = Date.now();
+  try {
+    const e = empreinteSignal(await lireTable("Signal"));
+    if (derniereEmpreinte !== null && e !== derniereEmpreinte) prevenirAbonnes();
+    derniereEmpreinte = e;
+  } catch {
+    /* réseau coupé ou table absente : on réessaiera au prochain tour */
+  } finally {
+    relectureEnCours = false;
+  }
+}
+
 export const transportPoste: Transport = {
   async connecter() {
     const r = await lireReglages();
@@ -58,28 +85,25 @@ export const transportPoste: Transport = {
     return r;
   },
   surChangement(rappel) {
-    let derniere: string | null = null;
-    let enCours = false;
-    let derniereLecture = 0;
-    const relire = async () => {
-      // 0.8.0 (lot C) : fenêtre rangée près de l'horloge ou réduite, la relecture continue, plus calme
-      // (toutes les 30 s), pour que les notifications de Windows arrivent quand même (§POSTE-NOTIFICATIONS).
-      if (enCours || (document.visibilityState !== "visible" && Date.now() - derniereLecture < INTERVALLE_CACHE_MS)) return;
-      enCours = true;
-      derniereLecture = Date.now();
-      try {
-        const e = empreinteSignal(await lireTable("Signal"));
-        if (derniere !== null && e !== derniere) rappel();
-        derniere = e;
-      } catch {
-        /* réseau coupé ou table absente : on réessaiera au prochain tour */
-      } finally {
-        enCours = false;
+    // Passe qualité (0.82.0, §POSTE-SIGNAL-UNIQUE) : une seule relecture pour toute la fenêtre, quel que soit le
+    // nombre d'abonnés ; elle s'arrête quand le dernier se désabonne. Avant, chaque abonnement lançait sa propre
+    // relecture, jamais arrêtée : un remontage de l'outil doublait les lectures de Signal et les rechargements.
+    abonnesSignal.add(rappel);
+    if (!minuteurSignal) {
+      void relireSignal();
+      minuteurSignal = window.setInterval(() => void relireSignal(), INTERVALLE_SIGNAL_MS);
+    }
+    if (!ecouteAutresFenetres) {
+      ecouteAutresFenetres = true;
+      void ecouter<{ de?: string }>(EVENEMENT_DONNEES, (c) => c?.de !== MOI && prevenirAbonnes()).catch(() => (ecouteAutresFenetres = false));
+    }
+    return () => {
+      abonnesSignal.delete(rappel);
+      if (abonnesSignal.size === 0) {
+        window.clearInterval(minuteurSignal);
+        minuteurSignal = 0;
       }
     };
-    void relire();
-    window.setInterval(() => void relire(), INTERVALLE_SIGNAL_MS);
-    void ecouter<{ de?: string }>(EVENEMENT_DONNEES, (c) => c?.de !== MOI && rappel()).catch(() => undefined);
   },
   // L'outil se croit « en direct », comme un widget rattaché à Signal : la relecture ci-dessus en tient lieu.
   tableRattachee: () => "Signal",

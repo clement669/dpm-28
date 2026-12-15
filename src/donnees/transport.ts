@@ -29,8 +29,8 @@ export interface Transport {
   listerTables(): Promise<string[]>;
   lireTable(tableId: string): Promise<Ligne[]>;
   appliquer(actions: Action[]): Promise<{ retValues: unknown[] }>;
-  /** Appelé quand la table rattachée au widget change (voir la table « Signal »). */
-  surChangement(rappel: () => void): void;
+  /** Appelé quand la table rattachée au widget change (voir la table « Signal ») ; renvoie de quoi se désabonner. */
+  surChangement(rappel: () => void): () => void;
   /** Table à laquelle le widget est rattaché dans Grist, si connue. */
   tableRattachee(): string | undefined;
   /** Lot 12 : envoie un fichier dans les pièces jointes Grist ; renvoie son numéro. */
@@ -93,12 +93,17 @@ export const lectureCibleeDisponible = () => !sqlRefuse;
 /** Au-delà de huit secondes sans réponse de Grist, on considère que l'accès du widget est mal réglé. */
 const DELAI_CONNEXION_MS = 8000;
 
+/** Les abonnés aux changements signalés par Grist (un seul écouteur posé, §DONNEES-TRANSPORT). */
+const abonnesGrist = new Set<() => void>();
+let ecouteGrist = false;
+
 /**
  * §DONNEES-TRANSPORT-WIDGET — L'implémentation par le widget Grist.
  *
  * « requiredAccess: full » : le widget a besoin de lire et d'écrire tout le document. Si l'accès
  * n'est pas accordé, Grist ne répond tout simplement pas ; d'où le délai et le message explicite.
  */
+
 export const transportWidget: Transport = {
   async connecter() {
     if (window.parent === window) {
@@ -124,9 +129,16 @@ export const transportWidget: Transport = {
   },
   appliquer: (actions) => grist.docApi.applyUserActions(actions),
   surChangement(rappel) {
-    grist.on("message", (msg: { tableId?: string; dataChange?: boolean }) => {
-      if (msg?.tableId && msg.dataChange) rappel();
-    });
+    // Passe qualité (0.82.0) : Grist ne sait pas retirer un écouteur ; je n'en pose donc qu'un, qui prévient
+    // les abonnés du moment. Un remontage de l'outil ne double plus les rechargements.
+    abonnesGrist.add(rappel);
+    if (!ecouteGrist) {
+      ecouteGrist = true;
+      grist.on("message", (msg: { tableId?: string; dataChange?: boolean }) => {
+        if (msg?.tableId && msg.dataChange) for (const r of abonnesGrist) r();
+      });
+    }
+    return () => void abonnesGrist.delete(rappel);
   },
   tableRattachee: () => grist.getSelectedTableIdSync(),
   /*

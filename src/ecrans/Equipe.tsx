@@ -55,8 +55,7 @@ export function Equipe() {
                     <Avatar nom={nomAgent(a)} email={a.email} taille="sm" />
                     <span>
                       <strong>{nomAgent(a)}</strong>
-                      <br />
-                      <span className="texte-discret fr-text--sm">{a.email}</span>
+                      <span className="texte-discret fr-text--sm tableau-equipe__courriel">{a.email}</span>
                     </span>
                   </span>
                 </td>
