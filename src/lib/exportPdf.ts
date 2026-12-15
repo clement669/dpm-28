@@ -26,7 +26,7 @@
  * polices, environ 2 Mo, gardés ensuite par le navigateur).
  */
 import fontkit from "@pdf-lib/fontkit";
-import { PDFArray, PDFDocument, PDFFont, PDFHexString, PDFName, PDFPage, PDFString, rgb } from "pdf-lib";
+import { PDFArray, PDFDocument, PDFFont, PDFHexString, PDFName, PDFPage, PDFString, rgb, setCharacterSqueeze } from "pdf-lib";
 // 0.38.0 : Marianne en WOFF et non en WOFF2. Le découpage des polices (pour n'intégrer que les
 // lettres utilisées) ne sait pas relire les glyphes d'un WOFF2 : le texte en Marianne sortait
 // invisible dans le PDF. Le WOFF garde les glyphes tels quels.
@@ -68,7 +68,7 @@ interface Couleur {
 
 type Trace =
   | { k: "fond"; x: number; y: number; l: number; h: number; c: Couleur }
-  | { k: "texte"; x: number; y: number; ligne: number; haut: number; bas: number; texte: string; police: string; taille: number; c: Couleur; souligne: boolean }
+  | { k: "texte"; x: number; y: number; l: number; ligne: number; haut: number; bas: number; texte: string; police: string; taille: number; c: Couleur; souligne: boolean }
   | { k: "image"; x: number; y: number; l: number; h: number; octets: Uint8Array; png: boolean }
   | { k: "icone"; x: number; y: number; l: number; h: number; chemins: string[] | null; dessin: string; c: Couleur }
   | { k: "lien"; x: number; y: number; l: number; h: number; url: string };
@@ -304,7 +304,7 @@ function releverLaPage(racine: HTMLElement) {
       for (const { texte, r } of morceaux) {
         const x = r.left - o.left;
         const haut = r.top - o.top;
-        elements.push({ k: "texte", x, y: haut + ascente, ligne: hauteurLigne, haut, bas: haut + r.height, texte, police, taille, c, souligne: souligne && r.width > 0 });
+        elements.push({ k: "texte", x, y: haut + ascente, l: r.width, ligne: hauteurLigne, haut, bas: haut + r.height, texte, police, taille, c, souligne: souligne && r.width > 0 });
         coupures.push({ haut, bas: haut + r.height });
         if (lien && /^(https?:|mailto:|tel:)/i.test(lien.href)) elements.push({ k: "lien", x, y: haut, l: r.width, h: r.height, url: lien.href });
       }
@@ -413,9 +413,11 @@ function decouperEnPages(_elements: Trace[], coupures: { haut: number; bas: numb
   const utile = A4.hauteur - marges.haut - marges.bas;
   const finContenu = hauteur - marges.bas;
   const pages: [number, number][] = [];
-  let debut = marges.haut;
+  // 0.73.4 : la première page part du haut de la feuille, pas de sa marge. Ce qui est posé dans la
+  // marge du haut (la première ligne du nom du service, au-dessus du bloc-marque) n'est plus perdu.
+  let debut = 0;
   while (debut < finContenu - 0.5 && pages.length < 500) {
-    let fin = debut + utile;
+    let fin = debut + (pages.length ? utile : utile + marges.haut);
     if (fin < finContenu) {
       // Une ligne (ou une image) à cheval : la page s'arrête au-dessus.
       const coupees = coupures.filter((c) => c.haut < fin && c.bas > fin && c.haut > debut + 1);
@@ -430,7 +432,7 @@ function decouperEnPages(_elements: Trace[], coupures: { haut: number; bas: numb
     pages.push([debut, fin]);
     debut = fin;
   }
-  return pages.length ? pages : [[marges.haut, finContenu]];
+  return pages.length ? pages : [[0, finContenu]];
 }
 
 /* ------------------------------------------------------------------------------------------------
@@ -456,7 +458,7 @@ async function ecrirePdf(elements: Trace[], pages: [number, number][], marges: {
     return p;
   };
   const hauteurPage = A4.hauteur * PT;
-  const versPage = (y: number, [debut]: [number, number]) => marges.haut + (y - debut);
+  const versPage = (y: number, [debut]: [number, number]) => (debut <= 0 ? y : marges.haut + (y - debut));
   const teinte = (c: Couleur) => rgb(c.r, c.g, c.b);
 
   for (const plage of pages) {
@@ -490,9 +492,18 @@ async function ecrirePdf(elements: Trace[], pages: [number, number][], marges: {
         const texte = [...e.texte.replace(/[    ]/g, " ")].filter((ch) => lettres.has(ch.codePointAt(0)!)).join("");
         if (!texte.trim()) continue;
         const taille = e.taille * PT;
+        // 0.73.4 : chaque mot a exactement la largeur qu'il a à l'écran. Le navigateur rapproche
+        // certaines paires de lettres (crénage), que le PDF n'applique pas : les mots y étaient un peu
+        // plus larges et mangeaient l'espace suivante (« GAGNOT,né »). Un léger resserrement
+        // horizontal (Tz), borné à ±15 %, les ramène à leur place.
+        const largeurPdf = f.widthOfTextAtSize(texte.trimEnd(), taille);
+        const serre = largeurPdf > 0 && e.l > 0 ? Math.max(85, Math.min(115, (100 * e.l * PT) / largeurPdf)) : 100;
+        const ajuste = Math.abs(serre - 100) > 0.5;
+        if (ajuste) page.pushOperators(setCharacterSqueeze(serre));
         page.drawText(texte, { x: e.x * PT, y: hauteurPage - versPage(e.y, plage) * PT, size: taille, font: f, color: teinte(e.c), opacity: e.c.a < 1 ? e.c.a : undefined });
+        if (ajuste) page.pushOperators(setCharacterSqueeze(100));
         if (e.souligne) {
-          const largeur = f.widthOfTextAtSize(texte.trimEnd(), taille);
+          const largeur = largeurPdf * (ajuste ? serre / 100 : 1);
           page.drawRectangle({ x: e.x * PT, y: hauteurPage - versPage(e.y, plage) * PT - taille * 0.12, width: largeur, height: Math.max(0.4, taille * 0.06), color: teinte(e.c) });
         }
       } else if (e.k === "lien" && dedans(e.y)) {

@@ -6,6 +6,15 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.73.4 — PDF fidèle à l'écran, « Affaire suivie par » en gras (15 décembre 2026)
+
+- « Affaire suivie par » est en gras dans l'en-tête de Rédiger, à l'écran comme dans le PDF et le
+  Word (seul Courriers l'avait).
+- PDF : chaque mot y prend exactement la largeur qu'il a à l'écran. La police du PDF était un
+  souffle plus large que celle du navigateur et avalait parfois l'espace suivante
+  (« GAGNOT,né », « Domicileen »).
+- PDF : la première ligne du nom du service, posée dans la marge du haut, n'est plus perdue.
+
 ## 0.73.3 — signature détourée, PDF plus fidèle, curseur fantôme (15 décembre 2026)
 
 - Signature importée : le fond part même sur une photo grise ou mal éclairée. Le papier et l'encre

@@ -121,7 +121,7 @@ export function VueEnTete({ node, updateAttributes, deleteNode, selected, editor
       <div className="en-tete__bas">
         <p className="en-tete__suivi en-tete__modifiable" {...cliquable("suivi", "Choisir les agents qui suivent l'affaire")}>
           {suivi.some((l) => l.trim()) ? (
-            suivi.map((l, i) => (i === 0 ? <strong key={i}>{l}<br /></strong> : <span key={i}>{l || " "}<br /></span>))
+            suivi.map((l, i) => (ligneSuiviForte(l, i) ? <strong key={i}>{l}<br /></strong> : <span key={i}>{l || " "}<br /></span>))
           ) : (
             <span className="en-tete__a-remplir">Affaire suivie par : cliquez pour choisir</span>
           )}
