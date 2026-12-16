@@ -6,6 +6,35 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.92.0 — l'arrêté des mesures et les courriers aux maires (16 décembre 2026)
+
+- **Carte scolaire, onglet Mesures, bouton « Arrêté et courriers »** : l'arrêté d'une rentrée et d'une
+  phase (carte scolaire, ajustements de juin, constat de rentrée), produit depuis les mesures décidées.
+- **L'arrêté se télécharge en classeur Excel**, à la mise en page du fichier que la division signe : la
+  feuille « 1ère page Arrêté » (bloc-marque du papier à en-tête, les « Vu », « ARRÊTE », l'objet) et la
+  feuille « Arrêté Mesures ajustements » (article 1, tableau N° UAI · Commune - école · + · − ·
+  Observations en sept parties à bande grise, article 2, « Fait à Chartres, le … », signature), en
+  Marianne, A4 portrait ajusté à la largeur. Dans chaque partie : niveau (maternelle, élémentaire,
+  primaire), puis commune de A à Z (l'article compte, les accents non), puis école. Les styles sont
+  écrits une fois pour toutes : plus de cellule restée en rouge ni de bordure plus fine.
+- **Les conditionnelles** : une conditionnelle n'entre à l'arrêté de sa phase qu'une fois inscrite ;
+  au constat, la levée s'ajoute et l'annulation d'une mesure arrêtée devient un retrait. Une décharge
+  de direction liée à une mesure la suit (elle n'entre pas avant elle).
+- **Les décharges de direction proposées** : quand une ouverture ou une fermeture fait changer l'école de
+  palier (4 classes : un quart ; 6 : un tiers ; 9 : une demie ; 12 : totale ; ULIS comprises), l'outil
+  propose la ligne (« suite ouverture 6e poste - décharge à 0,33 », « suite fermeture du 6e poste -
+  décharge à 0,25 ») et l'ajoute en un geste, liée à sa mesure.
+- **Les textes de l'arrêté** (les « Vu », l'autorité, l'objet, les articles, le lieu, la date de signature,
+  la qualité et le nom du signataire) se règlent dans l'onglet « Textes de l'arrêté » et se gardent pour
+  l'équipe d'une année sur l'autre (Configuration, clé « Arrete »). Sans date, « Fait à Chartres, le »
+  reste en blanc pour la signature.
+- **Les courriers aux maires** : « Préparer les courriers dans Rédiger » ouvre un document tout prêt, un
+  courrier par commune au maire, avec les écoles déjà choisies et un tableur rangé dans le document : le
+  champ « Mesures de carte scolaire » porte, dans chaque lettre, les ouvertures et fermetures de toutes
+  les écoles de la commune (une conditionnelle est dite « sous condition »). Les décharges n'y sont pas.
+  Puis « Publiposter » comme d'habitude (Word, PDF, courriels, registre).
+- Un projet d'arrêté (mesures pas encore votées) est signalé, et le courrier dit alors « envisagées ».
+
 ## 0.91.0 — les campagnes auprès des écoles (16 décembre 2026)
 
 - **Campagnes** (fiche d'un dossier, nouveau bloc) : quand la division écrit à plusieurs écoles ou mairies
@@ -27,6 +56,7 @@ intermédiaires (0.14.1, 0.15.1…) sont des retouches.
   demain l'envoi direct) et un courriel reçu pourra proposer de cocher la réponse qu'il apporte.
 - **Dans le document Grist** : deux nouvelles tables, Campagnes et ReponsesCampagnes. Le technicien
   clique sur « Mettre à jour le document » à l'ouverture.
+
 ## 0.90.0 — un seul champ de date, à la française (16 décembre 2026)
 
 - **Tous les champs de date** de l'outil (24 : échéances, jalons, événements, congés, fermetures, outils de

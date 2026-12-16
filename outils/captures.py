@@ -517,6 +517,15 @@ async def main():
         await capturer("carte-scolaire-conditionnelles")
         await w.locator(".fenetre").get_by_role("button", name="Fermer").first.click()
         await page.wait_for_timeout(500)
+        # 0.92.0 : l'arrêté de la phase 1 et les courriers aux maires (fictifs).
+        await w.get_by_role("button", name="Arrêté et courriers").click()
+        await page.wait_for_timeout(1200)
+        await capturer("carte-scolaire-arrete")
+        await w.locator(".fenetre").get_by_role("tab", name="Courriers aux maires").click()
+        await page.wait_for_timeout(500)
+        await capturer("carte-scolaire-arrete-courriers")
+        await w.locator(".fenetre").get_by_role("button", name="Fermer").first.click()
+        await page.wait_for_timeout(500)
         await w.get_by_role("tab", name="Collèges").click()
         # 0.38.0 : la fiche d'une école, prête à télécharger en PDF.
         await w.get_by_role("button", name="Fiches").click()

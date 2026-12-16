@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1125 repères, en 143 domaines.
+1138 repères, en 145 domaines.
 
 ## ACADEMIE
 
@@ -120,6 +120,19 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ARCHIVES-PRINCIPE` | L'archivage des années passées (lot 9). | `src/technique/archives.ts` |
 | `§ARCHIVES-RESTAURER` | Recrée un dossier archivé et tout ce qui l'accompagne, en recousant les références. | `src/technique/archives.ts` |
 
+## ARRETE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§ARRETE` | Version 0.92.0 : l'arrêté des mesures de carte scolaire, tel que la division le signe. | `src/lib/arrete.ts` |
+| `§ARRETE-DECHARGES` | Les décharges de direction que les mesures de postes appellent et que | `src/lib/arreteMesures.ts` |
+| `§ARRETE-FENETRE` | Version 0.92.0 : la fenêtre « Arrêté et courriers aux maires ». | `src/components/ArreteCS.tsx` |
+| `§ARRETE-MESURES` | Version 0.92.0 : des mesures décidées (§MESURES-DECIDEES) aux lignes de l'arrêté | `src/lib/arreteMesures.ts` |
+| `§ARRETE-TEXTES` | Les textes de l'arrêté, réglables une fois et gardés d'une année sur l'autre. | `src/lib/arrete.ts` |
+| `§ARRETE-XLSX` | Version 0.92.0 : le classeur de l'arrêté, à la mise en page de la division. | `src/lib/arreteXlsx.ts` |
+| `§ARRETE-XLSX-FEUILLE` | Une feuille : des lignes de cellules stylées, des fusions, une mise en page. | `src/lib/arreteXlsx.ts` |
+| `§ARRETE-XLSX-STYLES` | Les styles, déclarés par leur sens ; je les numérote à la volée. | `src/lib/arreteXlsx.ts` |
+
 ## AUTEUR
 
 | Repère | De quoi il s'agit | Fichier |
@@ -141,6 +154,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§BANC-ACTIONS` | Les actions Grist simulées : AddRecord, BulkAddRecord, UpdateRecord, RemoveRecord, AddTable… | `banc-essai/banc.ts` |
+| `§BANC-ARRETE` | Essai de l'arrêté et des courriers aux maires (version 0.92.0) : onglet Mesures, fenêtre | `outils/banc/essai_arrete.py` |
 | `§BANC-BALAYAGE` | 0.82.0 (passe qualité) : faire le tour de toutes les pages et en rapporter ce qui cloche. | `outils/banc/balayage.py` |
 | `§BANC-BRANCHER` | Relie un widget (une iframe) au faux document, au nom d'une personne. | `banc-essai/banc.ts` |
 | `§BANC-CAMPAGNES` | Essai de la version 0.91.0 (§CAMPAGNES) : la campagne fictive du dossier « Enquête | `outils/banc/essai_campagnes.py` |
@@ -512,6 +526,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§COURRIERS-FORMAT` | Le format du texte rédigé dans l'outil, tel qu'il est rangé dans Grist. | `src/lib/publipostage.ts` |
 | `§COURRIERS-FUSION` | Un texte, rempli pour un destinataire. | `src/lib/publipostage.ts` |
 | `§COURRIERS-JETONS` | « «Nom» » ou « <<Nom>> », sur une seule ligne. | `src/lib/publipostage.ts` |
+| `§COURRIERS-MAIRES` | Version 0.92.0 : les courriers aux maires, tirés des mesures de l'arrêté. | `src/lib/courriersMaires.ts` |
 | `§COURRIERS-PAGE` | Lot 16 : les courriers (publipostage), en trois étapes. | `src/ecrans/Courriers.tsx` |
 | `§COURRIERS-PALETTE` | La palette, à côté de la feuille : les champs suggérés à l'endroit du | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-PAR-COMMUNE` | Un courrier par commune : au maire, avec la liste des établissements choisis. | `src/lib/publipostage.ts` |
@@ -546,6 +561,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§DATES-ECHEANCES` | Les dates d'échéance. | `src/lib/dates.ts` |
+
+## DECHARGES
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§DECHARGES-DIRECTION` | Version 0.92.0 : le barème des décharges de direction d'école, et la ligne | `src/lib/decharges.ts` |
 
 ## DEMARRAGE
 
@@ -1590,6 +1611,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-ALBERT-REDIGER` | Albert dans Rédiger (§POSTE-ALBERT-REDIGER) : le bouton « IA », le panneau sous le | `src/styles/app.css` |
 | `§STYLE-ANNUAIRE` | Lot 14 : annuaire | `src/styles/app.css` |
 | `§STYLE-ANNUAIRE-VUES` | Lot B : les vues Grille, Compacte et Tableau de l'annuaire (logiciel pour Windows). | `src/styles/app.css` |
+| `§STYLE-ARRETE` | 0.92.0 : l'arrêté des mesures et les courriers aux maires (§ARRETE-FENETRE). | `src/styles/app.css` |
 | `§STYLE-AVANCEMENT-CERCLE-ANNULATION` | Avancement + cercle d'annulation | `src/styles/app.css` |
 | `§STYLE-BADGES` | Badges | `src/styles/app.css` |
 | `§STYLE-BAISSE` | 0.87.0 : une baisse d'effectif n'est ni un retard ni une erreur ; le rouge leur est réservé (charte). | `src/styles/app.css` |
@@ -1794,6 +1816,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-90` | Version 0.90.0 : le champ de date à la française (§SAISIE-DATE-LECTURE) et les absences | `src/lib/lot090.test.ts` |
 | `§TESTS-0-91` | Version 0.91.0 : les campagnes auprès des écoles (§CAMPAGNES). | `src/lib/lot091.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
+| `§TESTS-ARRETE` | Version 0.92.0 : l'arrêté des mesures (tri, parties, classeur), les décharges de | `src/lib/arrete.test.ts` |
 | `§TESTS-LARGEUR-PAGE` | Version 0.83.1 : la largeur des pages sur grand écran (§LARGEUR-PAGE). | `src/lib/largeurPage.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |

@@ -381,6 +381,22 @@ L'observation suit le sort de la mesure, comme dans l'arrêté : « 6e poste (ou
 
 La table des mesures se crée avec « Mettre à jour le document » (Paramètres).
 
+## L'arrêté et les courriers aux maires {#arrete}
+
+Le bouton **Arrêté et courriers** de l'onglet Mesures prépare, à partir des mesures décidées, l'arrêté que la division signe et les courriers aux maires. On choisit la **rentrée** et la **phase** : la carte scolaire (phase 1), les ajustements de juin (phase 2) ou le constat de rentrée.
+
+![L'arrêté et les courriers aux maires](captures/carte-scolaire-arrete.png)
+
+- **L'arrêté** se télécharge en classeur Excel, à la mise en page habituelle : la première page (les « Vu », « ARRÊTE »), puis l'article 1 et son tableau N° UAI · Commune - école · + · − · Observations, en sept parties séparées par une bande grise (ajouts et retraits en préélémentaire, puis en élémentaire, décharges de direction, exceptionnelles et complémentaires). Dans chaque partie, les écoles sont rangées par niveau (maternelle, élémentaire, primaire), puis par commune de A à Z, puis par nom. Le bloc-marque est celui du papier à en-tête.
+- **Les conditionnelles** n'entrent à l'arrêté de leur phase qu'une fois inscrites (case « Déjà inscrite à un arrêté », voir [les conditionnelles](#conditionnelles)) ; au constat de rentrée, une conditionnelle levée s'ajoute, et une conditionnelle arrêtée puis annulée devient un retrait (« ph1 annulée »).
+- **Les décharges de direction** suivent les ouvertures et les fermetures : quand une mesure fait passer l'école d'un palier à un autre (4 classes : un quart ; 6 : un tiers ; 9 : une demie ; 12 : décharge totale ; ULIS comprises), l'outil propose la ligne (« suite ouverture 6e poste - décharge à 0,33 ») et l'ajoute en un geste.
+- **Les textes de l'arrêté** (les « Vu », l'article 2, la date de signature, la qualité et le nom du signataire) se règlent une fois dans l'onglet **Textes de l'arrêté** et sont repris d'une année sur l'autre. Pensez aux dates des avis du CSA-SD et du CDEN. Sans date de signature, la ligne « Fait à Chartres, le » reste en blanc pour la dater à la main.
+- **Les courriers aux maires** : un courrier par commune, au maire, qui reprend les mesures de postes de toutes ses écoles (les décharges de direction n'y sont pas). **Préparer les courriers dans Rédiger** ouvre un document tout prêt : les écoles sont déjà choisies, et le champ « Mesures de carte scolaire » porte, dans chaque lettre, les mesures de la commune. On relit le texte une fois, puis **Publiposter** donne l'aperçu lettre par lettre, le Word, les PDF, les courriels et le registre.
+
+![Les courriers aux maires, un par commune](captures/carte-scolaire-arrete-courriers.png)
+
+Tant qu'une mesure n'est pas votée, l'outil le signale : l'arrêté qui sort est alors un projet, pour la séance.
+
 ## Réglages {#reglages}
 
 Le bouton **Réglages** (l'icône à curseurs) ouvre les réglages de la page, communs à toute l'équipe ; seul l'administrateur de l'outil les modifie.

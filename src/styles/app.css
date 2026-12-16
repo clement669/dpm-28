@@ -8123,6 +8123,41 @@ html.modale-ouverte, html.modale-ouverte body { overflow: hidden; overscroll-beh
 .fiche-cs__pied { margin-top: 0.5cm; padding-top: 0.2cm; border-top: 1px solid #ddd; font-size: 7.5pt; color: #666; }
 .fiche-cs .courbe-pj__legende { display: none; }
 .fiche-cs__legende { margin: 0; font-size: 7.5pt; color: #666; }
+/* §STYLE-ARRETE — 0.92.0 : l'arrêté des mesures et les courriers aux maires (§ARRETE-FENETRE). */
+.arrete__barre { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem; margin: 0 0 1rem; }
+.arrete__barre .fr-btn { margin: 0; }
+.arrete__rentree { margin: 0; }
+.arrete__rentree .fr-select { width: 9.5rem; margin-top: 0.25rem; }
+.arrete__phase { margin: 0; }
+.arrete__etat { flex: 1; min-width: 8rem; font-size: 0.875rem; color: var(--text-mention-grey); }
+.arrete__propositions { display: flex; gap: 0.75rem; padding: 0.75rem 1rem; border-left: 3px solid var(--border-default-purple-glycine, #a558a0); border-radius: 0 0.5rem 0.5rem 0; background: var(--background-contrast-purple-glycine); }
+.arrete__propositions-icone { color: var(--text-label-purple-glycine); }
+.arrete__propositions ul { margin-top: 0.25rem; }
+.arrete__note { display: flex; align-items: center; gap: 0.375rem; color: var(--text-mention-grey); }
+.arrete__resume { margin-bottom: 0.75rem; color: #3a3a3a; }
+.arrete__textes { max-width: 52rem; }
+.arrete__ligne { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }
+.arrete__communes { columns: 2 22rem; column-gap: 2rem; margin: 0 0 1.25rem; padding-left: 0; list-style: none; }
+.arrete__communes > li { break-inside: avoid; margin-bottom: 0.75rem; }
+.arrete__communes ul { margin: 0.125rem 0 0; font-size: 0.875rem; }
+/* La page de l'arrêté, toujours en clair, à la largeur d'une page A4, en Marianne comme le classeur. */
+.arrete-page { box-sizing: border-box; width: 21cm; margin: 0 auto; padding: 1.2cm 1.2cm 1.5cm; background: #fff; color: #161616; font-size: 9pt; line-height: 1.4; box-shadow: 0 2px 10px rgba(0, 0, 18, 0.18); color-scheme: light; }
+.arrete-page p { margin: 0 0 0.3cm; font-size: 9.5pt; line-height: 1.45; }
+.arrete-page__article { font-size: 11pt !important; font-weight: 700; margin-top: 0.5cm !important; }
+.arrete-page__intro { font-size: 10pt; }
+.arrete-page__table { width: 100%; border-collapse: collapse; border: 2px solid #161616; font-variant-numeric: tabular-nums; }
+.arrete-page__table th, .arrete-page__table td { padding: 0.12cm 0.18cm; border: 1px solid #161616; vertical-align: middle; text-align: left; }
+.arrete-page__table thead th { font-size: 10pt; text-align: center; border-bottom: 2px solid #161616; }
+.arrete-page__table thead th:first-child { text-align: left; }
+.arrete-page__partie th, .arrete-page__partie td { background: #bfbfbf; font-weight: 700; border-top: 2px solid #161616; border-bottom: 2px solid #161616; }
+.arrete-page__partie th { font-style: italic; }
+.arrete-page__nb { width: 1.1cm; text-align: center !important; border-left-width: 2px !important; }
+.arrete-page__nb + .arrete-page__nb { border-left-width: 1px !important; border-right-width: 2px !important; }
+.arrete-page__uai { width: 2.1cm; font-weight: 700; font-size: 8pt; }
+.arrete-page__obs { text-align: right !important; }
+.arrete-page__droite { text-align: right; }
+.arrete-page__qualite { white-space: pre-line; }
+@media (max-width: 48em) { .arrete__ligne { grid-template-columns: 1fr; } }
 
 /* ---------- Logiciel du poste ---------- */
 /* §STYLE-POSTE — Les réglages du logiciel Pilotage DPM pour Windows (src/poste/ReglagesPoste.tsx) */

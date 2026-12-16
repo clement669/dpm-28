@@ -22,6 +22,7 @@ import {
   observationProposee, partieArrete, versMesure,
 } from "../lib/mesuresDecidees";
 import type { Scenario } from "../lib/scenarios";
+import { FenetreArrete } from "./ArreteCS";
 import { Fenetre } from "./Fenetre";
 
 const nf = (n: number) => n.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
@@ -106,6 +107,8 @@ export function OngletMesures({ ecoles, constats, cible, simulees, scenarios, li
   const [edition, setEdition] = useState<{ id: number; champs: ChampsMesure } | null>(null);
   const [trancher, setTrancher] = useState(false);
   const [reprendre, setReprendre] = useState(false);
+  // 0.92.0 (§ARRETE-FENETRE) : l'arrêté et les courriers aux maires.
+  const [arrete, setArrete] = useState(false);
 
   const dela = useMemo(() => mesures.filter((m) => m.rentree === rentree), [mesures, rentree]);
   const visibles = useMemo(() => dela.filter((m) => phase === "toutes" || m.phase === phase), [dela, phase]);
@@ -161,6 +164,9 @@ export function OngletMesures({ ecoles, constats, cible, simulees, scenarios, li
         </button>
         <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-btn--icon-left fr-icon-download-line" title="Inscrire les ouvertures et fermetures simulées dans l'onglet Projections, ou celles d'un scénario" onClick={() => setReprendre(true)}>
           Reprendre des mesures simulées
+        </button>
+        <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-btn--icon-left fr-icon-file-text-line" title="L'arrêté Excel de la phase et les courriers aux maires" onClick={() => setArrete(true)}>
+          Arrêté et courriers
         </button>
       </div>
 
@@ -247,6 +253,7 @@ export function OngletMesures({ ecoles, constats, cible, simulees, scenarios, li
 
       {edition && <FenetreMesure id={edition.id} initiale={edition.champs} ecoles={ecoles} mesures={mesures} onFait={recharger} onFermer={() => setEdition(null)} />}
       {trancher && <FenetreTrancher propositions={propositions} aConstat={aConstat} rentree={rentree} fiche={fiche} onFait={recharger} onFermer={() => setTrancher(false)} />}
+      {arrete && <FenetreArrete rentree={rentree} phase={phase === "toutes" ? undefined : phase} onModifie={recharger} onFermer={() => setArrete(false)} />}
       {reprendre && <FenetreReprendre cible={cible} simulees={simulees} scenarios={scenarios} ligneDe={ligneDe} mesures={mesures} onFait={recharger} onFermer={() => setReprendre(false)} />}
     </section>
   );
