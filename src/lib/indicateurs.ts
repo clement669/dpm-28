@@ -82,20 +82,36 @@ export function datesDeCloture(historique: EntreeHistorique[]): Map<string, numb
 /**
  * Échéances tenues : dossiers et tâches terminés (pas abandonnés) qui avaient une échéance, clos
  * pendant la période, au plus tard le jour de l'échéance.
+ *
+ * §INDICATEURS-TENUES-OUVERTES — 0.87.0 : comptent aussi, comme non tenues, les échéances de la période
+ * déjà passées sur des éléments encore ouverts (`ouvertes`). Sans elles, un dossier en retard et toujours
+ * ouvert n'entrait nulle part : la page affichait « 100 % » à côté de « 2 en retard ». Si `jour` n'est pas
+ * donné, on garde l'ancien calcul (terminés seulement).
  */
-export function echeancesTenues(dossiers: Dossier[], taches: Tache[], closLe: Map<string, number>, [debut, fin]: [number, number]): { tenues: number; total: number } {
+export function echeancesTenues(dossiers: Dossier[], taches: Tache[], closLe: Map<string, number>, [debut, fin]: [number, number], jour?: number): { tenues: number; total: number; ouvertes: number } {
   let tenues = 0;
   let total = 0;
-  const compter = (cle: string, echeance: number | null, avancement: string) => {
+  let ouvertes = 0;
+  const dossiersClos = new Set(dossiers.filter(dossierClos).map((d) => d.id));
+  const compter = (cle: string, echeance: number | null, avancement: string, ferme: boolean) => {
+    if (echeance === null) return;
+    if (!estClos(avancement) && !ferme) {
+      // Encore ouvert : non tenu si l'échéance (de la période) est passée d'au moins un jour.
+      if (jour !== undefined && echeance >= debut && echeance <= fin && echeance + JOUR <= jour) {
+        total++;
+        ouvertes++;
+      }
+      return;
+    }
     const quand = closLe.get(cle);
-    if (avancement !== "Terminé" || echeance === null || !quand || quand < debut || quand > fin) return;
+    if (avancement !== "Terminé" || !quand || quand < debut || quand > fin) return;
     total++;
     // L'échéance vaut pour toute la journée.
     if (quand < echeance + JOUR) tenues++;
   };
-  for (const d of dossiers) compter(`Dossiers:${d.id}`, d.echeance, d.avancement);
-  for (const t of taches) compter(`Taches:${t.id}`, t.echeance, t.avancement);
-  return { tenues, total };
+  for (const d of dossiers) compter(`Dossiers:${d.id}`, d.echeance, d.avancement, d.archive);
+  for (const t of taches) compter(`Taches:${t.id}`, t.echeance, t.avancement, dossiersClos.has(t.dossier));
+  return { tenues, total, ouvertes };
 }
 
 /** Jours d'une situation compris dans la période (jusqu'à maintenant si elle est en cours). */

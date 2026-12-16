@@ -54,6 +54,16 @@ export function prochaineEcheance(d: Dossier, taches: Tache[]): number | null {
   return dates.length ? Math.min(...dates) : null;
 }
 
+/**
+ * §DOSSIERS-ORIGINE-ECHEANCE — 0.87.0 : la tâche qui donne sa « prochaine échéance » au dossier, ou null
+ * si c'est l'échéance du dossier lui-même (à date égale, le dossier l'emporte). Les cartes disaient
+ * « 21 déc. » ou « En retard » sans préciser qu'il s'agissait d'une tâche.
+ */
+export function origineEcheance(d: Dossier, taches: Tache[], echeance: number | null): Tache | null {
+  if (echeance === null || d.echeance === echeance) return null;
+  return taches.find((t) => t.dossier === d.id && !estClos(t.avancement) && t.echeance === echeance) ?? null;
+}
+
 /** Mes dossiers, triés : ouverts d'abord, puis par prochaine échéance (sans date en dernier). */
 export function mesDossiers(dossiers: Dossier[], taches: Tache[], moi: number) {
   return dossiers

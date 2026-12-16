@@ -342,8 +342,13 @@ export function FicheDossier({ id }: { id: number }) {
                     {peutVoirFil(m.moi, d, m.agents, t) && (
                       <BoutonDiscussion libelle={`Discussion de la tâche « ${t.titre} »`} {...compter(cleFil("Taches", t.id))} onClick={() => setFil({ cle: cleFil("Taches", t.id), titre: t.titre, tache: t })} />
                     )}
-                    <BadgeEcheance echeance={t.echeance} clos={estClos(affichee)} jour={jour} court />
-                    <ChampDate libelle={`Échéance de « ${t.titre} »`} valeur={t.echeance} desactive={!modifiable} onEnregistrer={(v) => void modifierTache(t, { Echeance: v })} />
+                    <ChampDate
+                      libelle={`Échéance de « ${t.titre} »`}
+                      valeur={t.echeance}
+                      desactive={!modifiable}
+                      affichage={<BadgeEcheance echeance={t.echeance} clos={estClos(affichee)} jour={jour} court />}
+                      onEnregistrer={(v) => void modifierTache(t, { Echeance: v })}
+                    />
                   </div>
                 </li>
               );
@@ -554,7 +559,8 @@ function Jalons({
               <div className="tache__echeance">
                 {modifiable && <BoutonContexteLocal dossier={d.id} jalon={j.id} titre={j.titre} />}
                 {voitDiscussion && <BoutonDiscussion libelle={`Discussion du jalon « ${j.titre} »`} {...compter(cleFil("Jalons", j.id))} onClick={() => onDiscussion(j)} />}
-                <ChampDate libelle={`Date du jalon « ${j.titre} »`} valeur={j.date} desactive={!modifiable} onEnregistrer={(v) => void modifier(j, { Date: v })} />
+                {/* La date se lit déjà à gauche, en grand : ici, seulement l'icône qui la change. */}
+                <ChampDate libelle={`Date du jalon « ${j.titre} »`} valeur={j.date} desactive={!modifiable} affichage={null} onEnregistrer={(v) => void modifier(j, { Date: v })} />
                 {modifiable &&
                   (aSupprimer === j.id ? (
                     <span className="confirmation">

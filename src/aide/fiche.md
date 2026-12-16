@@ -56,7 +56,9 @@ Pour un dossier **annuel**, le bouton **Préparer l'édition suivante** crée le
 
 ## Tâches {#taches}
 
-Découpez le dossier en étapes concrètes : une ligne en bas de la liste suffit (titre, échéance facultative). Chaque tâche a son avancement, son responsable, son échéance, ses situations et sa propre discussion.
+Découpez le dossier en étapes concrètes : une ligne en bas de la liste suffit (titre, échéance facultative). Chaque tâche a son avancement, son responsable, son échéance, ses situations et sa propre discussion. Pour changer l'échéance d'une tâche, cliquez sur sa pastille de date : le calendrier s'ouvre. Pour un jalon, c'est la petite icône de calendrier à droite de la ligne.
+
+Sur les cartes des dossiers, la date est la plus proche à venir : celle du dossier, ou celle d'une de ses tâches. Dans ce cas, la pastille commence par « Tâche » (« Tâche · 21 déc. », « Tâche en retard »), et le nom de la tâche s'affiche au survol.
 
 ## Jalons {#jalons}
 

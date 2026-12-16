@@ -191,7 +191,7 @@ function CartePeriode({ periode: p }: { periode: Periode }) {
       </span>
       {alertes > 0 ? (
         <span className="carte-periode__alerte">
-          <span className="fr-icon-warning-line fr-icon--xs" aria-hidden="true" /> Moins de {seuil} présents sur {alertes} demi-journée{alertes > 1 ? "s" : ""}
+          <span className="fr-icon-warning-line fr-icon--xs" aria-hidden="true" /> {alertes} demi-journée{alertes > 1 ? "s" : ""} {seuil > 1 ? `avec moins de ${seuil} personnes présentes` : "sans personne présente"}
         </span>
       ) : (
         <span className="carte-periode__ok">

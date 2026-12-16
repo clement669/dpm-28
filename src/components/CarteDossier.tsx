@@ -10,7 +10,7 @@ import { Agent, nomAgent, trouverAgent } from "../lib/agents";
 import { nonLusDuDossier } from "../lib/discussions";
 import { etiquettesAffichees } from "../lib/etiquettes";
 import { PuceEtiquette } from "./Etiquette";
-import { dossierClos, Implication, progression } from "../lib/dossiers";
+import { dossierClos, Implication, origineEcheance, progression } from "../lib/dossiers";
 import { PastilleMeteo } from "./Meteo";
 import { Avatar } from "./Avatar";
 import { BadgeAvancement, BadgeBureau, BadgeEcheance, BarreProgression } from "./Badges";
@@ -58,7 +58,7 @@ export function CarteDossier({ dossier: d, taches, echeance, jour, implication, 
         <BadgeBureau bureau={d.bureauPilote} />
         {d.type !== "Ponctuel" && <span className="badge badge--neutre">{d.type}</span>}
         {appui && <span className="badge badge--appui">{appui}</span>}
-        <BadgeEcheance echeance={echeance} clos={clos} jour={jour} court />
+        <BadgeEcheance echeance={echeance} clos={clos} jour={jour} court tache={origineEcheance(d, m.taches, echeance)?.titre} />
       </div>
       {etiquettes.length > 0 && (
         <div className="carte-dossier__badges">

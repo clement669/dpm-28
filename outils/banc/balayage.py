@@ -13,7 +13,7 @@ que soit le réglage enregistré au banc.
 """
 import asyncio, sys, json
 from pathlib import Path
-sys.path.insert(0, "/home/user/dpm-28/outils/banc")
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # 0.87.0 : où que le dépôt soit cloné
 from playwright.async_api import async_playwright
 from sources import CHROME, sources
 PORT = sys.argv[1]; W=int(sys.argv[2]); H=int(sys.argv[3]); THEME=sys.argv[4]; TAG=sys.argv[5]

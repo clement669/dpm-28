@@ -42,7 +42,7 @@ describe("indicateurs", () => {
     const clos = datesDeCloture(h);
     const ds = [dossier(1, { avancement: "Terminé", echeance: AUJ - 5 * J }), dossier(2, { avancement: "Abandonné", echeance: AUJ - 10 * J })];
     const ts = [tache(3, 1, { avancement: "Terminé", echeance: AUJ - 3 * J })];
-    expect(echeancesTenues(ds, ts, clos, [AUJ - 30 * J, MAINTENANT])).toEqual({ tenues: 1, total: 2 });
+    expect(echeancesTenues(ds, ts, clos, [AUJ - 30 * J, MAINTENANT])).toEqual({ tenues: 1, total: 2, ouvertes: 0 });
   });
 
   it("répartissent le temps par famille, borné à la période", () => {

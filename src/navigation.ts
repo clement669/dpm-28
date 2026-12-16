@@ -70,7 +70,7 @@ export function lireRoute(hash: string): Route {
   if (morceaux[0] === "mes-dossiers") return { page: "mes-dossiers" };
   // Un numéro négatif : dossier créé hors ligne, pas encore enregistré dans Grist (lot 12).
   if (morceaux[0] === "dossiers" && Number.isInteger(Number(morceaux[1])) && Number(morceaux[1]) !== 0) return { page: "dossier", id: Number(morceaux[1]) };
-  if (morceaux[0] === "bureaux" && (morceaux[1] === "1D" || morceaux[1] === "2D")) return { page: "bureau", bureau: morceaux[1] };
+  if (morceaux[0] === "bureaux" && (morceaux[1] === "1D" || morceaux[1] === "2D" || morceaux[1] === "Division")) return { page: "bureau", bureau: morceaux[1] };
   if (morceaux[0] === "division") return { page: "division" };
   if (morceaux[0] === "pilotage" && Number(morceaux[1]) > 0) return { page: "pilotage-agent", id: Number(morceaux[1]) };
   if (morceaux[0] === "pilotage") return { page: "pilotage" };

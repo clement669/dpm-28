@@ -6,14 +6,19 @@
  */
 import { dateCourte, echeanceRelative, statutEcheance } from "../lib/dates";
 
-export function BadgeEcheance({ echeance, clos, jour, court = false }: { echeance: number | null; clos: boolean; jour: number; court?: boolean }) {
+/**
+ * `tache` (0.87.0, §DOSSIERS-ORIGINE-ECHEANCE) : le titre de la tâche dont vient la date, quand ce
+ * n'est pas l'échéance du dossier ; la pastille le dit (« Tâche · 21 déc. », « Tâche en retard »).
+ */
+export function BadgeEcheance({ echeance, clos, jour, court = false, tache }: { echeance: number | null; clos: boolean; jour: number; court?: boolean; tache?: string }) {
   const statut = statutEcheance(echeance, clos, jour);
   if (statut === "aucune" || echeance === null) return court ? null : <span className="badge badge--neutre">Sans échéance</span>;
   const classe = { retard: "badge--retard", proche: "badge--proche", ok: "badge--neutre", close: "badge--neutre", aucune: "" }[statut];
   const relatif = echeanceRelative(echeance, jour);
-  const texte = statut === "retard" ? `En retard · ${dateCourte(echeance, jour)}` : `${dateCourte(echeance, jour)}${statut === "proche" ? ` · ${relatif}` : ""}`;
+  const date = `${dateCourte(echeance, jour)}${statut === "proche" ? ` · ${relatif}` : ""}`;
+  const texte = statut === "retard" ? `${tache ? "Tâche en retard" : "En retard"} · ${dateCourte(echeance, jour)}` : tache ? `Tâche · ${date}` : date;
   return (
-    <span className={`badge ${classe}`} title={`Échéance : ${relatif}`}>
+    <span className={`badge ${classe}`} title={tache ? `Prochaine échéance : la tâche « ${tache} », ${relatif}` : `Échéance : ${relatif}`}>
       <span className="fr-icon-calendar-event-line fr-icon--xs" aria-hidden="true" /> {texte}
     </span>
   );

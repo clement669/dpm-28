@@ -48,7 +48,16 @@ export function Pilotage() {
   const jour = aujourdhui();
   const moi = m.moi!;
   const personnes = personnesEncadrees(moi, m.agents);
-  if (personnes.length === 0) return <p className="etat-vide etat-vide--grand">Cette page est réservée à l'encadrement.</p>;
+  // §PILOTAGE-RESERVE — 0.87.0 : l'état vide de la charte (icône, une phrase, une sortie), au lieu d'une ligne seule.
+  if (personnes.length === 0)
+    return (
+      <section className="bloc etat-vide-illustre fr-mt-4w">
+        <span className="etat-vide-illustre__icone fr-icon-team-line" aria-hidden="true" />
+        <p className="fr-mb-1w"><strong>Cette page sert à l'encadrement.</strong></p>
+        <p className="texte-discret fr-mb-2w">Elle montre, pour chaque personne encadrée, ses dossiers et ses coups de main. Vos propres dossiers sont dans « Mes dossiers ».</p>
+        <a className="fr-btn fr-btn--secondary" href="#/mes-dossiers">Voir mes dossiers</a>
+      </section>
+    );
   const perimetre = bureauxEncadres(moi).length === 3 ? "Division" : bureauxEncadres(moi).map((b) => `Bureau ${b}`).join(" et ");
 
   return (

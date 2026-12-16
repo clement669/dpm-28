@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1073 repères, en 138 domaines.
+1082 repères, en 139 domaines.
 
 ## ACADEMIE
 
@@ -505,6 +505,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§COURRIERS-WORD-POSITIONS` | Le texte d'un document Word, paragraphe par paragraphe, avec l'adresse | `src/lib/word.ts` |
 | `§COURRIERS-WORD-RECOLLER` | Rassemble dans une seule balise <w:t> chaque champ que Word a éparpillé. | `src/lib/word.ts` |
 
+## DATE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§DATE-JOUR-LOCAL` | 0.87.0 : la date du jour « AAAA-MM-JJ » à l'heure du poste. `toISOString()` la donne | `src/lib/dates.ts` |
+
 ## DATES
 
 | Repère | De quoi il s'agit | Fichier |
@@ -623,11 +629,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DOSSIERS-METEO` | La météo d'un dossier (☀️ ⛅ 🌧️) : un ressenti de l'équipe, jamais une note. | `src/components/Meteo.tsx` |
 | `§DOSSIERS-NOUVEAU` | La création d'un dossier ; l'encadrement peut le confier d'emblée à quelqu'un. | `src/components/NouveauDossier.tsx` |
 | `§DOSSIERS-NOUVEAU-DEPUIS` | Lot L : ce que l'on regardait en ouvrant « Nouveau dossier » (une fiche de | `src/components/NouveauDossier.tsx` |
+| `§DOSSIERS-ORIGINE-ECHEANCE` | 0.87.0 : la tâche qui donne sa « prochaine échéance » au dossier, ou null | `src/lib/dossiers.ts` |
 | `§DOSSIERS-REGLES` | Les règles de gestion autour des dossiers : implication, progression, | `src/lib/dossiers.ts` |
 | `§DOSSIERS-VOISINS` | Lot L (0.64.0) : les autres dossiers en cours qui citent le même établissement | `src/lib/voisins.ts` |
 | `§DOSSIERS-VOISINS-ENCART` | Lot L : l'encart « Dossiers voisins » d'un dossier (règles : §DOSSIERS-VOISINS). | `src/components/DossiersVoisins.tsx` |
 | `§DOSSIERS-VUE` | La vue commune à « Mes dossiers » et aux vues Bureau : filtres, affichage, et les dossiers. | `src/components/VueDossiers.tsx` |
 | `§DOSSIERS-VUE-BUREAU` | Les vues Bureau 1D et 2D : tous les dossiers pilotés par un bureau, ceux des autres en résumé. | `src/ecrans/VueBureau.tsx` |
+| `§DOSSIERS-VUE-DIVISION` | 0.87.0 : la troisième carte de l'État de la division mène aussi quelque part. | `src/ecrans/VueBureau.tsx` |
 
 ## DROITS
 
@@ -826,6 +834,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§INDICATEURS-CALCULS` | Les indicateurs (lot 6), tous calculés dans le widget à partir des tables | `src/lib/indicateurs.ts` |
 | `§INDICATEURS-PAGE` | La page des indicateurs : périmètre, période, et les graphiques. | `src/ecrans/Indicateurs.tsx` |
 | `§INDICATEURS-TEMPS` | Les jours de travail, d'attente interne et d'attente extérieure, sur une période. | `src/lib/indicateurs.ts` |
+| `§INDICATEURS-TENUES-OUVERTES` | 0.87.0 : comptent aussi, comme non tenues, les échéances de la période | `src/lib/indicateurs.ts` |
 
 ## INSTALLER
 
@@ -1143,6 +1152,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PILOTAGE-CALCULS` | Les calculs de la tour de contrôle (une carte par personne encadrée) et des vues | `src/lib/pilotage.ts` |
 | `§PILOTAGE-ETAT-DIVISION` | L'état de la division, ouvert à tous : chiffres par bureau et dossiers en retard, en résumé. | `src/ecrans/EtatDivision.tsx` |
 | `§PILOTAGE-PAGE` | La tour de contrôle de l'encadrement : une carte par personne, sa charge, ses alertes, ses coups de main. | `src/ecrans/Pilotage.tsx` |
+| `§PILOTAGE-RESERVE` | 0.87.0 : l'état vide de la charte (icône, une phrase, une sortie), au lieu d'une ligne seule. | `src/ecrans/Pilotage.tsx` |
 
 ## POSTE
 
@@ -1387,6 +1397,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§SAISIE-CONFLIT` | Depuis la version 0.18.1, le champ surveille les modifications venues d'ailleurs | `src/components/ChampTexte.tsx` |
 | `§SAISIE-DATE` | Un champ de date qui n'enregistre qu'une date plausible. | `src/components/ChampDate.tsx` |
+| `§SAISIE-DATE-PASTILLE` | 0.87.0 : au lieu du champ, ce qui montre déjà la date (une pastille | `src/components/ChampDate.tsx` |
 | `§SAISIE-TEXTE` | Un texte modifiable sur place : un clic, on écrit, Entrée enregistre, Échap annule. | `src/components/ChampTexte.tsx` |
 
 ## SAUVEGARDE
@@ -1524,6 +1535,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-ANNUAIRE-VUES` | Lot B : les vues Grille, Compacte et Tableau de l'annuaire (logiciel pour Windows). | `src/styles/app.css` |
 | `§STYLE-AVANCEMENT-CERCLE-ANNULATION` | Avancement + cercle d'annulation | `src/styles/app.css` |
 | `§STYLE-BADGES` | Badges | `src/styles/app.css` |
+| `§STYLE-BAISSE` | 0.87.0 : une baisse d'effectif n'est ni un retard ni une erreur ; le rouge leur est réservé (charte). | `src/styles/app.css` |
 | `§STYLE-BARRE-HAUT` | Barre du haut | `src/styles/app.css` |
 | `§STYLE-BLOCS` | Blocs | `src/styles/app.css` |
 | `§STYLE-BUREAUX-DIVISION-PILOTAGE` | Lot 2 : bureaux, division, pilotage, équipe, profil | `src/styles/app.css` |
@@ -1553,6 +1565,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-COURRIERS` | Lot 16 : la page des courriers, sa feuille A4, son ruban et ses étiquettes | `src/styles/app.css` |
 | `§STYLE-COURRIERS-SUGGESTIONS` | Version 0.18.1 : la palette, le sélecteur de champ, le modèle Word au clic, les conflits | `src/styles/app.css` |
 | `§STYLE-CURSEUR-TON` | Lot 7 : curseur de ton | `src/styles/app.css` |
+| `§STYLE-DATE-PASTILLE` | 0.87.0 : la pastille d'échéance qui ouvre le calendrier (§SAISIE-DATE-PASTILLE). | `src/styles/app.css` |
 | `§STYLE-DEMARRAGE-ERREUR` | Passe qualité (0.82.0) : l'écran d'échec au démarrage, au milieu de la fenêtre. | `src/styles/app.css` |
 | `§STYLE-DOCUMENTATION` | Lot 8 : documentation | `src/styles/app.css` |
 | `§STYLE-DOCUMENTS-DEPOT-DOSSIER` | 0.46.0 : la question avant de joindre tout un dossier déposé. | `src/styles/app.css` |
@@ -1717,6 +1730,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-82` | Version 0.82.0 (passe qualité) : l'aimant des boutons d'icône (§MATIERE-GESTES) et le chemin | `src/lib/lot082.test.ts` |
 | `§TESTS-0-85` | Version 0.85.0 : la perle des groupes de choix (§MATIERE-PISTES). | `src/lib/lot085.test.ts` |
 | `§TESTS-0-86` | Version 0.86.0 : le menu au clavier (§MENU-CLAVIER-CALCUL) et le geste qui range un | `src/lib/lot086.test.ts` |
+| `§TESTS-0-87` | Version 0.87.0 : des indicateurs qui disent vrai, et l'heure de Paris pour « aujourd'hui ». | `src/lib/lot087.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-LARGEUR-PAGE` | Version 0.83.1 : la largeur des pages sur grand écran (§LARGEUR-PAGE). | `src/lib/largeurPage.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |

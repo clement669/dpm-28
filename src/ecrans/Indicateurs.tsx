@@ -62,7 +62,7 @@ export function Indicateurs() {
     const nominatifs = new Set(dossiersNominatifs(m.moi, dossiers).map((d) => d.id));
     return {
       cles: chiffresCles(dossiers, jour, closLe, b),
-      tenues: echeancesTenues(dossiers, taches, closLe, b),
+      tenues: echeancesTenues(dossiers, taches, closLe, b, jour),
       temps: tempsParFamille(situations, b),
       interlocuteurs: interlocuteurs(situations, b),
       durees: dureesMoyennes(situations, b),
@@ -116,7 +116,13 @@ export function Indicateurs() {
         <Chiffre
           valeur={pct === null ? "—" : `${pct} %`}
           libelle="Échéances tenues"
-          detail={historique === null ? "Calcul…" : calc.tenues.total ? `${calc.tenues.tenues} sur ${calc.tenues.total} terminées sur la période` : "Aucun élément terminé avec échéance sur la période"}
+          detail={
+            historique === null
+              ? "Calcul…"
+              : calc.tenues.total
+                ? `${calc.tenues.tenues} tenue${calc.tenues.tenues > 1 ? "s" : ""} sur ${calc.tenues.total}${calc.tenues.ouvertes ? ` · ${calc.tenues.ouvertes} encore ouverte${calc.tenues.ouvertes > 1 ? "s" : ""} après l'échéance` : " · terminées à temps"}`
+                : "Aucune échéance passée sur la période"
+          }
         />
       </div>
 

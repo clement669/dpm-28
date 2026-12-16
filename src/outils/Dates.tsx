@@ -6,6 +6,7 @@
  * comme pour les jalons d'un dossier (§NUMERISATION-DATES), mais à copier en liste ou à mettre dans
  * son agenda (un fichier .ics, que l'agenda ouvre d'un double clic).
  */
+import { jourLocalIso } from "../lib/dates";
 import { useEffect, useState } from "react";
 import { Echeance, echeancesDuTexte } from "../lib/extraction";
 import { calendrierIcs } from "../lib/ics";
@@ -32,7 +33,7 @@ export default function Dates({ fichiers }: ProprietesOutil) {
     setChoix(null);
     void t.lancer(async (surAvance) => {
       const texte = await texteDuFichier(fichier, surAvance);
-      const aujourdhui = new Date().toISOString().slice(0, 10);
+      const aujourdhui = jourLocalIso(); // §DATE-JOUR-LOCAL
       setChoix(echeancesDuTexte(texte).map((e) => ({ ...e, garder: e.date >= aujourdhui })));
     });
   }, [fichier]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -11,7 +11,7 @@ import { classeBureau } from "../components/CarteDossier";
 import { useMagasin } from "../donnees/magasin";
 import { nomAgent } from "../lib/agents";
 import { aujourdhui, joursEntre } from "../lib/dates";
-import { dossierClos, prochaineEcheance } from "../lib/dossiers";
+import { dossierClos, origineEcheance, prochaineEcheance } from "../lib/dossiers";
 import { chiffresParBureau } from "../lib/pilotage";
 import { BUREAUX_PILOTES } from "../lib/referentiels";
 import { PastilleMeteo } from "../components/Meteo";
@@ -44,7 +44,7 @@ export function EtatDivision() {
         {chiffres.map((c) => (
           <section key={c.bureau} className={`chiffres chiffres--${classeBureau(c.bureau)}`}>
             <h2 className="chiffres__titre">
-              {c.bureau === "Division" ? NOMS[c.bureau] : <a href={`#/bureaux/${c.bureau}`}>{NOMS[c.bureau]}</a>}
+              <a href={`#/bureaux/${c.bureau}`}>{NOMS[c.bureau]}</a>
             </h2>
             <dl className="chiffres__liste">
               <div><dt>En cours</dt><dd>{c.ouverts}</dd></div>
@@ -67,7 +67,7 @@ export function EtatDivision() {
               return (
                 <li key={d.id}>
                   <a className="liste-semaine__lien" href={`#/dossiers/${d.id}`}>
-                    <BadgeEcheance echeance={e} clos={false} jour={jour} />
+                    <BadgeEcheance echeance={e} clos={false} jour={jour} tache={origineEcheance(d, m.taches, e)?.titre} />
                     <span className="liste-semaine__titre">{d.titre}</span>
                     <PastilleMeteo meteo={d.meteo} />
                     <BadgeBureau bureau={d.bureauPilote} />

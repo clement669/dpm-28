@@ -6,7 +6,7 @@ Les indicateurs sont calculés en direct, à partir des dossiers, des tâches, d
 
 ## Ce qu'on y trouve {#contenu}
 
-- **Chiffres clés** : dossiers ouverts, en retard, à échéance dans 7 jours, part des échéances tenues.
+- **Chiffres clés** : dossiers ouverts, en retard, à échéance dans 7 jours, part des échéances tenues. Ce dernier chiffre compte aussi, comme non tenues, les échéances déjà passées de la période sur des dossiers ou des tâches encore ouverts : il dit ainsi la même chose que le chiffre « En retard » à côté.
 - **Où passe le temps ?** : jours de travail, d'attente interne et d'attente extérieure ; les interlocuteurs qui nous font le plus attendre ; la durée moyenne de chaque situation.
 - **Délai moyen par étiquette** et **saisonnalité** de l'année scolaire.
 - **Dossiers sans mouvement** depuis 3 semaines et **charge par personne**, coups de main compris.

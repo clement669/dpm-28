@@ -6,6 +6,7 @@
  * jalons du dossier). Tout se lit sur le poste (§NUMERISATION) ; rien n'est créé sans qu'on l'ait
  * relu et coché.
  */
+import { jourLocalIso } from "../lib/dates";
 import { useEffect, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { Dossier, PieceJointe } from "../donnees/modele";
@@ -204,7 +205,7 @@ export function ChoixDates({ dossier, origine, echeances, onFermer, sansBoutons 
   const [choix, setChoix] = useState<Choix[]>(() => {
     // Les jalons du dossier (date Grist : secondes, minuit UTC), pour ne pas proposer deux fois le même.
     const deja = new Set(m.jalons.filter((j) => j.dossier === dossier.id && j.date !== null).map((j) => `${new Date(j.date! * 1000).toISOString().slice(0, 10)}|${j.titre.toLowerCase()}`));
-    const aujourdhui = new Date().toISOString().slice(0, 10);
+    const aujourdhui = jourLocalIso(); // §DATE-JOUR-LOCAL : en heure de Paris, pas de Greenwich
     return echeances.map((e) => ({ ...e, garder: e.date >= aujourdhui && !deja.has(`${e.date}|${e.titre.toLowerCase()}`) }));
   });
   const [fait, setFait] = useState(0);

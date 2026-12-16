@@ -15,6 +15,15 @@ export function aujourdhui(maintenant = new Date()): number {
   return Date.UTC(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate()) / 1000;
 }
 
+/**
+ * §DATE-JOUR-LOCAL — 0.87.0 : la date du jour « AAAA-MM-JJ » à l'heure du poste. `toISOString()` la donne
+ * en heure de Greenwich : entre minuit et 1 h (2 h l'été), elle valait la veille.
+ */
+export function jourLocalIso(maintenant = new Date()): string {
+  const deux = (n: number) => String(n).padStart(2, "0");
+  return `${maintenant.getFullYear()}-${deux(maintenant.getMonth() + 1)}-${deux(maintenant.getDate())}`;
+}
+
 export function joursEntre(debut: number, fin: number): number {
   return Math.round((fin - debut) / JOUR);
 }

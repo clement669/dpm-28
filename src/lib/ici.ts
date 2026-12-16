@@ -47,7 +47,10 @@ const PAGES: Record<string, string> = {
 /** Le titre de la page : son nom connu, ou son premier grand titre, sinon le nom de l'outil. */
 function titrePage(): string {
   const page = lireRoute(window.location.hash).page;
-  if (page === "bureau") return `Bureau ${(lireRoute(window.location.hash) as { bureau: string }).bureau}`;
+  if (page === "bureau") {
+    const bureau = (lireRoute(window.location.hash) as { bureau: string }).bureau;
+    return bureau === "Division" ? "Dossiers de la division" : `Bureau ${bureau}`;
+  }
   if (PAGES[page]) return PAGES[page];
   const h = document.querySelector("main h1, main .fr-h1, main .fr-h2, main h2");
   return (h?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 80);

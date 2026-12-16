@@ -21,9 +21,10 @@ export function VueBureau({ bureau }: { bureau: string }) {
     <>
       <div className="entete-page">
         <div>
-          <h1 className="titre-page">Bureau {bureau} <BoutonAide cible="dossiers#resume" /></h1>
+          <h1 className="titre-page">{bureau === "Division" ? "Dossiers de la division" : `Bureau ${bureau}`} <BoutonAide cible="dossiers#resume" /></h1>
           <p className="texte-discret fr-mb-0">
-            Les dossiers pilotés par le bureau du {bureau === "1D" ? "premier" : "second"} degré. Ceux dont vous n'êtes pas chargé s'affichent en résumé.
+            {/* §DOSSIERS-VUE-DIVISION — 0.87.0 : la troisième carte de l'État de la division mène aussi quelque part. */}
+            {bureau === "Division" ? "Les dossiers pilotés directement par la division." : `Les dossiers pilotés par le bureau du ${bureau === "1D" ? "premier" : "second"} degré.`} Ceux dont vous n'êtes pas chargé s'affichent en résumé.
           </p>
         </div>
       </div>

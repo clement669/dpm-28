@@ -332,6 +332,9 @@ async def main():
         await page.wait_for_timeout(500)
         await capturer("messagerie")
         await w.locator(".tchat-fenetre__action.fr-icon-subtract-line").click()
+        # 0.87.0 : depuis la 0.86.0, la messagerie restée ouverte se rouvre au lancement ; on l'oublie ici,
+        # sans quoi elle couvre les captures suivantes (et le bouton « Filtres » de la carte scolaire).
+        await w.locator("body").evaluate("() => localStorage.removeItem('dpm-tchat-ouverte')")
         await ouvrir("&theme=sombre")
         await capturer("theme-sombre")
         await ouvrir("&role=Chef%20de%20division&bureau=Division")

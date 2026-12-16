@@ -6,6 +6,26 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.87.0 — des indicateurs qui disent vrai, et des finitions (16 décembre 2026)
+
+- **Échéances tenues** (Indicateurs) : le pourcentage compte aussi, comme non tenues, les échéances déjà
+  passées de dossiers ou de tâches encore ouverts. Il affichait « 100 % » à côté de « 2 en retard », parce
+  qu'un dossier en retard et toujours ouvert n'entrait pas dans le calcul. Le détail le dit : « 3 tenues
+  sur 7 · 4 encore ouvertes après l'échéance ».
+- **Cartes des dossiers** : quand la date affichée est celle d'une tâche et non celle du dossier, la
+  pastille le dit (« Tâche · 21 déc. », « Tâche en retard ») et le nom de la tâche s'affiche au survol.
+  Même chose dans la liste des retards de l'État de la division.
+- **Tâches et jalons** : la date ne s'écrit plus deux fois sur la ligne. On clique sur la pastille d'une
+  tâche pour ouvrir le calendrier ; pour un jalon, sur la petite icône de calendrier.
+- **Carte scolaire et annuaire** : une baisse d'effectifs s'affiche en bleu et plus en rouge, que la charte
+  réserve aux retards et aux erreurs.
+- **État de la division** : la carte « Division » mène, comme celles des bureaux, à ses dossiers.
+- **Pilotage** : la page réservée à l'encadrement explique à quoi elle sert et propose « Voir mes dossiers ».
+- **Congés** : « 2 demi-journées avec moins de 2 personnes présentes » remplace une phrase qui se lisait mal.
+- La date du jour se calcule à l'heure du poste : entre minuit et 1 h, elle valait la veille à deux endroits
+  (dates proposées à partir d'un document joint, outil Dates et délais).
+- Logiciel pour Windows (0.14.27) : mêmes nouveautés.
+
 ## 0.86.0 — le clavier et les panneaux latéraux (15 décembre 2026)
 
 - **Le clavier reste dans ce qui est ouvert** : dans les panneaux latéraux (fiche de l'annuaire,
