@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1089 repères, en 140 domaines.
+1094 repères, en 142 domaines.
 
 ## ACADEMIE
 
@@ -360,6 +360,14 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§COMPLETION-CHAMPS` | La suite proposée par Albert dans les zones de texte de tout l'outil (descriptions, | `src/poste/CompletionChamps.tsx` |
 | `§COMPLETION-EDITEUR` | La suite proposée par Albert, en gris après le curseur, dans les éditeurs (Rédiger, | `src/components/ExtensionCompletion.ts` |
+
+## CONDITIONNELLES
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§CONDITIONNELLES` | Le mot de la condition dans l'observation : « ouverture conditionnelle Ph2 », | `src/lib/mesuresDecidees.ts` |
+| `§CONDITIONNELLES-ARRETE` | La ligne qu'une conditionnelle tranchée met dans l'arrêté du constat de | `src/lib/mesuresDecidees.ts` |
+| `§CONDITIONNELLES-CONSTAT` | La décision que propose le constat de rentrée pour une conditionnelle en | `src/lib/mesuresDecidees.ts` |
 
 ## CONGES
 
@@ -957,6 +965,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MESSAGERIE-SONDAGE` | Version 0.28.3 (lot 17c) : les sondages, et les événements planifiés. | `src/components/messagerie/Sondage.tsx` |
 | `§MESSAGERIE-TACHE` | Version 0.28.2 (lot 17c) : un message devient une tâche. | `src/components/messagerie/VersTache.tsx` |
 | `§MESSAGERIE-TEXTE-FORMATE` | 0.29.2 : la mise en forme légère d'un message, à l'affichage. | `src/components/messagerie/ConversationTchat.tsx` |
+
+## MESURES
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§MESURES-DECIDEES` | Version 0.89.0 (piste 3) : les mesures de carte scolaire décidées, une par | `src/lib/mesuresDecidees.ts` |
 
 ## MINI
 
@@ -1762,6 +1776,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-LOT8` | Tests du lot 8 : la documentation intégrée (articles, ancres, captures, liens). | `src/lib/lot8.test.ts` |
 | `§TESTS-LOT9` | Tests du lot 9 : classeur Excel, export, archives, usage anonyme et erreurs. | `src/lib/lot9.test.ts` |
 | `§TESTS-MARQUE` | Le nom et l'icône propres à un document. | `src/lib/marque.test.ts` |
+| `§TESTS-MESURES-DECIDEES` | Les mesures décidées, leurs phases et les conditionnelles (données fictives). | `src/lib/mesuresDecidees.test.ts` |
 | `§TESTS-POSTE` | Tests du logiciel du poste : lecture de l'adresse du document, verdict des vérifications. | `src/lib/poste.test.ts` |
 | `§TESTS-PROTECTION` | Reconnaître une base de l'outil (même en retard) et vérifier le mot de passe. | `src/grist/protection.test.ts` |
 | `§TESTS-REPERES` | Garde-fou des repères « § » : chacun est unique, et la table docs/REPERES.md | `src/lib/reperes.test.ts` |

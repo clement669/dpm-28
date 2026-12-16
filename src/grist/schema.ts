@@ -1022,6 +1022,43 @@ export const TABLE_SOUTIENS: DefTable = {
   ],
 };
 
+/**
+ * 0.89.0 : les mesures de carte scolaire décidées (§MESURES-DECIDEES), une par ligne : postes et
+ * décharges, phase, conditionnelles et leur levée au constat. Lue par l'arrêté (§ARRETE).
+ */
+export const TABLE_MESURES: DefTable = {
+  id: "MesuresCarteScolaire",
+  colonnes: [
+    /** La rentrée de la mesure, « 2026-2027 ». */
+    { id: "Rentree", type: "Text" },
+    { id: "UAI", type: "Text" },
+    { id: "Libelle", type: "Text" },
+    /** poste-pre | poste-ele | decharge-direction | decharge-exceptionnelle | decharge-ter. */
+    { id: "Nature", type: "Text" },
+    /** Signée : +1, −1 ; la fraction imprimée pour une décharge. */
+    { id: "Quantite", type: "Numeric" },
+    { id: "Rang", type: "Int" },
+    { id: "ClassesApres", type: "Int" },
+    { id: "DechargeApres", type: "Numeric" },
+    { id: "Observation", type: "Text" },
+    /** ph1 | ph2 | rentree. */
+    { id: "Phase", type: "Text" },
+    { id: "Conditionnelle", type: "Bool" },
+    { id: "Condition", type: "Text" },
+    { id: "Seuil", type: "Numeric" },
+    { id: "DejaArretee", type: "Bool" },
+    /** proposee | votee | levee | annulee. */
+    { id: "Statut", type: "Text" },
+    { id: "StatutLe", type: "Date" },
+    /** L'id de la mesure d'origine (une décharge qui suit une ouverture). */
+    { id: "MesureLiee", type: "Int" },
+    { id: "Commentaire", type: "Text" },
+    { id: "ModifieLe", type: "DateTime:Europe/Paris" },
+    { id: "ModifiePar", type: "Text" },
+    { id: "CreePar", type: "Text" },
+  ],
+};
+
 /** Ordre de création : une table est créée avant les colonnes qui y font référence. */
 /**
  * §SCHEMA-LISTE — Toutes les tables, dans l'ordre où l'installation les crée. Une nouvelle table s'ajoute
@@ -1085,6 +1122,7 @@ export const TABLES: DefTable[] = [
   TABLE_NAISSANCES,
   TABLE_AFFECTATIONS_SECTO,
   TABLE_SECTO_RUES,
+  TABLE_MESURES,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */
