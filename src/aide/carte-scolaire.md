@@ -367,11 +367,13 @@ L'onglet **Mesures** garde les mesures telles qu'elles sont présentées puis vo
 
 - **Reprendre des mesures simulées** inscrit d'un geste vos ouvertures et fermetures de l'onglet Projections, ou celles d'un [scénario](#scenarios), avec le rang du poste et les classes après la mesure. Une école déjà inscrite pour la même phase est laissée telle quelle.
 - **Ajouter une mesure** pour tout le reste (une décharge, une mesure décidée en séance) ; le crayon d'une ligne la modifie ou la supprime.
-- Chaque mesure a sa **phase** : la carte scolaire (phase 1), les ajustements de juin (phase 2) ou le constat de rentrée. Les boutons du haut filtrent par phase.
+- Chaque mesure a sa **phase** : la carte scolaire de la rentrée suivante (phase 1, en février), les ajustements de printemps (phase 2, vers avril) ou les ajustements d'après la rentrée de septembre (phase 3). Les boutons du haut filtrent par phase.
 
 ### Les mesures conditionnelles {#conditionnelles}
 
-Une mesure peut être **conditionnelle** : elle sera **levée** (elle devient ferme) ou **annulée** au constat de rentrée. Indiquez son seuil d'effectif (les élèves de l'école au constat) ou, si la condition est autre, écrivez-la en mots.
+Une mesure peut être **conditionnelle** : une ouverture conditionnelle **bloque un poste** pour des effectifs attendus mais incertains (de nouvelles familles annoncées par la mairie, par exemple), sans que la DPE y nomme encore d'enseignant. Elle sera **levée** (elle devient ferme) ou **annulée** quand les effectifs sont connus. Indiquez son seuil d'effectif (les élèves de l'école au constat) ou, si la condition est autre, écrivez-la en mots.
+
+Les chiffres du haut comptent les **postes bloqués** par les conditionnelles en attente et, une fois des annulations faites, les **postes libérés**, disponibles pour d'autres ajustements.
 
 Quand le constat de la rentrée est importé (onglet Écoles), un encart l'annonce : **Trancher les conditionnelles** compare l'effectif de chaque école au seuil et coche la décision qu'il propose (« 87 élèves au constat pour un seuil de 85 : la condition est remplie »). Rien n'est décidé seul : changez ce que vous voulez, puis enregistrez. « Plus tard » laisse une mesure en attente.
 

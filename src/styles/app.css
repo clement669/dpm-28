@@ -9301,6 +9301,7 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
   .md-form, .md-cond__champs { grid-template-columns: minmax(0, 1fr); }
   .md-attente, .md-trancher__ligne { flex-direction: column; align-items: stretch; }
 }
+.md-rendus { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; background: var(--background-contrast-green-menthe); color: var(--text-label-green-menthe); }
 
 /* 0.90.0 — §STYLE-SAISIE-DATE (§SAISIE-DATE-CHAMP) : le champ de date à la française et son calendrier.
    Le champ garde le creux des fr-input ; le message et le calendrier sont en verre léger (matiere.css). */

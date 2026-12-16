@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1138 repères, en 145 domaines.
+1139 repères, en 145 domaines.
 
 ## ACADEMIE
 
@@ -403,6 +403,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CONDITIONNELLES-ARRETE` | La ligne qu'une conditionnelle tranchée met dans l'arrêté du constat de | `src/lib/mesuresDecidees.ts` |
 | `§CONDITIONNELLES-CONSTAT` | La décision que propose le constat de rentrée pour une conditionnelle en | `src/lib/mesuresDecidees.ts` |
 | `§CONDITIONNELLES-FENETRE` | Trancher les conditionnelles au constat. Chaque mesure arrive avec la | `src/components/MesuresDecideesCS.tsx` |
+| `§CONDITIONNELLES-MOYENS` | Une ouverture conditionnelle bloque un moyen (un poste réservé, pas encore | `src/lib/mesuresDecidees.ts` |
 
 ## CONGES
 

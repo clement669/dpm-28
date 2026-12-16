@@ -5,7 +5,7 @@
  * §TESTS-MESURES-DECIDEES — Les mesures décidées, leurs phases et les conditionnelles (données fictives).
  */
 import { describe, expect, it } from "vitest";
-import { champsMesure, conditionnellesATrancher, ligneArreteRentree, MesureDecidee, observationProposee, partieArrete, propositionConstat, versMesure } from "./mesuresDecidees";
+import { champsMesure, conditionnellesATrancher, moyensConditionnels, ligneArreteRentree, MesureDecidee, observationProposee, partieArrete, propositionConstat, versMesure } from "./mesuresDecidees";
 
 const mesure = (p: Partial<MesureDecidee> = {}): MesureDecidee => ({
   ...versMesure({ id: 1, Rentree: "2026-2027", UAI: "0289999A", Libelle: "VILLE-SUR-EURE - École maternelle Les Tilleuls", Nature: "poste-pre", Quantite: 1, Rang: 6, ClassesApres: 6, Phase: "ph2", Statut: "votee" }),
@@ -57,6 +57,12 @@ describe("mesures décidées", () => {
     const f = mesure({ quantite: -1, conditionnelle: true, seuil: 120 });
     expect(propositionConstat(f, 125).decision).toBe("annulee");
     expect(propositionConstat(f, 110).decision).toBe("levee");
+  });
+
+  it("compte les postes bloqués par les conditionnelles et ceux que les annulations libèrent", () => {
+    const l = [mesure({ id: 1, conditionnelle: true }), mesure({ id: 2, conditionnelle: true, statut: "annulee" }), mesure({ id: 3, conditionnelle: true, statut: "levee" }), mesure({ id: 4, conditionnelle: true, quantite: -1 }), mesure({ id: 5 })];
+    expect(moyensConditionnels(l, 2026)).toEqual({ bloques: 1, liberes: 1 });
+    expect(observationProposee(mesure({ phase: "rentree", conditionnelle: true }))).toBe("6e poste (ouverture conditionnelle Ph3) - école à 6 classes");
   });
 
   it("ne garde à trancher que les conditionnelles en attente de la rentrée", () => {

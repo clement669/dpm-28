@@ -6,6 +6,18 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.92.1 — les trois phases et les postes que bloquent les conditionnelles (16 décembre 2026)
+
+- **Les trois phases**, telles que Clément les décrit : la carte scolaire de la rentrée suivante (Ph1, en
+  février), les ajustements de printemps (Ph2, vers avril) et les ajustements d'après la rentrée de
+  septembre (Ph3, qui remplace « constat de rentrée » ; les mesures déjà enregistrées gardent leur phase).
+  L'observation d'une conditionnelle de phase 3 dit « Ph3 ».
+- **Onglet Mesures** : « Postes bloqués (conditionnelles) » compte les postes réservés par les ouvertures
+  conditionnelles en attente (la DPE n'y nomme encore personne) ; « Postes libérés (annulations) » ceux
+  que les annulations ont rendus, pour d'autres ajustements. En tranchant les conditionnelles, l'outil dit
+  combien de postes les annulations cochées rendent.
+- Logiciel pour Windows (0.14.33) : mêmes nouveautés.
+
 ## 0.92.0 — l'arrêté des mesures et les courriers aux maires (16 décembre 2026)
 
 - **Carte scolaire, onglet Mesures, bouton « Arrêté et courriers »** : l'arrêté d'une rentrée et d'une

@@ -18,7 +18,7 @@ import type { Constat } from "../lib/constat";
 import { jourLocalIso } from "../lib/dates";
 import {
   ChampsMesure, LigneSimulee, MesureDecidee, NATURES, NatureMesure, PARTIES_ARRETE, PHASES, PartieArrete, PhaseMesure, PropositionConstat, STATUTS, StatutMesure,
-  champsMesure, conditionnellesATrancher, dejaArreteeParDefaut, estPoste, etatConditionnelle, libelleArrete, mesureVide, mesuresDepuisSimulation, observationDe,
+  champsMesure, conditionnellesATrancher, moyensConditionnels, dejaArreteeParDefaut, estPoste, etatConditionnelle, libelleArrete, mesureVide, mesuresDepuisSimulation, observationDe,
   observationProposee, partieArrete, versMesure,
 } from "../lib/mesuresDecidees";
 import type { Scenario } from "../lib/scenarios";
@@ -129,6 +129,7 @@ export function OngletMesures({ ecoles, constats, cible, simulees, scenarios, li
   const ouverts = dela.filter((m) => estPoste(m.nature) && m.quantite > 0 && m.statut !== "annulee").reduce((s, m) => s + m.quantite, 0);
   const fermes = dela.filter((m) => estPoste(m.nature) && m.quantite < 0 && m.statut !== "annulee").reduce((s, m) => s - m.quantite, 0);
   const decharges = dela.filter((m) => !estPoste(m.nature)).length;
+  const moyens = useMemo(() => moyensConditionnels(mesures, rentree), [mesures, rentree]);
   const fiche = (uai: string) => ecoles.find((e) => e.uai === uai);
 
   if (!charge) return <p className="etat-vide">Lecture des mesures…</p>;
@@ -212,10 +213,16 @@ export function OngletMesures({ ecoles, constats, cible, simulees, scenarios, li
               <span className="cs-chiffre__titre">Décharges</span>
               <span className="cs-chiffre__valeur">{nf(decharges)}</span>
             </div>
-            <div className="cs-chiffre">
-              <span className="cs-chiffre__titre">Conditionnelles en attente</span>
-              <span className="cs-chiffre__valeur">{nf(propositions.length)}</span>
+            <div className="cs-chiffre" title="Une ouverture conditionnelle réserve un poste, que la DPE ne pourvoit pas encore">
+              <span className="cs-chiffre__titre">Postes bloqués (conditionnelles)</span>
+              <span className="cs-chiffre__valeur">{nf(moyens.bloques)}</span>
             </div>
+            {moyens.liberes > 0 && (
+              <div className="cs-chiffre" title="Les ouvertures conditionnelles annulées rendent leur poste, pour d'autres ajustements">
+                <span className="cs-chiffre__titre">Postes libérés (annulations)</span>
+                <span className="cs-chiffre__valeur">{nf(moyens.liberes)}</span>
+              </div>
+            )}
           </div>
           {!visibles.length ? (
             <p className="etat-vide">Aucune mesure pour cette phase.</p>
@@ -489,6 +496,8 @@ function FenetreTrancher({ propositions, aConstat, rentree, fiche, onFait, onFer
   const { ecrire, envoi, erreur, email } = useEcriture(onFait);
   const [choix, setChoix] = useState<Record<number, Choix>>(() => Object.fromEntries(propositions.map((p) => [p.mesure.id, p.decision ?? "plus-tard"])));
   const decidees = propositions.filter((p) => choix[p.mesure.id] !== "plus-tard");
+  // Les postes que rendraient les ouvertures annulées, pour d'autres ajustements.
+  const rendus = propositions.filter((p) => choix[p.mesure.id] === "annulee" && estPoste(p.mesure.nature) && p.mesure.quantite > 0).reduce((s, p) => s + p.mesure.quantite, 0);
   const enregistrer = async () => {
     const jour = aujourdhui();
     const actions = decidees.map((p) => ["UpdateRecord", "MesuresCarteScolaire", p.mesure.id, champsMesure({ ...p.mesure, statut: choix[p.mesure.id] as StatutMesure, statutLe: jour }, email, false)]);
@@ -527,6 +536,14 @@ function FenetreTrancher({ propositions, aConstat, rentree, fiche, onFait, onFer
           );
         })}
       </ul>
+      {rendus > 0 && (
+        <p className="fr-text--sm md-rendus">
+          <span className="fr-icon-arrow-go-back-line fr-icon--sm" aria-hidden="true" />
+          <span>
+            {propositions.filter((p) => choix[p.mesure.id] === "annulee").length > 1 ? "Ces annulations rendent" : "Cette annulation rend"} <strong>{pluriel(rendus, "poste")}</strong>, disponible{rendus > 1 ? "s" : ""} pour d'autres ajustements.
+          </span>
+        </p>
+      )}
       <p className="fr-text--xs texte-discret">
         Lever une mesure la rend ferme ; l'annuler l'abandonne. L'arrêté de rentrée en tient compte : une mesure levée qui n'était pas encore arrêtée y entre, une mesure annulée déjà arrêtée y fait un retrait.
       </p>

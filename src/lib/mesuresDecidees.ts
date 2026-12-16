@@ -11,8 +11,8 @@
  * après la mesure, l'observation. Ce module est la seule source du modèle : l'arrêté (§ARRETE) et le
  * suivi des conditionnelles (§CONDITIONNELLES) le lisent tous deux.
  *
- * Une mesure est prise à une **phase** : la carte scolaire de février (Ph1), les ajustements de juin
- * (Ph2) ou le constat de rentrée. Une mesure conditionnelle porte sa condition (un seuil d'effectif,
+ * Une mesure est prise à une **phase** : la carte scolaire de la rentrée suivante (Ph1, en février),
+ * les ajustements de printemps (Ph2, vers avril) ou les ajustements d'après la rentrée de septembre (Ph3). Une mesure conditionnelle porte sa condition (un seuil d'effectif,
  * ou un texte libre) et se **lève** (elle devient ferme) ou s'**annule** au constat de rentrée.
  */
 
@@ -67,8 +67,9 @@ export const NATURES: { id: NatureMesure; nom: string; poste: boolean }[] = [
 ];
 export const PHASES: { id: PhaseMesure; nom: string; court: string }[] = [
   { id: "ph1", nom: "Carte scolaire (phase 1)", court: "Ph1" },
-  { id: "ph2", nom: "Ajustements de juin (phase 2)", court: "Ph2" },
-  { id: "rentree", nom: "Constat de rentrée", court: "Rentrée" },
+  { id: "ph2", nom: "Ajustements de printemps (phase 2)", court: "Ph2" },
+  // L'identifiant « rentree » reste (déjà enregistré) ; c'est la phase 3, les ajustements d'après la rentrée.
+  { id: "rentree", nom: "Ajustements de rentrée (phase 3)", court: "Ph3" },
 ];
 export const STATUTS: { id: StatutMesure; nom: string }[] = [
   { id: "proposee", nom: "Proposée" },
@@ -188,7 +189,7 @@ export function texteDecharge(d: number): string {
 export function motConditionnelle(m: Pick<MesureDecidee, "quantite" | "phase" | "statut" | "conditionnelle">): string {
   if (!m.conditionnelle) return "";
   const sens = m.quantite < 0 ? "fermeture" : "ouverture";
-  const ph = m.phase === "rentree" ? "" : ` ${PHASES.find((p) => p.id === m.phase)!.court}`;
+  const ph = ` ${PHASES.find((p) => p.id === m.phase)!.court}`;
   return `${sens} conditionnelle${ph}${m.statut === "annulee" ? " annulée" : ""}`;
 }
 
@@ -329,3 +330,19 @@ export const mesureVide = (rentree: number, phase: PhaseMesure = "ph1"): ChampsM
   rentree, uai: "", libelle: "", nature: "poste-ele", quantite: 1, rang: 0, classesApres: 0, dechargeApres: 0, observation: "",
   phase, conditionnelle: false, condition: "", seuil: 0, dejaArretee: dejaArreteeParDefaut(phase), statut: "proposee", statutLe: 0, mesureLiee: 0, commentaire: "",
 });
+
+/**
+ * §CONDITIONNELLES-MOYENS — Une ouverture conditionnelle bloque un moyen (un poste réservé, pas encore
+ * pourvu par la DPE) ; annulée, elle le rend, pour d'autres ajustements. Les postes bloqués par les
+ * conditionnelles en attente, et ceux que les annulations ont libérés, pour une rentrée.
+ */
+export function moyensConditionnels(mesures: MesureDecidee[], rentree: number): { bloques: number; liberes: number } {
+  let bloques = 0;
+  let liberes = 0;
+  for (const m of mesures) {
+    if (m.rentree !== rentree || !m.conditionnelle || !estPoste(m.nature) || m.quantite <= 0) continue;
+    if (etatConditionnelle(m).enAttente) bloques += m.quantite;
+    else if (m.statut === "annulee") liberes += m.quantite;
+  }
+  return { bloques, liberes };
+}
