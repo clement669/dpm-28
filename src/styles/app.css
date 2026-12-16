@@ -9265,6 +9265,8 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 @media (max-width: 48em) {
   .md-form, .md-cond__champs { grid-template-columns: minmax(0, 1fr); }
   .md-attente, .md-trancher__ligne { flex-direction: column; align-items: stretch; }
+}
+
 /* 0.90.0 — §STYLE-SAISIE-DATE (§SAISIE-DATE-CHAMP) : le champ de date à la française et son calendrier.
    Le champ garde le creux des fr-input ; le message et le calendrier sont en verre léger (matiere.css). */
 .saisie-date { position: relative; display: block; min-width: 9.5rem; }
