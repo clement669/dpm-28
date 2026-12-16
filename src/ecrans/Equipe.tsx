@@ -4,6 +4,7 @@
  *
  * §EQUIPE-PAGE — Gérer l'équipe : rôles, bureaux, administration, activation, horaires de la division.
  */
+import { ARRIVEE_PAR_DEFAUT } from "../hooks/useStatut";
 import { useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { Avatar } from "../components/Avatar";
@@ -129,12 +130,15 @@ export function Equipe() {
 
 /**
  * Horaires de la division : l'outil en tient compte pour ses messages (« Bientôt le week-end ! »
- * le vendredi à partir de 16 h, jamais « Bon week-end » avant l'heure de sortie).
+ * le vendredi à partir de 16 h, jamais « Bon week-end » avant l'heure de sortie) et, depuis la 0.88.0,
+ * pour le statut automatique (« Pas joignable » en dehors des horaires).
  */
 function HorairesDivision() {
   const m = useMagasin();
   const [ok, setOk] = useState("");
   const champs = [
+    // 0.88.0 : l'arrivée, pour le statut automatique (§STATUT-AUTO) ; chacun peut avoir les siens dans Mes réglages.
+    { cle: "HeureArrivee", libelle: "Heure d'arrivée (statut automatique)", defaut: ARRIVEE_PAR_DEFAUT },
     { cle: "HeureSortie", libelle: "Heure de sortie, du lundi au jeudi", defaut: HORAIRES_PAR_DEFAUT.sortie },
     { cle: "HeureSortieVendredi", libelle: "Heure de sortie, le vendredi", defaut: HORAIRES_PAR_DEFAUT.sortieVendredi },
   ];

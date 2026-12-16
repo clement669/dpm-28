@@ -8,7 +8,8 @@
  * carte ouvre sa fiche : ses dossiers en cours, ceux où elle prête main-forte, son courriel. Les
  * règles d'assemblage sont dans lib/organigramme.ts (§ORGANIGRAMME-REGLES).
  */
-import { statutEnCours, statutLisible } from "../lib/statut";
+import { useStatuts } from "../hooks/useStatut";
+import { statutLisible } from "../lib/statut";
 import { useMemo, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { Avatar } from "../components/Avatar";
@@ -95,6 +96,9 @@ function CarteOrganigramme({ agent: a, absent, nbDossiers, principal, moi, onOuv
 
 function FichePersonne({ agent: a, absent }: { agent: Agent; absent: boolean }) {
   const m = useMagasin();
+  // 0.88.0 : le statut affiché (§STATUT-AFFICHE) ; l'absence automatique, déjà dite plus bas, n'est pas répétée.
+  const statutBrut = useStatuts()(a);
+  const statut = statutBrut && !(statutBrut.auto && statutBrut.etat === "absence") ? statutBrut : null;
   const pilotes = m.dossiers.filter((d) => d.responsable === a.id && !estClos(d.avancement));
   const appui = m.dossiers.filter((d) => d.contributeurs.includes(a.id) && !estClos(d.avancement));
   return (
@@ -103,9 +107,9 @@ function FichePersonne({ agent: a, absent }: { agent: Agent; absent: boolean }) 
         <Avatar nom={nomAgent(a)} email={a.email} taille="xl" statut />
         <div>
           <p className="fr-mb-0">{a.bureaux.map((b) => <span key={b} className="badge-doux fr-mr-1v">{b === "Division" ? "Division" : `Bureau ${b}`}</span>)}</p>
-          {statutEnCours(a.statut) && (
+          {statut && (
             <p className="fr-text--sm fr-mt-1w fr-mb-0 statut-ligne">
-              <span className={`pastille-statut pastille-statut--${statutEnCours(a.statut)!.def.couleur}`} aria-hidden="true" /> {statutLisible(statutEnCours(a.statut)!)}
+              <span className={`pastille-statut pastille-statut--${statut.def.couleur}`} aria-hidden="true" /> {statutLisible(statut)}
             </p>
           )}
           {absent && <p className="fr-text--sm fr-mt-1w fr-mb-0"><span className="fr-icon-calendar-event-line fr-icon--sm" aria-hidden="true" /> {motAbsence(a).replace(/^./, (c) => c.toUpperCase())}</p>}

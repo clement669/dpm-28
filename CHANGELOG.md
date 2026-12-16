@@ -6,6 +6,23 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.88.0 — le statut automatique (16 décembre 2026)
+
+- **Le statut se met tout seul** quand personne n'en a choisi (souhait de Clément) : « Pas joignable » le
+  week-end, les jours fériés, les jours de fermeture du service et en dehors des horaires (« jusqu'à lundi
+  8 h »), « Absence » un jour de congé posé ou d'indisponibilité (jamais le motif), « En ligne » pendant
+  les horaires quand l'outil est ouvert. Outil fermé, rien ne s'affiche : jamais « déconnecté », jamais
+  « vu à 14 h 03 ». Il se voit partout où le statut se voyait (avatars, organigramme, messagerie,
+  Rechercher partout) ; dans le panneau de votre avatar, il est marqué « automatique ».
+- **Un statut choisi l'emporte toujours** (un samedi où l'on veut être joignable : « Disponible »), et un
+  nouveau statut au choix : « Pas joignable ».
+- **Mes réglages › Mon statut automatique** : un interrupteur pour tout, un par règle, et vos horaires s'ils
+  diffèrent de ceux de la division.
+- **Gérer l'équipe** : l'heure d'arrivée de la division (8 h par défaut), à côté des heures de sortie.
+- « En ligne » se lit dans la table Connexions, qui existait déjà : rien de nouveau n'est enregistré.
+- Le bouton « Indiquer un statut » retrouve son icône (elle n'existait pas dans le DSFR).
+- Logiciel pour Windows (0.14.28) : mêmes nouveautés.
+
 ## 0.87.0 — des indicateurs qui disent vrai, et des finitions (16 décembre 2026)
 
 - **Échéances tenues** (Indicateurs) : le pourcentage compte aussi, comme non tenues, les échéances déjà

@@ -30,7 +30,12 @@ async def main():
     async with async_playwright() as p:
         options = {"args": ["--lang=fr-FR"], **({"executable_path": os.environ["CHROME"]} if os.environ.get("CHROME") else {})}
         navigateur = await p.chromium.launch(**options)
-        page = await navigateur.new_page(viewport={"width": 1100, "height": 760}, locale="fr-FR", device_scale_factor=1)
+        page = await navigateur.new_page(viewport={"width": 1100, "height": 760}, locale="fr-FR", timezone_id="Europe/Paris", device_scale_factor=1)
+        # 0.88.0 : les captures se prennent à 10 h du jour, heure de Paris, quelle que soit l'heure réelle : le
+        # statut automatique (§STATUT-AUTO) et les messages d'accueil ne dépendent plus du moment du lancement.
+        import datetime
+        dix_heures = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=1))).replace(hour=10, minute=0, second=0, microsecond=0)
+        await page.clock.install(time=dix_heures)
         cadre = page.locator("#widget")
         # Lot 14 : sources de l'annuaire et fond de carte remplacés par des données fictives.
         fixtures = Path(__file__).resolve().parent.parent / "banc-essai" / "annuaire"

@@ -14,6 +14,7 @@
  * les conversations de la messagerie seulement les siennes, et par leur titre (rien n'est cherché
  * dans les messages ici : la loupe de la conversation s'en charge, sur le poste).
  */
+import { useStatuts } from "../hooks/useStatut";
 import { useMemo } from "react";
 import { rechercher as chercherAide } from "../aide";
 import { useMagasin } from "../donnees/magasin";
@@ -29,7 +30,7 @@ import { estClos } from "../lib/referentiels";
 import { lienRepere, listesVisibles, repereCommune, repereFiche } from "../lib/reperes";
 import { titreConversation } from "../lib/tchat";
 import { numeroter } from "../lib/registre";
-import { statutEnCours, statutLisible } from "../lib/statut";
+import { statutLisible } from "../lib/statut";
 import { bonusContexte, construireContexte, lireRecherches } from "../lib/contexteRecherche";
 import { aujourdhui, echeanceRelative, joursEntre } from "../lib/dates";
 import { lireJournal } from "../lib/reprendre";
@@ -108,6 +109,7 @@ export function score(mots: string[], titre: string, autres = ""): number {
  */
 export function useResultatsPartout(requete: string, fermer: () => void, remplir?: (texte: string) => void): ResultatPartout[] {
   const m = useMagasin();
+  const statutDe = useStatuts();
   const t = useMessagerie();
   const fiches = useFichesAnnuaire();
   const communes = useMemo(() => communesDe(fiches), [fiches]);
@@ -290,7 +292,7 @@ export function useResultatsPartout(requete: string, fermer: () => void, remplir
           id: `a-${a.id}`,
           groupe: "Collègues",
           titre: nomAgent(a),
-          detail: [statutEnCours(a.statut) ? statutLisible(statutEnCours(a.statut)!) : libelleRole(a), a.bureaux.join(", "), a.id !== moi.id && t?.statut === "pret" ? "Entrée : écrire un message" : ""].filter(Boolean).join(" · "),
+          detail: [statutDe(a) ? statutLisible(statutDe(a)!) : libelleRole(a), a.bureaux.join(", "), a.id !== moi.id && t?.statut === "pret" ? "Entrée : écrire un message" : ""].filter(Boolean).join(" · "),
           icone: "fr-icon-user-line",
           lancer:
             a.id !== moi.id && t?.statut === "pret"

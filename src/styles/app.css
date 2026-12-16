@@ -7394,6 +7394,11 @@ a.mention:hover { background: var(--background-action-low-blue-france-hover); }
 .avatar-statut--sm > .pastille-statut { width: 0.5625rem; height: 0.5625rem; right: -0.125rem; bottom: -0.125rem; }
 .avatar-statut--lg > .pastille-statut { width: 0.875rem; height: 0.875rem; }
 .avatar-statut--xl > .pastille-statut { width: 1.125rem; height: 1.125rem; right: 0.1rem; bottom: 0.1rem; box-shadow: 0 0 0 3px var(--background-default-grey); }
+/* §STYLE-STATUT-AUTO — 0.88.0 : la mention « automatique » du statut, et les horaires personnels de Mes réglages. */
+.mon-statut__auto { color: var(--text-mention-grey); font-size: 0.75rem; }
+.reglages-horaires { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-default-grey); }
+.reglages-horaires__champs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; }
+.reglages-horaires__champs .fr-input-group { margin: 0; width: 9rem; }
 .pastille-statut--vert { background: #18753c; }
 .pastille-statut--rouge { background: #ce0500; }
 .pastille-statut--violet { background: #a558a0; }

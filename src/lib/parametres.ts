@@ -10,6 +10,7 @@
  * anciens. Pour ajouter un réglage : un champ dans le type Parametres, sa valeur par défaut, et sa
  * lecture prudente dans lireParametres. Rien d'autre.
  */
+import { lireStatutAuto, ReglageStatutAuto, STATUT_AUTO_PAR_DEFAUT } from "./statut";
 import { LogicielPoste, lireLogiciels } from "./logiciel";
 import { lireWidgets, ReglagesWidgets, WIDGETS_PAR_DEFAUT } from "./widgets";
 import { EXPERIENCE_VIDE, Experience, lireExperience } from "./experience";
@@ -65,6 +66,8 @@ export interface Parametres {
   suggestions: boolean;
   /** Lot H (0.66.0) : les logiciels pour Windows de l'agent, leur signal de vie et l'appairage (§LOGICIEL-PROPOSER). */
   logiciels: LogicielPoste[];
+  /** 0.88.0 : le statut automatique (§STATUT-AUTO), tout activé par défaut. */
+  statutAuto: ReglageStatutAuto;
 }
 
 export const PARAMETRES_PAR_DEFAUT: Parametres = {
@@ -88,6 +91,7 @@ export const PARAMETRES_PAR_DEFAUT: Parametres = {
   versionVue: "",
   suggestions: true,
   logiciels: [],
+  statutAuto: STATUT_AUTO_PAR_DEFAUT,
 };
 
 const chaines = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
@@ -139,6 +143,7 @@ export function lireParametres(json: string): Parametres {
     },
     visite: brut.visite === true,
     suggestions: brut.suggestions !== false,
+    statutAuto: lireStatutAuto(brut.statutAuto),
     logiciels: lireLogiciels(brut.logiciels),
     avatar: lireAvatar(brut.avatar),
     theme: lireTheme(brut.theme),

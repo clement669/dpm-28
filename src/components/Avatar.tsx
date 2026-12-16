@@ -4,8 +4,9 @@
  *
  * §PERSONNALISATION-AVATAR — L'avatar d'une personne : celui qu'elle a choisi, ou celui tiré au sort à son arrivée.
  */
+import { useStatuts } from "../hooks/useStatut";
 import { useAgentsSiDispo, useAvatars } from "../donnees/magasin";
-import { statutEnCours, statutLisible } from "../lib/statut";
+import { statutLisible } from "../lib/statut";
 import { initiales } from "../lib/agents";
 import { avatarParDefaut, ReglageAvatar } from "../lib/personnalisation";
 
@@ -17,8 +18,9 @@ import { avatarParDefaut, ReglageAvatar } from "../lib/personnalisation";
 export function Avatar({ nom, email, taille = "md", reglage, statut = false }: { nom: string; email: string; taille?: "sm" | "md" | "lg" | "xl"; reglage?: ReglageAvatar; statut?: boolean }) {
   const avatars = useAvatars();
   const agents = useAgentsSiDispo();
-  // 0.29.1 : la pastille du statut choisi (§STATUT), là où l'appelant la demande.
-  const s = statut ? statutEnCours(agents?.find((x) => x.email.toLowerCase() === email.trim().toLowerCase())?.statut) : null;
+  // 0.29.1 : la pastille du statut choisi (§STATUT), là où l'appelant la demande ; 0.88.0 : ou l'automatique (§STATUT-AFFICHE).
+  const statutDe = useStatuts();
+  const s = statut ? statutDe(agents?.find((x) => x.email.toLowerCase() === email.trim().toLowerCase())) : null;
   const avatar = <AvatarSeul nom={nom} email={email} taille={taille} reglage={reglage} avatars={avatars} />;
   if (!s) return avatar;
   return (

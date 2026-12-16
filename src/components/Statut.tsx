@@ -5,8 +5,9 @@
  * §STATUT-CHOIX — Version 0.29.1 (lot 19) : choisir son statut, depuis son avatar.
  *
  * Dans le panneau « Mon profil » (clic sur son avatar, en haut à droite) : un statut parmi six, un
- * mot facultatif, et une fin. Rien n'est jamais choisi à votre place (§STATUT).
+ * mot facultatif, et une fin. 0.88.0 : sans statut choisi, l'automatique s'affiche, marqué comme tel (§STATUT-AUTO).
  */
+import { useStatuts } from "../hooks/useStatut";
 import { useEffect, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { HORAIRES_PAR_DEFAUT, lireHeure } from "../lib/moments";
@@ -21,6 +22,9 @@ export function MonStatut() {
     return () => window.clearInterval(t);
   }, []);
   const actuel = statutEnCours(moi?.statut);
+  // 0.88.0 (§STATUT-AUTO) : sans statut choisi, l'automatique, montré comme tel.
+  const affiche = useStatuts()(moi ?? undefined);
+  const automatique = !actuel && affiche?.auto ? affiche : null;
   const [ouvert, setOuvert] = useState(false);
   const [etat, setEtat] = useState<EtatStatut>(actuel?.etat ?? "reunion");
   const [mot, setMot] = useState(actuel?.mot ?? "");
@@ -53,8 +57,19 @@ export function MonStatut() {
               <button type="button" className="fr-link fr-text--sm" disabled={lecture || encours} onClick={() => void enregistrer("")}>Effacer</button>
             </span>
           </>
+        ) : automatique ? (
+          <>
+            <span className={`pastille-statut pastille-statut--${automatique.def.couleur} mon-statut__pastille`} aria-hidden="true" />
+            <span className="mon-statut__texte">
+              {statutLisible(automatique)}
+              <span className="mon-statut__auto"> · automatique (<a href="#/reglages">régler</a>)</span>
+            </span>
+            <span className="mon-statut__actions">
+              <button type="button" className="fr-link fr-text--sm" disabled={lecture} onClick={() => setOuvert(true)}>Choisir</button>
+            </span>
+          </>
         ) : (
-          <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary fr-icon-chat-smile-2-line fr-btn--icon-left mon-statut__ajouter" disabled={lecture} onClick={() => setOuvert(true)}>
+          <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary fr-icon-user-line fr-btn--icon-left mon-statut__ajouter" disabled={lecture} onClick={() => setOuvert(true)}>
             Indiquer un statut
           </button>
         )}

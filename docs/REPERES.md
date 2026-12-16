@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1082 repères, en 139 domaines.
+1089 repères, en 140 domaines.
 
 ## ACADEMIE
 
@@ -1218,6 +1218,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-TOAST-MAJ` | 0.55.0 : le toast des mises à jour, en haut à droite (0.55.2). Il entre en glissant, se | `src/poste/MiseAJour.tsx` |
 | `§POSTE-TRANSPORT` | Le second transport (§DONNEES-TRANSPORT) : Grist par la clé API, pour le logiciel | `src/poste/transportPoste.ts` |
 
+## PRESENCE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§PRESENCE` | Version 0.88.0 : qui a l'outil ouvert en ce moment, pour le statut automatique « En ligne » | `src/donnees/presence.ts` |
+
 ## PRESENTATION
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1346,6 +1352,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§REGLAGES-PAGE` | Mes réglages : apparence, affichage, messages, notifications, appels téléphoniques. | `src/ecrans/Reglages.tsx` |
 | `§REGLAGES-PARAMETRES` | Les réglages personnels de l'agent, rangés en JSON dans la colonne | `src/lib/parametres.ts` |
 | `§REGLAGES-PROFIL` | Mon profil : prénom, nom, accord des titres, anniversaire, avatar. | `src/ecrans/Profil.tsx` |
+| `§REGLAGES-STATUT-AUTO` | 0.88.0 : le statut automatique (§STATUT-AUTO). Tout est activé par défaut ; un | `src/ecrans/Reglages.tsx` |
 | `§REGLAGES-SUGGESTIONS` | Lot L : un seul interrupteur coupe toutes les suggestions. | `src/ecrans/Reglages.tsx` |
 
 ## REPERES
@@ -1512,7 +1519,10 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§STATUT` | Version 0.29.1 (lot 19) : le statut que chacun choisit, s'il le veut. | `src/lib/statut.ts` |
+| `§STATUT-AFFICHE` | Version 0.88.0 : le statut d'une personne tel qu'il s'affiche partout (avatar, | `src/hooks/useStatut.ts` |
+| `§STATUT-AUTO` | Version 0.88.0 : le statut automatique, quand rien n'est choisi. | `src/lib/statut.ts` |
 | `§STATUT-CHOIX` | Version 0.29.1 (lot 19) : choisir son statut, depuis son avatar. | `src/components/Statut.tsx` |
+| `§STATUT-EN-LIGNE` | « En ligne » ne se choisit pas : l'outil le constate (outil ouvert). | `src/lib/statut.ts` |
 
 ## STRUCTURES
 
@@ -1653,6 +1663,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-SITUATIONS` | Lot 5 : situations | `src/styles/app.css` |
 | `§STYLE-SOUVENIRS` | Lot L : les raccourcis de l'annuaire quand la recherche est vide. | `src/styles/app.css` |
 | `§STYLE-STATUT` | Version 0.29.1 : le statut choisi, en pastille sur l'avatar. | `src/styles/app.css` |
+| `§STYLE-STATUT-AUTO` | 0.88.0 : la mention « automatique » du statut, et les horaires personnels de Mes réglages. | `src/styles/app.css` |
 | `§STYLE-STRUCTURES` | 0.39.0 : la structure des classes dans le détail d'une projection. | `src/styles/app.css` |
 | `§STYLE-SUGGESTION` | Une suggestion se signale par un liseré de couleur qui tourne lentement autour | `src/styles/app.css` |
 | `§STYLE-SUPERPOSITION` | 0.43.0 : la courbe de contexte (naissances, logements), en pointillés ronds, sans points. | `src/styles/app.css` |
@@ -1731,6 +1742,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-85` | Version 0.85.0 : la perle des groupes de choix (§MATIERE-PISTES). | `src/lib/lot085.test.ts` |
 | `§TESTS-0-86` | Version 0.86.0 : le menu au clavier (§MENU-CLAVIER-CALCUL) et le geste qui range un | `src/lib/lot086.test.ts` |
 | `§TESTS-0-87` | Version 0.87.0 : des indicateurs qui disent vrai, et l'heure de Paris pour « aujourd'hui ». | `src/lib/lot087.test.ts` |
+| `§TESTS-0-88` | Version 0.88.0 : le statut automatique (§STATUT-AUTO) et la présence (§PRESENCE). | `src/lib/lot088.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-LARGEUR-PAGE` | Version 0.83.1 : la largeur des pages sur grand écran (§LARGEUR-PAGE). | `src/lib/largeurPage.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |

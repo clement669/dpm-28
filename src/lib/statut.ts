@@ -5,14 +5,16 @@
  * §STATUT — Version 0.29.1 (lot 19) : le statut que chacun choisit, s'il le veut.
  *
  * Décision du cadrage (lot 19) : un statut choisi par chacun, jamais une présence automatique.
- * L'outil ne déduit rien de l'activité de quiconque (ni « en ligne », ni « vu à 14 h 03 ») : sans
- * statut choisi, rien ne s'affiche. Un statut a une fin, choisie en même temps (dans une heure, ce
+ * 0.88.0 (décision de Clément, 15 déc. 2026) : un statut automatique s'affiche quand personne n'en a
+ * choisi (§STATUT-AUTO) : « Pas joignable » le week-end, les jours fériés et en dehors des horaires,
+ * « Absence » un jour de congé (jamais le motif), « En ligne » quand l'outil est ouvert. Chacun le règle ou
+ * le coupe dans Mes réglages, et un statut choisi l'emporte toujours. Toujours rien de type « vu à 14 h 03 ». Un statut a une fin, choisie en même temps (dans une heure, ce
  * soir, demain matin…) ; passé ce moment, il disparaît de lui-même, sans que personne n'ait à y
  * penser. Il est rangé dans la colonne Statut de la table Agents, en JSON :
  * { "etat": "reunion", "mot": "Commission jusqu'à midi", "jusqua": 1765000000 }.
  */
 
-export type EtatStatut = "disponible" | "reunion" | "concentration" | "deplacement" | "teletravail" | "absence";
+export type EtatStatut = "disponible" | "reunion" | "concentration" | "deplacement" | "teletravail" | "absence" | "pasJoignable";
 
 export interface DefStatut {
   id: EtatStatut;
@@ -31,7 +33,11 @@ export const STATUTS: DefStatut[] = [
   { id: "deplacement", libelle: "En déplacement", icone: "fr-icon-car-line", couleur: "orange", exemple: "Visite d'école à Lucé" },
   { id: "teletravail", libelle: "Télétravail", icone: "fr-icon-home-4-line", couleur: "bleu", exemple: "Joignable sur mon portable" },
   { id: "absence", libelle: "Absence", icone: "fr-icon-calendar-line", couleur: "gris", exemple: "De retour lundi" },
+  { id: "pasJoignable", libelle: "Pas joignable", icone: "fr-icon-moon-line", couleur: "gris", exemple: "Je reprends demain matin" },
 ];
+
+/** §STATUT-EN-LIGNE — « En ligne » ne se choisit pas : l'outil le constate (outil ouvert). */
+export const DEF_EN_LIGNE: DefStatut = { id: "disponible", libelle: "En ligne", icone: "fr-icon-checkbox-circle-line", couleur: "vert", exemple: "" };
 
 export interface Statut {
   etat: EtatStatut;
@@ -95,4 +101,98 @@ export function finsProposees(maintenant: Date, sortie = 17 * 60): { libelle: st
   if (vendredi.getTime() - maintenant.getTime() > 24 * 3600000) r.push({ libelle: "Jusqu'à la fin de la semaine", jusqua: s(vendredi) });
   r.push({ libelle: "Jusqu'à ce que je le change", jusqua: 0 });
   return r;
+}
+
+// ---------------------------------------------------------------------------
+// §STATUT-AUTO — Version 0.88.0 : le statut automatique, quand rien n'est choisi.
+
+/** Ce que chacun règle dans Mes réglages (tout activé par défaut). Les heures, en minutes ; null : celles de la division. */
+export interface ReglageStatutAuto {
+  actif: boolean;
+  /** Week-ends, jours fériés et fermetures du service : « Pas joignable ». */
+  joursNonOuvres: boolean;
+  /** Avant l'heure d'arrivée et après l'heure de sortie : « Pas joignable ». */
+  horsHoraires: boolean;
+  /** Un congé posé ou une indisponibilité : « Absence » (sans motif). */
+  absences: boolean;
+  /** L'outil ouvert : « En ligne ». */
+  enLigne: boolean;
+  arrivee: number | null;
+  sortie: number | null;
+}
+
+export const STATUT_AUTO_PAR_DEFAUT: ReglageStatutAuto = { actif: true, joursNonOuvres: true, horsHoraires: true, absences: true, enLigne: true, arrivee: null, sortie: null };
+
+/** Lit le réglage (JSON des paramètres), prudemment. */
+export function lireStatutAuto(v: unknown): ReglageStatutAuto {
+  const b = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  const heure = (x: unknown) => (typeof x === "number" && x > 0 && x < 24 * 60 ? Math.round(x) : null);
+  return {
+    actif: b.actif !== false,
+    joursNonOuvres: b.joursNonOuvres !== false,
+    horsHoraires: b.horsHoraires !== false,
+    absences: b.absences !== false,
+    enLigne: b.enLigne !== false,
+    arrivee: heure(b.arrivee),
+    sortie: heure(b.sortie),
+  };
+}
+
+/** Un statut tel qu'il s'affiche : choisi par la personne, ou automatique (auto). */
+export type StatutAffiche = Statut & { def: DefStatut; auto: boolean };
+
+export interface ContexteStatutAuto {
+  maintenant: Date;
+  reglage: ReglageStatutAuto;
+  /** Horaires de la division, en minutes. */
+  arrivee: number;
+  sortie: number;
+  sortieVendredi: number;
+  /** Le nom du jour fermé (« Week-end », « Noël », « Fermeture du service »), ou null pour un jour ouvré. */
+  jourFerme: (d: Date) => string | null;
+  /** Absente ou absent ce jour : la demi-journée concernée, ou null. */
+  absence: { matin: boolean; apresMidi: boolean } | null;
+  /** L'outil est ouvert sur au moins un poste de la personne. */
+  enLigne: boolean;
+}
+
+/** Le prochain moment où la personne est de nouveau là : la prochaine arrivée un jour ouvré. */
+function prochaineArrivee(c: ContexteStatutAuto, arrivee: number): number {
+  const d = new Date(c.maintenant.getFullYear(), c.maintenant.getMonth(), c.maintenant.getDate(), Math.floor(arrivee / 60), arrivee % 60);
+  if (d.getTime() <= c.maintenant.getTime()) d.setDate(d.getDate() + 1);
+  for (let i = 0; i < 40 && c.jourFerme(d); i++) d.setDate(d.getDate() + 1);
+  return Math.floor(d.getTime() / 1000);
+}
+
+/** Le statut automatique d'une personne, ou null (rien à dire). */
+export function statutAutomatique(c: ContexteStatutAuto): StatutAffiche | null {
+  const r = c.reglage;
+  if (!r.actif) return null;
+  const def = (id: EtatStatut) => STATUTS.find((x) => x.id === id)!;
+  const arrivee = r.arrivee ?? c.arrivee;
+  const vendredi = c.maintenant.getDay() === 5;
+  const sortie = r.sortie ?? (vendredi ? c.sortieVendredi : c.sortie);
+  const minutes = c.maintenant.getHours() * 60 + c.maintenant.getMinutes();
+  const ferme = c.jourFerme(c.maintenant);
+  if (ferme && r.joursNonOuvres) return { etat: "pasJoignable", mot: ferme, jusqua: prochaineArrivee(c, arrivee), def: def("pasJoignable"), auto: true };
+  if (!ferme && r.absences && c.absence) {
+    const matin = minutes < 12 * 60 + 30;
+    if (matin ? c.absence.matin : c.absence.apresMidi) {
+      // Absente le matin seulement : de retour à 13 h 30 ; sinon, à la prochaine arrivée.
+      const retour = matin && !c.absence.apresMidi
+        ? Math.floor(new Date(c.maintenant.getFullYear(), c.maintenant.getMonth(), c.maintenant.getDate(), 13, 30).getTime() / 1000)
+        : 0;
+      return { etat: "absence", mot: "", jusqua: retour, def: def("absence"), auto: true };
+    }
+  }
+  if (!ferme && r.horsHoraires && (minutes < arrivee || minutes >= sortie))
+    return { etat: "pasJoignable", mot: "En dehors des horaires", jusqua: prochaineArrivee(c, arrivee), def: def("pasJoignable"), auto: true };
+  if (r.enLigne && c.enLigne) return { etat: "disponible", mot: "", jusqua: 0, def: DEF_EN_LIGNE, auto: true };
+  return null;
+}
+
+/** Le statut à afficher : celui que la personne a choisi l'emporte toujours ; sinon l'automatique. */
+export function statutAffiche(brut: string | undefined, auto: () => StatutAffiche | null, maintenant = Date.now() / 1000): StatutAffiche | null {
+  const choisi = statutEnCours(brut, maintenant);
+  return choisi ? { ...choisi, auto: false } : auto();
 }

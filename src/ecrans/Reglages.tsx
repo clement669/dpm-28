@@ -5,6 +5,9 @@
  * §REGLAGES-PAGE — Mes réglages : apparence, affichage, messages, notifications, appels téléphoniques.
  */
 import { useMagasin } from "../donnees/magasin";
+import { ARRIVEE_PAR_DEFAUT } from "../hooks/useStatut";
+import { ecrireHeure, HORAIRES_PAR_DEFAUT, lireHeure } from "../lib/moments";
+import { ReglageStatutAuto } from "../lib/statut";
 import { choisirPrefixeSortie, usePrefixeSortie } from "../technique/telephone";
 import { BoutonAide } from "../components/Aide";
 import { genreDe, rendre } from "../lib/accueil";
@@ -166,6 +169,8 @@ export function Reglages() {
           </li>
         </ul>
       </section>
+
+      <SectionStatutAuto />
 
       <SectionMessagerie />
 
@@ -366,6 +371,82 @@ function SectionMessagerie() {
         <p className="fr-text--sm fr-mt-1w" role="status">
           {note}
         </p>
+      )}
+    </section>
+  );
+}
+
+/**
+ * §REGLAGES-STATUT-AUTO — 0.88.0 : le statut automatique (§STATUT-AUTO). Tout est activé par défaut ; un
+ * statut choisi depuis son avatar l'emporte toujours. Les horaires personnels remplacent ceux de la division.
+ */
+function SectionStatutAuto() {
+  const m = useMagasin();
+  const p = m.parametres;
+  const r = p.statutAuto;
+  const changer = (x: Partial<ReglageStatutAuto>) => void m.enregistrerParametres({ ...p, statutAuto: { ...r, ...x } });
+  const arriveeDivision = lireHeure(m.configuration.HeureArrivee, ARRIVEE_PAR_DEFAUT);
+  const sortieDivision = lireHeure(m.configuration.HeureSortie, HORAIRES_PAR_DEFAUT.sortie);
+  const lignes: { cle: "joursNonOuvres" | "horsHoraires" | "absences" | "enLigne"; libelle: string; aide: string; icone: string }[] = [
+    { cle: "joursNonOuvres", libelle: "Pas joignable le week-end et les jours fériés", aide: "Aussi les jours de fermeture du service.", icone: "fr-icon-moon-line" },
+    { cle: "horsHoraires", libelle: "Pas joignable en dehors de mes horaires", aide: "Avant l'heure d'arrivée et après l'heure de sortie.", icone: "fr-icon-time-line" },
+    { cle: "absences", libelle: "« Absence » les jours de congé", aide: "D'après les tableaux de congés et les indisponibilités ; le motif ne s'affiche jamais.", icone: "fr-icon-calendar-line" },
+    { cle: "enLigne", libelle: "« En ligne » quand l'outil est ouvert", aide: "Pendant vos horaires seulement. L'outil n'affiche jamais l'heure de votre dernier passage.", icone: "fr-icon-checkbox-circle-line" },
+  ];
+  const heure = (v: number | null, defaut: number) => ecrireHeure(v ?? defaut);
+  // « 8 h », « 17 h 30 » : l'heure à la française.
+  const heureLisible = (v: number) => `${Math.floor(v / 60)} h${v % 60 ? ` ${String(v % 60).padStart(2, "0")}` : ""}`;
+  const lire = (texte: string, defaut: number) => {
+    const v = lireHeure(texte, -1);
+    return v < 0 || v === defaut ? null : v;
+  };
+  return (
+    <section className="bloc" id="statut">
+      <h2 className="bloc__titre"><span className="fr-icon-user-line" aria-hidden="true" /> Mon statut automatique <BoutonAide cible="reglages#statut" /></h2>
+      <p className="fr-text--sm texte-discret">
+        Quand vous n'avez pas choisi de statut (depuis votre avatar, en haut à droite), l'outil en affiche un pour vous. Un statut que vous choisissez l'emporte toujours.
+      </p>
+      <ul className="reglages-notifications">
+        <li className="fr-toggle fr-toggle--label-left">
+          <input type="checkbox" className="fr-toggle__input" id="reglage-statut-auto" checked={r.actif} onChange={(e) => changer({ actif: e.target.checked })} />
+          <label className="fr-toggle__label" htmlFor="reglage-statut-auto" data-fr-checked-label="Activé" data-fr-unchecked-label="Désactivé">
+            <span className="reglages-notifications__libelle">
+              <span className="fr-icon-magic-line fr-icon--sm reglages-notifications__icone" aria-hidden="true" />
+              Afficher un statut automatique
+            </span>
+          </label>
+        </li>
+        {r.actif &&
+          lignes.map((l) => (
+            <li key={l.cle} className="fr-toggle fr-toggle--label-left">
+              <input type="checkbox" className="fr-toggle__input" id={`reglage-statut-${l.cle}`} aria-describedby={`reglage-statut-${l.cle}-aide`} checked={r[l.cle]} onChange={(e) => changer({ [l.cle]: e.target.checked })} />
+              <label className="fr-toggle__label" htmlFor={`reglage-statut-${l.cle}`} data-fr-checked-label="Oui" data-fr-unchecked-label="Non">
+                <span className="reglages-notifications__libelle">
+                  <span className={`${l.icone} fr-icon--sm reglages-notifications__icone`} aria-hidden="true" />
+                  {l.libelle}
+                </span>
+              </label>
+              <p className="fr-hint-text" id={`reglage-statut-${l.cle}-aide`}>{l.aide}</p>
+            </li>
+          ))}
+      </ul>
+      {r.actif && r.horsHoraires && (
+        <div className="reglages-horaires">
+          <p className="fr-text--sm fr-mb-1w">Mes horaires (ceux de la division par défaut : de {heureLisible(arriveeDivision)} à {heureLisible(sortieDivision)})</p>
+          <div className="reglages-horaires__champs">
+            <div className="fr-input-group">
+              <label className="fr-label" htmlFor="reglage-arrivee">Arrivée</label>
+              <input key={`a-${r.arrivee}`} className="fr-input" type="time" id="reglage-arrivee" defaultValue={heure(r.arrivee, arriveeDivision)} onBlur={(e) => changer({ arrivee: lire(e.target.value, arriveeDivision) })} />
+            </div>
+            <div className="fr-input-group">
+              <label className="fr-label" htmlFor="reglage-sortie">Sortie</label>
+              <input key={`s-${r.sortie}`} className="fr-input" type="time" id="reglage-sortie" defaultValue={heure(r.sortie, sortieDivision)} onBlur={(e) => changer({ sortie: lire(e.target.value, sortieDivision) })} />
+            </div>
+            {(r.arrivee !== null || r.sortie !== null) && (
+              <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={() => changer({ arrivee: null, sortie: null })}>Reprendre ceux de la division</button>
+            )}
+          </div>
+        </div>
       )}
     </section>
   );

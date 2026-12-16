@@ -42,9 +42,17 @@ L'outil propose, sans jamais insister, ce dont vous aurez sans doute besoin : la
 
 ## Mon statut {#statut}
 
-Un clic sur votre avatar, en haut à droite, puis **Indiquer un statut** : **Disponible**, **En réunion**, **Concentration**, **En déplacement**, **Télétravail** ou **Absence**, avec un mot si vous voulez (« Commission jusqu'à midi ») et une fin (dans une heure, ce soir, jusqu'au prochain jour ouvré…). L'équipe le voit en pastille de couleur sur votre avatar (organigramme, messagerie, recherche) ; il s'efface de lui-même à la fin choisie. **Changer** ou **Effacer** à tout moment.
+Un clic sur votre avatar, en haut à droite, puis **Indiquer un statut** : **Disponible**, **En réunion**, **Concentration**, **En déplacement**, **Télétravail**, **Absence** ou **Pas joignable**, avec un mot si vous voulez (« Commission jusqu'à midi ») et une fin (dans une heure, ce soir, jusqu'au prochain jour ouvré…). L'équipe le voit en pastille de couleur sur votre avatar (organigramme, messagerie, recherche) ; il s'efface de lui-même à la fin choisie. **Changer** ou **Effacer** à tout moment.
 
-Le statut est le seul signe de votre présence que l'outil montre, et c'est vous qui le choisissez : l'outil ne dit jamais qui est « en ligne » ni quand quelqu'un s'est connecté.
+### Le statut automatique
+
+Quand vous n'avez pas choisi de statut, l'outil en affiche un pour vous, marqué « automatique » dans le panneau de votre avatar :
+
+- **Pas joignable** le week-end, les jours fériés et les jours de fermeture du service, ainsi qu'avant votre heure d'arrivée et après votre heure de sortie (« jusqu'à lundi 8 h ») ;
+- **Absence** les jours de congé posés ou d'indisponibilité, sans jamais le motif ;
+- **En ligne** pendant vos horaires, quand l'outil est ouvert sur l'un de vos postes ; outil fermé, rien ne s'affiche.
+
+Tout cela se règle dans **Mes réglages › Mon statut automatique** : chaque ligne a son interrupteur, et vos horaires peuvent différer de ceux de la division (réglés par l'administrateur dans Gérer l'équipe). Un statut que vous choisissez l'emporte toujours : un samedi où vous voulez être joignable, choisissez **Disponible**. L'outil n'affiche jamais l'heure de votre dernier passage.
 
 ## Mon profil {#profil}
 

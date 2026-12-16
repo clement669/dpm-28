@@ -16,6 +16,7 @@
  *
  * Pour ouvrir la messagerie ailleurs dans l'outil : ouvrirMessagerie({ agent }) ou ({ fil }).
  */
+import { useStatuts } from "../../hooks/useStatut";
 import { PointerEvent as EvPointeur, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useMagasin } from "../../donnees/magasin";
 import { Dossier, Tache } from "../../donnees/modele";
@@ -31,7 +32,7 @@ import { FilDiscussion } from "../FilDiscussion";
 import { ConversationTchat } from "./ConversationTchat";
 import { MesPostes, PosteEnAttente } from "./Postes";
 import { REDUIRE_MESSAGERIE } from "./ObjetRepere";
-import { statutEnCours, statutLisible } from "../../lib/statut";
+import { statutLisible } from "../../lib/statut";
 import { BandeauDirect } from "./Direct";
 import { Annonces } from "./Annonces";
 import { glissePortable, repereGlisse } from "../../lib/ici";
@@ -82,6 +83,7 @@ interface FilDossier {
 
 export function Messagerie() {
   const m = useMagasin();
+  const statutDe = useStatuts();
   const t = useMessagerie();
   const etroit = useEcranEtroit();
   const [ouverte, setOuverte] = useState(() => lire(CLE_OUVERTE, "") === "1");
@@ -314,10 +316,10 @@ export function Messagerie() {
           {conv.nature === "directe" && autres[0] ? <Avatar nom={nomAgent(autres[0])} email={autres[0].email} taille="sm" statut /> : <span className="tchat-groupe-icone fr-icon-team-line" aria-hidden="true" />}
           <span className="tchat-fenetre__titres">
             <span className="tchat-fenetre__titre">{titre(conv)}</span>
-            <span className="tchat-fenetre__sous" title={conv.nature === "directe" && statutEnCours(autres[0]?.statut) ? statutLisible(statutEnCours(autres[0]?.statut)!) : undefined}>
+            <span className="tchat-fenetre__sous" title={conv.nature === "directe" && statutDe(autres[0]) ? statutLisible(statutDe(autres[0])!) : undefined}>
               <span className="fr-icon-lock-line fr-icon--xs" aria-hidden="true" title="Chiffré de bout en bout" />{" "}
               {/* 0.29.1 : en tête-à-tête, le statut choisi par la personne prend la place de la mention. */}
-              {conv.nature === "directe" && statutEnCours(autres[0]?.statut) ? statutLisible(statutEnCours(autres[0]?.statut)!) : `Chiffré de bout en bout${conv.nature === "groupe" ? ` · ${conv.membres.length} membres` : ""}`}
+              {conv.nature === "directe" && statutDe(autres[0]) ? statutLisible(statutDe(autres[0])!) : `Chiffré de bout en bout${conv.nature === "groupe" ? ` · ${conv.membres.length} membres` : ""}`}
             </span>
           </span>
         </span>
