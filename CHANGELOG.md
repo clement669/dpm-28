@@ -6,6 +6,27 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.91.0 — les campagnes auprès des écoles (16 décembre 2026)
+
+- **Campagnes** (fiche d'un dossier, nouveau bloc) : quand la division écrit à plusieurs écoles ou mairies
+  et attend leur réponse (prévisions d'effectifs, enquête de rentrée, structures), une campagne garde les
+  destinataires, choisis dans l'annuaire comme pour un courrier (les établissements cités par le dossier
+  sont proposés cochés), et montre où l'on en est : « 38 / 50 réponses », une jauge répondu / relancé /
+  pas encore, ceux qui n'ont pas répondu en tête de liste.
+- **Une réponse se note d'une case**, ou en **déposant le fichier reçu** sur la campagne : l'école est
+  reconnue par son UAI, son nom ou sa commune dans le nom du fichier, ou par l'adresse de l'expéditeur
+  d'un courriel .eml ; le fichier est joint au dossier. En cas de doute, l'outil demande à qui il revient.
+- **« Relancer les 12 qui n'ont pas répondu »** : un message personnalisé par destinataire (formule
+  d'appel, titre, date attendue, signature), modifiable avec les champs du publipostage, un aperçu pour
+  chacun, puis un brouillon par destinataire pour Thunderbird (un zip s'il y en a plusieurs). Chacun est
+  noté relancé, avec la date et le nombre de relances. Les destinataires sans adresse sont signalés.
+- **Écrire à tous** ouvre Courriers avec les destinataires de la campagne ; **Copier les adresses sans
+  réponse**, pour un message unique en copie cachée ; clore, rouvrir, supprimer une campagne.
+- La carte du dossier affiche l'avancement de ses campagnes ouvertes (« 2 / 5 réponses »).
+- Prévu pour la messagerie intégrée : la relance passe par un « canal » (aujourd'hui les brouillons,
+  demain l'envoi direct) et un courriel reçu pourra proposer de cocher la réponse qu'il apporte.
+- **Dans le document Grist** : deux nouvelles tables, Campagnes et ReponsesCampagnes. Le technicien
+  clique sur « Mettre à jour le document » à l'ouverture.
 ## 0.90.0 — un seul champ de date, à la française (16 décembre 2026)
 
 - **Tous les champs de date** de l'outil (24 : échéances, jalons, événements, congés, fermetures, outils de

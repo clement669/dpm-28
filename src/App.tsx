@@ -472,7 +472,7 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         {route.page === "outils" && <Outils famille={route.famille} outil={route.outil} />}
         {route.page === "listes" && <Listes id={route.id} />}
         {route.page === "registre" && (route.papillon && route.id ? <Papillon id={route.id} /> : <Registre key={route.id ?? 0} id={route.id} />)}
-        {route.page === "courriers" && <Courriers dossier={route.dossier} />}
+        {route.page === "courriers" && <Courriers dossier={route.dossier} campagne={route.campagne} />}
         </Suspense>
         </LimiteErreur>
       </main>

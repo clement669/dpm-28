@@ -9398,3 +9398,92 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
   .calendrier__grille--semaine .barre-absence__nom--suite { position: static; width: auto; height: auto; clip: auto; }
   .calendrier__grille--mois .barre-absence__nom { display: none; }
 }
+
+/* §STYLE-CAMPAGNES — 0.89.0 : les campagnes auprès des écoles (§CAMPAGNES-BLOC). Une campagne est une
+   feuille posée dans le bloc (filet, pas d'ombre) ; sa jauge reprend la piste de .progression, en trois
+   couleurs : répondu (succès), relancé (information), pas encore (piste grise). */
+.campagnes { position: relative; }
+.campagnes__vide p { color: var(--text-mention-grey); max-width: 44rem; }
+.campagnes__liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.campagnes__liste > li { padding: 0; }
+.campagne {
+  position: relative;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--border-default-grey);
+  border-radius: 0.75rem;
+  background: var(--background-default-grey);
+  transition: box-shadow 0.25s var(--m-doux, ease);
+}
+.campagne--survol { box-shadow: inset 0 0 0 2px var(--border-action-high-blue-france); }
+.campagne--close { background: var(--background-alt-grey); }
+.campagne--close .campagne__titre { color: var(--text-mention-grey); }
+.campagne__tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.campagne__deplier {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  padding: 0.125rem 0.25rem 0.125rem 0;
+  border-radius: 0.5rem;
+  text-align: left;
+  color: var(--text-title-grey);
+}
+.campagne__deplier:hover .campagne__titre { text-decoration: underline; text-underline-offset: 3px; }
+.campagne__titre { font-weight: 700; font-size: 1rem; }
+.campagne__badges { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.campagne__compte { font-size: 1.125rem; font-weight: 700; color: var(--text-title-grey); font-variant-numeric: tabular-nums; }
+.campagne__compte--complet { color: var(--text-default-success); }
+.campagne__jauge {
+  display: flex;
+  height: 0.5rem;
+  margin: 0.625rem 0 0.25rem;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--background-contrast-grey);
+}
+.campagne__jauge > span { height: 100%; transition: width 0.6s var(--m-ressort, ease); }
+.campagne__jauge-recues { background: var(--border-plain-success); }
+.campagne__jauge-relancees { background: var(--border-plain-info); }
+.campagne__demande { margin: 0.25rem 0 0; color: var(--text-mention-grey); }
+.campagne__actions, .campagne__pied { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
+.campagne__actions .fr-btn, .campagne__pied .fr-btn { margin: 0; }
+.campagne__pied { padding-top: 0.5rem; border-top: 1px solid var(--border-default-grey); }
+.campagne__etat { margin: 0.5rem 0 0; }
+.campagne__complet { margin: 0.625rem 0 0; }
+.campagne__corps { margin-top: 0.75rem; }
+.campagne__filtres { margin-bottom: 0.5rem; }
+.campagne__nombre { margin-left: 0.25rem; font-variant-numeric: tabular-nums; color: var(--text-mention-grey); }
+.campagne__reponses { list-style: none; margin: 0; padding: 0; }
+.campagne__reponse {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.25rem;
+  border-bottom: 1px solid var(--border-default-grey);
+}
+.campagne__reponse:last-child { border-bottom: 0; }
+.campagne__reponse .fr-checkbox-group { flex: 1; min-width: 0; }
+.campagne__reponse--recue .campagne__nom { color: var(--text-mention-grey); }
+.campagne__nom { font-weight: 500; }
+.campagne__ligne-droite { display: inline-flex; align-items: center; gap: 0.25rem; flex-shrink: 0; }
+.campagne__astuce { margin: 0.75rem 0 0; }
+.campagne__confirmer { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.campagne__rattacher { margin-top: 0.75rem; }
+.campagne__rattacher-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.375rem; }
+.campagne__rattacher-ligne .fr-select { width: auto; min-width: 16rem; margin: 0; }
+.campagne__rattacher-ligne .fr-btn { margin: 0; }
+.badge-campagne { font-variant-numeric: tabular-nums; }
+.campagne-nouvelle__champs { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; gap: 0 1rem; align-items: end; }
+.campagne-nouvelle__demande { grid-column: 1 / -1; }
+.campagne-nouvelle__cites { margin: 0 0 0.75rem; color: var(--text-mention-grey); }
+.relance { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 1.5rem; align-items: start; }
+.relance__corps { min-height: 16rem; font-family: inherit; line-height: 1.5; }
+.relance__apercu { padding: 1rem; border-radius: 0.75rem; background: var(--background-alt-grey); }
+.relance__courriel { padding: 0.75rem 1rem; border: 1px solid var(--border-default-grey); border-radius: 0.5rem; background: var(--background-default-grey); }
+.relance__texte { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.relance__note { color: var(--text-mention-grey); }
+@media (max-width: 62em) {
+  .campagne-nouvelle__champs, .relance { grid-template-columns: minmax(0, 1fr); }
+}
+.fenetre__actions-note { margin-right: auto; align-self: center; }

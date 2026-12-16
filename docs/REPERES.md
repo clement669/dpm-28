@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1107 repères, en 142 domaines.
+1125 repères, en 143 domaines.
 
 ## ACADEMIE
 
@@ -143,6 +143,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BANC-ACTIONS` | Les actions Grist simulées : AddRecord, BulkAddRecord, UpdateRecord, RemoveRecord, AddTable… | `banc-essai/banc.ts` |
 | `§BANC-BALAYAGE` | 0.82.0 (passe qualité) : faire le tour de toutes les pages et en rapporter ce qui cloche. | `outils/banc/balayage.py` |
 | `§BANC-BRANCHER` | Relie un widget (une iframe) au faux document, au nom d'une personne. | `banc-essai/banc.ts` |
+| `§BANC-CAMPAGNES` | Essai de la version 0.91.0 (§CAMPAGNES) : la campagne fictive du dossier « Enquête | `outils/banc/essai_campagnes.py` |
 | `§BANC-ESSAI` | Le banc d'essai : un faux document Grist, dans le navigateur, pour essayer le | `banc-essai/banc.ts` |
 | `§BANC-ETATS` | Les états de départ, du document vide au document « complet » de démonstration. | `banc-essai/banc.ts` |
 | `§BANC-EXEMPLE` | Un script d'essai type (version 0.43.0) : ouvrir le banc, aller sur la carte scolaire, | `outils/banc/exemple_courbes.py` |
@@ -272,6 +273,24 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CALENDRIER-OFFICIEL` | Lot 13 : le calendrier scolaire officiel, lu sur data.education.gouv.fr. | `src/technique/calendrierScolaire.ts` |
 | `§CALENDRIER-PAGE` | Le calendrier de la division : événements, absences, échéances, fériés et vacances. | `src/ecrans/Calendrier.tsx` |
 | `§CALENDRIER-ZONES` | Version 0.22.1 : les vacances d'une zone (A, B ou C) pour une année scolaire, | `src/lib/calendrierScolaire.ts` |
+
+## CAMPAGNES
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§CAMPAGNES` | Version 0.91.0 (piste 3 du 15 déc.) : les campagnes auprès des écoles. | `src/lib/campagnes.ts` |
+| `§CAMPAGNES-AJOUT` | Les lignes à créer pour des destinataires choisis : une par fiche, sans doublon | `src/lib/campagnes.ts` |
+| `§CAMPAGNES-BLOC` | Version 0.91.0 : le bloc « Campagnes » de la fiche d'un dossier (§CAMPAGNES). | `src/components/Campagnes.tsx` |
+| `§CAMPAGNES-CANAL` | Un message prêt à partir, quel que soit le canal. | `src/lib/campagnes.ts` |
+| `§CAMPAGNES-CANAL-EML` | Le canal d'aujourd'hui : un brouillon .eml par destinataire (§COURRIEL-EML), | `src/components/Campagnes.tsx` |
+| `§CAMPAGNES-DEPOT` | Une réponse arrivée : jointe au dossier, puis la ligne passe à « reçue ». | `src/components/Campagnes.tsx` |
+| `§CAMPAGNES-DOSSIER` | L'avancement des campagnes ouvertes d'un dossier, additionnées (pour sa carte). | `src/lib/campagnes.ts` |
+| `§CAMPAGNES-ETAT` | Répondu l'emporte ; sinon relancé dès la première relance ; sinon pas encore. | `src/lib/campagnes.ts` |
+| `§CAMPAGNES-FENETRE` | Lancer une campagne (titre, ce que l'on attend, date de réponse, destinataires | `src/components/Campagnes.tsx` |
+| `§CAMPAGNES-MESSAGERIE` | Le point de branchement de la future messagerie intégrée : pour un | `src/lib/campagnes.ts` |
+| `§CAMPAGNES-RECONNAITRE` | À quel destinataire de la campagne revient une réponse ? Dans l'ordre : | `src/lib/campagnes.ts` |
+| `§CAMPAGNES-RELANCE-FENETRE` | « Relancer les 12 qui n'ont pas répondu » : le message proposé, à | `src/components/Campagnes.tsx` |
+| `§CAMPAGNES-RELANCE-MODELE` | Le message de relance proposé, à relire et modifier avant l'envoi. | `src/lib/campagnes.ts` |
 
 ## CAPTURES
 
@@ -480,6 +499,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§COURRIERS-CHOIX-CHAMP` | Le sélecteur de champ : un champ de recherche, la liste classée selon le | `src/components/EditeurCourrier.tsx` |
 | `§COURRIERS-CONTEXTE` | Ce que les suggestions savent du courrier : ses destinataires, son texte, et | `src/ecrans/Courriers.tsx` |
 | `§COURRIERS-COURRIELS` | L'envoi par courriel, un destinataire après l'autre. | `src/components/EnvoiCourriels.tsx` |
+| `§COURRIERS-DEPUIS-CAMPAGNE` | 0.91.0 : « Écrire à tous » d'une campagne (§CAMPAGNES) : ses destinataires. | `src/ecrans/Courriers.tsx` |
 | `§COURRIERS-DEPUIS-DOSSIER` | Lot L : arrivé depuis un dossier, un nouveau brouillon s'ouvre avec, pour | `src/ecrans/Courriers.tsx` |
 | `§COURRIERS-DESTINATAIRE` | Un destinataire : une fiche de l'annuaire, et pour un courrier par | `src/lib/publipostage.ts` |
 | `§COURRIERS-EDITEUR` | L'éditeur des courriers : un vrai traitement de texte, où les champs sont | `src/components/EditeurCourrier.tsx` |
@@ -1452,6 +1472,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§SCHEMA-AGENTS` | Les membres de la division : identité, rôle, bureaux, et leurs réglages personnels | `src/grist/schema.ts` |
+| `§SCHEMA-CAMPAGNES` | Version 0.91.0 : les campagnes auprès des écoles (§CAMPAGNES). Une campagne est | `src/grist/schema.ts` |
 | `§SCHEMA-CONNEXIONS` | Une ligne par ouverture du widget ; voir §SESSION-GRIST pour le procédé. | `src/grist/schema.ts` |
 | `§SCHEMA-CORRECTEUR` | Lot 18 : le dictionnaire de la division et les contestations. | `src/grist/schema.ts` |
 | `§SCHEMA-COURRIERS` | Lot 16 : les modèles de courrier de l'équipe (publipostage). | `src/grist/schema.ts` |
@@ -1577,6 +1598,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-BUREAUX-DIVISION-PILOTAGE` | Lot 2 : bureaux, division, pilotage, équipe, profil | `src/styles/app.css` |
 | `§STYLE-CALENDRIER` | Calendrier | `src/styles/app.css` |
 | `§STYLE-CALENDRIER-FRISE-TRANSITIONS` | Lot 4 : calendrier, frise, transitions, réglages, installation | `src/styles/app.css` |
+| `§STYLE-CAMPAGNES` | 0.89.0 : les campagnes auprès des écoles (§CAMPAGNES-BLOC). Une campagne est une | `src/styles/app.css` |
 | `§STYLE-CARTE` | Lot 15 : l'outil Carte, ses zones colorées et leurs étiquettes | `src/styles/app.css` |
 | `§STYLE-CARTE-AGRANDIR` | La carte en plus grand (src/ecrans/Carte.tsx, §CARTE-AGRANDIR), dans le widget comme | `src/styles/app.css` |
 | `§STYLE-CARTE-APLAT-ZOOM` | Un même territoire occupe presque toute la vue (§CARTE-APLAT-ZOOM) : plus d'à-plat de couleur, | `src/styles/app.css` |
@@ -1770,6 +1792,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-87` | Version 0.87.0 : des indicateurs qui disent vrai, et l'heure de Paris pour « aujourd'hui ». | `src/lib/lot087.test.ts` |
 | `§TESTS-0-88` | Version 0.88.0 : le statut automatique (§STATUT-AUTO) et la présence (§PRESENCE). | `src/lib/lot088.test.ts` |
 | `§TESTS-0-90` | Version 0.90.0 : le champ de date à la française (§SAISIE-DATE-LECTURE) et les absences | `src/lib/lot090.test.ts` |
+| `§TESTS-0-91` | Version 0.91.0 : les campagnes auprès des écoles (§CAMPAGNES). | `src/lib/lot091.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-LARGEUR-PAGE` | Version 0.83.1 : la largeur des pages sur grand écran (§LARGEUR-PAGE). | `src/lib/largeurPage.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |

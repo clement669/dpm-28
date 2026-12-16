@@ -14,6 +14,7 @@ import { dossierClos, Implication, origineEcheance, progression } from "../lib/d
 import { PastilleMeteo } from "./Meteo";
 import { Avatar } from "./Avatar";
 import { BadgeAvancement, BadgeBureau, BadgeEcheance, BarreProgression } from "./Badges";
+import { avancementDuDossier, resumeAvancement } from "../lib/campagnes";
 
 const LIBELLES_IMPLICATION: Record<string, string> = { contributeur: "En appui", taches: "Tâche confiée" };
 
@@ -40,6 +41,8 @@ export function CarteDossier({ dossier: d, taches, echeance, jour, implication, 
   const etiquettes = etiquettesAffichees(d, m.etiquettes, m.moi, !resume);
   const nouveaux = nonLusDuDossier(d, m.moi, m.agents, m.taches, m.jalons, m.messages, m.lectures);
   const appui = implication ? LIBELLES_IMPLICATION[implication] : "";
+  // 0.91.0 (§CAMPAGNES-DOSSIER) : l'avancement des campagnes ouvertes du dossier (« 38 / 50 réponses »).
+  const campagne = clos || resume ? null : avancementDuDossier(d.id, m.campagnes ?? [], m.reponsesCampagnes ?? []);
   return (
     <a className={`carte-dossier carte-dossier--${classeBureau(d.bureauPilote)} ${clos ? "carte-dossier--clos" : ""}`} href={`#/dossiers/${d.id}`}>
       <div className="carte-dossier__haut">
@@ -59,6 +62,11 @@ export function CarteDossier({ dossier: d, taches, echeance, jour, implication, 
         {d.type !== "Ponctuel" && <span className="badge badge--neutre">{d.type}</span>}
         {appui && <span className="badge badge--appui">{appui}</span>}
         <BadgeEcheance echeance={echeance} clos={clos} jour={jour} court tache={origineEcheance(d, m.taches, echeance)?.titre} />
+        {campagne && campagne.total > 0 && (
+          <span className={`badge ${campagne.recues === campagne.total ? "badge--succes" : "badge--neutre"} badge-campagne`} title={campagne.campagnes > 1 ? `${campagne.campagnes} campagnes en cours` : "Campagne en cours"}>
+            <span className="fr-icon-send-plane-line fr-icon--xs" aria-hidden="true" /> {resumeAvancement(campagne)}
+          </span>
+        )}
       </div>
       {etiquettes.length > 0 && (
         <div className="carte-dossier__badges">

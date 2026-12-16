@@ -40,6 +40,7 @@ import courriers from "./courriers.md?raw";
 import organigramme from "./organigramme.md?raw";
 import correcteur from "./correcteur.md?raw";
 import registre from "./registre.md?raw";
+import campagnes from "./campagnes.md?raw";
 import numerisation from "./numerisation.md?raw";
 import boiteAOutils from "./boite-a-outils.md?raw";
 import recherche from "./recherche.md?raw";
@@ -77,6 +78,7 @@ const SOURCES: [string, string, string, string][] = [
   ["courriers", "fr-icon-mail-line", "Travailler ensemble", courriers],
   ["organigramme", "fr-icon-community-line", "Travailler ensemble", organigramme],
   ["registre", "fr-icon-draft-line", "Travailler ensemble", registre],
+  ["campagnes", "fr-icon-send-plane-line", "Travailler ensemble", campagnes],
   ["documents", "fr-icon-article-line", "Travailler ensemble", documents],
   ["procedures", "fr-icon-survey-line", "Travailler ensemble", procedures],
   ["numerisation", "fr-icon-scan-line", "Les dossiers", numerisation],

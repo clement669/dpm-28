@@ -42,6 +42,10 @@ Les personnes du dossier sont prévenues, et le journal garde la trace des ajout
 
 ![Documents et liens](captures/documents.png)
 
+## Campagnes {#campagnes}
+
+Vous attendez la réponse de plusieurs écoles ou mairies ? Le bloc **Campagnes** suit qui a répondu et relance les autres en un geste. Voir l'article « Les campagnes auprès des écoles ».
+
 ## Courriers départ {#courriers}
 
 Les courriers du dossier inscrits au [registre du courrier départ](aide:registre) s'y affichent avec leur numéro et leur état (au visa, au cabinet, signé, envoyé). Un clic sur le numéro ouvre le courrier dans le registre.

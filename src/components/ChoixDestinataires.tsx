@@ -30,7 +30,7 @@ const LIBELLES: Record<Categorie, [string, string]> = {
 const pluriel = (n: number, c: Categorie) => `${n} ${LIBELLES[c][n > 1 ? 1 : 0]}`;
 
 /** §COURRIERS-ETAPE-DESTINATAIRES */
-export function EtapeDestinataires({ fiches, zones, b, maj, nb, sansMairie, options }: { fiches: Fiche[]; zones: Zones; b: SelectionDestinataires; maj: (x: Partial<SelectionDestinataires>) => void; nb: number; sansMairie: Fiche[]; options: OptionsFusion }) {
+export function EtapeDestinataires({ fiches, zones, b, maj, nb, sansMairie, options, campagne = false }: { fiches: Fiche[]; zones: Zones; b: SelectionDestinataires; maj: (x: Partial<SelectionDestinataires>) => void; nb: number; sansMairie: Fiche[]; options: OptionsFusion; /** 0.91.0 (§CAMPAGNES) : on choisit des destinataires, pas des courriers (ni courrier par commune). */ campagne?: boolean }) {
   const f = b.filtres;
   const setF = (x: Partial<Filtres>) => maj({ filtres: { ...f, ...x } });
   // 0.26.2 : une de mes listes comme filtre (§REPERES).
@@ -151,7 +151,7 @@ export function EtapeDestinataires({ fiches, zones, b, maj, nb, sansMairie, opti
                 <li key={c.id}><span className={`${c.icone} fr-icon--sm`} aria-hidden="true" /> {pluriel(n, c.id)}</li>
               ))}
             </ul>
-            {f.categorie !== "mairie" || b.parCommune ? (
+            {!campagne && (f.categorie !== "mairie" || b.parCommune) ? (
               <div className="fr-toggle fr-toggle--label-left courriers-resume__commune">
                 <input type="checkbox" className="fr-toggle__input" id="par-commune" checked={b.parCommune} onChange={(e) => maj({ parCommune: e.target.checked })} />
                 <label className="fr-toggle__label" htmlFor="par-commune">Écrire au maire de chaque commune</label>
@@ -159,7 +159,7 @@ export function EtapeDestinataires({ fiches, zones, b, maj, nb, sansMairie, opti
               </div>
             ) : null}
             <p className="courriers-resume__total">
-              <span className="courriers-resume__nombre">{nb}</span> courrier{nb > 1 ? "s" : ""}
+              <span className="courriers-resume__nombre">{nb}</span> {campagne ? "destinataire" : "courrier"}{nb > 1 ? "s" : ""}
             </p>
             {sansCivilite > 0 && (
               <p className="fr-text--xs courriers-resume__note">

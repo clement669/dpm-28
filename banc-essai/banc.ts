@@ -23,6 +23,7 @@ import { EditorState, Transaction } from "@tiptap/pm/state";
 import { Node as NoeudPM } from "@tiptap/pm/model";
 import { schemaProcedure } from "../src/lib/editeurProcedure";
 import { PLAN_PROCEDURE, texteDuDocument } from "../src/lib/procedures";
+import { TABLE_CAMPAGNES, TABLE_REPONSES_CAMPAGNES } from "../src/grist/schema";
 
 type Valeur = unknown;
 interface Colonne { id: string; ref: number; type: string; formule?: string; estFormule: boolean; visibleCol: number }
@@ -462,6 +463,9 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
     creerTableSimple("AffectationsSecto", [["Rentree", "Text"], ["College", "Text"], ["UAICollege", "Text"], ["Eleves", "Numeric"], ["Fichier", "Text"], ["ImporteLe", "DateTime:Europe/Paris"], ["ImportePar", "Text"]]);
     // 0.80.0 : la sectorisation des rues du Département (vide au départ ; fichier fictif dans secto/).
     creerTableSimple("SectoRues", [["Rentree", "Text"], ["CodeCommune", "Text"], ["Commune", "Text"], ["CodePostal", "Text"], ["Voie", "Text"], ["NumDebut", "Text"], ["NumFin", "Text"], ["Parite", "Text"], ["Ecole", "Text"], ["College", "Text"], ["UAICollege", "Text"], ["Fichier", "Text"], ["ImporteLe", "DateTime:Europe/Paris"], ["ImportePar", "Text"]]);
+    // 0.91.0 : les campagnes auprès des écoles (§CAMPAGNES) ; une campagne fictive sur « Enquête effectifs 1D ».
+    // Elles se créent d'après le cadastre (schema.ts).
+    for (const def of [TABLE_CAMPAGNES, TABLE_REPONSES_CAMPAGNES]) creerTableSimple(def.id, def.colonnes.map((c) => [c.id, c.type] as [string, string]));
     creerTableSimple("Naissances", [["Commune", "Text"], ["Annee", "Int"], ["Naissances", "Numeric"], ["ImporteLe", "DateTime:Europe/Paris"], ["ImportePar", "Text"]]);
     creerTableSimple("ScenariosCarteScolaire", [["Nom", "Text"], ["Rentree", "Text"], ["Mesures", "Text"], ["Reserve", "Numeric"], ["Commentaire", "Text"], ["ModifieLe", "DateTime:Europe/Paris"], ["ModifiePar", "Text"], ["CreePar", "Text"]]);
     // 0.89.0 : les mesures décidées (§MESURES-DECIDEES) ; au complet, des mesures fictives de la rentrée 2026
@@ -508,6 +512,16 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
   ajouterLigne(t, { Dossier: d1, Titre: "Présenter en CTSD", Responsable: moi, Echeance: jour(40), Avancement: "À faire", Ordre: 3 });
   ajouterLigne(t, { Dossier: d2, Titre: "Scénario fermeture Tomas Divi", Responsable: moi, Echeance: jour(-2), Avancement: "En cours", Ordre: 1 });
   ajouterLigne(t, { Dossier: d3, Titre: "Relancer les écoles", Responsable: moi, Echeance: jour(1), Avancement: "À faire", Ordre: 1 });
+  if (etat === "complet" && tables.has("Campagnes")) {
+    // 0.91.0 (§CAMPAGNES) : 5 écoles fictives, 2 réponses, 1 relance, 2 en attente.
+    const c = ajouterLigne(table("Campagnes"), { Dossier: d3, Titre: "Prévisions d'effectifs 2027", Demande: "le tableau des effectifs prévus par niveau", Echeance: jour(3), Close: false, CreePar: utilisateur.Email, CreeLe: maintenant - 86400 * 8 });
+    const r = (Cle: string, Nom: string, x: Record<string, unknown> = {}) => ajouterLigne(table("ReponsesCampagnes"), { Campagne: c, Cle, Nom, Relances: 0, ...x });
+    r("uai:0289901A", "École élémentaire des Tilleuls", { RecueLe: maintenant - 86400 * 3, Source: "à la main" });
+    r("uai:0289902B", "École maternelle Les Coquelicots", { RecueLe: maintenant - 86400, Source: "courriel" });
+    r("uai:0289903C", "École primaire privée Sainte-Agathe", { Relances: 1, RelanceeLe: maintenant - 86400 * 2 });
+    r("uai:0289906F", "École élémentaire Jean de La Fontaine");
+    r("uai:0289907G", "École primaire du Bourg");
+  }
   const d5 = ajouterLigne(d, { Titre: "Effectifs maternelle", Type: "Ponctuel", BureauPilote: "1D", Responsable: 2, Echeance: jour(-5), Avancement: "En cours", CreeLe: maintenant - 86400 * 30 });
   ajouterLigne(t, { Dossier: d5, Titre: "Consolider les remontées", Responsable: 2, Echeance: jour(-5), Avancement: "En cours", Ordre: 1 });
   ajouterLigne(d, { Titre: "Ouvertures de classes 2D", Type: "Annuel", BureauPilote: "2D", Responsable: 2, Echeance: jour(20), Avancement: "En cours", CreeLe: maintenant - 86400 * 10 });

@@ -194,7 +194,7 @@ const heure = (ms: number) => {
 // ---------------------------------------------------------------------------
 // La page
 
-export default function Courriers({ dossier }: { dossier?: number } = {}) {
+export default function Courriers({ dossier, campagne }: { dossier?: number; campagne?: number } = {}) {
   const m = useMagasin();
   const officiel = useAnnuaireOfficiel();
   const fiches = useFichesAnnuaire();
@@ -204,7 +204,18 @@ export default function Courriers({ dossier }: { dossier?: number } = {}) {
   // l'adresse redevient celle de Courriers.
   const depuisDossier = useRef(false);
   useEffect(() => {
-    if (!dossier || depuisDossier.current || !fiches.length) return;
+    if (depuisDossier.current || !fiches.length) return;
+    // §COURRIERS-DEPUIS-CAMPAGNE — 0.91.0 : « Écrire à tous » d'une campagne (§CAMPAGNES) : ses destinataires.
+    const c = campagne ? (m.campagnes ?? []).find((x) => x.id === campagne) : undefined;
+    if (c) {
+      depuisDossier.current = true;
+      const connues = new Set(fiches.map((f) => f.cle));
+      const choisis = (m.reponsesCampagnes ?? []).filter((r) => r.campagne === c.id && connues.has(r.cle)).map((r) => r.cle);
+      brouillons.nouveauAvec({ choisis, titre: c.titre });
+      history.replaceState(history.state, "", "#/courriers");
+      return;
+    }
+    if (!dossier) return;
     const d = m.dossiers.find((x) => x.id === dossier);
     if (!d) return;
     depuisDossier.current = true;
@@ -212,7 +223,7 @@ export default function Courriers({ dossier }: { dossier?: number } = {}) {
     const choisis = [...citationsDe(d, { reperes: m.reperes, placements: m.placements, fiches, communes: [] }).fiches.keys()].filter((k) => connues.has(k));
     brouillons.nouveauAvec({ choisis, titre: `Courrier · ${d.titre}` });
     history.replaceState(history.state, "", "#/courriers");
-  }, [dossier, fiches, m.dossiers, m.reperes, m.placements]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [dossier, campagne, fiches, m.dossiers, m.reperes, m.placements, m.campagnes]); // eslint-disable-line react-hooks/exhaustive-deps
   const { b, maj, garde } = brouillons;
   const date = useMemo(() => new Date(), []);
   const { numeros } = useRegistre();

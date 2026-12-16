@@ -1059,6 +1059,39 @@ export const TABLE_MESURES: DefTable = {
   ],
 };
 
+/**
+ * §SCHEMA-CAMPAGNES — Version 0.91.0 : les campagnes auprès des écoles (§CAMPAGNES). Une campagne est
+ * rattachée à un dossier ; chaque destinataire (une fiche de l'annuaire, par sa clé) a sa ligne de
+ * ReponsesCampagnes : reçue quand, comment, avec quelle pièce, relancée combien de fois.
+ */
+export const TABLE_CAMPAGNES: DefTable = {
+  id: "Campagnes",
+  colonnes: [
+    { id: "Dossier", type: "Ref:Dossiers", affichage: "Titre" },
+    { id: "Titre", type: "Text" },
+    { id: "Demande", type: "Text" },
+    { id: "Echeance", type: "Date" },
+    { id: "Close", type: "Bool" },
+    { id: "CreePar", type: "Text", formuleCreation: "user.Email" },
+    { id: "CreeLe", type: "DateTime:Europe/Paris" },
+  ],
+};
+
+export const TABLE_REPONSES_CAMPAGNES: DefTable = {
+  id: "ReponsesCampagnes",
+  colonnes: [
+    { id: "Campagne", type: "Ref:Campagnes", affichage: "Titre" },
+    { id: "Cle", type: "Text" },
+    { id: "Nom", type: "Text" },
+    { id: "RecueLe", type: "DateTime:Europe/Paris" },
+    { id: "Source", type: "Text" },
+    { id: "Piece", type: "Ref:PiecesJointes", affichage: "Nom" },
+    { id: "Relances", type: "Int" },
+    { id: "RelanceeLe", type: "DateTime:Europe/Paris" },
+    { id: "Note", type: "Text" },
+  ],
+};
+
 /** Ordre de création : une table est créée avant les colonnes qui y font référence. */
 /**
  * §SCHEMA-LISTE — Toutes les tables, dans l'ordre où l'installation les crée. Une nouvelle table s'ajoute
@@ -1123,6 +1156,8 @@ export const TABLES: DefTable[] = [
   TABLE_AFFECTATIONS_SECTO,
   TABLE_SECTO_RUES,
   TABLE_MESURES,
+  TABLE_CAMPAGNES,
+  TABLE_REPONSES_CAMPAGNES,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

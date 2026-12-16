@@ -24,6 +24,7 @@ import { ListeSituations } from "../components/Situations";
 import { SelecteurAvancement } from "../components/SelecteurAvancement";
 import { SelecteurMeteo } from "../components/Meteo";
 import { Documents } from "../components/Documents";
+import { BlocCampagnes } from "../components/Campagnes";
 import { BlocEditions } from "../components/Editions";
 import { BoutonsRepere } from "../components/Reperes";
 import { DossiersVoisins, EcrireAuxCites } from "../components/DossiersVoisins";
@@ -299,6 +300,7 @@ export function FicheDossier({ id }: { id: number }) {
       {voit && <EcrireAuxCites dossier={d} />}
       {voit && <DossiersVoisins dossier={d} />}
       {voit && <Documents dossier={d} modifiable={modifiable} />}
+      {voit && <BlocCampagnes dossier={d} modifiable={modifiable} />}
       {voit && <CourriersDuDossier dossier={d.id} />}
 
       {voit && (

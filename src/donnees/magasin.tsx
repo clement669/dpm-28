@@ -25,6 +25,7 @@
  * les écritures y sont refusées, à l'exception de quelques-unes sans conséquence.
  */
 import { type Constat, versConstat } from "../lib/constat";
+import { type Campagne, type ReponseCampagne, versCampagne, versReponseCampagne } from "../lib/campagnes";
 import { garderCopie } from "./copieLocale";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { gestesDesEcritures } from "../lib/experience";
@@ -102,6 +103,9 @@ export interface Donnees {
   lecturesTchat: LectureTchat[];
   /** 0.30.0 : le constat des effectifs des écoles (§CONSTAT). */
   constats: Constat[];
+  /** 0.91.0 : les campagnes auprès des écoles et leurs réponses (§CAMPAGNES). */
+  campagnes: Campagne[];
+  reponsesCampagnes: ReponseCampagne[];
   /** 0.20.2 : la bibliothèque de procédures. */
   procedures: Procedure[];
   /** Réglages communs (table Configuration) : clé → valeur. */
@@ -189,7 +193,7 @@ const SILENCIEUSES = new Set(["Lectures", "Agents", "Notifications"]);
  * Pour une nouvelle table : la lire ici, la convertir (modele.ts), et l'ajouter à l'interface Donnees.
  */
 export async function chargerDonnees(): Promise<Donnees> {
-  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications, blagues, configuration, periodes, conges, indisponibilites, fermetures, evenements, modeles, modelesTaches, modelesJalons, liens, piecesJointes, annuaire, secteurs, courriers, dictionnaire, contestations, registre, procedures, listes, reperes, placements, postes, conversations, enveloppes, messagesTchat, lecturesTchat, constats] = await Promise.all([
+  const [agents, dossiers, taches, signal, jalons, etiquettes, messages, lectures, situations, notifications, blagues, configuration, periodes, conges, indisponibilites, fermetures, evenements, modeles, modelesTaches, modelesJalons, liens, piecesJointes, annuaire, secteurs, courriers, dictionnaire, contestations, registre, procedures, listes, reperes, placements, postes, conversations, enveloppes, messagesTchat, lecturesTchat, constats, campagnes, reponsesCampagnes] = await Promise.all([
     transport.lireTable("Agents"),
     transport.lireTable("Dossiers"),
     transport.lireTable("Taches"),
@@ -228,6 +232,9 @@ export async function chargerDonnees(): Promise<Donnees> {
     transport.lireTable("MessagesTchat"),
     transport.lireTable("LecturesTchat"),
     transport.lireTable("Constats"),
+    // 0.91.0 : un document pas encore mis à jour ne bloque pas l'outil pour autant.
+    transport.lireTable("Campagnes").catch(() => []),
+    transport.lireTable("ReponsesCampagnes").catch(() => []),
   ]);
   let signalId = signal[0]?.id ?? 0;
   if (!signalId) {
@@ -271,6 +278,8 @@ export async function chargerDonnees(): Promise<Donnees> {
     messagesTchat: messagesTchat.map(versMessageTchat),
     lecturesTchat: lecturesTchat.map(versLectureTchat),
     constats: constats.map((l) => versConstat(l as never)),
+    campagnes: campagnes.map((l) => versCampagne(l as never)),
+    reponsesCampagnes: reponsesCampagnes.map((l) => versReponseCampagne(l as never)),
     configuration: Object.fromEntries(configuration.map((l) => [String(l.Cle ?? ""), String(l.Valeur ?? "")])),
     signal: signalId,
     signalQuand: Number(signal[0]?.Quand) || 0,
