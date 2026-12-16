@@ -22,6 +22,7 @@ import {
 import { aller } from "../navigation";
 import { Fenetre } from "./Fenetre";
 import { ErreurSaisie, MessageErreur } from "./Erreur";
+import { SaisieDate } from "./SaisieDate";
 
 export type Source = { type: "dossier"; dossier: Dossier } | { type: "modele"; modele: Modele };
 
@@ -157,7 +158,7 @@ export function AssistantEdition({ source, onFermer }: { source: Source; onFerme
                     <input className="fr-input fr-input--sm" aria-label={`Intitulé (${libelle.toLowerCase()} ${i + 1})`} value={l.titre} disabled={!l.garder} onChange={(e) => maj({ titre: e.target.value })} />
                   </td>
                   <td>
-                    <input className="fr-input" type="date" aria-label={`Date de « ${l.titre} »`} value={l.date} disabled={!l.garder} onChange={(e) => maj({ date: e.target.value })} />
+                    <SaisieDate libelle={`Date de « ${l.titre} »`} valeur={l.date} desactive={!l.garder} onChange={(date) => maj({ date })} />
                     {l.avant !== null && <span className="assistant__avant">l'an passé : {dateCourte(l.avant, jour)}</span>}
                   </td>
                 </tr>
@@ -184,7 +185,7 @@ export function AssistantEdition({ source, onFermer }: { source: Source; onFerme
             </div>
             <div className="fr-input-group">
               <label className="fr-label" htmlFor="ed-echeance">Échéance du dossier</label>
-              <input id="ed-echeance" className="fr-input" type="date" value={echeance} onChange={(e) => setEcheance(e.target.value)} />
+              <SaisieDate id="ed-echeance" valeur={echeance} onChange={setEcheance} />
             </div>
             {estEncadrant(moi) && affectables.length > 1 && (
               <div className="fr-select-group">

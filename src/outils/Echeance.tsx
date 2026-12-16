@@ -12,6 +12,7 @@ import { calendrierIcs } from "../lib/ics";
 import { telecharger } from "../technique/xlsx";
 import type { ProprietesOutil } from "./commun";
 import { BoutonCopier } from "./Copier";
+import { SaisieDate } from "../components/SaisieDate";
 
 const UNITES: [Unite, string][] = [
   ["jours", "jours"],
@@ -35,7 +36,7 @@ export default function Echeance(_: ProprietesOutil) {
       <div className="outil-reglages outil-reglages--colonnes">
         <div className="fr-input-group fr-mb-0">
           <label className="fr-label" htmlFor="echeance-depart">Date de départ<span className="fr-hint-text">Notification, réception, commission…</span></label>
-          <input id="echeance-depart" className="fr-input" type="date" value={depart} onChange={(x) => setDepart(x.target.value)} />
+          <SaisieDate id="echeance-depart" remarques={false} valeur={depart} onChange={setDepart} />
         </div>
         <div className="fr-input-group fr-mb-0">
           <label className="fr-label" htmlFor="echeance-nombre">Délai</label>

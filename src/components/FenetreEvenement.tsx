@@ -22,6 +22,7 @@ import { FenetreCourriel } from "./Courriel";
 import { Fenetre } from "./Fenetre";
 import { MessageErreur } from "./Erreur";
 import { ZoneCorrigee } from "./Correcteur";
+import { SaisieDate } from "./SaisieDate";
 
 const NOMS_BUREAUX: Record<string, string> = { Division: "Toute la division", "1D": "Bureau 1D", "2D": "Bureau 2D" };
 
@@ -248,12 +249,12 @@ export function FenetreEvenement({
         <div className="champs-ligne">
           <div className="fr-input-group">
             <label className="fr-label" htmlFor="evt-jour">{plusieurs ? "Premier jour" : "Jour"}</label>
-            <input id="evt-jour" className="fr-input" type="date" value={jour} onChange={(x) => setJour(x.target.value)} />
+            <SaisieDate id="evt-jour" valeur={jour} onChange={setJour} />
           </div>
           {plusieurs && (
             <div className="fr-input-group">
               <label className="fr-label" htmlFor="evt-jour-fin">Dernier jour</label>
-              <input id="evt-jour-fin" className="fr-input" type="date" value={jourFin} min={jour || undefined} onChange={(x) => setJourFin(x.target.value)} />
+              <SaisieDate id="evt-jour-fin" valeur={jourFin} min={jour || undefined} onChange={setJourFin} />
             </div>
           )}
         </div>

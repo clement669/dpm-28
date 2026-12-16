@@ -1061,7 +1061,7 @@ body {
 
 .nouvelle-tache {
   display: grid;
-  grid-template-columns: auto 1fr 10rem auto;
+  grid-template-columns: auto 1fr 11rem auto;
   align-items: center;
   gap: 0.75rem;
   margin-top: 1rem;
@@ -9265,4 +9265,134 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 @media (max-width: 48em) {
   .md-form, .md-cond__champs { grid-template-columns: minmax(0, 1fr); }
   .md-attente, .md-trancher__ligne { flex-direction: column; align-items: stretch; }
+/* 0.90.0 — §STYLE-SAISIE-DATE (§SAISIE-DATE-CHAMP) : le champ de date à la française et son calendrier.
+   Le champ garde le creux des fr-input ; le message et le calendrier sont en verre léger (matiere.css). */
+.saisie-date { position: relative; display: block; min-width: 9.5rem; }
+.saisie-date__champ.fr-input { padding-right: 2.5rem; font-variant-numeric: tabular-nums; }
+.saisie-date__champ::placeholder { color: var(--text-mention-grey); opacity: 0.8; letter-spacing: 0.02em; }
+.saisie-date__bouton {
+  position: absolute; top: 0.25rem; right: 0.25rem; display: inline-flex; align-items: center; justify-content: center;
+  width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 0.5rem; background: transparent;
+  color: var(--text-action-high-blue-france); cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.35s var(--m-ressort, ease);
+}
+.saisie-date__bouton::before { --icon-size: 1.125rem; }
+.saisie-date__bouton:hover { background: var(--background-default-grey-hover); }
+.saisie-date__bouton:active { transform: scale(0.92); transition-duration: 0.08s; }
+.saisie-date__bouton[aria-expanded="true"] { background: var(--background-action-low-blue-france); }
+.saisie-date__bouton:disabled { color: var(--text-disabled-grey); cursor: not-allowed; background: transparent; }
+.saisie-date--petit .saisie-date__bouton { top: 0.125rem; right: 0.125rem; width: 1.75rem; height: 1.75rem; }
+.saisie-date--petit .saisie-date__bouton::before { --icon-size: 1rem; }
+.saisie-date--petit .saisie-date__champ.fr-input { padding-right: 2.125rem; }
+/* Le message se pose sous le champ sans pousser la mise en page (une ligne de tableau, un formulaire en ligne). */
+.saisie-date__message {
+  position: absolute; z-index: 6; top: calc(100% + 0.375rem); left: 0; width: max-content; min-width: 100%; max-width: min(24rem, 90vw);
+  padding: 0.375rem 0.625rem; border-radius: 0.5rem; font-size: 0.8125rem; line-height: 1.25rem; color: var(--text-default-grey);
+  animation: m-deplie 0.32s var(--m-ressort, ease) both; transform-origin: top left;
+}
+.saisie-date__message::first-letter { text-transform: uppercase; }
+.saisie-date__message--info { color: var(--text-mention-grey); }
+.saisie-date__message--erreur { color: var(--text-default-error); }
+.saisie-date__message--remarque { color: var(--text-default-grey); }
+.saisie-date__message--remarque::before { content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.4rem; border-radius: 50%; background: var(--background-flat-warning); vertical-align: 0.05em; }
+.saisie-date__message kbd { margin-left: 0.25rem; padding: 0 0.3rem; border: 1px solid var(--border-default-grey); border-radius: 0.25rem; font: inherit; font-size: 0.6875rem; color: var(--text-mention-grey); }
+.saisie-date__proposition { padding: 0; border: 0; background: none; color: var(--text-action-high-blue-france); font: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; }
+.saisie-date__proposition:hover { text-decoration-thickness: 2px; }
+
+.saisie-date-cal { display: flex; flex-direction: column; gap: 0.5rem; }
+.saisie-date-cal__tete { display: flex; align-items: center; justify-content: space-between; }
+.saisie-date-cal__mois { font-size: 0.9375rem; font-weight: 700; }
+.saisie-date-cal__fleche { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-action-high-blue-france); cursor: pointer; transition: background-color 0.2s ease; }
+.saisie-date-cal__fleche:hover { background: var(--background-default-grey-hover); }
+.saisie-date-cal__raccourcis { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.saisie-date-cal__raccourci {
+  padding: 0 0.625rem; border: 0; border-radius: 1rem; background: var(--background-action-low-blue-france); color: var(--text-action-high-blue-france);
+  font-size: 0.75rem; line-height: 1.625rem; cursor: pointer; transition: background-color 0.2s ease, transform 0.35s var(--m-ressort, ease);
+}
+.saisie-date-cal__raccourci:hover { background: var(--background-action-low-blue-france-hover); }
+.saisie-date-cal__raccourci:active { transform: scale(0.96); transition-duration: 0.08s; }
+.saisie-date-cal__grille { display: flex; flex-direction: column; }
+.saisie-date-cal__ligne { display: grid; grid-template-columns: repeat(7, 1fr); }
+.saisie-date-cal__entete { padding: 0.125rem 0 0.25rem; text-align: center; font-size: 0.6875rem; font-weight: 500; color: var(--text-mention-grey); }
+.saisie-date-cal__entete abbr { text-decoration: none; }
+.saisie-date-cal__corps { animation: saisie-date-mois 0.32s var(--m-doux, ease) both; }
+@keyframes saisie-date-mois { from { opacity: 0; transform: translateX(calc(var(--sens, 0) * 12px)); } }
+.saisie-date-cal__case { display: block; }
+.saisie-date-cal__jour {
+  position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 2.375rem; padding: 0;
+  border: 0; background: transparent; color: var(--text-default-grey); font-size: 0.875rem; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.saisie-date-cal__num {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 50%;
+  transition: background-color 0.18s ease, transform 0.35s var(--m-ressort, ease), box-shadow 0.25s var(--m-doux, ease);
+}
+.saisie-date-cal__jour:hover:not(:disabled) .saisie-date-cal__num { background-color: var(--background-default-grey-hover); }
+.saisie-date-cal__jour:focus-visible { outline: none; }
+.saisie-date-cal__jour:focus-visible .saisie-date-cal__num { outline: 2px solid var(--border-active-blue-france); outline-offset: 1px; }
+.saisie-date-cal__jour.est-week-end { color: var(--text-mention-grey); }
+.saisie-date-cal__jour.est-hors-mois { color: var(--text-disabled-grey); }
+.saisie-date-cal__jour.est-aujourdhui .saisie-date-cal__num { box-shadow: inset 0 0 0 1.5px var(--border-action-high-blue-france); font-weight: 700; color: var(--text-action-high-blue-france); }
+.saisie-date-cal__jour.est-choisi .saisie-date-cal__num { font-weight: 700; }
+.saisie-date-cal__jour:disabled { color: var(--text-disabled-grey); cursor: not-allowed; text-decoration: line-through; text-decoration-color: var(--border-default-grey); }
+/* Férié ou fermeture : hachures fines, comme dans le calendrier de la division. */
+.saisie-date-cal__jour.est-ferme:not(.est-choisi) .saisie-date-cal__num {
+  color: var(--text-mention-grey);
+  background-image: repeating-linear-gradient(-45deg, transparent 0 3px, var(--border-default-grey) 3px 4px);
+}
+/* Vacances : un ruban continu derrière les jours, arrondi au premier et au dernier jour de la ligne. */
+.saisie-date-cal__jour.est-vacances::before {
+  content: ""; position: absolute; inset: 0.25rem 0; background: var(--background-contrast-yellow-tournesol);
+}
+.saisie-date-cal__jour.est-vacances-debut::before { left: 0.1875rem; border-top-left-radius: 1rem; border-bottom-left-radius: 1rem; }
+.saisie-date-cal__jour.est-vacances-fin::before { right: 0.1875rem; border-top-right-radius: 1rem; border-bottom-right-radius: 1rem; }
+.saisie-date-cal__jour.est-hors-mois.est-vacances::before { opacity: 0.45; }
+/* Absence de la personne concernée : un point glycine sous le chiffre. */
+.saisie-date-cal__jour.est-absent::after {
+  content: ""; position: absolute; z-index: 2; bottom: 0.1875rem; left: 50%; width: 0.3125rem; height: 0.3125rem; margin-left: -0.15625rem;
+  border-radius: 50%; background: var(--background-action-high-purple-glycine);
+}
+.saisie-date-cal__info { min-height: 1.25rem; margin: 0; font-size: 0.75rem; line-height: 1.25rem; color: var(--text-mention-grey); }
+.saisie-date-cal__info strong { color: var(--text-default-grey); font-weight: 500; }
+.saisie-date-cal__legende { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; margin: -0.25rem 0 0; font-size: 0.6875rem; color: var(--text-mention-grey); }
+.saisie-date-cal__legende span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.saisie-date-cal__marque { display: inline-block; width: 0.75rem; height: 0.5rem; border-radius: 0.25rem; }
+.saisie-date-cal__marque--ferme { background-image: repeating-linear-gradient(-45deg, transparent 0 2px, var(--text-mention-grey) 2px 3px); }
+.saisie-date-cal__marque--vacances { background: var(--background-contrast-yellow-tournesol); }
+.saisie-date-cal__marque--absent { width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--background-action-high-purple-glycine); }
+.saisie-date-cal__pied { display: flex; justify-content: flex-end; margin-top: -0.25rem; }
+.saisie-date-cal__pied .fr-btn { margin: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .saisie-date-cal__corps, .saisie-date__message { animation: none; }
+}
+.fr-label + .saisie-date { margin-top: 0.5rem; }
+.nouvelle-tache .saisie-date .fr-input { margin: 0; }
+
+/* 0.90.0 — §STYLE-CALENDRIER-BARRES (§CALENDRIER-BARRES) : une absence de plusieurs jours, une barre continue.
+   Chaque case porte son morceau ; un morceau qui continue déborde sur la marge et le filet de la case, pour
+   que la barre se lise d'un seul tenant. Les lignes de barres sont alignées d'une case à l'autre. */
+.calendrier__grille--mois .calendrier__numero { height: 1.5rem; margin-bottom: 0.25rem; line-height: 1.5rem; }
+.calendrier__grille--mois .calendrier__jour--aujourdhui .calendrier__numero { display: flex; }
+.calendrier__barres { display: flex; flex-direction: column; gap: 0.125rem; margin-bottom: 0.25rem; }
+.barre-absence {
+  position: relative; z-index: 1; display: flex; align-items: center; gap: 0.25rem; height: 1.375rem; min-width: 0;
+  margin: 0 calc(-0.25rem - 1px); padding: 0 0.5rem; overflow: hidden;
+  font-size: 0.75rem; line-height: 1.375rem; color: var(--text-mention-grey); background: var(--background-contrast-grey);
+}
+.barre-absence--debut { margin-left: 0; border-top-left-radius: 0.375rem; border-bottom-left-radius: 0.375rem; }
+.barre-absence--fin { margin-right: 0; border-top-right-radius: 0.375rem; border-bottom-right-radius: 0.375rem; }
+/* Une demi-journée au bord : la barre ne remplit que la moitié de la case, du côté de l'absence. */
+.barre-absence--demi-debut { margin-left: 50%; }
+.barre-absence--demi-fin { margin-right: 50%; }
+.barre-absence--vide { background: transparent; }
+.barre-absence__nom { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Le nom ne se lit qu'une fois par semaine ; le lecteur d'écran, lui, l'entend à chaque jour. */
+.barre-absence__nom--suite { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Le nom du premier jour peut déborder sur les jours suivants de la même barre. */
+.barre-absence--debut:not(.barre-absence--fin) { z-index: 2; overflow: visible; }
+.barre-absence--debut:not(.barre-absence--fin) .barre-absence__nom { flex: none; max-width: calc(var(--jours-barre, 1) * 100% - 1.5rem); }
+@media (max-width: 48em) {
+  /* Sur un téléphone, les jours de la semaine s'empilent : chaque morceau redevient une pastille nommée. */
+  .calendrier__grille--semaine .barre-absence { margin: 0; border-radius: 0.375rem; }
+  .calendrier__grille--semaine .barre-absence__nom--suite { position: static; width: auto; height: auto; clip: auto; }
+  .calendrier__grille--mois .barre-absence__nom { display: none; }
 }

@@ -7,13 +7,21 @@ Tout ce qui rythme la division, au même endroit : réunions et dates clés, abs
 ## Ce qu'on y voit {#contenu}
 
 - **Événements** (en vert) : réunions, commissions, formations… Un clic en ouvre le détail.
-- **Absences** (en gris) : « Hélène absente », « Marc absent le matin ». Le motif n'apparaît jamais : congé et indisponibilité s'affichent de la même façon, et c'est voulu.
+- **Absences** (en gris) : une barre continue sur les jours d'absence, avec le nom une fois par semaine (« Hélène absente ») ; une demi-journée au bord de la barre n'en remplit que la moitié. Le survol donne les dates (« du lundi 21 décembre au jeudi 24 décembre midi »). Le motif n'apparaît jamais : congé et indisponibilité s'affichent de la même façon, et c'est voulu.
 - **Échéances et jalons** des dossiers ouverts ; un clic ouvre le dossier.
 - **Jours fériés et fermetures du service** (rayés ; pendant une fermeture, toute l'équipe est en congé) et **vacances scolaires** de la zone B (en jaune pâle).
 
 Les dates des vacances viennent du **calendrier scolaire officiel** du ministère (académie d'Orléans-Tours), lu chaque jour sur data.education.gouv.fr : il n'y a rien à saisir quand une nouvelle année est publiée. Si le site ne répond pas, l'outil se contente de la dernière copie lue.
 
 Les boutons placés au-dessus du calendrier masquent ou affichent chaque catégorie. Le bandeau **Aujourd'hui** dit qui est absent et ce qui est au programme.
+
+## Saisir une date, partout dans l'outil {#dates}
+
+Tous les champs de date de l'outil se lisent **jj/mm/aaaa**, quel que soit le réglage de l'ordinateur. On peut taper la date en chiffres (« 18/12/2026 », « 18/12 », « 1812 »), ou l'écrire comme on la dirait : « vendredi », « demain », « dans 2 semaines », « fin janvier », « début mars », « J-15 ». L'outil affiche ce qu'il a compris (« Vendredi 18 décembre 2026 ») ; **Entrée** ou la sortie du champ le confirme. Les flèches haut et bas avancent ou reculent d'un jour (d'une semaine avec Maj).
+
+L'icône de calendrier (ou **Alt + flèche bas**) ouvre un calendrier qui montre les **jours fériés et fermetures** (rayés), les **vacances de la zone B** (ruban jaune) et, pour l'échéance d'une tâche ou d'un dossier, les **absences de la personne concernée** (point violet). Des raccourcis proposent « Aujourd'hui », « Dans une semaine » et « Avant les vacances ». Au clavier : flèches, Page précédente et suivante (un mois ; avec Maj, un an), Début et Fin de semaine, Entrée pour choisir, Échap pour fermer.
+
+Une échéance qui tombe un week-end, un jour férié ou un jour de fermeture reçoit un mot discret : « C'est un dimanche : le vendredi 18 décembre ? ». Un clic sur la proposition la prend ; sinon, rien ne change.
 
 ## Ajouter un événement {#evenement}
 

@@ -24,6 +24,7 @@ import {
 import { calendrierIcs, congesVersIcs } from "../lib/ics";
 import { telecharger } from "../technique/xlsx";
 import { TableauConges } from "./TableauConges";
+import { SaisieDate } from "../components/SaisieDate";
 
 /** Congés : les tableaux par période (comme le fichier Excel), et leurs réglages communs. */
 export function Conges({ id }: { id?: number }) {
@@ -306,11 +307,11 @@ function ReglagesConges() {
           <form className="formulaire-ligne" onSubmit={ajouterFermeture}>
             <div className="fr-input-group">
               <label className="fr-label" htmlFor="fermeture-jour">Du</label>
-              <input id="fermeture-jour" className="fr-input" type="date" value={fJour} onChange={(e) => setFJour(e.target.value)} />
+              <SaisieDate id="fermeture-jour" remarques={false} valeur={fJour} onChange={setFJour} />
             </div>
             <div className="fr-input-group">
               <label className="fr-label" htmlFor="fermeture-fin">Au <span className="fr-hint-text">si plusieurs jours</span></label>
-              <input id="fermeture-fin" className="fr-input" type="date" value={fFin} min={fJour || undefined} onChange={(e) => setFFin(e.target.value)} />
+              <SaisieDate id="fermeture-fin" remarques={false} valeur={fFin} min={fJour || undefined} onChange={setFFin} />
             </div>
             <div className="fr-input-group">
               <label className="fr-label" htmlFor="fermeture-libelle">Libellé</label>
@@ -358,11 +359,11 @@ function ReglagesConges() {
             </div>
             <div className="fr-input-group">
               <label className="fr-label" htmlFor="indispo-debut">Depuis le</label>
-              <input id="indispo-debut" className="fr-input" type="date" value={iDebut} onChange={(e) => setIDebut(e.target.value)} />
+              <SaisieDate id="indispo-debut" remarques={false} valeur={iDebut} onChange={setIDebut} />
             </div>
             <div className="fr-input-group">
               <label className="fr-label" htmlFor="indispo-fin">Jusqu'au (facultatif)</label>
-              <input id="indispo-fin" className="fr-input" type="date" value={iFin} min={iDebut || undefined} onChange={(e) => setIFin(e.target.value)} />
+              <SaisieDate id="indispo-fin" remarques={false} valeur={iFin} min={iDebut || undefined} onChange={setIFin} />
             </div>
             <button type="submit" className="fr-btn fr-btn--secondary fr-btn--sm" disabled={!iAgent || !iDebut}>Ajouter</button>
           </form>

@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1100 repères, en 142 domaines.
+1107 repères, en 142 domaines.
 
 ## ACADEMIE
 
@@ -266,6 +266,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§CALENDRIER-ACTUALISER` | Relit le calendrier officiel (une fois par jour au plus, sauf si l'on force). | `src/technique/calendrierScolaire.ts` |
+| `§CALENDRIER-BARRES` | Version 0.90.0 : dans le calendrier de la division, une absence de plusieurs | `src/lib/barresAbsences.ts` |
 | `§CALENDRIER-EVENEMENT` | Le détail et la saisie d'un événement du calendrier (visio, courriel, agenda compris). | `src/components/FenetreEvenement.tsx` |
 | `§CALENDRIER-JEU-DE-DONNEES` | Lot 13 : la conversion du calendrier scolaire officiel en vacances de l'outil. | `src/lib/calendrierScolaire.ts` |
 | `§CALENDRIER-OFFICIEL` | Lot 13 : le calendrier scolaire officiel, lu sur data.education.gouv.fr. | `src/technique/calendrierScolaire.ts` |
@@ -924,6 +925,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MATIERE` | 0.82.0 (passe qualité, souhait de Clément) : la matière de l'outil. | `src/styles/matiere.css` |
 | `§MATIERE-CHOIX` | Les cartes à choisir (thème, affichage, modèle d'un nouveau document) : des touches posées ; | `src/styles/matiere.css` |
 | `§MATIERE-COMPOSANTS` | 0.82.0 : les matériaux de l'outil en composants (styles : §MATIERE, guide : | `src/components/Matiere.tsx` |
+| `§MATIERE-DATE` | Le jour choisi du calendrier de date (§SAISIE-DATE-CALENDRIER) : la même lentille bleue | `src/styles/matiere.css` |
 | `§MATIERE-GESTES` | 0.82.0 : les gestes de la matière (styles : src/styles/matiere.css, §MATIERE). | `src/lib/matiere.ts` |
 | `§MATIERE-PISTES` | La perle qui glisse dans les groupes de choix. | `src/lib/matiere.ts` |
 | `§MATIERE-REFRACTION` | Dans le logiciel (Chromium), le verre courbe la lumière sur ses bords : le décor | `src/styles/matiere.css` |
@@ -1424,7 +1426,11 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§SAISIE-CONFLIT` | Depuis la version 0.18.1, le champ surveille les modifications venues d'ailleurs | `src/components/ChampTexte.tsx` |
 | `§SAISIE-DATE` | Un champ de date qui n'enregistre qu'une date plausible. | `src/components/ChampDate.tsx` |
+| `§SAISIE-DATE-CALENDRIER` | Le calendrier déroulant, en verre léger, accroché au champ ou à la pastille. | `src/components/SaisieDate.tsx` |
+| `§SAISIE-DATE-CHAMP` | Version 0.90.0 : le champ de date unique de l'outil, à la française. | `src/components/SaisieDate.tsx` |
+| `§SAISIE-DATE-LECTURE` | Version 0.90.0 : ce que comprend le champ de date à la française | `src/lib/saisieDate.ts` |
 | `§SAISIE-DATE-PASTILLE` | 0.87.0 : au lieu du champ, ce qui montre déjà la date (une pastille | `src/components/ChampDate.tsx` |
+| `§SAISIE-DATE-REMARQUE` | Un mot discret quand une date tombe mal : un week-end, un jour férié, une | `src/lib/saisieDate.ts` |
 | `§SAISIE-TEXTE` | Un texte modifiable sur place : un clic, on écrit, Entrée enregistre, Échap annule. | `src/components/ChampTexte.tsx` |
 
 ## SAUVEGARDE
@@ -1763,6 +1769,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-86` | Version 0.86.0 : le menu au clavier (§MENU-CLAVIER-CALCUL) et le geste qui range un | `src/lib/lot086.test.ts` |
 | `§TESTS-0-87` | Version 0.87.0 : des indicateurs qui disent vrai, et l'heure de Paris pour « aujourd'hui ». | `src/lib/lot087.test.ts` |
 | `§TESTS-0-88` | Version 0.88.0 : le statut automatique (§STATUT-AUTO) et la présence (§PRESENCE). | `src/lib/lot088.test.ts` |
+| `§TESTS-0-90` | Version 0.90.0 : le champ de date à la française (§SAISIE-DATE-LECTURE) et les absences | `src/lib/lot090.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-LARGEUR-PAGE` | Version 0.83.1 : la largeur des pages sur grand écran (§LARGEUR-PAGE). | `src/lib/largeurPage.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |

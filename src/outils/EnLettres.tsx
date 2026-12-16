@@ -11,6 +11,7 @@ import { dateEnLettres, montantEnLettres, nombreEnLettres } from "../lib/ecritur
 import { aujourdhui } from "../lib/delais";
 import type { ProprietesOutil } from "./commun";
 import { BoutonCopier } from "./Copier";
+import { SaisieDate } from "../components/SaisieDate";
 
 type Mode = "nombre" | "montant" | "date";
 
@@ -51,7 +52,7 @@ export default function EnLettres(_: ProprietesOutil) {
       {mode === "date" ? (
         <div className="fr-input-group" style={{ maxWidth: "16rem" }}>
           <label className="fr-label" htmlFor="lettres-date">Date</label>
-          <input id="lettres-date" className="fr-input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <SaisieDate id="lettres-date" remarques={false} valeur={date} onChange={setDate} />
         </div>
       ) : (
         <div className={`fr-input-group${erreur ? " fr-input-group--error" : ""}`} style={{ maxWidth: "20rem" }}>

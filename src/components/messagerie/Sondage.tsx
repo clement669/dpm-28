@@ -16,6 +16,7 @@ import { useMessagerie } from "../../hooks/useMessagerie";
 import { nomAgent } from "../../lib/agents";
 import { Contenu, Conversation, libelleOption, MessageTchat, OptionSondage, reponseEnTete, votesDe } from "../../lib/tchat";
 import { Avatar } from "../Avatar";
+import { SaisieDate } from "../SaisieDate";
 
 type ContenuSondage = Extract<Contenu, { t: "sondage" }>;
 
@@ -69,7 +70,7 @@ export function NouveauSondage({ dates: datesAuDepart = false, onEnvoyer }: { da
           <li key={i}>
             {dates ? (
               <span className="nouveau-sondage__creneau">
-                <input type="date" className="fr-input fr-input--sm" aria-label={`Jour ${i + 1}`} value={o.jour ?? ""} onChange={(e) => changer(i, { jour: e.target.value })} />
+                <SaisieDate petit libelle={`Jour ${i + 1}`} valeur={o.jour ?? ""} onChange={(jour) => changer(i, { jour })} />
                 <input type="time" className="fr-input fr-input--sm" aria-label={`Début ${i + 1}`} value={o.debut ?? ""} onChange={(e) => changer(i, { debut: e.target.value })} />
                 <input type="time" className="fr-input fr-input--sm" aria-label={`Fin ${i + 1}`} value={o.fin ?? ""} onChange={(e) => changer(i, { fin: e.target.value })} />
               </span>

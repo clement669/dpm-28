@@ -19,6 +19,7 @@ import { Fenetre } from "./Fenetre";
 import { AssistantEdition } from "./Editions";
 import { Modele } from "../donnees/modele";
 import { peutCreerDepuis } from "../lib/modeles";
+import { SaisieDate } from "./SaisieDate";
 
 interface Props {
   onFermer: () => void;
@@ -55,6 +56,7 @@ export function NouveauDossier({ onFermer, responsableParDefaut, avec }: Props) 
   const [type, setType] = useState("Ponctuel");
   const affectables = agentsAffectables(moi, bureau, m.agents);
   const [responsable, setResponsable] = useState(responsableParDefaut ?? moi.id);
+  const [echeance, setEcheance] = useState("");
   const [occupe, setOccupe] = useState(false);
   const [erreur, setErreur] = useState("");
   const [description, setDescription] = useState("");
@@ -159,7 +161,7 @@ export function NouveauDossier({ onFermer, responsableParDefaut, avec }: Props) 
             <label className="fr-label" htmlFor="echeance">
               Échéance <span className="fr-hint-text">Facultative</span>
             </label>
-            <input className="fr-input" type="date" id="echeance" name="echeance" />
+            <SaisieDate id="echeance" name="echeance" valeur={echeance} onChange={setEcheance} agent={responsable} />
           </div>
         )}
         <div className="fr-input-group">

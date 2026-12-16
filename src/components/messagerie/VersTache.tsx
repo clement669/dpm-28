@@ -15,6 +15,7 @@ import { dateSaisieVersGrist } from "../../donnees/valeurs";
 import { nomAgent } from "../../lib/agents";
 import { peutVoirDetail } from "../../lib/droits";
 import { estClos } from "../../lib/referentiels";
+import { SaisieDate } from "../SaisieDate";
 
 export function VersTache({ texte, membres, onFini }: { texte: string; membres: number[]; onFini: () => void }) {
   const m = useMagasin();
@@ -79,7 +80,7 @@ export function VersTache({ texte, membres, onFini }: { texte: string; membres: 
         </div>
         <div className="fr-input-group fr-mb-1w">
           <label className="fr-label fr-text--sm" htmlFor="vt-date">Échéance</label>
-          <input id="vt-date" type="date" className="fr-input fr-input--sm" value={echeance} onChange={(e) => setEcheance(e.target.value)} />
+          <SaisieDate id="vt-date" petit valeur={echeance} onChange={setEcheance} />
         </div>
       </div>
       {erreur && <p className="fr-error-text fr-mt-0">{erreur}</p>}

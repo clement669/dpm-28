@@ -18,6 +18,7 @@ import {
   compteurDate, compteurSortie, compteurVacances, compteurWeekend, Compteur, grilleMois, MAX_SUPPLEMENTS, ReglagesWidgets, Supplement, SUPPLEMENTS, TypeSupplement,
 } from "../lib/widgets";
 import { useVacances } from "../technique/calendrierScolaire";
+import { SaisieDate } from "./SaisieDate";
 
 /** L'heure, rafraîchie toutes les secondes (ou toutes les 15 secondes sans aiguille des secondes). */
 function useMaintenant(seconde: boolean): Date {
@@ -206,7 +207,7 @@ function ReglagesWidgetsEdition({ r, onChanger }: { r: ReglagesWidgets; onChange
             {s.type === "date" && (
               <span className="widgets-reglages__sous">
                 <input className="fr-input fr-input--sm" aria-label="Titre de la date" placeholder="Commission, rentrée…" maxLength={40} value={s.titre ?? ""} onChange={(e) => changerSupplement(s.id, { titre: e.target.value })} />
-                <input className="fr-input fr-input--sm" type="date" aria-label="Date" value={s.date ?? ""} onChange={(e) => changerSupplement(s.id, { date: e.target.value })} />
+                <SaisieDate petit libelle="Date" valeur={s.date ?? ""} onChange={(date) => changerSupplement(s.id, { date })} />
               </span>
             )}
           </li>

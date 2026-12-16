@@ -29,20 +29,29 @@ export function BulleFlottante({ ancre, titre, onFermer, children, largeur = 22,
     if (!ancre) return;
     const placer = () => {
       const r = ancre.getBoundingClientRect();
-      const b = boite.current?.getBoundingClientRect();
-      const l = b?.width ?? largeur * 16;
-      const h = b?.height ?? 200;
+      // 0.90.0 : les tailles de mise en page (offset…), pas getBoundingClientRect : pendant son animation
+      // d'arrivée, la bulle est réduite, et on la plaçait trop à droite (elle débordait de l'écran).
+      const b = boite.current;
+      const l = b?.offsetWidth || largeur * 16;
+      const h = b?.offsetHeight || 200;
       let gauche = alignement === "droite" ? r.right - l : r.left;
       gauche = Math.max(8, Math.min(gauche, window.innerWidth - l - 8));
-      let haut = r.bottom + 6;
-      if (haut + h > window.innerHeight - 8 && r.top - h - 6 > 8) haut = r.top - h - 6;
+      // En dessous si elle y tient ; sinon au-dessus ; sinon du côté le plus grand, gardée dans l'écran.
+      const dessous = window.innerHeight - r.bottom - 14;
+      const dessus = r.top - 14;
+      let haut = h <= dessous || dessous >= dessus ? r.bottom + 6 : r.top - h - 6;
+      haut = Math.max(8, Math.min(haut, window.innerHeight - h - 8));
       setPos({ gauche, haut });
     };
     placer();
     const t = requestAnimationFrame(placer);
     window.addEventListener("scroll", placer, true);
     window.addEventListener("resize", placer);
+    // Le contenu change de hauteur (un mois de six semaines) : on se replace.
+    const observateur = typeof ResizeObserver !== "undefined" && boite.current ? new ResizeObserver(placer) : null;
+    if (observateur && boite.current) observateur.observe(boite.current);
     return () => {
+      observateur?.disconnect();
       cancelAnimationFrame(t);
       window.removeEventListener("scroll", placer, true);
       window.removeEventListener("resize", placer);

@@ -45,6 +45,7 @@ import { destinatairesAide } from "../lib/notifications";
 import { estClos, TYPES_DOSSIER } from "../lib/referentiels";
 import { ZoneCorrigee } from "../components/Correcteur";
 import { BadgeEtat, useRegistre } from "../components/Registre";
+import { SaisieDate } from "../components/SaisieDate";
 
 const CHAMPS_LISIBLES: Record<string, string> = {
   Titre: "a renommé",
@@ -261,7 +262,7 @@ export function FicheDossier({ id }: { id: number }) {
               <div>
                 <dt><label htmlFor="d-echeance">Échéance</label></dt>
                 <dd>
-                  <ChampDate id="d-echeance" libelle="Échéance du dossier" valeur={d.echeance} desactive={!modifiable} onEnregistrer={(v) => void modifierDossier({ Echeance: v })} />
+                  <ChampDate id="d-echeance" libelle="Échéance du dossier" valeur={d.echeance} agent={d.responsable} desactive={!modifiable} onEnregistrer={(v) => void modifierDossier({ Echeance: v })} />
                 </dd>
               </div>
               <div>
@@ -345,6 +346,7 @@ export function FicheDossier({ id }: { id: number }) {
                     <ChampDate
                       libelle={`Échéance de « ${t.titre} »`}
                       valeur={t.echeance}
+                      agent={t.responsable}
                       desactive={!modifiable}
                       affichage={<BadgeEcheance echeance={t.echeance} clos={estClos(affichee)} jour={jour} court />}
                       onEnregistrer={(v) => void modifierTache(t, { Echeance: v })}
@@ -415,7 +417,7 @@ function NouvelleTache({ dossier, ordre, onErreur }: { dossier: Dossier; ordre: 
     <form className="nouvelle-tache" onSubmit={(e) => void ajouter(e)}>
       <span className="fr-icon-add-line" aria-hidden="true" />
       <input className="fr-input" aria-label="Nouvelle tâche" placeholder="Nouvelle tâche… (Entrée pour ajouter)" value={titre} onChange={(e) => setTitre(e.target.value)} disabled={occupe} />
-      <input className="fr-input" type="date" aria-label="Échéance de la nouvelle tâche" value={echeance} onChange={(e) => setEcheance(e.target.value)} disabled={occupe} />
+      <SaisieDate libelle="Échéance de la nouvelle tâche" valeur={echeance} onChange={setEcheance} desactive={occupe} />
       <button className="fr-btn fr-btn--secondary" type="submit" disabled={occupe || !titre.trim()}>Ajouter</button>
     </form>
   );
@@ -581,7 +583,7 @@ function Jalons({
         <form className="nouvelle-tache" onSubmit={(e) => void ajouter(e)}>
           <span className="fr-icon-flag-line" aria-hidden="true" />
           <input className="fr-input" aria-label="Nouveau jalon" placeholder="Nouveau jalon… (ex. : CTSD)" value={titre} onChange={(e) => setTitre(e.target.value)} disabled={occupe} />
-          <input className="fr-input" type="date" aria-label="Date du nouveau jalon" value={date} onChange={(e) => setDate(e.target.value)} disabled={occupe} />
+          <SaisieDate libelle="Date du nouveau jalon" valeur={date} onChange={setDate} desactive={occupe} />
           <button className="fr-btn fr-btn--secondary" type="submit" disabled={occupe || !titre.trim()}>Ajouter</button>
         </form>
       )}

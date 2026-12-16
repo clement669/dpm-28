@@ -9,6 +9,7 @@ import { useState } from "react";
 import { age, aujourdhui, dateLongue, semaineIso } from "../lib/delais";
 import type { ProprietesOutil } from "./commun";
 import { BoutonCopier } from "./Copier";
+import { SaisieDate } from "../components/SaisieDate";
 
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 && !mot.endsWith("s") ? "s" : ""}`;
 
@@ -25,11 +26,11 @@ export default function AgeSemaine(_: ProprietesOutil) {
       <div className="outil-reglages outil-reglages--colonnes">
         <div className="fr-input-group fr-mb-0">
           <label className="fr-label" htmlFor="age-naissance">Date de naissance</label>
-          <input id="age-naissance" className="fr-input" type="date" value={naissance} onChange={(e) => setNaissance(e.target.value)} />
+          <SaisieDate id="age-naissance" remarques={false} valeur={naissance} onChange={setNaissance} />
         </div>
         <div className="fr-input-group fr-mb-0">
           <label className="fr-label" htmlFor="age-le">Âge au<span className="fr-hint-text">Le 31 décembre, pour l'âge d'entrée à l'école.</span></label>
-          <input id="age-le" className="fr-input" type="date" value={le} onChange={(e) => setLe(e.target.value)} />
+          <SaisieDate id="age-le" remarques={false} valeur={le} onChange={setLe} />
         </div>
       </div>
       {a && (
@@ -42,7 +43,7 @@ export default function AgeSemaine(_: ProprietesOutil) {
       <h3 className="fr-h6 fr-mt-4w fr-mb-1w">Jour et semaine</h3>
       <div className="fr-input-group" style={{ maxWidth: "16rem" }}>
         <label className="fr-label" htmlFor="semaine-jour">Date</label>
-        <input id="semaine-jour" className="fr-input" type="date" value={jour} onChange={(e) => setJour(e.target.value)} />
+        <SaisieDate id="semaine-jour" remarques={false} valeur={jour} onChange={setJour} />
       </div>
       {s && (
         <div className="resultat-calcul" role="status">

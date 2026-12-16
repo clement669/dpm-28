@@ -6,6 +6,26 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.90.0 — un seul champ de date, à la française (16 décembre 2026)
+
+- **Tous les champs de date** de l'outil (24 : échéances, jalons, événements, congés, fermetures, outils de
+  la boîte à outils…) deviennent un seul champ, qui se lit **toujours jj/mm/aaaa**, même sur un poste qui
+  n'est pas en français (il affichait « mm/dd/yyyy »).
+- **On écrit la date comme on la dit** : « 18/12 », « vendredi », « demain », « dans 2 semaines »,
+  « fin janvier » (le dernier jour ouvré), « début mars », « J-15 ». L'outil montre ce qu'il a compris
+  avant de l'enregistrer ; une date impossible (31 avril) est refusée avec un exemple.
+- **Un calendrier de l'outil** remplace celui de Windows : jours fériés et fermetures du service rayés,
+  vacances de la zone B en ruban, absences de la personne concernée (pour l'échéance d'une tâche ou d'un
+  dossier), raccourcis « Aujourd'hui », « Dans une semaine », « Avant les vacances de… ». Il se pilote
+  entièrement au clavier et se lit au lecteur d'écran (« Vendredi 25 décembre 2026, Férié : Noël »).
+- **Une échéance qui tombe mal** (week-end, férié, fermeture) reçoit un mot discret : « C'est un
+  dimanche : le vendredi 18 décembre ? », la proposition en un clic.
+- **Calendrier de la division** : une absence de plusieurs jours est une **barre continue** sur la semaine,
+  avec le nom une fois, au lieu d'une pastille par jour ; une demi-journée au bord n'en remplit que la
+  moitié. Au-delà de trois absences le même jour (vue Mois), un « + 2 absences » les résume.
+- Les petites fenêtres accrochées à un élément (calendrier, signataire…) ne débordent plus de l'écran.
+- Logiciel pour Windows (0.14.30) : mêmes nouveautés.
+
 ## 0.89.0 — les mesures décidées et les conditionnelles levées au constat (16 décembre 2026)
 
 - **Carte scolaire, nouvel onglet « Mesures »** : les mesures telles qu'elles sont présentées puis votées,

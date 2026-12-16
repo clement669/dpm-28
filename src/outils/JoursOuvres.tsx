@@ -10,6 +10,7 @@ import { ajouterJours, aujourdhui, compterJours, dateLongue } from "../lib/delai
 import { useVacances } from "../technique/calendrierScolaire";
 import type { ProprietesOutil } from "./commun";
 import { BoutonCopier } from "./Copier";
+import { SaisieDate } from "../components/SaisieDate";
 
 export default function JoursOuvres(_: ProprietesOutil) {
   const [debut, setDebut] = useState(aujourdhui());
@@ -22,11 +23,11 @@ export default function JoursOuvres(_: ProprietesOutil) {
       <div className="outil-reglages outil-reglages--colonnes">
         <div className="fr-input-group fr-mb-0">
           <label className="fr-label" htmlFor="ouvres-debut">Du (compris)</label>
-          <input id="ouvres-debut" className="fr-input" type="date" value={debut} onChange={(e) => setDebut(e.target.value)} />
+          <SaisieDate id="ouvres-debut" remarques={false} valeur={debut} onChange={setDebut} />
         </div>
         <div className="fr-input-group fr-mb-0">
           <label className="fr-label" htmlFor="ouvres-fin">Au (compris)</label>
-          <input id="ouvres-fin" className="fr-input" type="date" value={fin} onChange={(e) => setFin(e.target.value)} />
+          <SaisieDate id="ouvres-fin" remarques={false} valeur={fin} onChange={setFin} />
         </div>
       </div>
       {r && (

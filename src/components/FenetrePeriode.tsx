@@ -14,6 +14,7 @@ import { periodesSuggerees, seuilDe, texteDates, versIso } from "../lib/conges";
 import { aller } from "../navigation";
 import { useVacances } from "../technique/calendrierScolaire";
 import { Fenetre } from "./Fenetre";
+import { SaisieDate } from "./SaisieDate";
 
 /**
  * Nouveau tableau de congés (ou modification) : intitulé, dates, nombre minimum de présents.
@@ -118,11 +119,11 @@ export function FenetrePeriode({ periode, onFermer }: { periode?: Periode; onFer
         <div className="champs-ligne">
           <div className="fr-input-group">
             <label className="fr-label" htmlFor="periode-debut">Premier jour</label>
-            <input id="periode-debut" className="fr-input" type="date" value={debut} onChange={(e) => setDebut(e.target.value)} />
+            <SaisieDate id="periode-debut" remarques={false} valeur={debut} onChange={setDebut} />
           </div>
           <div className="fr-input-group">
             <label className="fr-label" htmlFor="periode-fin">Dernier jour</label>
-            <input id="periode-fin" className="fr-input" type="date" value={fin} min={debut || undefined} onChange={(e) => setFin(e.target.value)} />
+            <SaisieDate id="periode-fin" remarques={false} valeur={fin} min={debut || undefined} onChange={setFin} />
           </div>
         </div>
         <div className="fr-input-group">

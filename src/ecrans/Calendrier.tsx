@@ -15,6 +15,7 @@ import { DetailEvenement, FenetreEvenement, quandEvenement } from "../components
 import { useMagasin } from "../donnees/magasin";
 import { Evenement } from "../donnees/modele";
 import { debutSemaine, ElementAgenda, elementsAgenda, grilleMois } from "../lib/agenda";
+import { BarreAbsence, barresAbsences } from "../lib/barresAbsences";
 import { aujourdhui } from "../lib/dates";
 import { Absence, absencesDuJour, congesImposes, depuisIso, enumeration, ensembleConges, ferie, jourFerme, JOUR, texteAbsence, texteJour } from "../lib/conges";
 import { dossierClos, mesDossiers } from "../lib/dossiers";
@@ -164,7 +165,15 @@ export function Calendrier({ evenement }: { evenement?: number }) {
             </tr>
           </thead>
           <tbody>
-            {semaines.map((semaine) => (
+            {semaines.map((semaine) => {
+              // §CALENDRIER-BARRES : les absences de la semaine, en barres continues (le nom une fois).
+              const absencesSemaine = new Map(
+                semaine.map((j) => [j, filtres.has("absences") && !jourFerme(j, m.fermetures) ? absencesDuJour(j, m.agents, poses, m.indisponibilites) : []]),
+              );
+              const barres = barresAbsences(semaine, (j) => absencesSemaine.get(j)!.map((a) => a.agent.id));
+              const lignesMax = mode === "mois" ? 3 : Infinity;
+              const lignes = Math.min(lignesMax, barres.reduce((n, b) => Math.max(n, b.ligne + 1), 0));
+              return (
               <tr key={semaine[0]}>
                 {semaine.map((j, iJour) => {
                   const horsMois = mode === "mois" && utc(j).getUTCMonth() !== d.getUTCMonth();
@@ -173,15 +182,15 @@ export function Calendrier({ evenement }: { evenement?: number }) {
                   const debutVacances = vacances && (iJour === 0 || vacancesDe(j - JOUR, calendrierScolaire.vacances) !== vacances);
                   const evts = filtres.has("evenements") ? evenementsDu(j) : [];
                   const dossiers = filtres.has("dossiers") ? parJourDossiers.get(j) ?? [] : [];
-                  const absences = filtres.has("absences") && !ferme ? absencesDuJour(j, m.agents, poses, m.indisponibilites) : [];
+                  const absences = absencesSemaine.get(j)!;
+                  const ici = barres.filter((b) => b.debut <= iJour && iJour <= b.fin);
+                  const enTrop = ici.filter((b) => b.ligne >= lignes).map((b) => absences.find((a) => a.agent.id === b.agent)!);
                   const items: { cle: string; rendu: ReactNode }[] = [
                     ...evts.map((e) => ({ cle: `e${e.id}`, rendu: <PuceEvenement e={e} jour={j} onOuvrir={() => setDetail(e)} /> })),
                     ...dossiers.map((e) => ({ cle: e.cle, rendu: <PuceAgenda e={e} jour={jour} /> })),
-                    ...(mode === "mois" && absences.length > 2
-                      ? [{ cle: "absences", rendu: <PuceAbsences absences={absences} /> }]
-                      : absences.map((a) => ({ cle: `a${a.agent.id}`, rendu: <PuceAbsence a={a} /> }))),
+                    ...(enTrop.length ? [{ cle: "absences", rendu: <PuceAbsences absences={enTrop} autres={lignes > 0} /> }] : []),
                   ];
-                  const limite = mode === "mois" ? 4 : items.length;
+                  const limite = mode === "mois" ? Math.max(1, 4 - lignes) : items.length;
                   return (
                     <td
                       key={j}
@@ -191,6 +200,18 @@ export function Calendrier({ evenement }: { evenement?: number }) {
                       {mode === "semaine" && (
                         <span className="calendrier__jour-mobile">
                           {JOURS_COURTS[iJour]} {utc(j).getUTCDate()} {MOIS_COURTS[utc(j).getUTCMonth()]}
+                        </span>
+                      )}
+                      {lignes > 0 && (
+                        <span className="calendrier__barres">
+                          {Array.from({ length: lignes }, (_, l) => {
+                            const b = ici.find((x) => x.ligne === l);
+                            return b ? (
+                              <BarreAbsenceJour key={l} barre={b} iJour={iJour} semaine={semaine} absences={absencesSemaine} />
+                            ) : (
+                              <span key={l} className="barre-absence barre-absence--vide" aria-hidden="true" />
+                            );
+                          })}
                         </span>
                       )}
                       {ferme && <span className="calendrier__ferme">{ferme}</span>}
@@ -210,7 +231,8 @@ export function Calendrier({ evenement }: { evenement?: number }) {
                   );
                 })}
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
         <p className="legende-agenda texte-discret fr-text--xs">
@@ -254,21 +276,39 @@ function PuceEvenement({ e, jour, onOuvrir }: { e: Evenement; jour: number; onOu
   );
 }
 
-function PuceAbsence({ a }: { a: Absence }) {
+/**
+ * Un morceau de barre d'absence, dans la case d'un jour (§CALENDRIER-BARRES). Le morceau touche les bords
+ * de la case quand la barre continue à côté ; le nom ne se lit qu'au premier jour (sur un téléphone, où les
+ * jours s'empilent, à chaque jour). Une demi-journée au bord de la barre n'en remplit que la moitié.
+ */
+function BarreAbsenceJour({ barre, iJour, semaine, absences }: { barre: BarreAbsence; iJour: number; semaine: number[]; absences: Map<number, Absence[]> }) {
+  const de = (i: number) => absences.get(semaine[i])!.find((a) => a.agent.id === barre.agent)!;
+  const a = de(iJour);
+  const debut = iJour === barre.debut;
+  const fin = iJour === barre.fin;
+  const demiDebut = debut && !a.matin; // absent l'après-midi seulement : la barre commence à midi
+  const demiFin = fin && !a.apresMidi; // absent le matin seulement : la barre s'arrête à midi
+  const premier = de(barre.debut);
+  const dernier = de(barre.fin);
+  const etendue =
+    barre.debut === barre.fin
+      ? texteAbsence(a)
+      : `${texteAbsence({ ...premier, matin: true, apresMidi: true })} du ${texteJour(semaine[barre.debut])}${premier.matin ? "" : " après-midi"} au ${texteJour(semaine[barre.fin])}${dernier.apresMidi ? "" : " midi"}`;
+  const classes = ["barre-absence", debut && "barre-absence--debut", fin && "barre-absence--fin", demiDebut && "barre-absence--demi-debut", demiFin && "barre-absence--demi-fin"].filter(Boolean).join(" ");
   return (
-    <span className="puce-absence" title={texteAbsence(a)}>
-      <span className="fr-icon-user-line fr-icon--xs" aria-hidden="true" />
-      <span className="puce-absence__texte">{texteAbsence(a)}</span>
+    <span className={classes} title={etendue} style={{ "--jours-barre": barre.fin - barre.debut + 1 } as CSSProperties}>
+      {debut && <span className="fr-icon-user-line fr-icon--xs" aria-hidden="true" />}
+      <span className={`barre-absence__nom${debut ? "" : " barre-absence__nom--suite"}`}>{barre.debut === barre.fin ? texteAbsence(a) : texteAbsence({ ...a, matin: true, apresMidi: true })}</span>
     </span>
   );
 }
 
-function PuceAbsences({ absences }: { absences: Absence[] }) {
+function PuceAbsences({ absences, autres }: { absences: Absence[]; autres: boolean }) {
   const texte = enumeration(absences.map(texteAbsence));
   return (
     <span className="puce-absence" title={texte}>
       <span className="fr-icon-team-line fr-icon--xs" aria-hidden="true" />
-      <span className="puce-absence__texte">{absences.length} absences</span>
+      <span className="puce-absence__texte">{autres ? `+ ${absences.length} absence${absences.length > 1 ? "s" : ""}` : `${absences.length} absences`}</span>
       <span className="fr-sr-only"> : {texte}</span>
     </span>
   );
