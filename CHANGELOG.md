@@ -6,6 +6,26 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.89.0 — les mesures décidées et les conditionnelles levées au constat (16 décembre 2026)
+
+- **Carte scolaire, nouvel onglet « Mesures »** : les mesures telles qu'elles sont présentées puis votées,
+  pour une rentrée (ajouts et retraits de postes, décharges de direction, exceptionnelles et
+  complémentaires TER), rangées comme dans l'arrêté, en sept parties, avec l'observation que l'outil
+  propose (« 6e poste - école à 6 classes ») et que l'on peut réécrire.
+- **Reprendre des mesures simulées** : les ouvertures et fermetures de l'onglet Projections, ou d'un
+  scénario, s'inscrivent d'un geste, avec le rang du poste et les classes après la mesure.
+- **Les phases** : chaque mesure appartient à la carte scolaire (phase 1), aux ajustements de juin
+  (phase 2) ou au constat de rentrée ; on filtre par phase.
+- **Les mesures conditionnelles** : une mesure peut attendre le constat de rentrée, avec un seuil
+  d'effectif ou une condition en mots. Une fois le constat importé, « Trancher les conditionnelles »
+  propose de lever ou d'annuler chacune (« 87 élèves au constat pour un seuil de 85 : la condition est
+  remplie ») ; l'agent valide. L'observation suit, au format de l'arrêté (« ouverture conditionnelle Ph2 »,
+  « ph1 annulée »), et l'outil sait ce que l'arrêté de rentrée doit en dire (un ajout pour une mesure levée
+  pas encore arrêtée, un retrait pour une mesure annulée déjà arrêtée).
+- **À faire dans le document Grist** : « Mettre à jour le document » (Paramètres) crée la table
+  MesuresCarteScolaire.
+- Logiciel pour Windows (0.14.29) : mêmes nouveautés.
+
 ## 0.88.0 — le statut automatique (16 décembre 2026)
 
 - **Le statut se met tout seul** quand personne n'en a choisi (souhait de Clément) : « Pas joignable » le

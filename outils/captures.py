@@ -492,6 +492,16 @@ async def main():
         await page.wait_for_timeout(400)
         await w.locator(".cs-onglets").evaluate("e => { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -90); }")
         await capturer("carte-scolaire-sectorisation")
+        # 0.89.0 : les mesures décidées (fictives) et les conditionnelles à trancher au constat.
+        await w.get_by_role("tab", name="Mesures").click()
+        await page.wait_for_timeout(800)
+        await w.locator(".cs-onglets").evaluate("e => { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -90); }")
+        await capturer("carte-scolaire-mesures")
+        await w.get_by_role("button", name="Trancher les conditionnelles").click()
+        await page.wait_for_timeout(700)
+        await capturer("carte-scolaire-conditionnelles")
+        await w.locator(".fenetre").get_by_role("button", name="Fermer").first.click()
+        await page.wait_for_timeout(500)
         await w.get_by_role("tab", name="Collèges").click()
         # 0.38.0 : la fiche d'une école, prête à télécharger en PDF.
         await w.get_by_role("button", name="Fiches").click()

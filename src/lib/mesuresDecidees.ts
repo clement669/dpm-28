@@ -200,7 +200,7 @@ export function observationProposee(m: Pick<MesureDecidee, "nature" | "quantite"
     // Une ouverture annulée laisse l'école à ses classes d'avant (« école à 5 classes »).
     const n = m.classesApres && m.statut === "annulee" ? m.classesApres - Math.round(m.quantite) : m.classesApres;
     const classes = n > 0 ? `école à ${n} classes` : "";
-    if (cond) return [`${rang} (${cond})`, classes].filter(Boolean).join(" - ");
+    if (cond) return [m.rang ? `${rang} (${cond})` : cond[0].toUpperCase() + cond.slice(1), classes].filter(Boolean).join(" - ");
     return [rang, classes].filter(Boolean).join(" - ");
   }
   const q = String(Math.abs(Math.round(m.quantite * 100) / 100)).replace(".", ",");
@@ -273,3 +273,59 @@ export function conditionnellesATrancher(mesures: MesureDecidee[], rentree: numb
     .map((m) => propositionConstat(m, effectif(m.uai)))
     .sort((a, b) => a.mesure.libelle.localeCompare(b.mesure.libelle, "fr"));
 }
+
+/** Le libellé de l'arrêté : « DREUX - École maternelle Condorcet » (la commune en capitales). */
+export const libelleArrete = (commune: string, nom: string) => [commune.trim().toLocaleUpperCase("fr-FR"), nom.trim()].filter(Boolean).join(" - ");
+
+/**
+ * §MESURES-DEPUIS-SIMULATION — Les mesures d'un jeu simulé (vos mesures ou un scénario), prêtes à
+ * inscrire : une ligne par école qui porte une ouverture ou une fermeture. Une maternelle donne un poste
+ * en préélémentaire, une élémentaire ou une primaire un poste en élémentaire (à changer au besoin). Le
+ * rang du poste et les classes après la mesure viennent de la projection (« 6e poste - école à
+ * 6 classes » ; une fermeture du 10e poste laisse 9 classes). Les écoles qui ont déjà un poste inscrit
+ * pour cette rentrée et cette phase sont mises à part (`deja`).
+ */
+export interface LigneSimulee {
+  uai: string;
+  nom: string;
+  commune: string;
+  type: string;
+  /** Les classes avant et après la mesure (projection). */
+  avant: number | null;
+  apres: number | null;
+}
+
+export function mesuresDepuisSimulation(
+  simulees: Record<string, number>,
+  ligneDe: (uai: string) => LigneSimulee | null,
+  existantes: MesureDecidee[],
+  rentree: number,
+  phase: PhaseMesure,
+  statut: StatutMesure,
+): { nouvelles: ChampsMesure[]; deja: string[] } {
+  const nouvelles: ChampsMesure[] = [];
+  const deja: string[] = [];
+  for (const [uai, n] of Object.entries(simulees)) {
+    if (!n) continue;
+    const l = ligneDe(uai);
+    const libelle = l ? libelleArrete(l.commune, l.nom) : uai;
+    if (existantes.some((m) => m.uai === uai && m.rentree === rentree && m.phase === phase && estPoste(m.nature))) {
+      deja.push(libelle);
+      continue;
+    }
+    const apres = l?.apres ?? 0;
+    const avant = l?.avant ?? (apres ? apres - n : 0);
+    nouvelles.push({
+      rentree, uai, libelle, nature: l?.type === "maternelle" ? "poste-pre" : "poste-ele", quantite: n,
+      rang: Math.max(0, n > 0 ? apres : avant), classesApres: Math.max(0, apres), dechargeApres: 0, observation: "",
+      phase, conditionnelle: false, condition: "", seuil: 0, dejaArretee: dejaArreteeParDefaut(phase), statut, statutLe: 0, mesureLiee: 0, commentaire: "",
+    });
+  }
+  return { nouvelles: nouvelles.sort((a, b) => a.libelle.localeCompare(b.libelle, "fr")), deja };
+}
+
+/** Une mesure vide, pour la saisie. */
+export const mesureVide = (rentree: number, phase: PhaseMesure = "ph1"): ChampsMesure => ({
+  rentree, uai: "", libelle: "", nature: "poste-ele", quantite: 1, rang: 0, classesApres: 0, dechargeApres: 0, observation: "",
+  phase, conditionnelle: false, condition: "", seuil: 0, dejaArretee: dejaArreteeParDefaut(phase), statut: "proposee", statutLe: 0, mesureLiee: 0, commentaire: "",
+});

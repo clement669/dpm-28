@@ -359,6 +359,28 @@ Le bouton **Méthode et paramètres** explique tout le calcul et donne les taux 
 
 > 💡 La maternelle n'est détaillée par niveau que dans les constats importés. Pour une école sans constat (une école privée, par exemple), son effectif de maternelle est réparti également entre PS, MS et GS : la projection est alors marquée « maternelle estimée ». Plus vous importerez de constats, plus les taux de la maternelle seront justes.
 
+## Les mesures décidées {#mesures}
+
+L'onglet **Mesures** garde les mesures telles qu'elles sont présentées puis votées, pour une rentrée : ajouts et retraits de postes, décharges de direction, exceptionnelles et complémentaires (TER). Elles sont rangées comme dans l'arrêté, en sept parties, avec le N° UAI, le libellé « COMMUNE - École … », le + ou le −, et l'observation (« 6e poste - école à 6 classes »), que l'outil propose et que vous pouvez réécrire.
+
+![Les mesures décidées](captures/carte-scolaire-mesures.png)
+
+- **Reprendre des mesures simulées** inscrit d'un geste vos ouvertures et fermetures de l'onglet Projections, ou celles d'un [scénario](#scenarios), avec le rang du poste et les classes après la mesure. Une école déjà inscrite pour la même phase est laissée telle quelle.
+- **Ajouter une mesure** pour tout le reste (une décharge, une mesure décidée en séance) ; le crayon d'une ligne la modifie ou la supprime.
+- Chaque mesure a sa **phase** : la carte scolaire (phase 1), les ajustements de juin (phase 2) ou le constat de rentrée. Les boutons du haut filtrent par phase.
+
+### Les mesures conditionnelles {#conditionnelles}
+
+Une mesure peut être **conditionnelle** : elle sera **levée** (elle devient ferme) ou **annulée** au constat de rentrée. Indiquez son seuil d'effectif (les élèves de l'école au constat) ou, si la condition est autre, écrivez-la en mots.
+
+Quand le constat de la rentrée est importé (onglet Écoles), un encart l'annonce : **Trancher les conditionnelles** compare l'effectif de chaque école au seuil et coche la décision qu'il propose (« 87 élèves au constat pour un seuil de 85 : la condition est remplie »). Rien n'est décidé seul : changez ce que vous voulez, puis enregistrez. « Plus tard » laisse une mesure en attente.
+
+![Trancher les conditionnelles](captures/carte-scolaire-conditionnelles.png)
+
+L'observation suit le sort de la mesure, comme dans l'arrêté : « 6e poste (ouverture conditionnelle Ph2) - école à 6 classes », ou « (ouverture conditionnelle Ph1 annulée) ». La case **Déjà inscrite à un arrêté** dit ce que l'arrêté de rentrée en fera : une mesure levée qui n'était pas encore arrêtée y entre en ajout, une mesure annulée qui l'était déjà y fait un retrait. Par défaut, une conditionnelle de phase 1 est cochée, une de phase 2 ne l'est pas.
+
+La table des mesures se crée avec « Mettre à jour le document » (Paramètres).
+
 ## Réglages {#reglages}
 
 Le bouton **Réglages** (l'icône à curseurs) ouvre les réglages de la page, communs à toute l'équipe ; seul l'administrateur de l'outil les modifie.

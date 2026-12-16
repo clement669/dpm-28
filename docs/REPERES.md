@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1094 repères, en 142 domaines.
+1100 repères, en 142 domaines.
 
 ## ACADEMIE
 
@@ -368,6 +368,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CONDITIONNELLES` | Le mot de la condition dans l'observation : « ouverture conditionnelle Ph2 », | `src/lib/mesuresDecidees.ts` |
 | `§CONDITIONNELLES-ARRETE` | La ligne qu'une conditionnelle tranchée met dans l'arrêté du constat de | `src/lib/mesuresDecidees.ts` |
 | `§CONDITIONNELLES-CONSTAT` | La décision que propose le constat de rentrée pour une conditionnelle en | `src/lib/mesuresDecidees.ts` |
+| `§CONDITIONNELLES-FENETRE` | Trancher les conditionnelles au constat. Chaque mesure arrive avec la | `src/components/MesuresDecideesCS.tsx` |
 
 ## CONGES
 
@@ -971,6 +972,11 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§MESURES-DECIDEES` | Version 0.89.0 (piste 3) : les mesures de carte scolaire décidées, une par | `src/lib/mesuresDecidees.ts` |
+| `§MESURES-DEPUIS-SIMULATION` | Les mesures d'un jeu simulé (vos mesures ou un scénario), prêtes à | `src/lib/mesuresDecidees.ts` |
+| `§MESURES-FENETRE` | Saisir ou modifier une mesure. L'école se choisit dans l'annuaire (le libellé de | `src/components/MesuresDecideesCS.tsx` |
+| `§MESURES-HOOK` | Les mesures décidées, lues à la demande (cette page seule s'en sert). | `src/components/MesuresDecideesCS.tsx` |
+| `§MESURES-ONGLET` | Version 0.89.0 (piste 3) : l'onglet « Mesures » de la carte scolaire. | `src/components/MesuresDecideesCS.tsx` |
+| `§MESURES-REPRENDRE` | Inscrire d'un geste les mesures simulées (les vôtres ou celles d'un scénario). | `src/components/MesuresDecideesCS.tsx` |
 
 ## MINI
 

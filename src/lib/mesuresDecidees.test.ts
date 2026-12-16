@@ -33,6 +33,7 @@ describe("mesures décidées", () => {
     expect(observationProposee(mesure({ phase: "ph1", conditionnelle: false, rang: 8, classesApres: 8 }))).toBe("8e poste - école à 8 classes");
     expect(observationProposee(mesure({ conditionnelle: true, statut: "levee" }))).toBe("6e poste (ouverture conditionnelle Ph2) - école à 6 classes");
     expect(observationProposee(mesure({ phase: "ph1", conditionnelle: true, statut: "annulee" }))).toBe("6e poste (ouverture conditionnelle Ph1 annulée) - école à 5 classes");
+    expect(observationProposee(mesure({ phase: "ph1", conditionnelle: true, rang: 0, classesApres: 0 }))).toBe("Ouverture conditionnelle Ph1");
     expect(observationProposee(mesure({ nature: "decharge-exceptionnelle", quantite: 0.25, dechargeApres: 0.5 }))).toBe("décharge exceptionnelle de 0,25 - décharge à 0,5");
     expect(observationProposee(mesure({ nature: "decharge-direction", quantite: 0.5, dechargeApres: 1 }))).toBe("décharge totale");
   });

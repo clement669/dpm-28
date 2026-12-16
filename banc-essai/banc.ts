@@ -464,6 +464,21 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
     creerTableSimple("SectoRues", [["Rentree", "Text"], ["CodeCommune", "Text"], ["Commune", "Text"], ["CodePostal", "Text"], ["Voie", "Text"], ["NumDebut", "Text"], ["NumFin", "Text"], ["Parite", "Text"], ["Ecole", "Text"], ["College", "Text"], ["UAICollege", "Text"], ["Fichier", "Text"], ["ImporteLe", "DateTime:Europe/Paris"], ["ImportePar", "Text"]]);
     creerTableSimple("Naissances", [["Commune", "Text"], ["Annee", "Int"], ["Naissances", "Numeric"], ["ImporteLe", "DateTime:Europe/Paris"], ["ImportePar", "Text"]]);
     creerTableSimple("ScenariosCarteScolaire", [["Nom", "Text"], ["Rentree", "Text"], ["Mesures", "Text"], ["Reserve", "Numeric"], ["Commentaire", "Text"], ["ModifieLe", "DateTime:Europe/Paris"], ["ModifiePar", "Text"], ["CreePar", "Text"]]);
+    // 0.89.0 : les mesures décidées (§MESURES-DECIDEES) ; au complet, des mesures fictives de la rentrée 2026
+    // dont deux conditionnelles qui attendent le constat (déjà importé) : l'une se lève, l'autre s'annule.
+    creerTableSimple("MesuresCarteScolaire", [
+      ["Rentree", "Text"], ["UAI", "Text"], ["Libelle", "Text"], ["Nature", "Text"], ["Quantite", "Numeric"], ["Rang", "Int"], ["ClassesApres", "Int"], ["DechargeApres", "Numeric"],
+      ["Observation", "Text"], ["Phase", "Text"], ["Conditionnelle", "Bool"], ["Condition", "Text"], ["Seuil", "Numeric"], ["DejaArretee", "Bool"], ["Statut", "Text"], ["StatutLe", "Date"],
+      ["MesureLiee", "Int"], ["Commentaire", "Text"], ["ModifieLe", "DateTime:Europe/Paris"], ["ModifiePar", "Text"], ["CreePar", "Text"],
+    ]);
+    if (etat === "complet") {
+      const mesure = (l: Record<string, unknown>) => ajouterLigne(table("MesuresCarteScolaire"), { Rentree: "2026-2027", Rang: 0, ClassesApres: 0, DechargeApres: 0, Observation: "", Conditionnelle: false, Condition: "", Seuil: 0, StatutLe: null, MesureLiee: 0, Commentaire: "", ModifieLe: maintenant - 86400 * 20, ModifiePar: utilisateur.Email, CreePar: utilisateur.Email, ...l });
+      mesure({ UAI: "0289902B", Libelle: "CHARTRES - École maternelle Les Coquelicots", Nature: "poste-pre", Quantite: 1, Rang: 5, ClassesApres: 5, Phase: "ph2", Conditionnelle: true, Seuil: 85, Condition: "Si 85 élèves au constat", DejaArretee: false, Statut: "votee" });
+      mesure({ UAI: "0289906F", Libelle: "LUCÉ - École élémentaire Jean de La Fontaine", Nature: "poste-ele", Quantite: 1, Rang: 5, ClassesApres: 5, Phase: "ph1", Conditionnelle: true, Seuil: 105, DejaArretee: true, Statut: "votee" });
+      mesure({ UAI: "0289901A", Libelle: "CHARTRES - École élémentaire Des Tilleuls", Nature: "poste-ele", Quantite: -1, Rang: 10, ClassesApres: 9, Phase: "ph1", DejaArretee: false, Statut: "votee" });
+      mesure({ UAI: "0289902B", Libelle: "CHARTRES - École maternelle Les Coquelicots", Nature: "decharge-direction", Quantite: 0.08, DechargeApres: 1 / 3, Phase: "ph2", DejaArretee: false, Statut: "votee", MesureLiee: 1, Observation: "suite ouverture 5e poste - décharge à 0,33" });
+      mesure({ UAI: "0289907G", Libelle: "COURVILLE-SUR-EURE - École primaire Du Bourg", Nature: "decharge-ter", Quantite: 0.25, DechargeApres: 0.5, Phase: "rentree", DejaArretee: false, Statut: "proposee" });
+    }
     if (etat === "complet") {
       // Les prévisions (fictives) de la rentrée 2026, déjà connue par le constat : de quoi comparer.
       const p = (UAI: string, Total: number, autres: Record<string, unknown> = {}) => ajouterLigne(table("Previsions"), { Rentree: "2026-2027", UAI, Total, Source: "Prévisions fictives (banc d'essai)", ImporteLe: maintenant - 86400 * 300, ...autres });

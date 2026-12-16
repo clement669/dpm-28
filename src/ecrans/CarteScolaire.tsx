@@ -12,12 +12,14 @@
  * Le bouton à curseurs, en haut à droite, ouvre les réglages propres à la page (communs à toute
  * l'équipe).
  */
-import { ReactNode, useEffect, useMemo, useState } from "react";
+import { useCallback, ReactNode, useEffect, useMemo, useState } from "react";
 import { BoutonAide } from "../components/Aide";
 import { FenetreDansLeTemps, CourbeEcole } from "../components/HistoriqueEcole";
 import { PanneauLateral } from "../components/PanneauLateral";
 import { OngletColleges, useColleges } from "../components/CollegesCS";
 import { OngletSecto } from "../components/SectoRuesCS";
+import { OngletMesures } from "../components/MesuresDecideesCS";
+import type { LigneSimulee } from "../lib/mesuresDecidees";
 import { EnveloppeClasses } from "../components/EnveloppeCS";
 import { Fenetre } from "../components/Fenetre";
 import { VueCourbes } from "../components/VueCourbes";
@@ -57,7 +59,7 @@ const PERIODES: { ans: number; libelle: string }[] = [
 ];
 
 type Colonne = "nom" | "circonscription" | "eleves" | "taux" | "delta" | "classes" | "ed" | "deltaEd";
-type Onglet = "ecoles" | "rpi" | "projections" | "colleges" | "secto";
+type Onglet = "ecoles" | "rpi" | "projections" | "mesures" | "colleges" | "secto";
 
 interface Vue {
   periode: number;
@@ -153,6 +155,18 @@ export function CarteScolaire() {
   const lignesPj = useMemo(
     () => lignesProjection(ensemble, pr, biaisMoyen(pr.controles), vue.projection, reglagesCS, vue.projection.mesures),
     [ensemble, pr, vue.projection.corriger, vue.projection.rpi, vue.projection.mesures, m.configuration[CLE_REGLAGES_CS]],
+  );
+  // 0.89.0 : la ligne projetée de chaque école pour un jeu de mesures (reprise des mesures simulées, §MESURES-REPRENDRE).
+  const ligneDe = useCallback(
+    (jeu: Record<string, number>) => {
+      const ls = lignesProjection(ecoles.filter((e) => e.ouverte), pr, biaisMoyen(pr.controles), vue.projection, reglagesCS, jeu);
+      return (uai: string): LigneSimulee | null => {
+        const l = ls.find((x) => x.ecoles.some((e) => e.uai === uai));
+        const e = l?.ecoles.find((x) => x.uai === uai);
+        return l && e ? { uai, nom: e.nom, commune: e.commune, type: e.type || l.type, avant: l.divisionsAvant, apres: l.divisions } : null;
+      };
+    },
+    [ecoles, pr, vue.projection, reglagesCS],
   );
   const completes = useMemo(() => rentrees.filter((r) => r.complete).map((r) => r.an).sort((a, b) => a - b), [rentrees]);
   const mvts = useMemo(() => mouvements(ensembleHisto, ecoles, completes, de, ref), [ensembleHisto, ecoles, completes, de, ref]);
@@ -328,13 +342,16 @@ export function CarteScolaire() {
             <button type="button" role="tab" aria-selected={vue.onglet === "projections"} onClick={() => changer({ onglet: "projections" })}>
               <span className="fr-icon-calendar-event-line fr-icon--sm" aria-hidden="true" /> Projections <span className="cs-onglets__compte">{pr.cible || "—"}</span>
             </button>
+            <button type="button" role="tab" aria-selected={vue.onglet === "mesures"} onClick={() => changer({ onglet: "mesures" })}>
+              <span className="fr-icon-survey-line fr-icon--sm" aria-hidden="true" /> Mesures
+            </button>
             <button type="button" role="tab" aria-selected={vue.onglet === "colleges"} onClick={() => changer({ onglet: "colleges" })}>
               <span className="fr-icon-building-line fr-icon--sm" aria-hidden="true" /> Collèges <span className="cs-onglets__compte">{s.colleges.length || "—"}</span>
             </button>
             <button type="button" role="tab" aria-selected={vue.onglet === "secto"} onClick={() => changer({ onglet: "secto" })}>
               <span className="fr-icon-road-map-line fr-icon--sm" aria-hidden="true" /> Sectorisation
             </button>
-            {vue.onglet !== "projections" && vue.onglet !== "colleges" && vue.onglet !== "secto" && <span className="cs-onglets__actions">
+            {vue.onglet !== "projections" && vue.onglet !== "mesures" && vue.onglet !== "colleges" && vue.onglet !== "secto" && <span className="cs-onglets__actions">
               {copie && <span className="fr-text--xs texte-discret" role="status">{copie}</span>}
               <button
                 type="button"
@@ -346,7 +363,9 @@ export function CarteScolaire() {
             </span>}
           </div>
 
-          {vue.onglet === "secto" ? (
+          {vue.onglet === "mesures" ? (
+            <OngletMesures ecoles={ecoles} constats={m.constats} cible={pr.cible} simulees={vue.projection.mesures} scenarios={tablesCS.scenarios} ligneDe={ligneDe} />
+          ) : vue.onglet === "secto" ? (
             <OngletSecto colleges={s.colleges} />
           ) : vue.onglet === "colleges" ? (
             <OngletColleges liste={s.colleges} pc={pc} cible={pr.cible} secteursImportes={m.secteurs.some((x) => x.uai)} affectations={tablesCS.affectations} sansSecto={tablesCS.sansSecto} onRecharger={tablesCS.recharger} />
