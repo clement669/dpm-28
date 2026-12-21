@@ -14,7 +14,7 @@
  * le texte, sur une feuille. L'historique et la discussion s'ouvrent dans le panneau de droite.
  */
 import { avecMaPolice } from "../lib/maPolice";
-import { BandeauChampsARemplir } from "../components/ChampsARemplir";
+import { BandeauChampsARemplir, useNombreChampsARemplir } from "../components/ChampsARemplir";
 import { PanneauDeplacable } from "../components/PanneauDeplacable";
 
 import { FenetreModeleDocument, lireModeleDocument } from "../components/ModeleDocument";
@@ -121,15 +121,15 @@ async function telechargerWord(editeur: Editor | null, titre: string, papier: Pa
  * §ECRITS-PDF-BOUTON — Version 0.29.9 : le PDF de la feuille, tel qu'à l'écran (§ECRITS-PDF). Le
  * module qui le fabrique ne se charge qu'au premier clic.
  */
-async function telechargerPdf(titre: string, auteur: string, sujet: string) {
+async function telechargerPdf(titre: string, auteur: string, sujet: string, formulaire = false) {
   const feuille = document.querySelector<HTMLElement>(".procedure__feuille:not(.export-pdf) .procedure__editeur");
   if (!feuille) throw new Error("la feuille n'est pas encore affichée");
   const { exporterPdf } = await import("../lib/exportPdf");
-  const octets = await exporterPdf(feuille, { titre: titre || "Document", auteur, sujet: sujet || undefined });
+  const octets = await exporterPdf(feuille, { titre: titre || "Document", auteur, sujet: sujet || undefined, formulaire });
   const url = URL.createObjectURL(new Blob([new Uint8Array(octets)], { type: "application/pdf" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = nomFichierWord(titre).replace(/\.docx$/, ".pdf");
+  a.download = nomFichierWord(titre).replace(/\.docx$/, formulaire ? " (à remplir).pdf" : ".pdf");
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -569,6 +569,7 @@ function PageProcedure({ p }: { p: Procedure }) {
   const [valider, setValider] = useState(false);
   const [retirer, setRetirer] = useState(false);
   const [pdf, setPdf] = useState<"" | "en cours" | { erreur: string }>("");
+  const aRemplir = useNombreChampsARemplir(editeur);
   const [publiposter, setPubliposter] = useState(false);
   const [palette, setPalette] = useState(false);
   const [modeleDoc, setModeleDoc] = useState(false);
@@ -673,6 +674,24 @@ function PageProcedure({ p }: { p: Procedure }) {
           >
             {pdf === "en cours" ? "PDF…" : "PDF"}
           </button>
+          {/* 0.96.0 (§ECRITS-PDF-FORMULAIRE) : les champs à remplir restés vides deviennent des champs du PDF. */}
+          {aRemplir > 0 && (
+            <button
+              type="button"
+              className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-survey-line fr-btn--icon-left"
+              title={`Un PDF que l'on remplit au clavier : ${aRemplir === 1 ? "le champ à remplir devient" : `les ${aRemplir} champs à remplir deviennent`} des cases à compléter dans Acrobat Reader, Edge ou Firefox`}
+              disabled={pdf === "en cours"}
+              onClick={() => {
+                setPdf("en cours");
+                telechargerPdf(p.titre, nomAgent(m.moi) || m.session.email, p.resume, true).then(
+                  () => setPdf(""),
+                  (x) => setPdf({ erreur: x instanceof Error ? x.message : String(x) }),
+                );
+              }}
+            >
+              PDF à remplir
+            </button>
+          )}
           <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-printer-line fr-btn--icon-left" onClick={() => window.print()}>Imprimer</button>
           {/* 0.71.0 (§ECRITS-MODELES-DOCUMENT) : ce document devient un modèle pour l'équipe. */}
           {!lectureSeule && (

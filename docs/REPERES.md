@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1161 repères, en 146 domaines.
+1173 repères, en 147 domaines.
 
 ## ACADEMIE
 
@@ -161,6 +161,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BANC-ESSAI` | Le banc d'essai : un faux document Grist, dans le navigateur, pour essayer le | `banc-essai/banc.ts` |
 | `§BANC-ETATS` | Les états de départ, du document vide au document « complet » de démonstration. | `banc-essai/banc.ts` |
 | `§BANC-EXEMPLE` | Un script d'essai type (version 0.43.0) : ouvrir le banc, aller sur la carte scolaire, | `outils/banc/exemple_courbes.py` |
+| `§BANC-FORMULAIRE` | 0.96.0 : fabrique le PDF fictif du banc d'essai pour « Créer un formulaire PDF » | `outils/banc/formulaire-fictif.mjs` |
 | `§BANC-PIECES-JOINTES` | Les pièces jointes et le téléchargement simulés du banc d'essai. | `vite.config.ts` |
 | `§BANC-POSTE` | Le logiciel pour Windows au banc : avec « npm run dev -- --mode poste », l'outil se croit | `banc-essai/banc.ts` |
 | `§BANC-PROCEDURES` | Trois procédures fictives. La première a un vrai journal (trois personnes, trois | `banc-essai/banc.ts` |
@@ -206,8 +207,10 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-DEPOT` | La zone où l'on dépose (ou choisit) les fichiers à traiter. | `src/outils/commun.tsx` |
 | `§BOITE-ECHEANCE` | Une date à N jours, jours ouvrés, semaines ou mois d'une autre, après ou | `src/lib/delais.ts` |
 | `§BOITE-ECRITURE` | Version 0.22.1 : les petits outils de rédaction (nombres et dates en toutes | `src/lib/ecriture.ts` |
+| `§BOITE-EN-SERIE` | 0.96.0 : les outils qui savent travailler sans écran, donc sur plusieurs fichiers | `src/lib/boiteOutils.ts` |
 | `§BOITE-ENSUITE` | 0.95.0 (souhait de Clément : « jonction des outils ») : le résultat d'un outil passe à un | `src/outils/commun.tsx` |
 | `§BOITE-FIL` | Le fil des étapes d'un enchaînement : chaque étape faite se rouvre d'un clic, avec le fichier | `src/components/BoiteAOutils.tsx` |
+| `§BOITE-FORMULAIRE` | Version 0.96.0 : faire d'un PDF ordinaire un formulaire à remplir. | `src/outils/Formulaire.tsx` |
 | `§BOITE-FUSIONNER` | Plusieurs tableaux (première ligne = en-têtes) mis bout à bout : les colonnes | `src/lib/listes.ts` |
 | `§BOITE-IMAGE-MASQUER` | Des zones d'une image recouvertes pour de bon : en noir, ou floutées par | `src/technique/retouche.ts` |
 | `§BOITE-IMAGE-REDUIRE` | Réduire, convertir, pivoter. | `src/technique/retouche.ts` |
@@ -732,6 +735,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ECRITS-PALETTE` | Version 0.56.0 (fin de la réunion de Courriers et Rédiger) : la palette de | `src/components/PaletteEcrit.tsx` |
 | `§ECRITS-PDF` | Version 0.29.9 : un document ou une procédure, téléchargé en PDF, d'un clic. | `src/lib/exportPdf.ts` |
 | `§ECRITS-PDF-BOUTON` | Version 0.29.9 : le PDF de la feuille, tel qu'à l'écran (§ECRITS-PDF). Le | `src/ecrans/Procedures.tsx` |
+| `§ECRITS-PDF-FORMULAIRE` | 0.96.0 : la place d'un champ à remplir dans un « PDF à remplir » : une ligne | `src/styles/app.css` |
 | `§ECRITS-PDF-LETTRE` | Le PDF d'une lettre : la feuille à l'écran, chaque champ rempli pour le | `src/components/PublipostageEcrit.tsx` |
 | `§ECRITS-POLICE-DOCUMENT` | 0.93.0 (souhait de Clément) : changer la police de tout un document, facilement. | `src/components/RubanEcrit.tsx` |
 | `§ECRITS-RECADRAGE` | La fenêtre de recadrage. | `src/components/VueImage.tsx` |
@@ -834,6 +838,16 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§FILTRES-ETIQUETTES` | Le filtre par étiquette : un dossier est gardé s'il porte au moins une des étiquettes choisies. | `src/lib/filtres.ts` |
 | `§FILTRES-PUCES` | Les puces de filtre par étiquette, au-dessus des listes de dossiers. | `src/components/FiltreEtiquettes.tsx` |
+
+## FORMULAIRE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§FORMULAIRE-PDF` | Version 0.96.0 : de quoi faire d'un PDF ordinaire un formulaire à remplir. | `src/lib/formulairePdf.ts` |
+| `§FORMULAIRE-PDF-ECRIRE` | Version 0.96.0 : un PDF ordinaire devient un formulaire à remplir | `src/technique/formulairePdf.ts` |
+| `§FORMULAIRE-PDF-REPERER` | Les champs proposés pour tout le PDF : les mots de chaque page (lus | `src/technique/formulairePdf.ts` |
+| `§FORMULAIRE-REPERER` | Les champs d'une page, repérés d'après : | `src/lib/formulairePdf.ts` |
+| `§FORMULAIRE-TRAITS` | Les traits horizontaux d'une image en niveaux de gris (une valeur de 0 à | `src/lib/formulairePdf.ts` |
 
 ## FRAGILITE
 
@@ -1671,6 +1685,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-ECRITS-LISTES` | Version 0.29.7 : listes à plusieurs niveaux, puces et numéros mélangés. Les | `src/styles/app.css` |
 | `§STYLE-ECRITS-PDF` | Version 0.29.9 : la copie de la feuille, hors de l'écran, d'où l'on tire le PDF. | `src/styles/app.css` |
 | `§STYLE-ELEMENTS-DATES` | Éléments datés | `src/styles/app.css` |
+| `§STYLE-EN-SERIE` | 0.96.0 : une recette sur plusieurs fichiers (§BOITE-EN-SERIE). | `src/styles/app.css` |
 | `§STYLE-ENSUITE` | 0.95.0 : l'enchaînement des outils (§BOITE-ENSUITE), le fil des étapes et les recettes (§BOITE-RECETTES). | `src/styles/app.css` |
 | `§STYLE-ENVELOPPE` | Version 0.35.3 : les classes du premier degré et les mesures simulées. | `src/styles/app.css` |
 | `§STYLE-ENVELOPPE-BANDEAU` | 0.39.0 : le total des classes, collé au bas de l'écran dans l'onglet Projections. | `src/styles/app.css` |
@@ -1685,6 +1700,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-FICHE-DOSSIER` | Fiche dossier | `src/styles/app.css` |
 | `§STYLE-FICHES` | Version 0.38.0 : les fiches de la carte scolaire, toujours en clair, à la largeur d'une page A4. | `src/styles/app.css` |
 | `§STYLE-FILTRES` | Filtres | `src/styles/app.css` |
+| `§STYLE-FORMULAIRE` | 0.96.0 : l'atelier « Créer un formulaire PDF » (§BOITE-FORMULAIRE). La page à | `src/styles/app.css` |
 | `§STYLE-FRISE` | Frise | `src/styles/app.css` |
 | `§STYLE-GENERAL` | La feuille de style du widget, une seule, rangée par lot dans l'ordre où les | `src/styles/app.css` |
 | `§STYLE-HISTORIQUE` | Version 0.33.0 : l'école dans le temps (badges, évolution, courbe, tri). | `src/styles/app.css` |
@@ -1836,6 +1852,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-93` | Version 0.93.0 : les quatre finitions de Rédiger. La police des champs (§CHAMP-POLICE), ma | `src/lib/lot093.test.ts` |
 | `§TESTS-0-94` | Version 0.94.0 : les widgets (§WIDGETS-0-94). Données fictives uniquement. | `src/lib/lot094.test.ts` |
 | `§TESTS-0-95` | Version 0.95.0 : enchaîner les outils (§BOITE-ENSUITE) et les recettes (§BOITE-RECETTES). | `src/lib/lot095.test.ts` |
+| `§TESTS-0-96` | Version 0.96.0 : les formulaires PDF à remplir (§FORMULAIRE-PDF, §BOITE-FORMULAIRE), | `src/lib/lot096.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-ARRETE` | Version 0.92.0 : l'arrêté des mesures (tri, parties, classeur), les décharges de | `src/lib/arrete.test.ts` |
 | `§TESTS-LARGEUR-PAGE` | Version 0.83.1 : la largeur des pages sur grand écran (§LARGEUR-PAGE). | `src/lib/largeurPage.test.ts` |

@@ -41,7 +41,7 @@ export interface Outil {
 }
 
 export const FAMILLES: Famille[] = [
-  { id: "pdf", titre: "PDF", icone: "fr-icon-file-pdf-line", resume: "Alléger, rendre cherchable, assembler, découper, réorganiser, redresser, rogner, masquer, annoter" },
+  { id: "pdf", titre: "PDF", icone: "fr-icon-file-pdf-line", resume: "Alléger, rendre cherchable, assembler, découper, réorganiser, redresser, rogner, masquer, annoter, faire un formulaire" },
   { id: "extraction", titre: "Extraction", icone: "fr-icon-magic-line", resume: "Tirer d'un document un tableau, des dates, du texte, des coordonnées" },
   { id: "dates", titre: "Dates et délais", icone: "fr-icon-calendar-2-line", resume: "Jours ouvrés, échéances, vacances scolaires, âge et semaine" },
   { id: "redaction", titre: "Rédaction", icone: "fr-icon-quill-pen-line", resume: "Relire, adresser, écrire en toutes lettres, sigles, noms, longueur d'un texte" },
@@ -59,6 +59,7 @@ export const OUTILS: Outil[] = [
   { id: "photos", famille: "pdf", titre: "Redresser des photos ou un scan", resume: "Des photos de documents, ou les pages d'un PDF scanné, remises à plat, nettoyées, plus nettes, en un PDF propre.", icone: "fr-icon-camera-line", accepte: ["image", "pdf"], plusieurs: true },
   { id: "rogner", famille: "pdf", titre: "Rogner un PDF", resume: "Retirer les marges blanches ou un bord de page, sur toutes les pages ou page par page, sans perte.", icone: "fr-icon-crop-line", accepte: ["pdf"] },
   { id: "masquer", famille: "pdf", titre: "Masquer des données", resume: "Effacer pour de bon des noms, des adresses, des numéros avant un envoi.", icone: "fr-icon-eye-off-line", accepte: ["pdf"] },
+  { id: "formulaire", famille: "pdf", titre: "Créer un formulaire PDF", resume: "Un PDF ordinaire devient un formulaire à remplir au clavier : les champs sont repérés pour vous.", icone: "fr-icon-survey-line", accepte: ["pdf"] },
   { id: "annoter", famille: "pdf", titre: "Filigrane et numéros de page", resume: "« Document de travail », « Copie »… en filigrane, et la numérotation des pages.", icone: "fr-icon-drop-line", accepte: ["pdf"] },
   { id: "tableau", famille: "extraction", titre: "Extraire un tableau", resume: "Le tableau d'une page, vers Excel, même sur un scan.", icone: "fr-icon-table-line", accepte: ["pdf", "image"] },
   { id: "dates", famille: "extraction", titre: "Extraire les dates", resume: "Les dates d'une note, en liste à copier ou dans votre agenda (.ics).", icone: "fr-icon-calendar-event-line", accepte: ["pdf", "image"] },
@@ -89,7 +90,7 @@ export const OUTILS: Outil[] = [
 
 /** Les outils déjà disponibles (les autres viennent avec les versions suivantes). */
 export const OUTILS_PRETS = new Set<string>([
-  "cherchable", "alleger", "assembler", "decouper", "reorganiser", "photos", "rogner", "masquer", "annoter",
+  "cherchable", "alleger", "assembler", "decouper", "reorganiser", "photos", "rogner", "masquer", "annoter", "formulaire",
   "tableau", "dates", "texte", "coordonnees",
   "jours-ouvres", "echeance", "vacances", "age-semaine",
   "relire", "adresse", "en-lettres", "sigles", "noms", "compter",
@@ -126,7 +127,9 @@ export function outilsPourFichiers(fichiers: { name: string; type: string }[]): 
  * ce genre de fichier, sauf l'outil lui-même. Pour un PDF, l'ordre suit les enchaînements les plus
  * courants (un scan redressé se rend cherchable, puis s'allège ou reçoit un filigrane).
  */
-const ORDRE_ENSUITE = ["cherchable", "alleger", "annoter", "masquer", "rogner", "reorganiser", "decouper", "assembler", "texte", "tableau", "dates", "coordonnees", "zip"];
+const ORDRE_ENSUITE = ["cherchable", "alleger", "annoter", "formulaire", "masquer", "rogner", "reorganiser", "decouper", "assembler", "texte", "tableau", "dates", "coordonnees", "zip"];
+/** Les outils qui refont les pages d'un PDF en image : les champs d'un formulaire n'y survivent pas. */
+const REFONT_LES_PAGES = new Set(["cherchable", "alleger", "masquer", "photos"]);
 export function outilsApres(fichier: { name: string; type: string }, depuis: string): Outil[] {
   const rang = (id: string) => (ORDRE_ENSUITE.includes(id) ? ORDRE_ENSUITE.indexOf(id) : ORDRE_ENSUITE.length);
   const genre = genreFichier(fichier);
@@ -135,6 +138,8 @@ export function outilsApres(fichier: { name: string; type: string }, depuis: str
   const pres = (o: Outil) => (o.famille === famille ? 0 : 1);
   return outilsDisponibles()
     .filter((o) => o.id !== depuis && o.accepte.includes(genre))
+    // 0.96.0 : après un formulaire, pas d'outil qui refait les pages en image (ses champs seraient perdus).
+    .filter((o) => depuis !== "formulaire" || !REFONT_LES_PAGES.has(o.id))
     .sort((a, b) => pres(a) - pres(b) || rang(a.id) - rang(b.id))
     .slice(0, 8);
 }
@@ -162,7 +167,26 @@ export function lireRecettes(v: unknown): Recette[] {
 }
 
 /** Les recettes qui peuvent partir de ces fichiers (leur premier outil les prend). */
+/**
+ * §BOITE-EN-SERIE — 0.96.0 : les outils qui savent travailler sans écran, donc sur plusieurs fichiers
+ * d'un coup : ils n'ont rien à demander (Rendre cherchable, Alléger au niveau Standard, Créer un
+ * formulaire avec les champs repérés). Une recette faite de ces seuls outils se lance sur un lot.
+ */
+export const OUTILS_SANS_ECRAN = new Set(["cherchable", "alleger", "formulaire"]);
+export function recetteEnSerie(r: Recette): boolean {
+  return r.outils.length > 0 && r.outils.every((o) => OUTILS_SANS_ECRAN.has(o));
+}
+
+/** Les outils sans écran qui prennent tous ces fichiers : à plusieurs, ils les traitent un par un (§BOITE-EN-SERIE). */
+export function outilsEnSerie(fichiers: { name: string; type: string }[]): Outil[] {
+  if (fichiers.length < 2) return [];
+  const genres = new Set(fichiers.map(genreFichier));
+  return outilsDisponibles().filter((o) => OUTILS_SANS_ECRAN.has(o.id) && [...genres].every((g) => o.accepte.includes(g)));
+}
+
 export function recettesPourFichiers(recettes: Recette[], fichiers: { name: string; type: string }[]): Recette[] {
   if (!fichiers.length) return [];
-  return recettes.filter((r) => outilsPourFichiers(fichiers).some((o) => o.id === r.outils[0]));
+  // 0.96.0 : plusieurs fichiers, une recette sans écran les prend aussi, un par un (§BOITE-EN-SERIE).
+  const premiers = [...outilsPourFichiers(fichiers), ...outilsEnSerie(fichiers)];
+  return recettes.filter((r) => premiers.some((o) => o.id === r.outils[0]) && (fichiers.length < 2 || recetteEnSerie(r) || outil(r.outils[0])?.plusieurs));
 }

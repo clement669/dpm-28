@@ -68,6 +68,22 @@ const glisser = (nom: string) => (e: React.PointerEvent<HTMLElement>) => {
   prendreAuPointeur(e, { source: e.currentTarget, html: `<span data-champ="${echapper(j)}">«${echapper(j)}»</span>`, apercu: apercuChamp(nom ? `[${nom}]` : "[…]") });
 };
 
+/** 0.96.0 (§ECRITS-PDF-FORMULAIRE) : combien de champs à remplir restent vides dans le document. */
+export function useNombreChampsARemplir(editeur: Editor | null): number {
+  return (
+    useEditorState({
+      editor: editeur,
+      selector: ({ editor: e }) => {
+        let n = 0;
+        e?.state.doc.descendants((x) => {
+          if (x.type.name === "champ" && String(x.attrs.jeton).startsWith("?")) n++;
+        });
+        return n;
+      },
+    }) ?? 0
+  );
+}
+
 export function BandeauChampsARemplir({ editeur }: { editeur: Editor | null }) {
   const champs = useEditorState({
     editor: editeur,

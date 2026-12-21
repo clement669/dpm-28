@@ -74,7 +74,9 @@ type Trace =
   | { k: "texte"; x: number; y: number; l: number; ligne: number; haut: number; bas: number; texte: string; police: string; taille: number; c: Couleur; souligne: boolean }
   | { k: "image"; x: number; y: number; l: number; h: number; octets: Uint8Array; png: boolean }
   | { k: "icone"; x: number; y: number; l: number; h: number; chemins: string[] | null; dessin: string; c: Couleur }
-  | { k: "lien"; x: number; y: number; l: number; h: number; url: string };
+  | { k: "lien"; x: number; y: number; l: number; h: number; url: string }
+  /** 0.96.0 (§ECRITS-PDF-FORMULAIRE) : la place d'un champ à remplir, qui devient un champ du PDF. */
+  | { k: "champ"; x: number; y: number; l: number; h: number; nom: string };
 
 export interface InfosPdf {
   titre: string;
@@ -85,11 +87,18 @@ export interface InfosPdf {
    * (§CHAMP-NOEUD) ; les étiquettes de la copie prennent ces valeurs avant la mise en page.
    */
   remplir?: (jeton: string) => string;
+  /**
+   * 0.96.0 (§ECRITS-PDF-FORMULAIRE) : un PDF à remplir. Chaque champ à remplir encore vide devient
+   * une ligne pointillée et, par-dessus, un champ du PDF (même nom, même champ : on le remplit une
+   * fois). Un tel PDF n'est pas déclaré PDF/A : la norme d'archivage refuse les champs à remplir
+   * tels que les lecteurs les gèrent (apparence recalculée, contrôle des dates).
+   */
+  formulaire?: boolean;
 }
 
 /** Le PDF de la feuille (l'élément .procedure__editeur de l'éditeur). */
 export async function exporterPdf(feuille: HTMLElement, infos: InfosPdf): Promise<Uint8Array> {
-  const { racine, hote } = await copieHorsEcran(feuille, infos.remplir);
+  const { racine, hote } = await copieHorsEcran(feuille, infos.remplir, infos.formulaire);
   try {
     const { elements, coupures, marges, hauteur } = releverLaPage(racine);
     await chargerImages(racine, elements);
@@ -128,7 +137,24 @@ function remplirEtiquettes(racine: HTMLElement, remplir: (jeton: string) => stri
   racine.querySelectorAll<HTMLElement>(".en-tete__adresse").forEach((e) => lignes(e, remplir("Adresse postale"), "span"));
 }
 
-async function copieHorsEcran(feuille: HTMLElement, remplir?: (jeton: string) => string) {
+/**
+ * §ECRITS-PDF-FORMULAIRE (place) — Un champ à remplir devient une place vide, soulignée en pointillé :
+ * toute la ligne s'il est seul dans son paragraphe, sinon de quoi écrire son nom et un peu plus.
+ */
+function placesAremplir(racine: HTMLElement) {
+  racine.querySelectorAll<HTMLElement>('[data-jeton^="?"]').forEach((e) => {
+    const nom = (e.dataset.jeton ?? "").slice(1).trim() || "Champ";
+    const place = document.createElement("span");
+    place.className = "champ-formulaire";
+    place.dataset.formulaire = nom;
+    const bloc = e.closest("p, li, td, th, h1, h2, h3, h4");
+    const seul = bloc && (bloc.textContent ?? "").replace(e.textContent ?? "", "").trim() === "";
+    place.style.width = seul ? "100%" : `min(100%, ${Math.max(8, Math.min(28, nom.length + 6)) * 0.6}em)`;
+    e.replaceWith(place);
+  });
+}
+
+async function copieHorsEcran(feuille: HTMLElement, remplir?: (jeton: string) => string, formulaire = false) {
   const hote = document.createElement("div");
   hote.className = "export-pdf procedure__feuille";
   hote.setAttribute("aria-hidden", "true");
@@ -138,6 +164,7 @@ async function copieHorsEcran(feuille: HTMLElement, remplir?: (jeton: string) =>
   racine.querySelectorAll("[contenteditable]").forEach((e) => e.removeAttribute("contenteditable"));
   racine.querySelectorAll(".ProseMirror-selectednode, .est-choisie, .est-choisi").forEach((e) => e.classList.remove("ProseMirror-selectednode", "est-choisie", "est-choisi"));
   if (remplir) remplirEtiquettes(racine, remplir);
+  if (formulaire) placesAremplir(racine);
   hote.appendChild(racine);
   document.body.appendChild(hote);
   // Les puces et les numéros des listes deviennent du texte : on peut alors les relever comme le reste.
@@ -327,6 +354,14 @@ function releverLaPage(racine: HTMLElement) {
     coupures.push({ haut: r.top - o.top, bas: r.bottom - o.top });
   }
 
+  // 0.96.0 (§ECRITS-PDF-FORMULAIRE) : les places des champs à remplir.
+  for (const el of racine.querySelectorAll<HTMLElement>("[data-formulaire]")) {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    elements.push({ k: "champ", x: r.left - o.left, y: r.top - o.top, l: r.width, h: r.height, nom: el.dataset.formulaire ?? "" });
+    coupures.push({ haut: r.top - o.top, bas: r.bottom - o.top });
+  }
+
   return { elements, coupures, marges, hauteur: racine.getBoundingClientRect().height };
 }
 
@@ -464,6 +499,7 @@ async function ecrirePdf(elements: Trace[], pages: [number, number][], marges: {
   const hauteurPage = A4.hauteur * PT;
   const versPage = (y: number, [debut]: [number, number]) => (debut <= 0 ? y : marges.haut + (y - debut));
   const teinte = (c: Couleur) => rgb(c.r, c.g, c.b);
+  const champs: import("./formulairePdf").ChampFormulaire[] = [];
 
   for (const plage of pages) {
     const [debut, fin] = plage;
@@ -512,10 +548,18 @@ async function ecrirePdf(elements: Trace[], pages: [number, number][], marges: {
         }
       } else if (e.k === "lien" && dedans(e.y)) {
         lien(pdf, page, e.x * PT, hauteurPage - versPage(e.y + e.h, plage) * PT, e.l * PT, e.h * PT, e.url);
+      } else if (e.k === "champ" && dedans(e.y)) {
+        // En fractions de la page, comme les champs de « Créer un formulaire PDF » (§FORMULAIRE-PDF).
+        champs.push({ id: String(champs.length), page: pdf.getPageCount(), x: e.x / A4.largeur, y: versPage(e.y, plage) / A4.hauteur, l: e.l / A4.largeur, h: e.h / A4.hauteur, nom: e.nom, type: /\bdate\b|\bné(e)? le\b/i.test(e.nom) ? "date" : "texte" });
       }
     }
   }
 
+  if (infos.formulaire && champs.length) {
+    await normePdfA(pdf, infos, false);
+    const { ecrireFormulaire } = await import("../technique/formulairePdf");
+    return ecrireFormulaire(await pdf.save({ updateFieldAppearances: false }), champs, { regrouper: true });
+  }
   await normePdfA(pdf, infos);
   return pdf.save({ updateFieldAppearances: false });
 }
@@ -541,7 +585,7 @@ function lien(pdf: PDFDocument, page: PDFPage, x: number, y: number, l: number, 
  * 6. PDF/A-2b : métadonnées XMP, profil de couleur, identifiant, langue.
  * --------------------------------------------------------------------------------------------- */
 
-async function normePdfA(pdf: PDFDocument, infos: InfosPdf) {
+async function normePdfA(pdf: PDFDocument, infos: InfosPdf, archivage = true) {
   const maintenant = new Date();
   maintenant.setMilliseconds(0);
   const outil = `Pilotage DPM ${typeof __VERSION__ === "string" ? __VERSION__ : ""}`.trim();
@@ -553,6 +597,8 @@ async function normePdfA(pdf: PDFDocument, infos: InfosPdf) {
   pdf.setCreationDate(maintenant);
   pdf.setModificationDate(maintenant);
   pdf.setLanguage("fr-FR");
+  // Un PDF à remplir garde ses informations, sans se déclarer PDF/A (§ECRITS-PDF-FORMULAIRE).
+  if (!archivage) return;
 
   const iso = maintenant.toISOString().replace(/\.\d{3}Z$/, "Z");
   const x = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

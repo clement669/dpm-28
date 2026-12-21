@@ -24,7 +24,9 @@ export function Outils({ famille, outil }: { famille?: string; outil?: string })
     return f;
   });
   const [fichiers, setFichiers] = useState<File[]>(suite.fichiers);
-  const vue: VueBoite = { ...suite, famille: famille as FamilleId | undefined, outil, fichiers };
+  // 0.96.0 (§BOITE-EN-SERIE) : un lot se traite sur cette page même (son adresse ne change pas).
+  const [lot, setLot] = useState<VueBoite["lot"]>(undefined);
+  const vue: VueBoite = { ...suite, famille: famille as FamilleId | undefined, outil, fichiers, lot: outil ? undefined : lot };
   return (
     <div
       className="page-outils"
@@ -35,6 +37,7 @@ export function Outils({ famille, outil }: { famille?: string; outil?: string })
         if (outil) return;
         e.preventDefault();
         setFichiers([...e.dataTransfer.files]);
+        setLot(undefined);
       }}
     >
       <h1 className="fr-h3">
@@ -45,6 +48,9 @@ export function Outils({ famille, outil }: { famille?: string; outil?: string })
       <ContenuBoite
         vue={vue}
         onVue={(v) => {
+          setLot(v.lot);
+          if (v.lot || (!v.outil && !v.famille && !outil && !famille)) setFichiers(v.fichiers);
+          if (v.lot) return;
           enAttente = { fichiers: v.fichiers, chaine: v.chaine, recette: v.recette, rang: v.rang };
           aller(v.outil ? { page: "outils", outil: v.outil } : v.famille ? { page: "outils", famille: v.famille } : { page: "outils" });
         }}

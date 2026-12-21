@@ -6,6 +6,25 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.96.0 — des PDF qu'on remplit (21 décembre 2026)
+
+- **Créer un formulaire PDF**, nouvel outil de la boîte : un PDF ordinaire devient un formulaire à remplir
+  au clavier (Acrobat Reader, Edge, Firefox). Les endroits à remplir sont repérés pour vous : lignes
+  « ____ » ou « …… », cases ☐, « Libellé : » suivi d'un blanc, et sur un scan les lignes tracées (calées
+  au point près ; les filets d'un tableau sont écartés). Chaque champ reçoit le nom de son libellé et un
+  genre deviné (texte, paragraphe, date au format jj/mm/aaaa, nombre, case, liste de choix). On les
+  vérifie sur la page : clic pour régler, glisser pour déplacer, coin pour agrandir, rectangle tracé pour
+  en ajouter. La page n'est pas redessinée ; les champs que le PDF avait déjà sont gardés.
+- **PDF à remplir**, dans Rédiger : un document qui a des champs à remplir encore vides sort en PDF dont
+  ces champs se remplissent au clavier (un champ de même nom, à plusieurs endroits, ne se remplit qu'une
+  fois). Ce PDF n'est pas déclaré PDF/A ; le bouton « PDF » garde cet usage.
+- **Plusieurs fichiers d'un coup** : déposés ensemble, des fichiers passent un par un par « Rendre
+  cherchable », « Alléger » ou « Créer un formulaire », ou par une recette faite de ces outils ; chaque
+  résultat se télécharge, ou tous dans un .zip.
+- Banc d'essai : deux formulaires fictifs (banc-essai/formulaires/, l'un numérisé), fabriqués par
+  outils/banc/formulaire-fictif.mjs.
+- Logiciel pour Windows (0.14.37) : mêmes nouveautés.
+
 ## 0.95.0 — enchaîner les outils (21 décembre 2026)
 
 - **Ensuite, sans télécharger** : sous le résultat d'un outil de la boîte, les outils qui prennent ce fichier.

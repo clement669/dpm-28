@@ -13,8 +13,8 @@
  * Sur un écran étroit, la barre disparaît : la boîte à outils est une page (#/outils), ouverte
  * depuis le menu ou la tuile de l'accueil. Le contenu est le même (ContenuBoite).
  */
-import { Suspense, useEffect, useMemo, useState } from "react";
-import { familleDe, FAMILLES, FamilleId, MAX_RECETTES, outil as trouverOutil, outilsDisponibles, outilsPourFichiers, Recette, recettesPourFichiers } from "../lib/boiteOutils";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { familleDe, FAMILLES, FamilleId, MAX_RECETTES, outil as trouverOutil, outilsDisponibles, outilsEnSerie, outilsPourFichiers, Recette, recetteEnSerie, recettesPourFichiers } from "../lib/boiteOutils";
 import { ECRANS } from "../outils";
 import { ContexteEnchainement, Enchainement } from "../outils/commun";
 import { useMagasinFacultatif } from "../donnees/magasin";
@@ -34,7 +34,11 @@ export interface VueBoite {
   /** 0.95.0 (§BOITE-RECETTES) : la recette en cours, et le rang de l'outil ouvert (0 : le premier). */
   recette?: Recette;
   rang?: number;
+  /** 0.96.0 (§BOITE-EN-SERIE) : une recette (ou un outil sans écran) appliquée à tous ces fichiers. */
+  lot?: Recette;
 }
+
+const EnSerie = lazy(() => import("../outils/EnSerie"));
 
 /** Mes recettes, lues et enregistrées dans mes réglages (rien hors de la boîte, rien sans magasin). */
 function useRecettes(): { recettes: Recette[]; enregistrer: (r: Recette[]) => void } | null {
@@ -102,9 +106,16 @@ function MesRecettes({ recettes, fichiers, onLancer }: { recettes: Recette[]; fi
       <ul className="boite-recettes">
         {recettes.map((x) => (
           <li key={x.id} className="boite-recette">
-            <button type="button" className="boite-recette__lancer" onClick={() => onLancer(x)} title={fichiers.length ? "Lancer cette recette sur ce fichier" : "Lancer cette recette : déposez ensuite le fichier"}>
+            <button
+              type="button"
+              className="boite-recette__lancer"
+              onClick={() => onLancer(x)}
+              title={fichiers.length > 1 ? `Lancer cette recette sur les ${fichiers.length} fichiers, l'un après l'autre` : fichiers.length ? "Lancer cette recette sur ce fichier" : "Lancer cette recette : déposez ensuite le fichier"}
+            >
               <span className="boite-recette__nom">{x.nom}</span>
               <span className="boite-recette__etapes">{x.outils.map((o) => trouverOutil(o)?.titre ?? o).join(" › ")}</span>
+              {/* §BOITE-EN-SERIE : faite d'outils sans réglage, elle s'applique à un lot de fichiers. */}
+              {recetteEnSerie(x) && <span className="boite-recette__serie">{fichiers.length > 1 ? `Sur les ${fichiers.length} fichiers d'un coup` : "Peut traiter plusieurs fichiers d'un coup"}</span>}
             </button>
             {r && (
               <button type="button" className="bouton-icone fr-icon-delete-line" aria-label={`Retirer la recette « ${x.nom} »`} title="Retirer cette recette" onClick={() => r.enregistrer(r.recettes.filter((y) => y.id !== x.id))} />
@@ -134,6 +145,22 @@ export function ContenuBoite({ vue, onVue }: { vue: VueBoite; onVue: (v: VueBoit
       prochaine: suivant ? { outil: suivant, rang: rang + 2, total: vue.recette!.outils.length } : undefined,
     };
   }, [o, vue, onVue]);
+  if (vue.lot) {
+    return (
+      <div className="boite-outil">
+        <button type="button" className="fr-link fr-icon-arrow-left-line fr-link--icon-left fr-mb-2w" onClick={() => onVue({ fichiers: vue.fichiers })}>
+          Retour aux outils
+        </button>
+        <h2 className="fr-h5 fr-mb-1v">
+          <span className="fr-icon-play-circle-line fr-mr-1w" aria-hidden="true" />
+          {vue.lot.id ? `Recette « ${vue.lot.nom} »` : vue.lot.nom} sur {vue.fichiers.length} fichiers
+        </h2>
+        <Suspense fallback={<p className="fr-text--sm texte-discret" role="status">Préparation…</p>}>
+          <EnSerie key={vue.fichiers.map((f) => f.name).join("|")} recette={vue.lot} fichiers={vue.fichiers} />
+        </Suspense>
+      </div>
+    );
+  }
   if (o) {
     const Ecran = ECRANS[o.id];
     const etape = (vue.chaine ?? []).length;
@@ -157,8 +184,10 @@ export function ContenuBoite({ vue, onVue }: { vue: VueBoite; onVue: (v: VueBoit
     );
   }
   const proposes = vue.fichiers.length ? outilsPourFichiers(vue.fichiers) : [];
+  // 0.96.0 (§BOITE-EN-SERIE) : plusieurs fichiers, les outils sans réglage les traitent un par un.
+  const enSerie = outilsEnSerie(vue.fichiers);
   const recettes = mes ? (vue.fichiers.length ? recettesPourFichiers(mes.recettes, vue.fichiers) : mes.recettes) : [];
-  const lancer = (r: Recette) => onVue({ outil: r.outils[0], fichiers: vue.fichiers, recette: r, rang: 0 });
+  const lancer = (r: Recette) => (vue.fichiers.length > 1 && recetteEnSerie(r) ? onVue({ fichiers: vue.fichiers, lot: r }) : onVue({ outil: r.outils[0], fichiers: vue.fichiers, recette: r, rang: 0 }));
   const familles = vue.famille ? FAMILLES.filter((f) => f.id === vue.famille) : FAMILLES;
   return (
     <div className="boite-liste">
@@ -167,11 +196,16 @@ export function ContenuBoite({ vue, onVue }: { vue: VueBoite; onVue: (v: VueBoit
           <h2 className="fr-h6">
             Que faire {vue.fichiers.length > 1 ? `de ces ${vue.fichiers.length} fichiers` : `de « ${vue.fichiers[0].name} »`} ?
           </h2>
-          {proposes.length ? (
+          {proposes.length + enSerie.length ? (
             <ul className="boite-cartes">
               {proposes.map((x) => (
                 <li key={x.id}>
                   <CarteOutil id={x.id} onOuvrir={() => onVue({ outil: x.id, fichiers: vue.fichiers })} />
+                </li>
+              ))}
+              {enSerie.map((x) => (
+                <li key={x.id}>
+                  <CarteOutil id={x.id} serie={vue.fichiers.length} onOuvrir={() => onVue({ fichiers: vue.fichiers, lot: { id: "", nom: x.titre, outils: [x.id] } })} />
                 </li>
               ))}
             </ul>
@@ -214,7 +248,7 @@ export function ContenuBoite({ vue, onVue }: { vue: VueBoite; onVue: (v: VueBoit
   );
 }
 
-function CarteOutil({ id, onOuvrir }: { id: string; onOuvrir: () => void }) {
+function CarteOutil({ id, onOuvrir, serie }: { id: string; onOuvrir: () => void; serie?: number }) {
   const o = trouverOutil(id)!;
   return (
     <button type="button" className="boite-carte" onClick={onOuvrir}>
@@ -222,6 +256,8 @@ function CarteOutil({ id, onOuvrir }: { id: string; onOuvrir: () => void }) {
       <span className="boite-carte__texte">
         <span className="boite-carte__titre">{o.titre}</span>
         <span className="boite-carte__resume">{o.resume}</span>
+        {/* 0.96.0 (§BOITE-EN-SERIE) : l'outil passe sur chaque fichier, sans rien demander. */}
+        {serie ? <span className="boite-recette__serie">Sur les {serie} fichiers, un par un</span> : null}
       </span>
     </button>
   );

@@ -318,6 +318,17 @@ async def main():
         await page.wait_for_timeout(600)
         await capturer("boite-a-outils")
         await page.keyboard.press("Escape")
+        # 0.96.0 : Créer un formulaire PDF, sur le formulaire fictif du banc ; un champ choisi.
+        try:
+            await aller("#/outils/formulaire", 1200)
+            await w.locator(".boite-outil input[type=file]").first.set_input_files(os.path.abspath("banc-essai/formulaires/demande-fictive.pdf"))
+            await w.locator(".formulaire-champ").first.wait_for(timeout=60000)
+            await w.locator(".formulaire-champ", has_text="Date de la sortie").click()
+            await page.mouse.move(0, 0)
+            await page.wait_for_timeout(600)
+            await capturer("boite-formulaire")
+        except Exception as e:
+            print("capture boite-formulaire impossible :", e)
         # Version 0.26.0 : une liste partagée par une collègue (fictive).
         await aller("#/listes", 1200)
         await w.locator(".listes__lien", has_text="Écoles à relancer").click()
