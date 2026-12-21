@@ -108,10 +108,10 @@ describe("widgets de l'accueil", () => {
   });
   it("lit prudemment les réglages", async () => {
     const w = await import("./widgets");
-    const r = w.lireWidgets({ horloge: { style: "analogique" }, supplements: [{ type: "inconnu" }, { type: "date", date: "pas une date" }, ...Array(6).fill({ type: "vacances" })] });
+    const r = w.lireWidgets({ horloge: { style: "analogique" }, supplements: [{ type: "inconnu" }, { type: "date", date: "pas une date" }, ...Array(8).fill({ type: "vacances" })] });
     expect(r.horloge).toEqual({ visible: true, style: "analogique", secondes: false });
     expect(r.supplements[0]).toMatchObject({ type: "date", date: "" });
-    expect(r.supplements).toHaveLength(4);
+    expect(r.supplements).toHaveLength(w.MAX_SUPPLEMENTS); // 0.94.0 : six au plus (quatre avant)
     expect(w.grilleMois(2026, 11)[0]).toEqual(["", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06"]);
   });
 });

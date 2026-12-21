@@ -25,12 +25,17 @@ Les petites victoires du jour s'affichent dès la première : tâches terminées
 - **Horloge** numérique ou à aiguilles, avec ou sans les secondes ;
 - **Date du jour** en entier (« Vendredi 4 décembre 2026 ») ou en court, avec ou sans le numéro de semaine ;
 - l'une ou l'autre peut être retirée ;
-- jusqu'à quatre **suppléments**, rangés dans l'ordre voulu :
-  - les jours **avant les prochaines vacances** (zone B), ou la date de reprise pendant les vacances ;
+- jusqu'à six **suppléments**, rangés dans l'ordre voulu :
+  - les jours **avant mes congés** : vos prochains congés posés dans les tableaux de congés (« 9 jours avant mes congés, du mer. 23 déc. au lun. 28 déc. »), en sautant les week-ends et les jours fériés ; pendant vos congés, la date de reprise. Sans congé posé, ou si vous le préférez (réglage « Les vacances scolaires »), les jours avant les prochaines vacances scolaires (zone B) ;
   - le temps **avant le week-end**, compté jusqu'à l'heure de sortie du vendredi (le week-end ne commence qu'après, comme il se doit) ;
   - le temps **avant l'heure de sortie**, réglée pour la division dans « Gérer l'équipe » ;
   - une **date choisie**, avec son titre (« J-12 · Commission ») ;
   - le **calendrier du mois**, jours fériés et vacances scolaires en couleur.
+  - **Ma semaine** : vos échéances (dossiers et tâches dont vous êtes responsable ou contributeur) et les jalons de vos dossiers, d'ici sept jours, avec le nombre d'échéances déjà dépassées ;
+  - **Prochaine réunion** : le prochain événement du calendrier où vous êtes attendu (invité, ou toute la division), avec **Rejoindre la visio** s'il a un lien ;
+  - **L'équipe aujourd'hui** : les avatars de l'équipe avec leur statut ; ceux qui ne sont pas là sont estompés (jamais le motif d'une absence) ;
+  - **À signer, à envoyer** : vos courriers du [registre](aide:registre) au visa, au cabinet, ou signés et pas encore partis ;
+  - **Une liste épinglée** : l'une de vos listes (ou une liste de l'équipe), ses premiers éléments à un clic.
 
 Vos réglages vous suivent d'un poste à l'autre.
 

@@ -9,13 +9,21 @@
  * règle dans « Personnaliser l'accueil », comme les tuiles. L'horloge n'est pas annoncée aux
  * lecteurs d'écran à chaque seconde : l'heure se lit, elle ne se récite pas.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMagasin } from "../donnees/magasin";
+import { cleConge, ensembleConges, estWeekEnd, indisponible, jourFerme } from "../lib/conges";
+import { aujourdhui } from "../lib/dates";
+import { nomAgent } from "../lib/agents";
+import { lienRepere, listesVisibles } from "../lib/reperes";
+import { lienVers } from "../navigation";
+import { useStatuts } from "../hooks/useStatut";
+import { Avatar } from "./Avatar";
 import { ferie } from "../lib/delais";
 import { HORAIRES_PAR_DEFAUT, lireHeure } from "../lib/moments";
 import { semaineIso } from "../lib/delais";
 import {
-  compteurDate, compteurSortie, compteurVacances, compteurWeekend, Compteur, grilleMois, MAX_SUPPLEMENTS, ReglagesWidgets, Supplement, SUPPLEMENTS, TypeSupplement,
+  aSigner, compteurDate, compteurMesConges, compteurSortie, compteurVacances, compteurWeekend, Compteur, grilleMois, MAX_SUPPLEMENTS, maSemaine, prochaineReunion, quandCourt, quandReunion,
+  ReglagesWidgets, Supplement, SUPPLEMENTS, TypeSupplement,
 } from "../lib/widgets";
 import { useVacances } from "../technique/calendrierScolaire";
 import { SaisieDate } from "./SaisieDate";
@@ -135,14 +143,191 @@ function Calendrier({ d }: { d: Date }) {
   );
 }
 
+/** L'en-tête commun des widgets de liste (0.94.0) : l'icône, le titre, un lien vers la page. */
+function TeteWidget({ icone, titre, lien, libelleLien }: { icone: string; titre: string; lien?: string; libelleLien?: string }) {
+  return (
+    <p className="widget__tete">
+      <span className={`${icone} widget__icone widget__icone--petite`} aria-hidden="true" />
+      <span className="widget__titre">{titre}</span>
+      {lien && <a className="widget__voir" href={lien} title={libelleLien}>Voir</a>}
+    </p>
+  );
+}
+
+/** §WIDGETS-MA-SEMAINE (dessin). */
+function WidgetSemaine({ d }: { d: Date }) {
+  const m = useMagasin();
+  const jour = aujourdhui(d);
+  const { elements, enRetard } = useMemo(() => (m.moi ? maSemaine(m.moi.id, jour, m.dossiers, m.taches, m.jalons) : { elements: [], enRetard: 0 }), [m.moi, jour, m.dossiers, m.taches, m.jalons]);
+  const montres = elements.slice(0, 5);
+  return (
+    <div className="widget widget--liste">
+      <TeteWidget icone="fr-icon-todo-line" titre="Ma semaine" lien={lienVers({ page: "mes-dossiers" })} libelleLien="Mes dossiers" />
+      {montres.length ? (
+        <ul className="widget__elements">
+          {montres.map((x) => (
+            <li key={`${x.sorte}-${x.id}`}>
+              <span className="widget__quand">{quandCourt(x.jour, jour)}</span>
+              <a href={lienVers({ page: "dossier", id: x.dossier })} title={x.dans ? `Dans « ${x.dans} »` : undefined}>
+                {x.sorte === "jalon" && <span className="fr-icon-flag-line fr-icon--xs" aria-label="Jalon : " />}
+                {x.titre}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="widget__vide">Aucune échéance d'ici une semaine.</p>
+      )}
+      {elements.length > montres.length && <p className="widget__plus">Et {elements.length - montres.length} de plus cette semaine.</p>}
+      {enRetard > 0 && <p className="widget__plus widget__plus--retard">{enRetard === 1 ? "Une échéance déjà dépassée" : `${enRetard} échéances déjà dépassées`}</p>}
+    </div>
+  );
+}
+
+/** §WIDGETS-REUNION (dessin). */
+function WidgetReunion({ d }: { d: Date }) {
+  const m = useMagasin();
+  const e = useMemo(() => (m.moi ? prochaineReunion(m.evenements, m.moi.id, d) : null), [m.moi, m.evenements, d]);
+  return (
+    <div className="widget widget--liste">
+      <TeteWidget icone="fr-icon-team-line" titre="Prochaine réunion" lien={lienVers({ page: "calendrier", evenement: e?.id })} libelleLien="Le calendrier" />
+      {e ? (
+        <>
+          <p className="widget__evenement">
+            <a href={lienVers({ page: "calendrier", evenement: e.id })}>{e.titre}</a>
+          </p>
+          <p className="widget__detail">{quandReunion(e, d)}{e.lieu ? ` · ${e.lieu}` : ""}</p>
+          {e.lienVisio && /^https:\/\//.test(e.lienVisio) && (
+            <a className="fr-btn fr-btn--sm fr-btn--secondary fr-icon-video-chat-line fr-btn--icon-left widget__action" href={e.lienVisio} target="_blank" rel="noopener noreferrer" title={`${e.lienVisio} (nouvelle fenêtre)`}>Rejoindre la visio</a>
+          )}
+        </>
+      ) : (
+        <p className="widget__vide">Aucune réunion prévue.</p>
+      )}
+    </div>
+  );
+}
+
+/** §WIDGETS-EQUIPE — Qui est là aujourd'hui : les statuts (jamais un motif d'absence). */
+function WidgetEquipe() {
+  const m = useMagasin();
+  const statutDe = useStatuts();
+  const agents = m.agents.filter((a) => a.actif && !a.horsOrganigramme).sort((a, b) => nomAgent(a).localeCompare(nomAgent(b), "fr"));
+  const absents = agents.filter((a) => ["absence", "pasJoignable"].includes(statutDe(a)?.etat ?? ""));
+  const la = agents.length - absents.length;
+  return (
+    <div className="widget widget--liste">
+      <TeteWidget icone="fr-icon-group-line" titre="L'équipe aujourd'hui" lien={lienVers({ page: "organigramme" })} libelleLien="L'organigramme" />
+      <ul className="widget__equipe">
+        {agents.map((a) => {
+          const s = statutDe(a);
+          const quoi = s ? `${s.def.libelle}${s.mot ? ` : ${s.mot}` : ""}` : "Pas de statut";
+          return (
+            <li key={a.id} className={absents.includes(a) ? "widget__membre widget__membre--absent" : "widget__membre"} title={`${nomAgent(a)} · ${quoi}`}>
+              <Avatar nom={nomAgent(a)} email={a.email} taille="sm" statut />
+              <span className="fr-sr-only">{nomAgent(a)} : {quoi}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="widget__detail">
+        {la} {la > 1 ? "présents" : "présent"}{absents.length ? ` · ${absents.length} pas là (${absents.map((a) => a.prenom).join(", ")})` : ""}
+      </p>
+    </div>
+  );
+}
+
+/** §WIDGETS-SIGNER (dessin). */
+function WidgetSigner() {
+  const m = useMagasin();
+  const n = useMemo(() => aSigner(m.registre, m.moi?.email ?? ""), [m.registre, m.moi]);
+  const lignes = [
+    { n: n.visa, texte: n.visa > 1 ? "courriers au visa" : "courrier au visa" },
+    { n: n.cabinet, texte: "au cabinet, pour signature" },
+    { n: n.signe, texte: n.signe > 1 ? "signés, à envoyer" : "signé, à envoyer" },
+  ].filter((x) => x.n);
+  return (
+    <div className="widget widget--liste">
+      <TeteWidget icone="fr-icon-quill-pen-line" titre="À signer, à envoyer" lien={lienVers({ page: "registre" })} libelleLien="Le registre" />
+      {lignes.length ? (
+        <ul className="widget__comptes">
+          {lignes.map((x) => (
+            <li key={x.texte}><strong>{x.n}</strong> {x.texte}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="widget__vide">Aucun de vos courriers n'attend de signature ou d'envoi.</p>
+      )}
+    </div>
+  );
+}
+
+/** §WIDGETS-LISTE — Une liste épinglée (Mes listes) : ses premiers éléments, à un clic. */
+function WidgetListe({ s }: { s: Supplement }) {
+  const m = useMagasin();
+  const liste = m.listes.find((l) => l.id === s.liste);
+  const elements = useMemo(() => {
+    if (!liste) return [];
+    const parId = new Map(m.reperes.map((r) => [r.id, r]));
+    return m.placements
+      .filter((p) => p.liste === liste.id && parId.has(p.repere))
+      .sort((a, b) => a.ordre - b.ordre)
+      .map((p) => ({ id: p.id, r: parId.get(p.repere)!, note: p.note }));
+  }, [liste, m.reperes, m.placements]);
+  if (!liste) {
+    return (
+      <div className="widget widget--liste">
+        <TeteWidget icone="fr-icon-bookmark-line" titre="Une liste épinglée" />
+        <p className="widget__vide">Choisissez une liste dans « Personnaliser l'accueil ».</p>
+      </div>
+    );
+  }
+  return (
+    <div className="widget widget--liste">
+      <TeteWidget icone="fr-icon-bookmark-line" titre={liste.nom} lien={lienVers({ page: "listes", id: liste.id })} libelleLien="Ouvrir la liste" />
+      {elements.length ? (
+        <ul className="widget__elements">
+          {elements.slice(0, 6).map((x) => (
+            <li key={x.id}>
+              <a href={lienRepere(x.r)} title={x.note || x.r.detail || undefined}>{x.r.titre}</a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="widget__vide">La liste est vide.</p>
+      )}
+      {elements.length > 6 && <p className="widget__plus">Et {elements.length - 6} de plus.</p>}
+    </div>
+  );
+}
+
+/** §WIDGETS-MES-CONGES (branchement) : mes demi-journées de congé et d'indisponibilité, et les jours ouvrés. */
+function useMesConges(): { absences: (jour: number) => { matin: boolean; apresMidi: boolean }; ouvre: (jour: number) => boolean } {
+  const m = useMagasin();
+  const poses = useMemo(() => ensembleConges(m.conges), [m.conges]);
+  const moi = m.moi?.id ?? 0;
+  return useMemo(
+    () => ({
+      absences: (j: number) => {
+        const indispo = indisponible(moi, j, m.indisponibilites);
+        return { matin: indispo || poses.has(cleConge(moi, j, "Matin")), apresMidi: indispo || poses.has(cleConge(moi, j, "Après-midi")) };
+      },
+      ouvre: (j: number) => !estWeekEnd(j) && !jourFerme(j, m.fermetures),
+    }),
+    [moi, poses, m.indisponibilites, m.fermetures],
+  );
+}
+
 function SupplementAffiche({ s, d }: { s: Supplement; d: Date }) {
   const m = useMagasin();
   const vacances = useVacances();
+  const mesConges = useMesConges();
   const h = { sortie: lireHeure(m.configuration.HeureSortie, HORAIRES_PAR_DEFAUT.sortie), sortieVendredi: lireHeure(m.configuration.HeureSortieVendredi, HORAIRES_PAR_DEFAUT.sortieVendredi) };
   const icone = SUPPLEMENTS.find((x) => x.type === s.type)!.icone;
   switch (s.type) {
     case "vacances":
-      return <CarteCompteur c={compteurVacances(d, vacances)} icone={icone} />;
+      // 0.94.0 : d'abord mes congés posés (souhait de Clément), sauf si l'on a choisi les vacances scolaires.
+      return <CarteCompteur c={s.source === "scolaires" || !m.moi ? compteurVacances(d, vacances) : compteurMesConges(d, mesConges.absences, mesConges.ouvre, vacances)} icone={icone} />;
     case "weekend":
       return <CarteCompteur c={compteurWeekend(d, h)} icone={icone} />;
     case "sortie":
@@ -151,7 +336,33 @@ function SupplementAffiche({ s, d }: { s: Supplement; d: Date }) {
       return <CarteCompteur c={compteurDate(d, s)} icone={icone} />;
     case "calendrier":
       return <Calendrier d={d} />;
+    case "semaine":
+      return <WidgetSemaine d={d} />;
+    case "reunion":
+      return <WidgetReunion d={d} />;
+    case "equipe":
+      return <WidgetEquipe />;
+    case "signer":
+      return <WidgetSigner />;
+    case "liste":
+      return <WidgetListe s={s} />;
   }
+}
+
+/** La liste à épingler : les miennes, puis celles de l'équipe. */
+function ChoixListe({ valeur, onChoisir }: { valeur: number; onChoisir: (id: number) => void }) {
+  const m = useMagasin();
+  const { miennes, equipe, favoris } = listesVisibles(m.listes, m.moi?.email ?? "");
+  return (
+    <span className="widgets-reglages__sous">
+      <select className="fr-select fr-select--sm" aria-label="Liste épinglée" value={valeur || ""} onChange={(e) => onChoisir(Number(e.target.value))}>
+        <option value="">Choisir une liste…</option>
+        {favoris && <option value={favoris.id}>{favoris.nom}</option>}
+        {miennes.length > 0 && <optgroup label="Mes listes">{miennes.map((l) => <option key={l.id} value={l.id}>{l.nom}</option>)}</optgroup>}
+        {equipe.length > 0 && <optgroup label="Listes de l'équipe">{equipe.map((l) => <option key={l.id} value={l.id}>{l.nom}</option>)}</optgroup>}
+      </select>
+    </span>
+  );
 }
 
 /** Les réglages, montrés pendant « Personnaliser l'accueil ». */
@@ -204,6 +415,15 @@ function ReglagesWidgetsEdition({ r, onChanger }: { r: ReglagesWidgets; onChange
                 <button type="button" className="bouton-icone fr-icon-close-line" aria-label="Retirer" title="Retirer" onClick={() => onChanger({ ...r, supplements: r.supplements.filter((x) => x.id !== s.id) })} />
               </span>
             </span>
+            {s.type === "vacances" && (
+              <span className="widgets-reglages__sous">
+                <select className="fr-select fr-select--sm" aria-label="Compter jusqu'à" value={s.source ?? "conges"} onChange={(e) => changerSupplement(s.id, { source: e.target.value as "conges" | "scolaires" })}>
+                  <option value="conges">Mes congés posés</option>
+                  <option value="scolaires">Les vacances scolaires</option>
+                </select>
+              </span>
+            )}
+            {s.type === "liste" && <ChoixListe valeur={s.liste ?? 0} onChoisir={(liste) => changerSupplement(s.id, { liste })} />}
             {s.type === "date" && (
               <span className="widgets-reglages__sous">
                 <input className="fr-input fr-input--sm" aria-label="Titre de la date" placeholder="Commission, rentrée…" maxLength={40} value={s.titre ?? ""} onChange={(e) => changerSupplement(s.id, { titre: e.target.value })} />
@@ -217,7 +437,7 @@ function ReglagesWidgetsEdition({ r, onChanger }: { r: ReglagesWidgets; onChange
         <div className="widgets-reglages__sous">
           <select className="fr-select fr-select--sm" aria-label="Supplément à ajouter" value={ajout} onChange={(e) => setAjout(e.target.value as TypeSupplement | "")}>
             <option value="">Ajouter un supplément…</option>
-            {SUPPLEMENTS.filter((x) => x.type === "date" || !r.supplements.some((s) => s.type === x.type)).map((x) => <option key={x.type} value={x.type}>{x.libelle}</option>)}
+            {SUPPLEMENTS.filter((x) => x.type === "date" || x.type === "liste" || !r.supplements.some((s) => s.type === x.type)).map((x) => <option key={x.type} value={x.type}>{x.libelle}</option>)}
           </select>
           <button
             type="button"
@@ -225,7 +445,7 @@ function ReglagesWidgetsEdition({ r, onChanger }: { r: ReglagesWidgets; onChange
             disabled={!ajout}
             onClick={() => {
               if (!ajout) return;
-              onChanger({ ...r, supplements: [...r.supplements, { id: `s${Date.now().toString(36)}`, type: ajout, ...(ajout === "date" ? { titre: "", date: "" } : {}) }] });
+              onChanger({ ...r, supplements: [...r.supplements, { id: `s${Date.now().toString(36)}`, type: ajout, ...(ajout === "date" ? { titre: "", date: "" } : {}), ...(ajout === "vacances" ? { source: "conges" as const } : {}), ...(ajout === "liste" ? { liste: 0 } : {}) }] });
               setAjout("");
             }}
           >

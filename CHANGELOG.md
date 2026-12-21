@@ -6,6 +6,19 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.94.0 — des widgets qui servent (21 décembre 2026)
+
+- **Avant mes congés** : le compteur des vacances compte désormais jusqu'à vos prochains congés posés dans
+  les tableaux de congés (souhait de Clément : on n'est pas en vacances avec les élèves). Il dit quand (« du
+  mer. 23 déc. au lun. 28 déc. »), saute les week-ends et les jours fériés, et donne la date de reprise
+  pendant les congés. Sans congé posé, ou au choix, les vacances scolaires comme avant.
+- **Cinq nouveaux widgets**, tirés de ce que l'outil sait déjà : **Ma semaine** (mes échéances et jalons
+  d'ici sept jours, et les échéances dépassées), **Prochaine réunion** (avec « Rejoindre la visio »),
+  **L'équipe aujourd'hui** (les avatars et leur statut, sans motif d'absence), **À signer, à envoyer** (mes
+  courriers du registre au visa, au cabinet ou signés), **Une liste épinglée**.
+- Six suppléments au plus (quatre avant).
+- Logiciel pour Windows (0.14.35) : mêmes nouveautés.
+
 ## 0.93.0 — les finitions de Rédiger (21 décembre 2026)
 
 - **La police des champs** : un champ posé (tapé entre « », choisi avec /, glissé depuis la palette ou le

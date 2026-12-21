@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1147 repères, en 146 domaines.
+1156 repères, en 146 domaines.
 
 ## ACADEMIE
 
@@ -1756,6 +1756,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-VISIO-COURRIEL-CALENDRIER` | Lot 13 : visio, courriel, calendrier officiel, sauvegarde | `src/styles/app.css` |
 | `§STYLE-VISITE-GUIDEE` | Lot 8 : visite guidée | `src/styles/app.css` |
 | `§STYLE-VOISINS` | Lot L : l'encart des dossiers voisins, une suggestion (même liseré que §STYLE-SUGGESTION). | `src/styles/app.css` |
+| `§STYLE-WIDGETS-0-94` | 0.94.0 : les widgets de liste (Ma semaine, Prochaine réunion, L'équipe, À signer, une liste). | `src/styles/app.css` |
 | `§STYLE-ZOOM-ANNEES` | 0.42.0 : le curseur des rentrées sous l'axe (§ZOOM-ANNEES). | `src/styles/app.css` |
 
 ## SUPERPOSITION
@@ -1829,6 +1830,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-90` | Version 0.90.0 : le champ de date à la française (§SAISIE-DATE-LECTURE) et les absences | `src/lib/lot090.test.ts` |
 | `§TESTS-0-91` | Version 0.91.0 : les campagnes auprès des écoles (§CAMPAGNES). | `src/lib/lot091.test.ts` |
 | `§TESTS-0-93` | Version 0.93.0 : les quatre finitions de Rédiger. La police des champs (§CHAMP-POLICE), ma | `src/lib/lot093.test.ts` |
+| `§TESTS-0-94` | Version 0.94.0 : les widgets (§WIDGETS-0-94). Données fictives uniquement. | `src/lib/lot094.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-ARRETE` | Version 0.92.0 : l'arrêté des mesures (tri, parties, classeur), les décharges de | `src/lib/arrete.test.ts` |
 | `§TESTS-LARGEUR-PAGE` | Version 0.83.1 : la largeur des pages sur grand écran (§LARGEUR-PAGE). | `src/lib/largeurPage.test.ts` |
@@ -1873,8 +1875,15 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§WIDGETS` | Version 0.23.0 : les widgets de l'accueil (réglages et calculs). | `src/lib/widgets.ts` |
+| `§WIDGETS-0-94` | 0.94.0 (souhaits de Clément) : le compteur des vacances compte d'abord jusqu'à MES congés | `src/lib/widgets.ts` |
 | `§WIDGETS-ACCUEIL` | Version 0.23.0 : les widgets, à droite du bandeau d'accueil (§WIDGETS). | `src/components/WidgetsAccueil.tsx` |
 | `§WIDGETS-DATE` | Jours avant une date choisie (« J-12 »). | `src/lib/widgets.ts` |
+| `§WIDGETS-EQUIPE` | Qui est là aujourd'hui : les statuts (jamais un motif d'absence). | `src/components/WidgetsAccueil.tsx` |
+| `§WIDGETS-LISTE` | Une liste épinglée (Mes listes) : ses premiers éléments, à un clic. | `src/components/WidgetsAccueil.tsx` |
+| `§WIDGETS-MA-SEMAINE` | Mes échéances (dossiers et tâches dont je suis responsable ou contributeur) et les | `src/lib/widgets.ts` |
+| `§WIDGETS-MES-CONGES` | Jours avant MES prochains congés (souhait de Clément : les agents ne sont pas en | `src/lib/widgets.ts` |
+| `§WIDGETS-REUNION` | Le prochain événement du calendrier où je suis attendu (invité, ou toute la division), | `src/lib/widgets.ts` |
+| `§WIDGETS-SIGNER` | Mes courriers du registre en route : au visa, au cabinet, signés et pas encore partis. | `src/lib/widgets.ts` |
 | `§WIDGETS-SORTIE` | Le temps avant l'heure de sortie de la division (réglée dans « Gérer l'équipe »). | `src/lib/widgets.ts` |
 | `§WIDGETS-VACANCES` | Jours avant les prochaines vacances (ou la reprise, pendant). | `src/lib/widgets.ts` |
 | `§WIDGETS-WEEKEND` | Le temps avant le week-end, compté jusqu'à l'heure de sortie du vendredi. | `src/lib/widgets.ts` |
