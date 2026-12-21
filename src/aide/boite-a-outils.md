@@ -12,6 +12,16 @@ Des outils pour vos fichiers de tous les jours : alléger un PDF, en assembler p
 
 Chaque outil suit le même chemin : déposer le fichier, régler, lancer, **Télécharger** le résultat. Le fichier d'origine n'est jamais modifié.
 
+## Enchaîner les outils {#enchainer}
+
+Le résultat d'un outil passe directement au suivant, sans le télécharger puis le redéposer. Sous le bouton **Télécharger**, la ligne **Ensuite, sans télécharger** propose les outils qui prennent ce fichier (après un scan redressé : le rendre cherchable, l'alléger, y mettre un filigrane…). Un clic, et l'outil suivant s'ouvre avec le fichier. Quand un outil n'a rien eu à changer (un PDF déjà léger, déjà cherchable), la même ligne part du fichier d'origine.
+
+Au-dessus de l'outil, **le fil des étapes** montre le chemin parcouru (1 Redresser › 2 Rendre cherchable › 3 Alléger). Un clic sur une étape faite y revient, avec le fichier qu'elle avait reçu : c'est la façon d'annuler les étapes suivantes.
+
+### Les recettes {#recettes}
+
+Une suite d'outils dont vous vous servez souvent devient une **recette** : dans le fil des étapes, **Enregistrer ces étapes comme recette**, puis un nom (« Scan pour envoi »). Vos recettes apparaissent en tête de la boîte, sous **Mes recettes**, et parmi les propositions quand vous déposez un fichier que leur premier outil accepte. **Lancer** une recette ouvre son premier outil ; à la fin de chaque étape, le bouton **Continuer** passe à la suivante (« étape 2 sur 3 »). Les outils qui n'ont rien à régler (rendre cherchable, alléger) se lancent d'eux-mêmes. La corbeille retire une recette. Les recettes sont les vôtres et vous suivent d'un poste à l'autre.
+
 ## Outils PDF {#pdf}
 
 > 💡 **Le texte, toujours.** Tout PDF produit par la boîte à outils dont des pages n'ont pas de texte (une photo, un scan) le reçoit de lui-même, juste après : une ligne « Texte reconnu » apparaît sous le résultat, et le fichier se cherche (Ctrl + F) et se copie. Les images ne sont pas touchées, la qualité reste la même. Vous pouvez télécharger sans attendre ; une page lue couchée ou à l'envers est remise à l'endroit.

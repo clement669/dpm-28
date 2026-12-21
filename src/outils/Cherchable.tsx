@@ -9,7 +9,7 @@
 import { useEffect, useState } from "react";
 import { nomDerive } from "../lib/pages";
 import { genreFichier } from "../lib/boiteOutils";
-import { Avance, Depot, FichierChoisi, ProprietesOutil, Resultat, useTravail } from "./commun";
+import { Avance, Depot, Ensuite, FichierChoisi, ProprietesOutil, Resultat, useTravail } from "./commun";
 
 export default function Cherchable({ fichiers }: ProprietesOutil) {
   const [fichier, setFichier] = useState<File | null>(fichiers[0] ?? null);
@@ -46,6 +46,7 @@ export default function Cherchable({ fichiers }: ProprietesOutil) {
       {dejaTexte && (
         <div className="fr-alert fr-alert--info fr-alert--sm">
           <p>Ce PDF a déjà son texte (il a été produit par un logiciel, pas numérisé) : il se cherche déjà. S'il est trop lourd, l'outil « Alléger un PDF » le réduit sans perte.</p>
+          <Ensuite fichier={fichier} />
         </div>
       )}
       {sortie && (

@@ -6,6 +6,18 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.95.0 — enchaîner les outils (21 décembre 2026)
+
+- **Ensuite, sans télécharger** : sous le résultat d'un outil de la boîte, les outils qui prennent ce fichier.
+  Un clic, et l'outil suivant s'ouvre avec lui (un scan redressé → cherchable → allégé → filigrane). Quand
+  un outil n'a rien changé (PDF déjà léger, déjà cherchable), on enchaîne avec le fichier d'origine.
+- **Le fil des étapes**, au-dessus de l'outil : le chemin parcouru, chaque étape se rouvre avec le fichier
+  qu'elle avait reçu (ce qui annule les suivantes).
+- **Les recettes** : une suite d'étapes s'enregistre sous un nom (« Scan pour envoi ») et se relance depuis
+  « Mes recettes » ou sur un fichier déposé. « Continuer » passe d'une étape à la suivante ; « Rendre
+  cherchable » et « Alléger » se lancent d'eux-mêmes.
+- Logiciel pour Windows (0.14.36) : mêmes nouveautés.
+
 ## 0.94.0 — des widgets qui servent (21 décembre 2026)
 
 - **Avant mes congés** : le compteur des vacances compte désormais jusqu'à vos prochains congés posés dans

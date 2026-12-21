@@ -120,3 +120,49 @@ export function outilsPourFichiers(fichiers: { name: string; type: string }[]): 
   const ok = outilsDisponibles().filter((o) => [...genres].every((g) => o.accepte.includes(g)) && (fichiers.length === 1 || o.plusieurs));
   return fichiers.length > 1 ? ok : [...ok.filter((o) => !o.plusieurs), ...ok.filter((o) => o.plusieurs)];
 }
+
+/**
+ * §BOITE-ENSUITE (catalogue) — Les outils à proposer après un outil, pour son résultat : ceux qui prennent
+ * ce genre de fichier, sauf l'outil lui-même. Pour un PDF, l'ordre suit les enchaînements les plus
+ * courants (un scan redressé se rend cherchable, puis s'allège ou reçoit un filigrane).
+ */
+const ORDRE_ENSUITE = ["cherchable", "alleger", "annoter", "masquer", "rogner", "reorganiser", "decouper", "assembler", "texte", "tableau", "dates", "coordonnees", "zip"];
+export function outilsApres(fichier: { name: string; type: string }, depuis: string): Outil[] {
+  const rang = (id: string) => (ORDRE_ENSUITE.includes(id) ? ORDRE_ENSUITE.indexOf(id) : ORDRE_ENSUITE.length);
+  const genre = genreFichier(fichier);
+  // Les outils de la même famille d'abord (après une image, les outils d'image).
+  const famille = OUTILS.find((o) => o.id === depuis)?.famille;
+  const pres = (o: Outil) => (o.famille === famille ? 0 : 1);
+  return outilsDisponibles()
+    .filter((o) => o.id !== depuis && o.accepte.includes(genre))
+    .sort((a, b) => pres(a) - pres(b) || rang(a.id) - rang(b.id))
+    .slice(0, 8);
+}
+
+/** §BOITE-RECETTES — Une suite d'outils enregistrée par l'agent (« Scan pour envoi »), rejouée d'un geste. */
+export interface Recette {
+  id: string;
+  nom: string;
+  outils: string[];
+}
+export const MAX_RECETTES = 12;
+
+/** Lues prudemment dans les réglages : des outils connus, deux au moins. */
+export function lireRecettes(v: unknown): Recette[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter((x): x is Record<string, unknown> => Boolean(x) && typeof x === "object")
+    .map((x, i) => ({
+      id: typeof x.id === "string" ? x.id : `r${i}`,
+      nom: typeof x.nom === "string" && x.nom.trim() ? x.nom.trim().slice(0, 60) : "Recette",
+      outils: Array.isArray(x.outils) ? x.outils.filter((o): o is string => typeof o === "string" && OUTILS.some((t) => t.id === o)).slice(0, 8) : [],
+    }))
+    .filter((r) => r.outils.length >= 2)
+    .slice(0, MAX_RECETTES);
+}
+
+/** Les recettes qui peuvent partir de ces fichiers (leur premier outil les prend). */
+export function recettesPourFichiers(recettes: Recette[], fichiers: { name: string; type: string }[]): Recette[] {
+  if (!fichiers.length) return [];
+  return recettes.filter((r) => outilsPourFichiers(fichiers).some((o) => o.id === r.outils[0]));
+}

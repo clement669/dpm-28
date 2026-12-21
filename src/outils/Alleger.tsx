@@ -4,16 +4,16 @@
  *
  * §BOITE-ALLEGER — Version 0.22.0 : un PDF trop lourd pour un courriel (§BOITE-PDF-ALLEGER).
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { nomDerive } from "../lib/pages";
-import { Avance, Depot, FichierChoisi, ProprietesOutil, Resultat, useTravail } from "./commun";
+import { Avance, Depot, Ensuite, FichierChoisi, ProprietesOutil, Resultat, useTravail } from "./commun";
 
 const NIVEAUX = [
   { id: "standard", libelle: "Standard", aide: "150 points par pouce : net à l'écran comme à l'impression.", dpi: 150, qualite: 0.72 },
   { id: "fort", libelle: "Très léger", aide: "100 points par pouce : pour un courriel, lisible à l'écran.", dpi: 100, qualite: 0.6 },
 ];
 
-export default function Alleger({ fichiers }: ProprietesOutil) {
+export default function Alleger({ fichiers, automatique }: ProprietesOutil) {
   const [fichier, setFichier] = useState<File | null>(fichiers[0] ?? null);
   const [niveau, setNiveau] = useState("standard");
   const [sortie, setSortie] = useState<{ octets: Uint8Array; methode: string } | null>(null);
@@ -28,6 +28,11 @@ export default function Alleger({ fichiers }: ProprietesOutil) {
       setSortie(await alleger(new Uint8Array(await fichier.arrayBuffer()), n.dpi, n.qualite, surAvance));
     });
   };
+
+  // 0.95.0 (§BOITE-RECETTES) : étape d'une recette, le fichier en main : on allège tout de suite (Standard).
+  useEffect(() => {
+    if (automatique && fichier) lancer();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!fichier) return <Depot accepte={["pdf"]} onFichiers={(f) => setFichier(f[0])} />;
   const pasMieux = sortie && sortie.octets.length >= fichier.size * 0.97;
@@ -57,6 +62,7 @@ export default function Alleger({ fichiers }: ProprietesOutil) {
         (pasMieux ? (
           <div className="fr-alert fr-alert--info fr-alert--sm">
             <p>Ce PDF est déjà aussi léger que possible{sortie.methode === "sans-perte" ? " sans en abîmer le texte" : " à cette résolution"} : gardez l'original{sortie.methode === "images" && niveau === "standard" ? ", ou essayez « Très léger »" : ""}.</p>
+            <Ensuite fichier={fichier} />
           </div>
         ) : (
           <Resultat octets={sortie.octets} nom={nomDerive(fichier.name, "allégé")} avant={fichier.size}>

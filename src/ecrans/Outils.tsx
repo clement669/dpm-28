@@ -14,15 +14,17 @@ import { aller } from "../navigation";
 
 // La page est reconstruite à chaque changement d'adresse : les fichiers déposés, eux, doivent
 // passer de la liste à l'outil choisi. Ils attendent ici, le temps de la navigation.
-let enAttente: File[] = [];
+// 0.95.0 (§BOITE-ENSUITE) : avec eux, le fil des étapes et la recette en cours.
+let enAttente: Omit<VueBoite, "famille" | "outil"> = { fichiers: [] };
 
 export function Outils({ famille, outil }: { famille?: string; outil?: string }) {
-  const [fichiers, setFichiers] = useState<File[]>(() => {
+  const [suite] = useState(() => {
     const f = enAttente;
-    enAttente = [];
+    enAttente = { fichiers: [] };
     return f;
   });
-  const vue: VueBoite = { famille: famille as FamilleId | undefined, outil, fichiers };
+  const [fichiers, setFichiers] = useState<File[]>(suite.fichiers);
+  const vue: VueBoite = { ...suite, famille: famille as FamilleId | undefined, outil, fichiers };
   return (
     <div
       className="page-outils"
@@ -43,7 +45,7 @@ export function Outils({ famille, outil }: { famille?: string; outil?: string })
       <ContenuBoite
         vue={vue}
         onVue={(v) => {
-          enAttente = v.fichiers;
+          enAttente = { fichiers: v.fichiers, chaine: v.chaine, recette: v.recette, rang: v.rang };
           aller(v.outil ? { page: "outils", outil: v.outil } : v.famille ? { page: "outils", famille: v.famille } : { page: "outils" });
         }}
       />

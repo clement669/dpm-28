@@ -8,14 +8,70 @@
  * Les pièces de ce fichier donnent à tous les outils la même allure et les mêmes réflexes : zone
  * de dépôt, barre d'avancement, message d'erreur clair, résultat avec son poids.
  */
-import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { tailleLisible } from "../lib/documents";
-import { Genre, genreFichier } from "../lib/boiteOutils";
+import { Genre, genreFichier, outil as trouverOutil, outilsApres } from "../lib/boiteOutils";
 import { telecharger } from "../technique/xlsx";
 
 export interface ProprietesOutil {
   /** Les fichiers déposés sur la boîte à outils avant d'ouvrir l'outil. */
   fichiers: File[];
+  /**
+   * 0.95.0 (§BOITE-RECETTES) : l'outil est une étape d'une recette, ses fichiers en main : il se lance
+   * seul, avec ses réglages par défaut, s'il le peut (sinon on règle et on lance comme d'habitude).
+   */
+  automatique?: boolean;
+}
+
+/**
+ * §BOITE-ENSUITE — 0.95.0 (souhait de Clément : « jonction des outils ») : le résultat d'un outil passe à un
+ * autre sans être téléchargé puis redéposé. La boîte (§BOITE-CONTENU) fournit ce contexte ; hors d'elle
+ * (un outil ouvert ailleurs), le résultat se télécharge comme avant.
+ */
+export interface Enchainement {
+  /** L'outil en cours. */
+  outil: string;
+  /** Passer ce fichier à cet outil (étape suivante). */
+  ouvrir: (outil: string, fichier: File) => void;
+  /** L'étape suivante d'une recette en cours, s'il y en a une. */
+  prochaine?: { outil: string; rang: number; total: number };
+}
+export const ContexteEnchainement = createContext<Enchainement | null>(null);
+
+/**
+ * « Ensuite… » : les outils qui prennent ce résultat, et la prochaine étape d'une recette. Un outil qui n'a
+ * rien changé (un PDF déjà léger, déjà cherchable) le pose sous son message, avec le fichier d'origine :
+ * la recette ne reste pas en plan.
+ */
+export function Ensuite({ fichier }: { fichier: File }) {
+  const e = useContext(ContexteEnchainement);
+  if (!e) return null;
+  const suite = e.prochaine ? trouverOutil(e.prochaine.outil) : undefined;
+  const autres = outilsApres(fichier, e.outil).filter((o) => o.id !== suite?.id);
+  if (!suite && !autres.length) return null;
+  return (
+    <div className="ensuite">
+      {suite && (
+        <button type="button" className="fr-btn fr-btn--sm fr-icon-arrow-right-line fr-btn--icon-right ensuite__suite" onClick={() => e.ouvrir(suite.id, fichier)}>
+          Continuer : {suite.titre} (étape {e.prochaine!.rang} sur {e.prochaine!.total})
+        </button>
+      )}
+      {autres.length > 0 && (
+        <>
+          <p className="ensuite__titre">{suite ? "Ou ensuite, sans télécharger :" : "Ensuite, sans télécharger :"}</p>
+          <ul className="ensuite__outils">
+            {autres.map((o) => (
+              <li key={o.id}>
+                <button type="button" className="ensuite__outil" title={o.resume} onClick={() => e.ouvrir(o.id, fichier)}>
+                  <span className={`${o.icone} fr-icon--sm`} aria-hidden="true" /> {o.titre}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
 }
 
 const TYPES: Record<Genre, string> = { pdf: "application/pdf,.pdf", image: "image/*,.svg", tableau: ".xlsx,.xlsm,.csv,.tsv", autre: "" };
@@ -160,6 +216,8 @@ export function Resultat({ octets: brut, nom, type = "application/pdf", avant, c
   const texte = useTexteAuto(brut, texteAuto && type === "application/pdf");
   const octets = texte.lu ?? brut;
   const gain = avant ? Math.round((1 - octets.length / avant) * 100) : 0;
+  // Le résultat en fichier, pour l'outil suivant (§BOITE-ENSUITE) : la version cherchable dès qu'elle est prête.
+  const fichier = useMemo(() => new File([octets as BlobPart], nom, { type }), [octets, nom, type]);
   return (
     <div className="resultat-outil" role="status">
       <span className="fr-icon-checkbox-circle-line resultat-outil__icone" aria-hidden="true" />
@@ -198,6 +256,7 @@ export function Resultat({ octets: brut, nom, type = "application/pdf", avant, c
           </li>
         )}
       </ul>
+      <Ensuite fichier={fichier} />
     </div>
   );
 }

@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1156 repères, en 146 domaines.
+1161 repères, en 146 domaines.
 
 ## ACADEMIE
 
@@ -206,6 +206,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-DEPOT` | La zone où l'on dépose (ou choisit) les fichiers à traiter. | `src/outils/commun.tsx` |
 | `§BOITE-ECHEANCE` | Une date à N jours, jours ouvrés, semaines ou mois d'une autre, après ou | `src/lib/delais.ts` |
 | `§BOITE-ECRITURE` | Version 0.22.1 : les petits outils de rédaction (nombres et dates en toutes | `src/lib/ecriture.ts` |
+| `§BOITE-ENSUITE` | 0.95.0 (souhait de Clément : « jonction des outils ») : le résultat d'un outil passe à un | `src/outils/commun.tsx` |
+| `§BOITE-FIL` | Le fil des étapes d'un enchaînement : chaque étape faite se rouvre d'un clic, avec le fichier | `src/components/BoiteAOutils.tsx` |
 | `§BOITE-FUSIONNER` | Plusieurs tableaux (première ligne = en-têtes) mis bout à bout : les colonnes | `src/lib/listes.ts` |
 | `§BOITE-IMAGE-MASQUER` | Des zones d'une image recouvertes pour de bon : en noir, ou floutées par | `src/technique/retouche.ts` |
 | `§BOITE-IMAGE-REDUIRE` | Réduire, convertir, pivoter. | `src/technique/retouche.ts` |
@@ -258,6 +260,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-PERSPECTIVE` | Version 0.22.0 : une feuille photographiée de biais, remise à plat. | `src/lib/perspective.ts` |
 | `§BOITE-PHOTOS` | Version 0.22.0 : des photos de documents prises au téléphone, en un PDF propre | `src/outils/Photos.tsx` |
 | `§BOITE-PROPOSER` | Les outils qui conviennent à des fichiers déposés sur la boîte : chacun doit | `src/lib/boiteOutils.ts` |
+| `§BOITE-RECETTES` | Une suite d'outils enregistrée par l'agent (« Scan pour envoi »), rejouée d'un geste. | `src/lib/boiteOutils.ts` |
 | `§BOITE-RELEVE` | Version 0.22.0 : les adresses électroniques, téléphones et UAI d'un document, | `src/outils/Coordonnees.tsx` |
 | `§BOITE-REORGANISER` | Version 0.22.0 : les pages en vignettes, à déplacer (en les glissant, ou avec | `src/outils/Reorganiser.tsx` |
 | `§BOITE-RESULTAT` | Le fichier produit : son nom, son poids, le bouton pour le télécharger. | `src/outils/commun.tsx` |
@@ -1668,6 +1671,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-ECRITS-LISTES` | Version 0.29.7 : listes à plusieurs niveaux, puces et numéros mélangés. Les | `src/styles/app.css` |
 | `§STYLE-ECRITS-PDF` | Version 0.29.9 : la copie de la feuille, hors de l'écran, d'où l'on tire le PDF. | `src/styles/app.css` |
 | `§STYLE-ELEMENTS-DATES` | Éléments datés | `src/styles/app.css` |
+| `§STYLE-ENSUITE` | 0.95.0 : l'enchaînement des outils (§BOITE-ENSUITE), le fil des étapes et les recettes (§BOITE-RECETTES). | `src/styles/app.css` |
 | `§STYLE-ENVELOPPE` | Version 0.35.3 : les classes du premier degré et les mesures simulées. | `src/styles/app.css` |
 | `§STYLE-ENVELOPPE-BANDEAU` | 0.39.0 : le total des classes, collé au bas de l'écran dans l'onglet Projections. | `src/styles/app.css` |
 | `§STYLE-EQUIPE` | Équipe | `src/styles/app.css` |
@@ -1831,6 +1835,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-91` | Version 0.91.0 : les campagnes auprès des écoles (§CAMPAGNES). | `src/lib/lot091.test.ts` |
 | `§TESTS-0-93` | Version 0.93.0 : les quatre finitions de Rédiger. La police des champs (§CHAMP-POLICE), ma | `src/lib/lot093.test.ts` |
 | `§TESTS-0-94` | Version 0.94.0 : les widgets (§WIDGETS-0-94). Données fictives uniquement. | `src/lib/lot094.test.ts` |
+| `§TESTS-0-95` | Version 0.95.0 : enchaîner les outils (§BOITE-ENSUITE) et les recettes (§BOITE-RECETTES). | `src/lib/lot095.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-ARRETE` | Version 0.92.0 : l'arrêté des mesures (tri, parties, classeur), les décharges de | `src/lib/arrete.test.ts` |
 | `§TESTS-LARGEUR-PAGE` | Version 0.83.1 : la largeur des pages sur grand écran (§LARGEUR-PAGE). | `src/lib/largeurPage.test.ts` |

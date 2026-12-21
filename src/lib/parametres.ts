@@ -11,6 +11,7 @@
  * lecture prudente dans lireParametres. Rien d'autre.
  */
 import { lireMaPolice, MaPolice } from "./maPolice";
+import { lireRecettes, Recette } from "./boiteOutils";
 import { lireStatutAuto, ReglageStatutAuto, STATUT_AUTO_PAR_DEFAUT } from "./statut";
 import { LogicielPoste, lireLogiciels } from "./logiciel";
 import { lireWidgets, ReglagesWidgets, WIDGETS_PAR_DEFAUT } from "./widgets";
@@ -71,6 +72,8 @@ export interface Parametres {
   statutAuto: ReglageStatutAuto;
   /** 0.93.0 : ma police pour les nouveaux documents (§ECRITS-MA-POLICE) ; null : celle de l'outil. */
   maPolice: MaPolice | null;
+  /** 0.95.0 : mes recettes de la boîte à outils (§BOITE-RECETTES). */
+  recettes: Recette[];
 }
 
 export const PARAMETRES_PAR_DEFAUT: Parametres = {
@@ -96,6 +99,7 @@ export const PARAMETRES_PAR_DEFAUT: Parametres = {
   logiciels: [],
   statutAuto: STATUT_AUTO_PAR_DEFAUT,
   maPolice: null,
+  recettes: [],
 };
 
 const chaines = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
@@ -149,6 +153,7 @@ export function lireParametres(json: string): Parametres {
     suggestions: brut.suggestions !== false,
     statutAuto: lireStatutAuto(brut.statutAuto),
     maPolice: lireMaPolice(brut.maPolice),
+    recettes: lireRecettes(brut.recettes),
     logiciels: lireLogiciels(brut.logiciels),
     avatar: lireAvatar(brut.avatar),
     theme: lireTheme(brut.theme),

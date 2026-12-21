@@ -13,9 +13,11 @@
  * Sur un écran étroit, la barre disparaît : la boîte à outils est une page (#/outils), ouverte
  * depuis le menu ou la tuile de l'accueil. Le contenu est le même (ContenuBoite).
  */
-import { Suspense, useEffect, useState } from "react";
-import { familleDe, FAMILLES, FamilleId, outil as trouverOutil, outilsDisponibles, outilsPourFichiers } from "../lib/boiteOutils";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { familleDe, FAMILLES, FamilleId, MAX_RECETTES, outil as trouverOutil, outilsDisponibles, outilsPourFichiers, Recette, recettesPourFichiers } from "../lib/boiteOutils";
 import { ECRANS } from "../outils";
+import { ContexteEnchainement, Enchainement } from "../outils/commun";
+import { useMagasinFacultatif } from "../donnees/magasin";
 import { PanneauLateral } from "./PanneauLateral";
 import { useRoute } from "../navigation";
 import { BoutonAide } from "./Aide";
@@ -27,30 +29,136 @@ export interface VueBoite {
   famille?: FamilleId;
   outil?: string;
   fichiers: File[];
+  /** 0.95.0 (§BOITE-ENSUITE) : les étapes déjà faites, chacune avec les fichiers qu'elle a reçus. */
+  chaine?: { outil: string; fichiers: File[] }[];
+  /** 0.95.0 (§BOITE-RECETTES) : la recette en cours, et le rang de l'outil ouvert (0 : le premier). */
+  recette?: Recette;
+  rang?: number;
+}
+
+/** Mes recettes, lues et enregistrées dans mes réglages (rien hors de la boîte, rien sans magasin). */
+function useRecettes(): { recettes: Recette[]; enregistrer: (r: Recette[]) => void } | null {
+  const m = useMagasinFacultatif();
+  if (!m) return null;
+  return { recettes: m.parametres.recettes, enregistrer: (recettes) => void m.enregistrerParametres({ ...m.parametres, recettes }) };
+}
+
+/**
+ * §BOITE-FIL — Le fil des étapes d'un enchaînement : chaque étape faite se rouvre d'un clic, avec le fichier
+ * qu'elle avait reçu (ce qui annule les suivantes). Deux étapes et plus s'enregistrent en recette.
+ */
+function FilEtapes({ vue, onVue }: { vue: VueBoite; onVue: (v: VueBoite) => void }) {
+  const r = useRecettes();
+  const [nom, setNom] = useState<string | null>(null);
+  const chaine = vue.chaine ?? [];
+  if (!chaine.length && !vue.recette) return null;
+  const etapes = [...chaine.map((c) => c.outil), vue.outil!];
+  const enregistrer = () => {
+    if (!r || !nom?.trim()) return;
+    r.enregistrer([...r.recettes, { id: `r${Date.now().toString(36)}`, nom: nom.trim().slice(0, 60), outils: etapes }].slice(-MAX_RECETTES));
+    setNom(null);
+  };
+  return (
+    <nav className="fil-etapes" aria-label="Les étapes de l'enchaînement">
+      {vue.recette && <p className="fil-etapes__recette"><span className="fr-icon-play-circle-line fr-icon--xs" aria-hidden="true" /> Recette « {vue.recette.nom} »</p>}
+      <ol className="fil-etapes__liste">
+        {chaine.map((c, i) => (
+          <li key={i}>
+            <button type="button" className="fil-etapes__etape" title={`Revenir à cette étape, avec « ${c.fichiers[0]?.name ?? ""} » (les étapes suivantes sont abandonnées)`} onClick={() => onVue({ outil: c.outil, fichiers: c.fichiers, chaine: chaine.slice(0, i), recette: vue.recette, rang: vue.recette ? i : undefined })}>
+              {trouverOutil(c.outil)?.titre ?? c.outil}
+            </button>
+          </li>
+        ))}
+        <li aria-current="step" className="fil-etapes__ici">{trouverOutil(vue.outil)?.titre}</li>
+        {vue.recette?.outils.slice((vue.rang ?? 0) + 1).map((o, i) => (
+          <li key={`a${i}`} className="fil-etapes__a-venir">{trouverOutil(o)?.titre ?? o}</li>
+        ))}
+      </ol>
+      {r && !vue.recette && chaine.length > 0 && (nom === null ? (
+        <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-save-line fr-btn--icon-left" title="Rejouer ces étapes d'un geste, sur un autre fichier" onClick={() => setNom("")}>
+          Enregistrer ces étapes comme recette
+        </button>
+      ) : (
+        <form className="fil-etapes__nommer" onSubmit={(e) => { e.preventDefault(); enregistrer(); }}>
+          <input className="fr-input fr-input--sm" autoFocus aria-label="Nom de la recette" placeholder="Scan pour envoi…" maxLength={60} value={nom} onChange={(e) => setNom(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setNom(null)} />
+          <button type="submit" className="fr-btn fr-btn--sm" disabled={!nom.trim()}>Enregistrer</button>
+          <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={() => setNom(null)}>Annuler</button>
+        </form>
+      ))}
+    </nav>
+  );
+}
+
+/** §BOITE-RECETTES (liste) — Mes recettes : lancer, retirer. */
+function MesRecettes({ recettes, fichiers, onLancer }: { recettes: Recette[]; fichiers: File[]; onLancer: (r: Recette) => void }) {
+  const r = useRecettes();
+  if (!recettes.length) return null;
+  return (
+    <section className="fr-mb-3w">
+      <h2 className="fr-h6 fr-mb-1v boite-famille">
+        <span className="fr-icon-play-circle-line fr-mr-1w" aria-hidden="true" />
+        {fichiers.length ? "Ou une de mes recettes" : "Mes recettes"}
+      </h2>
+      <ul className="boite-recettes">
+        {recettes.map((x) => (
+          <li key={x.id} className="boite-recette">
+            <button type="button" className="boite-recette__lancer" onClick={() => onLancer(x)} title={fichiers.length ? "Lancer cette recette sur ce fichier" : "Lancer cette recette : déposez ensuite le fichier"}>
+              <span className="boite-recette__nom">{x.nom}</span>
+              <span className="boite-recette__etapes">{x.outils.map((o) => trouverOutil(o)?.titre ?? o).join(" › ")}</span>
+            </button>
+            {r && (
+              <button type="button" className="bouton-icone fr-icon-delete-line" aria-label={`Retirer la recette « ${x.nom} »`} title="Retirer cette recette" onClick={() => r.enregistrer(r.recettes.filter((y) => y.id !== x.id))} />
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 /** §BOITE-CONTENU — Le contenu de la boîte, dans le panneau comme sur la page. */
 export function ContenuBoite({ vue, onVue }: { vue: VueBoite; onVue: (v: VueBoite) => void }) {
   const o = trouverOutil(vue.outil);
+  const mes = useRecettes();
+  // §BOITE-ENSUITE : le résultat passe à l'outil suivant, l'étape faite rejoint le fil.
+  const enchainement = useMemo<Enchainement | null>(() => {
+    if (!o) return null;
+    const rang = vue.rang ?? 0;
+    const suivant = vue.recette?.outils[rang + 1];
+    return {
+      outil: o.id,
+      ouvrir: (outil, fichier) => {
+        const dansRecette = Boolean(vue.recette) && outil === suivant;
+        onVue({ outil, fichiers: [fichier], chaine: [...(vue.chaine ?? []), { outil: o.id, fichiers: vue.fichiers }], recette: dansRecette ? vue.recette : undefined, rang: dansRecette ? rang + 1 : undefined });
+      },
+      prochaine: suivant ? { outil: suivant, rang: rang + 2, total: vue.recette!.outils.length } : undefined,
+    };
+  }, [o, vue, onVue]);
   if (o) {
     const Ecran = ECRANS[o.id];
+    const etape = (vue.chaine ?? []).length;
     return (
       <div className="boite-outil">
         <button type="button" className="fr-link fr-icon-arrow-left-line fr-link--icon-left fr-mb-2w" onClick={() => onVue({ famille: o.famille, fichiers: [] })}>
           Outils {familleDe(o.famille).titre}
         </button>
+        <FilEtapes vue={vue} onVue={onVue} />
         <h2 className="fr-h5 fr-mb-1v">
           <span className={`${o.icone} fr-mr-1w`} aria-hidden="true" />
           {o.titre}
         </h2>
         <p className="fr-text--sm texte-discret">{o.resume}</p>
-        <Suspense fallback={<p className="fr-text--sm texte-discret" role="status">Ouverture de l'outil…</p>}>
-          <Ecran key={o.id} fichiers={vue.fichiers} />
-        </Suspense>
+        <ContexteEnchainement.Provider value={enchainement}>
+          <Suspense fallback={<p className="fr-text--sm texte-discret" role="status">Ouverture de l'outil…</p>}>
+            <Ecran key={`${o.id}-${etape}`} fichiers={vue.fichiers} automatique={Boolean(vue.recette) && vue.fichiers.length > 0} />
+          </Suspense>
+        </ContexteEnchainement.Provider>
       </div>
     );
   }
   const proposes = vue.fichiers.length ? outilsPourFichiers(vue.fichiers) : [];
+  const recettes = mes ? (vue.fichiers.length ? recettesPourFichiers(mes.recettes, vue.fichiers) : mes.recettes) : [];
+  const lancer = (r: Recette) => onVue({ outil: r.outils[0], fichiers: vue.fichiers, recette: r, rang: 0 });
   const familles = vue.famille ? FAMILLES.filter((f) => f.id === vue.famille) : FAMILLES;
   return (
     <div className="boite-liste">
@@ -72,6 +180,7 @@ export function ContenuBoite({ vue, onVue }: { vue: VueBoite; onVue: (v: VueBoit
           )}
         </section>
       )}
+      {(vue.fichiers.length > 0 || !vue.famille) && <MesRecettes recettes={recettes} fichiers={vue.fichiers} onLancer={lancer} />}
       {vue.famille && (
         <button type="button" className="fr-link fr-icon-arrow-left-line fr-link--icon-left fr-mb-2w" onClick={() => onVue({ fichiers: [] })}>
           Toutes les familles
