@@ -31,6 +31,8 @@ import { Fragment, RefObject, useEffect, useRef, useState } from "react";
 import { INTERLIGNES, MARGES_TYPES, Marges, POLICES, reglagesDe, ReglagesDocument, TAILLES } from "../lib/editeurProcedure";
 import { useEcranEtroit } from "../hooks/useEcranEtroit";
 import { BulleFlottante } from "./BulleFlottante";
+import { useMagasinFacultatif } from "../donnees/magasin";
+import { libelleMaPolice, MaPolice, memePolice, POLICE_OUTIL } from "../lib/maPolice";
 import { CatalogueIcones } from "./CatalogueIcones";
 import { libelleIcone, type Icone } from "../lib/icones";
 import type { ActionsEcrit } from "./EditeurProcedure";
@@ -420,6 +422,64 @@ export function RubanProcedure({ editeur, actionsRef, envoiImage }: { editeur: E
  * §ECRITS-MISE-EN-PAGE — Les réglages du document : partagés en direct, comme le texte.
  * --------------------------------------------------------------------------------------------- */
 
+/**
+ * §ECRITS-POLICE-DOCUMENT — 0.93.0 (souhait de Clément) : changer la police de tout un document, facilement.
+ *  - « Tout le texte suit » : les passages qui ont gardé leur propre police ou taille (un collage depuis Word,
+ *    un essai oublié) la perdent et suivent celle du document. Le gras, l'italique et la couleur restent.
+ *  - « Prendre ma police » / « En faire ma police » : le lien avec Mes réglages (§ECRITS-MA-POLICE).
+ */
+export function passagesHabilles(editeur: Editor): number {
+  let n = 0;
+  let dernier = -2;
+  editeur.state.doc.descendants((noeud, pos) => {
+    const style = noeud.marks.find((m) => m.type.name === "textStyle");
+    if (noeud.isInline && style && (style.attrs.fontFamily || style.attrs.fontSize)) {
+      // Des morceaux qui se touchent comptent pour un seul passage.
+      if (pos !== dernier) n++;
+      dernier = pos + noeud.nodeSize;
+    }
+  });
+  return n;
+}
+
+export function toutLeTexteSuit(editeur: Editor) {
+  const { from, to } = editeur.state.selection;
+  editeur.chain().setTextSelection({ from: 0, to: editeur.state.doc.content.size }).unsetFontFamily().unsetFontSize().setTextSelection({ from, to }).run();
+}
+
+function MaPoliceDuDocument({ editeur, r }: { editeur: Editor; r: ReglagesDocument }) {
+  const m = useMagasinFacultatif();
+  const nb = useEditorState({ editor: editeur, selector: ({ editor }) => (editor ? passagesHabilles(editor) : 0) }) ?? 0;
+  const ma: MaPolice = m?.parametres.maPolice ?? POLICE_OUTIL;
+  const ici: MaPolice = { police: r.police, taille: r.taille, interligne: r.interligne };
+  const prendre = () => {
+    const tr = editeur.state.tr.setDocAttribute("police", ma.police).setDocAttribute("taille", ma.taille).setDocAttribute("interligne", ma.interligne);
+    editeur.view.dispatch(tr);
+  };
+  return (
+    <div className="ma-police">
+      {nb > 0 && (
+        <p className="ma-police__ligne">
+          <span className="fr-text--sm">{nb === 1 ? "Un passage garde sa propre police ou taille." : `${nb} passages gardent leur propre police ou taille.`}</span>
+          <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary fr-icon-font-size fr-btn--icon-left" title="Ces passages prennent la police et la taille du document ; le gras, l'italique et les couleurs restent" onClick={() => toutLeTexteSuit(editeur)}>
+            Tout le texte suit
+          </button>
+        </p>
+      )}
+      {m && (memePolice(ma, ici) ? (
+        <p className="fr-hint-text fr-mb-0"><span className="fr-icon-check-line fr-icon--xs" aria-hidden="true" /> C'est aussi votre police pour les nouveaux documents.</p>
+      ) : (
+        <p className="ma-police__ligne">
+          <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={prendre}>Prendre ma police ({libelleMaPolice(ma)})</button>
+          <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" title="Vos prochains documents s'ouvriront avec ces réglages (Mes réglages › Mes documents)" onClick={() => void m.enregistrerParametres({ ...m.parametres, maPolice: ici })}>
+            En faire ma police par défaut
+          </button>
+        </p>
+      ))}
+    </div>
+  );
+}
+
 function BulleMiseEnPage({ ancre, editeur, r, onFermer }: { ancre: HTMLElement; editeur: Editor; r: ReglagesDocument; onFermer: () => void }) {
   const regler = (cle: keyof ReglagesDocument, valeur: unknown) => editeur.view.dispatch(editeur.state.tr.setDocAttribute(cle, valeur));
   const marge = (cote: keyof Marges, v: string) => {
@@ -451,6 +511,7 @@ function BulleMiseEnPage({ ancre, editeur, r, onFermer }: { ancre: HTMLElement; 
           {INTERLIGNES.map((i) => <option key={i} value={i}>{virgule(i)}</option>)}
         </select>
       </div>
+      <MaPoliceDuDocument editeur={editeur} r={r} />
       <p className="fr-text--sm fr-mb-1v fr-mt-2w">Marges</p>
       <div className="mise-en-page__choix fr-mb-1w" role="radiogroup" aria-label="Marges toutes faites">
         {MARGES_TYPES.map((t) => (

@@ -10,6 +10,7 @@
  */
 import { apercuChamp, prendreAuPointeur } from "../lib/glisserMatiere";
 import type { Editor } from "@tiptap/core";
+import { champIci } from "../lib/noeudChamp";
 import { useEditorState } from "@tiptap/react";
 import { DragEvent, FormEvent, useState } from "react";
 
@@ -89,7 +90,7 @@ export function BandeauChampsARemplir({ editeur }: { editeur: Editor | null }) {
   const inserer = (nom: string) => {
     const n = nom.trim();
     if (!editeur || !n) return;
-    editeur.chain().focus().insertContent({ type: "champ", attrs: { jeton: `?${n}` } }).run();
+    editeur.chain().focus().insertContent(champIci(editeur, `?${n}`)).run();
     noterRecent(n);
     setRecents(lireRecents());
   };
@@ -113,7 +114,7 @@ export function BandeauChampsARemplir({ editeur }: { editeur: Editor | null }) {
         className="champs-bandeau__vide"
         onPointerDown={glisser("")}
         onMouseDown={(e) => e.preventDefault()}
-        onClick={() => editeur?.chain().focus().insertContent({ type: "champ", attrs: { jeton: "?" } }).run()}
+        onClick={() => editeur?.chain().focus().insertContent(champIci(editeur, "?")).run()}
         title="Glissez-le à l'endroit voulu de la page (ou cliquez pour l'insérer au curseur), puis nommez-le"
       >
         <span className="fr-icon-drag-move-2-line fr-icon--sm" aria-hidden="true" />

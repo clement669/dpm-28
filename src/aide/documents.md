@@ -53,7 +53,7 @@ Tout fonctionne comme pour les procédures ([le détail](aide:procedures#ensembl
 
 ## Mettre en forme {#mise-en-forme}
 
-> 💡 **Les outils et le bandeau des champs se déplacent** : tirez la petite poignée au-dessus d'eux, et ils flottent où vous les posez ; le coin en bas à droite change leur taille. **À sa place** (ou un double-clic sur la poignée) les ramène dans la page. Leur place est retenue sur ce poste.
+> 💡 **Les outils et le bandeau des champs se déplacent** : tirez la petite poignée au-dessus d'eux, et ils flottent où vous les posez ; le coin en bas à droite change leur taille. **À sa place** (ou un double-clic sur la poignée) les ramène dans la page. Leur place est retenue sur ce poste, en proportion de la fenêtre : rangés contre le bord droit d'un grand écran, ils restent contre le bord droit d'un plus petit, et jamais à moitié hors de la fenêtre. Sur un petit écran (moins de 1 100 pixels de large ou 640 de haut), ils reprennent leur place dans la page, et retrouvent la vôtre quand la fenêtre s'agrandit.
 
 Le ruban suit l'ordre dans lequel on s'en sert :
 
@@ -77,7 +77,7 @@ Une liste peut avoir des sous-listes, et les deux genres se mélangent : des tit
 - Une sous-liste naît du même genre que sa liste. Pour en changer, tapez **-** puis une espace au début de l'élément (des puces), ou **1.** puis une espace (des numéros) ; les boutons **Liste à puces** et **Liste numérotée** font de même. Seule la sous-liste change : les niveaux au-dessus gardent le leur.
 - Les signes suivent le niveau : 1. puis a. puis i. pour les numéros, – puis • puis ◦ pour les puces ; Word et l'impression donnent les mêmes.
 
-**Mise en page**, au bout du ruban, règle tout le document, pour tous ceux qui l'écrivent : police, taille et interligne par défaut, et les **marges** (Normales, Étroites, Larges, ou au centimètre près). La feuille à l'écran est une vraie page A4 : ce que vous voyez est ce que Word et l'impression donneront.
+**Mise en page**, au bout du ruban, règle tout le document, pour tous ceux qui l'écrivent : police, taille et interligne par défaut, et les **marges** (Normales, Étroites, Larges, ou au centimètre près). Si des passages gardent leur propre police ou taille (un texte collé depuis Word, par exemple), la fenêtre le dit : **Tout le texte suit** les aligne sur le document, en gardant le gras, l'italique et les couleurs. **Prendre ma police** applique celle de [vos réglages](aide:reglages#documents) ; **En faire ma police par défaut** l'y enregistre, pour vos prochains documents. La feuille à l'écran est une vraie page A4 : ce que vous voyez est ce que Word et l'impression donneront.
 
 ### Sur un téléphone {#mobile}
 
@@ -101,7 +101,7 @@ Le reste (signataire, destinataire, objet) s'écrit comme du texte : alignez-le 
 
 ## Les champs : formule d'appel, établissement, adresse… {#champs}
 
-Tapez **/** (ou cliquez sur **Champ** dans le ruban) : un menu propose les champs de [Courriers](aide:courriers#champs), les mêmes que dans un modèle Word : **Formule d'appel** (« Madame la Directrice »), **Établissement**, **Commune**, **de + commune**, **Adresse postale**, **Fonction**, **UAI**… Tapez quelques lettres pour filtrer (« /comm »), puis **Entrée**. Le champ se pose comme une étiquette, qu'on déplace ou qu'on efface comme un mot. Les accords (« chère|cher ») et les champs tapés entre « » ou { } marchent aussi. La barre ne s'ouvre qu'en début de mot : « et/ou » ou « 12/03 » restent du texte.
+Tapez **/** (ou cliquez sur **Champ** dans le ruban) : un menu propose les champs de [Courriers](aide:courriers#champs), les mêmes que dans un modèle Word : **Formule d'appel** (« Madame la Directrice »), **Établissement**, **Commune**, **de + commune**, **Adresse postale**, **Fonction**, **UAI**… Tapez quelques lettres pour filtrer (« /comm »), puis **Entrée**. Le champ se pose comme une étiquette, qu'on déplace ou qu'on efface comme un mot. Il prend la police, la taille et le gras du texte où il arrive, comme une lettre qu'on tape ; on le change ensuite comme un mot (sélectionnez-le, puis la police ou la taille dans le ruban), et le Word et le PDF le suivent. Les accords (« chère|cher ») et les champs tapés entre « » ou { } marchent aussi. La barre ne s'ouvre qu'en début de mot : « et/ou » ou « 12/03 » restent du texte.
 
 Le bouton **Champs**, à côté de **Publiposter**, ouvre la palette de Courriers en panneau flottant : les champs suggérés à l'endroit du curseur, des **blocs** tout faits (formule d'appel, formule de politesse, établissements concernés, vos coordonnées, pièces jointes) et tous les champs. Un clic insère au curseur ; on peut aussi glisser un champ ou un bloc sur la page. En bas, **Enregistrer comme modèle de courrier** range le document parmi les modèles de l'équipe (dans Courriers comme dans Rédiger) ; **Mettre à jour « … »** remplace le modèle d'origine. L'en-tête reste celui du papier de la division ; titres, images et couleurs ne passent pas dans le modèle.
 

@@ -10,7 +10,9 @@
  * règles de saisie et de collage, même texte une fois copié. Chaque éditeur lui ajoute son
  * étiquette à l'écran (VueChamp).
  */
-import { InputRule, JSONContent, Node, PasteRule } from "@tiptap/core";
+import { Editor, InputRule, JSONContent, Node, PasteRule } from "@tiptap/core";
+import type { Mark } from "@tiptap/pm/model";
+import type { EditorState } from "@tiptap/pm/state";
 import { LigneRiche, lireJeton, lireTexteRiche, MOTIF_JETON, Segment } from "./publipostage";
 
 const MOTIFS_SAISIE = [/«([^«»\n]{1,80})»$/, /<<([^<>\n]{1,80})>>$/, /\{([^{}\n]{1,80})\}$/];
@@ -26,6 +28,30 @@ const champAccepte = (interieur: string, motif: RegExp) => {
   if (motif.source.startsWith("\\{")) return j.sorte === "champ" || j.sorte === "accord";
   return true;
 };
+
+/**
+ * §CHAMP-POLICE — 0.93.0 (souhait de Clément) : un champ posé prend la police, la taille, la couleur, le
+ * gras… du texte où il arrive, comme une lettre qu'on tape. Avant, il naissait « nu » et retombait dans la
+ * police du document au milieu d'une phrase en Arial 14. Le lien n'est pas repris : un champ n'en est pas un.
+ * Sans « pos » : là où est le curseur (ou le début de la sélection qu'il remplace).
+ */
+export function marquesIci(state: EditorState, pos?: number): readonly Mark[] {
+  let marques: readonly Mark[];
+  if (pos !== undefined) {
+    // Le texte qui commence là (ce qu'on vient de taper ou de coller), sinon celui d'avant.
+    const apres = state.doc.nodeAt(pos);
+    marques = apres?.isText ? apres.marks : state.doc.resolve(pos).marks();
+  }
+  else if (!state.selection.empty) marques = state.doc.nodeAt(state.selection.from)?.marks ?? state.selection.$from.marks();
+  else marques = state.storedMarks ?? state.selection.$from.marks();
+  return marques.filter((m) => m.type.name !== "link");
+}
+
+/** Le champ à insérer (pour insertContent), habillé comme le texte qui l'entoure. */
+export function champIci(editeur: Editor, jeton: string, pos?: number): JSONContent {
+  const marks = marquesIci(editeur.state, pos).map((m) => m.toJSON() as { type: string; attrs?: Record<string, unknown> });
+  return { type: "champ", attrs: { jeton }, ...(marks.length ? { marks } : {}) };
+}
 
 /** Le nœud ProseMirror d'un champ : en ligne, atomique, déplaçable. */
 export const NoeudChampBase = Node.create({
@@ -57,11 +83,11 @@ export const NoeudChampBase = Node.create({
             find,
             handler: ({ state, range, match }) => {
               if (!champAccepte(match[1], find)) return null;
-              state.tr.replaceWith(range.from, range.to, this.type.create({ jeton: match[1] }));
+              state.tr.replaceWith(range.from, range.to, this.type.create({ jeton: match[1] }, null, marquesIci(state, range.from)));
             },
           }),
       ),
-      new InputRule({ find: A_REMPLIR_SAISIE, handler: ({ state, range, match }) => void state.tr.replaceWith(range.from, range.to, this.type.create({ jeton: `?${match[1].trim()}` })) }),
+      new InputRule({ find: A_REMPLIR_SAISIE, handler: ({ state, range, match }) => void state.tr.replaceWith(range.from, range.to, this.type.create({ jeton: `?${match[1].trim()}` }, null, marquesIci(state, range.from))) }),
     ];
   },
   addPasteRules() {
@@ -72,11 +98,11 @@ export const NoeudChampBase = Node.create({
             find,
             handler: ({ state, range, match }) => {
               if (!champAccepte(match[1], find)) return null;
-              state.tr.replaceWith(range.from, range.to, this.type.create({ jeton: match[1] }));
+              state.tr.replaceWith(range.from, range.to, this.type.create({ jeton: match[1] }, null, marquesIci(state, range.from)));
             },
           }),
       ),
-      new PasteRule({ find: A_REMPLIR_COLLAGE, handler: ({ state, range, match }) => void state.tr.replaceWith(range.from, range.to, this.type.create({ jeton: `?${match[1].trim()}` })) }),
+      new PasteRule({ find: A_REMPLIR_COLLAGE, handler: ({ state, range, match }) => void state.tr.replaceWith(range.from, range.to, this.type.create({ jeton: `?${match[1].trim()}` }, null, marquesIci(state, range.from))) }),
     ];
   },
 });

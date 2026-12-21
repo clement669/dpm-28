@@ -8,6 +8,7 @@ import { useMagasin } from "../donnees/magasin";
 import { ARRIVEE_PAR_DEFAUT } from "../hooks/useStatut";
 import { ecrireHeure, HORAIRES_PAR_DEFAUT, lireHeure } from "../lib/moments";
 import { ReglageStatutAuto } from "../lib/statut";
+import { INTERLIGNES_DOCUMENT, MaPolice, memePolice, POLICE_OUTIL, POLICES_DOCUMENT, TAILLES_DOCUMENT } from "../lib/maPolice";
 import { choisirPrefixeSortie, usePrefixeSortie } from "../technique/telephone";
 import { BoutonAide } from "../components/Aide";
 import { genreDe, rendre } from "../lib/accueil";
@@ -171,6 +172,8 @@ export function Reglages() {
       </section>
 
       <SectionStatutAuto />
+
+      <SectionMaPolice />
 
       <SectionMessagerie />
 
@@ -380,6 +383,54 @@ function SectionMessagerie() {
  * §REGLAGES-STATUT-AUTO — 0.88.0 : le statut automatique (§STATUT-AUTO). Tout est activé par défaut ; un
  * statut choisi depuis son avatar l'emporte toujours. Les horaires personnels remplacent ceux de la division.
  */
+/** §REGLAGES-MA-POLICE — 0.93.0 : ma police pour les nouveaux documents de Rédiger (§ECRITS-MA-POLICE). */
+function SectionMaPolice() {
+  const m = useMagasin();
+  const p = m.parametres;
+  const ma = p.maPolice ?? POLICE_OUTIL;
+  const changer = (x: Partial<MaPolice>) => {
+    const n = { ...ma, ...x };
+    void m.enregistrerParametres({ ...p, maPolice: memePolice(n, POLICE_OUTIL) ? null : n });
+  };
+  const virgule = (n: number) => String(n).replace(".", ",");
+  return (
+    <section className="bloc" id="documents">
+      <h2 className="bloc__titre"><span className="fr-icon-font-size" aria-hidden="true" /> Mes documents <BoutonAide cible="reglages#documents" /></h2>
+      <p className="fr-text--sm texte-discret">
+        La police de vos nouveaux documents, dans Rédiger. Un modèle de l'équipe qui a la sienne la garde. Dans un document, « Mise en page » la change pour tout le document.
+      </p>
+      <div className="ma-police-reglage">
+        <div className="ma-police-reglage__groupe">
+          <span className="fr-label fr-text--sm" id="ma-police">Police</span>
+          <div className="mise-en-page__choix ma-police-reglage__polices" role="radiogroup" aria-labelledby="ma-police">
+            {POLICES_DOCUMENT.map((x) => (
+              <button key={x} type="button" role="radio" aria-checked={ma.police === x} className={`fr-tag fr-tag--sm mise-en-page__police mise-en-page__police--${x.toLowerCase()}`} onClick={() => changer({ police: x })}>{x}</button>
+            ))}
+          </div>
+        </div>
+        <div className="ma-police-reglage__groupe">
+          <label className="fr-label fr-text--sm" htmlFor="ma-taille">Taille</label>
+          <select id="ma-taille" className="fr-select fr-select--sm" value={ma.taille} onChange={(e) => changer({ taille: Number(e.target.value) })}>
+            {TAILLES_DOCUMENT.map((t) => <option key={t} value={t}>{virgule(t)} pt</option>)}
+          </select>
+        </div>
+        <div className="ma-police-reglage__groupe">
+          <label className="fr-label fr-text--sm" htmlFor="ma-interligne">Interligne</label>
+          <select id="ma-interligne" className="fr-select fr-select--sm" value={ma.interligne} onChange={(e) => changer({ interligne: Number(e.target.value) })}>
+            {INTERLIGNES_DOCUMENT.map((i) => <option key={i} value={i}>{virgule(i)}</option>)}
+          </select>
+        </div>
+      </div>
+      <p className="ma-police-reglage__apercu" style={{ fontFamily: ma.police === "Marianne" ? "Marianne, Arial, sans-serif" : "Arial, sans-serif", fontSize: `${ma.taille}pt`, lineHeight: ma.interligne }}>
+        Madame la Maire, j'ai l'honneur de vous faire connaître les mesures de carte scolaire arrêtées pour la rentrée prochaine.
+      </p>
+      {p.maPolice && (
+        <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={() => void m.enregistrerParametres({ ...p, maPolice: null })}>Reprendre celle de l'outil (Arial 11 pt)</button>
+      )}
+    </section>
+  );
+}
+
 function SectionStatutAuto() {
   const m = useMagasin();
   const p = m.parametres;

@@ -39,7 +39,10 @@ export function courrierDepuisDocument(doc: JSONContent): { objet: string; texte
         reste = 0;
       }
     }
-    objet = versTexte({ type: "doc", content: [{ type: "paragraph", content: contenu }] }).trim();
+    // 0.93.0 (§OBJET-GRAS) : la ligne d'objet est en gras d'office ; ce gras-là ne passe pas dans le modèle.
+    const toutGras = contenu.length > 0 && contenu.every((x) => x.marks?.some((m) => m.type === "bold"));
+    const sansGras = toutGras ? contenu.map((x) => ({ ...x, marks: x.marks?.filter((m) => m.type !== "bold") })) : contenu;
+    objet = versTexte({ type: "doc", content: [{ type: "paragraph", content: sansGras }] }).trim();
     blocs.splice(i, 1);
   }
   let fin = blocs.length;

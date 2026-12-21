@@ -23,7 +23,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ACTIONS_ALBERT, ActionAlbert, champsPerdus, ecarts, lireProposition, messagesRedaction, PASSAGE_MAX } from "../lib/albertRedaction";
 import { appareilConcerne } from "../lib/logiciel";
-import { versDocument } from "../lib/noeudChamp";
+import { champIci, versDocument } from "../lib/noeudChamp";
 import { albertDiscuter, lireReglages } from "../poste/pont";
 import { modeleAlbert } from "../poste/albertPoste";
 import { BulleFlottante } from "./BulleFlottante";
@@ -278,7 +278,8 @@ export function AlbertRediger({ editeur }: { editeur: Editor | null }) {
   const remplacerSelection = (noeud: { type: string; attrs: Record<string, unknown> }) => {
     if (!editeur) return;
     const { from, to } = editeur.state.selection;
-    editeur.chain().focus().insertContentAt({ from, to }, noeud).run();
+    // 0.93.0 (§CHAMP-POLICE) : le champ garde la police et la taille des mots qu'il remplace.
+    editeur.chain().focus().insertContentAt({ from, to }, noeud.type === "champ" ? champIci(editeur, String(noeud.attrs.jeton ?? "")) : noeud).run();
     setContextuel(null);
     setAccord(null);
   };

@@ -54,6 +54,12 @@ Quand vous n'avez pas choisi de statut, l'outil en affiche un pour vous, marqué
 
 Tout cela se règle dans **Mes réglages › Mon statut automatique** : chaque ligne a son interrupteur, et vos horaires peuvent différer de ceux de la division (réglés par l'administrateur dans Gérer l'équipe). Un statut que vous choisissez l'emporte toujours : un samedi où vous voulez être joignable, choisissez **Disponible**. L'outil n'affiche jamais l'heure de votre dernier passage.
 
+## Mes documents {#documents}
+
+La police, la taille et l'interligne de vos **nouveaux documents** dans [Rédiger](aide:documents) : Arial ou Marianne, de 8 à 28 points. Un aperçu montre ce que cela donne. Un modèle de l'équipe qui a sa propre police la garde, pour que tous les courriers qui en sortent se ressemblent. **Reprendre celle de l'outil** revient à Arial 11 pt.
+
+Le même réglage se fait depuis un document : **Mise en page › En faire ma police par défaut**.
+
 ## Mon profil {#profil}
 
 Menu du **profil** (votre avatar, en haut à droite) → **Mon profil** : prénom, nom, accord des titres (« Cheffe de bureau », « Chef de bureau »…), numéro de poste et anniversaire, le tout facultatif. Le numéro de poste (quatre chiffres en général) permet à vos collègues de vous appeler par MiCollab d'un clic, depuis l'[organigramme](aide:organigramme). L'anniversaire ne comporte pas l'année, et n'est visible que de vous : l'outil se contente de vous le souhaiter.

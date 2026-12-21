@@ -33,7 +33,9 @@ export interface CourrierAOuvrir {
 
 export function documentDepuisCourrier(c: CourrierAOuvrir): JSONContent {
   const contenu: JSONContent[] = [{ type: "enTete", attrs: { date: "", ville: "", suivis: c.suivis ?? [], suiviTexte: c.suiviTexte ?? null, service: null, adresse: true } }];
-  const objet = versDocument(c.objet, true).content?.[0]?.content ?? [];
+  // §OBJET-GRAS — 0.93.0 (souhait de Clément) : toute la ligne d'objet en gras, pas seulement « Objet : ».
+  const gras = (n: JSONContent): JSONContent => ({ ...n, marks: [...(n.marks ?? []).filter((x) => x.type !== "bold"), { type: "bold" }] });
+  const objet = (versDocument(c.objet, true).content?.[0]?.content ?? []).map(gras);
   if (objet.length) contenu.push({ type: "paragraph", content: [{ type: "text", text: "Objet : ", marks: [{ type: "bold" }] }, ...objet] }, { type: "paragraph" });
   contenu.push(...(versDocument(c.texte).content ?? []));
   if (c.signature.trim()) {

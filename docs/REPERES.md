@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1139 repères, en 145 domaines.
+1147 repères, en 146 domaines.
 
 ## ACADEMIE
 
@@ -357,6 +357,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CHAMP-EN-DUR-ECRIT` | « En faire une variable ? » : dans un document rempli pour un destinataire | `src/components/PublipostageEcrit.tsx` |
 | `§CHAMP-MENU` | Le menu des champs d'un éditeur : son extension (les déclencheurs) et ce qu'il | `src/components/EditeurCourrier.tsx` |
 | `§CHAMP-NOEUD` | Version 0.50.0 : le champ d'un courrier (« «Formule d'appel» », un accord…), | `src/lib/noeudChamp.ts` |
+| `§CHAMP-POLICE` | 0.93.0 (souhait de Clément) : un champ posé prend la police, la taille, la couleur, le | `src/lib/noeudChamp.ts` |
 | `§CHAMP-PUBLIPOSTAGE` | Version 0.51.0 : publiposter un document de « Rédiger ». | `src/lib/publipostageEcrit.ts` |
 | `§CHAMP-PUBLIPOSTAGE-FENETRE` | Version 0.51.0 : la fenêtre « Publiposter » de « Rédiger ». | `src/components/PublipostageEcrit.tsx` |
 | `§CHAMP-PUBLIPOSTAGE-REGISTRE` | Un numéro du registre pour tout le publipostage (§COURRIERS-REGISTRE). | `src/components/PublipostageEcrit.tsx` |
@@ -721,6 +722,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ECRITS-IMAGES-SVG` | Version 0.21.1 : un SVG (le bloc-marque d'origine, par exemple) est un dessin | `src/technique/images.ts` |
 | `§ECRITS-IMAGES-VUE` | Version 0.21.0 : une image dans un écrit. | `src/components/VueImage.tsx` |
 | `§ECRITS-LISTES-MELANGEES` | Version 0.29.7 : des listes à plusieurs niveaux, mélangées. | `src/lib/editeurProcedure.ts` |
+| `§ECRITS-MA-POLICE` | 0.93.0 (souhait de Clément) : la police, la taille et l'interligne qu'un agent préfère, | `src/lib/maPolice.ts` |
 | `§ECRITS-MISE-EN-PAGE` | Les réglages du document : partagés en direct, comme le texte. | `src/components/RubanEcrit.tsx` |
 | `§ECRITS-MODELES-COURRIER` | 0.56.0 : les modèles de courrier de l'équipe (table Courriers, source Texte). | `src/ecrans/Procedures.tsx` |
 | `§ECRITS-MODELES-DOCUMENT` | « Enregistrer comme modèle » : un document de Rédiger, tel quel, devient un | `src/components/ModeleDocument.tsx` |
@@ -728,6 +730,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ECRITS-PDF` | Version 0.29.9 : un document ou une procédure, téléchargé en PDF, d'un clic. | `src/lib/exportPdf.ts` |
 | `§ECRITS-PDF-BOUTON` | Version 0.29.9 : le PDF de la feuille, tel qu'à l'écran (§ECRITS-PDF). Le | `src/ecrans/Procedures.tsx` |
 | `§ECRITS-PDF-LETTRE` | Le PDF d'une lettre : la feuille à l'écran, chaque champ rempli pour le | `src/components/PublipostageEcrit.tsx` |
+| `§ECRITS-POLICE-DOCUMENT` | 0.93.0 (souhait de Clément) : changer la police de tout un document, facilement. | `src/components/RubanEcrit.tsx` |
 | `§ECRITS-RECADRAGE` | La fenêtre de recadrage. | `src/components/VueImage.tsx` |
 | `§ECRITS-REGLAGES` | Les réglages du document. | `src/lib/editeurProcedure.ts` |
 | `§ECRITS-VERS-COURRIER` | Le document redevient un modèle de Courriers : l'objet (« Objet : … »), le | `src/components/PaletteEcrit.tsx` |
@@ -1111,6 +1114,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§NUMERISATION-TABLEAU` | Le tableau d'une page, à copier dans Excel ou à télécharger. | `src/components/Numerisation.tsx` |
 | `§NUMERISATION-TEXTE` | Le texte de tout le document (pour en tirer des dates). | `src/technique/numerisation.ts` |
 
+## OBJET
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§OBJET-GRAS` | 0.93.0 (souhait de Clément) : toute la ligne d'objet en gras, pas seulement « Objet : ». | `src/lib/courrierVersEcrit.ts` |
+
 ## ORGANIGRAMME
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1136,6 +1145,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§PANNEAU-DEPLACABLE` | 0.79.0 (souhait de Clément) : les outils de Rédiger et le bandeau des champs à | `src/components/PanneauDeplacable.tsx` |
+| `§PANNEAU-PETIT-ECRAN` | 0.93.0 (remarque de Clément : sur petit écran, les panneaux « se font la malle »). | `src/components/PanneauDeplacable.tsx` |
 
 ## PAPIER
 
@@ -1412,6 +1422,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§REGLAGES-AFFICHAGE` | L'affichage d'une page (liste, calendrier, frise), selon les réglages de la personne. | `src/hooks/useAffichage.ts` |
 | `§REGLAGES-CORRECTEUR` | Lot 18 : le correcteur, pour soi (activé, niveau, ce qu'on a écarté). | `src/ecrans/Reglages.tsx` |
 | `§REGLAGES-LIRE` | Lit les réglages, en remplaçant prudemment tout ce qui manque ou paraît douteux. | `src/lib/parametres.ts` |
+| `§REGLAGES-MA-POLICE` | 0.93.0 : ma police pour les nouveaux documents de Rédiger (§ECRITS-MA-POLICE). | `src/ecrans/Reglages.tsx` |
 | `§REGLAGES-MESSAGERIE` | 0.28.4 : comment la messagerie vous prévient (§TCHAT-ALERTES). Réglages | `src/ecrans/Reglages.tsx` |
 | `§REGLAGES-PAGE` | Mes réglages : apparence, affichage, messages, notifications, appels téléphoniques. | `src/ecrans/Reglages.tsx` |
 | `§REGLAGES-PARAMETRES` | Les réglages personnels de l'agent, rangés en JSON dans la colonne | `src/lib/parametres.ts` |
@@ -1686,6 +1697,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-LISTE-MESURES` | 0.40.0 : la liste des mesures (CTSD, CDEN), sur le modèle des fiches. | `src/styles/app.css` |
 | `§STYLE-LOGICIEL` | Lot H : le logiciel pour Windows proposé dans le navigateur. Le bouton de la barre, | `src/styles/app.css` |
 | `§STYLE-LOGICIEL-OUVRIR` | Lot H : « Ouvrir dans le logiciel » (§LOGICIEL-OUVRIR), dans le menu et la fenêtre de proposition. | `src/styles/app.css` |
+| `§STYLE-MA-POLICE` | 0.93.0 : la police de tout le document (Mise en page) et la mienne (Mes réglages). | `src/styles/app.css` |
 | `§STYLE-MENU` | Lot I (0.61.0) : le menu à gauche, séparé des paramètres. | `src/styles/app.css` |
 | `§STYLE-MES-REGLAGES` | Mes réglages | `src/styles/app.css` |
 | `§STYLE-MESSAGERIE` | Version 0.27.0 (lot 17b) : la messagerie flottante. | `src/styles/app.css` |
@@ -1816,6 +1828,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-88` | Version 0.88.0 : le statut automatique (§STATUT-AUTO) et la présence (§PRESENCE). | `src/lib/lot088.test.ts` |
 | `§TESTS-0-90` | Version 0.90.0 : le champ de date à la française (§SAISIE-DATE-LECTURE) et les absences | `src/lib/lot090.test.ts` |
 | `§TESTS-0-91` | Version 0.91.0 : les campagnes auprès des écoles (§CAMPAGNES). | `src/lib/lot091.test.ts` |
+| `§TESTS-0-93` | Version 0.93.0 : les quatre finitions de Rédiger. La police des champs (§CHAMP-POLICE), ma | `src/lib/lot093.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-ARRETE` | Version 0.92.0 : l'arrêté des mesures (tri, parties, classeur), les décharges de | `src/lib/arrete.test.ts` |
 | `§TESTS-LARGEUR-PAGE` | Version 0.83.1 : la largeur des pages sur grand écran (§LARGEUR-PAGE). | `src/lib/largeurPage.test.ts` |

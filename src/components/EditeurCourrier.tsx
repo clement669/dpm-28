@@ -91,7 +91,7 @@ export function valeurEnLigne(jeton: string, ctx: ContexteEditeur): string | nul
 // Conversion entre le format rangé et le document de l'éditeur
 
 // §COURRIERS-EDITEUR-CONVERSION : versDocument vit dans lib/noeudChamp.ts (0.52.0), pour servir aussi à Rédiger.
-import { versDocument } from "../lib/noeudChamp";
+import { champIci, versDocument } from "../lib/noeudChamp";
 export { versDocument };
 
 export function versTexte(doc: JSONContent): string {
@@ -522,7 +522,7 @@ function extensionSuggestion(pont: RefObject<Pont>, contexte: RefObject<(() => C
           command: ({ editor, range, props }) => {
             if (props.sorte === "aide-accord") return;
             const jeton = jetonDe(props);
-            editor.chain().focus().deleteRange(range).insertContent({ type: "champ", attrs: { jeton } }).run();
+            editor.chain().focus().insertContentAt(range, champIci(editor, jeton, range.from)).run(); // 0.93.0 (§CHAMP-POLICE)
             if (props.sorte === "champ" && props.champ.groupe !== "Tableur") noterUsage(props.champ.nom);
           },
           render: () => ({
@@ -1129,7 +1129,7 @@ export function FenetreEnTete({ expediteur, lieu, onEnregistrer, onFermer }: { e
 /** Insère un champ à l'endroit du curseur, et retient l'habitude. */
 export function insererChamp(editeur: Editor | null, jeton: string) {
   if (!editeur) return;
-  editeur.chain().focus().insertContent({ type: "champ", attrs: { jeton } }).run();
+  editeur.chain().focus().insertContent(champIci(editeur, jeton)).run(); // 0.93.0 (§CHAMP-POLICE)
   if (!jeton.includes("|")) noterUsage(jeton);
 }
 

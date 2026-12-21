@@ -13,6 +13,7 @@
  * procédure s'ouvre en pleine page : l'en-tête (titre, résumé, statut, validation), le ruban, puis
  * le texte, sur une feuille. L'historique et la discussion s'ouvrent dans le panneau de droite.
  */
+import { avecMaPolice } from "../lib/maPolice";
 import { BandeauChampsARemplir } from "../components/ChampsARemplir";
 import { PanneauDeplacable } from "../components/PanneauDeplacable";
 
@@ -464,8 +465,10 @@ export function FenetreNouveauDocument({ onFermer, modeleInitial }: { onFermer: 
       // 0.52.0 : dans un courrier, l'affaire est suivie d'office par qui le crée (comme dans Courriers).
       const moi = m.moiReel?.email;
       // 0.76.0 (§CHAMP-AUTEUR) : le document retient son auteur, pour ses champs « Mon nom »… et ses accords.
-      const signe = moi ? { ...choisi, attrs: { ...(choisi.attrs ?? {}), auteur: moi } } : choisi;
-      const depart = JSON.stringify(moi ? { ...signe, content: choisi.content?.map((n) => (n.type === "enTete" ? { ...n, attrs: { ...n.attrs, suivis: [moi] } } : n)) } : choisi);
+      // 0.93.0 (§ECRITS-MA-POLICE) : ma police, ma taille, mon interligne, si le modèle n'en fixe pas.
+      const habille = avecMaPolice(choisi, m.parametres.maPolice);
+      const signe = moi ? { ...habille, attrs: { ...(habille.attrs ?? {}), auteur: moi } } : habille;
+      const depart = JSON.stringify(moi ? { ...signe, content: choisi.content?.map((n) => (n.type === "enTete" ? { ...n, attrs: { ...n.attrs, suivis: [moi] } } : n)) } : habille);
       const quand = Math.floor(Date.now() / 1000);
       const id = await m.creer(
         "Procedures",

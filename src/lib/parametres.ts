@@ -10,6 +10,7 @@
  * anciens. Pour ajouter un réglage : un champ dans le type Parametres, sa valeur par défaut, et sa
  * lecture prudente dans lireParametres. Rien d'autre.
  */
+import { lireMaPolice, MaPolice } from "./maPolice";
 import { lireStatutAuto, ReglageStatutAuto, STATUT_AUTO_PAR_DEFAUT } from "./statut";
 import { LogicielPoste, lireLogiciels } from "./logiciel";
 import { lireWidgets, ReglagesWidgets, WIDGETS_PAR_DEFAUT } from "./widgets";
@@ -68,6 +69,8 @@ export interface Parametres {
   logiciels: LogicielPoste[];
   /** 0.88.0 : le statut automatique (§STATUT-AUTO), tout activé par défaut. */
   statutAuto: ReglageStatutAuto;
+  /** 0.93.0 : ma police pour les nouveaux documents (§ECRITS-MA-POLICE) ; null : celle de l'outil. */
+  maPolice: MaPolice | null;
 }
 
 export const PARAMETRES_PAR_DEFAUT: Parametres = {
@@ -92,6 +95,7 @@ export const PARAMETRES_PAR_DEFAUT: Parametres = {
   suggestions: true,
   logiciels: [],
   statutAuto: STATUT_AUTO_PAR_DEFAUT,
+  maPolice: null,
 };
 
 const chaines = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
@@ -144,6 +148,7 @@ export function lireParametres(json: string): Parametres {
     visite: brut.visite === true,
     suggestions: brut.suggestions !== false,
     statutAuto: lireStatutAuto(brut.statutAuto),
+    maPolice: lireMaPolice(brut.maPolice),
     logiciels: lireLogiciels(brut.logiciels),
     avatar: lireAvatar(brut.avatar),
     theme: lireTheme(brut.theme),

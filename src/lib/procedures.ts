@@ -438,7 +438,7 @@ export const MODELES_DOCUMENT: { id: string; titre: string; description: string;
     doc: {
       type: "doc",
       content: [
-        paraJson("Objet :"),
+        { type: "paragraph", content: [{ type: "text", text: "Objet : ", marks: [{ type: "bold" }] }] }, // 0.93.0 (§OBJET-GRAS)
         titreJson(2, "Contexte"),
         paraJson(""),
         titreJson(2, "Analyse"),

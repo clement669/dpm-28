@@ -6,6 +6,23 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.93.0 — les finitions de Rédiger (21 décembre 2026)
+
+- **La police des champs** : un champ posé (tapé entre « », choisi avec /, glissé depuis la palette ou le
+  bandeau, ou fait d'une sélection) prend la police, la taille et le gras du texte où il arrive. Avant, il
+  retombait dans la taille du document au milieu d'une phrase en 14 pt. Il se change ensuite comme un mot,
+  et le Word et le PDF le suivent.
+- **Ma police** : Mes réglages › Mes documents retient la police, la taille et l'interligne de vos nouveaux
+  documents (un modèle de l'équipe qui a les siens les garde). Dans un document, Mise en page propose
+  **Tout le texte suit** (les passages qui gardaient leur propre police ou taille s'alignent sur le
+  document ; gras, italique et couleurs restent), **Prendre ma police** et **En faire ma police par défaut**.
+- **L'objet en gras** : toute la ligne d'objet d'un courrier, et pas seulement « Objet : » (courrier ouvert
+  dans Rédiger, courrier Word, modèle « Note »).
+- **Les panneaux de Rédiger sur un autre écran** : leur place est retenue en proportion de la fenêtre (rangés
+  contre le bord droit, ils y restent), ils tiennent toujours entiers dans la fenêtre, et sur un petit écran
+  (moins de 1 100 × 640) ils reprennent leur place dans la page, sans oublier la vôtre.
+- Logiciel pour Windows (0.14.34) : mêmes nouveautés.
+
 ## 0.92.1 — les trois phases et les postes que bloquent les conditionnelles (16 décembre 2026)
 
 - **Les trois phases**, telles que Clément les décrit : la carte scolaire de la rentrée suivante (Ph1, en

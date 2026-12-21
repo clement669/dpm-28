@@ -12,6 +12,7 @@
  * animations, rien de tout cela : la copie suit la souris, et le champ se pose sans rebond.
  */
 import type { Editor } from "@tiptap/core";
+import { champIci } from "./noeudChamp";
 
 export interface Prise {
   /** L'élément qu'on a saisi (le champ du bandeau, de la palette, ou de la page). */
@@ -200,7 +201,10 @@ function deposer(prise: Prise, cible: { editeur: Editor; pos: number }): { edite
     return { editeur, pos: pos > p0 ? pos - noeud.nodeSize : pos };
   }
   if (!prise.html) return null;
-  editeur.chain().focus().insertContentAt(pos, prise.html).run();
+  // 0.93.0 (§CHAMP-POLICE) : un champ seul prend la police et la taille du texte où on le pose.
+  const seul = /^<span data-champ="([^"]*)">[^<]*<\/span>$/.exec(prise.html);
+  const jeton = seul?.[1].replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&amp;/g, "&");
+  editeur.chain().focus().insertContentAt(pos, jeton !== undefined ? champIci(editeur, jeton, pos) : prise.html).run();
   return { editeur, pos };
 }
 

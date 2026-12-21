@@ -6,6 +6,7 @@
  * Le courrier à l'écran (ou le modèle de l'équipe qu'on vient d'ouvrir) devient un document de
  * Rédiger (§COURRIER-VERS-ECRIT) ; Courriers garde son brouillon, rien n'y est effacé.
  */
+import { avecMaPolice } from "../lib/maPolice";
 import { useState } from "react";
 import { useMagasin } from "../donnees/magasin";
 import { CourrierAOuvrir, documentDepuisCourrier } from "../lib/courrierVersEcrit";
@@ -21,7 +22,8 @@ export function BandeauVersRediger({ titre, courrier, nb, onOuvert }: { titre: s
     setEnvoi(true);
     setErreur("");
     try {
-      const depart = JSON.stringify(documentDepuisCourrier(courrier));
+      // 0.93.0 (§ECRITS-MA-POLICE) : dans ma police, si le courrier n'en fixe pas.
+      const depart = JSON.stringify(avecMaPolice(documentDepuisCourrier(courrier), m.parametres.maPolice));
       const quand = Math.floor(Date.now() / 1000);
       const t = titre.trim() || "Courrier";
       const id = await m.creer(

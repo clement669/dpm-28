@@ -481,7 +481,8 @@ export function modeleIntegre(c: CourrierSimple): ModeleWord {
   }
   if (c.objet.trim()) {
     const objet = lireLigne(c.objet.trim());
-    corps.push(paragraphe({ puce: false, segments: [{ texte: "Objet : ", gras: true, italique: false, souligne: false }, ...objet.segments] }, { apres: 360 }));
+    // 0.93.0 (§OBJET-GRAS) : toute la ligne en gras.
+    corps.push(paragraphe({ puce: false, segments: [{ texte: "Objet : ", gras: true, italique: false, souligne: false }, ...objet.segments.map((s) => ({ ...s, gras: true }))] }, { apres: 360 }));
   }
   for (const l of lignes(c.texte)) corps.push(paragraphe(lireLigne(l), { justifie: true }));
   if (c.signature.trim()) {
