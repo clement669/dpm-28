@@ -42,6 +42,13 @@ export async function traiter(outil: string, fichier: File, surAvance: SurAvance
     const r = await ameliorerFichier(fichier, null, "standard", surAvance);
     return { fichier: r.fichier, note: r.reglages.length === 1 ? decrireReglages(r.reglages[0]) : `${r.reglages.length} pages, réglées une à une` };
   }
+  if (outil === "drapeau") {
+    // §BOITE-DRAPEAU : en série, chaque page reçoit le drapeau trouvé seul ; sans drapeau, rien ne change.
+    const { recolorerAuto } = await import("./drapeau");
+    const r = await recolorerAuto(fichier, surAvance);
+    if (!r.pages.length) return { fichier, note: "aucun drapeau reconnu" };
+    return { fichier: r.fichier, note: r.pages.length === 1 && genreFichier(fichier) === "image" ? "drapeau en couleurs" : `drapeau en couleurs (page${r.pages.length > 1 ? "s" : ""} ${r.pages.join(", ")})` };
+  }
   if (outil === "formulaire") {
     const f = await import("./formulairePdf");
     const champs = await f.repererChamps(octets, surAvance);

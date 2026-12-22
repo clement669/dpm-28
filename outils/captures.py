@@ -318,6 +318,17 @@ async def main():
         await page.wait_for_timeout(600)
         await capturer("boite-a-outils")
         await page.keyboard.press("Escape")
+        # 0.98.0 : Remettre le drapeau en couleurs, sur le courrier fictif scanné.
+        try:
+            await aller("#/outils/drapeau", 1200)
+            await w.locator(".boite-outil input[type=file]").first.set_input_files(os.path.abspath("banc-essai/drapeau/courrier-fictif-scanne.png"))
+            await w.locator(".drapeau-zoom img").first.wait_for(timeout=60000)
+            await w.locator(".drapeau-atelier").evaluate("e => { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -150); }")
+            await page.mouse.move(0, 0)
+            await page.wait_for_timeout(700)
+            await capturer("boite-drapeau")
+        except Exception as e:
+            print("capture boite-drapeau impossible :", e)
         # 0.97.0 : Améliorer un scan, sur la note fictive numérisée, à la loupe.
         try:
             await aller("#/outils/ameliorer", 1200)

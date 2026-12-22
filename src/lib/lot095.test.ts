@@ -16,7 +16,8 @@ describe("ensuite, sans télécharger (§BOITE-ENSUITE)", () => {
   it("après un outil PDF : les outils qui prennent un PDF, sauf lui, les enchaînements courants d'abord", () => {
     const ids = outilsApres(pdf, "photos").map((o) => o.id);
     // 0.97.0 : « Améliorer un scan » passe en tête (§BOITE-AMELIORER).
-    expect(ids.slice(0, 4)).toEqual(["ameliorer", "cherchable", "alleger", "annoter"]);
+    // 0.98.0 : puis « Remettre le drapeau en couleurs » (§BOITE-DRAPEAU).
+    expect(ids.slice(0, 5)).toEqual(["ameliorer", "drapeau", "cherchable", "alleger", "annoter"]);
     expect(ids).not.toContain("photos");
     expect(ids.length).toBeLessThanOrEqual(8);
     expect(outilsApres(pdf, "alleger").map((o) => o.id)).not.toContain("alleger");

@@ -9668,3 +9668,17 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .ameliorer__defile img { cursor: zoom-in; }
 .ameliorer__comparaison--loupe .ameliorer__defile { height: 34rem; overflow: auto; }
 .ameliorer__comparaison--loupe .ameliorer__defile img { width: 250%; max-width: none; cursor: zoom-out; }
+
+/* §STYLE-DRAPEAU — 0.98.0 : « Remettre le drapeau en couleurs » (§BOITE-DRAPEAU). Le cadre du drapeau
+   sur la page, comme un champ de formulaire (on le glisse, on tire son coin) ; à droite, l'avant et
+   l'après en grand, sur un fond quadrillé discret qui fait ressortir le blanc du papier. */
+.drapeau-cadre { position: absolute; padding: 0; border: 2px solid var(--border-active-blue-france); border-radius: 2px; background: transparent; box-shadow: 0 0 0 9999px rgba(22, 22, 22, 0.12); cursor: move; }
+.drapeau-cadre:focus-visible { outline: 2px solid var(--border-active-blue-france); outline-offset: 2px; }
+.drapeau-cadre--trace { pointer-events: none; border-style: dashed; box-shadow: none; }
+.drapeau-cadre__coin { position: absolute; right: -6px; bottom: -6px; width: 12px; height: 12px; border: 2px solid #fff; border-radius: 50%; background: var(--background-action-high-blue-france); cursor: nwse-resize; }
+.drapeau-atelier .masquer-page { overflow: hidden; }
+.drapeau-zoom { display: grid; gap: 0.75rem; margin-bottom: 0.75rem; }
+.drapeau-zoom figure { margin: 0; }
+.drapeau-zoom img { display: block; width: 100%; border: 1px solid var(--border-default-grey); border-radius: 0.25rem; background: #fff; image-rendering: auto; }
+.drapeau-zoom figure { position: relative; }
+.drapeau-zoom figcaption { position: absolute; top: 0.375rem; left: 0.375rem; padding: 0 0.375rem; border-radius: 0.25rem; background: rgba(255, 255, 255, 0.92); margin-top: 0; font-size: 0.75rem; font-weight: 700; color: var(--text-mention-grey); text-align: center; }

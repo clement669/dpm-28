@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1179 repères, en 148 domaines.
+1186 repères, en 149 domaines.
 
 ## ACADEMIE
 
@@ -214,6 +214,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-DEDOUBLONNER` | Les lignes d'un tableau, sans les doublons sur les colonnes choisies | `src/lib/listes.ts` |
 | `§BOITE-DELAIS` | Version 0.22.1 : les calculs de dates de la boîte à outils (jours ouvrés, | `src/lib/delais.ts` |
 | `§BOITE-DEPOT` | La zone où l'on dépose (ou choisit) les fichiers à traiter. | `src/outils/commun.tsx` |
+| `§BOITE-DRAPEAU` | Version 0.98.0 : rendre ses couleurs au drapeau du bloc-marque d'un document | `src/outils/Recolorer.tsx` |
 | `§BOITE-ECHEANCE` | Une date à N jours, jours ouvrés, semaines ou mois d'une autre, après ou | `src/lib/delais.ts` |
 | `§BOITE-ECRITURE` | Version 0.22.1 : les petits outils de rédaction (nombres et dates en toutes | `src/lib/ecriture.ts` |
 | `§BOITE-EN-SERIE` | 0.96.0 : les outils qui savent travailler sans écran, donc sur plusieurs fichiers | `src/lib/boiteOutils.ts` |
@@ -704,6 +705,15 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DOSSIERS-VUE` | La vue commune à « Mes dossiers » et aux vues Bureau : filtres, affichage, et les dossiers. | `src/components/VueDossiers.tsx` |
 | `§DOSSIERS-VUE-BUREAU` | Les vues Bureau 1D et 2D : tous les dossiers pilotés par un bureau, ceux des autres en résumé. | `src/ecrans/VueBureau.tsx` |
 | `§DOSSIERS-VUE-DIVISION` | 0.87.0 : la troisième carte de l'État de la division mène aussi quelque part. | `src/ecrans/VueBureau.tsx` |
+
+## DRAPEAU
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§DRAPEAU` | Version 0.98.0 : rendre ses couleurs au drapeau du bloc-marque d'un document | `src/lib/drapeau.ts` |
+| `§DRAPEAU-FICHIER` | Version 0.98.0 : le drapeau d'un PDF ou d'une image, repéré puis teinté | `src/technique/drapeau.ts` |
+| `§DRAPEAU-REPERER` | Le drapeau d'une page : en haut à gauche, deux bandes à la même hauteur, | `src/lib/drapeau.ts` |
+| `§DRAPEAU-TEINTER` | Teinte, dans l'image RVBA, les deux bandes du cadre (en points d'image). | `src/lib/drapeau.ts` |
 
 ## DROITS
 
@@ -1688,6 +1698,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-DEMARRAGE-ERREUR` | Passe qualité (0.82.0) : l'écran d'échec au démarrage, au milieu de la fenêtre. | `src/styles/app.css` |
 | `§STYLE-DOCUMENTATION` | Lot 8 : documentation | `src/styles/app.css` |
 | `§STYLE-DOCUMENTS-DEPOT-DOSSIER` | 0.46.0 : la question avant de joindre tout un dossier déposé. | `src/styles/app.css` |
+| `§STYLE-DRAPEAU` | 0.98.0 : « Remettre le drapeau en couleurs » (§BOITE-DRAPEAU). Le cadre du drapeau | `src/styles/app.css` |
 | `§STYLE-ECRAN-CHARGEMENT` | Lot H : l'écran d'ouverture (§ECRAN-CHARGEMENT). Un anneau qui se dessine et | `src/styles/app.css` |
 | `§STYLE-ECRITS-021` | Version 0.21.0 : ruban enrichi, images, en-tête, bulles. | `src/styles/app.css` |
 | `§STYLE-ECRITS-ICONES` | Version 0.29.8 : les icônes dans le texte, et la fenêtre pour les choisir. | `src/styles/app.css` |
@@ -1864,6 +1875,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-95` | Version 0.95.0 : enchaîner les outils (§BOITE-ENSUITE) et les recettes (§BOITE-RECETTES). | `src/lib/lot095.test.ts` |
 | `§TESTS-0-96` | Version 0.96.0 : les formulaires PDF à remplir (§FORMULAIRE-PDF, §BOITE-FORMULAIRE), | `src/lib/lot096.test.ts` |
 | `§TESTS-0-97` | Version 0.97.0 : améliorer un scan ou une photo (§AMELIORER, §BOITE-AMELIORER). | `src/lib/lot097.test.ts` |
+| `§TESTS-0-98` | Version 0.98.0 : le drapeau du bloc-marque, repéré et teinté (§DRAPEAU). Les pages | `src/lib/lot098.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-ARRETE` | Version 0.92.0 : l'arrêté des mesures (tri, parties, classeur), les décharges de | `src/lib/arrete.test.ts` |
 | `§TESTS-LARGEUR-PAGE` | Version 0.83.1 : la largeur des pages sur grand écran (§LARGEUR-PAGE). | `src/lib/largeurPage.test.ts` |

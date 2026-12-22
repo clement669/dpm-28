@@ -58,6 +58,7 @@ export const OUTILS: Outil[] = [
   { id: "reorganiser", famille: "pdf", titre: "Pivoter et réorganiser les pages", resume: "Pivoter tout le PDF ou une page, déplacer ou supprimer des pages, sur leurs vignettes.", icone: "fr-icon-layout-grid-line", accepte: ["pdf"] },
   { id: "photos", famille: "pdf", titre: "Redresser des photos ou un scan", resume: "Des photos de documents, ou les pages d'un PDF scanné, remises à plat, nettoyées, plus nettes, en un PDF propre.", icone: "fr-icon-camera-line", accepte: ["image", "pdf"], plusieurs: true },
   { id: "ameliorer", famille: "pdf", titre: "Améliorer un scan ou une photo", resume: "Fond blanc, encre franche, lettres nettes : réglé tout seul, à affiner aux curseurs, avant et après côte à côte.", icone: "fr-icon-magic-line", accepte: ["pdf", "image"] },
+  { id: "drapeau", famille: "pdf", titre: "Remettre le drapeau en couleurs", resume: "Sur un courrier scanné ou imprimé en noir et blanc, le drapeau du bloc-marque retrouve son bleu et son rouge, grain du scan gardé.", icone: "fr-icon-palette-line", accepte: ["pdf", "image"] },
   { id: "rogner", famille: "pdf", titre: "Rogner un PDF", resume: "Retirer les marges blanches ou un bord de page, sur toutes les pages ou page par page, sans perte.", icone: "fr-icon-crop-line", accepte: ["pdf"] },
   { id: "masquer", famille: "pdf", titre: "Masquer des données", resume: "Effacer pour de bon des noms, des adresses, des numéros avant un envoi.", icone: "fr-icon-eye-off-line", accepte: ["pdf"] },
   { id: "formulaire", famille: "pdf", titre: "Créer un formulaire PDF", resume: "Un PDF ordinaire devient un formulaire à remplir au clavier : les champs sont repérés pour vous.", icone: "fr-icon-survey-line", accepte: ["pdf"] },
@@ -91,7 +92,7 @@ export const OUTILS: Outil[] = [
 
 /** Les outils déjà disponibles (les autres viennent avec les versions suivantes). */
 export const OUTILS_PRETS = new Set<string>([
-  "cherchable", "alleger", "assembler", "decouper", "reorganiser", "photos", "ameliorer", "rogner", "masquer", "annoter", "formulaire",
+  "cherchable", "alleger", "assembler", "decouper", "reorganiser", "photos", "ameliorer", "drapeau", "rogner", "masquer", "annoter", "formulaire",
   "tableau", "dates", "texte", "coordonnees",
   "jours-ouvres", "echeance", "vacances", "age-semaine",
   "relire", "adresse", "en-lettres", "sigles", "noms", "compter",
@@ -128,7 +129,7 @@ export function outilsPourFichiers(fichiers: { name: string; type: string }[]): 
  * ce genre de fichier, sauf l'outil lui-même. Pour un PDF, l'ordre suit les enchaînements les plus
  * courants (un scan redressé se rend cherchable, puis s'allège ou reçoit un filigrane).
  */
-const ORDRE_ENSUITE = ["ameliorer", "cherchable", "alleger", "annoter", "formulaire", "masquer", "rogner", "reorganiser", "decouper", "assembler", "texte", "tableau", "dates", "coordonnees", "zip"];
+const ORDRE_ENSUITE = ["ameliorer", "drapeau", "cherchable", "alleger", "annoter", "formulaire", "masquer", "rogner", "reorganiser", "decouper", "assembler", "texte", "tableau", "dates", "coordonnees", "zip"];
 /** Les outils qui refont les pages d'un PDF en image : les champs d'un formulaire n'y survivent pas. */
 const REFONT_LES_PAGES = new Set(["ameliorer", "cherchable", "alleger", "masquer", "photos"]);
 export function outilsApres(fichier: { name: string; type: string }, depuis: string): Outil[] {
@@ -173,7 +174,7 @@ export function lireRecettes(v: unknown): Recette[] {
  * d'un coup : ils n'ont rien à demander (Rendre cherchable, Alléger au niveau Standard, Créer un
  * formulaire avec les champs repérés). Une recette faite de ces seuls outils se lance sur un lot.
  */
-export const OUTILS_SANS_ECRAN = new Set(["ameliorer", "cherchable", "alleger", "formulaire"]);
+export const OUTILS_SANS_ECRAN = new Set(["ameliorer", "drapeau", "cherchable", "alleger", "formulaire"]);
 export function recetteEnSerie(r: Recette): boolean {
   return r.outils.length > 0 && r.outils.every((o) => OUTILS_SANS_ECRAN.has(o));
 }

@@ -18,6 +18,7 @@ export const ECRANS: Record<string, LazyExoticComponent<ComponentType<Proprietes
   photos: lazy(() => import("./Photos")),
   rogner: lazy(() => import("./Rogner")),
   ameliorer: lazy(() => import("./Ameliorer")),
+  drapeau: lazy(() => import("./Recolorer")),
   masquer: lazy(() => import("./Masquer")),
   annoter: lazy(() => import("./Annoter")),
   formulaire: lazy(() => import("./Formulaire")),

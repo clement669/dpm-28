@@ -6,6 +6,24 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.98.0 — le drapeau retrouve ses couleurs (22 décembre 2026)
+
+- **Remettre le drapeau en couleurs**, nouvel outil de la boîte (PDF ou image) : sur un courrier
+  scanné ou imprimé en noir et blanc, l'outil repère le drapeau du bloc-marque en haut à gauche de
+  chaque page (deux bandes à la même hauteur, séparées de blanc ; aussi quand elles se touchent, ou
+  sur un scan tranché en noir et blanc) et l'encadre. Rien n'est collé par-dessus : chaque point est
+  teinté selon son gris, à la façon d'une incrustation (bande de gauche en bleu France, de droite en
+  rouge Marianne). Le grain, les bords adoucis et les taches du scan restent ; le blanc du milieu et
+  le texte voisin ne bougent pas. Avant et après en grand ; cadre à glisser, à agrandir ou à tracer
+  soi-même (au clavier aussi) ; « Pas de drapeau ici » pour une page.
+- Dans un PDF, seule la zone du drapeau change, redessinée à la finesse du scan lui-même et posée
+  exactement à sa place : le texte cherchable et le reste de la page sont intacts. Une image reste
+  une image du même genre.
+- **En série** et dans les recettes : chaque page reçoit le drapeau trouvé seul ; sans drapeau
+  reconnu, le fichier reste tel quel. L'outil est proposé juste après « Améliorer un scan ».
+- Banc d'essai : un courrier fictif scanné, avec un drapeau fictif (outils/banc/drapeau-fictif.py).
+- Logiciel pour Windows (0.14.39) : mêmes nouveautés.
+
 ## 0.97.0 — améliorer un scan d'un geste (22 décembre 2026)
 
 - **Améliorer un scan ou une photo**, nouvel outil de la boîte (PDF ou image) : l'outil choisit seul
