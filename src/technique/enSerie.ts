@@ -35,6 +35,13 @@ export async function traiter(outil: string, fichier: File, surAvance: SurAvance
     if (r.octets.length >= fichier.size * 0.97) return { fichier, note: "déjà léger" };
     return { fichier: pdf(r.octets, nomDerive(fichier.name, "allégé")), note: `${Math.round((1 - r.octets.length / fichier.size) * 100)} % plus léger` };
   }
+  if (outil === "ameliorer") {
+    // §BOITE-AMELIORER : en série, l'outil choisit les réglages de chaque page, au poids Standard.
+    const { ameliorerFichier } = await import("./amelioration");
+    const { decrireReglages } = await import("../lib/amelioration");
+    const r = await ameliorerFichier(fichier, null, "standard", surAvance);
+    return { fichier: r.fichier, note: r.reglages.length === 1 ? decrireReglages(r.reglages[0]) : `${r.reglages.length} pages, réglées une à une` };
+  }
   if (outil === "formulaire") {
     const f = await import("./formulairePdf");
     const champs = await f.repererChamps(octets, surAvance);

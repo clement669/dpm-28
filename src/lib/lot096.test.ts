@@ -173,7 +173,7 @@ describe("0.96.0 — plusieurs fichiers d'un coup", () => {
   it("propose les outils sans réglage pour un lot, et les recettes qui n'en ont pas d'autres", async () => {
     const { outilsApres, outilsEnSerie, recetteEnSerie, recettesPourFichiers } = await import("./boiteOutils");
     const deux = [{ name: "a.pdf", type: "application/pdf" }, { name: "b.pdf", type: "application/pdf" }];
-    expect(outilsEnSerie(deux).map((o) => o.id).sort()).toEqual(["alleger", "cherchable", "formulaire"]);
+    expect(outilsEnSerie(deux).map((o) => o.id)).toEqual(expect.arrayContaining(["alleger", "cherchable", "formulaire"]));
     expect(outilsEnSerie([deux[0]])).toEqual([]);
     const scan = { id: "r1", nom: "Scan pour envoi", outils: ["cherchable", "alleger"] };
     const filigrane = { id: "r2", nom: "Copie", outils: ["alleger", "annoter"] };

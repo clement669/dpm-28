@@ -9634,3 +9634,37 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .en-serie__texte p { overflow-wrap: anywhere; }
 .en-serie__avance { display: block; width: 100%; height: 0.25rem; margin-top: 0.25rem; accent-color: var(--background-action-high-blue-france); }
 @media (prefers-reduced-motion: reduce) { .en-serie__ligne--cours .en-serie__icone { animation: none; } }
+
+/* §STYLE-AMELIORER — 0.97.0 : « Améliorer un scan ou une photo » (§BOITE-AMELIORER). L'avant et l'après
+   côte à côte, les réglages à droite (dessous sur un écran étroit). Le curseur part de zéro : sa
+   piste se colore de zéro à la valeur, vers la gauche comme vers la droite. */
+.ameliorer { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 1.25rem; align-items: start; margin-bottom: 1rem; }
+.ameliorer__comparaison { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.ameliorer__vue { position: relative; margin: 0; background: var(--background-alt-grey); border-radius: 0.375rem; overflow: hidden; box-shadow: 0 1px 6px rgba(0, 0, 18, 0.12); min-height: 12rem; }
+.ameliorer__vue img { display: block; width: 100%; height: auto; }
+.ameliorer__vue figcaption { position: absolute; left: 0.5rem; top: 0.5rem; padding: 0 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 700; line-height: 1.5rem; color: #fff; background: rgba(22, 22, 22, 0.72); }
+.ameliorer__vue--apres figcaption { background: var(--background-action-high-blue-france); }
+.ameliorer__reglages { position: sticky; top: calc(var(--hauteur-barre, 4.5rem) + 1rem); padding: 1rem; border: 1px solid var(--border-default-grey); border-radius: 0.5rem; background: var(--background-default-grey); }
+.ameliorer__mode { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+.ameliorer__rendus { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.375rem; }
+.ameliorer__rendus .formulaire-genre { justify-content: center; flex-direction: column; gap: 0.125rem; text-align: center; font-size: 0.75rem; }
+.curseur-reglage { margin: 0 0 1rem; }
+.curseur-reglage .fr-label { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.875rem; }
+.curseur-reglage .fr-label strong { font-weight: 700; color: var(--text-action-high-blue-france); font-variant-numeric: tabular-nums; }
+.curseur-reglage input[type="range"] { width: 100%; height: 0.375rem; margin: 0.625rem 0 0.375rem; border-radius: 1rem; appearance: none; cursor: pointer; background: linear-gradient(to right, var(--background-contrast-grey) var(--de), var(--background-action-high-blue-france) var(--de), var(--background-action-high-blue-france) var(--a), var(--background-contrast-grey) var(--a)); }
+.curseur-reglage input[type="range"]::-webkit-slider-thumb { width: 1.25rem; height: 1.25rem; border: 3px solid var(--background-default-grey); border-radius: 50%; background: var(--background-action-high-blue-france); box-shadow: 0 2px 6px rgba(0, 0, 18, 0.24); appearance: none; transition: transform 0.25s var(--ressort, ease); }
+.curseur-reglage input[type="range"]::-moz-range-thumb { width: 1.125rem; height: 1.125rem; border: 3px solid var(--background-default-grey); border-radius: 50%; background: var(--background-action-high-blue-france); }
+.curseur-reglage input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
+.curseur-reglage input[type="range"]:focus-visible { outline: 2px solid #0a76f6; outline-offset: 4px; }
+.curseur-reglage--inactif { opacity: 0.5; }
+.curseur-reglage--inactif input[type="range"] { cursor: not-allowed; }
+@media (max-width: 62em) {
+  .ameliorer { grid-template-columns: 1fr; }
+  .ameliorer__reglages { position: static; }
+}
+@media (max-width: 36em) { .ameliorer__comparaison { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .curseur-reglage input[type="range"]::-webkit-slider-thumb { transition: none; } }
+.ameliorer__defile { overflow: hidden; }
+.ameliorer__defile img { cursor: zoom-in; }
+.ameliorer__comparaison--loupe .ameliorer__defile { height: 34rem; overflow: auto; }
+.ameliorer__comparaison--loupe .ameliorer__defile img { width: 250%; max-width: none; cursor: zoom-out; }

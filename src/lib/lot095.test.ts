@@ -15,7 +15,8 @@ const image = { name: "photo.jpg", type: "image/jpeg" };
 describe("ensuite, sans télécharger (§BOITE-ENSUITE)", () => {
   it("après un outil PDF : les outils qui prennent un PDF, sauf lui, les enchaînements courants d'abord", () => {
     const ids = outilsApres(pdf, "photos").map((o) => o.id);
-    expect(ids.slice(0, 3)).toEqual(["cherchable", "alleger", "annoter"]);
+    // 0.97.0 : « Améliorer un scan » passe en tête (§BOITE-AMELIORER).
+    expect(ids.slice(0, 4)).toEqual(["ameliorer", "cherchable", "alleger", "annoter"]);
     expect(ids).not.toContain("photos");
     expect(ids.length).toBeLessThanOrEqual(8);
     expect(outilsApres(pdf, "alleger").map((o) => o.id)).not.toContain("alleger");

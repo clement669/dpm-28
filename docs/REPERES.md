@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1173 repères, en 147 domaines.
+1179 repères, en 148 domaines.
 
 ## ACADEMIE
 
@@ -85,6 +85,14 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ALBERT-REDACTION-LECTURE` | La réponse, débarrassée de ce qu'un modèle ajoute parfois autour du texte. | `src/lib/albertRedaction.ts` |
 | `§ALBERT-RELECTURE` | Albert en relecteur discret, à côté de Grammalecte et des règles maison (§CORRECTEUR). | `src/lib/albertRelecture.ts` |
 | `§ALBERT-RELECTURE-CONSTANCE` | Albert ne se contredit pas. Une IA relue deux fois peut critiquer sa propre | `src/lib/albertRelecture.ts` |
+
+## AMELIORER
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§AMELIORER` | Version 0.97.0 : « Améliorer automatiquement » un scan ou une photo de document, | `src/lib/amelioration.ts` |
+| `§AMELIORER-AUTO` | Les réglages que l'outil choisit seul, d'après l'image : | `src/lib/amelioration.ts` |
+| `§AMELIORER-FICHIER` | Version 0.97.0 : un scan (PDF) ou une photo de document, amélioré d'après | `src/technique/amelioration.ts` |
 
 ## ANNUAIRE
 
@@ -182,6 +190,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§BOITE-ALLEGER` | Version 0.22.0 : un PDF trop lourd pour un courriel (§BOITE-PDF-ALLEGER). | `src/outils/Alleger.tsx` |
+| `§BOITE-AMELIORER` | Version 0.97.0 : améliorer un scan ou une photo de document. À l'ouverture, | `src/outils/Ameliorer.tsx` |
 | `§BOITE-ANNOTER` | Version 0.22.0 : un filigrane en diagonale (« Document de travail »…) et la | `src/outils/Annoter.tsx` |
 | `§BOITE-ANNUAIRE` | Version 0.24.1 : la logique de la famille « Annuaire » de la boîte à outils. | `src/lib/annuaireOutils.ts` |
 | `§BOITE-ANNUAIRE-CHAMPS` | Les colonnes qu'on peut tirer de l'annuaire, dans l'ordre d'un tableau. | `src/lib/annuaireOutils.ts` |
@@ -1638,6 +1647,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-AFFECTATION-DANS-FICHE` | Affectation dans la fiche | `src/styles/app.css` |
 | `§STYLE-AIDE-CONTEXTUELLE` | Lot 8 : aide contextuelle | `src/styles/app.css` |
 | `§STYLE-ALBERT-REDIGER` | Albert dans Rédiger (§POSTE-ALBERT-REDIGER) : le bouton « IA », le panneau sous le | `src/styles/app.css` |
+| `§STYLE-AMELIORER` | 0.97.0 : « Améliorer un scan ou une photo » (§BOITE-AMELIORER). L'avant et l'après | `src/styles/app.css` |
 | `§STYLE-ANNUAIRE` | Lot 14 : annuaire | `src/styles/app.css` |
 | `§STYLE-ANNUAIRE-VUES` | Lot B : les vues Grille, Compacte et Tableau de l'annuaire (logiciel pour Windows). | `src/styles/app.css` |
 | `§STYLE-ARRETE` | 0.92.0 : l'arrêté des mesures et les courriers aux maires (§ARRETE-FENETRE). | `src/styles/app.css` |
@@ -1853,6 +1863,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-94` | Version 0.94.0 : les widgets (§WIDGETS-0-94). Données fictives uniquement. | `src/lib/lot094.test.ts` |
 | `§TESTS-0-95` | Version 0.95.0 : enchaîner les outils (§BOITE-ENSUITE) et les recettes (§BOITE-RECETTES). | `src/lib/lot095.test.ts` |
 | `§TESTS-0-96` | Version 0.96.0 : les formulaires PDF à remplir (§FORMULAIRE-PDF, §BOITE-FORMULAIRE), | `src/lib/lot096.test.ts` |
+| `§TESTS-0-97` | Version 0.97.0 : améliorer un scan ou une photo (§AMELIORER, §BOITE-AMELIORER). | `src/lib/lot097.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-ARRETE` | Version 0.92.0 : l'arrêté des mesures (tri, parties, classeur), les décharges de | `src/lib/arrete.test.ts` |
 | `§TESTS-LARGEUR-PAGE` | Version 0.83.1 : la largeur des pages sur grand écran (§LARGEUR-PAGE). | `src/lib/largeurPage.test.ts` |

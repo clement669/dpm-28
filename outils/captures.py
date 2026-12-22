@@ -318,6 +318,20 @@ async def main():
         await page.wait_for_timeout(600)
         await capturer("boite-a-outils")
         await page.keyboard.press("Escape")
+        # 0.97.0 : Améliorer un scan, sur la note fictive numérisée, à la loupe.
+        try:
+            await aller("#/outils/ameliorer", 1200)
+            await w.locator(".boite-outil input[type=file]").first.set_input_files(os.path.abspath("banc-essai/ocr/note-numerisee.png"))
+            await w.locator(".ameliorer__vue--apres img").wait_for(timeout=60000)
+            await w.get_by_role("button", name="Loupe : comparer de près").click()
+            await page.wait_for_timeout(500)
+            await w.locator(".ameliorer").evaluate("e => { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -90); }")
+            await w.locator(".ameliorer__defile").first.evaluate("e => { e.scrollTop = 180; e.scrollLeft = 120; }")
+            await page.mouse.move(0, 0)
+            await page.wait_for_timeout(600)
+            await capturer("boite-ameliorer")
+        except Exception as e:
+            print("capture boite-ameliorer impossible :", e)
         # 0.96.0 : Créer un formulaire PDF, sur le formulaire fictif du banc ; un champ choisi.
         try:
             await aller("#/outils/formulaire", 1200)

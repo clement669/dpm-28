@@ -6,6 +6,19 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.97.0 — améliorer un scan d'un geste (22 décembre 2026)
+
+- **Améliorer un scan ou une photo**, nouvel outil de la boîte (PDF ou image) : l'outil choisit seul
+  ses réglages pour chaque page (éclairage inégal ou papier grisé : fond blanc à fond ; encre pâle : du
+  contraste ; contours mous : plus de netteté ; sans couleur : niveaux de gris). Avant et après côte à
+  côte, et une loupe qui agrandit les deux au même endroit. Curseurs : fond blanc, luminosité,
+  contraste, netteté (double-clic : zéro) ; rendu couleur, gris ou noir et blanc ; poids léger,
+  standard ou fidèle (150, 200, 300 points par pouce). Les derniers réglages faits à la main sont
+  retenus sur le poste. Un PDF garde ses dimensions de page et redevient cherchable de lui-même.
+- **En série** : plusieurs scans déposés ensemble s'améliorent un par un, en automatique ; l'outil
+  entre aussi dans les recettes. Il est proposé en premier après « Redresser des photos ».
+- Logiciel pour Windows (0.14.38) : mêmes nouveautés.
+
 ## 0.96.0 — des PDF qu'on remplit (21 décembre 2026)
 
 - **Créer un formulaire PDF**, nouvel outil de la boîte : un PDF ordinaire devient un formulaire à remplir
