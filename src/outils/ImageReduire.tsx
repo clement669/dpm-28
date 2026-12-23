@@ -5,6 +5,7 @@
  * §BOITE-OUTIL-IMAGE-REDUIRE — Version 0.24.0 : des photos trop lourdes pour un courriel ou pour
  * Grist, réduites, pivotées au besoin et converties (§BOITE-IMAGE-REDUIRE). Chaque image se pivote
  * à part ; le résultat se télécharge image par image, ou en une archive ZIP.
+ * 0.101.0 (§IMAGE-RECADRER) : recadrer tout le lot aux mêmes proportions (carré, 4:3, 16:9…), au centre.
  */
 import { useState } from "react";
 import { tailleLisible } from "../lib/documents";
@@ -26,6 +27,14 @@ const FORMATS: [FormatImage | "meme", string][] = [
   ["png", "PNG (captures, logos, transparence)"],
   ["webp", "WebP (plus léger, pour le web)"],
 ];
+const CADRAGES: [number, string][] = [
+  [0, "Image entière"],
+  [1, "Carré (1:1) : avatar, vignette"],
+  [4 / 3, "Paysage 4:3 : photo"],
+  [16 / 9, "Paysage 16:9 : écran, diaporama"],
+  [3 / 4, "Portrait 3:4"],
+  [21 / 29.7, "Portrait A4"],
+];
 const TYPES: Record<FormatImage, string> = { jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
 
 interface Produite {
@@ -37,10 +46,11 @@ interface Produite {
   h: number;
 }
 
-function Vignette({ fichier, quarts }: { fichier: File; quarts: number }) {
+function Vignette({ fichier, quarts, ratio }: { fichier: File; quarts: number; ratio: number }) {
   const url = useAdresseFichier(fichier);
   if (!url) return <span className="image-liste__vignette" />;
-  return <img src={url} alt="" className="image-liste__vignette" style={{ transform: `rotate(${quarts * 90}deg)` }} />;
+  // Le cadrage choisi se voit déjà sur la vignette (l'image remplit le cadre, comme elle sera coupée).
+  return <img src={url} alt="" className="image-liste__vignette" style={{ transform: `rotate(${quarts * 90}deg)`, ...(ratio ? { aspectRatio: String(quarts % 2 ? 1 / ratio : ratio), objectFit: "cover" as const, height: "auto" } : {}) }} />;
 }
 
 export default function ImageReduire({ fichiers }: ProprietesOutil) {
@@ -49,6 +59,7 @@ export default function ImageReduire({ fichiers }: ProprietesOutil) {
   const [cote, setCote] = useState(1600);
   const [format, setFormat] = useState<FormatImage | "meme">("meme");
   const [qualite, setQualite] = useState(80);
+  const [ratio, setRatio] = useState(0);
   const [sorties, setSorties] = useState<Produite[]>([]);
   const t = useTravail();
 
@@ -75,7 +86,7 @@ export default function ImageReduire({ fichiers }: ProprietesOutil) {
       for (const [i, f] of images.entries()) {
         surAvance(`Image ${i + 1} sur ${images.length}…`, i / images.length);
         const fmt = format === "meme" ? formatDeFichier(f.type, f.name) : format;
-        const p = await reduireImage(f, { cote, format: fmt, qualite: qualite / 100, quarts: quarts[i] });
+        const p = await reduireImage(f, { cote, format: fmt, qualite: qualite / 100, quarts: quarts[i], ratio });
         r.push({ nom: nomImage(f.name, "", fmt), octets: p.octets, format: fmt, avant: f.size, l: p.l, h: p.h });
       }
       const noms = nomsUniques(r.map((x) => x.nom));
@@ -97,7 +108,7 @@ export default function ImageReduire({ fichiers }: ProprietesOutil) {
       <ul className="image-liste">
         {images.map((f, i) => (
           <li key={`${f.name}-${i}`}>
-            <Vignette fichier={f} quarts={quarts[i]} />
+            <Vignette fichier={f} quarts={quarts[i]} ratio={ratio} />
             <span className="image-liste__nom">
               {f.name}
               <span className="fr-hint-text">{tailleLisible(f.size)}</span>
@@ -114,6 +125,14 @@ export default function ImageReduire({ fichiers }: ProprietesOutil) {
           <label className="fr-label" htmlFor="reduire-cote">Taille (grand côté)</label>
           <select id="reduire-cote" className="fr-select" value={cote} onChange={(e) => { setCote(Number(e.target.value)); setSorties([]); }}>
             {COTES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        </div>
+        <div className="fr-select-group">
+          <label className="fr-label" htmlFor="reduire-cadrage">
+            Cadrage<span className="fr-hint-text">Au centre, le même pour toutes les images.</span>
+          </label>
+          <select id="reduire-cadrage" className="fr-select" value={ratio} onChange={(e) => { setRatio(Number(e.target.value)); setSorties([]); }}>
+            {CADRAGES.map(([v, l]) => <option key={l} value={v}>{l}</option>)}
           </select>
         </div>
         <div className="fr-select-group">

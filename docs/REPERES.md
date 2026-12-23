@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1197 repères, en 151 domaines.
+1208 repères, en 152 domaines.
 
 ## ACADEMIE
 
@@ -192,6 +192,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-ALLEGER` | Version 0.22.0 : un PDF trop lourd pour un courriel (§BOITE-PDF-ALLEGER). | `src/outils/Alleger.tsx` |
 | `§BOITE-AMELIORER` | Version 0.97.0 : améliorer un scan ou une photo de document. À l'ouverture, | `src/outils/Ameliorer.tsx` |
 | `§BOITE-ANNOTER` | Version 0.22.0 : un filigrane en diagonale (« Document de travail »…) et la | `src/outils/Annoter.tsx` |
+| `§BOITE-ANNOTER-IMAGE` | Version 0.101.0 : « Annoter une image » (§IMAGE-ANNOTER). On colle une capture | `src/outils/AnnoterImage.tsx` |
 | `§BOITE-ANNUAIRE` | Version 0.24.1 : la logique de la famille « Annuaire » de la boîte à outils. | `src/lib/annuaireOutils.ts` |
 | `§BOITE-ANNUAIRE-CHAMPS` | Les colonnes qu'on peut tirer de l'annuaire, dans l'ordre d'un tableau. | `src/lib/annuaireOutils.ts` |
 | `§BOITE-ANNUAIRE-COLONNES` | La colonne qui contient le plus d'UAI (au moins un tiers des lignes), ou -1. | `src/lib/annuaireOutils.ts` |
@@ -201,6 +202,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-BARRE` | Version 0.22.0 : la boîte à outils, toujours à portée de main. | `src/components/BoiteAOutils.tsx` |
 | `§BOITE-CATALOGUE` | Version 0.22.0 : le catalogue de la boîte à outils (0.22.1 : dates et délais, | `src/lib/boiteOutils.ts` |
 | `§BOITE-CHERCHABLE` | Version 0.22.0 : rendre un PDF (ou une image) cherchable, hors de tout dossier. | `src/outils/Cherchable.tsx` |
+| `§BOITE-COLLER` | 0.101.0 : coller une image (Ctrl + V), par exemple une capture d'écran faite avec | `src/outils/commun.tsx` |
 | `§BOITE-COMMUN` | Version 0.22.0 : les pièces communes aux écrans de la boîte à outils. | `src/outils/commun.tsx` |
 | `§BOITE-COMPARER` | Ce qui n'est que dans la première liste, que dans la seconde, dans les deux. | `src/lib/listes.ts` |
 | `§BOITE-CONTENU` | Le contenu de la boîte, dans le panneau comme sur la page. | `src/components/BoiteAOutils.tsx` |
@@ -273,6 +275,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-PDF-VIGNETTES` | Les pages en petites images, pour les choisir, les ranger, les masquer. | `src/technique/pdfOutils.ts` |
 | `§BOITE-PERSPECTIVE` | Version 0.22.0 : une feuille photographiée de biais, remise à plat. | `src/lib/perspective.ts` |
 | `§BOITE-PHOTOS` | Version 0.22.0 : des photos de documents prises au téléphone, en un PDF propre | `src/outils/Photos.tsx` |
+| `§BOITE-PLANCHE` | Version 0.101.0 : « Planche d'images » (§IMAGE-PLANCHE). On dépose (ou colle) des | `src/outils/Planche.tsx` |
 | `§BOITE-PROPOSER` | Les outils qui conviennent à des fichiers déposés sur la boîte : chacun doit | `src/lib/boiteOutils.ts` |
 | `§BOITE-RECETTES` | Une suite d'outils enregistrée par l'agent (« Scan pour envoi »), rejouée d'un geste. | `src/lib/boiteOutils.ts` |
 | `§BOITE-RELEVE` | Version 0.22.0 : les adresses électroniques, téléphones et UAI d'un document, | `src/outils/Coordonnees.tsx` |
@@ -914,6 +917,16 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§ICI` | Version 0.28.0 (lot 17c) : « où j'en suis », pour le partager dans la messagerie. | `src/lib/ici.ts` |
 | `§ICI-ADRESSE` | Version 0.29.5 (lot 19) : le repère que désigne une adresse de l'outil (« #/dossiers/12 »), | `src/lib/ici.ts` |
+
+## IMAGE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§IMAGE-ANNOTER` | Version 0.101.0 : annoter une capture d'écran (pour une procédure, un signalement à | `src/lib/annotation.ts` |
+| `§IMAGE-ANNOTER-DESSIN` | Version 0.101.0 : l'image annotée (§IMAGE-ANNOTER), aplatie en un seul | `src/technique/annotation.ts` |
+| `§IMAGE-PLANCHE` | Version 0.101.0 : une planche de plusieurs images sur une page A4 (des photos d'une | `src/lib/planche.ts` |
+| `§IMAGE-PLANCHE-PDF` | Version 0.101.0 : la planche écrite en PDF (§IMAGE-PLANCHE), en Marianne. | `src/technique/planche.ts` |
+| `§IMAGE-RECADRER` | 0.101.0 : le cadre centré d'une image à ces proportions (largeur / hauteur) : on | `src/lib/retouche.ts` |
 
 ## IMPORT
 
@@ -1675,6 +1688,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-AIDE-CONTEXTUELLE` | Lot 8 : aide contextuelle | `src/styles/app.css` |
 | `§STYLE-ALBERT-REDIGER` | Albert dans Rédiger (§POSTE-ALBERT-REDIGER) : le bouton « IA », le panneau sous le | `src/styles/app.css` |
 | `§STYLE-AMELIORER` | 0.97.0 : « Améliorer un scan ou une photo » (§BOITE-AMELIORER). L'avant et l'après | `src/styles/app.css` |
+| `§STYLE-ANNOTER` | 0.101.0 : « Annoter une image » (§BOITE-ANNOTER-IMAGE). Une barre de tracés façon | `src/styles/app.css` |
 | `§STYLE-ANNUAIRE` | Lot 14 : annuaire | `src/styles/app.css` |
 | `§STYLE-ANNUAIRE-VUES` | Lot B : les vues Grille, Compacte et Tableau de l'annuaire (logiciel pour Windows). | `src/styles/app.css` |
 | `§STYLE-ARRETE` | 0.92.0 : l'arrêté des mesures et les courriers aux maires (§ARRETE-FENETRE). | `src/styles/app.css` |
@@ -1780,6 +1794,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-PERSONNE-MARGES` | Passe qualité (0.82.0) : dans cette colonne, un texte DSFR (fr-text--sm…) devient un | `src/styles/app.css` |
 | `§STYLE-PETITE-PAUSE` | Lot 7 : une petite pause | `src/styles/app.css` |
 | `§STYLE-PILOTAGE` | Pilotage | `src/styles/app.css` |
+| `§STYLE-PLANCHE` | 0.101.0 : « Planche d'images » (§BOITE-PLANCHE). À droite, la première page telle | `src/styles/app.css` |
 | `§STYLE-POSTE` | Les réglages du logiciel Pilotage DPM pour Windows (src/poste/ReglagesPoste.tsx) | `src/styles/app.css` |
 | `§STYLE-POSTE-ECRAN-MAJ` | 0.9.1 : l'écran d'installation d'une mise à jour (src/poste/MiseAJour.tsx), sobre, | `src/styles/app.css` |
 | `§STYLE-POSTE-FENETRE` | Les commandes de la fenêtre en plein écran fenêtré (src/poste/CommandesFenetre.tsx) | `src/styles/app.css` |
@@ -1863,6 +1878,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§TESTS-0-100` | Version 0.100.0 : retoucher un PDF (§RETOUCHE-PDF). La police proche d'après son | `src/lib/lot100.test.ts` |
+| `§TESTS-0-101` | Version 0.101.0 : les outils image. Annoter (§IMAGE-ANNOTER) : tailles, pointe des | `src/lib/lot101.test.ts` |
 | `§TESTS-0-31` | Tests de la version 0.31.0 : la feuille de route. | `src/lib/lot031.test.ts` |
 | `§TESTS-0-32` | Tests de la version 0.32.0 : couche de texte et rendu des photos de documents. | `src/lib/lot032.test.ts` |
 | `§TESTS-0-33` | Tests de la version 0.33.0 : la série historique des écoles. | `src/lib/lot033.test.ts` |

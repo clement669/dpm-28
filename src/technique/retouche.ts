@@ -11,7 +11,7 @@
  * couchée. Les métadonnées, elles, ne sont pas recopiées : la position GPS d'une photo ne part pas
  * avec l'image réduite.
  */
-import { alphaEncre, boiteVisible, dimensionsReduites, FormatImage, luminance, seuilPapier } from "../lib/retouche";
+import { alphaEncre, boiteVisible, cadreCentre, dimensionsReduites, FormatImage, luminance, seuilPapier } from "../lib/retouche";
 import { charger, chargerSvg, estSvg } from "./images";
 
 const TYPES: Record<FormatImage, string> = { jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
@@ -105,8 +105,17 @@ export interface ImageProduite {
 }
 
 /** §BOITE-IMAGE-REDUIRE — Réduire, convertir, pivoter. */
-export async function reduireImage(f: File, options: { cote: number; format: FormatImage; qualite: number; quarts: number }): Promise<ImageProduite> {
-  const c = tournerToile(await toileDe(f), options.quarts);
+export async function reduireImage(f: File, options: { cote: number; format: FormatImage; qualite: number; quarts: number; ratio?: number }): Promise<ImageProduite> {
+  let c = tournerToile(await toileDe(f), options.quarts);
+  // 0.101.0 (§IMAGE-RECADRER) : recadrées aux mêmes proportions, au centre, avant d'être réduites.
+  if (options.ratio) {
+    const z = cadreCentre(c.width, c.height, options.ratio);
+    const r = document.createElement("canvas");
+    r.width = z.l;
+    r.height = z.h;
+    r.getContext("2d")!.drawImage(c, z.x, z.y, z.l, z.h, 0, 0, z.l, z.h);
+    c = r;
+  }
   const d = dimensionsReduites(c.width, c.height, options.cote);
   const r = redimensionner(c, d.l, d.h);
   return { octets: await octetsToile(r, options.format, options.qualite), l: d.l, h: d.h };

@@ -53,6 +53,8 @@ Déposez plusieurs fichiers sur la boîte : les outils qui n'ont rien à vous de
 
 ![Convertir un document : les conversions proposées pour un PDF, « Par Word » pour le Word modifiable](captures/boite-convertir.png)
 
+![Annoter une image : une capture fictive de l'accueil avec une flèche, un encadré, deux numéros, un texte et une zone floutée](captures/boite-annoter-image.png)
+
 ![Retoucher un PDF : le texte cherché, la retouche en aperçu sur la page, le nouveau texte et sa police à droite](captures/boite-retoucher.png)
 
 ![Créer un formulaire PDF : les champs repérés en bleu sur une demande fictive, le champ « Date de la sortie » choisi et réglé à droite](captures/boite-formulaire.png)
@@ -84,7 +86,9 @@ Déposez plusieurs fichiers sur la boîte : les outils qui n'ont rien à vous de
 
 ## Outils d'images {#images}
 
-- **Réduire et convertir des images** : des photos trop lourdes pour un courriel, réduites à la taille choisie (1 600 pixels de grand côté suffisent pour un courriel ou un document), pivotées d'un quart de tour au besoin, converties en JPEG, PNG ou WebP. Plusieurs images à la fois ; **Tout télécharger** les réunit en une archive ZIP. Les photos de téléphone sont remises à l'endroit, et leurs métadonnées (lieu de la prise de vue, appareil) ne sont pas recopiées.
+- **Réduire, recadrer et convertir des images** : des photos trop lourdes pour un courriel, réduites à la taille choisie (1 600 pixels de grand côté suffisent pour un courriel ou un document), pivotées d'un quart de tour au besoin, **recadrées** toutes aux mêmes proportions si vous le voulez (carré pour un avatar, 4:3, 16:9 pour un diaporama, portrait, A4 ; le cadre est pris au centre et se voit déjà sur les vignettes), converties en JPEG, PNG ou WebP. Plusieurs images à la fois ; **Tout télécharger** les réunit en une archive ZIP. Les photos de téléphone sont remises à l'endroit, et leurs métadonnées (lieu de la prise de vue, appareil) ne sont pas recopiées.
+- **Annoter une image** : le plus simple est de **coller** une capture d'écran (touches **Windows + Maj + S**, puis **Ctrl + V** dans l'outil). Choisissez un tracé dans la barre et tirez sur l'image : **Flèche** (F), **Encadré** (C), **Numéro** (N, ils se suivent : 1, 2, 3…), **Texte** (T, tapez-le sur l'image puis Entrée), **Flouter** (B, pour un nom ou une adresse : la zone est pixellisée pour de bon dans l'image enregistrée). Cinq couleurs du DSFR et trois épaisseurs ; un clic sur une forme la choisit (on la déplace, on change sa couleur, **Suppr** l'efface) et **Ctrl + Z** annule. **Copier l'image** la met dans le presse-papiers, prête à coller dans un courriel ; **Enregistrer l'image** la télécharge en PNG (net, pour une capture) ou JPEG (pour une photo).
+- **Planche d'images** : plusieurs photos ou captures sur des pages A4, en PDF (une visite d'école, les étapes d'une procédure). 1, 2, 4, 6 ou 9 images par page, en portrait ou en paysage, un titre en haut de chaque page si vous le voulez, une légende sous chaque image (prise du nom du fichier, à corriger sur place). Les flèches changent l'ordre ; l'aperçu montre la première page exactement comme elle sortira. Les images sont réduites à ce qu'il faut pour l'impression : le PDF reste léger.
 - **Détourer une signature** : une signature ou un tampon, signé au feutre sur une feuille blanche puis photographié ou numérisé, devient une image sur fond transparent, rognée au plus près, en encre d'origine, bleue ou noire. Le curseur **Traits gardés** retire les taches du papier (vers la gauche) ou rattrape les traits fins (vers la droite). L'aperçu sur damier montre ce qui est transparent.
 - **Masquer une zone d'image** : tracez un rectangle sur un nom, un visage, une plaque ; il est recouvert d'un aplat noir ou de gros pixels, pour de bon. Regardez l'image produite avant de l'envoyer.
 

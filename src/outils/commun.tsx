@@ -296,3 +296,28 @@ export function useAdresseFichier(fichier: Blob | null): string {
   }, [fichier]);
   return url;
 }
+
+/**
+ * §BOITE-COLLER — 0.101.0 : coller une image (Ctrl + V), par exemple une capture d'écran faite avec
+ * Windows + Maj + S : elle arrive dans l'outil comme un fichier déposé. Sans effet quand on colle
+ * dans un champ de texte.
+ */
+export function useCollerImages(surImages: (f: File[]) => void, actif = true) {
+  const rappel = useRef(surImages);
+  rappel.current = surImages;
+  useEffect(() => {
+    if (!actif) return;
+    let n = 0;
+    const coller = (e: ClipboardEvent) => {
+      const cible = e.target as HTMLElement | null;
+      if (cible?.closest("input, textarea, [contenteditable=true]")) return;
+      const images = [...(e.clipboardData?.items ?? [])].filter((i) => i.kind === "file" && i.type.startsWith("image/")).map((i) => i.getAsFile()).filter((f): f is File => Boolean(f));
+      if (!images.length) return;
+      e.preventDefault();
+      const heure = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", " h ");
+      rappel.current(images.map((f) => new File([f], `Capture ${heure}${++n > 1 ? ` (${n})` : ""}.${f.type.split("/")[1] === "jpeg" ? "jpg" : f.type.split("/")[1] || "png"}`, { type: f.type })));
+    };
+    document.addEventListener("paste", coller);
+    return () => document.removeEventListener("paste", coller);
+  }, [actif]);
+}

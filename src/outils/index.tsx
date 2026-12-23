@@ -39,6 +39,8 @@ export const ECRANS: Record<string, LazyExoticComponent<ComponentType<Proprietes
   noms: lazy(() => import("./Noms")),
   compter: lazy(() => import("./Compter")),
   "image-reduire": lazy(() => import("./ImageReduire")),
+  "image-annoter": lazy(() => import("./AnnoterImage")),
+  "image-planche": lazy(() => import("./Planche")),
   signature: lazy(() => import("./Signature")),
   "image-masquer": lazy(() => import("./ImageMasquer")),
   "convertir-tableau": lazy(() => import("./ConvertirTableau")),

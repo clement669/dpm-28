@@ -318,6 +318,35 @@ async def main():
         await page.wait_for_timeout(600)
         await capturer("boite-a-outils")
         await page.keyboard.press("Escape")
+        # 0.101.0 : Annoter une image, sur une capture fictive de l'accueil.
+        try:
+            await aller("#/outils/image-annoter", 1200)
+            await w.locator(".boite-outil input[type=file]").first.set_input_files(os.path.abspath("banc-essai/images/capture-accueil.png"))
+            svg = w.locator(".annoter-svg")
+            await svg.wait_for(timeout=20000)
+            await svg.evaluate("e => { e.closest('.annoter-toile').scrollIntoView({ block: 'start' }); window.scrollBy(0, -260); }")
+            await page.wait_for_timeout(400)
+            bb = await svg.bounding_box()
+            pt = lambda fx, fy: (bb["x"] + bb["width"] * fx, bb["y"] + bb["height"] * fy)
+            async def tirer(a, c):
+                await page.mouse.move(*pt(*a)); await page.mouse.down(); await page.mouse.move(*pt(*c), steps=6); await page.mouse.up(); await page.wait_for_timeout(150)
+            await tirer((0.55, 0.55), (0.36, 0.33))
+            await w.locator(".annoter-outil[title^=Encadré]").click()
+            await tirer((0.03, 0.12), (0.30, 0.25))
+            await w.locator(".annoter-outil[title^=Numéro]").click()
+            await page.mouse.click(*pt(0.04, 0.40)); await page.wait_for_timeout(150)
+            await page.mouse.click(*pt(0.04, 0.57)); await page.wait_for_timeout(150)
+            await w.locator(".annoter-outil[title^=Flouter]").click()
+            await tirer((0.76, 0.02), (0.995, 0.08))
+            await w.locator(".annoter-outil[title^=Texte]").click()
+            await page.mouse.click(*pt(0.40, 0.66)); await page.wait_for_timeout(200)
+            await page.keyboard.type("Cliquer ici pour valider")
+            await page.keyboard.press("Enter")
+            await page.mouse.move(0, 0)
+            await page.wait_for_timeout(400)
+            await capturer("boite-annoter-image")
+        except Exception as e:
+            print("capture boite-annoter-image impossible :", e)
         # 0.100.0 : Retoucher un PDF, sur la demande fictive : le titre cherché, retapé, en aperçu.
         try:
             await aller("#/outils/retoucher", 1200)

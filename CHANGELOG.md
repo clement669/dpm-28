@@ -6,6 +6,18 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.101.0 — outils image (23 décembre 2026)
+
+- **Annoter une image**, nouvel outil : une capture d'écran collée (Ctrl + V) ou déposée, avec
+  flèches, encadrés, numéros qui se suivent, texte et zones floutées pour de bon. Cinq couleurs du
+  DSFR, trois épaisseurs, raccourcis clavier (F, C, N, T, B), Ctrl + Z, Suppr. L'image se copie dans
+  le presse-papiers ou s'enregistre en PNG ou JPEG (§BOITE-ANNOTER-IMAGE, §IMAGE-ANNOTER).
+- **Planche d'images**, nouvel outil : plusieurs images sur des pages A4, en PDF, 1 à 9 par page,
+  portrait ou paysage, titre et légendes ; l'aperçu reprend la mise en page du PDF (§BOITE-PLANCHE).
+- **Réduire, recadrer et convertir des images** : un cadrage commun au lot (carré, 4:3, 16:9,
+  portrait, A4), pris au centre (§IMAGE-RECADRER).
+- Coller une image (Ctrl + V) fonctionne dans les deux nouveaux outils (§BOITE-COLLER).
+
 ## 0.100.0 — retoucher un PDF (23 décembre 2026)
 
 - **Retoucher un PDF**, nouvel outil de la boîte : corriger une date, un nom, un chiffre. On clique

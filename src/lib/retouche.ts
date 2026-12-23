@@ -75,3 +75,17 @@ export function nomImage(nom: string, suffixe: string, format: FormatImage): str
   const base = (nom || "image").replace(/\.[a-z0-9]+$/i, "");
   return `${base}${suffixe ? ` ${suffixe}` : ""}.${EXTENSIONS[format]}`;
 }
+
+/**
+ * §IMAGE-RECADRER — 0.101.0 : le cadre centré d'une image à ces proportions (largeur / hauteur) : on
+ * retire autant de chaque côté, le sujet reste au milieu. 0 : l'image entière.
+ */
+export function cadreCentre(l: number, h: number, ratio: number): { x: number; y: number; l: number; h: number } {
+  if (!ratio || !l || !h) return { x: 0, y: 0, l, h };
+  if (l / h > ratio) {
+    const nl = Math.round(h * ratio);
+    return { x: Math.floor((l - nl) / 2), y: 0, l: nl, h };
+  }
+  const nh = Math.round(l / ratio);
+  return { x: 0, y: Math.floor((h - nh) / 2), l, h: nh };
+}

@@ -49,7 +49,7 @@ describe("boîte à outils", () => {
     expect(un).toContain("decouper");
     expect(un.indexOf("assembler")).toBeGreaterThan(un.indexOf("decouper"));
     expect(outilsPourFichiers([pdf, photo]).map((o) => o.id)).toEqual(["assembler", "photos", "zip"]);
-    expect(outilsPourFichiers([photo, photo]).map((o) => o.id)).toEqual(["assembler", "photos", "convertir", "image-reduire", "zip"]);
+    expect(outilsPourFichiers([photo, photo]).map((o) => o.id)).toEqual(["assembler", "photos", "convertir", "image-reduire", "image-planche", "zip"]);
     // 0.99.0 : un Word se convertit (§BOITE-CONVERTIR).
     expect(outilsPourFichiers([{ name: "c.docx", type: "" }]).map((o) => o.id)).toEqual(["convertir", "zip"]);
   });
