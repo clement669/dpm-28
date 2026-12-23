@@ -318,6 +318,21 @@ async def main():
         await page.wait_for_timeout(600)
         await capturer("boite-a-outils")
         await page.keyboard.press("Escape")
+        # 0.100.0 : Retoucher un PDF, sur la demande fictive : le titre cherché, retapé, en aperçu.
+        try:
+            await aller("#/outils/retoucher", 1200)
+            await w.locator(".boite-outil input[type=file]").first.set_input_files(os.path.abspath("banc-essai/formulaires/demande-fictive.pdf"))
+            await w.locator(".retoucher-page img").wait_for(timeout=60000)
+            await w.locator("#retoucher-cherche").fill("sortie scolaire")
+            await w.locator("#retoucher-cherche").press("Enter")
+            await w.locator("#retoucher-texte").wait_for(timeout=10000)
+            await w.locator("#retoucher-texte").fill("SORTIE PÉDAGOGIQUE")
+            await w.locator(".retoucher-atelier").evaluate("e => { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -170); }")
+            await page.mouse.move(0, 0)
+            await page.wait_for_timeout(600)
+            await capturer("boite-retoucher")
+        except Exception as e:
+            print("capture boite-retoucher impossible :", e)
         # 0.99.0 : Convertir un document, sur la demande fictive (un PDF).
         try:
             await aller("#/outils/convertir", 1200)

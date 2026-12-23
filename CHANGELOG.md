@@ -6,6 +6,21 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.100.0 — retoucher un PDF (23 décembre 2026)
+
+- **Retoucher un PDF**, nouvel outil de la boîte : corriger une date, un nom, un chiffre. On clique
+  sur un mot (Maj + clic jusqu'à un autre, double-clic pour la ligne) ou on cherche le texte ; on
+  retape, et la page montre aussitôt le résultat. L'outil reprend la taille, une police proche
+  (d'après le nom de celle du PDF : sans empattement, à empattements, machine à écrire, gras,
+  italique), l'encre d'origine et la couleur du papier ; il signale un nouveau texte plus long, en
+  millimètres. Sur un scan, les mots viennent de la reconnaissance de texte (taille et ligne de base
+  déduites de la ligne) ; ailleurs, on trace la zone. Plusieurs retouches, sur plusieurs pages.
+- « Effacer l'ancien texte pour de bon » (par défaut) : les pages retouchées sont redessinées en
+  image, l'ancien texte n'existe plus ; le nouveau reste un vrai texte. Décoché : la page reste
+  intacte, l'ancien texte seulement caché (l'outil le dit).
+- Un avis rappelle de réserver la retouche à ses propres documents ou à une copie de travail.
+- Logiciel pour Windows (0.14.41) : mêmes nouveautés.
+
 ## 0.99.0 — convertir un document (23 décembre 2026)
 
 - **Convertir un document**, nouvel outil de la boîte : on dépose un fichier, l'outil propose ce qu'il

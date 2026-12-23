@@ -32,7 +32,7 @@ function racine(): string {
 
 type PdfJs = typeof import("pdfjs-dist");
 let pdfjs: Promise<PdfJs> | null = null;
-function chargerPdfJs(): Promise<PdfJs> {
+export function chargerPdfJs(): Promise<PdfJs> {
   pdfjs ??= Promise.all([import("pdfjs-dist"), import("pdfjs-dist/build/pdf.worker.min.mjs?url")]).then(([lib, travailleur]) => {
     lib.GlobalWorkerOptions.workerSrc = travailleur.default;
     return lib;

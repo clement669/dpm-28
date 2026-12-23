@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1192 repères, en 150 domaines.
+1197 repères, en 151 domaines.
 
 ## ACADEMIE
 
@@ -278,6 +278,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-RELEVE` | Version 0.22.0 : les adresses électroniques, téléphones et UAI d'un document, | `src/outils/Coordonnees.tsx` |
 | `§BOITE-REORGANISER` | Version 0.22.0 : les pages en vignettes, à déplacer (en les glissant, ou avec | `src/outils/Reorganiser.tsx` |
 | `§BOITE-RESULTAT` | Le fichier produit : son nom, son poids, le bouton pour le télécharger. | `src/outils/commun.tsx` |
+| `§BOITE-RETOUCHER` | Version 0.100.0 : retoucher un PDF (§RETOUCHE-PDF). On clique sur un mot (Maj + | `src/outils/Retoucher.tsx` |
 | `§BOITE-ROGNER` | Version 0.44.0 : rogner un PDF. Un cadre se pose sur l'aperçu de la page (ses | `src/outils/Rogner.tsx` |
 | `§BOITE-SIGNATURE` | Une signature ou un tampon scanné sur fond transparent, rogné au plus près, | `src/technique/retouche.ts` |
 | `§BOITE-SIGNATURE-ALPHA` | L'opacité d'un pixel de signature ou de tampon scanné, d'après sa | `src/lib/retouche.ts` |
@@ -1512,6 +1513,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§REPRISE-SUIVI` | Le relevé continu : toutes les secondes, et à chaque changement. Tant que la vue | `src/lib/reprise.ts` |
 | `§REPRISE-VUE` | Une fois l'outil prêt : le défilement, puis le champ en cours. On attend que la page | `src/lib/reprise.ts` |
 
+## RETOUCHE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§RETOUCHE-PDF` | Version 0.100.0 : retoucher un PDF, pour corriger une date, un nom, un chiffre. Modifier | `src/lib/retouchePdf.ts` |
+| `§RETOUCHE-PDF-FICHIER` | Version 0.100.0 : lire les mots d'une page (avec leur police, leur taille | `src/technique/retouchePdf.ts` |
+
 ## ROGNAGE
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1791,6 +1799,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-RECHERCHE-SUGGESTION` | Lot K : dans « Rechercher partout », une suggestion porte une étincelle | `src/styles/app.css` |
 | `§STYLE-REGISTRE` | Version 0.20.0 : le registre du courrier départ, son circuit, le papillon. | `src/styles/app.css` |
 | `§STYLE-REPRENDRE` | Lot J (0.62.0) : la zone « Reprendre », au-dessus des tuiles. Des cartes basses, | `src/styles/app.css` |
+| `§STYLE-RETOUCHER` | 0.100.0 : « Retoucher un PDF » (§BOITE-RETOUCHER). Les mots de la page se | `src/styles/app.css` |
 | `§STYLE-ROGNER` | Version 0.44.0 : le cadre de rognage posé sur la page (§BOITE-ROGNER). | `src/styles/app.css` |
 | `§STYLE-SCENARIOS` | 0.40.0 : les scénarios de mesures et leur comparaison. | `src/styles/app.css` |
 | `§STYLE-SEUILS` | Version 0.35.1 : les seuils d'ouverture et de fermeture, les RPI projetés. | `src/styles/app.css` |
@@ -1853,6 +1862,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§TESTS-0-100` | Version 0.100.0 : retoucher un PDF (§RETOUCHE-PDF). La police proche d'après son | `src/lib/lot100.test.ts` |
 | `§TESTS-0-31` | Tests de la version 0.31.0 : la feuille de route. | `src/lib/lot031.test.ts` |
 | `§TESTS-0-32` | Tests de la version 0.32.0 : couche de texte et rendu des photos de documents. | `src/lib/lot032.test.ts` |
 | `§TESTS-0-33` | Tests de la version 0.33.0 : la série historique des écoles. | `src/lib/lot033.test.ts` |
