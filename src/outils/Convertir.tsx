@@ -18,7 +18,7 @@ const PAR: Record<Conversion["par"], string> = { navigateur: "", word: "Par Word
 export default function Convertir({ fichiers: deposes }: ProprietesOutil) {
   const [fichiers, setFichiers] = useState<File[]>(deposes);
   const [choix, setChoix] = useState<Conversion | null>(null);
-  const [sortie, setSortie] = useState<{ octets: Uint8Array; nom: string; type: string; note?: string } | null>(null);
+  const [sortie, setSortie] = useState<{ octets: Uint8Array; nom: string; type: string; note?: string; reserves?: string[] } | null>(null);
   const travail = useTravail();
   const enchainement = useContext(ContexteEnchainement);
   const logiciel = dansLeLogiciel();
@@ -42,7 +42,7 @@ export default function Convertir({ fichiers: deposes }: ProprietesOutil) {
     void travail.lancer(async (surAvance) => {
       const { convertir } = await import("../technique/conversions");
       const r = await convertir(fichiers, choisie, surAvance);
-      setSortie({ octets: new Uint8Array(await r.fichier.arrayBuffer()), nom: r.fichier.name, type: r.fichier.type, note: r.note });
+      setSortie({ octets: new Uint8Array(await r.fichier.arrayBuffer()), nom: r.fichier.name, type: r.fichier.type, note: r.note, reserves: r.reserves });
     });
   }
 
@@ -112,6 +112,12 @@ export default function Convertir({ fichiers: deposes }: ProprietesOutil) {
       {sortie && (
         <Resultat octets={sortie.octets} nom={sortie.nom} type={sortie.type} texteAuto={false}>
           {sortie.note && <p className="fr-text--xs texte-discret fr-mb-0 fr-mt-1v">{sortie.note}</p>}
+          {sortie.reserves && sortie.reserves.length > 0 && (
+            <div className="fr-text--sm fr-mt-1w fr-mb-0">
+              <p className="fr-text--sm fr-mb-1v">À savoir (votre fichier d'origine n'est pas modifié) :</p>
+              <ul className="fr-mb-0">{sortie.reserves.map((t) => <li key={t}>{t}</li>)}</ul>
+            </div>
+          )}
         </Resultat>
       )}
     </>

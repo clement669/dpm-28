@@ -6,6 +6,18 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.110.0 — des classeurs Excel fidèles (23 décembre 2026)
+
+- Deuxième étape de la suite bureautique : l'outil sait désormais **lire un classeur Excel en entier et le réécrire** sans
+  Excel : formules (partagées, matricielles, dynamiques), couleurs, polices, bordures, formats, largeurs, cellules
+  fusionnées, volets figés, filtres, tableaux, listes déroulantes, mises en forme conditionnelles, commentaires, liens,
+  mise en page (§CLASSEUR-LIRE-XLSX, §CLASSEUR-ECRIRE-XLSX). C'est la fondation du futur tableur « Calculer ».
+- Boîte à outils, **Convertir un document** : un classeur Excel devient un **OpenDocument** (.ods, pour LibreOffice), un
+  classeur à macros un **Excel sans macros** (.xlsx). L'outil liste ce qui n'a pas pu suivre ; l'original reste intact.
+- Vérifié sur des classeurs réels du service, sur le poste seulement : aller-retour sans une cellule changée, fichiers
+  conformes au schéma officiel du format, même rendu imprimé dans LibreOffice.
+- Logiciel pour Windows : 0.14.51. Rien à faire dans Grist.
+
 ## 0.109.0 — rapprocher deux tableaux (23 décembre 2026)
 
 - Boîte à outils, famille Listes et fichiers : **Rapprocher deux tableaux**, une RECHERCHEX sans formule à écrire (première

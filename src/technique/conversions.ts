@@ -22,6 +22,8 @@ const TYPES: Record<string, string> = {
   png: "image/png",
   jpg: "image/jpeg",
   txt: "text/plain",
+  ods: "application/vnd.oasis.opendocument.spreadsheet",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   zip: "application/zip",
 };
 const fichier = (octets: Uint8Array, nom: string) => new File([octets as BlobPart], nom, { type: TYPES[(/\.([^.]+)$/.exec(nom)?.[1] ?? "").toLowerCase()] ?? "" });
@@ -30,6 +32,8 @@ const fichier = (octets: Uint8Array, nom: string) => new File([octets as BlobPar
 export interface Converti {
   fichier: File;
   note?: string;
+  /** 0.110.0 : ce qui n'a pas pu suivre, point par point. */
+  reserves?: string[];
 }
 
 export async function convertir(fichiers: File[], c: Conversion, surAvance: SurAvance = () => {}): Promise<Converti> {
@@ -52,6 +56,20 @@ export async function convertir(fichiers: File[], c: Conversion, surAvance: SurA
   if (genre === "word" && c.vers === "txt") {
     const t = texteWindows(texteDocx(new Uint8Array(await premier.arrayBuffer())));
     return { fichier: fichier(t.octets, nomConverti(premier.name, "txt")), note: t.ansi ? undefined : "Le texte contient des signes que l'ANSI n'a pas : il est enregistré en UTF-8." };
+  }
+  if (genre === "classeur" && (c.vers === "ods" || c.vers === "xlsx")) {
+    surAvance("Lecture du classeur");
+    const { lireXlsx } = await import("../lib/classeur/lireXlsx");
+    const origine = new Uint8Array(await premier.arrayBuffer());
+    const { classeur, constat } = lireXlsx(origine);
+    const titre = premier.name.replace(/\.[^.]+$/, "");
+    if (c.vers === "xlsx") {
+      const { ecrireXlsx } = await import("../lib/classeur/ecrireXlsx");
+      return { fichier: fichier(ecrireXlsx(classeur, { origine, titre }), nomConverti(premier.name, "xlsx")), reserves: constat.perdu };
+    }
+    const { ecrireOds } = await import("../lib/classeur/ecrireOds");
+    const dessins = constat.approche.length ? ["Les images, les formes et les graphiques ne passent pas au format OpenDocument."] : [];
+    return { fichier: fichier(ecrireOds(classeur, { titre }), nomConverti(premier.name, "ods")), reserves: [...constat.perdu, ...dessins] };
   }
   if (genre === "texte") {
     const doc = markdownEnNoeud(lireTexte(new Uint8Array(await premier.arrayBuffer())), !/\.txt$/i.test(premier.name));

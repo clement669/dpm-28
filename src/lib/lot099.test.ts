@@ -31,7 +31,7 @@ describe("0.99.0 — ce que chaque fichier peut devenir", () => {
   it("un Word : PDF d'abord, sans proposer son propre format", () => {
     expect(conversionsPour("word", "a.docx").map((x) => x.vers)).toEqual(["pdf", "odt", "txt"]);
     expect(conversionsPour("word", "a.odt").map((x) => x.vers)).toEqual(["pdf", "docx"]);
-    expect(conversionsPour("classeur", "a.xlsx")).toEqual([expect.objectContaining({ vers: "pdf", par: "excel" })]);
+    expect(conversionsPour("classeur", "a.xlsx")).toEqual([expect.objectContaining({ vers: "pdf", par: "excel" }), expect.objectContaining({ vers: "ods", par: "navigateur" })]);
     expect(conversionsPour("texte", "a.md").every((x) => x.par === "navigateur")).toBe(true);
   });
   it("nomme le résultat d'après l'original", () => {

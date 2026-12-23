@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1336 repères, en 163 domaines.
+1358 repères, en 163 domaines.
 
 ## ACADEMIE
 
@@ -166,6 +166,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BANC-BALAYAGE` | 0.82.0 (passe qualité) : faire le tour de toutes les pages et en rapporter ce qui cloche. | `outils/banc/balayage.py` |
 | `§BANC-BRANCHER` | Relie un widget (une iframe) au faux document, au nom d'une personne. | `banc-essai/banc.ts` |
 | `§BANC-CAMPAGNES` | Essai de la version 0.91.0 (§CAMPAGNES) : la campagne fictive du dossier « Enquête | `outils/banc/essai_campagnes.py` |
+| `§BANC-CLASSEUR-FIDELE` | « Convertir un document » sur un classeur Excel (version 0.110.0) : vers | `outils/banc/essai_classeur_fidele.py` |
 | `§BANC-ESSAI` | Le banc d'essai : un faux document Grist, dans le navigateur, pour essayer le | `banc-essai/banc.ts` |
 | `§BANC-ETATS` | Les états de départ, du document vide au document « complet » de démonstration. | `banc-essai/banc.ts` |
 | `§BANC-EXEMPLE` | Un script d'essai type (version 0.43.0) : ouvrir le banc, aller sur la carte scolaire, | `outils/banc/exemple_courbes.py` |
@@ -411,7 +412,27 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§CLASSEUR-CONSTAT` | Ce que la traduction n'a pas su garder, dit en français. | `src/lib/classeur/lireXlsx.ts` |
+| `§CLASSEUR-ECRIRE-DESSINS` | Les images, formes et graphiques du fichier d'origine, recopiés sans y toucher. | `src/lib/classeur/ecrireXlsx.ts` |
+| `§CLASSEUR-ECRIRE-ODS` | Version 0.110.0 : un classeur de l'outil → un fichier OpenDocument (.ods), pour | `src/lib/classeur/ecrireOds.ts` |
+| `§CLASSEUR-ECRIRE-ODS-FORMATS` | Un format d'affichage, dans les mots de la norme. | `src/lib/classeur/ecrireOds.ts` |
+| `§CLASSEUR-ECRIRE-XLSX` | Version 0.110.0 : un classeur de l'outil → un fichier Excel (.xlsx), formules et mise | `src/lib/classeur/ecrireXlsx.ts` |
+| `§CLASSEUR-FONCTIONS-NOMS` | Version 0.110.0 : le nom de chaque fonction, en anglais (dans les fichiers) et en | `src/lib/classeur/nomsFonctions.ts` |
+| `§CLASSEUR-FORMATS` | Version 0.110.0 : ce qu'une cellule montre, d'après son format d'affichage (« #,##0.00 € », | `src/lib/classeur/formats.ts` |
+| `§CLASSEUR-FORMATS-MONTRER` | La valeur, telle qu'elle se lit dans la cellule. | `src/lib/classeur/formats.ts` |
+| `§CLASSEUR-FORMATS-NUMEROS` | Version 0.110.0 : les formats qu'Excel désigne par un numéro, sans les écrire dans | `src/lib/classeur/formatsNumeros.ts` |
+| `§CLASSEUR-JETONS` | Version 0.110.0 : une formule découpée en jetons, et tout ce qui s'en déduit sans la | `src/lib/classeur/jetons.ts` |
+| `§CLASSEUR-JETONS-FICHIER` | Dans un .xlsx, les fonctions arrivées après Excel 2007 portent un préfixe (sans | `src/lib/classeur/jetons.ts` |
+| `§CLASSEUR-JETONS-FRANCAIS` | L'écriture commune → « =RECHERCHEX($B2;Effectifs!$A:$A) », et retour. | `src/lib/classeur/jetons.ts` |
+| `§CLASSEUR-JETONS-ODF` | L'écriture d'un classeur LibreOffice : « of:=SUM([.A1:.B2];['Mes écoles'.C1]) ». | `src/lib/classeur/jetons.ts` |
+| `§CLASSEUR-LIRE` | Lit un .xlsx ou un .xlsm. Lève une erreur claire si ce n'en est pas un. | `src/lib/classeur/lireXlsx.ts` |
+| `§CLASSEUR-LIRE-XLSX` | Version 0.110.0 : un classeur Excel (.xlsx, .xlsm) → un classeur de l'outil | `src/lib/classeur/lireXlsx.ts` |
+| `§CLASSEUR-MODELE` | Version 0.110.0 : un classeur en mémoire, tel que l'outil le garde. Les fichiers Excel et | `src/lib/classeur/modele.ts` |
+| `§CLASSEUR-REFS` | Version 0.110.0 : les adresses d'un tableur (« B2 », « A1:C9 »), dans les deux sens. | `src/lib/classeur/refs.ts` |
+| `§CLASSEUR-STYLES` | Un seul objet par allure. Un style vide n'existe pas (undefined). | `src/lib/classeur/modele.ts` |
+| `§CLASSEUR-TABLEAUX` | Version 0.110.0 : ce que désigne « Écoles[Élèves] » ou « [@Élèves] » : le rectangle de | `src/lib/classeur/tableaux.ts` |
 | `§CLASSEUR-TYPE` | Version 0.109.0 : lire un classeur Excel en gardant la nature de chaque cellule | `src/technique/classeurType.ts` |
+| `§CLASSEUR-XML` | Version 0.110.0 : un petit lecteur de XML, pour les fichiers d'un classeur (le navigateur a le | `src/lib/classeur/xml.ts` |
 
 ## COLLABORATION
 
@@ -2061,6 +2082,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-107` | Version 0.107.0 : le logiciel par défaut. Les liens mailto: (§MAILTO) et la page d'un | `src/lib/lot107.test.ts` |
 | `§TESTS-0-108` | Version 0.108.0 (lot 23) : affecter les élèves d'après la sectorisation des rues | `src/lib/lot108.test.ts` |
 | `§TESTS-0-109` | Version 0.109.0 : « Rapprocher deux tableaux » (§RAPPROCHER). La colonne commune devinée, | `src/lib/lot109.test.ts` |
+| `§TESTS-0-110` | Version 0.110.0 : les classeurs fidèles. Une formule traduite dans tous les sens, un format | `src/lib/lot110.test.ts` |
 | `§TESTS-0-31` | Tests de la version 0.31.0 : la feuille de route. | `src/lib/lot031.test.ts` |
 | `§TESTS-0-32` | Tests de la version 0.32.0 : couche de texte et rendu des photos de documents. | `src/lib/lot032.test.ts` |
 | `§TESTS-0-33` | Tests de la version 0.33.0 : la série historique des écoles. | `src/lib/lot033.test.ts` |

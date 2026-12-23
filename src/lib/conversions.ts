@@ -15,7 +15,7 @@ import { strFromU8, unzipSync } from "fflate";
 import type { Noeud } from "./exportWord";
 
 export type GenreConversion = "pdf" | "image" | "word" | "classeur" | "texte";
-export type FormatSortie = "pdf" | "docx" | "odt" | "png" | "jpg" | "txt";
+export type FormatSortie = "pdf" | "docx" | "odt" | "png" | "jpg" | "txt" | "ods" | "xlsx";
 
 const extension = (nom: string) => (/\.([^.]+)$/.exec(nom)?.[1] ?? "").toLowerCase();
 
@@ -58,7 +58,12 @@ export function conversionsPour(genre: GenreConversion, nom = ""): Conversion[] 
         ...(e === "docx" ? [{ vers: "txt" as const, libelle: "Texte brut (.txt)", aide: "Le texte seul, sans mise en forme : un paragraphe par ligne.", par: "navigateur" as const }] : []),
       ];
     case "classeur":
-      return [{ vers: "pdf", libelle: "PDF", aide: "Chaque feuille mise en page par Excel, comme à l'impression.", par: "excel" }];
+      // 0.110.0 (§CLASSEUR-MODELE) : l'outil lit et réécrit lui-même un classeur récent, formules et mise en forme comprises.
+      return [
+        { vers: "pdf", libelle: "PDF", aide: "Chaque feuille mise en page par Excel, comme à l'impression.", par: "excel" },
+        ...(e === "xlsx" || e === "xlsm" ? [{ vers: "ods" as const, libelle: "OpenDocument (.ods)", aide: "Pour un partenaire sous LibreOffice : les formules et la mise en forme suivent.", par: "navigateur" as const }] : []),
+        ...(e === "xlsm" ? [{ vers: "xlsx" as const, libelle: "Excel sans macros (.xlsx)", aide: "Le même classeur, qui s'ouvre et s'envoie sans avertissement de sécurité.", par: "navigateur" as const }] : []),
+      ];
     case "texte":
       return [
         { vers: "docx", libelle: "Word (.docx)", aide: "Titres, listes, gras et italique du Markdown gardés.", par: "navigateur" },
