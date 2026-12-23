@@ -51,6 +51,8 @@ import { auteurDe } from "./AuteurDocument";
 import { BadgeEcheance } from "./Badges";
 import { ChampDate } from "./ChampDate";
 import { EtapeDestinataires, SelectionDestinataires, useZonesAnnuaire } from "./ChoixDestinataires";
+import { EnvoiParBoite } from "../poste/mail/EnvoiParBoite";
+import { useMail } from "../poste/mail/magasin";
 import { telechargerFichier } from "./EnvoiCourriels";
 import { MessageErreur } from "./Erreur";
 import { Fenetre } from "./Fenetre";
@@ -59,9 +61,9 @@ const maintenant = () => Math.floor(Date.now() / 1000);
 const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 
 /**
- * §CAMPAGNES-CANAL-EML — Le canal d'aujourd'hui : un brouillon .eml par destinataire (§COURRIEL-EML),
- * dans un zip s'il y en a plusieurs. Thunderbird : « Modifier en tant que nouveau message ». La
- * messagerie intégrée fournira un second canal, qui enverra pour de bon (§CAMPAGNES-CANAL).
+ * §CAMPAGNES-CANAL-EML — Le canal du navigateur : un brouillon .eml par destinataire (§COURRIEL-EML),
+ * dans un zip s'il y en a plusieurs. Thunderbird : « Modifier en tant que nouveau message ». Dans le
+ * logiciel, la boîte mail envoie elle-même et note chaque relance dès qu'elle part (§MAIL-SERIE-ECRAN).
  */
 export const canalBrouillonsEml = (titre: string): CanalEnvoi => ({
   nom: "brouillons pour Thunderbird",
@@ -424,6 +426,7 @@ function FenetreRelance({ campagne: c, aRelancer, parCle, onFermer, onFait }: { 
   const [modele, setModele] = useState<ModeleRelance>(() => modeleRelance(c, jour, aRelancer.length > 0 && aRelancer.every((r) => r.relances > 0)));
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<unknown>(null);
+  const boite = Boolean(useMail().comptes?.some((x) => x.envoi_hote && x.mot_de_passe)) && __POSTE__;
   const papier = lirePapier(m.configuration[CLE_PAPIER]);
   const options: OptionsFusion = useMemo(() => ({ maireAuMasculin: false, date: new Date(), auteur: auteurDe(m.moiReel ?? m.moi, papier.indicatif, papier.bureaux) }), [m.moiReel, m.moi]); // eslint-disable-line react-hooks/exhaustive-deps
   const paires = useMemo(() => {
@@ -470,6 +473,21 @@ function FenetreRelance({ campagne: c, aRelancer, parCle, onFermer, onFait }: { 
             </label>
             <textarea id="relance-corps" className="fr-input relance__corps" rows={13} value={modele.corps} onChange={(e) => setModele({ ...modele, corps: e.target.value })} />
           </div>
+          {__POSTE__ && messages.length > 0 && modele.objet.trim() && (
+            <div className="fr-mt-2w">
+              <EnvoiParBoite
+                titre={`Relance : ${c.titre}`}
+                messages={messages.map((x) => ({ cle: String(x.reponse), nom: x.nom, adresse: x.a[0], objet: x.objet, texte: x.corps }))}
+                onParti={async (cle) => {
+                  await m.ecrireAvecSignal([["UpdateRecord", "ReponsesCampagnes", Number(cle), valeursRelance(aRelancer.find((r) => r.id === Number(cle))!, maintenant())]]);
+                }}
+                onLance={() => {
+                  onFait(messages.length > 1 ? "Les relances partent, une par une. Chacune se note ici dès qu'elle est envoyée." : "La relance part ; elle se notera ici.");
+                  onFermer();
+                }}
+              />
+            </div>
+          )}
         </div>
         <aside className="relance__apercu" aria-label="Aperçu">
           <h3 className="fr-h6 fr-mb-1w">Aperçu</h3>
@@ -487,9 +505,9 @@ function FenetreRelance({ campagne: c, aRelancer, parCle, onFermer, onFait }: { 
           ) : (
             <p className="fr-text--sm texte-discret">Aucun destinataire n'a d'adresse électronique dans l'annuaire.</p>
           )}
-          <p className="fr-text--sm fr-mt-2w fr-mb-0">
+          {!boite && <p className="fr-text--sm fr-mt-2w fr-mb-0">
             <strong>{pluriel(messages.length, "brouillon", "brouillons")}</strong>, un par destinataire, à ouvrir dans Thunderbird (« Modifier en tant que nouveau message ») : rien ne part sans vous.
-          </p>
+          </p>}
           {(sansAdresse.length > 0 || horsAnnuaire.length > 0) && (
             <p className="fr-text--xs fr-mt-1w relance__note">
               <span className="fr-icon-info-line fr-icon--sm" aria-hidden="true" /> Sans adresse électronique, à relancer par téléphone : {[...sansAdresse, ...horsAnnuaire].map((r) => r.nom).join(", ")}.
@@ -500,7 +518,7 @@ function FenetreRelance({ campagne: c, aRelancer, parCle, onFermer, onFait }: { 
       {erreur !== null && <MessageErreur erreur={erreur} onFermer={() => setErreur(null)} />}
       <div className="fenetre__actions">
         <button type="button" className="fr-btn fr-btn--secondary" onClick={onFermer}>Annuler</button>
-        <button type="button" className="fr-btn fr-icon-download-line fr-btn--icon-left" disabled={!messages.length || enCours || !modele.objet.trim()} onClick={() => void preparer()}>
+        <button type="button" className={`fr-btn fr-icon-download-line fr-btn--icon-left${boite ? " fr-btn--tertiary" : ""}`} disabled={!messages.length || enCours || !modele.objet.trim()} onClick={() => void preparer()}>
           {enCours ? "Préparation…" : messages.length > 1 ? `Préparer les ${messages.length} brouillons` : "Préparer le brouillon"}
         </button>
       </div>

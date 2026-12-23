@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1285 repères, en 155 domaines.
+1293 repères, en 156 domaines.
 
 ## ACADEMIE
 
@@ -319,7 +319,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CAMPAGNES-AJOUT` | Les lignes à créer pour des destinataires choisis : une par fiche, sans doublon | `src/lib/campagnes.ts` |
 | `§CAMPAGNES-BLOC` | Version 0.91.0 : le bloc « Campagnes » de la fiche d'un dossier (§CAMPAGNES). | `src/components/Campagnes.tsx` |
 | `§CAMPAGNES-CANAL` | Un message prêt à partir, quel que soit le canal. | `src/lib/campagnes.ts` |
-| `§CAMPAGNES-CANAL-EML` | Le canal d'aujourd'hui : un brouillon .eml par destinataire (§COURRIEL-EML), | `src/components/Campagnes.tsx` |
+| `§CAMPAGNES-CANAL-EML` | Le canal du navigateur : un brouillon .eml par destinataire (§COURRIEL-EML), | `src/components/Campagnes.tsx` |
 | `§CAMPAGNES-DEPOT` | Une réponse arrivée : jointe au dossier, puis la ligne passe à « reçue ». | `src/components/Campagnes.tsx` |
 | `§CAMPAGNES-DOSSIER` | L'avancement des campagnes ouvertes d'un dossier, additionnées (pour sa carte). | `src/lib/campagnes.ts` |
 | `§CAMPAGNES-ETAT` | Répondu l'emporte ; sinon relancé dès la première relance ; sinon pas encore. | `src/lib/campagnes.ts` |
@@ -1022,6 +1022,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§LOT105` | Version 0.105.0 : les filtres de la boîte mail et les réponses attendues. | `src/lib/lot105.test.ts` |
 
+## LOT106
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§LOT106` | Version 0.106.0 : les envois en nombre par la boîte mail. | `src/lib/lot106.test.ts` |
+
 ## MAIL
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1041,6 +1047,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MAIL-CLASSER` | Déplace des messages (classer, archiver, mettre à la corbeille). L'annonce propose | `src/poste/mail/magasin.ts` |
 | `§MAIL-CLAVIER` | Les raccourcis de la boîte mail, muets dans un champ ou quand une fenêtre est ouverte. | `src/poste/mail/BoiteMail.tsx` |
 | `§MAIL-COLONNE` | Version 0.103.0 : les boîtes et leurs dossiers. Chaque boîte a sa couleur ; on y dépose des | `src/poste/mail/ColonneDossiers.tsx` |
+| `§MAIL-COMPOSER` | Un message simple, sans onglet : un envoi en nombre en fabrique un par personne. | `src/poste/mail/redactions.ts` |
 | `§MAIL-COMPTE` | Version 0.103.0 : ajouter ou corriger une boîte. Les serveurs de l'académie sont déjà remplis, | `src/poste/mail/FormulaireCompte.tsx` |
 | `§MAIL-CONTEXTE` | Version 0.103.0 : ce que l'outil comprend d'un courriel. C'est la plus-value sur un logiciel | `src/lib/mailContexte.ts` |
 | `§MAIL-CONTEXTE-DOSSIERS` | De quel dossier parle ce courriel ? Du plus sûr au moins sûr : | `src/lib/mailContexte.ts` |
@@ -1086,9 +1093,15 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MAIL-RELANCER` | Le ton reste courtois ; l'agent relit et corrige avant d'envoyer. | `src/poste/mail/AttentesMail.tsx` |
 | `§MAIL-REPONDRE` | À qui répondre. « Moi » : toutes les adresses de l'agent, pour ne pas s'écrire à soi-même. | `src/lib/mailEcrire.ts` |
 | `§MAIL-REPONDRE-ONGLET` | Répondre, répondre à tous ou transférer. La réponse part de la boîte qui a reçu le message. | `src/poste/mail/redactions.ts` |
+| `§MAIL-SEPARER` | Un message à chacun, champs remplis. L'onglet se ferme ; s'il reste des personnes à qui rien n'est | `src/poste/mail/redactions.ts` |
+| `§MAIL-SEPARER-ECRAN` | Un message à chacun : possible tant que personne n'est en copie. | `src/poste/mail/EcrireMail.tsx` |
+| `§MAIL-SERIE` | Version 0.106.0 : envoyer un message à chacun, l'un après l'autre. Dix secondes pour se raviser, | `src/poste/mail/serie.ts` |
+| `§MAIL-SERIE-ECRAN` | Version 0.106.0 : « Envoyer les 12 messages », là où l'outil prépare des courriels | `src/poste/mail/EnvoiParBoite.tsx` |
+| `§MAIL-SERIE-LOGIQUE` | Version 0.106.0 : les envois en nombre par la boîte mail. Un message par personne, à son | `src/lib/mailSerie.ts` |
 | `§MAIL-STYLE` | Version 0.103.0 : la boîte mail (src/poste/mail). Elle occupe toute la fenêtre sous l'en-tête ; | `src/styles/mail.css` |
 | `§MAIL-STYLE-ECRIRE` | 0.104.0 | `src/styles/mail.css` |
 | `§MAIL-STYLE-RANGER` | 0.105.0 : couleurs, filtres, réponses attendues | `src/styles/mail.css` |
+| `§MAIL-STYLE-SERIE` | 0.106.0 : un message à chacun | `src/styles/mail.css` |
 | `§MAIL-SUGGERER` | Les contacts dont chaque mot tapé commence un mot du nom, de l'adresse ou du détail ; les plus écrits d'abord. | `src/lib/mailEcrire.ts` |
 | `§MAIL-VEILLE` | Version 0.103.0 : la boîte mail depuis le reste de l'outil. L'enveloppe de l'en-tête compte les | `src/poste/mail/VeilleMail.tsx` |
 | `§MAIL-VOLET` | Version 0.103.0 : le volet « Contexte ». À côté du message, ce que l'outil en comprend : qui | `src/poste/mail/VoletContexte.tsx` |

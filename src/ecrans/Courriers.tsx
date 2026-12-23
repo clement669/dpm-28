@@ -1188,7 +1188,7 @@ function EtapeEnvoi(p: PropsEnvoi) {
         </section>
 
         {courriels && b.source === "Texte" && (
-          <EnvoiCourriels destinataires={destinataires} preparer={preparer} ouverts={b.ouverts} onOuvert={(cle) => maj({ ouverts: [...new Set([...b.ouverts, cle])] })} />
+          <EnvoiCourriels titre={b.objet || "Courrier"} destinataires={destinataires} preparer={preparer} ouverts={b.ouverts} onOuvert={(...cles) => maj({ ouverts: [...new Set([...b.ouverts, ...cles])] })} />
         )}
 
         <details className="bloc courriers-classique">

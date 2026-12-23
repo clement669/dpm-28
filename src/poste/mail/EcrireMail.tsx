@@ -28,8 +28,13 @@ import { EditeurMail, OutilsTexte } from "./EditeurMail";
 import { relierConversation, useDossiersReconnus } from "./liens";
 import { compteDe, Corps, dire, useMail } from "./magasin";
 import { MenuMail } from "./MenuMail";
-import { envoyer, fermerRedaction, identiteDe, illisibles, jeter, modifier, phraseEnvoi, Redaction, reglerIdentite, remplacerTexte, useIdentites, useRedaction } from "./redactions";
+import { envoyer, envoyerSepares, fermerRedaction, identiteDe, illisibles, jeter, modifier, phraseEnvoi, Redaction, reglerIdentite, remplacerTexte, useIdentites, useRedaction } from "./redactions";
 import { Carte, ChoixDossier, quandRdv } from "./VoletContexte";
+import { lancerSerie } from "./serie";
+import { useAuteurDocument } from "../../components/AuteurDocument";
+import { useFichesAnnuaire } from "../../ecrans/Annuaire";
+import { champsVides, destinataireDe, dureeSerie, fichesParAdresse, fusionnerHtml } from "../../lib/mailSerie";
+import { CHAMPS, fusionner, jetonsDe, OptionsFusion } from "../../lib/publipostage";
 
 const versPiece = async (f: File): Promise<PieceSortante> => ({ nom: f.name || "piece-jointe", type: f.type || "application/octet-stream", octets: new Uint8Array(await f.arrayBuffer()) });
 const heure = (t: number) => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -63,13 +68,25 @@ function Ecran({ r }: { r: Redaction }) {
   const identite = identiteDe(compte);
   const comptes = (e.comptes ?? []).filter((c) => c.envoi_hote || c.id === r.compte);
   const tous = [...r.a, ...r.cc, ...r.cci];
+  // §MAIL-SEPARER-ECRAN — Un message à chacun : possible tant que personne n'est en copie.
+  const fiches = useFichesAnnuaire();
+  const parAdresse = useMemo(() => fichesParAdresse(fiches), [fiches]);
+  const auteur = useAuteurDocument(null);
+  const fusion: OptionsFusion = useMemo(() => ({ maireAuMasculin: false, date: new Date(), auteur }), [auteur]);
+  const destinataire = (p: Personne) => destinataireDe(p, parAdresse);
+  const remplir = (p: Personne, t: string, html: boolean) => (html ? fusionnerHtml(t, destinataire(p), fusion) : fusionner(t, destinataire(p), fusion));
+  const seuls = sansDoublons(r.a);
+  const separe = r.separer && seuls.length > 0 && !r.cc.length && !r.cci.length;
+  const [apercu, setApercu] = useState(false);
   // Les contrôles relisent un texte au repos : ils ne clignotent pas pendant la frappe.
   const [pose, setPose] = useState(r);
   useEffect(() => {
     const t = window.setTimeout(() => setPose(r), 700);
     return () => window.clearTimeout(t);
   }, [r]);
-  const remarques = useMemo(() => controles(pose).filter((c) => c.type !== "vide" && c.type !== "objet"), [pose]);
+  const remarques = useMemo(() => controles(pose).filter((c) => c.type !== "vide" && c.type !== "objet" && !(c.type === "visibles" && pose.separer)), [pose]);
+  const champs = useMemo(() => jetonsDe(`${pose.objet}\n${texteDe(sansCitations(pose.html))}`).some((j) => j.sorte === "champ"), [pose.objet, pose.html]);
+  const vides = separe && champs ? champsVides(pose.objet, pose.html, seuls.map(destinataire), fusion) : [];
   const dossiers = useMemo(() => reconnaitre(pose.objet), [reconnaitre, pose.objet]);
   const rendezVous = useMemo(() => (lecture ? [] : rendezVousDuCourriel(pose.objet, texteDe(sansCitations(pose.html)), new Date()).slice(0, 1)), [pose.objet, pose.html, lecture]);
   const pret = tous.length > 0 && !illisibles(r).length && Boolean(r.objet.trim() && texteDe(pose.html));
@@ -91,6 +108,7 @@ function Ecran({ r }: { r: Redaction }) {
   const viser = (sel: string) => document.querySelector<HTMLElement>(`.ecrire ${sel}`)?.focus();
   const partir = () => {
     setConfirmer(null);
+    if (separe) return envoyerSepares(r.id, remplir, lancerSerie);
     const d = garde;
     envoyer(r.id, d ? async (f) => {
       await joindreFichier(m, d, f);
@@ -108,7 +126,7 @@ function Ecran({ r }: { r: Redaction }) {
       }
       const faux = illisibles(x);
       if (faux.length) return dire(`« ${faux[0].adresse} » n'est pas une adresse complète. Cliquez dessus pour la corriger.`, { erreur: true });
-      const l = controles(x).filter((c) => c.type !== "lourd");
+      const l = controles(x).filter((c) => c.type !== "lourd" && !(c.type === "visibles" && separe));
       if (l.length) setConfirmer(l);
       else partir();
     }, 0);
@@ -281,13 +299,39 @@ function Ecran({ r }: { r: Redaction }) {
             <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={() => setRdv(x)}>Inscrire au calendrier</button>
           </Carte>
         ))}
+        {(seuls.length > 1 || champs || r.separer) && (
+          <Carte titre="Un message à chacun" icone="fr-icon-team-line" vive={champs && !r.separer}>
+            {!r.separer ? (
+              <>
+                <p>{champs ? "Votre texte contient des champs à remplir, comme «Formule d'appel»." : `Envoyer ${seuls.length} messages séparés, au nom de chacun, au lieu d'un seul à tous ?`}</p>
+                <button type="button" className={`fr-btn fr-btn--sm ${champs ? "fr-btn--secondary" : "fr-btn--tertiary"}`} onClick={() => maj({ separer: true, garder: 0 })}>{champs ? "Les remplir pour chacun" : "Séparer les messages"}</button>
+              </>
+            ) : r.cc.length + r.cci.length ? (
+              <p>Impossible avec des personnes en copie : retirez-les, ou passez-les dans « À ».</p>
+            ) : (
+              <>
+                <p>{seuls.length > 1 ? `${seuls.length} messages, ${dureeSerie(seuls.length)}. Personne ne voit les autres.` : "Les champs se remplissent pour ce destinataire."}</p>
+                <div className="ecrire-champs" role="group" aria-label="Insérer un champ">
+                  {["Formule d'appel", "Établissement", "Commune", "Nom"].map((n) => <button key={n} type="button" title={CHAMPS.find((c) => c.nom === n)?.aide} onMouseDown={(x) => x.preventDefault()} onClick={() => editor?.chain().focus().insertContent(`«${n}»`).run()}>«{n}»</button>)}
+                </div>
+                {vides.map((v) => <p key={v} className="ecrire-vide"><span className="fr-icon-error-warning-line fr-icon--sm" aria-hidden="true" /> {v}</p>)}
+              </>
+            )}
+            {r.separer && (
+              <div className="mail-carte__gestes">
+                {separe && <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={() => setApercu(true)}>Aperçu</button>}
+                <button type="button" className="fr-link fr-text--xs" onClick={() => maj({ separer: false })}>Un seul message à tous</button>
+              </div>
+            )}
+          </Carte>
+        )}
         <Carte titre="Réponse attendue" icone="fr-icon-time-line">
           <Piste className="ecrire-attendre" role="group" aria-label="Me prévenir sans réponse d'ici">
             {([[0, "Non"], [3, "3 jours"], [7, "1 semaine"], [14, "2 sem."]] as const).map(([j, t]) => <button key={j} type="button" aria-pressed={r.attendre === j} onClick={() => maj({ attendre: j })}>{t}</button>)}
           </Piste>
           {r.attendre > 0 && <p className="mail-carte__raison">Sans réponse le {new Date(echeanceDans(r.attendre, Date.now())).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}, je vous préviens et prépare la relance.</p>}
         </Carte>
-        {!lecture && (
+        {!lecture && !separe && (
           <Carte titre="Dossier" icone="fr-icon-folder-2-line">
             {garde ? (
               <>
@@ -318,6 +362,7 @@ function Ecran({ r }: { r: Redaction }) {
       </aside>
 
       <input ref={fichiers} type="file" multiple hidden onChange={(x) => { void joindre([...(x.target.files ?? [])]); x.target.value = ""; }} />
+      {apercu && <Apercu personnes={seuls} objet={r.objet} html={r.html} remplir={remplir} onFermer={() => setApercu(false)} />}
       {confirmer && <Confirmer l={confirmer} onFermer={() => setConfirmer(null)} onEnvoyer={partir} onGeste={(c) => { setConfirmer(null); window.setTimeout(() => geste(c), 250); }} />}
       {signer && compte && <FenetreSignature nom={compte.nom} adresse={compte.adresse} valeur={identite} onFermer={() => setSigner(false)} onValider={(i) => { reglerIdentite(compte.id, i); maj({ signature: Boolean(i.signature.trim()) }); setSigner(false); }} />}
       {choix && (
@@ -360,6 +405,25 @@ function Confirmer({ l, onGeste, onEnvoyer, onFermer }: { l: Controle[]; onGeste
         <button type="button" className="fr-btn fr-btn--secondary" onClick={onEnvoyer}>Envoyer quand même</button>
         <button type="button" className="fr-btn" autoFocus onClick={() => onGeste(premier)}>{GESTES[premier.type]}</button>
       </div>
+    </Fenetre>
+  );
+}
+
+/** Le message tel que chacun le recevra. */
+function Apercu({ personnes, objet, html, remplir, onFermer }: { personnes: Personne[]; objet: string; html: string; remplir: (p: Personne, t: string, html: boolean) => string; onFermer: () => void }) {
+  const [i, setI] = useState(0);
+  const p = personnes[Math.min(i, personnes.length - 1)];
+  const texte = remplir(p, html, true);
+  const corps = useMemo((): Corps => ({ lu: { objet: "", html: texte, texte: "", pieces: [] }, octets: new Uint8Array() }) as unknown as Corps, [texte]);
+  return (
+    <Fenetre titre="Aperçu" onFermer={onFermer}>
+      <div className="ecrire-apercu__qui">
+        <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-arrow-left-s-line" title="Précédent" disabled={!i} onClick={() => setI(i - 1)}>Précédent</button>
+        <select className="fr-select" aria-label="Le message de" value={i} onChange={(x) => setI(Number(x.target.value))}>{personnes.map((x, j) => <option key={x.adresse} value={j}>{nomDe(x)}</option>)}</select>
+        <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-arrow-right-s-line" title="Suivant" disabled={i >= personnes.length - 1} onClick={() => setI(i + 1)}>Suivant</button>
+      </div>
+      <p className="ecrire-apercu__objet"><strong>{remplir(p, objet, false) || "(sans objet)"}</strong></p>
+      <CorpsMessage key={p.adresse} corps={corps} />
     </Fenetre>
   );
 }

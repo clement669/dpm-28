@@ -18,7 +18,7 @@
  *     courriel reçu (§CAMPAGNES-MESSAGERIE).
  *
  * La relance, elle, est un message par destinataire (`MessageSortant`) que l'on confie à un
- * « canal » (§CAMPAGNES-CANAL) : aujourd'hui des brouillons .eml à ouvrir dans Thunderbird, demain
+ * « canal » (§CAMPAGNES-CANAL) : dans le navigateur, des brouillons .eml à ouvrir dans Thunderbird ; dans le logiciel (0.106.0),
  * l'envoi direct par la messagerie. Les messages se préparent pareil dans les deux cas.
  */
 import { etablissementsCites } from "./courrielLu";

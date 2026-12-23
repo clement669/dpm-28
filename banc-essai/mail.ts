@@ -223,7 +223,7 @@ function essai(c: Compte) {
   };
 }
 
-/** 0.104.0 : les envois simulés, gardés pour le banc ; « ?envoi=reseau|refus|destinataire|incertain » les fait échouer. */
+/** 0.104.0 : les envois simulés, gardés pour le banc ; « ?envoi=reseau|refus|destinataire|incertain » les fait échouer, et une adresse qui commence par « absent » est toujours refusée. */
 export const envois: { vers: string[]; brut: string }[] = [];
 function ranger(compte: string, dossier: string, octets: Uint8Array, lu: boolean) {
   let brut = "";
@@ -275,7 +275,7 @@ export async function commandeMail(commande: string, args: Record<string, unknow
     const nom = decodeURIComponent(envoi.entetes["x-dossier"]);
     if (commande === "mail_envoyer") {
       await pause(600);
-      const echec = params.get("envoi");
+      const echec = params.get("envoi") ?? (decodeURIComponent(envoi.entetes["x-vers"]).startsWith("absent") ? "destinataire" : null);
       if (echec) throw { reseau: "[reseau] en direct : pas de réponse en 8 secondes", refus: "[refus] 535 5.7.8 Authentication failed", destinataire: "[destinataire] contact@luce.example : 550 5.1.1 User unknown", incertain: "[incertain] connexion fermée" }[echec] ?? "[serveur] 451 erreur passagère";
       envois.push({ vers: decodeURIComponent(envoi.entetes["x-vers"]).split(","), brut: new TextDecoder("latin1").decode(envoi.octets) });
     }

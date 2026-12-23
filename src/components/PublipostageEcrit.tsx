@@ -485,10 +485,11 @@ function OngletCourriels(p: {
       </div>
       <aside className="courriers-envoi__actions">
         <EnvoiCourriels
+          titre={p.titre}
           destinataires={destinataires}
           preparer={preparer}
           ouverts={etat.ouverts}
-          onOuvert={(cle) => maj({ ouverts: [...new Set([...etat.ouverts, cle])] })}
+          onOuvert={(...cles) => maj({ ouverts: [...new Set([...etat.ouverts, ...cles])] })}
           piece={joindre ? (x) => lettrePdf(x, remplir(x)) : undefined}
         />
       </aside>

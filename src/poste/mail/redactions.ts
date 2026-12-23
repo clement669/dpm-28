@@ -14,6 +14,7 @@ import { htmlEnTexte } from "../../lib/courrielLu";
 import { Compte, lirePersonnes, nomDe, objetNu, Personne, Resume } from "../../lib/mail";
 import { ADRESSE, Citation, destinatairesReponse, enteteReponse, enteteTransfert, fabriquer, lireMailto, MessageSortant, nouvelIdentifiant, objetReponse, objetTransfert, PieceSortante, sansDoublons, texteCite, texteDe, texteVersHtml } from "../../lib/mailEcrire";
 import { echeanceDans } from "../../lib/mailRegles";
+import { empreinte } from "../../lib/mailSerie";
 import { ajouterAttente, finirAttente } from "./regles";
 import { mailDeposer, mailEnvoyer } from "../pont";
 import { pourCiter } from "./assainir";
@@ -41,6 +42,8 @@ export interface Redaction {
   attendre: number;
   /** Une relance remplace l'attente du message d'avant. */
   relance: string;
+  /** 0.106.0 : un message à chacun, au lieu d'un seul à tous. */
+  separer: boolean;
   /** Le dossier de l'outil où garder une copie, après l'envoi. */
   garder: number;
   brouillon: { compte: string; dossier: string; identifiant: string } | null;
@@ -144,7 +147,7 @@ export function ecrire(p: Partial<Redaction> = {}): string {
   const id = `ecrire-${Date.now().toString(36)}-${++numero}`;
   const r: Redaction = {
     compte: utile(p.compte) ?? utile(e.ici?.compte) ?? e.comptes?.[0]?.id ?? "",
-    a: [], cc: [], cci: [], objet: "", html: "", tirage: 0, signature: true, citation: null, pieces: [], important: false, enReponseA: "", references: [], origine: null, attendre: 0, relance: "", garder: 0, brouillon: null, modifie: false, enregistre: null, erreur: null,
+    a: [], cc: [], cci: [], objet: "", html: "", tirage: 0, signature: true, citation: null, pieces: [], important: false, enReponseA: "", references: [], origine: null, attendre: 0, relance: "", separer: false, garder: 0, brouillon: null, modifie: false, enregistre: null, erreur: null,
     ...p,
     id,
   };
@@ -273,6 +276,11 @@ function versMessage(r: Redaction): MessageSortant {
   const i = identiteDe(c);
   return { de: { nom: i.nom, adresse: c?.adresse ?? "" }, a: r.a, cc: r.cc, cci: r.cci, objet: r.objet, html: r.html, signature: r.signature ? i.signature : "", citation: r.citation, pieces: r.pieces, enReponseA: r.enReponseA, references: r.references, important: r.important, messageId: nouvelIdentifiant(c?.adresse ?? ""), date: new Date() };
 }
+/** §MAIL-COMPOSER — Un message simple, sans onglet : un envoi en nombre en fabrique un par personne. */
+export function composer(compte: string, x: { a: Personne; objet: string; html: string; pieces: PieceSortante[]; messageId: string }): Uint8Array {
+  const c = compteDe(compte);
+  return fabriquer({ de: { nom: identiteDe(c).nom, adresse: c?.adresse ?? "" }, a: [x.a], cc: [], cci: [], objet: x.objet, html: x.html, signature: "", citation: null, pieces: x.pieces, enReponseA: "", references: [], important: false, messageId: x.messageId, date: new Date() });
+}
 export const vide = (r: Redaction) => !texteDe(r.html) && !r.pieces.length && !(r.origine ? false : r.a.length + r.cc.length + r.cci.length || r.objet.trim());
 
 const chaines = new Map<string, Promise<unknown>>();
@@ -370,6 +378,42 @@ export function envoyer(id: string, apres?: (message: File) => Promise<void>) {
   fermerOnglet(id);
   poser({ departs: [...etat.departs.filter((d) => d.redaction.id !== id), { redaction: r, phase: "attente", a: Date.now() + DELAI_ENVOI_MS, texte }] });
   attentes.set(id, { minuteur: window.setTimeout(() => void partir(id, apres), DELAI_ENVOI_MS), apres });
+}
+
+/**
+ * §MAIL-SEPARER — Un message à chacun, champs remplis. L'onglet se ferme ; s'il reste des personnes à qui rien n'est
+ * parti (arrêt, adresse refusée), il revient avec elles seules.
+ */
+export function envoyerSepares(id: string, remplir: (p: Personne, t: string, html: boolean) => string, lancer: (titre: string, compte: string, l: { cle: string; nom: string; adresse: string; empreinte: string; fabriquer: () => Promise<{ octets: Uint8Array; messageId: string }> }[], s: { parti: (cle: string, messageId: string) => void; fini: (restants: string[]) => void }) => void) {
+  const r = etat.redactions[id];
+  if (!r) return;
+  const vers = sansDoublons(r.a);
+  void enregistrer(id).catch(() => undefined);
+  window.clearTimeout(minuteurs.get(id));
+  fermerOnglet(id);
+  lancer(titreDe(r), r.compte, vers.map((p) => {
+    const objet = remplir(p, r.objet, false);
+    const html = remplir(p, r.html, true);
+    return { cle: p.adresse, nom: nomDe(p), adresse: p.adresse, empreinte: empreinte(p.adresse, objet, html), fabriquer: async () => {
+      const m = versMessage({ ...r, a: [p], objet, html });
+      return { octets: fabriquer(m), messageId: m.messageId };
+    } };
+  }), {
+    parti: (cle, messageId) => {
+      const p = vers.filter((x) => x.adresse === cle);
+      retenirContacts(p);
+      if (r.attendre) ajouterAttente({ id: messageId, compte: r.compte, a: p, objet: r.objet, references: r.references, envoye: Date.now(), echeance: echeanceDans(r.attendre, Date.now()), dite: false });
+    },
+    fini: (restants) => {
+      const x = etat.redactions[id] ?? r;
+      if (restants.length) return rouvrir({ ...x, a: vers.filter((p) => restants.includes(p.adresse)), modifie: true });
+      void (chaines.get(id) ?? Promise.resolve()).catch(() => undefined).then(() => {
+        const brouillon = etat.redactions[id]?.brouillon ?? r.brouillon;
+        retirer(id);
+        if (brouillon) void effacerBrouillon(brouillon);
+      });
+    },
+  });
 }
 
 /** Se raviser : l'onglet revient tel qu'il était. */

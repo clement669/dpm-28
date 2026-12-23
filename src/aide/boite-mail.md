@@ -50,6 +50,16 @@ Un clic montre l'**aperçu**. Le menu **⋯** permet d'ouvrir, d'enregistrer, de
 - **La signature** est proposée d'après votre fiche. Passez la souris dessus pour la modifier ; chaque boîte a la sienne.
 - **Le message d'origine** suit votre réponse. **Le modifier** le place dans le texte, pour répondre point par point.
 
+### Un message à chacun {#chacun}
+
+Avec plusieurs destinataires dans « À », le volet de droite propose **Séparer les messages** : chacun reçoit le sien et ne voit pas les autres. Les boutons **«Formule d'appel»**, **«Établissement»**, **«Commune»** et **«Nom»** insèrent un champ, rempli d'après l'annuaire ; **Aperçu** montre le résultat pour chaque personne.
+
+Le [publipostage](aide:documents#publipostage) de Rédiger et les relances d'une [campagne](aide:campagnes) partent de la même façon : **Envoyer les messages**, après un exemple envoyé à vous-même si vous le souhaitez.
+
+- L'envoi se suit en bas à gauche, depuis toutes les pages. **Pause** le suspend, **Arrêter** retient ce qui n'est pas encore parti.
+- Une adresse refusée n'arrête pas les autres : elle vous est signalée à la fin.
+- Gardez le logiciel ouvert jusqu'au bout. S'il se ferme, il se souvient de ce qui est déjà parti.
+
 ### Avant l'envoi {#avant-envoi}
 
 Le volet de droite relit avec vous et signale une **pièce annoncée mais absente**, un **jour qui ne tombe pas à cette date**, des **adresses visibles de tous** ou un message trop lourd. Il propose aussi de garder une **copie dans le dossier** reconnu et d'inscrire le rendez-vous au calendrier.

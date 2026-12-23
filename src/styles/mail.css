@@ -458,3 +458,28 @@
   .mail-corps-page--volet .mail-rangee__menu { top: 0; right: 0; pointer-events: none; opacity: 0 !important; }
   .mail-corps-page--volet .mail-rangee:hover .mail-compteur { visibility: visible; }
 }
+
+/* ———————————————————————————————— §MAIL-STYLE-SERIE — 0.106.0 : un message à chacun */
+.depart--pause .depart__gestes, .depart--envoi .depart__gestes { gap: 0.25rem; }
+.depart.depart--fini { grid-template-columns: auto minmax(0, 1fr) auto; }
+.depart.depart--fini .depart__gestes { grid-column: 3; }
+.depart__avance { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--background-action-high-blue-france); transform-origin: left; transition: transform 0.6s var(--m-doux); }
+.depart__rates { margin-top: 0.375rem; font-size: 0.8125rem; line-height: 1.25rem; }
+.depart__rates summary { cursor: pointer; color: var(--text-action-high-blue-france); }
+.depart__rates ul { max-height: 9rem; margin: 0.25rem 0 0; padding: 0; overflow: auto; list-style: none; }
+.depart__rates li { padding: 0.125rem 0; overflow-wrap: anywhere; }
+.serie-envoi { display: grid; justify-items: start; gap: 0.75rem; }
+.serie-envoi .fr-select-group { width: 100%; margin-bottom: 0 !important; }
+.serie-invite { display: flex; gap: 0.625rem; margin: 0; font-size: 0.875rem; line-height: 1.375rem; }
+.serie-invite > span:first-child { flex-shrink: 0; color: var(--text-action-high-blue-france); }
+.serie-liste { max-height: 14rem; margin: 0; padding: 0.625rem 0.875rem; overflow: auto; border-radius: 0.75rem; list-style: none; font-size: 0.875rem; background: var(--background-alt-grey); }
+.serie-liste li { padding: 0.125rem 0; overflow-wrap: anywhere; }
+.serie-liste strong { font-weight: 500; }
+.serie-liste span { font-size: 0.8125rem; color: var(--text-mention-grey); }
+.envoi-courriels__autrement > summary { padding: 0.25rem 0; font-size: 0.875rem; cursor: pointer; color: var(--text-action-high-blue-france); }
+.ecrire-champs { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.5rem; }
+.ecrire-champs button { padding: 0 0.5rem; border-radius: 0.375rem; font-size: 0.75rem; line-height: 1.625rem; color: var(--text-action-high-blue-france); background: var(--background-contrast-info); }
+.mail-carte .ecrire-vide { margin-top: 0.5rem; font-size: 0.75rem; line-height: 1.125rem; color: var(--text-default-warning); }
+.ecrire-apercu__qui { display: flex; align-items: center; gap: 0.5rem; }
+.ecrire-apercu__qui .fr-select { flex: 1; margin: 0; }
+.ecrire-apercu__objet { margin: 1rem 0 0.5rem; }

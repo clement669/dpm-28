@@ -37,7 +37,9 @@ Si l'outil hésite (deux écoles Jules Ferry, un fichier nommé « scan001.pdf �
 
 ![Relancer : le message, modifiable, et son aperçu](captures/campagnes-relance.png)
 
-**Préparer les brouillons** télécharge un brouillon par destinataire (un zip s'il y en a plusieurs). Dans Thunderbird : ouvrez chaque fichier, puis **Modifier en tant que nouveau message** ; relisez, envoyez. Rien ne part sans vous. Chaque destinataire est alors noté **relancé**, avec la date et le nombre de relances.
+Dans le **logiciel pour Windows**, **Envoyer les messages** les fait partir de votre [boîte mail](aide:boite-mail#chacun), un par destinataire ; **M'envoyer un exemple** permet d'en relire un avant. Chaque relance est notée dès qu'elle part.
+
+Sinon, **Préparer les brouillons** télécharge un brouillon par destinataire (un zip s'il y en a plusieurs). Dans Thunderbird : ouvrez chaque fichier, puis **Modifier en tant que nouveau message** ; relisez, envoyez. Chaque destinataire est alors noté **relancé**, avec la date et le nombre de relances.
 
 Ceux qui n'ont pas d'adresse électronique dans l'annuaire sont signalés : à relancer par téléphone. **Copier les adresses sans réponse** met dans le presse-papiers les adresses de ceux qui n'ont pas répondu, à coller en copie cachée d'un message unique.
 

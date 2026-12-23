@@ -12,11 +12,12 @@
  * Un message trop long pour un lien mailto: (§COURRIEL-PREPARER, ≈ 1 900 caractères) est d'abord
  * copié : la messagerie s'ouvre avec l'objet et l'adresse, et l'on colle le texte.
  */
-import { useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { lienMailto, LONGUEUR_MAX_MAILTO } from "../lib/courriel";
 import { zipSync } from "fflate";
 import { fichierEml, nomDeFichier, PieceJointe } from "../lib/eml";
 import { Destinataire } from "../lib/publipostage";
+import { EnvoiParBoite } from "../poste/mail/EnvoiParBoite";
 
 /** Télécharger un fichier fabriqué dans le navigateur. */
 export function telechargerFichier(octets: Uint8Array, nom: string, type: string) {
@@ -39,8 +40,48 @@ export interface MessagePrepare {
  * 0.53.0 (§COURRIEL-PIECE) : avec « piece », chaque message emporte la lettre du destinataire en
  * PDF. Le bouton principal prépare un brouillon .eml, lettre jointe (§COURRIEL-EML) ; la messagerie
  * peut aussi s'ouvrir par un lien, la lettre étant alors téléchargée à côté, à joindre à la main.
+ *
+ * 0.106.0 : dans le logiciel, la boîte mail envoie elle-même (§MAIL-SERIE-ECRAN) ; les brouillons restent à côté.
  */
-export function EnvoiCourriels({ destinataires, preparer, ouverts, onOuvert, piece }: { destinataires: Destinataire[]; preparer: (d: Destinataire) => MessagePrepare; ouverts: string[]; onOuvert: (cle: string) => void; piece?: (d: Destinataire) => Promise<PieceJointe> }) {
+export function EnvoiCourriels(p: Props) {
+  return __POSTE__ ? <EnvoiLogiciel {...p} /> : <UnParUn {...p} />;
+}
+
+interface Props {
+  titre: string;
+  destinataires: Destinataire[];
+  preparer: (d: Destinataire) => MessagePrepare;
+  ouverts: string[];
+  onOuvert: (...cles: string[]) => void;
+  piece?: (d: Destinataire) => Promise<PieceJointe>;
+}
+
+function EnvoiLogiciel(p: Props) {
+  // Un message par personne se recalcule après la frappe, sans la ralentir.
+  const preparer = useDeferredValue(p.preparer);
+  const { destinataires, piece } = p;
+  const messages = useMemo(() => destinataires.filter((d) => d.fiche.courriel).map((d) => {
+    const m = preparer(d);
+    return { cle: d.cle, nom: d.fiche.nom, adresse: d.fiche.courriel.trim(), objet: m.objet, texte: m.corps, pieces: piece && (async () => [await piece(d)].map((x) => ({ nom: x.nom, type: x.type ?? "application/pdf", octets: x.octets }))) };
+  }), [destinataires, preparer, Boolean(piece)]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <>
+      {messages.length > 0 && (
+        <section className="bloc envoi-courriels" aria-labelledby="envoi-boite">
+          <h3 id="envoi-boite" className="fr-h6 fr-mb-1w">Envoyer par votre boîte mail</h3>
+          <p className="fr-text--sm texte-discret">{piece ? "Un message à chacun, sa lettre en PDF jointe." : "Un message à chacun, à son nom."}</p>
+          <EnvoiParBoite titre={p.titre} messages={messages} faits={p.ouverts} onRetrouves={(cles) => p.onOuvert(...cles)} />
+        </section>
+      )}
+      <details className="envoi-courriels__autrement" open={!messages.length}>
+        <summary>Passer plutôt par Thunderbird</summary>
+        <UnParUn {...p} />
+      </details>
+    </>
+  );
+}
+
+function UnParUn({ destinataires, preparer, ouverts, onOuvert, piece }: Props) {
   const avec = destinataires.filter((d) => d.fiche.courriel);
   const sans = destinataires.filter((d) => !d.fiche.courriel);
   const suivant = avec.find((d) => !ouverts.includes(d.cle));

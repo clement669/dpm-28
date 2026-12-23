@@ -6,6 +6,17 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.106.0 — un message à chacun, par la boîte mail (23 décembre 2026)
+
+- Logiciel pour Windows (0.14.47) : le publipostage de Rédiger, Courriers et les relances d'une campagne **envoient
+  eux-mêmes** leurs courriels par la boîte mail, lettre en PDF jointe si on le souhaite (§MAIL-SERIE-ECRAN). On choisit la
+  boîte, on peut s'envoyer un exemple, puis on confirme. Les brouillons pour Thunderbird restent proposés.
+- **Écrire à plusieurs, séparément** : dans un courriel, « Un message à chacun » remplit les champs («Formule d'appel»,
+  «Commune»…) et personne ne voit les autres ; un aperçu montre le message de chacun (§MAIL-SEPARER-ECRAN).
+- L'envoi se suit de toutes les pages, se suspend, se reprend ou s'arrête. Une adresse refusée est mise de côté, une panne
+  suspend tout, et un message déjà parti n'est jamais renvoyé de lui-même (§MAIL-SERIE).
+- Une relance de campagne se note dans le dossier dès qu'elle part.
+
 ## 0.105.0 — la boîte mail range et relance (23 décembre 2026)
 
 - Logiciel pour Windows (0.14.46) : un clic droit sur un dossier de la boîte mail lui donne une **couleur**.
