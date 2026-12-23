@@ -130,6 +130,14 @@ dépendances au moment de la construction) s'appuie sur :
 
 Ces licences sont compatibles avec l'AGPL v3 ; chaque bibliothèque reste sous sa propre licence.
 
+## HyperFormula
+
+« Rapprocher deux tableaux » recalcule ses formules avec **HyperFormula** 3.5.0 de Handsontable (code source :
+<https://github.com/handsontable/hyperformula>, paquet `hyperformula`), sous licence **GNU GPL v3** (texte dans
+`licences/LICENCE-HYPERFORMULA.txt` de la publication). L'article 13 de la GPL v3 permet de la réunir à un programme sous
+AGPL v3 ; HyperFormula reste sous sa propre licence, et mes conditions supplémentaires ne s'y appliquent pas. La version
+est volontairement tenue à la 3.5.0 : à partir de la 4.0.0, HyperFormula n'est plus un logiciel libre.
+
 ## prosemirror-collab
 
 L'édition à plusieurs des procédures s'appuie sur **prosemirror-collab** 1.3.1 de Marijn

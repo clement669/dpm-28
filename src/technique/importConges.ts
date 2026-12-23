@@ -52,7 +52,7 @@ export function normaliser(t: string): string {
     .trim();
 }
 
-function decoder(t: string): string {
+export function decoder(t: string): string {
   return t
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
@@ -64,22 +64,22 @@ function decoder(t: string): string {
 }
 
 /** Attributs d'une balise ouvrante (« <c r="B2" s="3"> »). */
-function attributs(balise: string): Record<string, string> {
+export function attributs(balise: string): Record<string, string> {
   const r: Record<string, string> = {};
   for (const m of balise.matchAll(/([\w:]+)="([^"]*)"/g)) r[m[1]] = decoder(m[2]);
   return r;
 }
 
 /** Éléments `<nom …>…</nom>` ou `<nom …/>` : attributs et contenu. */
-function elements(xml: string, nom: string): { attr: Record<string, string>; contenu: string }[] {
+export function elements(xml: string, nom: string): { attr: Record<string, string>; contenu: string }[] {
   const re = new RegExp(`<${nom}(\\s[^>]*?)?(?:/>|>([\\s\\S]*?)</${nom}>)`, "g");
   return [...xml.matchAll(re)].map((m) => ({ attr: attributs(m[1] ?? ""), contenu: m[2] ?? "" }));
 }
 
-const texteDe = (xml: string) => elements(xml, "t").map((t) => decoder(t.contenu)).join("");
+export const texteDe = (xml: string) => elements(xml, "t").map((t) => decoder(t.contenu)).join("");
 
 /** « AB12 » → [12, 28]. */
-function position(ref: string): [number, number] {
+export function position(ref: string): [number, number] {
   const m = /^([A-Z]+)(\d+)$/.exec(ref);
   if (!m) return [0, 0];
   let col = 0;

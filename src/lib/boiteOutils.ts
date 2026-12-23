@@ -47,7 +47,7 @@ export const FAMILLES: Famille[] = [
   { id: "dates", titre: "Dates et délais", icone: "fr-icon-calendar-2-line", resume: "Jours ouvrés, échéances, vacances scolaires, âge et semaine" },
   { id: "redaction", titre: "Rédaction", icone: "fr-icon-quill-pen-line", resume: "Relire, adresser, écrire en toutes lettres, sigles, noms, longueur d'un texte" },
   { id: "images", titre: "Images", icone: "fr-icon-image-line", resume: "Réduire, convertir, pivoter, détourer une signature, masquer une zone" },
-  { id: "listes", titre: "Listes et fichiers", icone: "fr-icon-table-line", resume: "Convertir un CSV, comparer deux listes, retirer les doublons, fusionner des tableaux, archive ZIP" },
+  { id: "listes", titre: "Listes et fichiers", icone: "fr-icon-table-line", resume: "Convertir un CSV, comparer deux listes, rapprocher deux tableaux, retirer les doublons, fusionner des tableaux, archive ZIP" },
   { id: "annuaire", titre: "Annuaire", icone: "fr-icon-building-line", resume: "Listes d'établissements, tableau complété par l'annuaire, collège de secteur" },
 ];
 
@@ -86,6 +86,7 @@ export const OUTILS: Outil[] = [
   { id: "image-masquer", famille: "images", titre: "Masquer une zone d'image", resume: "Un nom, un visage, une plaque recouverts pour de bon avant un envoi.", icone: "fr-icon-eye-off-line", accepte: ["image"] },
   { id: "convertir-tableau", famille: "listes", titre: "Convertir un tableau", resume: "Un CSV en Excel, un Excel en CSV, sans accents abîmés.", icone: "fr-icon-refresh-line", accepte: ["tableau"] },
   { id: "comparer", famille: "listes", titre: "Comparer deux listes", resume: "Ce qui n'est que dans l'une, que dans l'autre, dans les deux.", icone: "fr-icon-scales-3-line", accepte: [] },
+  { id: "rapprocher", famille: "listes", titre: "Rapprocher deux tableaux", resume: "Compléter un tableau avec les colonnes d'un autre (une RECHERCHEX sans formule à écrire), écarts signalés, vraies formules dans Excel.", icone: "fr-icon-links-line", accepte: ["tableau"], plusieurs: true },
   { id: "dedoublonner", famille: "listes", titre: "Retirer les doublons d'un tableau", resume: "Les lignes en double d'un fichier Excel ou CSV, sur les colonnes choisies.", icone: "fr-icon-filter-line", accepte: ["tableau"] },
   { id: "fusionner", famille: "listes", titre: "Fusionner des tableaux", resume: "Plusieurs fichiers Excel ou CSV en un seul, colonnes alignées sur leurs en-têtes.", icone: "fr-icon-stack-line", accepte: ["tableau"], plusieurs: true },
   { id: "zip", famille: "listes", titre: "Archive ZIP", resume: "Plusieurs fichiers en une seule pièce jointe, ou le contenu d'un ZIP reçu.", icone: "fr-icon-archive-line", accepte: ["pdf", "image", "tableau", "autre"], plusieurs: true },
@@ -102,7 +103,7 @@ export const OUTILS_PRETS = new Set<string>([
   "jours-ouvres", "echeance", "vacances", "age-semaine",
   "relire", "adresse", "en-lettres", "sigles", "noms", "compter",
   "image-reduire", "image-annoter", "image-planche", "signature", "image-masquer",
-  "convertir-tableau", "comparer", "dedoublonner", "fusionner", "zip",
+  "convertir-tableau", "comparer", "rapprocher", "dedoublonner", "fusionner", "zip",
   "liste-etablissements", "completer", "secteur",
 ]);
 
@@ -134,7 +135,8 @@ function convertissables(fichiers: { name: string; type: string }[]): boolean {
 export function outilsPourFichiers(fichiers: { name: string; type: string }[]): Outil[] {
   if (!fichiers.length) return [];
   const genres = new Set(fichiers.map(genreFichier));
-  const ok = outilsDisponibles().filter((o) => [...genres].every((g) => o.accepte.includes(g)) && (fichiers.length === 1 || o.plusieurs) && (o.id !== "convertir" || convertissables(fichiers)));
+  // 0.109.0 : « Rapprocher » va par deux ; un seul tableau lui convient aussi (l'autre se choisit ensuite).
+  const ok = outilsDisponibles().filter((o) => [...genres].every((g) => o.accepte.includes(g)) && (fichiers.length === 1 || o.plusieurs) && (o.id !== "convertir" || convertissables(fichiers)) && (o.id !== "rapprocher" || fichiers.length <= 2));
   return fichiers.length > 1 ? ok : [...ok.filter((o) => !o.plusieurs), ...ok.filter((o) => o.plusieurs)];
 }
 

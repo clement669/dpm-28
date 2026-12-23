@@ -6,6 +6,21 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.109.0 — rapprocher deux tableaux (23 décembre 2026)
+
+- Boîte à outils, famille Listes et fichiers : **Rapprocher deux tableaux**, une RECHERCHEX sans formule à écrire (première
+  étape de la suite bureautique). Un tableau à compléter, un autre où chercher (fichier Excel ou CSV, autre feuille du même
+  classeur, annuaire de l'outil, cellules collées) ; la colonne commune est devinée, une seconde ajoutée au besoin
+  (§RAPPROCHER-DEVINER).
+- Accents, majuscules, « St » pour « Saint », zéros en tête perdus ne gênent plus. Les écritures voisines sont proposées,
+  jamais retenues d'office ; un code (UAI, code postal) ne se devine jamais (§RAPPROCHER-PROCHES).
+- Quand plusieurs lignes répondent : la première, la dernière, la somme, ou toutes à la suite.
+- Le classeur produit porte de **vraies formules** (RECHERCHEX, SOMME.SI.ENS…), dites en une phrase à l'écran, et
+  recalculées avant d'être remises (§CALCUL-CONTROLE) ; ou les valeurs seules. Nombres, dates et pourcentages gardent
+  leur nature. Deux feuilles listent ce qui n'a pas trouvé de réponse et ce que personne n'a cité.
+- Moteur de calcul : HyperFormula 3.5.0 (GPL v3), version figée, la suivante n'étant plus libre (AUTEUR-ET-LICENCE.md).
+- Logiciel pour Windows : 0.14.50. Rien à faire dans Grist.
+
 ## 0.108.0 — affecter les élèves d'après la sectorisation des rues (23 décembre 2026)
 
 - Carte scolaire, onglet **Sectorisation**, bouton **Affecter les élèves** (lot 23, versions 2 et 3,

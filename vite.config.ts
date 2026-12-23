@@ -34,6 +34,7 @@ const FICHIERS_OCR: Record<string, string> = {
   "ocr/core/tesseract-core-relaxedsimd-lstm.wasm.js": "node_modules/tesseract.js-core/tesseract-core-relaxedsimd-lstm.wasm.js",
   "ocr/lang/fra.traineddata.gz": "node_modules/@tesseract.js-data/fra/4.0.0_best_int/fra.traineddata.gz",
   "ocr/LICENCE-TESSERACT.txt": "node_modules/tesseract.js-core/LICENSE",
+  "licences/LICENCE-HYPERFORMULA.txt": "node_modules/hyperformula/LICENSE.txt",
 };
 
 /**

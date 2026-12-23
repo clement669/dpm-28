@@ -9821,3 +9821,65 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .fr-table td .fr-checkbox-group { display: flex; align-items: center; }
 .se-doute__choix { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .se-doute { animation: none; } }
+/* §STYLE-RAPPROCHER — 0.109.0 : « Rapprocher deux tableaux » (§BOITE-OUTIL-RAPPROCHER). Les lettres A et B
+   suivent les deux tableaux d'un bout à l'autre de l'écran ; tout se replie dans le panneau latéral. */
+.rapprocher { container-type: inline-size; }
+.rapprocher-deux { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+.rapprocher-emplacement { padding: 1rem; border-radius: 1rem; min-width: 0; }
+.rapprocher-emplacement .depot { padding: 1rem; margin-bottom: 0.75rem; }
+.rapprocher-emplacement__titre { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.5rem; font-size: 1rem; line-height: 1.5rem; }
+.rapprocher-emplacement__nom { display: flex; gap: 0.625rem; margin: 0 0 0.75rem; overflow-wrap: anywhere; }
+.rapprocher-emplacement__nom > [class*="fr-icon"] { flex: none; color: var(--text-action-high-blue-france); }
+.rapprocher-lettre { display: inline-flex; align-items: center; justify-content: center; width: 1.375rem; height: 1.375rem; margin-left: 0.375rem; border-radius: 0.375rem; background: var(--background-action-low-blue-france); color: var(--text-action-high-blue-france); font-size: 0.8125rem; font-weight: 700; line-height: 1; }
+.rapprocher-emplacement__titre .rapprocher-lettre { margin-left: 0; }
+.rapprocher-lecture { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+.rapprocher-lecture > .fr-select-group { flex: 1 1 11rem; min-width: 0; margin-bottom: 0.75rem; }
+.rapprocher-autres { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.rapprocher-autres li { padding: 0; }
+.rapprocher-autres .fr-btn { text-align: left; }
+.rapprocher-echanger { justify-self: center; align-self: center; transform: rotate(90deg); }
+.rapprocher-etape { margin-top: 2rem; }
+.rapprocher-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.rapprocher-ligne--entre { justify-content: space-between; }
+.rapprocher-paire { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 0.75rem; margin-bottom: 0.75rem; }
+.rapprocher-paire > .fr-select-group { flex: 1 1 12rem; min-width: 0; margin-bottom: 0; }
+.rapprocher-paire__egal { padding-bottom: 0.5rem; color: var(--text-mention-grey); font-weight: 700; }
+.rapprocher-bilan { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.rapprocher-chiffre { padding: 0.75rem 1rem; border-radius: 0.75rem; font-size: 0.875rem; }
+.rapprocher-chiffre strong { display: block; font-size: 1.75rem; line-height: 2.125rem; font-variant-numeric: tabular-nums; }
+.rapprocher-chiffre--oui strong { color: var(--text-default-success); }
+.rapprocher-chiffre--non strong { color: var(--text-default-warning); }
+.rapprocher-voisines { margin: 0; padding: 0; list-style: none; }
+.rapprocher-voisine { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; padding: 0.625rem 0; border-top: 1px solid var(--border-default-grey); }
+.rapprocher-voisine:last-child { border-bottom: 1px solid var(--border-default-grey); }
+.rapprocher-voisine__qui { flex: 1 1 11rem; min-width: 0; overflow-wrap: anywhere; font-size: 0.875rem; }
+.rapprocher-voisine__qui .fr-hint-text { display: inline; margin-left: 0.5rem; }
+.rapprocher-voisine__fleche { color: var(--text-mention-grey); }
+.rapprocher-voisine__choix { flex: 2 1 16rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.5rem; min-width: 0; }
+.rapprocher-voisine__choix > .fr-text--sm { margin: 0; }
+.rapprocher-voisine__champ { flex: 1 1 10rem; margin: 0; }
+.rapprocher-proposition { padding: 0.25rem 0.75rem; border-radius: 1rem; background: var(--background-action-low-blue-france); color: var(--text-action-high-blue-france); font-size: 0.875rem; line-height: 1.5; text-align: left; transition: background-color 0.15s var(--m-doux, ease), transform 0.1s var(--m-doux, ease); }
+.rapprocher-proposition:hover { background: var(--background-action-low-blue-france-hover); }
+.rapprocher-proposition:active { transform: scale(0.97); }
+.rapprocher-choisie { color: var(--text-default-success); font-size: 0.875rem; font-weight: 700; }
+.rapprocher-info { color: var(--text-default-info); }
+.rapprocher-colonnes { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.25rem 1.25rem; margin: 0 0 0.5rem; padding: 0; list-style: none; }
+.rapprocher-colonnes li { min-width: 0; padding: 0.25rem 0; }
+.rapprocher-colonnes .fr-label { overflow-wrap: anywhere; }
+.rapprocher-mode { margin: 0.375rem 0 0.25rem 2rem; width: calc(100% - 2rem); font-size: 0.875rem; }
+.outil-reglages > .rapprocher-absent { flex: 0 1 18rem; }
+.apercu-tableau .rapprocher-ajoutee { background: var(--background-alt-blue-france); }
+.apercu-tableau th.rapprocher-ajoutee { background: var(--background-contrast-blue-france); color: var(--text-label-blue-france); }
+.rapprocher-absente .rapprocher-ajoutee { color: var(--text-mention-grey); font-style: italic; }
+.rapprocher .apercu-tableau__defile { max-height: 22rem; }
+.rapprocher-formules { margin-bottom: 1rem; }
+.rapprocher-formules summary { width: fit-content; cursor: pointer; color: var(--text-action-high-blue-france); font-size: 0.875rem; }
+.rapprocher-formules ul { margin: 0.75rem 0 0; padding: 0; list-style: none; }
+.rapprocher-formules li { padding: 0.5rem 0 0.75rem; border-top: 1px solid var(--border-default-grey); }
+.rapprocher-formules code { flex: 1 1 14rem; min-width: 0; padding: 0.5rem 0.75rem; border-radius: 0.5rem; background: var(--background-contrast-grey); font-size: 0.8125rem; line-height: 1.5; overflow-wrap: anywhere; }
+@container (min-width: 44rem) {
+  .rapprocher-deux--vide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rapprocher-deux:not(.rapprocher-deux--vide) { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .rapprocher-echanger { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .rapprocher-proposition { transition: none; } }

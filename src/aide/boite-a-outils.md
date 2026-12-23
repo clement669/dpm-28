@@ -96,9 +96,28 @@ Déposez plusieurs fichiers sur la boîte : les outils qui n'ont rien à vous de
 
 - **Convertir un tableau** : un CSV en classeur Excel, ou une feuille d'un classeur en CSV. L'encodage (UTF-8 ou ANSI) et le séparateur du CSV sont reconnus à la lecture : fini les « Ã© » à la place des « é ». À l'écriture, l'UTF-8 convient aux Excel récents ; l'ANSI aux anciens logiciels et aux macros. Les valeurs restent du texte : les zéros en tête des codes postaux et des UAI ne se perdent pas.
 - **Comparer deux listes** : collez deux listes (une colonne copiée depuis Excel convient) ; l'outil donne ce qui n'est que dans la première, que dans la seconde, et dans les deux, sans tenir compte des accents ni des majuscules. Par exemple : toutes les écoles d'un côté, celles qui ont répondu de l'autre. Chaque colonne se copie ; l'ensemble se télécharge en Excel.
+- **Rapprocher deux tableaux** : compléter un tableau avec les colonnes d'un autre ; [le détail plus bas](aide:boite-a-outils#rapprocher).
 - **Retirer les doublons d'un tableau** : cochez les colonnes qui font un doublon (l'UAI ; le nom et le prénom), ou aucune pour comparer des lignes entières. La première ligne de chaque série est gardée. Le classeur produit a deux feuilles : le tableau sans doublons, et les lignes retirées, avec le numéro de la ligne gardée à leur place.
 - **Fusionner des tableaux** : plusieurs fichiers Excel ou CSV en un seul tableau ; les colonnes de même titre sont alignées, même écrites autrement (« UAI », « uai »), et une colonne dit de quel fichier vient chaque ligne. L'outil signale les colonnes qui n'existent que dans un fichier : c'est souvent la même sous un autre nom.
 - **Archive ZIP** : plusieurs fichiers en une seule pièce jointe ; ou, en y déposant un ZIP reçu, la liste de ses fichiers, à télécharger un par un.
+
+## Rapprocher deux tableaux {#rapprocher}
+
+C'est la fonction RECHERCHEX (ou RECHERCHEV) d'Excel, sans formule à écrire : vous avez une liste, il lui manque des colonnes, et elles sont dans un autre tableau.
+
+![Rapprocher deux tableaux : une enquête et des effectifs fictifs, les colonnes communes devinées, le bilan](captures/boite-rapprocher.png)
+
+1. **Les deux tableaux.** À gauche (**A**), celui à compléter ; à droite (**B**), celui où chercher. Chacun vient d'un fichier Excel ou CSV, de cellules collées, ou d'une autre feuille du même classeur ; B peut aussi être l'annuaire de l'outil (établissements ou mairies). Les flèches les échangent. Si les titres des colonnes ne sont pas sur la première ligne, l'outil les cherche ; vous pouvez le corriger.
+2. **Ce qui les relie.** L'outil devine la colonne commune (un UAI, une commune, un nom), et en ajoute une seconde quand une seule ne suffit pas : le nom de l'école et sa commune. **Vérifiez-la** : tout en dépend. Les accents, les majuscules, « St » pour « Saint » et les zéros en tête perdus par Excel ne gênent pas.
+3. **Est-ce la même chose ?** Les valeurs sans réponse, avec les écritures qui leur ressemblent (« La Valée » et « La Vallée »). Un clic retient une proposition, **Chercher** en trouve une autre. Rien n'est retenu sans vous, et un code (UAI, code postal) n'est jamais deviné.
+4. **Ce que je rapporte.** Cochez les colonnes voulues. Si plusieurs lignes de B répondent (une école y a une ligne par niveau), dites laquelle garder, ou demandez **la somme**, ou **toutes, à la suite**.
+5. **Préparer le classeur Excel**, puis **Télécharger**.
+
+Le classeur contient votre tableau complété (les colonnes ajoutées ont un titre sur fond clair, la dernière dit comment chaque ligne a été retrouvée), le tableau B, les **Introuvables**, et les lignes de B **Jamais citées**.
+
+**Avec les formules**, ce sont de vraies RECHERCHEX : corrigez une valeur dans la feuille B, le résultat suit. L'outil les recalcule avant de vous les remettre (un échantillon, sur un grand tableau). Quand les deux tableaux n'écrivent pas tout pareil, une colonne **Clé de rapprochement** apparaît des deux côtés : c'est elle que les formules comparent. **Lire les formules** les explique en une phrase. Il faut Excel 2021 ou plus récent ; pour un Excel plus ancien, ou pour un envoi, préférez **Valeurs seules**.
+
+> Vos fichiers d'origine ne sont jamais modifiés. Les couleurs et les macros ne sont pas reprises dans le classeur produit ; d'une formule de vos tableaux, il garde le résultat.
 
 ## Outils de l'annuaire {#annuaire}
 

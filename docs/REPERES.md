@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1313 repères, en 158 domaines.
+1336 repères, en 163 domaines.
 
 ## ACADEMIE
 
@@ -174,6 +174,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BANC-PIECES-JOINTES` | Les pièces jointes et le téléchargement simulés du banc d'essai. | `vite.config.ts` |
 | `§BANC-POSTE` | Le logiciel pour Windows au banc : avec « npm run dev -- --mode poste », l'outil se croit | `banc-essai/banc.ts` |
 | `§BANC-PROCEDURES` | Trois procédures fictives. La première a un vrai journal (trois personnes, trois | `banc-essai/banc.ts` |
+| `§BANC-RAPPROCHER` | « Rapprocher deux tableaux » (version 0.109.0) dans un navigateur piloté : les deux | `outils/banc/essai_rapprocher.py` |
 | `§BANC-SOURCES` | Les sources publiques simulées, pour essayer l'outil dans un navigateur piloté (Playwright). | `outils/banc/sources.py` |
 
 ## BARRE
@@ -252,6 +253,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-OUTIL-LISTE-ETAB` | Version 0.24.1 : une liste d'écoles, de collèges, de lycées ou de | `src/outils/ListeEtablissements.tsx` |
 | `§BOITE-OUTIL-NOMS` | Version 0.22.1 : une liste (une ligne par élément) mise au même format, triée | `src/outils/Noms.tsx` |
 | `§BOITE-OUTIL-OUVRES` | Version 0.22.1 : les jours ouvrés entre deux dates, bornes comprises, | `src/outils/JoursOuvres.tsx` |
+| `§BOITE-OUTIL-RAPPROCHER` | Version 0.109.0 : « Rapprocher deux tableaux » (première étape de la suite | `src/outils/Rapprocher.tsx` |
 | `§BOITE-OUTIL-RELIRE` | Version 0.22.1 : relire un texte collé (un message, un paragraphe d'une | `src/outils/Relire.tsx` |
 | `§BOITE-OUTIL-SECTEUR` | Version 0.24.1 : la réponse rapide à deux questions fréquentes au | `src/outils/CollegeSecteur.tsx` |
 | `§BOITE-OUTIL-SIGLES` | Version 0.22.1 : les sigles de l'Éducation nationale, dans les deux sens | `src/outils/Sigles.tsx` |
@@ -298,6 +300,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§BULLE-FLOTTANTE` | Version 0.21.0 : une petite fenêtre accrochée à un élément (le calendrier de la | `src/components/BulleFlottante.tsx` |
+
+## CALCUL
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§CALCUL` | Version 0.109.0 : le moteur de calcul de l'outil, derrière une porte à nous. | `src/technique/calcul.ts` |
+| `§CALCUL-CONTROLE` | Les formules du classeur, recalculées par le moteur et comparées à ce qu'on annonce. | `src/technique/calcul.ts` |
 
 ## CALENDRIER
 
@@ -397,6 +406,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CHIFFREMENT-ENVELOPPE` | La clé d'une conversation, scellée pour un poste. Format (base64 de | `src/technique/chiffrement.ts` |
 | `§CHIFFREMENT-MESSAGE` | Un contenu (objet JSON) chiffré : « vecteur.texte », en base64. | `src/technique/chiffrement.ts` |
 | `§CHIFFREMENT-PAIRE` | Une paire de clés de poste ; `exportable` seulement pour la clé de secours. | `src/technique/chiffrement.ts` |
+
+## CLASSEUR
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§CLASSEUR-TYPE` | Version 0.109.0 : lire un classeur Excel en gardant la nature de chaque cellule | `src/technique/classeurType.ts` |
 
 ## COLLABORATION
 
@@ -887,6 +902,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§FORMULAIRE-PDF-REPERER` | Les champs proposés pour tout le PDF : les mots de chaque page (lus | `src/technique/formulairePdf.ts` |
 | `§FORMULAIRE-REPERER` | Les champs d'une page, repérés d'après : | `src/lib/formulairePdf.ts` |
 | `§FORMULAIRE-TRAITS` | Les traits horizontaux d'une image en niveaux de gris (une valeur de 0 à | `src/lib/formulairePdf.ts` |
+
+## FORMULES
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§FORMULES` | Version 0.109.0 : une même formule, dans ses trois écritures. | `src/lib/formules.ts` |
 
 ## FRAGILITE
 
@@ -1544,6 +1565,22 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§PUBLIPOSTAGE-MENTIONS` | 0.57.0 : les mentions que le droit impose, à l'aperçu de « Publiposter ». | `src/components/MentionsCourrier.tsx` |
 
+## RAPPROCHER
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§RAPPROCHER` | Version 0.109.0 : « Rapprocher deux tableaux », la RECHERCHEX sans formule à écrire. | `src/lib/rapprochement.ts` |
+| `§RAPPROCHER-ANNUAIRE` | L'annuaire de l'outil, comme un classeur à deux feuilles. | `src/outils/Rapprocher.tsx` |
+| `§RAPPROCHER-CLASSEUR` | Version 0.109.0 : le résultat de « Rapprocher deux tableaux » (§RAPPROCHER), en | `src/lib/rapprochementClasseur.ts` |
+| `§RAPPROCHER-CLE` | La forme de comparaison d'une cellule. | `src/lib/rapprochement.ts` |
+| `§RAPPROCHER-DEVINER` | La colonne commune : celle dont les valeurs se retrouvent le plus en face, et qui | `src/lib/rapprochement.ts` |
+| `§RAPPROCHER-FEUILLES` | Les feuilles du classeur produit. | `src/lib/rapprochementClasseur.ts` |
+| `§RAPPROCHER-LIGNES` | Chaque ligne du tableau, avec ce qu'elle trouve dans la référence. | `src/lib/rapprochement.ts` |
+| `§RAPPROCHER-PHRASE` | La formule d'une colonne, dite en une phrase. | `src/lib/rapprochementClasseur.ts` |
+| `§RAPPROCHER-PLAN` | Où va chaque chose, et la formule de chaque colonne. | `src/lib/rapprochementClasseur.ts` |
+| `§RAPPROCHER-PROCHES` | Les écritures voisines (« Chateaudin » pour « Châteaudun »). Deux garde-fous : un | `src/lib/rapprochement.ts` |
+| `§RAPPROCHER-VALEUR` | Ce qu'une ligne rapporte (le même résultat que la formule, calculé ici). | `src/lib/rapprochementClasseur.ts` |
+
 ## RECHERCHE
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1940,6 +1977,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-PROFIL-PANNEAUX` | Profil et panneaux | `src/styles/app.css` |
 | `§STYLE-PROGRESSION` | Progression | `src/styles/app.css` |
 | `§STYLE-PROJECTIONS` | Version 0.35.0 : l'onglet Projections de la carte scolaire. | `src/styles/app.css` |
+| `§STYLE-RAPPROCHER` | 0.109.0 : « Rapprocher deux tableaux » (§BOITE-OUTIL-RAPPROCHER). Les lettres A et B | `src/styles/app.css` |
 | `§STYLE-RECHERCHE-PARTOUT` | Version 0.29.0 : Rechercher partout (Ctrl K), pour tout le monde. | `src/styles/app.css` |
 | `§STYLE-RECHERCHE-SUGGESTION` | Lot K : dans « Rechercher partout », une suggestion porte une étincelle | `src/styles/app.css` |
 | `§STYLE-REGISTRE` | Version 0.20.0 : le registre du courrier départ, son circuit, le papillon. | `src/styles/app.css` |
@@ -1975,6 +2013,15 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§SVG-AUTONOME` | Version 0.38.1 : un dessin SVG de la page, détaché de la feuille de style. | `src/lib/svgStyles.ts` |
+
+## TABLEAU
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§TABLEAU-TYPE` | Version 0.109.0 : un tableau dont les cellules gardent leur nature (texte, nombre, | `src/lib/tableauType.ts` |
+| `§TABLEAU-TYPE-CSV` | Un CSV n'est fait que de textes : une colonne entière de nombres redevient des | `src/lib/tableauType.ts` |
+| `§TABLEAU-TYPE-ENTETE` | La ligne des titres, devinée : une extraction porte souvent un ou deux | `src/lib/tableauType.ts` |
+| `§TABLEAU-TYPE-TEXTE` | Ce qu'une cellule montre, à la française. | `src/lib/tableauType.ts` |
 
 ## TCHAT
 
@@ -2013,6 +2060,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-104` | Version 0.104.0 : écrire un courriel (§MAIL-ECRIRE) : le message fabriqué se relit à l'identique, | `src/lib/lot104.test.ts` |
 | `§TESTS-0-107` | Version 0.107.0 : le logiciel par défaut. Les liens mailto: (§MAILTO) et la page d'un | `src/lib/lot107.test.ts` |
 | `§TESTS-0-108` | Version 0.108.0 (lot 23) : affecter les élèves d'après la sectorisation des rues | `src/lib/lot108.test.ts` |
+| `§TESTS-0-109` | Version 0.109.0 : « Rapprocher deux tableaux » (§RAPPROCHER). La colonne commune devinée, | `src/lib/lot109.test.ts` |
 | `§TESTS-0-31` | Tests de la version 0.31.0 : la feuille de route. | `src/lib/lot031.test.ts` |
 | `§TESTS-0-32` | Tests de la version 0.32.0 : couche de texte et rendu des photos de documents. | `src/lib/lot032.test.ts` |
 | `§TESTS-0-33` | Tests de la version 0.33.0 : la série historique des écoles. | `src/lib/lot033.test.ts` |

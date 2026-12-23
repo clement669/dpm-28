@@ -408,6 +408,19 @@ async def main():
             await capturer("boite-formulaire")
         except Exception as e:
             print("capture boite-formulaire impossible :", e)
+        # 0.109.0 : Rapprocher deux tableaux, sur les deux classeurs fictifs.
+        try:
+            await aller("#/outils/rapprocher", 1200)
+            for n in ["Enquete fictive.xlsx", "Effectifs fictifs.xlsx"]:
+                await w.locator(".rapprocher input[type=file]").first.set_input_files(os.path.abspath("banc-essai/tableaux/" + n))
+                await page.wait_for_timeout(900)
+            await w.locator(".rapprocher-bilan").wait_for(timeout=10000)
+            await w.locator(".rapprocher").evaluate("e => { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -90); }")
+            await page.mouse.move(0, 0)
+            await page.wait_for_timeout(600)
+            await capturer("boite-rapprocher")
+        except Exception as e:
+            print("capture boite-rapprocher impossible :", e)
         # Version 0.26.0 : une liste partagée par une collègue (fictive).
         await aller("#/listes", 1200)
         await w.locator(".listes__lien", has_text="Écoles à relancer").click()
