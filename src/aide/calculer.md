@@ -1,6 +1,6 @@
 # Calculer : les classeurs
 
-**Calculer** est le tableur de l'outil. Il ressemble à Excel, avec les mêmes formules en français, mais les classeurs sont rangés avec les documents de l'équipe : pas de fichier à s'envoyer, pas de « version finale 3 ».
+**Calculer** est le tableur de l'outil. Il ressemble à Excel, avec les mêmes formules en français, mais les classeurs sont rangés avec les documents de l'équipe et s'écrivent à plusieurs, en même temps : pas de fichier à s'envoyer, pas de « version finale 3 ».
 
 ![Un classeur ouvert, une formule expliquée](captures/calculer.png)
 
@@ -57,6 +57,25 @@ Deux réglages s'ouvrent à droite de la feuille, sans la cacher : on choisit le
 Les feuilles sont en bas. Un double-clic renomme, la petite flèche ou le clic droit propose de dupliquer, masquer, colorer ou supprimer ; un onglet se tire pour changer de place. Les lignes et colonnes s'insèrent par clic droit sur leur numéro ou leur lettre ; leur bord se tire pour les agrandir, et un double-clic dessus les ajuste au contenu.
 
 Quand plusieurs cases sont choisies, leur somme et leur moyenne s'affichent en bas à droite.
+
+## À plusieurs {#plusieurs}
+
+Ouvrez le même classeur que vos collègues : leurs photos s'affichent en haut, et la case où se trouve chacun est encadrée à sa couleur, avec son prénom. Un clic sur une photo vous mène à sa case. Ce qu'un collègue change apparaît chez vous en une seconde environ, d'un bref éclair de couleur.
+
+![Une collègue sur le même classeur, et deux saisies au même moment](captures/calculer-plusieurs.png)
+
+- **Personne ne bloque personne.** Si un collègue insère ou supprime des lignes pendant que vous écrivez, votre saisie et vos formules suivent leurs cases.
+- **Deux saisies dans la même case, au même moment** : la dernière arrivée reste, et l'outil vous prévient tous les deux. L'autre est dans l'historique.
+- **Annuler** (Ctrl Z) ne défait que vos propres gestes, jamais ceux des autres.
+- Sans réseau, vous pouvez continuer dans la page ouverte : tout part au retour de la connexion. Ne fermez pas la page avant de lire « Enregistré ».
+
+## L'historique {#historique}
+
+L'horloge, en haut à droite, ouvre l'**historique** : qui a travaillé sur le classeur, quand, et ce qui a été fait. Cliquez sur un moment : la feuille montre le classeur tel qu'il était alors, et encadre ce qui venait de changer. Quand un moment compte plusieurs gestes, ils se consultent un par un.
+
+![Le classeur tel qu'il était à un moment de l'historique](captures/calculer-historique.png)
+
+**Revenir à cette version** remet le classeur dans cet état, pour tout le monde. Rien n'est perdu : ce qu'il contenait reste dans l'historique, et « Annuler » le rétablit. L'historique remonte à un mois.
 
 ## Télécharger {#telecharger}
 

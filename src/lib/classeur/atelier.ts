@@ -12,7 +12,7 @@
  */
 import { Moteur } from "../calcul/moteur";
 import { Classeur, Feuille } from "./modele";
-import { appliquer, Effet, nommer, Op } from "./operations";
+import { appliquer, Contenu, Effet, nommer, Op } from "./operations";
 import { croiser } from "./recaler";
 import { cle } from "./refs";
 
@@ -68,6 +68,8 @@ export interface Conflit {
   l: number;
   c: number;
   auteur: string;
+  /** Vrai si c'est ma saisie qui est restée ; faux si c'est celle du collègue. */
+  mienne: boolean;
 }
 const GARDEES = 300;
 const ANNULATIONS = 200;
@@ -93,8 +95,10 @@ export class Atelier {
   private minuterie: ReturnType<typeof setTimeout> | undefined;
   /** Lignes reçues, avec leur auteur : l'écran signale les cases que les collègues viennent de changer. */
   surReception?: (l: LigneClasseur) => void;
-  /** Une de mes saisies a pris la place de celle d'un collègue, écrite au même moment. */
+  /** Un collègue et moi avons écrit au même moment, sans nous voir, dans les mêmes cases. */
   surConflit?: (c: Conflit[]) => void;
+  /** Qui a écrit quelle ligne, pour le dire en cas de conflit. */
+  private auteurs = new Map<number, string>();
 
   constructor(
     readonly cl: Classeur,
@@ -275,7 +279,7 @@ export class Atelier {
       }
       if (l.client === this.client && this.enVol?.envoi === l.envoi) {
         // Ma ligne revient : elle fait foi, telle que je l'ai recalée au fil des arrivées.
-        this.signaler(this.enVol, entre);
+        this.signaler(this.enVol.gestes, entre.filter((x) => !x.de.startsWith(`${this.client}:`)), true);
         if (recule) this.jouer(this.enVol.gestes, effets);
         this.faites.push({ id: l.id, de, gestes: this.enVol.gestes });
         this.enVol = null;
@@ -283,6 +287,7 @@ export class Atelier {
         let gestes = l.gestes;
         for (const x of entre) gestes = croiser(gestes, x.gestes).os;
         if (!this.calme) reculer();
+        if (l.client !== this.client) this.signaler(gestes, entre.filter((x) => x.de.startsWith(`${this.client}:`)), false, l.auteur);
         this.jouer(gestes, effets);
         this.faites.push({ id: l.id, de, gestes });
         let xs = gestes;
@@ -300,6 +305,7 @@ export class Atelier {
         this.retablir_ = this.recalerPile(this.retablir_, xs);
         this.surReception?.({ ...l, gestes: xs });
       }
+      this.auteurs.set(l.id, l.auteur);
       this.marque = l.id;
     }
     if (this.faites.length > GARDEES) this.faites = this.faites.slice(-GARDEES);
@@ -330,13 +336,21 @@ export class Atelier {
     }
     return r;
   }
-  private signaler(moi: Paquet, entre: LigneFaite[]): void {
+  /** §CLASSEUR-ATELIER-CONFLIT — Les cases que `gestes`, venus après, ont écrites par-dessus `entre` sans les avoir vues. */
+  private signaler(gestes: Op[], entre: LigneFaite[], mienne: boolean, auteur = ""): void {
     if (!this.surConflit || !entre.length) return;
-    const cases = new Set<string>();
-    const saisies = (g: Op) => (g.o === "cel" ? g.d.map(([l, c]) => `${g.f}:${cle(l, c)}`) : []);
-    for (const x of entre) x.gestes.flatMap(saisies).forEach((k) => cases.add(k));
-    const c = moi.gestes.flatMap((g) => (g.o === "cel" ? g.d.filter(([l, k]) => cases.has(`${g.f}:${cle(l, k)}`)).map(([l, k]) => ({ f: g.f, l, c: k, auteur: "" })) : []));
-    if (c.length) this.surConflit(c);
+    const avant = new Map<string, { t: string; auteur: string }>();
+    const texte = (x: Contenu | null) => JSON.stringify([x?.f ?? x?.v ?? null]);
+    for (const x of entre) for (const g of x.gestes) if (g.o === "cel") for (const [l, c, v] of g.d) avant.set(`${g.f}:${cle(l, c)}`, { t: texte(v), auteur: auteur || (this.auteurs.get(x.id) ?? "") });
+    const r: Conflit[] = [];
+    for (const g of gestes)
+      if (g.o === "cel")
+        for (const [l, c, v] of g.d) {
+          const x = avant.get(`${g.f}:${cle(l, c)}`);
+          // Deux fois la même chose : personne n'a rien perdu.
+          if (x && x.t !== texte(v)) r.push({ f: g.f, l, c, auteur: x.auteur, mienne });
+        }
+    if (r.length) this.surConflit(r);
   }
   arreter(): void {
     this.arrete = true;

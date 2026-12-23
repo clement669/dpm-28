@@ -53,6 +53,47 @@ async def calculer(page, w, aller, capturer):
     await capturer("calculer-regles")
 
 
+async def calculer_a_deux(navigateur):
+    """0.112.0 : le tableur à plusieurs. Deux postes du banc côte à côte ; on photographie le premier."""
+    page = await navigateur.new_page(viewport={"width": 2240, "height": 760}, locale="fr-FR", timezone_id="Europe/Paris", device_scale_factor=1)
+    import datetime
+    await page.clock.install(time=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=1))).replace(hour=10, minute=0, second=0, microsecond=0))
+    await page.goto(BANC + "?etat=complet&admin=oui&secteurs=oui&deux=oui")
+    await page.add_style_tag(content="#cadres { display: flex !important; } iframe { flex: 0 0 1100px !important; width: 1100px !important; height: 740px !important; }")
+    await page.wait_for_timeout(3000)
+    moi, elle = page.frame_locator("#widget"), page.frame_locator("#widget2")
+    for x in (moi, elle):
+        await x.locator("body").evaluate("() => { location.hash = '#/classeurs/1' }")
+        await x.locator(".grille").wait_for()
+    await page.wait_for_timeout(1800)
+    async def ecrire(x, a, t, fin=True):
+        await x.locator(".barre-formule__lieu").fill(a)
+        await x.locator(".barre-formule__lieu").press("Enter")
+        await page.wait_for_timeout(100)
+        await page.keyboard.type(t)
+        if fin:
+            await page.keyboard.press("Enter")
+    async def photo(nom):
+        await moi.locator("body").evaluate("() => window.scrollTo(0, 0)")
+        await page.mouse.move(2235, 755)
+        await page.wait_for_timeout(2000)
+        await page.locator("#widget").screenshot(path=str(SORTIE / f"{nom}.png"), animations="disabled")
+        print("capture :", nom)
+    await ecrire(elle, "E4", "75")
+    await page.wait_for_timeout(800)
+    await ecrire(moi, "E10", "80")
+    await page.wait_for_timeout(800)
+    await ecrire(moi, "H7", "À revoir", False)
+    await ecrire(elle, "H7", "À suivre", False)
+    await page.evaluate("() => ['widget', 'widget2'].forEach((i) => document.getElementById(i).contentDocument.querySelector('[aria-label=\"Valider la saisie\"]').click())")
+    await photo("calculer-plusieurs")
+    await moi.locator(".classeur-conflit [aria-label=Fermer]").click()
+    await moi.get_by_role("button", name="Historique").click()
+    await moi.locator(".histoire__moment").last.click()
+    await photo("calculer-historique")
+    await page.close()
+
+
 async def main():
     SORTIE.mkdir(parents=True, exist_ok=True)
     async with async_playwright() as p:
@@ -102,6 +143,7 @@ async def main():
         await ouvrir()
         if "calculer" in sys.argv:
             await calculer(page, w, aller, capturer)
+            await calculer_a_deux(navigateur)
             await navigateur.close()
             return
         await capturer("accueil")
@@ -454,6 +496,7 @@ async def main():
         except Exception as e:
             print("capture boite-rapprocher impossible :", e)
         await calculer(page, w, aller, capturer)
+        await calculer_a_deux(navigateur)
         # Version 0.26.0 : une liste partagée par une collègue (fictive).
         await aller("#/listes", 1200)
         await w.locator(".listes__lien", has_text="Écoles à relancer").click()

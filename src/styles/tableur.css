@@ -252,8 +252,36 @@ body:has(.classeur-ouvert) .tchat-bouton { transform: scale(0.64); transform-ori
 .choix-liste li.est-choisi { color: var(--text-action-high-blue-france); background: var(--background-action-low-blue-france); }
 .fenetre-tri__cle { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1fr) 2rem; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.875rem; }
 .fenetre-tri__cle .fr-select { margin: 0; }
+
+/* §STYLE-TABLEUR-PLUSIEURS — Version 0.112.0 : les collègues présents, l'historique, deux saisies au même moment. */
+.classeur-tete__presents { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-mention-grey); white-space: nowrap; }
+.classeur-tete__presents .fr-text--xs, .procedure-carte__presents .fr-text--xs, .procedure-carte__pied > .fr-text--xs { margin: 0; }
+.classeur-tete__presents .presents__qui { padding: 0; border-radius: 50%; cursor: pointer; }
+.classeur-tete__presents .avatar { box-shadow: 0 0 0 2px var(--couleur); }
+.classeur-tete__presents .presents__qui + .presents__qui { margin-left: 0.25rem; }
+.classeur-regard { display: flex; align-items: center; gap: 0.625rem; padding: 0.375rem 0.5rem 0.375rem 0.875rem; border-radius: 0.5rem; color: var(--text-default-info); background: var(--background-contrast-info); }
+.classeur-regard p { flex: 1; margin: 0; font-size: 0.875rem; line-height: 1.375rem; }
+.grille-collegue > span:empty { display: none; }
+.classeur-conflit { position: fixed; z-index: 40; left: 50%; bottom: 4.5rem; display: flex; align-items: center; gap: 0.75rem; width: max-content; max-width: min(46rem, calc(100vw - 3rem)); padding: 0.625rem 0.625rem 0.625rem 1rem; border: 1px solid var(--border-default-grey); border-left: 4px solid var(--border-plain-warning); border-radius: 0.5rem; background: var(--background-overlap-grey); filter: drop-shadow(var(--overlap-shadow)); transform: translateX(-50%); }
+.classeur-conflit p { margin: 0; font-size: 0.875rem; line-height: 1.375rem; }
+.classeur-conflit .fr-btn { flex-shrink: 0; }
+.histoire, .histoire__detail { margin: 0; padding: 0; list-style: none; }
+.histoire > li, .histoire__detail > li { padding: 0; }
+.histoire__jour { margin: 0.75rem 0 0.25rem; font-size: 0.8125rem; font-weight: 700; line-height: 1.25rem; }
+.histoire__jour::first-letter { text-transform: uppercase; }
+.histoire__moment { display: flex; align-items: flex-start; gap: 0.625rem; width: 100%; padding: 0.5rem; border-radius: 0.5rem; text-align: left; }
+.histoire__moment > span:last-child { flex: 1; min-width: 0; font-size: 0.875rem; line-height: 1.25rem; }
+.histoire__heure { float: right; font-size: 0.75rem; color: var(--text-mention-grey); }
+.histoire__quoi { display: block; font-size: 0.8125rem; color: var(--text-mention-grey); overflow-wrap: anywhere; }
+.histoire button[aria-pressed="true"] { background: var(--background-open-blue-france); }
+.histoire__detail { margin: 0.125rem 0 0.375rem 1.125rem; border-left: 1px solid var(--border-default-grey); }
+.histoire__detail button { display: flex; gap: 0.5rem; width: 100%; padding: 0.25rem 0.5rem 0.25rem 0.75rem; font-size: 0.8125rem; line-height: 1.25rem; text-align: left; overflow-wrap: anywhere; }
+.histoire__detail button > span { flex-shrink: 0; color: var(--text-mention-grey); }
+.histoire__fin { padding: 0.75rem 0.5rem !important; font-size: 0.8125rem; line-height: 1.25rem; color: var(--text-mention-grey); }
+@media (max-width: 75rem) { .classeur-tete__presents .fr-text--xs { display: none; } }
+
 @media (prefers-reduced-motion: reduce) { .volet-tableur, .grille-eclair, .classeur-ouvert__attente > span { animation: none; } .grille-collegue { transition: none; } }
-@media print { .classeur-tete, .ruban-tableur, .barre-formule, .pied-tableur, .volet-tableur { display: none !important; } }
+@media print { .classeur-tete, .ruban-tableur, .barre-formule, .pied-tableur, .volet-tableur, .classeur-regard, .classeur-conflit { display: none !important; } }
 
 /* §STYLE-TABLEUR-OPAQUE — Sur la feuille blanche, le verre des bulles deviendrait gris en thème sombre et l'on n'y lirait plus rien. */
 body:has(.classeur-ouvert) :is(.bulle-flottante, .sous-champ) { background-color: var(--background-overlap-grey); background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; }

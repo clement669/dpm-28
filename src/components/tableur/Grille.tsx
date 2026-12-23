@@ -18,7 +18,7 @@ import { Conditionnel } from "../../lib/classeur/conditionnel";
 import { etendue } from "../../lib/classeur/modele";
 import { fusionEn, utile } from "../../lib/classeur/parcourir";
 import { depuisTexte, lireHtml, marqueDe } from "../../lib/classeur/pressePapiers";
-import { adresse, Axe, COLONNES_MAX, dansPlage, ecrirePlage, lettres, LIGNES_MAX, Plage } from "../../lib/classeur/refs";
+import { adresse, Axe, COLONNES_MAX, dansPlage, decalerIndice, ecrirePlage, lettres, LIGNES_MAX, Plage } from "../../lib/classeur/refs";
 import type { Case, Session } from "../../lib/classeur/session";
 import { Cases, Quadrillage, Volet } from "./Cases";
 import { ChampFormule, COULEURS_REF } from "./ChampFormule";
@@ -139,10 +139,40 @@ export const Grille = forwardRef<PriseGrille, {
   const cible = s.saisie?.pointee?.f === s.feuille ? s.saisie.pointee.tete : s.tete;
   const montrerRef = useRef(montrer);
   montrerRef.current = montrer;
+  // §GRILLE-VUE-STABLE — Version 0.112.0 : un collègue insère des lignes plus haut ? Ce que je lis ne bouge pas.
+  const haut = useRef({ l: 0, dy: 0, c: 0, dx: 0 });
+  const bouge = useRef(s.bouge);
+  const recu = useRef(false);
   useLayoutEffect(() => {
+    const e = cadre.current;
+    if (!e) return;
+    recu.current = bouge.current !== s.bouge && s.bouge.n > 0;
+    if (recu.current) {
+      let { l, c } = haut.current;
+      for (const g of s.bouge.gestes) {
+        const i = decalerIndice(g.axe === "l" ? l : c, g);
+        if (g.axe === "l") l = i < 0 ? g.a : i;
+        else c = i < 0 ? g.a : i;
+      }
+      // Tout en haut, on y reste : la ligne ajoutée en tête doit se voir.
+      if (l !== haut.current.l && e.scrollTop > 0) e.scrollTop = el.debut(l) - hF + haut.current.dy;
+      if (c !== haut.current.c && e.scrollLeft > 0) e.scrollLeft = ec.debut(c) - wF + haut.current.dx;
+    }
+    bouge.current = s.bouge;
+  }, [s, s.bouge]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    if (recu.current) return;
     if (gesteRef.current?.t === "remplir") return;
     montrerRef.current(s.entier === "c" || s.entier === "tout" ? -1 : cible.l, s.entier === "l" || s.entier === "tout" ? -1 : cible.c);
   }, [cible.l, cible.c, s.feuille, s.entier]);
+  useLayoutEffect(() => {
+    const e = cadre.current;
+    recu.current = false;
+    if (!e) return;
+    const l = el.a(hF + e.scrollTop);
+    const c = ec.a(wF + e.scrollLeft);
+    haut.current = { l, dy: hF + e.scrollTop - el.debut(l), c, dx: wF + e.scrollLeft - ec.debut(c) };
+  });
   // Changer de feuille repart de l'endroit où l'on était : le défilement suit la case.
   useLayoutEffect(() => {
     const e = cadre.current;

@@ -18,7 +18,7 @@ import { lireClasseur, menage, photographier, secondes } from "../technique/clas
 /** Une photo dès que cinquante lignes de journal se sont accumulées, ou une minute après le dernier geste. */
 const PHOTO_LIGNES = 50;
 const PHOTO_CALME_MS = 60_000;
-/** Sans mise à jour en direct, on relit le journal à ce rythme. */
+/** Sans mise à jour en direct, on relit le journal à ce rythme ; avec elle, quatre fois moins souvent, par sûreté. */
 const SECOURS_MS = 5_000;
 
 export interface ClasseurOuvert {
@@ -101,11 +101,13 @@ export function useClasseurOuvert(fiche: FicheClasseur): ClasseurOuvert {
           window.clearTimeout(calme);
           calme = window.setTimeout(() => void photo_(false), depuis >= PHOTO_LIGNES ? 2000 : PHOTO_CALME_MS);
         });
-        const desabonner = magasin.current.surDirect((c) => {
-          if (c.startsWith(`${cle}:`)) void a.recevoir();
-        });
+        // Deux avis rapprochés n'en font qu'un, au nom du dernier : quel que soit le nom, on regarde. La lecture est minuscule.
+        const desabonner = magasin.current.surDirect(() => void a.recevoir());
+        let tours = 0;
         const secours = window.setInterval(() => {
-          if (document.visibilityState === "visible" && !magasin.current.enDirect) void a.recevoir();
+          if (document.visibilityState !== "visible") return;
+          tours += 1;
+          if (!magasin.current.enDirect || tours % 4 === 0) void a.recevoir();
         }, SECOURS_MS);
         const partir = () => {
           s.valider();

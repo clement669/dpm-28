@@ -6,6 +6,20 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.112.0 — Calculer à plusieurs (23 décembre 2026)
+
+- Quatrième étape de la suite bureautique : un classeur s'écrit **à plusieurs, en même temps**. Les collègues présents
+  sont en haut, leur case est encadrée à leur prénom, ce qu'ils changent s'éclaire un instant (§CLASSEUR-PRESENCE).
+- **Lignes insérées, supprimées ou triées pendant qu'on écrit** : la sélection, la saisie en cours et ses formules suivent
+  leurs cases, et la vue ne saute pas (§CLASSEUR-SESSION-SUIVRE, §GRILLE-VUE-STABLE).
+- **Deux saisies au même endroit au même moment** : la dernière reste, les deux personnes sont prévenues, l'autre
+  saisie est dans l'historique (§CLASSEUR-ATELIER-CONFLIT).
+- **Historique** : qui a fait quoi, par moments de travail ; le classeur se revoit tel qu'il était, et l'on peut y revenir
+  pour tout le monde, retour lui-même annulable (§CLASSEUR-HISTORIQUE, §TABLEUR-HISTORIQUE).
+- Corrigé : rouvrir une case puis en sortir sans rien changer remettait l'ancien contenu si un collègue l'avait modifiée
+  entre-temps. Une présence s'efface dès le départ du collègue, y compris dans les documents.
+- Logiciel pour Windows : 0.14.53. Rien de plus à faire dans Grist que pour la 0.111.0.
+
 ## 0.111.0 — Calculer, le tableur de l'équipe (23 décembre 2026)
 
 - Troisième étape de la suite bureautique : **Calculer** (menu Écrire, ou onglet **Classeurs** à côté des documents,

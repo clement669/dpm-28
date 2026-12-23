@@ -5,21 +5,28 @@
  * §CLASSEURS-PAGE — Version 0.111.0 : « Calculer », le tableur de l'équipe. La liste des classeurs (à côté de celle
  * des documents), un classeur neuf (vide, d'après un modèle, ou depuis un fichier Excel), et le classeur ouvert.
  */
-import { FormEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { CSSProperties, FormEvent, ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { BoutonAide } from "../components/Aide";
+import { Avatar } from "../components/Avatar";
 import { ChampTexte } from "../components/ChampTexte";
 import { Fenetre } from "../components/Fenetre";
 import { OngletsEcrits } from "../components/OngletsEcrits";
+import type { Curseur } from "../components/tableur/Grille";
+import { Regard, VoletHistorique } from "../components/tableur/Historique";
 import { Entree, MenuTableur } from "../components/tableur/Menu";
 import { Tableur } from "../components/tableur/Tableur";
 import { useMagasin } from "../donnees/magasin";
 import { useClasseurOuvert } from "../hooks/useClasseurOuvert";
+import { usePresenceClasseur, usePresencesClasseurs } from "../hooks/usePresenceClasseur";
 import { nomAgent, trouverAgent } from "../lib/agents";
-import type { EtatAtelier } from "../lib/classeur/atelier";
+import type { EtatAtelier, Vue } from "../lib/classeur/atelier";
+import { revenirA } from "../lib/classeur/historique";
 import { classeurVide } from "../lib/classeur/modele";
-import type { Session } from "../lib/classeur/session";
-import type { FicheClasseur } from "../lib/classeurs";
+import { adresse } from "../lib/classeur/refs";
+import { Session } from "../lib/classeur/session";
+import { FicheClasseur, PresenceClasseur, presentsSur } from "../lib/classeurs";
 import { horodatage } from "../lib/dates";
+import { couleurCurseur } from "../lib/procedures";
 import { lienVers } from "../navigation";
 import { classeursPrets, contenuActuel, creerClasseur } from "../technique/classeurs";
 import { CASES_CONSEILLEES, ClasseurImporte, EXTENSIONS_CLASSEUR, exporterClasseur, importerClasseur, telechargerOrigine } from "../technique/echangesClasseur";
@@ -54,6 +61,8 @@ function ListeClasseurs() {
   const [survol, setSurvol] = useState(false);
   const lecture = Boolean(m.enTantQue) || Boolean(m.horsLigne);
   useEffect(() => void classeursPrets().then(setPrets, () => setPrets(true)), []);
+  const presences = usePresencesClasseurs(prets === true);
+  const maintenant = Math.floor(Date.now() / 1000);
   const qui = (email: string) => nomAgent(trouverAgent(m.agents, email)) || email;
   const existants = m.classeurs.filter((c) => !c.archivee);
   const nbModeles = existants.filter((c) => c.nature === "Modèle").length;
@@ -108,16 +117,25 @@ function ListeClasseurs() {
         </div>
       ) : (
         <ul className="procedures-liste">
-          {vus.map((c) => (
+          {vus.map((c) => {
+            const ici = presentsSur(presences, c.id, "", maintenant);
+            return (
             <li key={c.id} className="procedure-carte">
               <h2 className="procedure-carte__titre"><a href={lienVers({ page: "classeurs", id: c.id })}>{c.titre || "Sans titre"}</a></h2>
               <p className="procedure-carte__resume">{c.feuilles.slice(0, 4).join(" · ")}{c.feuilles.length > 4 ? ` et ${c.feuilles.length - 4} autres feuilles` : ""}</p>
               <div className="procedure-carte__pied">
                 <span className="texte-discret fr-text--xs">Modifié {horodatage(c.modifieeLe || c.creeLe)}{c.modifieePar ? ` par ${qui(c.modifieePar)}` : ""}</span>
                 {c.nature === "Modèle" && !lecture && !c.archivee && <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary classeurs__utiliser" onClick={() => setNouveau({ modele: c.id })}>Utiliser</button>}
+                {ici.length > 0 && (
+                  <span className="procedure-carte__presents" title={`Sur ce classeur en ce moment : ${ici.map((x) => qui(x.email)).join(", ")}`}>
+                    <span className="presents">{ici.slice(0, 3).map((x) => <Avatar key={x.id} nom={qui(x.email)} email={x.email} taille="sm" />)}</span>
+                    <span className="fr-text--xs">en cours</span>
+                  </span>
+                )}
               </div>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
       <p className="fr-mt-3w">
@@ -240,10 +258,93 @@ function PageClasseur({ c }: { c: FicheClasseur }) {
     );
   return <div className="classeur-ouvert">{session ? <Ouvert c={c} s={session} /> : <><TeteClasseur c={c} /><div className="classeur-ouvert__attente" role="status"><span className="fr-icon-refresh-line" aria-hidden="true" /> Ouverture du classeur…</div></>}</div>;
 }
+/** §CLASSEURS-A-PLUSIEURS — Version 0.112.0 : les collègues présents, leurs cases, l'historique et le retour en arrière. */
 function Ouvert({ c, s }: { c: FicheClasseur; s: Session }) {
   const m = useMagasin();
-  return <><TeteClasseur c={c} s={s} /><Tableur s={s} moi={nomAgent(m.moi) || m.session.email} /></>;
+  useSyncExternalStore(s.abonner, s.lireVersion);
+  const { presents, eclairs, conflit, oublierConflit } = usePresenceClasseur(c.id, s);
+  const [histoire, setHistoire] = useState(false);
+  const [regard, setRegard] = useState<{ r: Regard; s: Session } | null>(null);
+  const [revenir, setRevenir] = useState(false);
+  const agent = (email: string) => trouverAgent(m.agents, email);
+  const qui = (email: string) => nomAgent(agent(email)) || email || "Un collègue";
+  const prenom = (email: string) => agent(email)?.prenom || qui(email);
+  const montree = regard?.s ?? s;
+
+  const regarder = (r: Regard | null) => {
+    if (!r) return setRegard(null);
+    const lue = new Session(r.atelier);
+    lue.lectureSeule = true;
+    // On regarde la même feuille, sauf si rien n'y a changé : alors, celle du premier changement.
+    const ou = r.touche.find((x) => x.f === montree.feuille) ?? r.touche[0];
+    lue.aller(ou?.f ?? montree.feuille, ou && { l: ou.plage.l1, c: ou.plage.c1 });
+    setRegard({ r, s: lue });
+  };
+  const fermer = () => {
+    setHistoire(false);
+    setRegard(null);
+  };
+  const reprendre = () => {
+    if (!regard) return;
+    s.faire(revenirA(s.a.cl, regard.r.cl), `Retour au classeur du ${regard.r.quand}`);
+    setRevenir(false);
+    fermer();
+    s.dire("Le classeur est revenu à ce moment. « Annuler » rétablit ce qu'il y avait avant.", "info");
+  };
+  const curseurs: Curseur[] = regard
+    ? regard.r.touche.filter((x) => x.f === regard.s.feuille).slice(0, 80).map((x, i) => ({ cle: `t${i}`, nom: "", couleur: "#b34000", plage: x.plage }))
+    : presents.flatMap((p) => (p.vue && p.vue.f === s.feuille ? [{ cle: p.client, nom: prenom(p.email), couleur: couleurCurseur(p.email), plage: plageDeVue(p.vue) }] : []));
+  const allerVoir = (p: PresenceClasseur) => p.vue && s.a.feuille(p.vue.f) && s.valider() && s.aller(p.vue.f, { l: p.vue.l, c: p.vue.c });
+  const x = conflit?.[0];
+  return (
+    <>
+      <TeteClasseur c={c} s={s} histoire={histoire} onHistoire={() => (histoire ? fermer() : s.valider() && setHistoire(true))}>
+        {presents.length > 0 && (
+          <span className="classeur-tete__presents" aria-live="polite">
+            <span className="presents">
+              {presents.slice(0, 5).map((p) => (
+                <button key={p.client} type="button" className="presents__qui" style={{ "--couleur": couleurCurseur(p.email) } as CSSProperties} title={`${qui(p.email)} est aussi sur ce classeur${p.vue ? `, en ${adresse(p.vue.l, p.vue.c)}${p.vue.f !== s.feuille ? ` de « ${s.a.feuille(p.vue.f)?.nom ?? "?"} »` : ""}. Cliquez pour y aller.` : "."}`} onClick={() => allerVoir(p)}>
+                  <Avatar nom={qui(p.email)} email={p.email} taille="sm" />
+                </button>
+              ))}
+            </span>
+            <span className="fr-text--xs">{presents.length === 1 ? `${prenom(presents[0].email)} est là aussi` : `${presents.length} collègues`}</span>
+          </span>
+        )}
+      </TeteClasseur>
+      {regard && (
+        <div className="classeur-regard" role="status">
+          <span className="fr-icon-time-line fr-icon--sm" aria-hidden="true" />
+          <p>Le classeur <strong>{regard.r.quand}</strong>. Lecture seule ; ce qui venait de changer est encadré.</p>
+          {!s.lectureSeule && <button type="button" className="fr-btn fr-btn--sm" onClick={() => setRevenir(true)}>Revenir à cette version</button>}
+          <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={() => setRegard(null)}>Retour au présent</button>
+        </div>
+      )}
+      <Tableur s={montree} moi={nomAgent(m.moi) || m.session.email} curseurs={curseurs} eclairs={regard ? undefined : eclairs.filter((e) => e.f === s.feuille)}
+        volet={histoire ? <VoletHistorique c={c} marque={s.a.marque} qui={qui} regard={regard?.r ?? null} onRegard={regarder} onFermer={fermer} /> : undefined} onVoletFerme={fermer} />
+      {x && !regard && (
+        <div className="classeur-conflit" role="alert">
+          <p>
+            <strong>{prenom(x.auteur)} et vous avez écrit en même temps</strong> en {adresse(x.l, x.c)}{conflit!.length > 1 ? ` et dans ${conflit!.length - 1} autre${conflit!.length > 2 ? "s" : ""} case${conflit!.length > 2 ? "s" : ""}` : ""}.{" "}
+            {x.mienne ? "Votre saisie est restée ; la sienne est dans l'historique." : "Sa saisie est restée ; la vôtre est dans l'historique."}
+          </p>
+          <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary" onClick={() => { if (s.valider() && s.a.feuille(x.f)) s.aller(x.f, { l: x.l, c: x.c }); oublierConflit(); }}>Voir la case</button>
+          <button type="button" className="ruban__bouton fr-icon-close-line fr-icon--sm" title="Fermer" aria-label="Fermer" onClick={oublierConflit} />
+        </div>
+      )}
+      {revenir && regard && (
+        <Fenetre titre="Revenir à cette version ?" onFermer={() => setRevenir(false)}>
+          <p>Le classeur redeviendra ce qu'il était {regard.r.quand}, <strong>pour tout le monde</strong>. Rien n'est perdu : ce qu'il contient maintenant reste dans l'historique, et « Annuler » (Ctrl Z) le rétablit.</p>
+          <div className="fenetre__actions">
+            <button type="button" className="fr-btn fr-btn--secondary" onClick={() => setRevenir(false)}>Annuler</button>
+            <button type="button" className="fr-btn" onClick={reprendre}>Revenir à cette version</button>
+          </div>
+        </Fenetre>
+      )}
+    </>
+  );
 }
+const plageDeVue = (v: Vue) => ({ l1: Math.min(v.l, v.l2 ?? v.l), c1: Math.min(v.c, v.c2 ?? v.c), l2: Math.max(v.l, v.l2 ?? v.l), c2: Math.max(v.c, v.c2 ?? v.c) });
 
 const ETATS: Record<EtatAtelier, [string, string, string]> = {
   "à jour": ["Enregistré", "etat-edition--ok", "fr-icon-check-line"],
@@ -252,7 +353,7 @@ const ETATS: Record<EtatAtelier, [string, string, string]> = {
   erreur: ["Non enregistré", "etat-edition--alerte", "fr-icon-error-warning-line"],
 };
 const rien = () => () => undefined;
-function TeteClasseur({ c, s }: { c: FicheClasseur; s?: Session }) {
+function TeteClasseur({ c, s, histoire, onHistoire, children }: { c: FicheClasseur; s?: Session; histoire?: boolean; onHistoire?: () => void; children?: ReactNode }) {
   const m = useMagasin();
   useSyncExternalStore(s?.abonner ?? rien, s?.lireVersion ?? (() => 0));
   const [menu, setMenu] = useState<HTMLElement | null>(null);
@@ -288,7 +389,9 @@ function TeteClasseur({ c, s }: { c: FicheClasseur; s?: Session }) {
       {c.archivee && <span className="fr-badge fr-badge--sm fr-badge--no-icon">Retiré</span>}
       {etat && <span className={`etat-edition ${lecture ? "" : etat[1]}`} role="status" title={s.a.erreur || undefined}><span className={`${lecture ? "fr-icon-eye-line" : etat[2]} fr-icon--sm`} aria-hidden="true" /> {occupe || (lecture ? "Lecture seule" : etat[0])}</span>}
       <div className="classeur-tete__actions">
+        {children}
         <BoutonAide cible="calculer" />
+        <button type="button" className="ruban__bouton fr-icon-time-line fr-icon--sm" disabled={!s} aria-pressed={Boolean(histoire)} title="Historique : qui a changé quoi, et revenir en arrière" aria-label="Historique" onClick={onHistoire} />
         <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-icon-file-download-line fr-btn--icon-left" disabled={!s || Boolean(occupe)} aria-haspopup="menu" aria-expanded={Boolean(menu)} onClick={(e) => setMenu(menu ? null : e.currentTarget)}>Fichier</button>
       </div>
       {menu && s && <MenuTableur ancre={menu} titre="Fichier" entrees={entrees} largeur={19} onFermer={() => setMenu(null)} />}

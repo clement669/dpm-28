@@ -15,7 +15,8 @@ import { Cellule, CritereFiltre, Dim, estErreur, etendue, Feuille, MiseEnForme, 
 import { Allure, allureDe, Bords, estColonnes, estLignes, Op } from "./operations";
 import { aDesTitres, avecFusions, fusionEn, pleine, region, sansTotal, sauter, utile, valeurDe } from "./parcourir";
 import { Colle, coller, Copie, copier, FaconColler } from "./pressePapiers";
-import { adresse, Axe, cle, COLONNES_MAX, dansPlage, ecrirePlage, lettres, LIGNES_MAX, Plage, seCroisent } from "./refs";
+import { adresse, Axe, cle, COLONNES_MAX, dansPlage, decalerIndice, decalerPlage, ecrirePlage, lettres, LIGNES_MAX, Plage, seCroisent } from "./refs";
+import { formule, place } from "./recaler";
 import { remplir } from "./remplir";
 import { lireSaisie } from "./saisie";
 import { CleDeTri, filtrer, refusTri, trier } from "./trierFiltrer";
@@ -35,6 +36,8 @@ export interface EnSaisie {
   dans: "case" | "barre";
   /** On vient de taper directement : les flèches valident. Après F2 ou un clic, elles déplacent le curseur. */
   tapee: boolean;
+  /** Ce que contenait la case en y entrant : ressortir sans rien changer n'efface pas ce qu'un collègue y a mis depuis. */
+  depart: string;
   /** La plage pointée à la souris ou aux flèches, encore remplaçable. */
   pointee?: { de: number; a: number; f: string; ancre: Case; tete: Case };
 }
@@ -47,6 +50,14 @@ export type Sens = "bas" | "haut" | "droite" | "gauche" | null;
 const plageDe = (a: Case, b: Case): Plage => ({ l1: Math.min(a.l, b.l), c1: Math.min(a.c, b.c), l2: Math.max(a.l, b.l), c2: Math.max(a.c, b.c) });
 const borner = (x: number, max: number) => Math.min(Math.max(0, x), max);
 const nombreDe = (n: number, un: string, plusieurs = `${un}s`) => `${n} ${n > 1 ? plusieurs : un}`;
+
+/** Une formule en cours de frappe, en français, après le geste d'un collègue. Incomplète ou bizarre, elle reste telle quelle. */
+function traduire(t: string, f: string, g: Op): string {
+  const interne = depuisFrancais(t);
+  if (versFrancais(interne).toUpperCase() !== t.toUpperCase()) return t;
+  const neuf = formule(interne, f, g);
+  return neuf === interne ? t : versFrancais(neuf);
+}
 
 /** Le contenu d'une case comme on le retaperait : la formule en français, une date en date, un nombre en entier. */
 export function textePourSaisir(x: Cellule | undefined): string {
@@ -93,6 +104,8 @@ export class Session {
   private abonnes = new Set<() => void>();
   private detacher: () => void;
   private guides: { cle: string; g: Guide } | null = null;
+  /** Lignes et colonnes que des collègues viennent d'insérer ou de supprimer : la grille garde sa vue en place. */
+  bouge: { n: number; gestes: Extract<Op, { o: "dec" }>[] } = { n: 0, gestes: [] };
 
   constructor(readonly a: Atelier) {
     this.feuille = (a.cl.feuilles.find((f) => !f.etat) ?? a.cl.feuilles[0]).id;
@@ -121,6 +134,61 @@ export class Session {
     }
     if (this.saisie && !this.a.feuille(this.saisie.f)) this.saisie = null;
     this.changer();
+  }
+  /**
+   * §CLASSEUR-SESSION-SUIVRE — Version 0.112.0 : un collègue a inséré, supprimé, trié ou déplacé des cases. Ma
+   * sélection, ma copie et surtout ma saisie en cours restent sur les mêmes cases, où qu'elles soient allées.
+   * `qui` : son nom, pour le dire si la ligne que je remplissais n'existe plus.
+   */
+  recevoir(gestes: Op[], qui: string): void {
+    const decs = gestes.filter((g) => g.o === "dec");
+    const suivre = (f: string, x: Case): Case =>
+      decs.reduce((y, d) => {
+        if (d.f !== f) return y;
+        const i = decalerIndice(y[d.axe], d);
+        return { ...y, [d.axe]: i < 0 ? Math.max(0, d.a) : Math.min(i, (d.axe === "l" ? LIGNES_MAX : COLONNES_MAX) - 1) };
+      }, x);
+    const plage = (f: string, p: Plage) => decs.reduce<Plage | null>((q, d) => (q && d.f === f ? decalerPlage(q, d) : q), p);
+    if (decs.length) {
+      this.ancre = suivre(this.feuille, this.ancre);
+      this.tete = suivre(this.feuille, this.tete);
+      this.autres = this.autres.flatMap((p) => plage(this.feuille, p) ?? []);
+      if (this.garder) this.garder = plage(this.feuille, this.garder);
+      this.lieux.forEach((x, f) => this.lieux.set(f, { ancre: suivre(f, x.ancre), tete: suivre(f, x.tete) }));
+      if (this.copie) {
+        const p = plage(this.copie.feuille, this.copie.plage);
+        this.copie = p && { ...this.copie, plage: p };
+      }
+      const ici = decs.filter((d) => d.f === this.feuille);
+      if (ici.length) this.bouge = { n: this.bouge.n + 1, gestes: ici };
+    }
+    const s = this.saisie;
+    if (!s) return;
+    let x: { f: string; l: number; c: number } | null = s;
+    let { texte, curseur } = s;
+    let pointee = s.pointee;
+    for (const g of gestes) {
+      if (!x) break;
+      const p = place(x.f, x.l, x.c, g);
+      if (texte.startsWith("=")) {
+        const neuf = traduire(texte, x.f, g);
+        if (neuf !== texte) {
+          // Le curseur reste derrière les mêmes signes : on traduit aussi ce qui le précède.
+          curseur = curseur >= texte.length ? neuf.length : Math.min(neuf.length, traduire(texte.slice(0, curseur), x.f, g).length);
+          texte = neuf;
+          pointee = undefined;
+        }
+      }
+      x = p && { f: p.f, l: p.l, c: p.c };
+    }
+    if (!x || gestes.some((g) => g.o === "feuMoins" && g.f === s.f)) {
+      this.saisie = null;
+      if (s.texte !== s.depart) this.dire(`${qui} vient de supprimer la case que vous remplissiez. Vous y aviez écrit : ${s.texte}`);
+      return;
+    }
+    if (x.f === s.f && x.l === s.l && x.c === s.c && texte === s.texte) return;
+    if (this.feuille === s.f && (x.l !== s.l || x.c !== s.c) && !decs.length) this.ancre = this.tete = { l: x.l, c: x.c };
+    this.saisie = { ...s, ...x, texte, curseur, pointee };
   }
   dire(texte: string, genre: Message["genre"] = "erreur"): void {
     this.message = texte ? { texte, genre, n: (this.message?.n ?? 0) + 1 } : null;
@@ -324,7 +392,7 @@ export class Session {
     const { l, c } = this.venueDe ?? this.ancre;
     if (this.venueDe) this.choisir({ l, c });
     const t = texte ?? this.texteBarre;
-    this.saisie = { f: this.feuille, l, c, texte: t, curseur: curseur ?? t.length, dans, tapee: texte !== null };
+    this.saisie = { f: this.feuille, l, c, texte: t, curseur: curseur ?? t.length, dans, tapee: texte !== null, depart: this.texteBarre };
     this.message = null;
     this.changer();
   }
@@ -389,7 +457,7 @@ export class Session {
       return true;
     }
     const avant = textePourSaisir(f.cel.get(cle(s.l, s.c)));
-    if (s.texte === avant && !partout) {
+    if ((s.texte === avant || s.texte === s.depart) && !partout) {
       this.abandonner();
       return true;
     }

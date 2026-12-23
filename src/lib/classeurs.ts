@@ -6,7 +6,7 @@
  * d'emballer son contenu dans des cases de texte de Grist. Lecture et écriture : §CLASSEURS-RANGEMENT.
  */
 import { strFromU8, strToU8, gunzipSync, gzipSync } from "fflate";
-import type { Presence } from "./procedures";
+import { Presence, presencesActives } from "./procedures";
 import type { LigneClasseur, LigneFaite, Vue } from "./classeur/atelier";
 import type { Op } from "./classeur/operations";
 import type { ClasseurSerie } from "./classeur/serie";
@@ -124,4 +124,9 @@ export function versPresenceClasseur(l: Brute): PresenceClasseur {
     /* sans case choisie */
   }
   return { id: l.id, classeur: n(l.Classeur), email: t(l.Email), client: t(l.Client), moment: n(l.Moment), vue };
+}
+/** Les collègues présents sur un classeur en ce moment, une fois chacun ; `monClient` : l'onglet à ne pas compter. */
+export function presentsSur(toutes: PresenceClasseur[], classeur: number, monClient: string, maintenant: number): PresenceClasseur[] {
+  const ici = new Map(toutes.map((p) => [p.id, p]));
+  return presencesActives(toutes.map((p) => ({ ...p, procedure: p.classeur, ancre: 0, tete: 0, version: 0 })), classeur, monClient, maintenant).map((p) => ici.get(p.id)!);
 }

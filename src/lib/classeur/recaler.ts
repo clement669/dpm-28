@@ -14,13 +14,13 @@
 import { recopier, suivreDecalage, suivreDeplacement, suivreFeuille } from "./jetons";
 import { Cellule } from "./modele";
 import { Contenu, Op, Reglages } from "./operations";
-import { dansPlage, Decalage, decalerIndice, decalerPlage, Plage } from "./refs";
+import { COLONNES_MAX, dansPlage, Decalage, decalerIndice, decalerPlage, LIGNES_MAX, Plage } from "./refs";
 
 const AILLEURS = "\u0001";
 const bouge = (x: Op) => x.o === "dec" || x.o === "tri" || x.o === "dep" || x.o === "feuNom" || x.o === "feuMoins";
 
 /** Une formule écrite dans la feuille `f`, après le geste `x`. */
-function formule(t: string, f: string, x: Op): string {
+export function formule(t: string, f: string, x: Op): string {
   switch (x.o) {
     case "dec":
       return suivreDecalage(t, x, x.nom ?? AILLEURS, f === x.f ? (x.nom ?? AILLEURS) : AILLEURS);
@@ -37,7 +37,7 @@ function formule(t: string, f: string, x: Op): string {
   }
 }
 /** Où va la case (l, c) de la feuille `f` après `x` ; null si elle a disparu. `dl` : de combien sa ligne a bougé (tri). */
-function place(f: string, l: number, c: number, x: Op): { f: string; l: number; c: number; dl: number } | null {
+export function place(f: string, l: number, c: number, x: Op): { f: string; l: number; c: number; dl: number } | null {
   const ici = { f, l, c, dl: 0 };
   if (!("f" in x) || x.f !== f) return ici;
   if (x.o === "dec") {
@@ -215,4 +215,52 @@ export function croiser(os: Op[], xs: Op[]): { os: Op[]; xs: Op[] } {
     suite = neuve;
   }
   return { os: sortie, xs: suite };
+}
+
+/**
+ * §CLASSEUR-RECALER-TOUCHE — Version 0.112.0 : les cases qu'un geste a changées, là où elles sont une fois le geste
+ * passé. Pour montrer d'un éclair ce qu'un collègue vient de faire, et ce que contient une ligne de l'historique.
+ */
+export function touchees(gestes: Op[]): { f: string; plage: Plage }[] {
+  let r: { f: string; plage: Plage }[] = [];
+  const tout = { l1: 0, c1: 0, l2: LIGNES_MAX - 1, c2: COLONNES_MAX - 1 };
+  for (const g of gestes) {
+    // Ce qui a été montré avant se décale avec les gestes d'après.
+    if (g.o === "dec") r = r.flatMap((x) => (x.f === g.f ? plages([x.plage], g).map((plage) => ({ f: x.f, plage })) : [x]));
+    switch (g.o) {
+      case "cel":
+      case "pos":
+      case "stys": {
+        // Quelques cases éparses se montrent une à une ; un bloc, d'un seul tenant.
+        if (g.d.length <= 12) for (const [l, c] of g.d) r.push({ f: g.f, plage: { l1: l, c1: c, l2: l, c2: c } });
+        else {
+          const p = { l1: LIGNES_MAX, c1: COLONNES_MAX, l2: 0, c2: 0 };
+          for (const [l, c] of g.d) Object.assign(p, { l1: Math.min(p.l1, l), c1: Math.min(p.c1, c), l2: Math.max(p.l2, l), c2: Math.max(p.c2, c) });
+          r.push({ f: g.f, plage: p });
+        }
+        break;
+      }
+      case "sty":
+        r.push(...g.p.map((plage) => ({ f: g.f, plage })));
+        break;
+      case "note":
+        r.push({ f: g.f, plage: { l1: g.l, c1: g.c, l2: g.l, c2: g.c } });
+        break;
+      case "dec":
+        if (g.n > 0) r.push({ f: g.f, plage: g.axe === "l" ? { ...tout, l1: g.a, l2: g.a + g.n - 1 } : { ...tout, c1: g.a, c2: g.a + g.n - 1 } });
+        break;
+      case "dep":
+        r.push({ f: g.f2, plage: { l1: g.l, c1: g.c, l2: g.l + g.p.l2 - g.p.l1, c2: g.c + g.p.c2 - g.p.c1 } });
+        break;
+      case "tri":
+      case "fus":
+        r.push({ f: g.f, plage: g.p });
+    }
+  }
+  // Une même case écrite dix fois ne clignote qu'une fois.
+  const vues = new Set<string>();
+  return r.filter((x) => {
+    const k = `${x.f}|${Object.values(x.plage).join()}`;
+    return !vues.has(k) && vues.add(k);
+  });
 }

@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1446 repères, en 167 domaines.
+1461 repères, en 168 domaines.
 
 ## ACADEMIE
 
@@ -166,6 +166,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BANC-BALAYAGE` | 0.82.0 (passe qualité) : faire le tour de toutes les pages et en rapporter ce qui cloche. | `outils/banc/balayage.py` |
 | `§BANC-BRANCHER` | Relie un widget (une iframe) au faux document, au nom d'une personne. | `banc-essai/banc.ts` |
 | `§BANC-CALCULER` | Le tableur (version 0.111.0), de bout en bout : saisir, pointer une plage, recopier, trier, | `outils/banc/essai_calculer.py` |
+| `§BANC-CALCULER-DEUX` | Calculer à plusieurs (version 0.112.0) : deux postes côte à côte sur le même classeur. Se voir, | `outils/banc/essai_calculer_deux.py` |
 | `§BANC-CAMPAGNES` | Essai de la version 0.91.0 (§CAMPAGNES) : la campagne fictive du dossier « Enquête | `outils/banc/essai_campagnes.py` |
 | `§BANC-CLASSEUR-FIDELE` | « Convertir un document » sur un classeur Excel (version 0.110.0) : vers | `outils/banc/essai_classeur_fidele.py` |
 | `§BANC-CLASSEURS` | Un classeur fictif, tel que l'outil les range : des effectifs par école, avec formules, | `banc-essai/banc.ts` |
@@ -432,6 +433,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§CLASSEUR-ATELIER` | Version 0.111.0 : un classeur ouvert. L'écran lui demande des gestes ; il les applique tout | `src/lib/classeur/atelier.ts` |
+| `§CLASSEUR-ATELIER-CONFLIT` | Les cases que `gestes`, venus après, ont écrites par-dessus `entre` sans les avoir vues. | `src/lib/classeur/atelier.ts` |
 | `§CLASSEUR-AXES` | Version 0.111.0 : où commence chaque ligne et chaque colonne de la grille, en pixels, sans | `src/lib/classeur/axes.ts` |
 | `§CLASSEUR-AXES-FEUILLE` | L'échelle d'une feuille ; `auto` : les hauteurs que le contenu réclame (texte sur plusieurs lignes) ; `zoom` : 1 pour 100 %. | `src/lib/classeur/axes.ts` |
 | `§CLASSEUR-BILAN` | Ce que dit la barre du bas : nombre de cases remplies, somme, moyenne. | `src/lib/classeur/parcourir.ts` |
@@ -454,6 +456,9 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CLASSEUR-FORMATS-NUMEROS` | Version 0.110.0 : les formats qu'Excel désigne par un numéro, sans les écrire dans | `src/lib/classeur/formatsNumeros.ts` |
 | `§CLASSEUR-GUIDE` | Version 0.111.0 : aider pendant qu'on tape une formule. À partir du texte et de la place du | `src/lib/classeur/guide.ts` |
 | `§CLASSEUR-GUIDE-FAUTE` | Relit une formule avant de l'accepter ; ferme les parenthèses oubliées à la fin. | `src/lib/classeur/guide.ts` |
+| `§CLASSEUR-HISTORIQUE` | Version 0.112.0 : l'histoire d'un classeur, lue dans son journal. On la montre par moments | `src/lib/classeur/historique.ts` |
+| `§CLASSEUR-HISTORIQUE-ALORS` | Le classeur juste après la ligne `jusqua` du journal ; null s'il est trop ancien. | `src/lib/classeur/historique.ts` |
+| `§CLASSEUR-HISTORIQUE-REVENIR` | Les gestes qui font de `cl` ce qu'était `alors`. Les mêmes feuilles ? Seules les | `src/lib/classeur/historique.ts` |
 | `§CLASSEUR-JETONS` | Version 0.110.0 : une formule découpée en jetons, et tout ce qui s'en déduit sans la | `src/lib/classeur/jetons.ts` |
 | `§CLASSEUR-JETONS-FICHIER` | Dans un .xlsx, les fonctions arrivées après Excel 2007 portent un préfixe (sans | `src/lib/classeur/jetons.ts` |
 | `§CLASSEUR-JETONS-FRANCAIS` | L'écriture commune → « =RECHERCHEX($B2;Effectifs!$A:$A) », et retour. | `src/lib/classeur/jetons.ts` |
@@ -465,8 +470,10 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CLASSEUR-OUVERT` | Version 0.111.0 : ouvre un classeur, le tient à jour et l'enregistre au fil de l'eau. | `src/hooks/useClasseurOuvert.ts` |
 | `§CLASSEUR-PARCOURIR` | Version 0.111.0 : se déplacer dans une feuille et y reconnaître un tableau, comme on en | `src/lib/classeur/parcourir.ts` |
 | `§CLASSEUR-PARCOURIR-TOTAL` | Le même tableau, sans ses lignes de total : triées avec les autres, elles se | `src/lib/classeur/parcourir.ts` |
+| `§CLASSEUR-PRESENCE` | Version 0.112.0 : qui d'autre a ce classeur ouvert, sur quelle case, et ce que chacun vient | `src/hooks/usePresenceClasseur.ts` |
 | `§CLASSEUR-PRESSE-PAPIERS` | Version 0.111.0 : copier et coller, dans l'outil comme depuis et vers Excel. | `src/lib/classeur/pressePapiers.ts` |
 | `§CLASSEUR-RECALER` | Version 0.111.0 : deux personnes agissent en même temps, sans se voir. L'une insère une | `src/lib/classeur/recaler.ts` |
+| `§CLASSEUR-RECALER-TOUCHE` | Version 0.112.0 : les cases qu'un geste a changées, là où elles sont une fois le geste | `src/lib/classeur/recaler.ts` |
 | `§CLASSEUR-REFS` | Version 0.110.0 : les adresses d'un tableur (« B2 », « A1:C9 »), dans les deux sens. | `src/lib/classeur/refs.ts` |
 | `§CLASSEUR-REGION` | Le tableau autour d'une case : on s'étend tant qu'une voisine, même en diagonale, est remplie. | `src/lib/classeur/parcourir.ts` |
 | `§CLASSEUR-REMPLIR` | Version 0.111.0 : la poignée de recopie. On tire le coin d'une sélection, et la suite se | `src/lib/classeur/remplir.ts` |
@@ -474,6 +481,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CLASSEUR-SAISIE` | Version 0.111.0 : ce qu'une personne tape dans une case, compris comme elle l'entend : | `src/lib/classeur/saisie.ts` |
 | `§CLASSEUR-SERIE` | Version 0.111.0 : un classeur écrit en texte (JSON), pour l'enregistrer dans Grist et le | `src/lib/classeur/serie.ts` |
 | `§CLASSEUR-SESSION` | Version 0.111.0 : tout ce qu'on peut faire devant un classeur ouvert, sans rien savoir de | `src/lib/classeur/session.ts` |
+| `§CLASSEUR-SESSION-SUIVRE` | Version 0.112.0 : un collègue a inséré, supprimé, trié ou déplacé des cases. Ma | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-VALIDER` | Accepte la saisie. Faux si elle est refusée : on reste dedans, et l'on dit pourquoi. | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-STYLES` | Un seul objet par allure. Un style vide n'existe pas (undefined). | `src/lib/classeur/modele.ts` |
 | `§CLASSEUR-TABLEAUX` | Version 0.110.0 : ce que désigne « Écoles[Élèves] » ou « [@Élèves] » : le rectangle de | `src/lib/classeur/tableaux.ts` |
@@ -486,12 +494,14 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§CLASSEURS-A-PLUSIEURS` | Version 0.112.0 : les collègues présents, leurs cases, l'historique et le retour en arrière. | `src/ecrans/Classeurs.tsx` |
 | `§CLASSEURS-CREER` | Range un classeur neuf ; rend son numéro. `signal` prévient les autres postes. | `src/technique/classeurs.ts` |
 | `§CLASSEURS-CSV` | Une feuille en texte, comme Excel l'enregistre en français : point-virgule, virgule décimale, ANSI. | `src/technique/echangesClasseur.ts` |
 | `§CLASSEURS-ECHANGES` | Version 0.111.0 : un fichier devient un classeur de « Calculer », et l'inverse. Le fichier | `src/technique/echangesClasseur.ts` |
 | `§CLASSEURS-EMBALLAGE` | Un objet en texte ; compressé (et marqué « gz: ») dès qu'il y gagne. | `src/lib/classeurs.ts` |
 | `§CLASSEURS-EXPORTER` | Télécharge le classeur. Images et graphiques du fichier d'origine reviennent dans l'Excel. | `src/technique/echangesClasseur.ts` |
 | `§CLASSEURS-FICHE` | Version 0.111.0 : la fiche d'un classeur de « Calculer » (table Classeurs), et la façon | `src/lib/classeurs.ts` |
+| `§CLASSEURS-HISTORIQUE` | Toutes les photos gardées et tout le journal qui les suit (§CLASSEURS-MENAGE : un mois). | `src/technique/classeurs.ts` |
 | `§CLASSEURS-IMPORTER` | Lit un classeur Excel ou un fichier CSV. | `src/technique/echangesClasseur.ts` |
 | `§CLASSEURS-LIRE` | Le contenu d'un classeur : la dernière photo complète, et le journal écrit depuis. | `src/technique/classeurs.ts` |
 | `§CLASSEURS-MENAGE` | Les photos à garder : les trois dernières, et la dernière de chaque jour pendant un mois. | `src/lib/classeurs.ts` |
@@ -1022,6 +1032,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§GRILLE-HAUTEURS` | Les lignes que leur contenu oblige à grandir : texte à la ligne, police plus grande. | `src/components/tableur/mesure.ts` |
 | `§GRILLE-MESURE` | Version 0.111.0 : la largeur des textes, telle que le navigateur les dessinera : pour savoir | `src/components/tableur/mesure.ts` |
 | `§GRILLE-SORTIR` | Après Échap, Tab quitte la grille : on n'y est jamais prisonnier au clavier. | `src/components/tableur/Grille.tsx` |
+| `§GRILLE-VUE-STABLE` | Version 0.112.0 : un collègue insère des lignes plus haut ? Ce que je lis ne bouge pas. | `src/components/tableur/Grille.tsx` |
 
 ## HISTORIQUE
 
@@ -1415,6 +1426,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§OBJET-GRAS` | 0.93.0 (souhait de Clément) : toute la ligne d'objet en gras, pas seulement « Objet : ». | `src/lib/courrierVersEcrit.ts` |
 
+## ONGLET
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§ONGLET` | Reconnaître cet onglet (ou cette fenêtre du logiciel) après un rechargement. Sert à la présence dans | `src/technique/onglet.ts` |
+
 ## ORGANIGRAMME
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1631,7 +1648,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§PROCEDURES-PAGE` | La bibliothèque de procédures et les documents : la liste et la recherche, un | `src/ecrans/Procedures.tsx` |
 | `§PROCEDURES-PLIER` | La règle commune à tous les postes. | `src/lib/procedures.ts` |
 | `§PROCEDURES-PRESENCE` | Qui a la procédure ouverte, et où est son curseur. | `src/lib/procedures.ts` |
-| `§PROCEDURES-PRESENCE-ONGLET` | Version 0.21.7 : la présence est rattachée à l'onglet, pas à la | `src/components/EditeurProcedure.tsx` |
+| `§PROCEDURES-PRESENCE-ONGLET` | Version 0.21.7 : la présence est rattachée à l'onglet, pas à la | `src/technique/onglet.ts` |
 | `§PROCEDURES-RUBAN` | Le ruban des écrits (procédures et documents). | `src/components/RubanEcrit.tsx` |
 | `§PROCEDURES-SCHEMA` | Ce qu'un écrit (procédure ou document) peut contenir. Tous les postes doivent | `src/lib/editeurProcedure.ts` |
 | `§PROCEDURES-TEXTE` | Le texte brut d'une procédure, sa recherche, et le modèle de départ. | `src/lib/procedures.ts` |
@@ -2102,6 +2119,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-SUPERPOSITION` | 0.43.0 : la courbe de contexte (naissances, logements), en pointillés ronds, sans points. | `src/styles/app.css` |
 | `§STYLE-TABLEUR` | Version 0.111.0 : « Calculer » (src/components/tableur). Le tableur occupe la fenêtre sous | `src/styles/tableur.css` |
 | `§STYLE-TABLEUR-OPAQUE` | Sur la feuille blanche, le verre des bulles deviendrait gris en thème sombre et l'on n'y lirait plus rien. | `src/styles/tableur.css` |
+| `§STYLE-TABLEUR-PLUSIEURS` | Version 0.112.0 : les collègues présents, l'historique, deux saisies au même moment. | `src/styles/tableur.css` |
 | `§STYLE-TACHES` | Tâches | `src/styles/app.css` |
 | `§STYLE-TUILES-ACCUEIL` | Tuiles de l'accueil | `src/styles/app.css` |
 | `§STYLE-VERROU` | Version 0.35.4 : fenêtres et panneaux défilent seuls, la page derrière reste immobile (téléphone compris). | `src/styles/app.css` |
@@ -2142,6 +2160,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TABLEUR-CHERCHER` | Chercher dans tout le classeur, et remplacer dans les cases trouvées. | `src/components/tableur/Volets.tsx` |
 | `§TABLEUR-FILTRE` | Trier la colonne, cocher les valeurs à garder, ou poser une condition. | `src/components/tableur/Bulles.tsx` |
 | `§TABLEUR-FONCTIONS` | Trouver une fonction par ce qu'elle fait, et l'écrire dans la case. | `src/components/tableur/Volets.tsx` |
+| `§TABLEUR-HISTORIQUE` | Version 0.112.0 : le volet « Historique » : qui a travaillé sur le classeur, quand, et ce | `src/components/tableur/Historique.tsx` |
 | `§TABLEUR-MENU` | Version 0.111.0 : les menus du tableur (ruban, clic droit, onglets), sur la bulle commune | `src/components/tableur/Menu.tsx` |
 | `§TABLEUR-ONGLETS` | Version 0.111.0 : le bas du tableur : les feuilles, et ce que dit la sélection (somme, | `src/components/tableur/Onglets.tsx` |
 | `§TABLEUR-REGLE-SAISIE` | La liste déroulante, et les autres règles de saisie. | `src/components/tableur/Volets.tsx` |
@@ -2191,6 +2210,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-110` | Version 0.110.0 : les classeurs fidèles. Une formule traduite dans tous les sens, un format | `src/lib/lot110.test.ts` |
 | `§TESTS-0-111` | Version 0.111.0 : « Calculer », le tableur. Le moteur de calcul (§CALCUL-MOTEUR), la saisie à la | `src/lib/lot111.test.ts` |
 | `§TESTS-0-111-SESSION` | Version 0.111.0 : ce que l'on fait devant un classeur, sans navigateur. | `src/lib/lot111b.test.ts` |
+| `§TESTS-0-112` | Version 0.112.0 : à plusieurs dans un classeur. La sélection et la saisie suivent les gestes des | `src/lib/lot112.test.ts` |
 | `§TESTS-0-31` | Tests de la version 0.31.0 : la feuille de route. | `src/lib/lot031.test.ts` |
 | `§TESTS-0-32` | Tests de la version 0.32.0 : couche de texte et rendu des photos de documents. | `src/lib/lot032.test.ts` |
 | `§TESTS-0-33` | Tests de la version 0.33.0 : la série historique des écoles. | `src/lib/lot033.test.ts` |

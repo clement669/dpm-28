@@ -67,6 +67,13 @@ export async function lireClasseur(id: number, photo: number): Promise<{ photo: 
   const suite = (await transport.lireDepuis("EtapesClasseurs", "Classeur", id, contenu.marque)).map(versLigneClasseur);
   return { photo: contenu, cl: deserialiser(contenu.cl), suite };
 }
+/** §CLASSEURS-HISTORIQUE — Toutes les photos gardées et tout le journal qui les suit (§CLASSEURS-MENAGE : un mois). */
+export async function lireHistorique(id: number): Promise<{ photos: PhotoClasseur[]; lignes: LigneClasseur[] }> {
+  const [p, l] = await Promise.all([transport.lireDepuis("PhotosClasseurs", "Classeur", id, 0), transport.lireDepuis("EtapesClasseurs", "Classeur", id, 0)]);
+  const photos = photosCompletes(p).map((x) => deballer<PhotoClasseur>(x.contenu));
+  const premiere = photos.length ? Math.min(...photos.map((x) => x.marque)) : 0;
+  return { photos, lignes: l.map(versLigneClasseur).filter((x) => x.id > premiere) };
+}
 /** Le classeur tel qu'il est maintenant, sans l'ouvrir (exporter depuis la liste, copier). */
 export async function contenuActuel(f: FicheClasseur): Promise<Classeur> {
   const { photo, cl, suite } = await lireClasseur(f.id, f.photo);

@@ -395,6 +395,8 @@ export function FournisseurMagasin({ session, initiales, provisoire = false, hor
         for (const r of abonnesDirect.current) r(direct);
         return;
       }
+      // 0.112.0 : les deux ont bougé presque ensemble (un collègue quitte un classeur). On relit tout, et l'on prévient aussi.
+      if (direct !== avant.direct) for (const r of abonnesDirect.current) r(direct);
     } catch {
       /* lecture impossible : on relit tout */
     }
