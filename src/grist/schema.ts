@@ -719,6 +719,73 @@ export const TABLE_PRESENCES_PROCEDURES: DefTable = {
 };
 
 /**
+ * §SCHEMA-CLASSEURS — Version 0.111.0 : les classeurs de « Calculer » (§CLASSEUR-ATELIER). La table Classeurs n'a que
+ * la fiche de chacun : elle est lue à l'ouverture de l'outil, elle doit rester légère. Le contenu est dans
+ * PhotosClasseurs (l'état complet, compressé, en morceaux) et EtapesClasseurs (chaque geste depuis, dans l'ordre).
+ * Ne supprimez aucune ligne à la main : un classeur se reconstruit à partir d'elles.
+ */
+export const TABLE_CLASSEURS: DefTable = {
+  id: "Classeurs",
+  colonnes: [
+    { id: "Titre", type: "Text" },
+    /** « Classeur » ou « Modèle » (vide : classeur). */
+    choix("Nature", ["Classeur", "Modèle"]),
+    /** Les noms des feuilles, pour la recherche et la liste. */
+    { id: "Feuilles", type: "Text" },
+    { id: "Cases", type: "Int" },
+    /** La dernière ligne du journal comprise dans la dernière photo. */
+    { id: "Marque", type: "Int" },
+    /** La première ligne de cette photo, dans PhotosClasseurs. */
+    { id: "Photo", type: "Int" },
+    /** Le fichier importé, gardé tel quel, et ce qui n'a pas pu en être repris. */
+    { id: "Origine", type: "Attachments" },
+    { id: "OrigineNom", type: "Text" },
+    { id: "Reserves", type: "Text" },
+    { id: "CreePar", type: "Text", formuleCreation: "user.Email" },
+    { id: "CreeLe", type: "DateTime:Europe/Paris" },
+    { id: "ModifieePar", type: "Text" },
+    { id: "ModifieeLe", type: "DateTime:Europe/Paris" },
+    { id: "Archivee", type: "Bool" },
+  ],
+};
+export const TABLE_PHOTOS_CLASSEURS: DefTable = {
+  id: "PhotosClasseurs",
+  colonnes: [
+    { id: "Classeur", type: "Ref:Classeurs", affichage: "Titre" },
+    { id: "Marque", type: "Int" },
+    { id: "Morceau", type: "Int" },
+    { id: "Total", type: "Int" },
+    { id: "Contenu", type: "Text" },
+    { id: "Auteur", type: "Text", formuleCreation: "user.Email" },
+    { id: "Moment", type: "DateTime:Europe/Paris" },
+  ],
+};
+export const TABLE_ETAPES_CLASSEURS: DefTable = {
+  id: "EtapesClasseurs",
+  colonnes: [
+    { id: "Classeur", type: "Ref:Classeurs", affichage: "Titre" },
+    { id: "Base", type: "Int" },
+    { id: "Gestes", type: "Text" },
+    { id: "Quoi", type: "Text" },
+    { id: "Client", type: "Text" },
+    { id: "Envoi", type: "Int" },
+    { id: "Auteur", type: "Text", formuleCreation: "user.Email" },
+    { id: "Moment", type: "DateTime:Europe/Paris" },
+  ],
+};
+/** Qui a un classeur ouvert, et quelle case y est choisie. Lignes éphémères : l'outil les efface. */
+export const TABLE_PRESENCES_CLASSEURS: DefTable = {
+  id: "PresencesClasseurs",
+  colonnes: [
+    { id: "Classeur", type: "Ref:Classeurs", affichage: "Titre" },
+    { id: "Email", type: "Text", formuleCreation: "user.Email" },
+    { id: "Client", type: "Text" },
+    { id: "Selection", type: "Text" },
+    { id: "Moment", type: "DateTime:Europe/Paris" },
+  ],
+};
+
+/**
  * §SCHEMA-IMAGES — Version 0.21.0 : les images des écrits (et le bloc-marque du papier à en-tête,
  * rattaché à aucune procédure). Le texte ne garde que le numéro de la pièce jointe ; cette table la
  * tient dans une colonne « Pièces jointes », sans quoi Grist effacerait un jour un fichier qu'aucune
@@ -1176,6 +1243,10 @@ export const TABLES: DefTable[] = [
   TABLE_MESURES,
   TABLE_CAMPAGNES,
   TABLE_REPONSES_CAMPAGNES,
+  TABLE_CLASSEURS,
+  TABLE_PHOTOS_CLASSEURS,
+  TABLE_ETAPES_CLASSEURS,
+  TABLE_PRESENCES_CLASSEURS,
 ];
 
 /** Ce que le widget sait d'une colonne existante. */

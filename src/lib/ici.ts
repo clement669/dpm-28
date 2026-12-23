@@ -41,7 +41,7 @@ const PAGES: Record<string, string> = {
   accueil: "Accueil", "mes-dossiers": "Mes dossiers", division: "État de la division", pilotage: "Pilotage", indicateurs: "Indicateurs",
   equipe: "Gérer l'équipe", reglages: "Mes réglages", profil: "Mon profil", etiquettes: "Étiquettes", aide: "Aide", conges: "Congés",
   calendrier: "Calendrier", modeles: "Modèles", annuaire: "Annuaire", carte: "Carte", courriers: "Courriers", organigramme: "Organigramme",
-  correcteur: "Correcteur", registre: "Registre du courrier", procedures: "Procédures", documents: "Documents", outils: "Boîte à outils", listes: "Mes listes",
+  correcteur: "Correcteur", registre: "Registre du courrier", procedures: "Procédures", documents: "Documents", classeurs: "Classeurs", outils: "Boîte à outils", listes: "Mes listes",
 };
 
 /** Le titre de la page : son nom connu, ou son premier grand titre, sinon le nom de l'outil. */

@@ -1,0 +1,79 @@
+# Calculer : les classeurs
+
+**Calculer** est le tableur de l'outil. Il ressemble à Excel, avec les mêmes formules en français, mais les classeurs sont rangés avec les documents de l'équipe : pas de fichier à s'envoyer, pas de « version finale 3 ».
+
+![Un classeur ouvert, une formule expliquée](captures/calculer.png)
+
+## Commencer un classeur {#nouveau}
+
+Dans le menu, **Calculer** ouvre la liste des classeurs (c'est aussi l'onglet **Classeurs** de Rédiger). **Nouveau classeur** propose trois départs :
+
+- **Une feuille vide** ;
+- **Un fichier Excel ou CSV** : feuilles, formules, couleurs, filtres et listes déroulantes sont repris. Votre fichier n'est pas modifié ; une copie intacte est gardée à côté du classeur. Vous pouvez aussi déposer le fichier sur la page ;
+- **Un modèle de l'équipe**, s'il y en a.
+
+Avant l'import, l'outil dit ce qu'il ne sait pas reprendre (des macros, un tableau croisé dynamique). Un ancien classeur **.xls** ou un **.ods** s'enregistre d'abord en .xlsx, dans Excel ou LibreOffice.
+
+## Écrire dans les cases {#saisir}
+
+Cliquez sur une case et tapez. **Entrée** descend, **Tab** va à droite, **Échap** abandonne. Tout s'enregistre au fur et à mesure : « Enregistré », en haut, le confirme.
+
+- Un nombre s'écrit à la française : 1 234,5. Une date : 01/09/2026. Un code qui commence par zéro (code postal, UAI) reste tel quel.
+- **Le petit carré** en bas à droite de la sélection se tire pour recopier, ou pour continuer une série (1, 2, 3 ; lundi, mardi). Un double-clic dessus remplit jusqu'en bas du tableau.
+- **Ctrl Z** défait, **Ctrl Y** refait.
+- Copier et coller marchent avec Excel, dans les deux sens. **Ctrl Maj V** colle les valeurs seules. Le clic droit propose d'autres façons de coller.
+
+## Écrire une formule {#formules}
+
+Une formule commence par **=**. Dès les premières lettres, l'outil propose les fonctions qui correspondent ; **Tab** prend celle qui est choisie. Montrez ensuite les cases à la souris : leur adresse s'écrit toute seule, et chaque plage prend une couleur, dans la formule comme dans la grille.
+
+![Les fonctions proposées pendant la frappe](captures/calculer-formule.png)
+
+Sous la barre de formule, une phrase dit ce que fait la formule, avec les titres de vos colonnes : « La somme de E2:E11 (« Élèves ») ». Pendant la frappe, le résultat s'affiche à côté. Si le calcul échoue, la même ligne explique pourquoi.
+
+Vous ne connaissez pas le nom de la fonction ? Le bouton **fx** ouvre la liste des fonctions : cherchez par ce que vous voulez faire (« compter condition », « chercher valeur »).
+
+**Figer une adresse** : quand une formule est recopiée, ses adresses suivent. Pour qu'une adresse ne bouge pas, placez-y le curseur et appuyez sur **F4** : des $ s'ajoutent ($B$2).
+
+## Trier et filtrer {#trier}
+
+Menu **Données** du ruban, une case du tableau étant choisie :
+
+- **Trier** déplace les lignes entières. La ligne de titres et une ligne de total restent à leur place ;
+- **Filtrer** ajoute une flèche sur chaque titre : cochez les valeurs à garder, ou posez une condition. Un filtre cache des lignes, il n'en supprime aucune ;
+- **Figer** garde la première ligne ou la première colonne à l'écran pendant le défilement.
+
+## Listes déroulantes et couleurs automatiques {#regles}
+
+Deux réglages s'ouvrent à droite de la feuille, sans la cacher : on choisit les cases, puis la règle.
+
+- **Liste déroulante et règles de saisie** : n'accepter que quelques choix, un nombre ou une date dans des limites. Les choix s'écrivent là, ou se montrent dans d'autres cases (**Dans des cases**, puis **Montrer les cases**).
+- **Mise en forme conditionnelle** : colorer une case selon sa valeur, repérer les doublons, afficher un dégradé ou une barre.
+
+![Une règle de couleur sur une colonne](captures/calculer-regles.png)
+
+## Feuilles, lignes et colonnes {#feuilles}
+
+Les feuilles sont en bas. Un double-clic renomme, la petite flèche ou le clic droit propose de dupliquer, masquer, colorer ou supprimer ; un onglet se tire pour changer de place. Les lignes et colonnes s'insèrent par clic droit sur leur numéro ou leur lettre ; leur bord se tire pour les agrandir, et un double-clic dessus les ajuste au contenu.
+
+Quand plusieurs cases sont choisies, leur somme et leur moyenne s'affichent en bas à droite.
+
+## Télécharger {#telecharger}
+
+Le bouton **Fichier** donne le classeur en **Excel**, en **LibreOffice** (.ods), ou la feuille affichée en texte (**.csv**). Les images et les graphiques du fichier importé ne se voient pas dans l'outil, mais ils reviennent dans l'Excel téléchargé. Le même menu rend aussi le fichier d'origine, duplique le classeur, en fait un modèle, ou le retire de la liste (rien n'est effacé).
+
+## Ses limites {#limites}
+
+- Jusqu'à 50 000 cases remplies environ, la feuille reste fluide ; au-delà, Excel est plus à l'aise.
+- Les macros, les tableaux croisés dynamiques et la création de graphiques n'existent pas ici.
+
+## Les raccourcis {#raccourcis}
+
+- **F2** : modifier la case ; **Suppr** : la vider
+- **Ctrl** et une flèche : sauter au bout des données ; avec **Maj**, les choisir
+- **Ctrl A** : tout le tableau, puis toute la feuille
+- **Ctrl G**, **Ctrl I**, **Ctrl U** : gras, italique, souligné
+- **Alt =** : somme ; **Ctrl L** : filtre ; **Ctrl F** : rechercher
+- **Maj F2** : note ; **Alt ↓** : ouvrir la liste d'une case
+- **Alt Entrée** : aller à la ligne dans une case
+- **Échap** puis **Tab** : quitter la grille au clavier

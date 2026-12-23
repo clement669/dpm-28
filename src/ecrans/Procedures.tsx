@@ -36,6 +36,7 @@ import { EnFaireUneVariable, FenetrePublipostage } from "../components/Publipost
 import { PaletteEcrit } from "../components/PaletteEcrit";
 import { RubanProcedure } from "../components/RubanEcrit";
 import { Fenetre } from "../components/Fenetre";
+import { OngletsEcrits } from "../components/OngletsEcrits";
 import { FilDiscussion } from "../components/FilDiscussion";
 import { PanneauLateral } from "../components/PanneauLateral";
 import { useMagasin } from "../donnees/magasin";
@@ -215,11 +216,6 @@ function ListeProcedures({ nature }: { nature: NatureEcrit }) {
   // 0.81.0 (§MODELES-GESTION) : l'onglet des modèles, et le modèle choisi pour « Utiliser ».
   const [onglet, setOnglet] = useState<"documents" | "modeles">(() => (procedure ? "documents" : lireOngletDocuments()));
   const [modeleChoisi, setModeleChoisi] = useState<string | undefined>(undefined);
-  const changerOnglet = (o: "documents" | "modeles") => {
-    setOnglet(o);
-    ecrireOngletDocuments(o);
-  };
-  const nbModeles = m.courriers.filter((x) => (x.source === "Document" && lireModeleDocument(x.texte)) || x.source === "Texte").length;
   const presences = usePresences();
   const maintenant = Math.floor(Date.now() / 1000);
   const qui = (email: string) => nomAgent(trouverAgent(m.agents, email)) || email;
@@ -251,14 +247,7 @@ function ListeProcedures({ nature }: { nature: NatureEcrit }) {
       </p>
 
       {!procedure && (
-        <div className="onglets-documents" role="tablist" aria-label="Documents ou modèles">
-          <button type="button" role="tab" aria-selected={onglet === "documents"} className={`onglets-documents__onglet${onglet === "documents" ? " est-actif" : ""}`} onClick={() => changerOnglet("documents")}>
-            <span className="fr-icon-file-text-line fr-icon--sm" aria-hidden="true" /> Documents
-          </button>
-          <button type="button" role="tab" aria-selected={onglet === "modeles"} className={`onglets-documents__onglet${onglet === "modeles" ? " est-actif" : ""}`} onClick={() => changerOnglet("modeles")}>
-            <span className="fr-icon-file-add-line fr-icon--sm" aria-hidden="true" /> Modèles de l'équipe{nbModeles ? <span className="onglets-documents__nombre">{nbModeles}</span> : null}
-          </button>
-        </div>
+        <OngletsEcrits ici={onglet} onChanger={setOnglet} />
       )}
 
       {onglet === "modeles" && !procedure ? (

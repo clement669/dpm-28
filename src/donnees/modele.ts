@@ -9,6 +9,7 @@
  * fait la traduction, une fois pour toutes, en s'appuyant sur valeurs.ts. Le jour où une colonne
  * s'ajoute, c'est ici qu'on la lit.
  */
+import type { FicheClasseur } from "../lib/classeurs";
 import type { CorrectionAnnuaire } from "../lib/annuaire";
 import type { Secteur } from "../lib/secteurs";
 import { Ligne, texte } from "../lib/colonnes";
@@ -596,6 +597,27 @@ export function versContestation(l: Ligne): Contestation {
     reponse: texte(l.Reponse),
     decidePar: texte(l.DecidePar),
     decideLe: nombre(l.DecideLe) ?? 0,
+  };
+}
+
+/** §MODELE-CLASSEUR — Version 0.111.0 : la fiche d'un classeur de « Calculer ». */
+export function versClasseur(l: Ligne): FicheClasseur {
+  return {
+    id: l.id,
+    nature: texte(l.Nature) === "Modèle" ? "Modèle" : "Classeur",
+    titre: texte(l.Titre),
+    feuilles: texte(l.Feuilles).split("\n").filter(Boolean),
+    cases: nombre(l.Cases) ?? 0,
+    marque: nombre(l.Marque) ?? 0,
+    photo: nombre(l.Photo) ?? 0,
+    origine: refs(l.Origine)[0] ?? 0,
+    origineNom: texte(l.OrigineNom),
+    reserves: texte(l.Reserves).split("\n").filter(Boolean),
+    creePar: texte(l.CreePar),
+    creeLe: nombre(l.CreeLe) ?? 0,
+    modifieePar: texte(l.ModifieePar),
+    modifieeLe: nombre(l.ModifieeLe) ?? 0,
+    archivee: Boolean(l.Archivee),
   };
 }
 

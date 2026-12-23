@@ -76,6 +76,7 @@ function aPart<T extends Record<string, unknown>, K extends keyof T>(charger: ()
 }
 const Courriers = aPart(() => import("./ecrans/Courriers"), "default");
 const Carte = aPart(() => import("./ecrans/Carte"), "Carte");
+const Classeurs = aPart(() => import("./ecrans/Classeurs"), "Classeurs");
 const Procedures = aPart(() => import("./ecrans/Procedures"), "Procedures");
 const Technicien = aPart(() => import("./ecrans/Technicien"), "Technicien");
 const Impression = aPart(() => import("./ecrans/Technicien"), "Impression");
@@ -471,6 +472,7 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         {route.page === "correcteur" && <Correcteur />}
         {route.page === "procedures" && <Procedures key={route.id ?? 0} id={route.id} />}
         {route.page === "documents" && <Procedures key={`d${route.id ?? 0}`} id={route.id} nature="Document" />}
+        {route.page === "classeurs" && <Classeurs key={route.id ?? 0} id={route.id} />}
         {route.page === "outils" && <Outils famille={route.famille} outil={route.outil} />}
         {/* §MAIL-PAGE : un navigateur ne sait pas parler à un serveur de courriel, la page n'existe que dans le logiciel. */}
         {route.page === "boite-mail" && (__POSTE__ ? <BoiteMail message={route.message} /> : <Accueil />)}

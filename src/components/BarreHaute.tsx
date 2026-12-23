@@ -85,6 +85,7 @@ function groupesMenu(): { id: string; titre: string; entrees: Entree[] }[] {
       titre: "Écrire",
       entrees: [
         { libelle: "Rédiger", long: "Rédiger : les documents de la division", icone: "fr-icon-article-line", adresse: "#/documents" },
+        { libelle: "Calculer", long: "Calculer : les classeurs de l'équipe", icone: "fr-icon-table-line", adresse: "#/classeurs" },
         ...(__POSTE__ ? [{ libelle: "Boîte mail", long: "Boîte mail : vos courriels dans l'outil", icone: "fr-icon-inbox-line", adresse: "#/boite-mail" }] : []),
         { libelle: "Courriers", long: "Courrier à plusieurs destinataires", icone: "fr-icon-mail-line", adresse: "#/courriers" },
         { libelle: "Registre", long: "Registre du courrier départ", icone: "fr-icon-draft-line", adresse: "#/registre" },

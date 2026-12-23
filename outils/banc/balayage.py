@@ -19,7 +19,7 @@ from sources import CHROME, sources
 PORT = sys.argv[1]; W=int(sys.argv[2]); H=int(sys.argv[3]); THEME=sys.argv[4]; TAG=sys.argv[5]
 BANC=f"http://localhost:{PORT}/banc-essai/"
 PAGES = ["#/", "#/mes-dossiers", "#/dossiers/1", "#/bureaux/1D", "#/division", "#/calendrier", "#/conges", "#/annuaire", "#/carte", "#/carte-scolaire",
- "#/courriers", "#/correcteur", "#/registre", "#/procedures", "#/documents", "#/listes", "#/outils",
+ "#/courriers", "#/correcteur", "#/registre", "#/procedures", "#/documents", "#/classeurs", "#/classeurs/1", "#/listes", "#/outils",
  "#/aide", "#/reglages", "#/profil", "#/equipe", "#/pilotage", "#/indicateurs", "#/technicien", "#/diagnostic",
  "#/modeles", "#/organigramme", "#/feuille-de-route", "#/etiquettes", "#/installer", "#/pilotage/1", "#/technicien/impression"]
 async def main():

@@ -12,17 +12,45 @@ src/aide ; les tests du lot 8 vérifient qu'aucune ne manque.
 ancienne : une capture périmée égare plus sûrement qu'une capture absente.
     npm run dev                      # dans un premier terminal
     python3 outils/captures.py       # nécessite : pip install playwright ; playwright install chromium
+Une seule page :  python3 outils/captures.py calculer (les captures du tableur, en quelques secondes).
 Option : CHROME=/chemin/vers/chrome pour utiliser un Chrome déjà installé.
 """
 import asyncio
 import os
 import re
+import sys
 from pathlib import Path
 
 from playwright.async_api import async_playwright
 
 BANC = os.environ.get("BANC", "http://localhost:5173/banc-essai/")
 SORTIE = Path(__file__).resolve().parent.parent / "public" / "aide" / "captures"
+
+
+async def calculer(page, w, aller, capturer):
+    """0.111.0 : le tableur. Une formule expliquée, les fonctions proposées, une règle de couleur."""
+    async def va(a):
+        await w.locator(".barre-formule__lieu").fill(a)
+        await w.locator(".barre-formule__lieu").press("Enter")
+        await page.wait_for_timeout(100)
+    await aller("#/classeurs/1", 1500)
+    await va("E12")
+    await page.wait_for_timeout(300)
+    await capturer("calculer")
+    await va("B14")
+    await page.keyboard.type("=som", delay=20)
+    await page.wait_for_timeout(400)
+    await capturer("calculer-formule")
+    await page.keyboard.press("Escape")
+    await page.keyboard.press("Escape")
+    await va("E2:E11")
+    await w.get_by_role("button", name="Trier, filtrer, figer, règles").click()
+    await w.locator(".menu-texte__entree", has_text="conditionnelle").click()
+    await w.locator(".volet-forme input").first.fill("100")
+    await w.locator(".volet-forme [type=submit]").click()
+    await w.locator("body").evaluate("() => { window.scrollTo(0, 0); document.querySelectorAll('.volet-tableur, .volet-tableur *').forEach((e) => { e.scrollTop = 0; }); }")
+    await page.wait_for_timeout(500)
+    await capturer("calculer-regles")
 
 
 async def main():
@@ -72,6 +100,10 @@ async def main():
             print("capture :", nom)
 
         await ouvrir()
+        if "calculer" in sys.argv:
+            await calculer(page, w, aller, capturer)
+            await navigateur.close()
+            return
         await capturer("accueil")
         await aller("#/mes-dossiers")
         await capturer("dossiers-liste")
@@ -421,6 +453,7 @@ async def main():
             await capturer("boite-rapprocher")
         except Exception as e:
             print("capture boite-rapprocher impossible :", e)
+        await calculer(page, w, aller, capturer)
         # Version 0.26.0 : une liste partagée par une collègue (fictive).
         await aller("#/listes", 1200)
         await w.locator(".listes__lien", has_text="Écoles à relancer").click()

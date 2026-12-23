@@ -63,6 +63,7 @@ export const PAGES: [string, string, string, string][] = [
   ["#/courriers", "Courriers (publipostage)", "fr-icon-mail-line", "lettre envoi maires"],
   ["#/registre", "Registre du courrier départ", "fr-icon-draft-line", "chrono parapheur signature"],
   ["#/documents", "Documents", "fr-icon-article-line", "compte rendu note rédiger"],
+  ["#/classeurs", "Classeurs (Calculer)", "fr-icon-table-line", "tableur excel tableau formules calculer"],
   ["#/procedures", "Procédures", "fr-icon-survey-line", "bibliothèque mode opératoire"],
   ["#/outils", "Boîte à outils", "fr-icon-tools-line", "pdf images tableaux"],
   ["#/listes", "Mes listes", "fr-icon-star-line", "favoris repères"],
@@ -247,12 +248,12 @@ export function useResultatsPartout(requete: string, fermer: () => void, remplir
       ...m.courriers.map((x) => ({ id: `mc-${x.id}`, groupe: "Courriers", titre: x.titre, detail: x.source === "Document" ? "Modèle de document" : "Modèle de courrier", icone: x.source === "Document" ? "fr-icon-file-text-line" : "fr-icon-mail-line", lancer: aller(x.source === "Document" ? "#/procedures" : "#/courriers"), s: score(mots, x.titre, x.objet) * 0.9 })),
     ]);
 
-    ajouter(
-      "Écrits",
-      m.procedures
+    ajouter("Écrits", [
+      ...m.procedures
         .filter((p) => !p.archivee)
         .map((p) => ({ id: `e-${p.id}`, groupe: "Écrits", titre: p.titre || "Sans titre", detail: p.nature, icone: p.nature === "Procédure" ? "fr-icon-survey-line" : "fr-icon-article-line", lancer: aller(`#/${p.nature === "Procédure" ? "procedures" : "documents"}/${p.id}`), s: score(mots, p.titre) })),
-    );
+      ...m.classeurs.filter((c) => !c.archivee).map((c) => ({ id: `k-${c.id}`, groupe: "Écrits", titre: c.titre || "Sans titre", detail: c.nature === "Modèle" ? "Modèle de classeur" : "Classeur", icone: "fr-icon-table-line", lancer: aller(`#/classeurs/${c.id}`), s: score(mots, c.titre, c.feuilles.join(" ")) })),
+    ]);
 
     const jour = (n: number) => new Date(n * 1000).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
     ajouter("Calendrier et congés", [

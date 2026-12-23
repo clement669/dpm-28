@@ -1,0 +1,771 @@
+/*
+ * Pilotage DPM — conçu et développé par Clément Gagnot (clement.gagnot@ac-orleans-tours.fr).
+ * Licence GNU AGPL v3 ou ultérieure, avec conditions supplémentaires : voir AUTEUR-ET-LICENCE.md.
+ *
+ * §CLASSEUR-SESSION — Version 0.111.0 : tout ce qu'on peut faire devant un classeur ouvert, sans rien savoir de
+ * l'écran : où l'on est, ce qui est choisi, ce qu'on tape, et chaque commande du ruban. La grille et le ruban
+ * n'ont plus qu'à montrer cet état et à appeler ces commandes ; les tests, eux, s'en servent sans navigateur.
+ */
+import { Atelier, Vue } from "./atelier";
+import { choixEn, formatDevine, refuser } from "./controler";
+import { complet, estDate, montrer } from "./formats";
+import { fixer, Guide, guider, ecrirePointee, relire } from "./guide";
+import { depuisFrancais, erreurFr, versFrancais } from "./jetons";
+import { Cellule, CritereFiltre, Dim, estErreur, etendue, Feuille, MiseEnForme, nomLibre, RegleMfc, Style, Validation } from "./modele";
+import { Allure, allureDe, Bords, estColonnes, estLignes, Op } from "./operations";
+import { aDesTitres, avecFusions, fusionEn, pleine, region, sansTotal, sauter, utile, valeurDe } from "./parcourir";
+import { Colle, coller, Copie, copier, FaconColler } from "./pressePapiers";
+import { adresse, Axe, cle, COLONNES_MAX, dansPlage, ecrirePlage, lettres, LIGNES_MAX, Plage, seCroisent } from "./refs";
+import { remplir } from "./remplir";
+import { lireSaisie } from "./saisie";
+import { CleDeTri, filtrer, refusTri, trier } from "./trierFiltrer";
+
+export interface Case {
+  l: number;
+  c: number;
+}
+/** Une saisie en cours, dans la case ou dans la barre de formule. */
+export interface EnSaisie {
+  /** La feuille et la case où elle ira (on peut regarder une autre feuille pour y pointer une plage). */
+  f: string;
+  l: number;
+  c: number;
+  texte: string;
+  curseur: number;
+  dans: "case" | "barre";
+  /** On vient de taper directement : les flèches valident. Après F2 ou un clic, elles déplacent le curseur. */
+  tapee: boolean;
+  /** La plage pointée à la souris ou aux flèches, encore remplaçable. */
+  pointee?: { de: number; a: number; f: string; ancre: Case; tete: Case };
+}
+export interface Message {
+  texte: string;
+  genre: "erreur" | "info";
+  n: number;
+}
+export type Sens = "bas" | "haut" | "droite" | "gauche" | null;
+const plageDe = (a: Case, b: Case): Plage => ({ l1: Math.min(a.l, b.l), c1: Math.min(a.c, b.c), l2: Math.max(a.l, b.l), c2: Math.max(a.c, b.c) });
+const borner = (x: number, max: number) => Math.min(Math.max(0, x), max);
+const nombreDe = (n: number, un: string, plusieurs = `${un}s`) => `${n} ${n > 1 ? plusieurs : un}`;
+
+/** Le contenu d'une case comme on le retaperait : la formule en français, une date en date, un nombre en entier. */
+export function textePourSaisir(x: Cellule | undefined): string {
+  if (!x) return "";
+  if (x.f !== undefined) return versFrancais(x.f);
+  const v = x.v;
+  if (v === null || v === undefined) return "";
+  if (typeof v === "boolean") return v ? "VRAI" : "FAUX";
+  if (estErreur(v)) return erreurFr(v.e);
+  if (typeof v === "number") {
+    const fmt = x.s?.fmt;
+    if (estDate(fmt) && v >= 0) {
+      const jour = Number.isInteger(v);
+      return montrer(v, v < 1 ? "hh:mm" : jour ? "dd/mm/yyyy" : "dd/mm/yyyy hh:mm").t;
+    }
+    return fmt?.includes("%") ? `${complet(Number((v * 100).toPrecision(15)))}%` : complet(v);
+  }
+  // Un texte qui ressemble à autre chose garde l'apostrophe qui le protège.
+  const s = lireSaisie(v, x.s?.fmt);
+  return typeof s.v !== "string" || v.startsWith("=") || v.startsWith("'") ? `'${v}` : v;
+}
+
+export class Session {
+  version = 0;
+  feuille: string;
+  /** L'ancre est la case active ; la tête, l'autre coin. */
+  ancre: Case = { l: 0, c: 0 };
+  tete: Case = { l: 0, c: 0 };
+  /** Pendant qu'on circule dans une sélection avec Entrée, elle reste telle quelle. */
+  private garder: Plage | null = null;
+  /** D'autres plages, choisies avec Ctrl. */
+  autres: Plage[] = [];
+  /** Lignes ou colonnes entières, choisies par leur en-tête. */
+  entier: Axe | "tout" | null = null;
+  saisie: EnSaisie | null = null;
+  copie: Copie | null = null;
+  message: Message | null = null;
+  lectureSeule = false;
+  /** Le pinceau : la prochaine plage choisie prendra l'allure copiée. */
+  pinceau: Copie | null = null;
+  /** La colonne où commence une suite de Tab : Entrée y revient. */
+  private retour: number | null = null;
+  private lieux = new Map<string, { ancre: Case; tete: Case }>();
+  private abonnes = new Set<() => void>();
+  private detacher: () => void;
+  private guides: { cle: string; g: Guide } | null = null;
+
+  constructor(readonly a: Atelier) {
+    this.feuille = (a.cl.feuilles.find((f) => !f.etat) ?? a.cl.feuilles[0]).id;
+    this.detacher = a.abonner(() => this.suivre());
+  }
+  fermer(): void {
+    this.detacher();
+  }
+  abonner = (fn: () => void): (() => void) => {
+    this.abonnes.add(fn);
+    return () => this.abonnes.delete(fn);
+  };
+  lireVersion = (): number => this.version;
+  changer(): void {
+    this.version++;
+    this.abonnes.forEach((f) => f());
+  }
+  /** Le classeur a changé (ici ou chez un collègue) : la feuille regardée existe-t-elle encore ? */
+  private suivre(): void {
+    if (!this.a.feuille(this.feuille)) {
+      if (this.saisie) this.saisie = null;
+      this.feuille = (this.a.cl.feuilles.find((f) => !f.etat) ?? this.a.cl.feuilles[0]).id;
+      this.ancre = this.tete = { l: 0, c: 0 };
+      this.autres = [];
+      this.entier = null;
+    }
+    if (this.saisie && !this.a.feuille(this.saisie.f)) this.saisie = null;
+    this.changer();
+  }
+  dire(texte: string, genre: Message["genre"] = "erreur"): void {
+    this.message = texte ? { texte, genre, n: (this.message?.n ?? 0) + 1 } : null;
+    this.changer();
+  }
+
+  // ————— Regarder
+  get f(): Feuille {
+    return this.a.feuille(this.feuille) ?? this.a.cl.feuilles[0];
+  }
+  /** La plage choisie, agrandie pour ne couper aucune fusion. */
+  get plage(): Plage {
+    if (this.garder) return this.garder;
+    const p = plageDe(this.ancre, this.tete);
+    if (this.entier === "tout") return { l1: 0, c1: 0, l2: LIGNES_MAX - 1, c2: COLONNES_MAX - 1 };
+    if (this.entier === "l") return { ...p, c1: 0, c2: COLONNES_MAX - 1 };
+    if (this.entier === "c") return { ...p, l1: 0, l2: LIGNES_MAX - 1 };
+    return avecFusions(this.f, p);
+  }
+  get plages(): Plage[] {
+    return [...this.autres, this.plage];
+  }
+  get active(): Cellule | undefined {
+    return this.f.cel.get(cle(this.ancre.l, this.ancre.c));
+  }
+  get allureActive(): Style | undefined {
+    return allureDe(this.f, this.ancre.l, this.ancre.c);
+  }
+  get vue(): Vue {
+    return { f: this.feuille, l: this.ancre.l, c: this.ancre.c, l2: this.tete.l, c2: this.tete.c };
+  }
+  /** « B2:D9 », pour les phrases. */
+  get ou(): string {
+    return this.entier === "tout" ? "toute la feuille" : this.plages.map((p) => (estColonnes(p) ? `${lettres(p.c1)}:${lettres(p.c2)}` : estLignes(p) ? `${p.l1 + 1}:${p.l2 + 1}` : ecrirePlage(p))).join(" ; ");
+  }
+  /** Ce qu'on lit dans la barre de formule : la saisie en cours, sinon le contenu de la case. */
+  get texteBarre(): string {
+    if (this.saisie) return this.saisie.texte;
+    const k = cle(this.ancre.l, this.ancre.c);
+    const x = this.f.cel.get(k);
+    const s = x?.f === undefined ? this.a.moteur.source(this.f, k) : undefined;
+    return textePourSaisir(s !== undefined && s !== k ? this.f.cel.get(s) : x);
+  }
+  /** La case dont la formule remplit celle-ci, s'il y en a une autre. */
+  get venueDe(): Case | null {
+    const k = cle(this.ancre.l, this.ancre.c);
+    const s = this.f.cel.get(k)?.f === undefined ? this.a.moteur.source(this.f, k) : undefined;
+    return s === undefined || s === k ? null : { l: Math.floor(s / COLONNES_MAX), c: s % COLONNES_MAX };
+  }
+  get guide(): Guide | null {
+    const s = this.saisie;
+    const f = s && this.a.feuille(s.f);
+    if (!s || !f || !s.texte.startsWith("=")) return null;
+    const k = `${s.f}|${s.curseur}|${s.texte}`;
+    if (this.guides?.cle !== k) this.guides = { cle: k, g: guider(s.texte, s.curseur, f, this.a.cl) };
+    return this.guides.g;
+  }
+  get choix(): string[] | null {
+    return choixEn(this.a.moteur, this.f, this.ancre.l, this.ancre.c);
+  }
+
+  // ————— Choisir
+  choisir(x: Case, etendre = false, ajouter = false): void {
+    const y = { l: borner(x.l, LIGNES_MAX - 1), c: borner(x.c, COLONNES_MAX - 1) };
+    this.retour = null;
+    if (ajouter && !etendre) this.autres = [...this.autres, this.plage];
+    else if (!etendre) this.autres = [];
+    this.garder = null;
+    if (etendre) this.tete = y;
+    else {
+      const u = fusionEn(this.f, y.l, y.c);
+      this.ancre = this.tete = u ? { l: u.l1, c: u.c1 } : y;
+      this.entier = null;
+    }
+    if (this.message) this.message = null;
+    this.changer();
+  }
+  choisirPlage(p: Plage): void {
+    this.garder = null;
+    this.autres = [];
+    this.entier = p.l1 === 0 && p.c1 === 0 && p.l2 === LIGNES_MAX - 1 && p.c2 === COLONNES_MAX - 1 ? "tout" : estColonnes(p) ? "c" : estLignes(p) ? "l" : null;
+    this.ancre = { l: p.l1, c: p.c1 };
+    this.tete = { l: this.entier === "c" ? p.l1 : p.l2, c: this.entier === "l" ? p.c1 : p.c2 };
+    this.changer();
+  }
+  choisirEntier(axe: Axe, i: number, etendre = false, ajouter = false): void {
+    this.garder = null;
+    if (etendre && this.entier === axe) this.tete = axe === "l" ? { l: i, c: 0 } : { l: 0, c: i };
+    else {
+      this.autres = ajouter ? [...this.autres, this.plage] : [];
+      this.ancre = this.tete = axe === "l" ? { l: i, c: 0 } : { l: 0, c: i };
+    }
+    this.entier = axe;
+    this.changer();
+  }
+  toutChoisir(): void {
+    this.garder = null;
+    const r = region(this.f, this.ancre.l, this.ancre.c);
+    const p = this.plage;
+    // Une première fois, le tableau autour ; une deuxième, la feuille entière.
+    if (!this.entier && (r.l1 !== r.l2 || r.c1 !== r.c2) && ecrirePlage(r) !== ecrirePlage(p)) {
+      this.autres = [];
+      this.tete = { l: r.l2, c: r.c2 };
+      this.ancre = { l: r.l1, c: r.c1 };
+    } else {
+      this.autres = [];
+      this.entier = "tout";
+    }
+    this.changer();
+  }
+  /** Les flèches. `voisin` rend la prochaine ligne ou colonne visible. */
+  deplacer(axe: Axe, sens: 1 | -1, voisin: (axe: Axe, i: number, sens: 1 | -1) => number, o: { etendre?: boolean; saut?: boolean; pas?: number } = {}): void {
+    const f = this.f;
+    const de = o.etendre ? this.tete : this.ancre;
+    const u = o.etendre ? null : fusionEn(f, de.l, de.c);
+    let i = axe === "l" ? de.l : de.c;
+    if (u) i = axe === "l" ? (sens === 1 ? u.l2 : u.l1) : sens === 1 ? u.c2 : u.c1;
+    if (o.saut) {
+      i = sauter(f, axe === "l" ? i : de.l, axe === "l" ? de.c : i, axe, sens);
+      if (voisin(axe, i + (sens === 1 ? -1 : 1), sens) !== i) i = voisin(axe, i, sens);
+    } else for (let n = o.pas ?? 1; n > 0; n--) i = voisin(axe, i, sens);
+    const y = axe === "l" ? { l: i, c: de.c } : { l: de.l, c: i };
+    if (o.etendre) {
+      if (this.entier && this.entier !== axe) this.entier = null;
+      this.garder = null;
+      this.tete = y;
+      this.changer();
+    } else this.choisir(y);
+  }
+  /** Entrée et Tab : à l'intérieur d'une sélection, on y circule ; sinon on avance. */
+  avancer(sens: Exclude<Sens, null>, voisin: (axe: Axe, i: number, sens: 1 | -1) => number): void {
+    const p = this.plage;
+    const u = fusionEn(this.f, this.ancre.l, this.ancre.c);
+    const seule = u ? ecrirePlage(u) === ecrirePlage(p) : p.l1 === p.l2 && p.c1 === p.c2;
+    const pas = sens === "bas" || sens === "droite" ? 1 : -1;
+    if (!seule && !this.entier) {
+      const vertical = sens === "bas" || sens === "haut";
+      const h = p.l2 - p.l1 + 1;
+      const w = p.c2 - p.c1 + 1;
+      const l = this.ancre.l - p.l1;
+      const c = this.ancre.c - p.c1;
+      const n = ((vertical ? c * h + l : l * w + c) + pas + h * w) % (h * w);
+      this.ancre = this.tete = vertical ? { l: p.l1 + (n % h), c: p.c1 + Math.floor(n / h) } : { l: p.l1 + Math.floor(n / w), c: p.c1 + (n % w) };
+      this.garder = p;
+      this.changer();
+      return;
+    }
+    const depart = this.retour;
+    if (sens === "droite" || sens === "gauche") {
+      const d = depart ?? this.ancre.c;
+      this.deplacer("c", pas, voisin);
+      this.retour = d;
+    } else {
+      if (depart !== null && sens === "bas") this.ancre = this.tete = { l: this.ancre.l, c: depart };
+      this.deplacer("l", pas, voisin);
+    }
+  }
+  aller(f: string, x?: Case): void {
+    this.garder = null;
+    if (f !== this.feuille && this.a.feuille(f)) {
+      this.lieux.set(this.feuille, { ancre: this.ancre, tete: this.tete });
+      this.feuille = f;
+      const d = this.lieux.get(f) ?? { ancre: { l: 0, c: 0 }, tete: { l: 0, c: 0 } };
+      this.ancre = d.ancre;
+      this.tete = d.tete;
+      this.autres = [];
+      this.entier = null;
+      this.retour = null;
+    }
+    if (x) this.choisir(x);
+    else this.changer();
+  }
+
+  // ————— Agir
+  /** Un geste, avec les mots qui le diront dans l'historique et sur « Annuler ». */
+  faire(gestes: Op[], quoi: string): void {
+    if (this.lectureSeule || !gestes.length) return;
+    this.message = null;
+    this.a.faire(gestes, quoi, this.vue);
+  }
+  annuler(): void {
+    this.revenir(this.a.annuler());
+  }
+  retablir(): void {
+    this.revenir(this.a.retablir());
+  }
+  private revenir(v: Vue | undefined): void {
+    if (!v || !this.a.feuille(v.f)) return;
+    if (v.f !== this.feuille) this.aller(v.f);
+    this.garder = null;
+    this.autres = [];
+    this.entier = null;
+    this.ancre = { l: v.l, c: v.c };
+    this.tete = { l: v.l2 ?? v.l, c: v.c2 ?? v.c };
+    this.changer();
+  }
+
+  // ————— Saisir
+  commencer(texte: string | null, dans: EnSaisie["dans"] = "case", curseur?: number): void {
+    if (this.lectureSeule) return;
+    const { l, c } = this.venueDe ?? this.ancre;
+    if (this.venueDe) this.choisir({ l, c });
+    const t = texte ?? this.texteBarre;
+    this.saisie = { f: this.feuille, l, c, texte: t, curseur: curseur ?? t.length, dans, tapee: texte !== null };
+    this.message = null;
+    this.changer();
+  }
+  taper(texte: string, curseur: number): void {
+    if (!this.saisie || (texte === this.saisie.texte && curseur === this.saisie.curseur)) return;
+    // Une fois autre chose tapé, la plage pointée est fixée.
+    this.saisie = { ...this.saisie, texte, curseur, pointee: undefined };
+    if (this.message) this.message = null;
+    this.changer();
+  }
+  abandonner(): void {
+    const s = this.saisie;
+    this.saisie = null;
+    this.message = null;
+    if (s && s.f !== this.feuille) this.aller(s.f, { l: s.l, c: s.c });
+    else this.changer();
+  }
+  /** Un clic (ou une flèche) écrit-il une adresse, là où en est la saisie ? */
+  get pointable(): boolean {
+    return Boolean(this.saisie?.texte.startsWith("=") && (this.saisie.pointee || this.guide?.pointer));
+  }
+  pointer(ancre: Case, tete: Case, entier: Axe | null = null): void {
+    const s = this.saisie;
+    const ici = s && this.a.feuille(s.f);
+    const ou = s?.pointee ?? this.guide?.pointer;
+    if (!s || !ici || !ou) return;
+    let p = plageDe(ancre, tete);
+    if (entier === "c") p = { ...p, l1: 0, l2: LIGNES_MAX - 1 };
+    else if (entier === "l") p = { ...p, c1: 0, c2: COLONNES_MAX - 1 };
+    else p = avecFusions(this.f, p);
+    const u = fusionEn(this.f, ancre.l, ancre.c);
+    if (u && ecrirePlage(u) === ecrirePlage(p)) p = { l1: u.l1, c1: u.c1, l2: u.l1, c2: u.c1 };
+    const t = ecrirePointee(p, this.f, ici);
+    this.saisie = { ...s, texte: s.texte.slice(0, ou.de) + t + s.texte.slice(ou.a), curseur: ou.de + t.length, pointee: { de: ou.de, a: ou.de + t.length, f: this.feuille, ancre, tete } };
+    this.changer();
+  }
+  /** F4 : fige la référence au curseur. */
+  figerReference(): void {
+    const s = this.saisie;
+    const r = s && fixer(s.texte, s.curseur);
+    if (s && r) {
+      this.saisie = { ...s, ...r, pointee: undefined };
+      this.changer();
+    }
+  }
+  /** Prend une proposition de la liste des fonctions. */
+  proposer(nom: string): void {
+    const s = this.saisie;
+    const p = this.guide?.propositions;
+    if (!s || !p) return;
+    const suite = s.texte[p.a] === "(" ? "" : "(";
+    this.saisie = { ...s, texte: s.texte.slice(0, p.de) + nom + suite + s.texte.slice(p.a), curseur: p.de + nom.length + 1, pointee: undefined };
+    this.changer();
+  }
+  /** §CLASSEUR-SESSION-VALIDER — Accepte la saisie. Faux si elle est refusée : on reste dedans, et l'on dit pourquoi. */
+  valider(partout = false): boolean {
+    const s = this.saisie;
+    if (!s) return true;
+    const f = this.a.feuille(s.f);
+    if (!f) {
+      this.saisie = null;
+      return true;
+    }
+    const avant = textePourSaisir(f.cel.get(cle(s.l, s.c)));
+    if (s.texte === avant && !partout) {
+      this.abandonner();
+      return true;
+    }
+    const r = this.contenu(f, s.l, s.c, s.texte);
+    if ("faute" in r) {
+      this.saisie = { ...s, curseur: r.ou ?? s.curseur, pointee: undefined };
+      this.dire(r.faute);
+      return false;
+    }
+    this.saisie = null;
+    if (s.f !== this.feuille) this.aller(s.f, { l: s.l, c: s.c });
+    if (partout) {
+      // Ctrl + Entrée : toute la sélection reçoit la saisie, les formules suivant leur case.
+      const d: [number, number, Cellule | null][] = [];
+      const base: Op[] = [{ o: "cel", f: f.id, d: [[s.l, s.c, r.x]] }];
+      for (const p of this.plages.map((q) => utile(f, q))) for (let l = p.l1; l <= p.l2; l++) for (let c = p.c1; c <= p.c2; c++) if (l !== s.l || c !== s.c) d.push([l, c, null]);
+      const src: Cellule = { ...r.x, s: undefined } as Cellule;
+      const copie: Copie = { marque: "", feuille: f.id, plage: { l1: s.l, c1: s.c, l2: s.l, c2: s.c }, coupe: false, cases: [[src]], valeurs: [[src]], fusions: [], texte: "", html: "" };
+      const suite = d.flatMap(([l, c]) => coller(f, { l1: l, c1: c, l2: l, c2: c }, copie, "formules", true).gestes);
+      this.faire([...base, ...suite], `Saisie dans ${this.ou}`);
+    } else this.faire([{ o: "cel", f: f.id, d: [[s.l, s.c, r.x]] }, ...this.elargir(f, s.l, s.c, r.x)], s.texte === "" ? `${adresse(s.l, s.c)} vidée` : `Saisie en ${adresse(s.l, s.c)}`);
+    this.changer();
+    return true;
+  }
+  /** Lit un texte tapé pour cette case. */
+  contenu(f: Feuille, l: number, c: number, texte: string): { x: { v?: Cellule["v"]; f?: string; mat?: [number, number]; lien?: string; s?: Partial<Style> } | null } | { faute: string; ou?: number } {
+    const s = allureDe(f, l, c);
+    if (texte.startsWith("=") && texte.length > 1 && s?.fmt !== "@") {
+      const r = relire(texte);
+      if ("faute" in r) return r;
+      const formule = depuisFrancais(r.texte.slice(1));
+      const mat = this.a.moteur.demandeTableau(f, cle(l, c), formule);
+      const fmt = s?.fmt ? undefined : formatDevine(this.a.cl, f, formule);
+      return { x: { f: formule, v: null, ...(mat ? { mat: [1, 1] as [number, number] } : {}), ...(fmt ? { s: { fmt } } : {}) } };
+    }
+    if (texte === "") return { x: null };
+    const r = lireSaisie(texte, s?.fmt);
+    const faute = refuser(this.a.moteur, f, l, c, r.v);
+    if (faute) return { faute };
+    const lien = typeof r.v === "string" && /^https?:\/\/\S+$/i.test(r.v) ? r.v : undefined;
+    const allure: Partial<Style> = { ...(r.fmt && !s?.fmt ? { fmt: r.fmt } : {}), ...(typeof r.v === "string" && r.v.includes("\n") ? { renvoi: true } : {}), ...(lien ? { coul: "0063CB", soul: "single" as const } : {}) };
+    return { x: { v: r.v, ...(lien ? { lien } : {}), ...(Object.keys(allure).length ? { s: allure } : {}) } };
+  }
+  /** Mesure un texte à l'écran (la grille la fournit) : un nombre trop large pour une colonne jamais réglée l'élargit. */
+  mesurer: ((texte: string, s: Style | undefined) => number) | null = null;
+  largeur: ((c: number) => number) | null = null;
+  private elargir(f: Feuille, l: number, c: number, x: { v?: Cellule["v"]; s?: Partial<Style> } | null): Op[] {
+    if (!this.mesurer || !this.largeur || typeof x?.v !== "number" || f.cols.get(c)?.t !== undefined || fusionEn(f, l, c)) return [];
+    const s = { ...allureDe(f, l, c), ...x.s };
+    const w = Math.ceil(this.mesurer(montrer(x.v, s.fmt).t, s)) + 10;
+    return w > this.largeur(c) ? [{ o: "dims", f: f.id, axe: "c", d: [[c, { ...f.cols.get(c), t: Math.round((w / 7) * 100) / 100 }]] }] : [];
+  }
+  /** Écrit directement une valeur (choix dans une liste déroulante, assistant). */
+  ecrire(texte: string): boolean {
+    this.commencer(texte);
+    return this.valider();
+  }
+
+  // ————— Contenu et allure
+  effacer(quoi: "contenu" | "allure" | "tout" = "contenu"): void {
+    const f = this.f;
+    const gestes: Op[] = [];
+    if (quoi !== "allure") {
+      const d: [number, number, null][] = [];
+      for (const [k, x] of f.cel) {
+        const l = Math.floor(k / COLONNES_MAX);
+        const c = k % COLONNES_MAX;
+        if ((x.v !== undefined || x.f !== undefined || x.lien) && !f.ligs.get(l)?.cache && this.plages.some((p) => dansPlage(p, l, c))) d.push([l, c, null]);
+      }
+      if (d.length) gestes.push({ o: "cel", f: f.id, d });
+    }
+    if (quoi !== "contenu") gestes.push({ o: "sty", f: f.id, p: this.plages, s: true });
+    this.faire(gestes, quoi === "allure" ? `Mise en forme effacée (${this.ou})` : `Effacement de ${this.ou}`);
+  }
+  allure(s: Allure, quoi: string): void {
+    this.faire([{ o: "sty", f: this.feuille, p: this.plages, s }], `${quoi} (${this.ou})`);
+  }
+  /** Un réglage qui s'allume et s'éteint, d'après la case active. */
+  basculer(k: "gras" | "ital" | "barre" | "renvoi", quoi: string): void {
+    this.allure({ [k]: this.allureActive?.[k] ? null : true }, quoi);
+  }
+  bordures(b: Bords, quoi: string): void {
+    this.faire([{ o: "sty", f: this.feuille, p: this.plages, bords: b }], `${quoi} (${this.ou})`);
+  }
+  /** Un chiffre après la virgule de plus, ou de moins. */
+  decimales(pas: 1 | -1): void {
+    const fmt = this.allureActive?.fmt;
+    const v = valeurDe(this.f, this.ancre.l, this.ancre.c);
+    let base = fmt;
+    if (!base || base === "@" || estDate(base)) {
+      const lu = typeof v === "number" ? (complet(Number(v.toPrecision(10))).split(",")[1] ?? "").length : 0;
+      base = lu ? `0.${"0".repeat(Math.min(lu, 9))}` : "0";
+    }
+    // Chaque partie du format (positif, négatif, zéro) gagne ou perd son chiffre ; les textes entre guillemets restent.
+    const neuf = base
+      .split(/("[^"]*"|\\.|\[[^\]]*\]|_.)/)
+      .map((t, i) => (i % 2 ? t : t.replace(/([0#?])(\.[0#?]+)?(?=[^0#?.,]*(;|$))/g, (_, e: string, d: string | undefined) => {
+        const n = Math.max(0, (d ? d.length - 1 : 0) + pas);
+        return e + (n ? `.${"0".repeat(n)}` : "");
+      })))
+      .join("");
+    this.allure({ fmt: neuf }, pas === 1 ? "Un chiffre de plus après la virgule" : "Un chiffre de moins après la virgule");
+  }
+  fusionner(): void {
+    const f = this.f;
+    const p = this.plage;
+    if (this.entier) return this.dire("Choisissez des cases, pas des lignes ou des colonnes entières.", "info");
+    if (f.fusions.some((x) => seCroisent(x, p))) return this.faire([{ o: "fus", f: f.id, p, oui: false }], `Fusion annulée (${this.ou})`);
+    if (p.l1 === p.l2 && p.c1 === p.c2) return this.dire("Choisissez d'abord plusieurs cases à fusionner.", "info");
+    let remplies = 0;
+    for (let l = p.l1; l <= p.l2; l++) for (let c = p.c1; c <= p.c2; c++) if (pleine(f, l, c)) remplies++;
+    this.faire([{ o: "fus", f: f.id, p, oui: true }, { o: "sty", f: f.id, p: [p], s: { h: "center" } }], `Fusion de ${this.ou}`);
+    if (remplies > 1) this.dire("Seul le contenu de la première case a été gardé. « Annuler » remet les autres.", "info");
+  }
+
+  // ————— Lignes et colonnes
+  private bande(axe: Axe): { a: number; n: number } {
+    const p = this.plage;
+    return axe === "l" ? { a: p.l1, n: p.l2 - p.l1 + 1 } : { a: p.c1, n: p.c2 - p.c1 + 1 };
+  }
+  inserer(axe: Axe, apres = false): void {
+    const { a, n } = this.bande(axe);
+    if (n > 10000) return;
+    const x = etendue(this.f);
+    if ((axe === "l" ? x.l : x.c) + n >= (axe === "l" ? LIGNES_MAX : COLONNES_MAX)) return this.dire("La feuille est pleine jusqu'à sa dernière ligne : rien n'a été inséré.");
+    this.faire([{ o: "dec", f: this.feuille, axe, a: apres ? a + n : a, n }], axe === "l" ? `Insertion de ${nombreDe(n, "ligne")}` : `Insertion de ${nombreDe(n, "colonne")}`);
+  }
+  supprimer(axe: Axe): void {
+    const { a, n } = this.bande(axe);
+    const max = axe === "l" ? LIGNES_MAX : COLONNES_MAX;
+    if (n >= max) return this.effacer("tout");
+    const nom = axe === "l" ? (n > 1 ? `des lignes ${a + 1} à ${a + n}` : `de la ligne ${a + 1}`) : n > 1 ? `des colonnes ${lettres(a)} à ${lettres(a + n - 1)}` : `de la colonne ${lettres(a)}`;
+    this.faire([{ o: "dec", f: this.feuille, axe, a, n: -n }], `Suppression ${nom}`);
+    const { l, c } = this.ancre;
+    this.choisir(axe === "l" ? { l: a, c } : { l, c: a });
+  }
+  taille(axe: Axe, rangs: number[], t: number | null): void {
+    const m = axe === "l" ? this.f.ligs : this.f.cols;
+    const d = rangs.map((i): [number, Dim | null] => {
+      const { t: _t, auto: _a, ...reste } = m.get(i) ?? {};
+      const n: Dim = t === null ? reste : { ...reste, t };
+      return [i, Object.keys(n).length ? n : null];
+    });
+    this.faire([{ o: "dims", f: this.feuille, axe, d }], axe === "l" ? "Hauteur de ligne" : "Largeur de colonne");
+  }
+  masquer(axe: Axe, oui: boolean): void {
+    const { a, n } = this.bande(axe);
+    const m = axe === "l" ? this.f.ligs : this.f.cols;
+    const d: [number, Dim | null][] = [];
+    const pour = (i: number) => {
+      const { cache: _c, ...reste } = m.get(i) ?? {};
+      if (Boolean(_c) === oui) return;
+      const x: Dim = oui ? { ...reste, cache: true } : reste;
+      d.push([i, Object.keys(x).length ? x : null]);
+    };
+    if (oui) for (let i = a; i < a + Math.min(n, 20000); i++) pour(i);
+    // Réafficher prend aussi les lignes cachées juste à côté de la sélection.
+    else for (const i of [...m.keys()]) if (i >= a - 1 && i <= a + n) pour(i);
+    this.faire(d.length ? [{ o: "dims", f: this.feuille, axe, d }] : [], `${axe === "l" ? "Lignes" : "Colonnes"} ${oui ? "masquées" : "réaffichées"}`);
+  }
+  /** Fige ce qui est au-dessus et à gauche de la case active ; `l` et `c` imposent un nombre de lignes et de colonnes. */
+  figer(v: { l: number; c: number } | null): void {
+    this.faire([{ o: "prop", f: this.feuille, v: { figer: v && (v.l || v.c) ? v : null } }], v ? "Volets figés" : "Volets libérés");
+  }
+
+  // ————— Trier, filtrer
+  /** Le tableau concerné par un tri ou un filtre : la sélection si elle en est une, sinon celui autour de la case. */
+  tableau(): Plage {
+    const p = utile(this.f, this.plage);
+    return p.l2 > p.l1 ? p : sansTotal(this.f, region(this.f, this.ancre.l, this.ancre.c));
+  }
+  trier(sens: 1 | -1): void {
+    const f = this.f;
+    const x = f.filtre;
+    const dans = x && dansPlage(x.plage, this.ancre.l, this.ancre.c);
+    const p = dans ? x.plage : this.tableau();
+    this.trierPlage(p, dans || aDesTitres(f, p), [{ c: this.ancre.c, sens }]);
+  }
+  trierPlage(p: Plage, titres: boolean, cles: CleDeTri[]): void {
+    const f = this.f;
+    const q = titres ? { ...p, l1: p.l1 + 1 } : p;
+    if (q.l2 < q.l1 || !pleine(f, this.ancre.l, this.ancre.c) && q.l1 === q.l2) return this.dire("Placez-vous dans le tableau à trier.", "info");
+    const refus = refusTri(f, q);
+    if (refus) return this.dire(refus);
+    const g = trier(f, q, cles);
+    if (!g.length) return this.dire("C'est déjà dans cet ordre.", "info");
+    this.faire(g, `Tri de ${ecrirePlage(q)} par ${cles.map((k) => `${lettres(k.c)} ${k.sens === 1 ? "croissant" : "décroissant"}`).join(", puis ")}`);
+  }
+  basculerFiltre(): void {
+    const f = this.f;
+    if (f.filtre) return this.faire(filtrer(f, null), "Filtre retiré");
+    const p = this.tableau();
+    if (p.l1 === p.l2) return this.dire("Placez-vous dans un tableau (une ligne de titres et ses données) pour le filtrer.", "info");
+    this.faire(filtrer(f, { plage: p, criteres: [] }), `Filtre sur ${ecrirePlage(p)}`);
+  }
+  /** Change le critère d'une colonne du filtre (null : tout montrer). `c` se compte depuis le début du filtre. */
+  filtrerColonne(c: number, x: Omit<CritereFiltre, "c"> | null): void {
+    const f = this.f;
+    if (!f.filtre) return;
+    const criteres = [...f.filtre.criteres.filter((y) => y.c !== c), ...(x ? [{ c, ...x }] : [])].sort((a, b) => a.c - b.c);
+    this.faire(filtrer(f, { ...f.filtre, criteres }), x ? `Filtre sur la colonne ${lettres(f.filtre.plage.c1 + c)}` : `Filtre levé sur la colonne ${lettres(f.filtre.plage.c1 + c)}`);
+  }
+  /** Des données ont changé depuis : on refiltre avec les mêmes critères. */
+  reappliquer(): void {
+    if (this.f.filtre) this.faire(filtrer(this.f, this.f.filtre).slice(1), "Filtre réappliqué");
+  }
+
+  // ————— Copier, coller, recopier
+  copier(coupe = false): Copie | null {
+    if (this.autres.length) {
+      this.dire("Copier demande une seule plage à la fois.", "info");
+      return null;
+    }
+    this.copie = copier(this.a.cl, this.f, this.plage, coupe && !this.lectureSeule);
+    this.changer();
+    return this.copie;
+  }
+  coller(x: Copie | Colle, facon: FaconColler = "tout"): void {
+    const f = this.f;
+    const copie = "marque" in x ? x : null;
+    if (copie?.coupe) {
+      const p = copie.plage;
+      const h = p.l2 - p.l1;
+      const w = p.c2 - p.c1;
+      const { l, c } = { l: this.plage.l1, c: this.plage.c1 };
+      this.copie = null;
+      if (!this.a.feuille(copie.feuille) || (copie.feuille === f.id && l === p.l1 && c === p.c1)) return this.changer();
+      this.faire([{ o: "dep", f: copie.feuille, p, f2: f.id, l, c }], `Déplacement de ${ecrirePlage(p)} vers ${adresse(l, c)}`);
+      this.choisirPlage({ l1: l, c1: c, l2: l + h, c2: c + w });
+      return;
+    }
+    const cible = this.entier ? { ...this.plage, l2: this.plage.l1, c2: this.plage.c1 } : this.plage;
+    if (cible.l1 + x.cases.length > LIGNES_MAX) return this.dire("Cela ne tient pas dans la feuille.");
+    const { gestes, plage } = coller(f, cible, x, facon, Boolean(copie));
+    if ((plage.l2 - plage.l1 + 1) * (plage.c2 - plage.c1 + 1) > 500000) return this.dire("C'est trop de cases à la fois : collez en plusieurs morceaux.");
+    this.faire(gestes, `Collage en ${ecrirePlage(plage)}`);
+    this.choisirPlage(plage);
+  }
+  /** Le pinceau prend l'allure de la sélection ; à la fin de la prochaine sélection, il la pose. */
+  prendrePinceau(): void {
+    this.pinceau = this.pinceau || this.autres.length ? null : copier(this.a.cl, this.f, this.plage, false);
+    this.changer();
+  }
+  poserPinceau(): void {
+    const x = this.pinceau;
+    this.pinceau = null;
+    if (x) this.faire(coller(this.f, this.plage, x, "allure", true).gestes, `Mise en forme reproduite (${this.ou})`);
+    this.changer();
+  }
+  remplirJusqua(vers: Plage, copierSeulement = false): void {
+    const de = utile(this.f, this.plage);
+    this.faire(remplir(this.f, de, vers, copierSeulement), `Recopie vers ${ecrirePlage(vers)}`);
+    this.choisirPlage(vers);
+  }
+  /** Double-clic sur la poignée : jusqu'en bas du tableau voisin. */
+  remplirVersLeBas(): void {
+    const p = utile(this.f, this.plage);
+    let bas = -1;
+    for (const c of [p.c1 - 1, p.c2 + 1]) {
+      if (c < 0 || c >= COLONNES_MAX || !pleine(this.f, p.l2, c) || !pleine(this.f, p.l2 + 1, c)) continue;
+      bas = Math.max(bas, sauter(this.f, p.l2, c, "l", 1));
+    }
+    if (bas > p.l2) this.remplirJusqua({ ...p, l2: bas });
+  }
+  /** Ctrl + B et Ctrl + D d'Excel : recopier la première ligne (ou colonne) de la sélection dans le reste. */
+  recopier(axe: Axe): void {
+    const p = utile(this.f, this.plage);
+    const seule = axe === "l" ? p.l1 === p.l2 : p.c1 === p.c2;
+    if (seule && (axe === "l" ? p.l1 : p.c1) === 0) return;
+    const de = axe === "l" ? { ...p, l1: seule ? p.l1 - 1 : p.l1, l2: seule ? p.l1 - 1 : p.l1 } : { ...p, c1: seule ? p.c1 - 1 : p.c1, c2: seule ? p.c1 - 1 : p.c1 };
+    const vers = { l1: Math.min(de.l1, p.l1), c1: Math.min(de.c1, p.c1), l2: p.l2, c2: p.c2 };
+    this.faire(remplir(this.f, de, vers, true), `Recopie dans ${this.ou}`);
+  }
+  /** Σ : la somme des nombres au-dessus (ou à gauche) ; ou, sous une sélection de nombres, leur total. */
+  somme(fonction = "SOMME"): void {
+    const f = this.f;
+    const p = utile(f, this.plage);
+    const nombre = (l: number, c: number) => l >= 0 && c >= 0 && typeof valeurDe(f, l, c) === "number";
+    if (p.l1 !== p.l2 && nombre(p.l1, p.c1)) {
+      const l = p.l2 + 1;
+      const d: [number, number, { f: string; v: null; s?: Partial<Style> }][] = [];
+      for (let c = p.c1; c <= p.c2; c++) {
+        const fmt = allureDe(f, p.l2, c)?.fmt;
+        if (nombre(p.l1, c) || nombre(p.l2, c)) d.push([l, c, { f: depuisFrancais(`${fonction}(${ecrirePlage({ ...p, c1: c, c2: c })})`), v: null, ...(fmt ? { s: { fmt } } : {}) }]);
+      }
+      if (d.every(([, c]) => !pleine(f, l, c))) {
+        this.faire([{ o: "cel", f: f.id, d }], `${fonction} sous ${this.ou}`);
+        this.choisirPlage({ l1: l, c1: p.c1, l2: l, c2: p.c2 });
+        return;
+      }
+    }
+    const { l, c } = this.ancre;
+    let q: Plage | null = null;
+    let i = l - 1;
+    while (nombre(i, c)) i--;
+    if (i < l - 1) q = { l1: i + 1, c1: c, l2: l - 1, c2: c };
+    else {
+      i = c - 1;
+      while (nombre(l, i)) i--;
+      if (i < c - 1) q = { l1: l, c1: i + 1, l2: l, c2: c - 1 };
+    }
+    const t = `=${fonction}(${q ? ecrirePlage(q) : ""})`;
+    this.commencer(t, "case", t.length - 1);
+  }
+
+  // ————— Feuilles
+  ajouterFeuille(de?: string): void {
+    const cl = this.a.cl;
+    const modele = de ? this.a.feuille(de) : undefined;
+    const rang = cl.feuilles.findIndex((f) => f.id === (de ?? this.feuille)) + 1;
+    const id = `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+    let n = cl.feuilles.length + 1;
+    const noms = cl.feuilles.map((f) => f.nom);
+    while (!modele && noms.includes(`Feuille ${n}`)) n++;
+    const nom = nomLibre(modele ? `${modele.nom.slice(0, 22)} (copie)` : `Feuille ${n}`, noms);
+    this.faire([{ o: "feuPlus", id, nom, rang, ...(de ? { de } : {}) }], modele ? `Copie de la feuille « ${modele.nom} »` : `Nouvelle feuille « ${nom} »`);
+    this.aller(id);
+  }
+  supprimerFeuille(id: string): void {
+    const f = this.a.feuille(id);
+    if (!f || this.a.cl.feuilles.filter((x) => !x.etat).length < 2) return this.dire("Un classeur garde au moins une feuille visible.", "info");
+    const visibles = this.a.cl.feuilles.filter((x) => !x.etat);
+    const i = visibles.indexOf(f);
+    if (id === this.feuille) this.aller((visibles[i + 1] ?? visibles[i - 1]).id);
+    this.faire([{ o: "feuMoins", f: id }], `Suppression de la feuille « ${f.nom} »`);
+  }
+  renommerFeuille(id: string, nom: string): void {
+    const f = this.a.feuille(id);
+    if (f && nom.trim() && nom.trim() !== f.nom) this.faire([{ o: "feuNom", f: id, nom: nom.trim() }], `Feuille « ${f.nom} » renommée « ${nom.trim()} »`);
+  }
+  deplacerFeuille(id: string, rang: number): void {
+    this.faire([{ o: "feuRang", f: id, rang }], "Ordre des feuilles");
+  }
+  montrerFeuille(id: string, oui: boolean): void {
+    if (!oui && this.a.cl.feuilles.filter((x) => !x.etat).length < 2) return this.dire("Un classeur garde au moins une feuille visible.", "info");
+    if (!oui && id === this.feuille) this.aller(this.a.cl.feuilles.find((x) => !x.etat && x.id !== id)!.id);
+    this.faire([{ o: "prop", f: id, v: { etat: oui ? null : "hidden" } }], `Feuille « ${this.a.feuille(id)?.nom} » ${oui ? "réaffichée" : "masquée"}`);
+    if (oui) this.aller(id);
+  }
+
+  // ————— Règles
+  noter(t: string, par: string): void {
+    const { l, c } = this.ancre;
+    this.faire([{ o: "note", f: this.feuille, l, c, n: t.trim() ? { t: t.trim(), ...(par ? { par } : {}) } : null }], t.trim() ? `Note en ${adresse(l, c)}` : `Note retirée en ${adresse(l, c)}`);
+  }
+  /** Remplace la règle de saisie de la sélection (null : aucune). */
+  regleSaisie(v: Omit<Validation, "plages"> | null): void {
+    const ps = this.plages;
+    const reste = this.f.valid.map((x) => ({ ...x, plages: x.plages.flatMap((p) => sauf(p, ps)) })).filter((x) => x.plages.length);
+    this.faire([{ o: "prop", f: this.feuille, v: { valid: v ? [...reste, { ...v, plages: ps }] : reste } }], v ? `Liste ou règle de saisie (${this.ou})` : `Règle de saisie retirée (${this.ou})`);
+  }
+  regleAllure(r: Omit<RegleMfc, "priorite">): void {
+    // La plus récente passe devant, comme dans Excel.
+    const reste: MiseEnForme[] = this.f.mfc.map((m) => ({ ...m, regles: m.regles.map((x) => ({ ...x, priorite: x.priorite + 1 })) }));
+    this.faire([{ o: "prop", f: this.feuille, v: { mfc: [...reste, { plages: this.plages, regles: [{ ...r, priorite: 1 }] }] } }], `Mise en forme conditionnelle (${this.ou})`);
+  }
+  retirerRegle(i: number, j: number): void {
+    const mfc = this.f.mfc.map((m, a) => (a === i ? { ...m, regles: m.regles.filter((_, b) => b !== j) } : m)).filter((m) => m.regles.length);
+    this.faire([{ o: "prop", f: this.feuille, v: { mfc } }], "Mise en forme conditionnelle retirée");
+  }
+}
+
+/** Une plage, moins d'autres : jusqu'à quatre morceaux pour chacune. */
+export function sauf(p: Plage, retirees: Plage[]): Plage[] {
+  let r = [p];
+  for (const q of retirees)
+    r = r.flatMap((x) => {
+      if (!seCroisent(x, q)) return [x];
+      const m: Plage[] = [];
+      if (q.l1 > x.l1) m.push({ ...x, l2: q.l1 - 1 });
+      if (q.l2 < x.l2) m.push({ ...x, l1: q.l2 + 1 });
+      const l1 = Math.max(x.l1, q.l1);
+      const l2 = Math.min(x.l2, q.l2);
+      if (q.c1 > x.c1) m.push({ l1, l2, c1: x.c1, c2: q.c1 - 1 });
+      if (q.c2 < x.c2) m.push({ l1, l2, c1: q.c2 + 1, c2: x.c2 });
+      return m;
+    });
+  return r;
+}

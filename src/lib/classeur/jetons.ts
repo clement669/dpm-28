@@ -11,7 +11,7 @@
  * lire (§CLASSEUR-JETONS-FRANCAIS), et le fichier une façon de l'écrire (§CLASSEUR-JETONS-FICHIER).
  */
 import { ANGLAIS, FRANCAIS, PREFIXE_FICHIER } from "./nomsFonctions";
-import { colonne, COLONNES_MAX, Decalage, decalerIndice, decalerIntervalle, lettres, LIGNES_MAX } from "./refs";
+import { colonne, COLONNES_MAX, Decalage, decalerIndice, decalerIntervalle, lettres, LIGNES_MAX, Plage } from "./refs";
 
 export type GenreJeton = "texte" | "nombre" | "logique" | "erreur" | "ref" | "fonction" | "nom" | "tableau" | "op" | "sep" | "colMat" | "ligMat" | "(" | ")" | "{" | "}" | "esp" | "inconnu";
 
@@ -311,6 +311,33 @@ export function suivreFeuille(f: string, de: string, vers: string | null): strin
       return { ...j, t: `${nomDeFeuille(vers)}!${j.t.slice(j.t.lastIndexOf("!") + 1)}` };
     }),
   );
+}
+
+/**
+ * Des cases déplacées (couper-coller) de `src` vers `dst` : ce qui les désignait les suit. `ici` est la feuille où la
+ * formule se trouvait, `la` celle où elle se trouve maintenant (différente si la formule fait partie du voyage).
+ */
+export function suivreDeplacement(f: string, src: { nom: string; p: Plage }, dst: { nom: string; l: number; c: number }, ici: string, la: string): string {
+  let change = false;
+  const js = jetons(f).map((j) => {
+    if (j.g !== "ref") return j;
+    const feuille = j.feuille ?? ici;
+    const [a, b] = [j.b1!, j.b2 ?? j.b1!];
+    if (a.l !== null && a.c !== null && b.l !== null && b.c !== null && memeNom(feuille, src.nom)) {
+      const [l1, l2, c1, c2] = [Math.min(a.l, b.l), Math.max(a.l, b.l), Math.min(a.c, b.c), Math.max(a.c, b.c)];
+      if (l1 >= src.p.l1 && l2 <= src.p.l2 && c1 >= src.p.c1 && c2 <= src.p.c2) {
+        const va = (x: Borne): Borne => ({ ...x, l: x.l! + dst.l - src.p.l1, c: x.c! + dst.c - src.p.c1 });
+        change = true;
+        return { ...j, feuille: memeNom(dst.nom, la) && (j.feuille === undefined || !memeNom(src.nom, dst.nom)) ? undefined : dst.nom, b1: va(a), b2: j.b2 && va(j.b2) };
+      }
+    }
+    if (j.feuille === undefined && !memeNom(ici, la)) {
+      change = true;
+      return { ...j, feuille: ici };
+    }
+    return j;
+  });
+  return change ? recoller(js) : f;
 }
 
 /** §CLASSEUR-JETONS-ODF — L'écriture d'un classeur LibreOffice : « of:=SUM([.A1:.B2];['Mes écoles'.C1]) ». */

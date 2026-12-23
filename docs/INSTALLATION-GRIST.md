@@ -203,6 +203,11 @@ les vacances décochées lors de l'ouverture des tableaux d'une année, pour ne 
 « Signataires » et « PapierEnTete » (0.21.0) se règlent depuis l'outil, par l'administrateur.
 Inutile d'y toucher dans Grist.
 
+**Version 0.111.0.** La mise à jour crée les quatre tables de Calculer : Classeurs (la liste), PhotosClasseurs
+(l'état d'un classeur, en morceaux), EtapesClasseurs (le journal des saisies) et PresencesClasseurs (qui a un
+classeur ouvert). **Ne supprimez aucune ligne de PhotosClasseurs ni d'EtapesClasseurs** : le contenu des classeurs
+et leur historique se reconstruisent à partir d'elles.
+
 ## 3. En faire une application (je le recommande)
 
 Le pas-à-pas figure aussi dans l'outil : menu Paramètres → **Installer l'application**, avec le

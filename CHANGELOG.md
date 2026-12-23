@@ -6,6 +6,22 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.111.0 — Calculer, le tableur de l'équipe (23 décembre 2026)
+
+- Troisième étape de la suite bureautique : **Calculer** (menu Écrire, ou onglet **Classeurs** à côté des documents,
+  §MES-DOCUMENTS). On part d'une feuille vide, d'un modèle de l'équipe ou d'un fichier Excel ou CSV, dont l'original est
+  gardé intact à côté du classeur. Téléchargement en Excel, en LibreOffice et en CSV.
+- **Des formules en français, expliquées** : 275 fonctions, proposées pendant la frappe ; les cases se montrent à la
+  souris, chaque plage a sa couleur, une phrase dit ce que fait la formule et pourquoi elle échoue (§CALCUL-EXPLIQUER).
+- Les gestes d'un tableur : recopie et séries, copier-coller avec Excel, tri, filtres, volets figés, fusion, formats,
+  listes déroulantes, mise en forme conditionnelle, notes, plusieurs feuilles, recherche, annulation (§GRILLE, §TABLEUR).
+- Chaque saisie s'enregistre dans un journal, dès qu'elle est faite (§CLASSEUR-OUVERT). Le travail à plusieurs, avec la
+  présence des collègues et l'historique, vient à la version suivante.
+- Le moteur de calcul est écrit pour l'outil (§CALCUL-MOTEUR) : comparé aux résultats enregistrés par Excel dans des
+  classeurs réels, sur le poste seulement, sans écart ; une feuille de 54 000 cases reste fluide.
+- **Dans Grist** : quatre tables nouvelles (Classeurs, PhotosClasseurs, EtapesClasseurs, PresencesClasseurs). Un
+  administrateur clique sur « Mettre à jour le document » dans les Paramètres. Logiciel pour Windows : 0.14.52.
+
 ## 0.110.0 — des classeurs Excel fidèles (23 décembre 2026)
 
 - Deuxième étape de la suite bureautique : l'outil sait désormais **lire un classeur Excel en entier et le réécrire** sans

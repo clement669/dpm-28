@@ -22,6 +22,7 @@ import "./styles/app.css";
 import "./styles/matiere.css";
 // 0.103.0 (§MAIL-STYLE) : la boîte mail du logiciel.
 import "./styles/mail.css";
+import "./styles/tableur.css";
 import { installerMatiere } from "./lib/matiere";
 import { App } from "./App";
 import { reprendreAuDemarrage, suivreLaPosition } from "./lib/reprise";

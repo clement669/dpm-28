@@ -17,6 +17,11 @@
  * nouvelle dans le code, ajoutez-la ici, faute de quoi le banc vous le dira par une erreur franche.
  * Toutes les personnes et tous les dossiers de ce fichier sont inventés ; gardez-les tels.
  */
+import { classeurVide, nouvelleFeuille, Style, style } from "../src/lib/classeur/modele";
+import { depuisFrancais } from "../src/lib/classeur/jetons";
+import { cle } from "../src/lib/classeur/refs";
+import { serialiser } from "../src/lib/classeur/serie";
+import { emballer } from "../src/lib/classeurs";
 import { Rpc } from "grain-rpc";
 import { commandeMail, envois, nouveauCourriel } from "./mail";
 import { BLAGUES_INITIALES, LOT_BLAGUES } from "../src/lib/blagues";
@@ -365,6 +370,15 @@ if (["lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10", "lot11", "
     creerTableSimple("ImagesEcrits", [["Procedure", "Ref:Procedures"], ["Fichier", "Attachments"], ["Nom", "Text"], ["LargeurPx", "Int"], ["HauteurPx", "Int"], ["AjoutePar", "Text", "user.Email"], ["AjouteLe", "DateTime:Europe/Paris"]]);
     creerTableSimple("PresencesProcedures", [["Procedure", "Ref:Procedures"], ["Email", "Text", "user.Email"], ["Client", "Text"], ["Selection", "Text"], ["Moment", "DateTime:Europe/Paris"]]);
     if (etat === "complet") procedures();
+    // 0.111.0 : les classeurs de « Calculer ».
+    creerTableSimple("Classeurs", [
+      ["Titre", "Text"], ["Nature", "Choice"], ["Feuilles", "Text"], ["Cases", "Int"], ["Marque", "Int"], ["Photo", "Int"], ["Origine", "Attachments"], ["OrigineNom", "Text"], ["Reserves", "Text"],
+      ["CreePar", "Text", "user.Email"], ["CreeLe", "DateTime:Europe/Paris"], ["ModifieePar", "Text"], ["ModifieeLe", "DateTime:Europe/Paris"], ["Archivee", "Bool"],
+    ]);
+    creerTableSimple("PhotosClasseurs", [["Classeur", "Ref:Classeurs"], ["Marque", "Int"], ["Morceau", "Int"], ["Total", "Int"], ["Contenu", "Text"], ["Auteur", "Text", "user.Email"], ["Moment", "DateTime:Europe/Paris"]]);
+    creerTableSimple("EtapesClasseurs", [["Classeur", "Ref:Classeurs"], ["Base", "Int"], ["Gestes", "Text"], ["Quoi", "Text"], ["Client", "Text"], ["Envoi", "Int"], ["Auteur", "Text", "user.Email"], ["Moment", "DateTime:Europe/Paris"]]);
+    creerTableSimple("PresencesClasseurs", [["Classeur", "Ref:Classeurs"], ["Email", "Text", "user.Email"], ["Client", "Text"], ["Selection", "Text"], ["Moment", "DateTime:Europe/Paris"]]);
+    if (etat === "complet") classeurs();
     // 0.26.0 (lot 17a) : listes, repères et placements.
     creerTableSimple("Listes", [["Nom", "Text"], ["Proprietaire", "Text", "user.Email"], ["Partagee", "Bool"], ["Favoris", "Bool"], ["Ordre", "Numeric"], ["Description", "Text"], ["CreeLe", "DateTime:Europe/Paris"]]);
     creerTableSimple("Reperes", [["Cle", "Text"], ["Type", "Text"], ["Cible", "Text"], ["Titre", "Text"], ["Detail", "Text"], ["CreePar", "Text", "user.Email"], ["CreeLe", "DateTime:Europe/Paris"]]);
@@ -707,6 +721,54 @@ if (params.get("deux") === "oui") {
   second.src = "../";
   document.getElementById("cadres")!.appendChild(second);
   brancher(second, helene);
+}
+
+/**
+ * §BANC-CLASSEURS — Un classeur fictif, tel que l'outil les range : des effectifs par école, avec formules,
+ * formats, liste déroulante, mise en forme conditionnelle et une deuxième feuille de seuils.
+ */
+function classeurs() {
+  const cl = classeurVide();
+  const f = cl.feuilles[0];
+  f.nom = "Effectifs";
+  const seuils = nouvelleFeuille("Seuils", "f2");
+  cl.feuilles.push(seuils);
+  const titre = style({ gras: true, fond: "000091", coul: "FFFFFF", h: "center", v: "center", renvoi: true });
+  const poser = (g: typeof f, l: number, c: number, v: unknown, s?: Style) => {
+    const x = typeof v === "string" && v.startsWith("=") ? { f: depuisFrancais(v.slice(1)), v: null } : { v: v as string | number };
+    g.cel.set(cle(l, c), s ? { ...x, s: style(s) } : x);
+  };
+  ["N° UAI", "Commune", "École", "Genre", "Élèves", "Classes", "Élèves par classe", "Avis", "Constat du"].forEach((x, c) => poser(f, 0, c, x, titre));
+  const ecoles: [string, string, string, string, number, number][] = [
+    ["0280101A", "Beauval-sur-Eure", "École Jean-Zay", "Primaire", 142, 6], ["0280102B", "Beauval-sur-Eure", "École des Tilleuls", "Maternelle", 87, 3],
+    ["0280103C", "Champrond", "École du Bourg", "Primaire", 61, 3], ["0280104D", "La Ferté-aux-Bois", "École Olympe-de-Gouges", "Élémentaire", 203, 8],
+    ["0280105E", "La Ferté-aux-Bois", "École Pauline-Kergomard", "Maternelle", 118, 5], ["0280106F", "Mézières-le-Vieux", "École Jules-Ferry", "Primaire", 48, 2],
+    ["0280107G", "Nogent-la-Plaine", "École Simone-Veil", "Élémentaire", 176, 7], ["0280108H", "Nogent-la-Plaine", "École du Moulin", "Maternelle", 94, 4],
+    ["0280109J", "Saint-Aubin", "École Louis-Pergaud", "Primaire", 77, 4], ["0280110K", "Villebon-le-Petit", "École des Marronniers", "Primaire", 25, 1],
+  ];
+  ecoles.forEach((e, i) => {
+    const l = i + 1;
+    e.forEach((x, c) => poser(f, l, c, x));
+    poser(f, l, 6, `=E${l + 1}/F${l + 1}`, { fmt: "0.0" });
+    poser(f, l, 7, `=SI(G${l + 1}>RECHERCHEX(D${l + 1};Seuils!A$2:A$4;Seuils!B$2:B$4);"À ouvrir";"Stable")`);
+    poser(f, l, 8, 46278 + (i % 3), { fmt: "dd/mm/yyyy" });
+  });
+  poser(f, 11, 3, "Total", { gras: true });
+  poser(f, 11, 4, "=SOMME(E2:E11)", { gras: true, bh: { g: "thin" } });
+  poser(f, 11, 5, "=SOMME(F2:F11)", { gras: true, bh: { g: "thin" } });
+  poser(f, 11, 6, "=E12/F12", { gras: true, fmt: "0.0", bh: { g: "thin" } });
+  [11, 20, 26, 13, 9, 9, 11, 11, 13].forEach((t, c) => f.cols.set(c, { t }));
+  f.ligs.set(0, { t: 30 });
+  f.figer = { l: 1, c: 0 };
+  f.valid = [{ plages: [{ l1: 1, c1: 3, l2: 10, c2: 3 }], type: "list", f1: "Seuils!$A$2:$A$4", videPermis: true, erreur: { genre: "stop" } }];
+  f.mfc = [{ plages: [{ l1: 1, c1: 7, l2: 10, c2: 7 }], regles: [{ type: "containsText", op: "containsText", formules: [], autres: { text: "ouvrir" }, priorite: 1, s: { fond: "FEE7FC", coul: "6E445A", gras: true } }] }];
+  ["Genre d'école", "Seuil d'ouverture"].forEach((x, c) => poser(seuils, 0, c, x, titre));
+  ([["Maternelle", 28], ["Élémentaire", 25], ["Primaire", 24]] as const).forEach(([g, n], i) => { poser(seuils, i + 1, 0, g); poser(seuils, i + 1, 1, n); });
+  [18, 18].forEach((t, c) => seuils.cols.set(c, { t }));
+  const julie = "julie.bernard@ac-orleans-tours.fr";
+  const quand = maintenant - 86400;
+  const id = ajouterLigne(table("Classeurs"), { Titre: "Effectifs de rentrée (exemple)", Nature: "Classeur", Feuilles: "Effectifs\nSeuils", Cases: 100, Marque: 0, Photo: 1, CreePar: julie, CreeLe: quand, ModifieePar: julie, ModifieeLe: quand, Archivee: false });
+  ajouterLigne(table("PhotosClasseurs"), { Classeur: id, Marque: 0, Morceau: 1, Total: 1, Contenu: emballer({ cl: serialiser(cl), marque: 0, faites: [] }), Auteur: julie, Moment: quand });
 }
 
 /**

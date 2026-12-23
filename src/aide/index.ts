@@ -48,6 +48,7 @@ import recherche from "./recherche.md?raw";
 import listes from "./listes.md?raw";
 import procedures from "./procedures.md?raw";
 import documents from "./documents.md?raw";
+import calculer from "./calculer.md?raw";
 import aPropos from "./a-propos.md?raw";
 import carteScolaire from "./carte-scolaire.md?raw";
 import feuilleDeRoute from "./feuille-de-route.md?raw";
@@ -82,6 +83,7 @@ const SOURCES: [string, string, string, string][] = [
   ["registre", "fr-icon-draft-line", "Travailler ensemble", registre],
   ["campagnes", "fr-icon-send-plane-line", "Travailler ensemble", campagnes],
   ["documents", "fr-icon-article-line", "Travailler ensemble", documents],
+  ["calculer", "fr-icon-table-line", "Travailler ensemble", calculer],
   ["procedures", "fr-icon-survey-line", "Travailler ensemble", procedures],
   ["numerisation", "fr-icon-scan-line", "Les dossiers", numerisation],
   ["recherche", "fr-icon-search-line", "Mon outil", recherche],
