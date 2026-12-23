@@ -2895,7 +2895,7 @@ dependencies = [
 
 [[package]]
 name = "pilotage-dpm"
-version = "0.14.39"
+version = "0.14.40"
 dependencies = [
  "keyring",
  "reqwest 0.12.28",
@@ -2910,6 +2910,7 @@ dependencies = [
  "tauri-plugin-single-instance",
  "tauri-plugin-updater",
  "tauri-plugin-window-state",
+ "windows",
  "windows-sys 0.59.0",
 ]
 

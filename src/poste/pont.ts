@@ -86,6 +86,16 @@ async function avecFichier<T>(commande: string, donnees: Blob, nom: string): Pro
 
 export const gristFichierEnvoyer = (fichier: File) => avecFichier<string>("grist_fichier_envoyer", fichier, fichier.name);
 
+/**
+ * §POSTE-BUREAUTIQUE — 0.99.0 : un document converti par Word ou Excel du poste, sans les afficher
+ * (§POSTE-BUREAUTIQUE-COM). Rend les octets du résultat.
+ */
+export async function convertirBureautique(fichier: File, vers: "pdf" | "docx" | "odt"): Promise<Uint8Array> {
+  const octets = new Uint8Array(await fichier.arrayBuffer());
+  const reponse = await invoquer<ArrayBuffer>("convertir_bureautique", octets, { headers: { "x-nom": encodeURIComponent(fichier.name), "x-type": fichier.type || "", "x-vers": vers } });
+  return new Uint8Array(reponse);
+}
+
 /** Une pièce jointe : le programme rend « type\noctets » ; on en refait un Blob du bon type. */
 export async function gristFichierLire(id: number): Promise<Blob> {
   const brut = new Uint8Array(await invoquer<ArrayBuffer>("grist_fichier_lire", { id }));

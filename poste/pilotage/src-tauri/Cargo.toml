@@ -2,7 +2,7 @@
 # lui-même à Grist (avec une clé API) et à Albert (voir ../LISEZMOI.md).
 [package]
 name = "pilotage-dpm"
-version = "0.14.39"
+version = "0.14.40"
 description = "Pilotage DPM sur le poste (Grist par clé API, Albert)"
 authors = ["Clément Gagnot"]
 license = "AGPL-3.0-or-later"
@@ -38,6 +38,8 @@ keyring = "3"
 keyring = { version = "3", features = ["windows-native"] }
 # WinHTTP (trouver le proxy, détection automatique comprise) ; WinINet n'est gardé que par le module partagé ;
 # ShellExecute (ouvrir un lien dans le navigateur, un fichier dans son application habituelle).
+# Lot 7 (§POSTE-BUREAUTIQUE-COM) : piloter Word et Excel par COM, pour convertir un document.
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com", "Win32_System_Ole", "Win32_System_Variant"] }
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Networking_WinHttp", "Win32_Networking_WinInet", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
 [profile.release]

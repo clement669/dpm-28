@@ -14,6 +14,7 @@
  * ligne ici, son écran dans src/outils, son entrée dans src/outils/index.tsx, et un paragraphe dans
  * l'aide (boite-a-outils.md).
  */
+import { genreConversion } from "./conversions";
 
 export type FamilleId = "pdf" | "extraction" | "dates" | "redaction" | "images" | "listes" | "annuaire";
 
@@ -59,6 +60,7 @@ export const OUTILS: Outil[] = [
   { id: "photos", famille: "pdf", titre: "Redresser des photos ou un scan", resume: "Des photos de documents, ou les pages d'un PDF scanné, remises à plat, nettoyées, plus nettes, en un PDF propre.", icone: "fr-icon-camera-line", accepte: ["image", "pdf"], plusieurs: true },
   { id: "ameliorer", famille: "pdf", titre: "Améliorer un scan ou une photo", resume: "Fond blanc, encre franche, lettres nettes : réglé tout seul, à affiner aux curseurs, avant et après côte à côte.", icone: "fr-icon-magic-line", accepte: ["pdf", "image"] },
   { id: "drapeau", famille: "pdf", titre: "Remettre le drapeau en couleurs", resume: "Sur un courrier scanné ou imprimé en noir et blanc, le drapeau du bloc-marque retrouve son bleu et son rouge, grain du scan gardé.", icone: "fr-icon-palette-line", accepte: ["pdf", "image"] },
+  { id: "convertir", famille: "pdf", titre: "Convertir un document", resume: "Word, OpenDocument ou Excel en PDF, un PDF en Word modifiable ou en images, des images en PDF, un texte en Word.", icone: "fr-icon-refresh-line", accepte: ["pdf", "image", "tableau", "autre"], plusieurs: true },
   { id: "rogner", famille: "pdf", titre: "Rogner un PDF", resume: "Retirer les marges blanches ou un bord de page, sur toutes les pages ou page par page, sans perte.", icone: "fr-icon-crop-line", accepte: ["pdf"] },
   { id: "masquer", famille: "pdf", titre: "Masquer des données", resume: "Effacer pour de bon des noms, des adresses, des numéros avant un envoi.", icone: "fr-icon-eye-off-line", accepte: ["pdf"] },
   { id: "formulaire", famille: "pdf", titre: "Créer un formulaire PDF", resume: "Un PDF ordinaire devient un formulaire à remplir au clavier : les champs sont repérés pour vous.", icone: "fr-icon-survey-line", accepte: ["pdf"] },
@@ -92,7 +94,7 @@ export const OUTILS: Outil[] = [
 
 /** Les outils déjà disponibles (les autres viennent avec les versions suivantes). */
 export const OUTILS_PRETS = new Set<string>([
-  "cherchable", "alleger", "assembler", "decouper", "reorganiser", "photos", "ameliorer", "drapeau", "rogner", "masquer", "annoter", "formulaire",
+  "cherchable", "alleger", "assembler", "decouper", "reorganiser", "photos", "ameliorer", "drapeau", "convertir", "rogner", "masquer", "annoter", "formulaire",
   "tableau", "dates", "texte", "coordonnees",
   "jours-ouvres", "echeance", "vacances", "age-semaine",
   "relire", "adresse", "en-lettres", "sigles", "noms", "compter",
@@ -117,10 +119,19 @@ export function genreFichier(f: { name: string; type: string }): Genre {
  * accepter tous les genres déposés, et plusieurs fichiers s'il y en a plusieurs. Les outils qui
  * prennent plusieurs fichiers passent en tête quand on en dépose plusieurs.
  */
+/**
+ * 0.99.0 (§BOITE-CONVERTIR) : « Convertir un document » prend « tout fichier », mais n'est proposé que
+ * pour ce qu'il sait convertir, et, à plusieurs, pour des images seulement (elles font un PDF).
+ */
+function convertissables(fichiers: { name: string; type: string }[]): boolean {
+  const genres = fichiers.map(genreConversion);
+  return genres.every((g) => g !== null) && (fichiers.length === 1 || genres.every((g) => g === "image"));
+}
+
 export function outilsPourFichiers(fichiers: { name: string; type: string }[]): Outil[] {
   if (!fichiers.length) return [];
   const genres = new Set(fichiers.map(genreFichier));
-  const ok = outilsDisponibles().filter((o) => [...genres].every((g) => o.accepte.includes(g)) && (fichiers.length === 1 || o.plusieurs));
+  const ok = outilsDisponibles().filter((o) => [...genres].every((g) => o.accepte.includes(g)) && (fichiers.length === 1 || o.plusieurs) && (o.id !== "convertir" || convertissables(fichiers)));
   return fichiers.length > 1 ? ok : [...ok.filter((o) => !o.plusieurs), ...ok.filter((o) => o.plusieurs)];
 }
 
@@ -129,7 +140,7 @@ export function outilsPourFichiers(fichiers: { name: string; type: string }[]): 
  * ce genre de fichier, sauf l'outil lui-même. Pour un PDF, l'ordre suit les enchaînements les plus
  * courants (un scan redressé se rend cherchable, puis s'allège ou reçoit un filigrane).
  */
-const ORDRE_ENSUITE = ["ameliorer", "drapeau", "cherchable", "alleger", "annoter", "formulaire", "masquer", "rogner", "reorganiser", "decouper", "assembler", "texte", "tableau", "dates", "coordonnees", "zip"];
+const ORDRE_ENSUITE = ["ameliorer", "drapeau", "cherchable", "alleger", "annoter", "formulaire", "masquer", "rogner", "reorganiser", "decouper", "assembler", "texte", "tableau", "dates", "coordonnees", "convertir", "zip"];
 /** Les outils qui refont les pages d'un PDF en image : les champs d'un formulaire n'y survivent pas. */
 const REFONT_LES_PAGES = new Set(["ameliorer", "cherchable", "alleger", "masquer", "photos"]);
 export function outilsApres(fichier: { name: string; type: string }, depuis: string): Outil[] {

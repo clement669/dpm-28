@@ -13,6 +13,9 @@
 
 mod albert;
 mod bureau;
+mod bureautique;
+#[cfg(windows)]
+mod bureautique_com;
 mod coffre;
 mod edition;
 mod fenetres;
@@ -453,6 +456,7 @@ fn main() {
         .manage(maj::EnAttente::default())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
+            bureautique::convertir_bureautique,
             reglages,
             enregistrer_reglages,
             oublier,

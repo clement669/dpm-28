@@ -997,6 +997,19 @@ const emettre = (nom: string, payload: unknown) => ecouteurs.get(nom)?.forEach((
           console.info("[banc poste] ouvert dans Word :", chemin);
           return { chemin, date: copiesBanc.get(chemin)!.date };
         }
+        // 0.99.0 (§POSTE-BUREAUTIQUE) : Word et Excel au banc, un document fictif à la place de la conversion.
+        case "convertir_bureautique": {
+          await new Promise((ok) => setTimeout(ok, 700));
+          const texte = `Conversion simulée au banc d'essai : ${nom}`;
+          if (options?.headers?.["x-vers"] === "pdf") {
+            const { PDFDocument, StandardFonts } = await import("pdf-lib");
+            const d = await PDFDocument.create();
+            d.addPage([595, 842]).drawText(texte.replace(/[^\x20-\xff]/g, "?"), { x: 60, y: 770, size: 12, font: await d.embedFont(StandardFonts.Helvetica) });
+            return (await d.save()).slice().buffer;
+          }
+          const { docxDepuisDocument } = await import("../src/lib/exportWord");
+          return docxDepuisDocument({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: texte }] }] }, nom).slice().buffer;
+        }
         case "piece_date":
           return copiesBanc.get(String(args.chemin))?.date ?? null;
         case "piece_lire": {

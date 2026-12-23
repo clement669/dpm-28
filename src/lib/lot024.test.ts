@@ -85,8 +85,10 @@ describe("images", () => {
 describe("catalogue", () => {
   it("propose les outils des tableaux et de l'archive", () => {
     expect(genreFichier({ name: "liste.csv", type: "" })).toBe("tableau");
-    expect(outilsPourFichiers([{ name: "a.xlsx", type: "" }]).map((o) => o.id)).toEqual(["convertir-tableau", "dedoublonner", "completer", "fusionner", "zip"]);
-    expect(outilsPourFichiers([{ name: "a.docx", type: "" }]).map((o) => o.id)).toEqual(["zip"]);
+    expect(outilsPourFichiers([{ name: "a.xlsx", type: "" }]).map((o) => o.id)).toEqual(["convertir-tableau", "dedoublonner", "completer", "convertir", "fusionner", "zip"]);
+    expect(outilsPourFichiers([{ name: "a.docx", type: "" }]).map((o) => o.id)).toEqual(["convertir", "zip"]);
+    // 0.99.0 : « Convertir » n'est pas proposé pour ce qu'il ne sait pas convertir.
+    expect(outilsPourFichiers([{ name: "a.zip", type: "" }]).map((o) => o.id)).toEqual(["zip"]);
     expect(outilsPourFichiers([{ name: "a.xlsx", type: "" }, { name: "b.csv", type: "" }]).map((o) => o.id)).toEqual(["fusionner", "zip"]);
   });
 });

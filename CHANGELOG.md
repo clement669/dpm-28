@@ -6,6 +6,22 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.99.0 — convertir un document (23 décembre 2026)
+
+- **Convertir un document**, nouvel outil de la boîte : on dépose un fichier, l'outil propose ce qu'il
+  peut devenir, le plus demandé d'abord.
+- Dans le navigateur : un PDF en images (PNG ou JPEG, 150 points par pouce, .zip au-delà d'une
+  page) ; des images en un PDF ; un texte ou un Markdown en Word (titres, listes, gras, italique,
+  citations) ou en PDF (A4, Marianne, titres en bleu France, numéros de page) ; le texte brut d'un
+  Word, en ANSI (UTF-8 avec sa marque seulement si un signe n'existe pas en ANSI).
+- Dans le logiciel pour Windows, par le Word ou l'Excel du poste, sans les afficher : Word, .doc,
+  OpenDocument et RTF en PDF ; .doc, .odt, .rtf en .docx, et .docx en .odt ; un classeur Excel en
+  PDF ; un PDF en Word modifiable. Word ouvre le fichier en lecture seule, sans boîte de dialogue ni
+  ajout aux documents récents, puis se ferme. Le logiciel parle à Word directement (COM, comme les
+  macros) : ni PowerShell ni script. Hors du logiciel, ces conversions restent visibles, grisées,
+  avec la raison.
+- Logiciel pour Windows (0.14.40) : la commande de conversion (§POSTE-BUREAUTIQUE).
+
 ## 0.98.0 — le drapeau retrouve ses couleurs (22 décembre 2026)
 
 - **Remettre le drapeau en couleurs**, nouvel outil de la boîte (PDF ou image) : sur un courrier

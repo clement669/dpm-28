@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1186 repères, en 149 domaines.
+1192 repères, en 150 domaines.
 
 ## ACADEMIE
 
@@ -204,6 +204,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-COMMUN` | Version 0.22.0 : les pièces communes aux écrans de la boîte à outils. | `src/outils/commun.tsx` |
 | `§BOITE-COMPARER` | Ce qui n'est que dans la première liste, que dans la seconde, dans les deux. | `src/lib/listes.ts` |
 | `§BOITE-CONTENU` | Le contenu de la boîte, dans le panneau comme sur la page. | `src/components/BoiteAOutils.tsx` |
+| `§BOITE-CONVERTIR` | Version 0.99.0 : « Convertir un document ». On dépose un fichier ; l'outil | `src/outils/Convertir.tsx` |
 | `§BOITE-COORDONNEES` | Version 0.22.0 : les adresses électroniques, numéros de téléphone et UAI | `src/lib/coordonnees.ts` |
 | `§BOITE-COPIER` | Version 0.22.1 : un bouton « Copier » qui dit « Copié » deux secondes. | `src/outils/Copier.tsx` |
 | `§BOITE-CSV-DECODER` | Les octets d'un fichier texte, en texte : UTF-8 s'il en est (avec ou sans | `src/lib/listes.ts` |
@@ -470,6 +471,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CONTEXTE-GLOBAL` | La rubrique « Contexte » de la fiche d'un dossier. | `src/components/Contexte.tsx` |
 | `§CONTEXTE-LOCAL` | Le contexte d'une tâche ou d'un jalon : des pastilles compactes, et le bouton pour en ajouter. | `src/components/Contexte.tsx` |
 | `§CONTEXTE-REPRISE` | Les actions qui reprennent un contexte dans un nouveau dossier (édition | `src/lib/reperes.ts` |
+
+## CONVERSIONS
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§CONVERSIONS` | Version 0.99.0 : « Convertir un document ». Ce que chaque fichier peut devenir, | `src/lib/conversions.ts` |
+| `§CONVERSIONS-FICHIER` | Version 0.99.0 : faire la conversion choisie (§CONVERSIONS). Dans le | `src/technique/conversions.ts` |
 
 ## CORRECTEUR
 
@@ -1277,6 +1285,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-BOUTON-PLEIN-ECRAN` | Fenêtre ordinaire : un bouton rond dans l'en-tête, à côté de la cloche, pour | `src/poste/CommandesFenetre.tsx` |
 | `§POSTE-BUREAU` | Lot C du logiciel pour Windows : ce qui en fait un vrai logiciel de bureau. | `src/poste/bureau.tsx` |
 | `§POSTE-BUREAU-COQUILLE` | Dans le logiciel pour Windows : notifications de Windows et raccourcis clavier. | `src/App.tsx` |
+| `§POSTE-BUREAUTIQUE` | 0.99.0 : un document converti par Word ou Excel du poste, sans les afficher | `src/poste/pont.ts` |
 | `§POSTE-CLE-ALBERT-RAPIDE` | Lot I : la clé Albert, demandée dans le panneau des paramètres tant | `src/poste/CleAlbertRapide.tsx` |
 | `§POSTE-CLE-FORME` | Une clé Grist a-t-elle la bonne forme ? 40 caractères hexadécimaux (chiffres, a à f). | `src/lib/poste.ts` |
 | `§POSTE-CLE-RECONNUE` | Je dis tout de suite si la clé collée a la bonne forme, sans jamais l'afficher. | `src/poste/ReglagesPoste.tsx` |
@@ -1685,6 +1694,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-CONGES-CALENDRIER-DIVISION` | Lot 11 : congés et calendrier de la division | `src/styles/app.css` |
 | `§STYLE-CONSTAT` | Version 0.30.0 : les effectifs d'une école, sur sa fiche de l'annuaire. | `src/styles/app.css` |
 | `§STYLE-CONTENU` | Contenu | `src/styles/app.css` |
+| `§STYLE-CONVERTIR` | 0.99.0 : « Convertir un document » (§BOITE-CONVERTIR). Les conversions possibles, | `src/styles/app.css` |
 | `§STYLE-COPIE-LOCALE` | Version 0.29.12 : une fine barre en haut de l'écran, le temps que les données | `src/styles/app.css` |
 | `§STYLE-COPIE-TRAVAIL` | Lot D du logiciel : une pièce en cours de modification dans Word (src/poste/copies.tsx). | `src/styles/app.css` |
 | `§STYLE-CORRECTEUR` | Lot 18 : soulignements, bulle de correction, zones corrigées, page du correcteur. | `src/styles/app.css` |
@@ -1876,6 +1886,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-96` | Version 0.96.0 : les formulaires PDF à remplir (§FORMULAIRE-PDF, §BOITE-FORMULAIRE), | `src/lib/lot096.test.ts` |
 | `§TESTS-0-97` | Version 0.97.0 : améliorer un scan ou une photo (§AMELIORER, §BOITE-AMELIORER). | `src/lib/lot097.test.ts` |
 | `§TESTS-0-98` | Version 0.98.0 : le drapeau du bloc-marque, repéré et teinté (§DRAPEAU). Les pages | `src/lib/lot098.test.ts` |
+| `§TESTS-0-99` | Version 0.99.0 : « Convertir un document » (§CONVERSIONS). Ce que chaque fichier | `src/lib/lot099.test.ts` |
 | `§TESTS-ALBERT` | Tests d'Albert dans le logiciel du poste : modèle, consigne, lecture de la réponse. | `src/lib/albert.test.ts` |
 | `§TESTS-ARRETE` | Version 0.92.0 : l'arrêté des mesures (tri, parties, classeur), les décharges de | `src/lib/arrete.test.ts` |
 | `§TESTS-LARGEUR-PAGE` | Version 0.83.1 : la largeur des pages sur grand écran (§LARGEUR-PAGE). | `src/lib/largeurPage.test.ts` |

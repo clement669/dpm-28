@@ -318,6 +318,16 @@ async def main():
         await page.wait_for_timeout(600)
         await capturer("boite-a-outils")
         await page.keyboard.press("Escape")
+        # 0.99.0 : Convertir un document, sur la demande fictive (un PDF).
+        try:
+            await aller("#/outils/convertir", 1200)
+            await w.locator(".boite-outil input[type=file]").first.set_input_files(os.path.abspath("banc-essai/formulaires/demande-fictive.pdf"))
+            await w.locator(".convertir-carte").first.wait_for(timeout=30000)
+            await page.mouse.move(0, 0)
+            await page.wait_for_timeout(500)
+            await capturer("boite-convertir")
+        except Exception as e:
+            print("capture boite-convertir impossible :", e)
         # 0.98.0 : Remettre le drapeau en couleurs, sur le courrier fictif scanné.
         try:
             await aller("#/outils/drapeau", 1200)
