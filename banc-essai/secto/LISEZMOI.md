@@ -16,3 +16,13 @@ sectorisation 2027). Il sert à l'onglet « Sectorisation » de la carte scolair
 un collège qui ne correspond à rien (« DU BOIS (PROJET) »), une ligne sans commune (QUAI DES
 TANNEURS), une ligne sans collège en 2027 (IMP DES ROSEAUX) et des voies qui changent de collège.
 Rues et écoles inventées.
+
+# Extraction ONDE fictive
+
+`Extraction ONDE eleves fictive.xlsx` (0.108.0) imite l'extraction des élèves d'ONDE avec les
+adresses de leurs responsables (une ligne par responsable, colonnes « Ligne 2 » à « Ligne 5 »,
+deux colonnes « Code postal »). Ses adresses sont dans les rues du fichier du Département fictif, à
+Chartres et Lucé, avec exprès des abréviations, des fautes, un complément en ligne 4, une adresse
+sans numéro sur une voie partagée, une voie absente, un élève à deux adresses, des responsables à
+Paris (personnes à contacter) et des élèves de Mainvilliers et Courville (secteurs à la commune).
+Noms, adresses et INE inventés.

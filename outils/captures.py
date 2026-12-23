@@ -597,6 +597,17 @@ async def main():
         await page.wait_for_timeout(400)
         await w.locator(".cs-onglets").evaluate("e => { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -90); }")
         await capturer("carte-scolaire-sectorisation")
+        # 0.108.0 : affecter les élèves de l'extraction ONDE fictive, deux cas douteux tranchés.
+        await w.get_by_role("button", name="Affecter les élèves").click()
+        await page.wait_for_timeout(500)
+        await w.locator("#se-fichier").set_input_files(os.path.abspath("banc-essai/secto/Extraction ONDE eleves fictive.xlsx"))
+        await page.wait_for_timeout(1200)
+        await w.locator(".se-doute__choix").nth(0).select_option(label="LES TROIS PONTS")
+        await page.wait_for_timeout(400)
+        await w.locator(".se-chiffres").scroll_into_view_if_needed()
+        await capturer("carte-scolaire-affecter")
+        await w.locator(".fenetre").get_by_role("button", name="Fermer").first.click()
+        await page.wait_for_timeout(500)
         # 0.89.0 : les mesures décidées (fictives) et les conditionnelles à trancher au constat.
         await w.get_by_role("tab", name="Mesures").click()
         await page.wait_for_timeout(800)

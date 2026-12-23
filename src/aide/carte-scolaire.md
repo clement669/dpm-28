@@ -112,6 +112,21 @@ L'onglet montre ensuite, pour la rentrée choisie :
 
 Seule la sectorisation est enregistrée (table SectoRues, créée par « Mettre à jour le document ») : aucune donnée d'élève.
 
+### Affecter les élèves {#affecter}
+
+**Affecter les élèves** fait, dans l'outil, ce que fait Secto dans Excel : chaque élève de **CM2**, **CM1** ou **CE2** est placé dans son collège de secteur d'après son adresse. Choisissez l'**extraction des élèves d'ONDE**, avec les adresses des responsables (.xlsx ou .csv, telle quelle), et la **rentrée en 6e des CM2** (les CM1 la suivante, les CE2 encore après).
+
+- Les colonnes sont reconnues par leur en-tête, comme dans Secto : INE, nom, prénom, date de naissance, niveau, « Ligne 2 » à « Ligne 5 », code postal, « Commune responsable », niveau de responsabilité.
+- Un élève a une ligne par responsable : seules comptent les adresses des **représentants légaux**. Deux adresses identiques n'en font qu'une ; s'il en reste plusieurs, celle qu'on trouve dans la sectorisation l'emporte, puis la seule d'Eure-et-Loir.
+- L'adresse se lit en « Ligne 4 », ou en lignes 2, 3, 5 quand la ligne 4 n'est qu'un complément (« Appt 12 ») ou un numéro seul.
+- Un élève d'une commune **sans sectorisation des rues** est placé par sa commune quand elle n'a qu'un collège (secteurs de la carte) ; sinon il est « hors sectorisation » et le collège concerné est dit **incomplet**, non coché.
+
+![Affecter les élèves](captures/carte-scolaire-affecter.png)
+
+Les **cas douteux** se tranchent d'un choix, adresse par adresse : plusieurs collèges selon le numéro, voie absente de la sectorisation, élève à plusieurs adresses qui mènent à des collèges différents. Pour une voie mal écrite, choisissez **la bonne voie** : la correction est partagée avec l'équipe et resservira (table SectoCorrections, sans numéro). Un collège choisi pour **une adresse précise** reste sur ce poste. Le choix pour un élève à plusieurs adresses ne vaut que pour cet import. Un cas laissé de côté n'est pas compté.
+
+**Enregistrer** met le nombre d'élèves de chaque collège coché, par rentrée, dans la table AffectationsSecto : l'onglet **Collèges** s'en sert pour les 6e, comme pour un fichier Secto (voir [Les 6e d'après Secto](#secto)). Pour ces collèges et ces rentrées, il remplace ce qui était déjà enregistré, pour ne pas compter deux fois les mêmes élèves. **Le fichier n'est envoyé nulle part** : ni nom, ni INE, ni adresse ne sont enregistrés.
+
 ## Les fiches en PDF {#fiches}
 
 Le bouton **Fiches**, en haut de la page, prépare une fiche d'une page ou deux, à télécharger en PDF :

@@ -171,7 +171,7 @@ export function ImportPrevisions({ ecoles, existantes, rentreeParDefaut, onFait,
 }
 
 /** Un CSV en texte : UTF-8 (avec ou sans marque), sinon Windows-1252 (les exports d'ONDE et d'Excel). */
-function decoderTexte(octets: Uint8Array): string {
+export function decoderTexte(octets: Uint8Array): string {
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(octets).replace(/^\uFEFF/, "");
   } catch {

@@ -129,7 +129,7 @@ export function OngletColleges({ liste, pc, cible, secteursImportes, affectation
           <label className="fr-toggle__label" htmlFor="cl-prives">Collèges privés</label>
         </div>
         <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-btn--icon-left fr-icon-upload-line" onClick={() => setImportSecto(true)}>
-          Importer Secto{pc.secto ? ` (${pc.secto.attendus.size} collèges)` : ""}
+          Importer Secto{pc.secto ? ` (${pc.secto.attendus.size} collège${pc.secto.attendus.size > 1 ? "s" : ""})` : ""}
         </button>
       </div>
       {pc.secto && (

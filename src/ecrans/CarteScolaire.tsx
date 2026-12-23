@@ -366,7 +366,7 @@ export function CarteScolaire() {
           {vue.onglet === "mesures" ? (
             <OngletMesures ecoles={ecoles} constats={m.constats} cible={pr.cible} simulees={vue.projection.mesures} scenarios={tablesCS.scenarios} ligneDe={ligneDe} />
           ) : vue.onglet === "secto" ? (
-            <OngletSecto colleges={s.colleges} />
+            <OngletSecto colleges={s.colleges} secteurs={m.secteurs} affectations={tablesCS.affectations} onAffecte={tablesCS.recharger} />
           ) : vue.onglet === "colleges" ? (
             <OngletColleges liste={s.colleges} pc={pc} cible={pr.cible} secteursImportes={m.secteurs.some((x) => x.uai)} affectations={tablesCS.affectations} sansSecto={tablesCS.sansSecto} onRecharger={tablesCS.recharger} />
           ) : vue.onglet === "projections" ? (

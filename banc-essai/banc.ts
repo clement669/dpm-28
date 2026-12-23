@@ -464,6 +464,8 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
     creerTableSimple("AffectationsSecto", [["Rentree", "Text"], ["College", "Text"], ["UAICollege", "Text"], ["Eleves", "Numeric"], ["Fichier", "Text"], ["ImporteLe", "DateTime:Europe/Paris"], ["ImportePar", "Text"]]);
     // 0.80.0 : la sectorisation des rues du Département (vide au départ ; fichier fictif dans secto/).
     creerTableSimple("SectoRues", [["Rentree", "Text"], ["CodeCommune", "Text"], ["Commune", "Text"], ["CodePostal", "Text"], ["Voie", "Text"], ["NumDebut", "Text"], ["NumFin", "Text"], ["Parite", "Text"], ["Ecole", "Text"], ["College", "Text"], ["UAICollege", "Text"], ["Fichier", "Text"], ["ImporteLe", "DateTime:Europe/Paris"], ["ImportePar", "Text"]]);
+    // 0.108.0 : les corrections d'écriture des voies (§SECTO-ELEVES).
+    creerTableSimple("SectoCorrections", [["Commune", "Text"], ["Saisie", "Text"], ["Voie", "Text"], ["CreeLe", "DateTime:Europe/Paris"], ["CreePar", "Text"]]);
     // 0.91.0 : les campagnes auprès des écoles (§CAMPAGNES) ; une campagne fictive sur « Enquête effectifs 1D ».
     // Elles se créent d'après le cadastre (schema.ts).
     for (const def of [TABLE_CAMPAGNES, TABLE_REPONSES_CAMPAGNES]) creerTableSimple(def.id, def.colonnes.map((c) => [c.id, c.type] as [string, string]));

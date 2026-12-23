@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1301 repères, en 158 domaines.
+1313 repères, en 158 domaines.
 
 ## ACADEMIE
 
@@ -1723,6 +1723,17 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§SECTO` | Version 0.41.1 (lot 22) : les 6e attendues d'après les fichiers de sectorisation (Secto). | `src/lib/secto.ts` |
+| `§SECTO-ELEVES` | Version 0.108.0 (lot 23, versions b et c) : affecter les élèves de CM2 (et de CM1, | `src/lib/sectoEleves.ts` |
+| `§SECTO-ELEVES-ADRESSE` | Le collège d'une adresse : choix du poste, puis correction de voie, puis la sectorisation. | `src/lib/sectoEleves.ts` |
+| `§SECTO-ELEVES-AFFECTER` | Le collège d'un élève, d'après ses adresses (règles de Secto_Doublons). | `src/lib/sectoEleves.ts` |
+| `§SECTO-ELEVES-BILAN` | Les élèves comptés par collège et par rentrée, et ce qui manque. | `src/lib/sectoEleves.ts` |
+| `§SECTO-ELEVES-DOUTES` | Les cas douteux, regroupés par adresse, les plus nombreux d'abord. | `src/lib/sectoEleves.ts` |
+| `§SECTO-ELEVES-ENTETES` | Les en-têtes reconnus (ceux de RoleEntete dans Secto_Import). | `src/lib/sectoEleves.ts` |
+| `§SECTO-ELEVES-FENETRE` | Version 0.108.0 (lot 23) : « Affecter les élèves », dans l'onglet | `src/components/SectoElevesCS.tsx` |
+| `§SECTO-ELEVES-INDEX` | Les règles et secteurs rangés par commune, une fois pour toutes. | `src/lib/sectoEleves.ts` |
+| `§SECTO-ELEVES-LIGNES` | L'adresse parmi les lignes 2, 3, 4 et 5 (ChoisirAdresse de Secto) : la ligne 4 | `src/lib/sectoEleves.ts` |
+| `§SECTO-ELEVES-LIRE` | L'extraction des élèves d'ONDE (classeur ou CSV), feuille par feuille. | `src/lib/sectoEleves.ts` |
+| `§SECTO-ELEVES-TRANCHER` | Un élève à plusieurs adresses tranché dans la fenêtre : son choix ne se garde | `src/lib/sectoEleves.ts` |
 | `§SECTO-IMPORT` | Version 0.41.1 : l'import des fichiers Secto dans l'onglet Collèges (§SECTO). | `src/components/ImportSecto.tsx` |
 | `§SECTO-LIRE` | Les affectations d'un classeur Secto (ses feuilles en lignes de cellules). Une feuille | `src/lib/secto.ts` |
 | `§SECTO-RAPPROCHER` | Le collège publié qui correspond à un libellé de Secto : les mots du nom en | `src/lib/secto.ts` |
@@ -2001,6 +2012,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-102` | Version 0.102.0 : l'essai de la boîte mail (§MAIL-ESSAI) : étapes, messages, noms des | `src/lib/lot102.test.ts` |
 | `§TESTS-0-104` | Version 0.104.0 : écrire un courriel (§MAIL-ECRIRE) : le message fabriqué se relit à l'identique, | `src/lib/lot104.test.ts` |
 | `§TESTS-0-107` | Version 0.107.0 : le logiciel par défaut. Les liens mailto: (§MAILTO) et la page d'un | `src/lib/lot107.test.ts` |
+| `§TESTS-0-108` | Version 0.108.0 (lot 23) : affecter les élèves d'après la sectorisation des rues | `src/lib/lot108.test.ts` |
 | `§TESTS-0-31` | Tests de la version 0.31.0 : la feuille de route. | `src/lib/lot031.test.ts` |
 | `§TESTS-0-32` | Tests de la version 0.32.0 : couche de texte et rendu des photos de documents. | `src/lib/lot032.test.ts` |
 | `§TESTS-0-33` | Tests de la version 0.33.0 : la série historique des écoles. | `src/lib/lot033.test.ts` |

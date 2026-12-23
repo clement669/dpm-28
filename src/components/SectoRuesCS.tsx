@@ -21,6 +21,9 @@ import {
 import { lireClasseurBrut } from "../technique/importConges";
 import { classeur, telecharger } from "../technique/xlsx";
 import { Fenetre } from "./Fenetre";
+import { FenetreAffecter } from "./SectoElevesCS";
+import type { Secteur } from "../lib/secteurs";
+import type { AffectationSecto } from "../lib/secto";
 
 const nf = (n: number) => n.toLocaleString("fr-FR");
 const pluriel = (n: number, un: string, plusieurs = `${un}s`) => `${nf(n)} ${n > 1 ? plusieurs : un}`;
@@ -52,12 +55,18 @@ export function useSectoRues() {
   return { regles, manquante, charge, recharger };
 }
 
-export function OngletSecto({ colleges }: { colleges: College[] }) {
+export function OngletSecto({ colleges, secteurs = [], affectations = [], onAffecte }: { colleges: College[]; secteurs?: Secteur[]; affectations?: AffectationSecto[]; onAffecte?: () => void }) {
   const { regles, manquante, charge, recharger } = useSectoRues();
   const rentrees = useMemo(() => [...new Set(regles.map((r) => r.rentree))].sort((a, b) => b - a), [regles]);
   const [choisie, setChoisie] = useState<number | null>(null);
   const rentree = choisie !== null && rentrees.includes(choisie) ? choisie : (rentrees[0] ?? null);
   const [importer, setImporter] = useState(false);
+  const [affecter, setAffecter] = useState(false);
+  // 0.108.0 : les secteurs à la commune de la dernière année, pour les communes sans sectorisation des rues.
+  const secteursCommune = useMemo(() => {
+    const annee = secteurs.reduce((a, x) => (x.annee > a ? x.annee : a), "");
+    return secteurs.filter((x) => x.annee === annee).map((x) => ({ codeCommune: x.codeCommune, commune: x.commune, college: x.college, uai: x.uai }));
+  }, [secteurs]);
 
   const dela = useMemo(() => regles.filter((r) => r.rentree === rentree), [regles, rentree]);
   const precedente = rentrees.find((a) => rentree !== null && a < rentree) ?? null;
@@ -94,6 +103,11 @@ export function OngletSecto({ colleges }: { colleges: College[] }) {
         <button type="button" className="fr-btn fr-btn--sm fr-btn--icon-left fr-icon-upload-line" onClick={() => setImporter(true)}>
           Importer le fichier du Département
         </button>
+        {dela.length > 0 && (
+          <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary fr-btn--icon-left fr-icon-team-line" title="Placer les CM2, CM1 et CE2 de l'extraction ONDE dans leur collège" onClick={() => setAffecter(true)}>
+            Affecter les élèves
+          </button>
+        )}
         {dela.length > 0 && (
           <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary fr-btn--icon-left fr-icon-download-line" title="La feuille Base de Secto (Excel), prête à coller" onClick={exporter}>
             Exporter pour Secto
@@ -140,6 +154,7 @@ export function OngletSecto({ colleges }: { colleges: College[] }) {
         </>
       )}
 
+      {affecter && <FenetreAffecter regles={regles} secteurs={secteursCommune} affectations={affectations} onFait={() => onAffecte?.()} onFermer={() => setAffecter(false)} />}
       {importer && <FenetreImportRues colleges={colleges} existantes={regles} onFait={recharger} onFermer={() => setImporter(false)} />}
     </section>
   );

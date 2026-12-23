@@ -6,6 +6,22 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.108.0 — affecter les élèves d'après la sectorisation des rues (23 décembre 2026)
+
+- Carte scolaire, onglet **Sectorisation**, bouton **Affecter les élèves** (lot 23, versions 2 et 3,
+  demande de Clément : tout faire dans l'outil, sans passer par Excel) : l'extraction des élèves
+  d'ONDE (.xlsx ou .csv) est lue sur le poste ; chaque CM2, CM1 et CE2 est placé dans son collège
+  d'après son adresse et la sectorisation des rues, avec les règles de Secto (représentants légaux,
+  lignes d'adresse 2 à 5, adresses identiques fusionnées, la seule trouvée ou la seule d'Eure-et-Loir).
+  Une commune sans sectorisation des rues mais d'un seul collège est placée par la commune ; un
+  collège dont des élèves n'ont pas pu être placés est dit incomplet.
+- **Cas douteux** à trancher d'un choix, adresse par adresse : plusieurs collèges selon le numéro,
+  voie absente, élève à plusieurs adresses. Une voie mal écrite se corrige pour toute l'équipe
+  (table **SectoCorrections**, sans numéro) ; un collège choisi pour une adresse reste sur le poste.
+- **Enregistrer** met les nombres d'élèves par collège et par rentrée dans AffectationsSecto :
+  l'onglet Collèges s'en sert pour les 6e, comme d'un fichier Secto, et les remplace pour ces
+  collèges. Ni nom, ni INE, ni adresse ne sont enregistrés.
+- À faire dans Grist : « Mettre à jour le document » (Paramètres) crée la table SectoCorrections.
 ## 0.107.0 — Pilotage DPM, logiciel par défaut (23 décembre 2026)
 
 - Logiciel pour Windows (0.14.48) : il sait ouvrir les **PDF**, les **courriels enregistrés (.eml)**, les

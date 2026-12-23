@@ -990,6 +990,23 @@ export const TABLE_SECTO_RUES: DefTable = {
 };
 
 /**
+ * 0.108.0 (lot 23) : les corrections d'écriture des voies, apprises en affectant les élèves
+ * (§SECTO-ELEVES) et partagées par l'équipe, comme la feuille Correction de Secto. Une voie sans
+ * numéro : aucune adresse d'élève n'est enregistrée.
+ */
+export const TABLE_SECTO_CORRECTIONS: DefTable = {
+  id: "SectoCorrections",
+  colonnes: [
+    { id: "Commune", type: "Text" },
+    /** La voie telle qu'écrite dans les adresses, et la voie de la sectorisation qu'elle désigne. */
+    { id: "Saisie", type: "Text" },
+    { id: "Voie", type: "Text" },
+    { id: "CreeLe", type: "DateTime:Europe/Paris" },
+    { id: "CreePar", type: "Text" },
+  ],
+};
+
+/**
  * 0.31.0 : les étapes à venir de la feuille de route (§FEUILLE-DE-ROUTE), tenues par l'administrateur.
  * Le passé, lui, vient du journal des versions.
  */
@@ -1155,6 +1172,7 @@ export const TABLES: DefTable[] = [
   TABLE_NAISSANCES,
   TABLE_AFFECTATIONS_SECTO,
   TABLE_SECTO_RUES,
+  TABLE_SECTO_CORRECTIONS,
   TABLE_MESURES,
   TABLE_CAMPAGNES,
   TABLE_REPONSES_CAMPAGNES,

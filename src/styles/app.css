@@ -9797,3 +9797,27 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .par-defaut li > span:first-child { color: var(--text-action-high-blue-france); }
 .par-defaut__quoi { flex: 1; }
 .par-defaut__quoi small { display: block; color: var(--text-mention-grey); }
+/* §STYLE-SECTO-ELEVES : la fenêtre « Affecter les élèves » (0.108.0). Les chiffres reprennent ceux de la
+   carte scolaire ; un liseré dit ce qui est acquis (vert) et ce qui attend une décision (jaune). */
+.se-depart { display: grid; grid-template-columns: minmax(16rem, 2fr) minmax(12rem, 1fr); gap: 0 1.5rem; align-items: end; }
+@media (max-width: 48em) { .se-depart { grid-template-columns: 1fr; } }
+.se-depart__rentree .fr-input { max-width: 8rem; }
+.se-niveaux { margin-bottom: 0; }
+.se-chiffres .cs-chiffre { border-left: 3px solid transparent; }
+.se-chiffre--ok { border-left-color: var(--border-plain-success) !important; }
+.se-chiffre--attention { border-left-color: var(--border-plain-warning) !important; }
+.se-detail { margin: 0 0 0.5rem; padding-left: 1.25rem; color: var(--text-mention-grey); }
+.se-nombre, .fr-table .se-nombre { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.se-college { font-weight: 500; }
+.se-faits { color: var(--text-default-success); }
+.se-faits .fr-link { vertical-align: baseline; }
+.se-doutes__liste { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border-default-grey); }
+.se-doute { display: grid; grid-template-columns: 1fr minmax(14rem, 22rem); gap: 0.5rem 1rem; align-items: center; padding: 0.625rem 0.25rem; border-bottom: 1px solid var(--border-default-grey); animation: sr-apparition 0.18s ease-out; }
+.se-doute::marker { content: none; }
+@media (max-width: 48em) { .se-doute { grid-template-columns: 1fr; } }
+.se-doute__eleves, .se-doute__autres { display: block; margin: 0.125rem 0 0; }
+.se-doute__adresse .fr-badge { vertical-align: 0.125rem; }
+.se-niveaux .fr-label .texte-discret { margin-left: 0.375rem; }
+.fr-table td .fr-checkbox-group { display: flex; align-items: center; }
+.se-doute__choix { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .se-doute { animation: none; } }
