@@ -98,6 +98,17 @@ Le logiciel lit aussi vos courriels : voir [la boîte mail](aide:boite-mail). Po
 
 La vérification **ne modifie rien et n'envoie rien**. **Copier le rapport** garde le résultat technique, sans mot de passe, identifiant, adresse ni objet de message.
 
+## Ouvrir les PDF, courriels et rendez-vous avec le logiciel {#par-defaut}
+
+Le logiciel pour Windows sait ouvrir, d'un double-clic dans l'Explorateur ou dans une pièce jointe :
+
+- **les PDF** : ils s'affichent dans la visionneuse d'Edge (recherche, impression, miniatures, surlignage, formulaires à remplir, comme d'habitude), sous une barre qui ajoute ce que seul l'outil sait faire : **Joindre à un dossier**, **Améliorer ou modifier** (la boîte à outils) ;
+- **les courriels enregistrés (.eml)** : ils se lisent, se joignent à un dossier, ou reçoivent une réponse depuis la boîte mail ;
+- **les rendez-vous (.ics)** : **Ajouter au calendrier de la division** les inscrit en un clic ;
+- **les liens « écrire à… » (mailto:)** d'une page web ou d'un document : un message déjà adressé s'ouvre dans la boîte mail.
+
+Windows ne laisse aucun logiciel se choisir lui-même : c'est vous qui décidez, genre par genre. Dans **Réglages du poste › Logiciel par défaut**, **Choisir dans les Paramètres de Windows** ouvre la bonne page : cliquez sur « .pdf » (ou « .eml », « .ics », « MAILTO ») et choisissez Pilotage DPM. La rubrique montre ensuite ce que vous avez choisi. Pour revenir à Edge, Acrobat ou Outlook, même chemin. Sans rien choisir, Pilotage DPM figure quand même dans **Ouvrir avec** (clic droit sur le fichier). **Ouvrir avec…** et **Afficher dans l'Explorateur**, en haut de chaque fichier ouvert, renvoient vers les autres applications. Sur un poste géré par l'académie, une règle peut imposer une autre application : si votre choix ne tient pas, voyez avec l'assistance informatique. La désinstallation du logiciel efface tout ce qu'il avait inscrit.
+
 ## Les mises à jour {#mises-a-jour}
 
 L'application se met à jour d'elle-même à l'ouverture. Le logiciel pour Windows, lui, cherche une nouvelle version au lancement puis toutes les 4 heures : un toast en haut à droite, sous l'en-tête, l'annonce, avec **Mettre à jour** et **Voir les nouveautés** ; le bouton rond de l'en-tête (un point bleu y signale une version en attente) lance la recherche à la demande, tout comme le clic droit sur l'icône de Pilotage DPM près de l'horloge (**Rechercher une mise à jour**, puis **Mettre à jour vers la version …** quand une version attend). Si elle reste ouverte longtemps, un bandeau **Une nouvelle version est disponible** propose de la charger.

@@ -19,6 +19,7 @@ import { installerBureau } from "./bureau";
 import { estPrincipale, installerFenetres } from "./fenetres";
 import { lireReglages, policeSysteme } from "./pont";
 import { installerLienProfond } from "./lienProfond";
+import { installerOuverture } from "./ouverture";
 import { ReglagesPoste } from "./ReglagesPoste";
 import { BandeauMiseAJour } from "./MiseAJour";
 import { CompletionChamps } from "./CompletionChamps";
@@ -46,7 +47,10 @@ export function Poste() {
     if (estPrincipale()) installerBureau();
     installerFenetres();
     // Lot H (§POSTE-LIEN-RECU) : « Ouvrir dans le logiciel », depuis le navigateur.
-    if (estPrincipale()) installerLienProfond();
+    if (estPrincipale()) {
+      installerLienProfond();
+      installerOuverture();
+    }
     // Au démarrage, on ne rouvre pas les réglages même si c'était la dernière page vue (§REPRISE).
     if (location.hash === ADRESSE_REGLAGES) history.replaceState(null, "", "#/");
   }

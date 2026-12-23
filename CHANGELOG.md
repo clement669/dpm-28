@@ -6,6 +6,20 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.107.0 — Pilotage DPM, logiciel par défaut (23 décembre 2026)
+
+- Logiciel pour Windows (0.14.48) : il sait ouvrir les **PDF**, les **courriels enregistrés (.eml)**, les
+  **rendez-vous (.ics)** et les **liens mailto:**. Il s'inscrit auprès de Windows (registre de la session,
+  sans droits d'administrateur) et apparaît dans « Ouvrir avec » et dans Paramètres › Applications par
+  défaut ; c'est l'agent qui le choisit, genre par genre. La désinstallation efface ces inscriptions
+  (§POSTE-PAR-DEFAUT).
+- Un fichier ouvert depuis l'Explorateur a sa page (§FICHIER-OUVERT) : le PDF dans la visionneuse d'Edge,
+  sous une barre « Joindre à un dossier », « Améliorer ou modifier », « Ouvrir avec… », « Afficher dans
+  l'Explorateur » ; le courriel lu, à joindre ou à qui répondre ; le rendez-vous, à inscrire au calendrier
+  de la division. Un lien mailto: ouvre un message déjà adressé dans la boîte mail (§MAILTO).
+- Réglages du poste › **Logiciel par défaut** : ce qui est choisi, et un bouton vers la bonne page des
+  Paramètres de Windows (§POSTE-PAR-DEFAUT-REGLAGES).
+
 ## 0.106.0 — un message à chacun, par la boîte mail (23 décembre 2026)
 
 - Logiciel pour Windows (0.14.47) : le publipostage de Rédiger, Courriers et les relances d'une campagne **envoient

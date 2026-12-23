@@ -96,6 +96,7 @@ const Diagnostic = aPart(() => import("./ecrans/Diagnostic"), "Diagnostic");
 const Equipe = aPart(() => import("./ecrans/Equipe"), "Equipe");
 const FeuilleDeRoute = aPart(() => import("./ecrans/FeuilleDeRoute"), "FeuilleDeRoute");
 const BoiteMail = aPart(() => import("./poste/mail/BoiteMail"), "BoiteMail");
+const FichierOuvert = aPart(() => import("./ecrans/FichierOuvert"), "FichierOuvert");
 const CarteScolaire = aPart(() => import("./ecrans/CarteScolaire"), "CarteScolaire");
 import { compter, demarrerUsage } from "./technique/usage";
 import { Visite } from "./components/Visite";
@@ -473,6 +474,7 @@ function Coquille({ onDeconnexion }: { onDeconnexion: () => void }) {
         {route.page === "outils" && <Outils famille={route.famille} outil={route.outil} />}
         {/* §MAIL-PAGE : un navigateur ne sait pas parler à un serveur de courriel, la page n'existe que dans le logiciel. */}
         {route.page === "boite-mail" && (__POSTE__ ? <BoiteMail message={route.message} /> : <Accueil />)}
+        {route.page === "ouvert" && (__POSTE__ ? <FichierOuvert jeton={route.jeton} /> : <Accueil />)}
         {route.page === "listes" && <Listes id={route.id} />}
         {route.page === "registre" && (route.papillon && route.id ? <Papillon id={route.id} /> : <Registre key={route.id ?? 0} id={route.id} />)}
         {route.page === "courriers" && <Courriers dossier={route.dossier} campagne={route.campagne} />}

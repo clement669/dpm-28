@@ -27,6 +27,7 @@ mod grist;
 mod liaisons;
 mod lien;
 mod maj;
+mod ouverture;
 mod reseau;
 
 // La découverte du proxy par Windows, écrite pour le diagnostic du poste et partagée telle quelle.
@@ -412,7 +413,12 @@ async fn maj_installer(app: AppHandle, attente: State<'_, maj::EnAttente>) -> Re
 fn main() {
     tauri::Builder::default()
         // Un second lancement (raccourci, démarrage de session) rouvre simplement la fenêtre déjà là.
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _dossier| bureau::montrer(app)))
+        // Lot 10 (§POSTE-PAR-DEFAUT) : un PDF, un .eml, un .ics ou un lien mailto: ouvert depuis Windows arrive ici.
+        .plugin(tauri_plugin_single_instance::init(|app, args, dossier| {
+            ouverture::recevoir(app, &app.state::<ouverture::Ouverts>(), &args, std::path::Path::new(&dossier));
+            bureau::montrer(app)
+        }))
+        .manage(ouverture::Ouverts::default())
         // Lot H (§POSTE-LIEN-PROFOND) : après « single-instance », qui lui passe les liens d'un second lancement.
         .plugin(tauri_plugin_deep_link::init())
         .manage(lien::EnAttente::default())
@@ -448,6 +454,13 @@ fn main() {
                     lien::recevoir(&poignee, &poignee.state::<lien::EnAttente>(), &e.urls());
                 });
             }
+            // §POSTE-PAR-DEFAUT : se déclarer à Windows (en arrière-plan), puis ce qu'il a confié au lancement.
+            std::thread::spawn(ouverture::inscrire);
+            {
+                let args: Vec<String> = std::env::args().collect();
+                let ici = std::env::current_dir().unwrap_or_default();
+                ouverture::recevoir(app.handle(), &app.state::<ouverture::Ouverts>(), &args, &ici);
+            }
             // La fenêtre naît cachée (tauri.conf.json), le temps de reprendre sa taille et sa place ; on la
             // montre ensuite, sauf au lancement par l'ouverture de session : elle reste près de l'horloge.
             if !std::env::args().any(|a| a == "--fond") {
@@ -466,6 +479,13 @@ fn main() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             bureautique::convertir_bureautique,
+            ouverture::ouvert_en_attente,
+            ouverture::ouvert_vu,
+            ouverture::ouvert_lire,
+            ouverture::ouvert_avec,
+            ouverture::ouvert_dossier,
+            ouverture::defaut_etat,
+            ouverture::defaut_parametres,
             courriel::mail_comptes,
             courriel::mail_enregistrer,
             courriel::mail_oublier,

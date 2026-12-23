@@ -249,3 +249,31 @@ export const lienEnAttente = () => invoquer<LienProfond | null>("lien_en_attente
 export function ecouterLiens(rappel: (l: LienProfond) => void): void {
   void programme()?.event?.listen<LienProfond>("lien-profond", (e) => rappel(e.payload)).catch(() => undefined);
 }
+
+/**
+ * §POSTE-PAR-DEFAUT-PONT — Lot 10 (0.107.0) : ce que Windows a confié au logiciel (un PDF, un .eml, un .ics
+ * ouverts depuis l'Explorateur, un lien mailto:). La page lit un fichier par son jeton, jamais par un chemin.
+ */
+export interface Ouvert {
+  jeton: string;
+  genre: "pdf" | "eml" | "ics" | "mailto";
+  nom: string;
+  taille: number;
+  adresse: string;
+}
+export const ouvertEnAttente = () => invoquer<Ouvert[]>("ouvert_en_attente");
+export const ouvertVu = (jeton: string) => invoquer<void>("ouvert_vu", { jeton });
+export const ouvertLire = async (jeton: string) => new Uint8Array(await invoquer<ArrayBuffer>("ouvert_lire", { jeton }));
+export const ouvertAvec = (jeton: string) => invoquer<void>("ouvert_avec", { jeton });
+export const ouvertDossier = (jeton: string) => invoquer<void>("ouvert_dossier", { jeton });
+export function ecouterOuverts(rappel: (o: Ouvert) => void): void {
+  void programme()?.event?.listen<Ouvert>("fichier-ouvert", (e) => rappel(e.payload)).catch(() => undefined);
+}
+/** Pour chaque genre : le logiciel est-il proposé par Windows, et choisi par l'agent ? */
+export interface EtatDefaut {
+  genre: Ouvert["genre"];
+  inscrit: boolean;
+  choisi: boolean;
+}
+export const defautEtat = () => invoquer<EtatDefaut[]>("defaut_etat");
+export const defautParametres = () => invoquer<void>("defaut_parametres");

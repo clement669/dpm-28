@@ -863,6 +863,15 @@ const reglagesBanc = { serveur: "https://grist.numerique.gouv.fr", document: "Ba
 if (params.get("premier") === "oui") Object.assign(reglagesBanc, { serveur: "", document: "", cle_grist: false });
 let lienBanc: unknown = params.get("lien") === "oui" ? { page: "#/", document: "https://grist.numerique.gouv.fr/api/docs/BancEssai2026" } : null;
 let demarrageBanc = false;
+// Lot 10 (§POSTE-PAR-DEFAUT) : « ?ouvrir=pdf » (ou eml, ics, mailto) simule un fichier ouvert depuis l'Explorateur.
+const OUVERTS_BANC: Record<string, { nom: string; chemin: string; adresse?: string }> = {
+  pdf: { nom: "demande-fictive.pdf", chemin: "formulaires/demande-fictive.pdf" },
+  eml: { nom: "courriel-fictif.eml", chemin: "ouverture/courriel-fictif.eml" },
+  ics: { nom: "invitation-fictive.ics", chemin: "ouverture/invitation-fictive.ics" },
+  mailto: { nom: "", chemin: "", adresse: "mailto:ce.0280000x@exemple.fr?subject=Effectifs%20(exemple%20fictif)&body=Bonjour%2C%0A%0AMerci%20de%20votre%20envoi." },
+};
+let ouvertsBanc: unknown[] = (params.get("ouvrir") ?? "").split(",").filter((g) => OUVERTS_BANC[g]).map((g, i) => ({ jeton: `o${i + 1}`, genre: g, nom: OUVERTS_BANC[g].nom, taille: 24_000, adresse: OUVERTS_BANC[g].adresse ?? "" }));
+const defautsBanc: Record<string, boolean> = { pdf: false, eml: true, ics: false, mailto: false };
 let dernierFichierBanc = 100;
 const liensBanc = new Map<string, { octets: Uint8Array; date: number }>();
 (window as unknown as { banc: Record<string, unknown> }).banc.enregistrerLiens = () => {
@@ -911,6 +920,25 @@ const emettre = (nom: string, payload: unknown) => ecouteurs.get(nom)?.forEach((
           return { ...reglagesBanc };
         case "oublier":
           return { ...reglagesBanc };
+        case "ouvert_en_attente": {
+          const l = ouvertsBanc;
+          ouvertsBanc = [];
+          return l;
+        }
+        case "ouvert_vu":
+        case "ouvert_avec":
+        case "ouvert_dossier":
+          return null;
+        case "ouvert_lire": {
+          const n = Number(String(args.jeton).slice(1)) - 1;
+          const g = (params.get("ouvrir") ?? "").split(",")[n];
+          if (!g || !OUVERTS_BANC[g]?.chemin) throw "Ce fichier n'est plus disponible : rouvrez-le depuis l'Explorateur.";
+          return (await (await fetch(new URL(OUVERTS_BANC[g].chemin, location.href))).arrayBuffer());
+        }
+        case "defaut_etat":
+          return Object.entries(defautsBanc).map(([genre, choisi]) => ({ genre, inscrit: true, choisi }));
+        case "defaut_parametres":
+          return null;
         case "lien_en_attente": {
           const l = lienBanc;
           lienBanc = null;

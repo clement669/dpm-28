@@ -64,7 +64,9 @@ export type Route =
   /** 0.26.0 : mes listes (favoris, listes nommées, listes de l'équipe) ; une liste ouverte. */
   | { page: "listes"; id?: number }
   /** 0.103.0 : la boîte mail (logiciel seulement) ; un message ouvert par son adresse, pour une autre fenêtre. */
-  | { page: "boite-mail"; message?: { compte: string; dossier: string; generation: number; uid: number } };
+  | { page: "boite-mail"; message?: { compte: string; dossier: string; generation: number; uid: number } }
+  /** 0.107.0 (§FICHIER-OUVERT) : un PDF, un courriel ou un rendez-vous ouvert depuis Windows (logiciel seulement). */
+  | { page: "ouvert"; jeton: string };
 
 /** §NAVIGATION-LIRE — Adresse → page. Les morceaux de l'adresse sont décodés ici, et ici seulement. */
 export function lireRoute(hash: string): Route {
@@ -106,6 +108,7 @@ export function lireRoute(hash: string): Route {
     const [, quoi, compte, dossier, generation, uid] = morceaux;
     return quoi === "message" && compte && dossier && Number(generation) > 0 && Number(uid) > 0 ? { page: "boite-mail", message: { compte, dossier: decodeURIComponent(dossier), generation: Number(generation), uid: Number(uid) } } : { page: "boite-mail" };
   }
+  if (morceaux[0] === "ouvert" && /^o\d{1,9}$/.test(morceaux[1] ?? "")) return { page: "ouvert", jeton: morceaux[1] };
   if (morceaux[0] === "outils") return morceaux[1] === "famille" ? { page: "outils", famille: morceaux[2] } : { page: "outils", outil: morceaux[1] };
   if (morceaux[0] === "aide") return { page: "aide", article: morceaux[1], ancre: morceaux[2] };
   return { page: "accueil" };
@@ -178,6 +181,8 @@ export function lienVers(r: Route): string {
     case "boite-mail":
       // Le programme n'ouvre une fenêtre que sur une adresse simple : j'encode aussi !'()*~.
       return r.message ? `#/boite-mail/message/${r.message.compte}/${encodeURIComponent(r.message.dossier).replace(/[!'()*~]/g, (x) => `%${x.charCodeAt(0).toString(16).toUpperCase()}`)}/${r.message.generation}/${r.message.uid}` : "#/boite-mail";
+    case "ouvert":
+      return `#/ouvert/${r.jeton}`;
     case "outils":
       return r.famille ? `#/outils/famille/${r.famille}` : `#/outils${r.outil ? `/${r.outil}` : ""}`;
     case "aide":

@@ -15,7 +15,7 @@ import { SectionBoiteMail } from "./BoiteMailEssai";
 import { SectionMiseAJour } from "./MiseAJour";
 import { SectionRelier } from "./SignalLogiciel";
 import { basculerSansCadre, estSansCadre, surSansCadre } from "./fenetre";
-import { demarrageAuto, enregistrerReglages, lireReglages, oublier, ouvrirLien, reglerDemarrageAuto, ReglagesPoste as Reglages, verifier } from "./pont";
+import { defautEtat, defautParametres, EtatDefaut, demarrageAuto, enregistrerReglages, lireReglages, oublier, ouvrirLien, reglerDemarrageAuto, ReglagesPoste as Reglages, verifier } from "./pont";
 import { EVENEMENT_DOCUMENT_PROPOSE, lireDocumentPropose } from "./lienProfond";
 import { BienvenuePoste, EtapesPremierLancement, FinPremierLancement, premierLancementFait, retenirPremierLancement } from "./PremierLancement";
 import { lireCleGrist } from "../lib/poste";
@@ -202,6 +202,59 @@ function SectionFichiers() {
           {[0, 1, 2, 3, 5, 10].map((v) => <option key={v} value={v}>{v === 0 ? "Aucune" : `${v}${v === 3 ? " (conseillé)" : ""}`}</option>)}
         </select>
       </div>
+    </section>
+  );
+}
+
+const LIBELLES_DEFAUT: Record<EtatDefaut["genre"], { titre: string; detail: string; icone: string }> = {
+  pdf: { titre: "Les PDF", detail: "Lus dans la visionneuse d'Edge, avec « Joindre à un dossier » et la boîte à outils", icone: "fr-icon-file-pdf-line" },
+  eml: { titre: "Les courriels enregistrés (.eml)", detail: "Lus, joints à un dossier ou repris dans la boîte mail", icone: "fr-icon-mail-line" },
+  ics: { titre: "Les rendez-vous (.ics)", detail: "Inscrits au calendrier de la division en un clic", icone: "fr-icon-calendar-event-line" },
+  mailto: { titre: "Les liens « écrire à… » (mailto:)", detail: "Un message déjà adressé, dans la boîte mail", icone: "fr-icon-send-plane-line" },
+};
+
+/**
+ * §POSTE-PAR-DEFAUT-REGLAGES — Lot 10 (0.107.0) : ce que le logiciel sait ouvrir, et où l'agent le choisit.
+ * Windows interdit à un logiciel de se mettre lui-même par défaut : le bouton mène à la bonne page des
+ * Paramètres, et l'état se relit au retour dans la fenêtre.
+ */
+function SectionParDefaut() {
+  const [etats, setEtats] = useState<EtatDefaut[] | null>(null);
+  useEffect(() => {
+    const relire = () => void defautEtat().then(setEtats, () => setEtats([]));
+    relire();
+    window.addEventListener("focus", relire);
+    return () => window.removeEventListener("focus", relire);
+  }, []);
+  return (
+    <section className="bloc">
+      <h2 className="bloc__titre"><span className="fr-icon-checkbox-circle-line" aria-hidden="true" /> Logiciel par défaut</h2>
+      <p className="fr-text--sm">
+        Pilotage DPM peut ouvrir ces fichiers et ces liens quand vous double-cliquez dessus. Windows ne laisse aucun logiciel se choisir
+        lui-même : c'est vous qui décidez, dans les Paramètres, genre par genre. Vous pouvez revenir à Edge, Acrobat ou Outlook au même endroit.
+      </p>
+      <ul className="par-defaut">
+        {(etats ?? []).map((e) => {
+          const l = LIBELLES_DEFAUT[e.genre];
+          return (
+            <li key={e.genre}>
+              <span className={l.icone} aria-hidden="true" />
+              <span className="par-defaut__quoi">
+                {l.titre}
+                <small>{l.detail}</small>
+              </span>
+              {e.choisi ? <p className="fr-badge fr-badge--sm fr-badge--success">Choisi</p> : e.inscrit ? <p className="fr-badge fr-badge--sm">Proposé</p> : <p className="fr-badge fr-badge--sm fr-badge--warning">Pas encore proposé</p>}
+            </li>
+          );
+        })}
+      </ul>
+      <button type="button" className="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-settings-5-line" onClick={() => void defautParametres().catch(() => undefined)}>
+        Choisir dans les Paramètres de Windows
+      </button>
+      <p className="fr-hint-text fr-mt-1w">
+        Dans la page qui s'ouvre, cliquez sur le genre (« .pdf », « MAILTO »…) puis choisissez Pilotage DPM. Sur un poste géré par l'académie,
+        une règle peut imposer une autre application : si votre choix ne tient pas, voyez avec l'assistance informatique.
+      </p>
     </section>
   );
 }
@@ -426,6 +479,7 @@ export function ReglagesPoste({ onOuvrir, dansLOutil = false }: { onOuvrir: (mod
         <>
           <SectionFenetre />
           <SectionFichiers />
+          <SectionParDefaut />
           <SectionBoiteMail />
           <SectionMiseAJour />
         </>

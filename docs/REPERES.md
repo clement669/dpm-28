@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1293 repères, en 156 domaines.
+1301 repères, en 158 domaines.
 
 ## ACADEMIE
 
@@ -865,6 +865,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§FICHES` | Version 0.38.0 (lot 22) : les fiches de la carte scolaire, en PDF. | `src/components/FicheCS.tsx` |
 
+## FICHIER
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§FICHIER-OUVERT` | Lot 10 (0.107.0) : un fichier ouvert depuis l'Explorateur, quand l'agent a choisi | `src/ecrans/FichierOuvert.tsx` |
+
 ## FILTRES
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1105,6 +1111,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MAIL-SUGGERER` | Les contacts dont chaque mot tapé commence un mot du nom, de l'adresse ou du détail ; les plus écrits d'abord. | `src/lib/mailEcrire.ts` |
 | `§MAIL-VEILLE` | Version 0.103.0 : la boîte mail depuis le reste de l'outil. L'enveloppe de l'en-tête compte les | `src/poste/mail/VeilleMail.tsx` |
 | `§MAIL-VOLET` | Version 0.103.0 : le volet « Contexte ». À côté du message, ce que l'outil en comprend : qui | `src/poste/mail/VoletContexte.tsx` |
+
+## MAILTO
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§MAILTO` | Lot 10 (0.107.0) : un lien « mailto: » cliqué ailleurs (une page web, un PDF, Word) devient | `src/lib/mailto.ts` |
 
 ## MARQUE
 
@@ -1430,6 +1442,9 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-NAVIGATEUR` | Ce que le navigateur faisait pour l'outil, refait pour le logiciel du poste. | `src/poste/navigateur.ts` |
 | `§POSTE-NOTIFICATIONS-WINDOWS` | Les nouvelles notifications de la cloche, en notifications de Windows. | `src/poste/bureau.tsx` |
 | `§POSTE-NOUVEAUTES` | 0.55.0 : le toast déployé en fenêtre. La carte part de la place et de la taille | `src/poste/MiseAJour.tsx` |
+| `§POSTE-PAR-DEFAUT-PAGE` | Lot 10 (0.107.0) : ce que la page fait de ce que Windows confie au logiciel | `src/poste/ouverture.ts` |
+| `§POSTE-PAR-DEFAUT-PONT` | Lot 10 (0.107.0) : ce que Windows a confié au logiciel (un PDF, un .eml, un .ics | `src/poste/pont.ts` |
+| `§POSTE-PAR-DEFAUT-REGLAGES` | Lot 10 (0.107.0) : ce que le logiciel sait ouvrir, et où l'agent le choisit. | `src/poste/ReglagesPoste.tsx` |
 | `§POSTE-PARAMETRES` | Dans le logiciel pour Windows, « Installer » n'a pas de sens : à sa place, les réglages | `src/components/BarreHaute.tsx` |
 | `§POSTE-PIED` | Dans le logiciel pour Windows, rien à installer : ses réglages à la place. | `src/App.tsx` |
 | `§POSTE-PILOTAGE-CI` | Fabrique Pilotage DPM pour Windows (poste/pilotage) sur un Windows de GitHub : d'abord | `.github/workflows/poste-pilotage.yml` |
@@ -1853,6 +1868,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-FEUILLE-DE-ROUTE` | Version 0.31.0 : la frise verticale. Le passé en trait plein, aux couleurs | `src/styles/app.css` |
 | `§STYLE-FICHE-DOSSIER` | Fiche dossier | `src/styles/app.css` |
 | `§STYLE-FICHES` | Version 0.38.0 : les fiches de la carte scolaire, toujours en clair, à la largeur d'une page A4. | `src/styles/app.css` |
+| `§STYLE-FICHIER-OUVERT` | 0.107.0 : un fichier ouvert depuis Windows (§FICHIER-OUVERT). Le PDF prend | `src/styles/app.css` |
 | `§STYLE-FILTRES` | Filtres | `src/styles/app.css` |
 | `§STYLE-FORMULAIRE` | 0.96.0 : l'atelier « Créer un formulaire PDF » (§BOITE-FORMULAIRE). La page à | `src/styles/app.css` |
 | `§STYLE-FRISE` | Frise | `src/styles/app.css` |
@@ -1890,6 +1906,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-OUTILS-0-32` | Version 0.32.0 : rotation, vignettes et texte reconnu dans la boîte à outils. | `src/styles/app.css` |
 | `§STYLE-PAGES-APPLICATION` | Lot 1 : pages de l'application | `src/styles/app.css` |
 | `§STYLE-PANNEAU-LATERAL` | Panneau latéral | `src/styles/app.css` |
+| `§STYLE-PAR-DEFAUT` | 0.107.0 : « Logiciel par défaut » dans les réglages du poste (§POSTE-PAR-DEFAUT-REGLAGES). | `src/styles/app.css` |
 | `§STYLE-PARAMETRES` | Paramètres | `src/styles/app.css` |
 | `§STYLE-PERSONNALISATION-VISUELLE` | Lot 10 : personnalisation visuelle | `src/styles/app.css` |
 | `§STYLE-PERSONNE-MARGES` | Passe qualité (0.82.0) : dans cette colonne, un texte DSFR (fr-text--sm…) devient un | `src/styles/app.css` |
@@ -1983,6 +2000,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-101` | Version 0.101.0 : les outils image. Annoter (§IMAGE-ANNOTER) : tailles, pointe des | `src/lib/lot101.test.ts` |
 | `§TESTS-0-102` | Version 0.102.0 : l'essai de la boîte mail (§MAIL-ESSAI) : étapes, messages, noms des | `src/lib/lot102.test.ts` |
 | `§TESTS-0-104` | Version 0.104.0 : écrire un courriel (§MAIL-ECRIRE) : le message fabriqué se relit à l'identique, | `src/lib/lot104.test.ts` |
+| `§TESTS-0-107` | Version 0.107.0 : le logiciel par défaut. Les liens mailto: (§MAILTO) et la page d'un | `src/lib/lot107.test.ts` |
 | `§TESTS-0-31` | Tests de la version 0.31.0 : la feuille de route. | `src/lib/lot031.test.ts` |
 | `§TESTS-0-32` | Tests de la version 0.32.0 : couche de texte et rendu des photos de documents. | `src/lib/lot032.test.ts` |
 | `§TESTS-0-33` | Tests de la version 0.33.0 : la série historique des écoles. | `src/lib/lot033.test.ts` |

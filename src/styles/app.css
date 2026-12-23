@@ -9772,3 +9772,28 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .annoter-halo { stroke: var(--border-action-high-blue-france); }
 .annoter-format { min-width: 16rem; }
 .annoter-format .fr-select { margin-top: 0; }
+
+/* §STYLE-FICHIER-OUVERT — 0.107.0 : un fichier ouvert depuis Windows (§FICHIER-OUVERT). Le PDF prend
+   toute la hauteur de la fenêtre, sous une barre d'actions qui reste en vue. */
+.ouvert { display: flex; flex-direction: column; min-height: calc(100vh - var(--hauteur-barre, 4.5rem) - 2rem); }
+.ouvert-entete { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding: 0.75rem 1rem; background: var(--background-default-grey); border-bottom: 1px solid var(--border-default-grey); position: sticky; top: var(--hauteur-barre, 4.5rem); z-index: 2; }
+.ouvert-entete__icone { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 0.5rem; background: var(--background-action-low-blue-france); color: var(--text-action-high-blue-france); }
+.ouvert--pdf .ouvert-entete__icone { background: var(--background-contrast-red-marianne); color: var(--text-default-error); }
+.ouvert-entete__nom { flex: 1 1 14rem; min-width: 0; }
+.ouvert-entete__nom h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ouvert-entete__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ouvert-statut { margin: 0.5rem 1rem 0; }
+.ouvert-pdf { flex: 1; width: 100%; min-height: 70vh; border: 0; background: var(--background-contrast-grey); }
+.ouvert-courriel, .ouvert-rdv { max-width: 52rem; margin: 1.5rem auto; padding: 1.5rem 2rem; background: var(--background-default-grey); border-radius: 0.75rem; box-shadow: 0 2px 12px rgba(0, 0, 18, 0.08); width: calc(100% - 2rem); }
+.ouvert-courriel__entete { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0 0 1rem; font-size: 0.875rem; }
+.ouvert-courriel__entete dt { color: var(--text-mention-grey); }
+.ouvert-courriel__entete dd { margin: 0; overflow-wrap: anywhere; }
+.ouvert-courriel__texte { white-space: pre-wrap; overflow-wrap: anywhere; padding-top: 1rem; border-top: 1px solid var(--border-default-grey); }
+.ouvert-rdv__quand { display: flex; align-items: center; gap: 0.5rem; color: var(--text-action-high-blue-france); font-weight: 700; }
+
+/* §STYLE-PAR-DEFAUT — 0.107.0 : « Logiciel par défaut » dans les réglages du poste (§POSTE-PAR-DEFAUT-REGLAGES). */
+.par-defaut { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.5rem; }
+.par-defaut li { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--border-default-grey); border-radius: 0.5rem; }
+.par-defaut li > span:first-child { color: var(--text-action-high-blue-france); }
+.par-defaut__quoi { flex: 1; }
+.par-defaut__quoi small { display: block; color: var(--text-mention-grey); }
