@@ -9,6 +9,7 @@
  * objet plutôt que par la bibliothèque @tauri-apps/api : une dépendance de moins pour le widget.
  * Hors du logiciel (le widget dans Grist), __POSTE__ vaut false et rien de tout ceci n'est appelé.
  */
+import type { CompteMail, EssaiMail } from "../lib/mailEssai";
 import type { ReponsePoste, Verification } from "../lib/poste";
 
 /** Ce que l'interface sait des réglages du poste : les adresses, et la seule présence des clés. */
@@ -72,6 +73,15 @@ export const enregistrerReglages = (r: { serveur?: string; document?: string; cl
 export const oublier = (quoi: "grist" | "albert" | "tout") => invoquer<ReglagesPoste>("oublier", { quoi });
 
 export const verifier = (quoi: Verification) => invoquer<ReponsePoste>("verifier", { quoi });
+
+// ---------------------------------------------------------------- §POSTE-PONT-MAIL — La boîte mail (essai)
+
+export const mailCompte = () => invoquer<CompteMail>("mail_compte");
+/** Un mot de passe vide garde celui du coffre, si le serveur et l'identifiant n'ont pas changé. */
+export const mailEnregistrer = (c: Omit<CompteMail, "mot_de_passe"> & { mot_de_passe: string }) => invoquer<CompteMail>("mail_enregistrer", { c });
+export const mailOublier = () => invoquer<CompteMail>("mail_oublier");
+/** L'essai de connexion, en lecture seule (§POSTE-BOITE-MAIL). */
+export const mailEssayer = () => invoquer<EssaiMail>("mail_essayer");
 
 // ---------------------------------------------------------------- §POSTE-PONT-GRIST — Grist par la clé
 

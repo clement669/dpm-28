@@ -8216,6 +8216,19 @@ html.modale-ouverte, html.modale-ouverte body { overflow: hidden; overscroll-beh
 .poste-verif__tourne::before { animation: poste-tourne 1.2s linear infinite; }
 @keyframes poste-tourne { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .poste-verif__tourne::before { animation: none; } }
+/* §STYLE-POSTE-MAIL — L'essai de la boîte mail (src/poste/BoiteMailEssai.tsx) */
+.poste-mail__ligne { display: grid; grid-template-columns: minmax(0, 1fr) 6rem; gap: 1rem; align-items: end; margin-bottom: 1.5rem; }
+.poste-mail__ligne .fr-input-group { margin-bottom: 0; }
+/* Dans un « details », le navigateur coupe l'héritage de box-sizing sur lequel compte le DSFR. */
+.poste-mail__envoi .fr-input { box-sizing: border-box; }
+.poste-mail__messages { list-style: none; margin: 0 0 1rem; padding: 0; }
+.poste-mail__messages li { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border-default-grey); border-left: 3px solid transparent; }
+.poste-mail__messages li:last-child { border-bottom: none; }
+.poste-mail__de, .poste-mail__objet { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.poste-mail__objet { grid-column: 1 / -1; color: var(--text-mention-grey); font-size: 0.875rem; }
+.poste-mail__date { color: var(--text-mention-grey); font-size: 0.875rem; }
+.poste-mail__messages .poste-mail__non-lu { border-left-color: var(--border-action-high-blue-france); }
+.poste-mail__non-lu .poste-mail__de, .poste-mail__non-lu .poste-mail__objet { font-weight: 700; color: var(--text-title-grey); }
 .poste-oubli { margin: 1.5rem 0 0.5rem; }
 html:has(.poste-page) { background: var(--background-alt-grey); }
 /* §STYLE-POSTE-RESUME — Le résumé d'une pièce jointe par Albert (src/poste/FenetreResume.tsx) */

@@ -11,6 +11,7 @@
  */
 import { FormEvent, ReactNode, useCallback, useEffect, useState } from "react";
 import { analyserAdresseDocument, Lecture, lireVerification, Verification } from "../lib/poste";
+import { SectionBoiteMail } from "./BoiteMailEssai";
 import { SectionMiseAJour } from "./MiseAJour";
 import { SectionRelier } from "./SignalLogiciel";
 import { basculerSansCadre, estSansCadre, surSansCadre } from "./fenetre";
@@ -30,7 +31,7 @@ const VERIFICATIONS: { quoi: Verification; titre: string }[] = [
 type Etat = Lecture | "en-cours";
 
 /** Un champ de clé, masqué, avec un bouton pour afficher ce que l'on a collé. */
-function ChampCle(props: { id: string; libelle: string; aide: ReactNode; valeur: string; onChange: (v: string) => void; autoFocus?: boolean; reconnaitre?: (v: string) => "ok" | "incomplete" | null; suite?: ReactNode }) {
+export function ChampCle(props: { id: string; libelle: string; aide: ReactNode; valeur: string; onChange: (v: string) => void; autoFocus?: boolean; reconnaitre?: (v: string) => "ok" | "incomplete" | null; suite?: ReactNode; /** Un mot de passe se colle tel quel : un espace peut en faire partie. */ brut?: boolean }) {
   const [visible, setVisible] = useState(false);
   const lu = props.reconnaitre && props.valeur.trim() ? props.reconnaitre(props.valeur) : null;
   return (
@@ -52,7 +53,7 @@ function ChampCle(props: { id: string; libelle: string; aide: ReactNode; valeur:
           // Une clé collée arrive souvent avec un espace ou un retour à la ligne : je les retire.
           onPaste={(e) => {
             const t = e.clipboardData.getData("text").trim();
-            if (t) {
+            if (t && !props.brut) {
               e.preventDefault();
               props.onChange(t);
             }
@@ -91,7 +92,7 @@ function CleEnregistree(props: { libelle: string; onRemplacer: () => void; onEff
   );
 }
 
-function LigneVerification({ titre, etat }: { titre: string; etat?: Etat }) {
+export function LigneVerification({ titre, etat }: { titre: string; etat?: Etat }) {
   const icone = !etat ? "fr-icon-subtract-line" : etat === "en-cours" ? "fr-icon-refresh-line poste-verif__tourne" : etat.niveau === "ok" ? "fr-icon-success-fill" : etat.niveau === "ko" ? "fr-icon-error-fill" : "fr-icon-info-fill";
   const classe = !etat || etat === "en-cours" ? "" : `poste-verif--${etat.niveau}`;
   return (
@@ -425,6 +426,7 @@ export function ReglagesPoste({ onOuvrir, dansLOutil = false }: { onOuvrir: (mod
         <>
           <SectionFenetre />
           <SectionFichiers />
+          <SectionBoiteMail />
           <SectionMiseAJour />
         </>
       )}
@@ -448,7 +450,7 @@ export function ReglagesPoste({ onOuvrir, dansLOutil = false }: { onOuvrir: (mod
       <div className="poste-oubli">
         {effacerTout ? (
           <p className="fr-mb-0">
-            Effacer l'adresse et les deux clés de ce poste ?{" "}
+            Effacer de ce poste l'adresse, les deux clés et le compte de courriel ?{" "}
             <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={() => void effacer("tout")}>Oui, tout effacer</button>{" "}
             <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={() => setEffacerTout(false)}>Non</button>
           </p>

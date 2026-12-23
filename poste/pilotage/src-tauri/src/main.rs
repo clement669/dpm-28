@@ -17,6 +17,7 @@ mod bureautique;
 #[cfg(windows)]
 mod bureautique_com;
 mod coffre;
+mod courriel;
 mod edition;
 mod fenetres;
 mod fichiers;
@@ -127,6 +128,12 @@ fn oublier(quoi: String) -> Result<Reglages, String> {
     };
     for n in noms {
         coffre::effacer(n)?;
+    }
+    // « Tout » comprend le compte de la boîte mail (§POSTE-BOITE-MAIL).
+    if quoi == "tout" {
+        for n in coffre::MAIL {
+            coffre::effacer(n)?;
+        }
     }
     Ok(reglages_actuels())
 }
@@ -453,10 +460,15 @@ fn main() {
         .on_window_event(bureau::surveiller_fermeture)
         .manage(Reseau::default())
         .manage(Fichiers::default())
+        .manage(courriel::EnCours::default())
         .manage(maj::EnAttente::default())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             bureautique::convertir_bureautique,
+            courriel::mail_compte,
+            courriel::mail_enregistrer,
+            courriel::mail_oublier,
+            courriel::mail_essayer,
             reglages,
             enregistrer_reglages,
             oublier,

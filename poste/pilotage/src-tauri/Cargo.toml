@@ -2,7 +2,7 @@
 # lui-même à Grist (avec une clé API) et à Albert (voir ../LISEZMOI.md).
 [package]
 name = "pilotage-dpm"
-version = "0.14.42"
+version = "0.14.43"
 description = "Pilotage DPM sur le poste (Grist par clé API, Albert)"
 authors = ["Clément Gagnot"]
 license = "AGPL-3.0-or-later"
@@ -32,6 +32,15 @@ tauri-plugin-deep-link = "2"
 tauri-plugin-dialog = "2"
 # Le coffre des clés. Hors Windows (compilation de contrôle seulement), un coffre en mémoire.
 keyring = "3"
+# §POSTE-BOITE-MAIL : IMAP sur une connexion que j'ouvre moi-même (directe ou par le proxy), chiffrée par le TLS de Windows.
+async-imap = { version = "0.12", default-features = false, features = ["runtime-tokio"] }
+tokio = { version = "1", features = ["net", "io-util", "time", "sync"] }
+tokio-native-tls = "0.3"
+native-tls = "0.2"
+futures-util = "0.3"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [target.'cfg(windows)'.dependencies]
 # Sous Windows : le Gestionnaire d'identification (le coffre de la session Windows).

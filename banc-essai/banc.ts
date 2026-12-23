@@ -873,6 +873,30 @@ const copiesBanc = new Map<string, { octets: Uint8Array; date: number }>();
     c.date = Date.now();
   }
 };
+const mailBanc = { hote: "", port: 993, identifiant: "", mot_de_passe: false, envoi_hote: "", envoi_port: 465 };
+function essaiMailBanc() {
+  const direct = { voie: "direct", par: "", echec: "connexion", erreur: "pas de réponse en 8 secondes", duree_ms: 8003 };
+  const proxy = { voie: "proxy", par: "10.0.0.1:8080", echec: "", erreur: "", duree_ms: 210 };
+  const rien = { arret: "", refuse: false, erreur: "", lecture: null, envoi: null, duree_ms: 9120 };
+  const cas = params.get("mail");
+  if (cas === "reseau") return { ...rien, arret: "reseau", tentatives: [direct, { ...proxy, echec: "connexion", erreur: "le proxy refuse ce passage (HTTP/1.1 403 Forbidden)" }] };
+  if (cas === "refus") {
+    mailBanc.mot_de_passe = false;
+    return { ...rien, tentatives: [direct, proxy], arret: "identification", refuse: true, erreur: "no response: [AUTHENTICATIONFAILED] Authentication failed." };
+  }
+  const objets = ["[EILE] Emploi du temps", "Effectifs de rentr=C3=A9e", "R=C3=A9union de direction jeudi =C3=A0 14 h, salle Beauce, avec les documents pr=C3=A9paratoires de la carte scolaire"];
+  const messages = Array.from({ length: 20 }, (_, i) => ({
+    uid: 1240 - i,
+    lu: i > 2,
+    entetes: `From: =?UTF-8?Q?=C3=89cole_fictive_${i + 1}?= <ecole${i + 1}@exemple.fr>\r\nSubject: =?UTF-8?Q?${objets[i % 3].replace(/ /g, "_")}?=\r\nDate: ${new Date(Date.UTC(2026, 10, 27, 9) - i * 5e6).toUTCString()}\r\n\r\n`,
+  }));
+  return {
+    ...rien,
+    tentatives: [direct, proxy],
+    lecture: { capacites: ["IDLE", "IMAP4rev1", "MOVE", "QUOTA"], dossiers: ["INBOX", "INBOX/Envoy&AOk-s", "INBOX/EILE"].map((nom) => ({ nom, separateur: "/" })), total: 1240, messages, quota: [512000, 2048000], inchange: true },
+    envoi: mailBanc.envoi_hote ? { tentatives: [direct, proxy], repond: true, capacites: ["SIZE 20971520", "AUTH PLAIN LOGIN"], erreur: "" } : null,
+  };
+}
 const repondre = (statut: number, corps: unknown) => ({ statut, corps: JSON.stringify(corps), erreur: "", chemin: "par le proxy 10.0.0.1:8080 (banc d'essai)", duree_ms: 40 });
 const ecouteurs = new Map<string, Set<(e: { payload: unknown }) => void>>();
 const emettre = (nom: string, payload: unknown) => ecouteurs.get(nom)?.forEach((f) => f({ payload }));
@@ -911,6 +935,20 @@ const emettre = (nom: string, payload: unknown) => ecouteurs.get(nom)?.forEach((
           lienBanc = null;
           return l;
         }
+        // §BANC-POSTE-MAIL : la boîte mail (essai) ; « ?mail=refus » et « ?mail=reseau » simulent les échecs.
+        case "mail_compte":
+          return { ...mailBanc };
+        case "mail_enregistrer": {
+          const { mot_de_passe, ...c } = args.c as Record<string, unknown>;
+          Object.assign(mailBanc, c, { mot_de_passe: Boolean(mot_de_passe) || mailBanc.mot_de_passe });
+          return { ...mailBanc };
+        }
+        case "mail_oublier":
+          Object.assign(mailBanc, { hote: "", port: 993, identifiant: "", mot_de_passe: false, envoi_hote: "", envoi_port: 465 });
+          return { ...mailBanc };
+        case "mail_essayer":
+          await new Promise((r) => setTimeout(r, 600));
+          return essaiMailBanc();
         case "verifier":
           if (args.quoi === "profil") return repondre(200, { name: utilisateur.Name, email: utilisateur.Email });
           if (args.quoi === "document") return repondre(200, { tables: [...tables.keys()].map((id) => ({ id })) });

@@ -6,6 +6,19 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.102.0 — essai de la boîte mail (23 décembre 2026)
+
+- Logiciel pour Windows (0.14.43), Paramètres > Poste : nouvelle section **Boîte mail (essai)**, premier
+  pas vers la boîte mail dans l'outil. On donne son serveur, son identifiant et son mot de passe ;
+  **Essayer** dit, étape par étape, si le logiciel atteint le serveur de courriel (en direct, sinon par
+  le proxy de Windows), et affiche les 20 derniers messages et les dossiers.
+- **Lecture seule** : la boîte est ouverte en consultation (le serveur refuse alors tout changement),
+  aucun message n'est marqué comme lu, et l'essai relit leur état pour le vérifier. Rien n'est envoyé
+  (§POSTE-BOITE-MAIL).
+- Le mot de passe va dans le coffre de Windows ; il est effacé si l'on change de serveur ou
+  d'identifiant, et si le serveur le refuse (jamais deux essais avec un mauvais mot de passe).
+- **Copier le rapport** : le résultat technique, sans identifiant, adresse de courriel ni objet.
+
 ## 0.101.0 — outils image (23 décembre 2026)
 
 - **Annoter une image**, nouvel outil : une capture d'écran collée (Ctrl + V) ou déposée, avec

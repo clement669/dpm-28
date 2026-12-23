@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1208 repères, en 152 domaines.
+1215 repères, en 153 domaines.
 
 ## ACADEMIE
 
@@ -1008,6 +1008,14 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§LOGICIEL-SIGNAL` | Lot H : côté logiciel, le signal de vie et l'appairage avec le navigateur | `src/poste/SignalLogiciel.tsx` |
 | `§LOGICIEL-TELECHARGER` | La copie gardée dans Grist d'abord (téléchargement direct) ; GitHub sinon. | `src/components/ProposerLogiciel.tsx` |
 
+## MAIL
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§MAIL-ESSAI` | Version 0.102.0 : l'essai de connexion de la boîte mail (logiciel pour Windows). | `src/lib/mailEssai.ts` |
+| `§MAIL-ESSAI-ETAPES` | Ce que l'agent lit, étape par étape ; celles que l'essai n'a pas atteintes n'y sont pas. | `src/lib/mailEssai.ts` |
+| `§MAIL-ESSAI-RAPPORT` | Le texte à copier pour rendre compte de l'essai. Ni messages, ni noms de dossiers ; | `src/lib/mailEssai.ts` |
+
 ## MARQUE
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1323,6 +1331,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-LIAISONS-LIER` | « Lier un fichier de mon poste » : choisir, joindre, se souvenir. | `src/poste/liaisons.tsx` |
 | `§POSTE-LIAISONS-SYNCHRO` | Le relevé régulier et les envois ; monté une fois, dans la coquille de l'outil. | `src/poste/liaisons.tsx` |
 | `§POSTE-LIEN-RECU` | Côté page, ce que fait le logiciel d'un lien « Ouvrir dans le logiciel » (§POSTE-LIEN-PROFOND) : | `src/poste/lienProfond.ts` |
+| `§POSTE-MAIL-ESSAI` | Version 0.102.0 : la section « Boîte mail (essai) » des réglages du poste. | `src/poste/BoiteMailEssai.tsx` |
 | `§POSTE-MAJ` | Les mises à jour du logiciel, côté interface (§POSTE-PILOTAGE-MAJ pour le programme). | `src/poste/MiseAJour.tsx` |
 | `§POSTE-MAJ-ETAT` | 0.55.0 : un seul état partagé (toast, bouton de l'en-tête, réglages), pour que | `src/poste/MiseAJour.tsx` |
 | `§POSTE-MAJ-FAITE` | 0.9.1 : au redémarrage, « Pilotage DPM est à jour », avec les nouveautés. | `src/poste/MiseAJour.tsx` |
@@ -1342,6 +1351,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-PONT-FICHIERS` | Fichiers et liens | `src/poste/pont.ts` |
 | `§POSTE-PONT-GRIST` | Grist par la clé | `src/poste/pont.ts` |
 | `§POSTE-PONT-LIAISONS` | Lot E : fichiers liés | `src/poste/pont.ts` |
+| `§POSTE-PONT-MAIL` | La boîte mail (essai) | `src/poste/pont.ts` |
 | `§POSTE-PONT-MAJ` | Mises à jour | `src/poste/pont.ts` |
 | `§POSTE-PREMIER-LANCEMENT` | Lot H : le tout premier lancement du logiciel, en trois temps. | `src/poste/PremierLancement.tsx` |
 | `§POSTE-RACCOURCIS` | Les raccourcis clavier du logiciel. | `src/poste/bureau.tsx` |
@@ -1799,6 +1809,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-POSTE-ECRAN-MAJ` | 0.9.1 : l'écran d'installation d'une mise à jour (src/poste/MiseAJour.tsx), sobre, | `src/styles/app.css` |
 | `§STYLE-POSTE-FENETRE` | Les commandes de la fenêtre en plein écran fenêtré (src/poste/CommandesFenetre.tsx) | `src/styles/app.css` |
 | `§STYLE-POSTE-FLUIDITE` | Lot A du logiciel pour Windows (src/poste/fluidite.ts). Tout est coupé si le poste | `src/styles/app.css` |
+| `§STYLE-POSTE-MAIL` | L'essai de la boîte mail (src/poste/BoiteMailEssai.tsx) | `src/styles/app.css` |
 | `§STYLE-POSTE-PLEIN-ECRAN` | L'accueil profite du grand écran : à partir de 90em (1440 px), toute la | `src/styles/app.css` |
 | `§STYLE-POSTE-RACCOURCIS` | La liste des raccourcis clavier du logiciel (touche « ? », src/poste/bureau.tsx). | `src/styles/app.css` |
 | `§STYLE-POSTE-RECHERCHE` | Lot B : la barre de recherche de l'en-tête (logiciel pour Windows), à la façon d'un | `src/styles/app.css` |
@@ -1879,6 +1890,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§TESTS-0-100` | Version 0.100.0 : retoucher un PDF (§RETOUCHE-PDF). La police proche d'après son | `src/lib/lot100.test.ts` |
 | `§TESTS-0-101` | Version 0.101.0 : les outils image. Annoter (§IMAGE-ANNOTER) : tailles, pointe des | `src/lib/lot101.test.ts` |
+| `§TESTS-0-102` | Version 0.102.0 : l'essai de la boîte mail (§MAIL-ESSAI) : étapes, messages, noms des | `src/lib/lot102.test.ts` |
 | `§TESTS-0-31` | Tests de la version 0.31.0 : la feuille de route. | `src/lib/lot031.test.ts` |
 | `§TESTS-0-32` | Tests de la version 0.32.0 : couche de texte et rendu des photos de documents. | `src/lib/lot032.test.ts` |
 | `§TESTS-0-33` | Tests de la version 0.33.0 : la série historique des écoles. | `src/lib/lot033.test.ts` |
