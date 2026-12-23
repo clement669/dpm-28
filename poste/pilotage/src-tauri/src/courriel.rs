@@ -11,11 +11,15 @@
 //    pour le prouver ;
 //  - rien n'est envoyé : du serveur d'envoi, je vérifie seulement qu'il répond, sans m'y identifier.
 //
+// 0.103.0 : plusieurs comptes (la boîte de l'agent et les boîtes fonctionnelles du service), et la connexion
+// partagée avec la vraie boîte mail (§POSTE-BOITE-MAIL-SESSION, boite_mail.rs), qui passe par `ouvrir`.
+//
 // Le mot de passe est dans le coffre de Windows (§POSTE-PILOTAGE-COFFRE), et l'interface ne peut pas le
 // relire. Il est lié à son serveur : changer de serveur ou d'identifiant l'efface, pour qu'il ne parte jamais
 // ailleurs que là où on l'a donné. Un refus l'efface aussi : un second clic ne peut pas, à force
 // d'essais ratés, faire bloquer le compte.
 
+use crate::boite_mail::Boites;
 use crate::coffre;
 use crate::reseau::Reseau;
 use async_imap::error::Error as ErreurImap;
@@ -33,49 +37,102 @@ const PORT_SMTPS: u16 = 465;
 /// Combien de messages l'essai montre.
 const DERNIERS: u32 = 20;
 /// Le délai de chaque étape (la connexion directe, que le pare-feu laisse souvent sans réponse, en a un plus court).
-const DELAI: Duration = Duration::from_secs(30);
+pub const DELAI: Duration = Duration::from_secs(30);
 const DELAI_DIRECT: Duration = Duration::from_secs(8);
 
-/// Ce que l'interface sait du compte : jamais le mot de passe, seulement s'il est là.
-#[derive(Serialize)]
+/// §POSTE-BOITE-MAIL-COMPTES — Un compte de courriel, tel que l'interface le connaît : jamais le mot de passe,
+/// seulement s'il est là. Le coffre garde une entrée par compte, son mot de passe à part, et la liste des comptes.
+#[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
+#[serde(default)]
 pub struct Compte {
-    hote: String,
-    port: u16,
-    identifiant: String,
-    mot_de_passe: bool,
-    envoi_hote: String,
-    envoi_port: u16,
+    /// « c1 », « c2 »… ; vide à la création.
+    pub id: String,
+    /// Le nom que l'agent lui donne : « Ma boîte », « Carte scolaire »…
+    pub nom: String,
+    /// L'adresse d'expédition.
+    pub adresse: String,
+    /// Une teinte du DSFR (« blue-ecume »), pour le reconnaître d'un coup d'œil.
+    pub couleur: String,
+    pub hote: String,
+    pub port: u16,
+    pub identifiant: String,
+    pub envoi_hote: String,
+    pub envoi_port: u16,
+    /// Calculé à la lecture, jamais cru à l'enregistrement.
+    pub mot_de_passe: bool,
 }
 
-fn port(nom: &str, defaut: u16) -> u16 {
-    coffre::lire(nom).and_then(|p| p.parse().ok()).unwrap_or(defaut)
+fn entree_compte(id: &str) -> String {
+    format!("mail-compte-{id}")
+}
+fn entree_mot_de_passe(id: &str) -> String {
+    format!("mail-mot-de-passe-{id}")
 }
 
-fn compte() -> Compte {
-    Compte {
-        hote: coffre::lire(coffre::MAIL_HOTE).unwrap_or_default(),
-        port: port(coffre::MAIL_PORT, PORT_IMAPS),
-        identifiant: coffre::lire(coffre::MAIL_IDENTIFIANT).unwrap_or_default(),
-        mot_de_passe: coffre::lire(coffre::MAIL_MOT_DE_PASSE).is_some(),
-        envoi_hote: coffre::lire(coffre::MAIL_ENVOI_HOTE).unwrap_or_default(),
-        envoi_port: port(coffre::MAIL_ENVOI_PORT, PORT_SMTPS),
+fn identifiants() -> Vec<String> {
+    coffre::lire(coffre::MAIL_COMPTES).unwrap_or_default().split(',').filter(|i| !i.is_empty()).map(str::to_string).collect()
+}
+
+fn lire_compte(id: &str) -> Option<Compte> {
+    let mut c: Compte = serde_json::from_str(&coffre::lire(&entree_compte(id))?).ok()?;
+    c.id = id.to_string();
+    c.mot_de_passe = mot_de_passe(id).is_some();
+    Some(c)
+}
+
+pub fn mot_de_passe(id: &str) -> Option<String> {
+    coffre::lire(&entree_mot_de_passe(id))
+}
+
+pub fn effacer_mot_de_passe(id: &str) -> Result<(), String> {
+    coffre::effacer(&entree_mot_de_passe(id))
+}
+
+/// Un compte de la liste, ou une erreur claire (l'interface ne choisit que parmi eux).
+pub fn compte(id: &str) -> Result<Compte, String> {
+    identifiants().iter().find(|i| *i == id).and_then(|i| lire_compte(i)).ok_or_else(|| "compte de courriel inconnu".to_string())
+}
+
+/// Le compte unique de l'essai (0.102.0) devient le premier de la liste.
+fn reprendre_ancien() -> Result<(), String> {
+    let Some(hote) = coffre::lire(coffre::MAIL_HOTE) else { return Ok(()) };
+    if coffre::lire(coffre::MAIL_COMPTES).is_none() {
+        let port = |nom: &str, defaut: u16| coffre::lire(nom).and_then(|p| p.parse().ok()).unwrap_or(defaut);
+        let identifiant = coffre::lire(coffre::MAIL_IDENTIFIANT).unwrap_or_default();
+        let c = Compte {
+            nom: "Ma boîte".into(),
+            adresse: if identifiant.contains('@') { identifiant.clone() } else { String::new() },
+            hote,
+            port: port(coffre::MAIL_PORT, PORT_IMAPS),
+            identifiant,
+            envoi_hote: coffre::lire(coffre::MAIL_ENVOI_HOTE).unwrap_or_default(),
+            envoi_port: port(coffre::MAIL_ENVOI_PORT, PORT_SMTPS),
+            ..Default::default()
+        };
+        ranger("c1", &c)?;
+        if let Some(m) = coffre::lire(coffre::MAIL_MOT_DE_PASSE) {
+            coffre::ecrire(&entree_mot_de_passe("c1"), &m)?;
+        }
+        coffre::ecrire(coffre::MAIL_COMPTES, "c1")?;
     }
+    for n in coffre::MAIL_ANCIEN {
+        coffre::effacer(n)?;
+    }
+    Ok(())
+}
+
+fn ranger(id: &str, c: &Compte) -> Result<(), String> {
+    coffre::ecrire(&entree_compte(id), &serde_json::to_string(c).map_err(|e| e.to_string())?)
+}
+
+fn comptes() -> Vec<Compte> {
+    identifiants().iter().filter_map(|i| lire_compte(i)).collect()
 }
 
 #[tauri::command]
-pub fn mail_compte() -> Compte {
-    compte()
-}
-
-#[derive(Deserialize)]
-pub struct NouveauCompte {
-    hote: String,
-    port: u16,
-    identifiant: String,
-    /// Vide : garder celui du coffre.
-    mot_de_passe: String,
-    envoi_hote: String,
-    envoi_port: u16,
+pub fn mail_comptes() -> Result<Vec<Compte>, String> {
+    reprendre_ancien()?;
+    Ok(comptes())
 }
 
 /// Un nom de serveur, et rien d'autre : ni adresse web, ni espace, ni retour à la ligne.
@@ -87,42 +144,83 @@ fn hote_valide(h: &str) -> Result<String, String> {
     Ok(h)
 }
 
-#[tauri::command]
-pub fn mail_enregistrer(c: NouveauCompte) -> Result<Compte, String> {
-    let hote = hote_valide(&c.hote)?;
-    let envoi = if c.envoi_hote.trim().is_empty() { String::new() } else { hote_valide(&c.envoi_hote)? };
-    let identifiant = c.identifiant.trim().to_string();
-    if identifiant.is_empty() || identifiant.chars().any(char::is_control) || c.mot_de_passe.chars().any(char::is_control) {
-        return Err("identifiant ou mot de passe illisible".into());
+/// Un compte tel qu'on accepte de l'enregistrer.
+fn valider(mut c: Compte) -> Result<Compte, String> {
+    c.hote = hote_valide(&c.hote)?;
+    c.envoi_hote = if c.envoi_hote.trim().is_empty() { String::new() } else { hote_valide(&c.envoi_hote)? };
+    for t in [&mut c.identifiant, &mut c.nom, &mut c.adresse, &mut c.couleur] {
+        *t = t.trim().chars().take(200).collect();
+    }
+    if c.identifiant.is_empty() || [&c.identifiant, &c.nom, &c.adresse, &c.couleur].iter().any(|t| t.chars().any(char::is_control)) {
+        return Err("identifiant illisible".into());
     }
     if c.port == 0 || c.envoi_port == 0 {
         return Err("numéro de port illisible".into());
     }
-    let avant = compte();
-    if avant.hote != hote || avant.port != c.port || avant.identifiant != identifiant {
-        coffre::effacer(coffre::MAIL_MOT_DE_PASSE)?;
-    }
-    coffre::ecrire(coffre::MAIL_HOTE, &hote)?;
-    coffre::ecrire(coffre::MAIL_PORT, &c.port.to_string())?;
-    coffre::ecrire(coffre::MAIL_IDENTIFIANT, &identifiant)?;
-    if !c.mot_de_passe.is_empty() {
-        coffre::ecrire(coffre::MAIL_MOT_DE_PASSE, &c.mot_de_passe)?;
-    }
-    if envoi.is_empty() {
-        coffre::effacer(coffre::MAIL_ENVOI_HOTE)?;
-    } else {
-        coffre::ecrire(coffre::MAIL_ENVOI_HOTE, &envoi)?;
-    }
-    coffre::ecrire(coffre::MAIL_ENVOI_PORT, &c.envoi_port.to_string())?;
-    Ok(compte())
+    c.mot_de_passe = false;
+    Ok(c)
 }
 
+/// Crée ou modifie un compte. Un mot de passe vide garde celui du coffre, si le serveur et l'identifiant n'ont
+/// pas changé ; sinon l'ancien est effacé, pour ne jamais partir ailleurs que là où on l'a donné.
 #[tauri::command]
-pub fn mail_oublier() -> Result<Compte, String> {
-    for n in coffre::MAIL {
-        coffre::effacer(n)?;
+pub fn mail_enregistrer(c: Compte, mot_de_passe: String, boites: tauri::State<'_, Boites>) -> Result<Compte, String> {
+    let c = valider(c)?;
+    boites.fermer(&c.id);
+    if mot_de_passe.chars().any(char::is_control) {
+        return Err("mot de passe illisible".into());
     }
-    Ok(compte())
+    let mut ids = identifiants();
+    let id = if c.id.is_empty() {
+        let n = ids.iter().filter_map(|i| i.trim_start_matches('c').parse::<u32>().ok()).max().unwrap_or(0) + 1;
+        format!("c{n}")
+    } else {
+        let avant = compte(&c.id)?;
+        if avant.hote != c.hote || avant.port != c.port || avant.identifiant != c.identifiant || (!avant.envoi_hote.is_empty() && (avant.envoi_hote != c.envoi_hote || avant.envoi_port != c.envoi_port)) {
+            effacer_mot_de_passe(&c.id)?;
+        }
+        c.id.clone()
+    };
+    ranger(&id, &c)?;
+    if !mot_de_passe.is_empty() {
+        coffre::ecrire(&entree_mot_de_passe(&id), &mot_de_passe)?;
+    }
+    if !ids.contains(&id) {
+        ids.push(id.clone());
+        coffre::ecrire(coffre::MAIL_COMPTES, &ids.join(","))?;
+    }
+    compte(&id)
+}
+
+/// Oublie un compte (son mot de passe compris) ; rend ceux qui restent.
+#[tauri::command]
+pub fn mail_oublier(id: String, boites: tauri::State<'_, Boites>) -> Result<Vec<Compte>, String> {
+    boites.fermer(&id);
+    oublier(id)
+}
+
+fn oublier(id: String) -> Result<Vec<Compte>, String> {
+    let ids = identifiants();
+    if ids.contains(&id) {
+        effacer_mot_de_passe(&id)?;
+        coffre::effacer(&entree_compte(&id))?;
+        let reste: Vec<String> = ids.into_iter().filter(|i| *i != id).collect();
+        if reste.is_empty() {
+            coffre::effacer(coffre::MAIL_COMPTES)?;
+        } else {
+            coffre::ecrire(coffre::MAIL_COMPTES, &reste.join(","))?;
+        }
+    }
+    Ok(comptes())
+}
+
+/// Tous les comptes, pour « tout oublier » dans les réglages du poste.
+pub fn oublier_tout() -> Result<(), String> {
+    reprendre_ancien()?;
+    for id in identifiants() {
+        oublier(id)?;
+    }
+    Ok(())
 }
 
 // ------------------------------------------------------------------------------------------- Le rapport
@@ -130,12 +228,12 @@ pub fn mail_oublier() -> Result<Compte, String> {
 /// Une tentative de connexion, par un chemin (« direct » ou « proxy »).
 #[derive(Serialize, Clone, Debug)]
 pub struct Tentative {
-    voie: &'static str,
+    pub voie: &'static str,
     /// Le proxy pris (« hôte:port »), s'il y en a un.
     par: String,
     /// Où elle s'est arrêtée : « connexion » ou « certificat » ; vide si elle a réussi.
-    echec: &'static str,
-    erreur: String,
+    pub echec: &'static str,
+    pub erreur: String,
     duree_ms: u128,
 }
 
@@ -190,7 +288,7 @@ pub struct Essai {
 // ------------------------------------------------------------------------------------------- Le chemin
 
 /// Borne une étape dans le temps ; le message dit laquelle a trop duré.
-async fn borner<T>(d: Duration, f: impl Future<Output = Result<T, String>>) -> Result<T, String> {
+pub async fn borner<T>(d: Duration, f: impl Future<Output = Result<T, String>>) -> Result<T, String> {
     tokio::time::timeout(d, f).await.unwrap_or_else(|_| Err(format!("pas de réponse en {} secondes", d.as_secs())))
 }
 
@@ -235,13 +333,13 @@ async fn chiffrer(hote: &str, s: TcpStream) -> Result<TlsStream<TcpStream>, Stri
 }
 
 /// Le port 587 commence en clair (le chiffrement vient ensuite) ; les autres sont chiffrés d'emblée.
-enum Canal {
+pub enum Canal {
     Chiffre(TlsStream<TcpStream>),
     Clair(TcpStream),
 }
 
 /// Atteint le serveur : en direct d'abord, puis par le proxy que Windows indique. Rend chaque tentative.
-async fn atteindre(hote: &str, port: u16, chiffre: bool, proxy: Option<String>) -> (Option<Canal>, Vec<Tentative>) {
+pub async fn atteindre(hote: &str, port: u16, chiffre: bool, proxy: Option<String>) -> (Option<Canal>, Vec<Tentative>) {
     let mut tentatives = Vec::new();
     for voie in ["direct", "proxy"] {
         let par = match (voie, &proxy) {
@@ -288,15 +386,15 @@ impl async_imap::Authenticator for Plain {
     }
 }
 
-/// Des en-têtes complets, je ne garde que l'expéditeur, l'objet et la date (avec leurs lignes de suite).
-fn entetes_utiles(brut: &[u8]) -> String {
+/// Des en-têtes complets, je ne garde que ceux de la liste (avec leurs lignes de suite), un caractère par octet.
+pub fn entetes_choisis(brut: &[u8], noms: &[&str]) -> String {
     let texte: String = brut.iter().map(|&o| o as char).collect();
     let mut sortie = String::new();
     let mut garder = false;
     for ligne in texte.split_inclusive('\n') {
         if !ligne.starts_with([' ', '\t']) {
             let nom = ligne.split(':').next().unwrap_or("").to_ascii_lowercase();
-            garder = matches!(nom.as_str(), "from" | "subject" | "date");
+            garder = noms.contains(&nom.as_str());
         }
         if garder {
             sortie.push_str(ligne);
@@ -306,22 +404,24 @@ fn entetes_utiles(brut: &[u8]) -> String {
     sortie
 }
 
+/// L'essai ne montre que l'expéditeur, l'objet et la date.
+fn entetes_utiles(brut: &[u8]) -> String {
+    entetes_choisis(brut, &["from", "subject", "date"])
+}
+
 fn lu(f: &async_imap::types::Fetch) -> bool {
     f.flags().any(|d| d == async_imap::types::Flag::Seen)
 }
 
 /// Un arrêt : l'étape, si le serveur a refusé le compte, et le message.
-type Arret = (&'static str, bool, String);
+pub type Arret = (&'static str, bool, String);
 
-/// §POSTE-BOITE-MAIL-LECTURE — Tout l'échange avec le serveur, une fois la connexion ouverte. Aucune des commandes
-/// envoyées ne peut modifier la boîte : CAPABILITY, LOGIN, LIST, EXAMINE, FETCH (PEEK), GETQUOTAROOT, LOGOUT.
-async fn lire<T: AsyncRead + AsyncWrite + Unpin + Debug + Send>(flux: T, identifiant: &str, mot_de_passe: &str) -> Result<Lecture, Arret> {
+/// §POSTE-BOITE-MAIL-IDENTIFIER — L'accueil du serveur, puis l'identification : une seule tentative, jamais deux.
+pub async fn identifier<T: AsyncRead + AsyncWrite + Unpin + Debug + Send>(flux: T, identifiant: &str, mot_de_passe: &str) -> Result<async_imap::Session<T>, Arret> {
     let mut client = async_imap::Client::new(flux);
     borner(DELAI, async { client.read_response().await.map_err(|e| e.to_string())?.ok_or_else(|| "le serveur a fermé la connexion".to_string()) })
         .await
         .map_err(|e| ("accueil", false, e))?;
-
-    // Une seule tentative, jamais deux.
     let ascii = identifiant.is_ascii() && mot_de_passe.is_ascii();
     let identification = async {
         if ascii {
@@ -330,29 +430,41 @@ async fn lire<T: AsyncRead + AsyncWrite + Unpin + Debug + Send>(flux: T, identif
             client.authenticate("PLAIN", Plain(Some(format!("\0{identifiant}\0{mot_de_passe}")))).await
         }
     };
-    let mut session = match tokio::time::timeout(DELAI, identification).await {
-        Err(_) => return Err(("identification", false, "pas de réponse à temps".into())),
+    match tokio::time::timeout(DELAI, identification).await {
+        Err(_) => Err(("identification", false, "pas de réponse à temps".into())),
         Ok(Err((e, _))) => {
             // « NO [UNAVAILABLE] » : le serveur est en panne, il n'a pas jugé le mot de passe.
             let texte = e.to_string();
-            return Err(("identification", matches!(e, ErreurImap::No(_)) && !texte.contains("UNAVAILABLE"), texte));
+            Err(("identification", matches!(e, ErreurImap::No(_)) && !texte.contains("UNAVAILABLE"), texte))
         }
-        Ok(Ok(s)) => s,
-    };
+        Ok(Ok(s)) => Ok(s),
+    }
+}
 
+/// Ce que le serveur sait faire, en clair (« MOVE », « UIDPLUS », « QUOTA »…).
+pub async fn capacites<T: AsyncRead + AsyncWrite + Unpin + Debug + Send>(session: &mut async_imap::Session<T>) -> Result<Vec<String>, ErreurImap> {
+    let mut l: Vec<String> = session
+        .capabilities()
+        .await?
+        .iter()
+        .map(|c| match c {
+            async_imap::types::Capability::Imap4rev1 => "IMAP4rev1".to_string(),
+            async_imap::types::Capability::Auth(a) => format!("AUTH={a}"),
+            async_imap::types::Capability::Atom(a) => a.clone(),
+        })
+        .collect();
+    l.sort();
+    Ok(l)
+}
+
+/// §POSTE-BOITE-MAIL-LECTURE — Tout l'échange avec le serveur, une fois la connexion ouverte. Aucune des commandes
+/// envoyées ne peut modifier la boîte : CAPABILITY, LOGIN, LIST, EXAMINE, FETCH (PEEK), GETQUOTAROOT, LOGOUT.
+async fn lire<T: AsyncRead + AsyncWrite + Unpin + Debug + Send>(flux: T, identifiant: &str, mot_de_passe: &str) -> Result<Lecture, Arret> {
+    let mut session = identifier(flux, identifiant, mot_de_passe).await?;
     let mut l = Lecture::default();
     let suite = async {
         let dit = |e: ErreurImap| e.to_string();
-        let capacites = session.capabilities().await.map_err(dit)?;
-        l.capacites = capacites
-            .iter()
-            .map(|c| match c {
-                async_imap::types::Capability::Imap4rev1 => "IMAP4rev1".to_string(),
-                async_imap::types::Capability::Auth(a) => format!("AUTH={a}"),
-                async_imap::types::Capability::Atom(a) => a.clone(),
-            })
-            .collect();
-        l.capacites.sort();
+        l.capacites = capacites(&mut session).await.map_err(dit)?;
         let noms: Vec<_> = session.list(None, Some("*")).await.map_err(dit)?.try_collect().await.map_err(dit)?;
         l.dossiers = noms.iter().map(|n| Dossier { nom: n.name().to_string(), separateur: n.delimiter().unwrap_or("").to_string() }).collect();
 
@@ -462,20 +574,17 @@ async fn essayer(hote: &str, port: u16, identifiant: &str, mot_de_passe: &str, p
 #[derive(Default)]
 pub struct EnCours(tokio::sync::Mutex<()>);
 
-/// §POSTE-BOITE-MAIL-ESSAYER — L'essai, avec le compte enregistré.
+/// §POSTE-BOITE-MAIL-ESSAYER — L'essai, avec un compte enregistré.
 #[tauri::command]
-pub async fn mail_essayer(reseau: tauri::State<'_, Reseau>, en_cours: tauri::State<'_, EnCours>) -> Result<Essai, String> {
+pub async fn mail_essayer(id: String, reseau: tauri::State<'_, Reseau>, en_cours: tauri::State<'_, EnCours>) -> Result<Essai, String> {
     let _verrou = en_cours.0.try_lock().map_err(|_| "un essai est déjà en cours".to_string())?;
     let debut = Instant::now();
-    let c = compte();
-    let mot_de_passe = coffre::lire(coffre::MAIL_MOT_DE_PASSE).ok_or("mot de passe manquant")?;
-    if c.hote.is_empty() || c.identifiant.is_empty() {
-        return Err("serveur ou identifiant manquant".into());
-    }
+    let c = compte(&id)?;
+    let secret = mot_de_passe(&id).ok_or("mot de passe manquant")?;
     let proxy = reseau.chemin(&format!("https://{}:{}", c.hote, c.port)).await.proxy;
-    let mut e = essayer(&c.hote, c.port, &c.identifiant, &mot_de_passe, proxy).await;
+    let mut e = essayer(&c.hote, c.port, &c.identifiant, &secret, proxy).await;
     if e.refuse {
-        coffre::effacer(coffre::MAIL_MOT_DE_PASSE)?;
+        effacer_mot_de_passe(&id)?;
     }
     if !c.envoi_hote.is_empty() {
         let proxy = reseau.chemin(&format!("https://{}:{}", c.envoi_hote, c.envoi_port)).await.proxy;
@@ -496,6 +605,15 @@ mod tests {
         assert!(hote_valide("https://exemple.fr").is_err());
         assert!(hote_valide("exemple.fr\r\nHost: a").is_err());
         assert!(hote_valide("localhost").is_err());
+    }
+
+    #[test]
+    fn un_compte_est_verifie() {
+        let c = Compte { nom: " Ma boîte ".into(), hote: "IMAPS.exemple.fr".into(), port: 993, identifiant: " agent ".into(), envoi_port: 465, mot_de_passe: true, ..Default::default() };
+        let v = valider(c.clone()).unwrap();
+        assert_eq!((v.nom.as_str(), v.hote.as_str(), v.identifiant.as_str(), v.mot_de_passe), ("Ma boîte", "imaps.exemple.fr", "agent", false));
+        assert!(valider(Compte { identifiant: "a\r\nb".into(), ..c.clone() }).is_err());
+        assert!(valider(Compte { port: 0, ..c }).is_err());
     }
 
     #[test]

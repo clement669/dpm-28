@@ -6,6 +6,23 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.103.0 — la boîte mail (23 décembre 2026)
+
+- Logiciel pour Windows (0.14.44) : la **boîte mail** s'ouvre par l'enveloppe de la barre du haut (Ctrl + 6). Plusieurs
+  boîtes (la sienne, les boîtes fonctionnelles), dossiers, recherche, onglets, ouverture dans une autre fenêtre,
+  clair et sombre (§MAIL-PAGE, §MAIL-MAGASIN).
+- **Volet « Contexte »** : l'école ou le collègue qui écrit, le dossier reconnu ([EILE] dans l'objet, titre, sigle, ou
+  lien appris), le rendez-vous proposé (texte ou invitation jointe) à inscrire au calendrier déjà rempli, la réponse
+  qu'une campagne attendait. Rien ne se range sans un clic (§MAIL-CONTEXTE).
+- **Pièces jointes** : aperçu, ouverture, enregistrement, envoi dans un dossier, ou passage direct dans la boîte à outils.
+- **Classer** : ranger en quelques lettres, glisser sur un dossier, plusieurs messages à la fois, au clavier, et
+  **Annuler** après coup.
+- **Sécurité** : le message s'affiche dans un cadre sans script, les images distantes sont masquées, un lien qui ne mène
+  pas où il le dit est signalé, un programme joint ne s'ouvre pas (§MAIL-ASSAINIR).
+- L'enveloppe compte les non lus ; Windows prévient d'un nouveau courriel. Paramètres > Poste > **Boîte mail** : vérifier
+  la connexion, modifier ou oublier une boîte.
+- **Répondre** ouvre encore le logiciel de courriel habituel : l'écriture et l'envoi viendront dans une prochaine version.
+
 ## 0.102.0 — essai de la boîte mail (23 décembre 2026)
 
 - Logiciel pour Windows (0.14.43), Paramètres > Poste : nouvelle section **Boîte mail (essai)**, premier

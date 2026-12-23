@@ -21,6 +21,7 @@ import { CopiePiece } from "../poste/copies";
 import { estLiee, LiaisonPiece, lierUnFichier } from "../poste/liaisons";
 import { Depot, LIMITE_FICHIERS, lireDepot } from "../technique/depot";
 import { FenetreCourriel } from "./CourrielDepose";
+import { joindreFichier } from "../technique/joindre";
 
 /** Un courriel enregistré depuis Thunderbird (§COURRIEL-DEPOSE). */
 const estCourriel = (f: File) => /\.eml$/i.test(f.name) || f.type === "message/rfc822";
@@ -35,7 +36,6 @@ interface EnCours {
 }
 
 /** Au-delà, même un PDF numérisé ne se prépare pas sur le poste (mémoire du navigateur). */
-const TAILLE_MAX_PREPARATION = 200 * 1024 * 1024;
 
 /** 0.32.0 : les pièces déjà essayées pendant cette ouverture de l'outil (on n'insiste pas). */
 const DEJA_ESSAYEES = new Set<number>();
@@ -86,25 +86,8 @@ export function Documents({ dossier: d, modifiable }: { dossier: Dossier; modifi
     for (const [i, f] of fichiers.entries()) {
       const marquer = (erreur?: string) => setEnvois((avant) => avant.map((e, k) => (k === i ? { ...e, erreur } : e)));
       const annoncer = (message: string) => setEnvois((avant) => avant.map((e, k) => (k === i ? { ...e, message } : e)));
-      if (f.size > (/\.pdf$/i.test(f.name) ? TAILLE_MAX_PREPARATION : TAILLE_MAX)) {
-        marquer(`trop lourd (${tailleLisible(f.size)}, ${tailleLisible(TAILLE_MAX)} au plus)`);
-        continue;
-      }
       try {
-        // §DOCUMENTS-PREPARER — Un PDF numérisé devient cherchable et léger avant l'envoi (§NUMERISATION-PREPARER).
-        const { preparerFichier } = await import("../technique/numerisation");
-        const p = await preparerFichier(f, (message) => annoncer(message));
-        if (p.fichier.size > TAILLE_MAX) {
-          marquer(`trop lourd (${tailleLisible(p.fichier.size)}, ${tailleLisible(TAILLE_MAX)} au plus)`);
-          continue;
-        }
-        annoncer("Envoi en cours…");
-        const id = await transport.envoyerFichier(p.fichier);
-        const quand = Math.floor(Date.now() / 1000);
-        const r = await m.ecrireAvecSignal([
-          ["AddRecord", "PiecesJointes", null, { Dossier: d.id, Fichier: ["L", id], Nom: f.name, Taille: p.fichier.size, TypeMime: p.fichier.type || f.type, AjouteLe: quand, Texte: p.texte.slice(0, 100000), Traitement: p.traitement }],
-        ]);
-        await tracer("PiecesJointes", Number(r[0]), "création", f.name, 0, `${nomAgent(m.moi)} a joint « ${f.name} » au dossier « ${d.titre} ».`);
+        await joindreFichier(m, d, f, annoncer);
         setEnvois((avant) => avant.map((e, k) => (k === i ? { ...e, erreur: "" } : e)));
       } catch (x) {
         marquer(x instanceof Error ? x.message : "l'envoi n'a pas abouti");

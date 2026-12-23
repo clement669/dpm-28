@@ -38,6 +38,10 @@ export interface VueBoite {
   lot?: Recette;
 }
 
+const EVENEMENT_BOITE = "dpm:boite";
+/** §BOITE-OUVRIR — 0.103.0 : ouvrir la boîte à outils d'ailleurs, un fichier en main (une pièce jointe d'un courriel). */
+export const ouvrirBoite = (vue: VueBoite) => window.dispatchEvent(new CustomEvent(EVENEMENT_BOITE, { detail: vue }));
+
 const EnSerie = lazy(() => import("../outils/EnSerie"));
 
 /** Mes recettes, lues et enregistrées dans mes réglages (rien hors de la boîte, rien sans magasin). */
@@ -276,6 +280,11 @@ export function BoiteAOutils() {
   });
   const [survol, setSurvol] = useState(false);
   const visible = route.page !== "outils";
+  useEffect(() => {
+    const ouvrir = (e: Event) => setVue((e as CustomEvent<VueBoite>).detail);
+    window.addEventListener(EVENEMENT_BOITE, ouvrir);
+    return () => window.removeEventListener(EVENEMENT_BOITE, ouvrir);
+  }, []);
 
   // La page laisse la place de la barre (classe posée sur <html>, lue par la feuille de style).
   useEffect(() => {

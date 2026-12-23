@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1215 repères, en 153 domaines.
+1255 repères, en 154 domaines.
 
 ## ACADEMIE
 
@@ -170,6 +170,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BANC-ETATS` | Les états de départ, du document vide au document « complet » de démonstration. | `banc-essai/banc.ts` |
 | `§BANC-EXEMPLE` | Un script d'essai type (version 0.43.0) : ouvrir le banc, aller sur la carte scolaire, | `outils/banc/exemple_courbes.py` |
 | `§BANC-FORMULAIRE` | 0.96.0 : fabrique le PDF fictif du banc d'essai pour « Créer un formulaire PDF » | `outils/banc/formulaire-fictif.mjs` |
+| `§BANC-MAIL` | Un serveur de courriel simulé, pour la boîte mail du logiciel (§MAIL-PAGE) : deux boîtes, leurs | `banc-essai/mail.ts` |
 | `§BANC-PIECES-JOINTES` | Les pièces jointes et le téléchargement simulés du banc d'essai. | `vite.config.ts` |
 | `§BANC-POSTE` | Le logiciel pour Windows au banc : avec « npm run dev -- --mode poste », l'outil se croit | `banc-essai/banc.ts` |
 | `§BANC-PROCEDURES` | Trois procédures fictives. La première a un vrai journal (trois personnes, trois | `banc-essai/banc.ts` |
@@ -258,6 +259,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BOITE-OUTIL-VACANCES` | Version 0.22.1 : les vacances scolaires des zones A, B et C et les jours | `src/outils/Vacances.tsx` |
 | `§BOITE-OUTIL-ZIP` | Version 0.24.0 : plusieurs fichiers en une seule archive ZIP (une pièce jointe | `src/outils/Zip.tsx` |
 | `§BOITE-OUTILS` | Version 0.22.0 : les écrans des outils, chargés seulement quand on les ouvre | `src/outils/index.tsx` |
+| `§BOITE-OUVRIR` | 0.103.0 : ouvrir la boîte à outils d'ailleurs, un fichier en main (une pièce jointe d'un courriel). | `src/components/BoiteAOutils.tsx` |
 | `§BOITE-PAGE` | Version 0.22.0 : la boîte à outils en page (#/outils), pour les écrans étroits, le | `src/ecrans/Outils.tsx` |
 | `§BOITE-PAGES` | Version 0.22.0 : les numéros de pages tels qu'on les tape (« 1-3, 5, 8- »). | `src/lib/pages.ts` |
 | `§BOITE-PDF` | Version 0.22.0 : les travaux sur les PDF de la boîte à outils. | `src/technique/pdfOutils.ts` |
@@ -661,7 +663,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§DOCUMENTS-IMPRIMER` | 0.46.0 : l'aperçu avant impression d'un PDF ou d'une image, sans téléchargement. | `src/components/Documents.tsx` |
 | `§DOCUMENTS-LIENS` | Les documents d'un dossier (lot 12) : liens (Docs, Tchap, Grist, sites…) et | `src/lib/documents.ts` |
 | `§DOCUMENTS-MODIFIER-POSTE` | Lot D du logiciel pour Windows : modifier dans Word ou Excel, renvoyer. | `src/components/Documents.tsx` |
-| `§DOCUMENTS-PREPARER` | Un PDF numérisé devient cherchable et léger avant l'envoi (§NUMERISATION-PREPARER). | `src/components/Documents.tsx` |
+| `§DOCUMENTS-PREPARER` | Un PDF numérisé devient cherchable et léger avant l'envoi (§NUMERISATION-PREPARER). | `src/technique/joindre.ts` |
 | `§DOCUMENTS-TEXTE-AUTO` | Version 0.32.0 : un PDF joint sans texte (avant la 0.20.1, ou dont la | `src/components/Documents.tsx` |
 
 ## DONNEES
@@ -965,6 +967,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§INTERFACE-PANNEAU` | Le panneau qui glisse depuis la droite (discussions, fiches de l'annuaire). | `src/components/PanneauLateral.tsx` |
 | `§INTERFACE-VERROU` | Version 0.35.4 : tant qu'une fenêtre ou un panneau est ouvert, la page | `src/hooks/useVerrouDefilement.ts` |
 
+## JOINDRE
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§JOINDRE` | Version 0.103.0 : joindre un fichier à un dossier, d'où que vienne le geste (la fiche du dossier, | `src/technique/joindre.ts` |
+
 ## LARGEUR
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1012,9 +1020,45 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§MAIL-ADRESSE` | Un message ouvert par son adresse (une autre fenêtre) : ses en-têtes se lisent dans son corps. | `src/poste/mail/magasin.ts` |
+| `§MAIL-APERCU` | Une pièce sous les yeux, sans la télécharger ; les flèches passent à la suivante. | `src/poste/mail/PiecesMail.tsx` |
+| `§MAIL-ASSAINIR` | Version 0.103.0 : le HTML d'un courriel, rendu inoffensif avant d'être montré. | `src/poste/mail/assainir.ts` |
+| `§MAIL-AVATAR` | Version 0.103.0 : la pastille d'un expéditeur. Un collègue garde l'avatar qu'il a choisi ; une | `src/poste/mail/AvatarMail.tsx` |
+| `§MAIL-CADRE` | Version 0.103.0 : le corps d'un message, dans un cadre isolé où rien ne s'exécute | `src/poste/mail/CorpsMessage.tsx` |
+| `§MAIL-CHERCHER` | Une recherche ou un filtre, faits par le serveur : il voit tout le dossier, pas seulement ce qui est chargé. | `src/poste/mail/magasin.ts` |
+| `§MAIL-CHOIX-DOSSIER` | Choisir un dossier en quelques lettres ; les miens d'abord. | `src/poste/mail/VoletContexte.tsx` |
+| `§MAIL-CITATION` | Le texte neuf d'un message, et l'historique cité en dessous (« Le … a écrit : », | `src/lib/mail.ts` |
+| `§MAIL-CLASSER` | Déplace des messages (classer, archiver, mettre à la corbeille). L'annonce propose | `src/poste/mail/magasin.ts` |
+| `§MAIL-CLAVIER` | Les raccourcis de la boîte mail, muets dans un champ ou quand une fenêtre est ouverte. | `src/poste/mail/BoiteMail.tsx` |
+| `§MAIL-COLONNE` | Version 0.103.0 : les boîtes et leurs dossiers. Chaque boîte a sa couleur ; on y dépose des | `src/poste/mail/ColonneDossiers.tsx` |
+| `§MAIL-COMPTE` | Version 0.103.0 : ajouter ou corriger une boîte. Les serveurs de l'académie sont déjà remplis, | `src/poste/mail/FormulaireCompte.tsx` |
+| `§MAIL-CONTEXTE` | Version 0.103.0 : ce que l'outil comprend d'un courriel. C'est la plus-value sur un logiciel | `src/lib/mailContexte.ts` |
+| `§MAIL-CONTEXTE-DOSSIERS` | De quel dossier parle ce courriel ? Du plus sûr au moins sûr : | `src/lib/mailContexte.ts` |
+| `§MAIL-CONTEXTE-ICS` | Une invitation jointe (« invite.ics », envoyée par Outlook ou Thunderbird) : la source la | `src/lib/mailContexte.ts` |
+| `§MAIL-CONTEXTE-QUI` | Qui écrit : un collègue, une école (« ce.0280001a@ » porte son UAI), une mairie, ou un inconnu. | `src/lib/mailContexte.ts` |
+| `§MAIL-CONTEXTE-RDV` | Les rendez-vous d'un courriel : une date et une heure proches l'une de l'autre, dans un | `src/lib/mailContexte.ts` |
+| `§MAIL-DOSSIERS` | L'arbre des dossiers, dans l'ordre où on les cherche : les habituels (réception, brouillons, | `src/lib/mail.ts` |
 | `§MAIL-ESSAI` | Version 0.102.0 : l'essai de connexion de la boîte mail (logiciel pour Windows). | `src/lib/mailEssai.ts` |
 | `§MAIL-ESSAI-ETAPES` | Ce que l'agent lit, étape par étape ; celles que l'essai n'a pas atteintes n'y sont pas. | `src/lib/mailEssai.ts` |
 | `§MAIL-ESSAI-RAPPORT` | Le texte à copier pour rendre compte de l'essai. Ni messages, ni noms de dossiers ; | `src/lib/mailEssai.ts` |
+| `§MAIL-GESTES` | Version 0.103.0 : ce que plusieurs écrans de la boîte mail se partagent : le volet ouvert ou | `src/poste/mail/gestes.ts` |
+| `§MAIL-LIEN-TROMPEUR` | Un lien dont le texte affiche une adresse et qui mène ailleurs : le procédé habituel de | `src/lib/mail.ts` |
+| `§MAIL-LIENS` | Version 0.103.0 : ce que l'agent a appris à l'outil (« [EILE], c'est ce dossier »), et la | `src/poste/mail/liens.ts` |
+| `§MAIL-LIRE` | Le message entier, lu une fois puis gardé (les 40 derniers). Le lire ne le marque pas comme lu. | `src/poste/mail/magasin.ts` |
+| `§MAIL-LISTE` | Version 0.103.0 : la liste des messages d'un dossier. Un message par ligne, groupés par | `src/poste/mail/ListeMail.tsx` |
+| `§MAIL-LISTE-SUITE` | La page suivante part avant d'atteindre le bas. | `src/poste/mail/ListeMail.tsx` |
+| `§MAIL-MAGASIN` | Version 0.103.0 : la mémoire de la boîte mail, dans une fenêtre du logiciel. | `src/poste/mail/magasin.ts` |
+| `§MAIL-MENU` | Version 0.103.0 : un petit menu d'actions (« ⋯ »). Les flèches vont d'une entrée à l'autre ; | `src/poste/mail/MenuMail.tsx` |
+| `§MAIL-MESSAGE` | Version 0.103.0 : un message ouvert. En haut, qui et quoi, et les gestes ; dessous, les | `src/poste/mail/MessageMail.tsx` |
+| `§MAIL-MODELE` | Version 0.103.0 : la boîte mail du logiciel, côté logique (rien ici ne touche à la page ni au | `src/lib/mail.ts` |
+| `§MAIL-PAGE` | Version 0.103.0 : la boîte mail du logiciel pour Windows. Les boîtes et leurs dossiers à gauche, | `src/poste/mail/BoiteMail.tsx` |
+| `§MAIL-PAGE-DEPART` | Les comptes, puis le dossier où l'on était, sinon la réception de la première boîte. | `src/poste/mail/BoiteMail.tsx` |
+| `§MAIL-PERIODES` | Les messages par période : aujourd'hui, hier, cette semaine, puis par mois. | `src/lib/mail.ts` |
+| `§MAIL-PIECES` | Version 0.103.0 : les pièces jointes d'un courriel, au-dessus du message. Chacune se regarde | `src/poste/mail/PiecesMail.tsx` |
+| `§MAIL-RANGER` | Vers quel dossier de la boîte ? Quelques lettres suffisent ; les derniers utilisés d'abord. | `src/poste/mail/BoiteMail.tsx` |
+| `§MAIL-STYLE` | Version 0.103.0 : la boîte mail (src/poste/mail). Elle occupe toute la fenêtre sous l'en-tête ; | `src/styles/mail.css` |
+| `§MAIL-VEILLE` | Version 0.103.0 : la boîte mail depuis le reste de l'outil. L'enveloppe de l'en-tête compte les | `src/poste/mail/VeilleMail.tsx` |
+| `§MAIL-VOLET` | Version 0.103.0 : le volet « Contexte ». À côté du message, ce que l'outil en comprend : qui | `src/poste/mail/VoletContexte.tsx` |
 
 ## MARQUE
 
@@ -1331,7 +1375,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-LIAISONS-LIER` | « Lier un fichier de mon poste » : choisir, joindre, se souvenir. | `src/poste/liaisons.tsx` |
 | `§POSTE-LIAISONS-SYNCHRO` | Le relevé régulier et les envois ; monté une fois, dans la coquille de l'outil. | `src/poste/liaisons.tsx` |
 | `§POSTE-LIEN-RECU` | Côté page, ce que fait le logiciel d'un lien « Ouvrir dans le logiciel » (§POSTE-LIEN-PROFOND) : | `src/poste/lienProfond.ts` |
-| `§POSTE-MAIL-ESSAI` | Version 0.102.0 : la section « Boîte mail (essai) » des réglages du poste. | `src/poste/BoiteMailEssai.tsx` |
+| `§POSTE-MAIL-ESSAI` | La section « Boîte mail » des réglages du poste (0.102.0 : un essai de connexion ; | `src/poste/BoiteMailEssai.tsx` |
 | `§POSTE-MAJ` | Les mises à jour du logiciel, côté interface (§POSTE-PILOTAGE-MAJ pour le programme). | `src/poste/MiseAJour.tsx` |
 | `§POSTE-MAJ-ETAT` | 0.55.0 : un seul état partagé (toast, bouton de l'en-tête, réglages), pour que | `src/poste/MiseAJour.tsx` |
 | `§POSTE-MAJ-FAITE` | 0.9.1 : au redémarrage, « Pilotage DPM est à jour », avec les nouveautés. | `src/poste/MiseAJour.tsx` |
@@ -1351,7 +1395,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-PONT-FICHIERS` | Fichiers et liens | `src/poste/pont.ts` |
 | `§POSTE-PONT-GRIST` | Grist par la clé | `src/poste/pont.ts` |
 | `§POSTE-PONT-LIAISONS` | Lot E : fichiers liés | `src/poste/pont.ts` |
-| `§POSTE-PONT-MAIL` | La boîte mail (essai) | `src/poste/pont.ts` |
+| `§POSTE-PONT-MAIL` | La boîte mail | `src/poste/pont.ts` |
 | `§POSTE-PONT-MAJ` | Mises à jour | `src/poste/pont.ts` |
 | `§POSTE-PREMIER-LANCEMENT` | Lot H : le tout premier lancement du logiciel, en trois temps. | `src/poste/PremierLancement.tsx` |
 | `§POSTE-RACCOURCIS` | Les raccourcis clavier du logiciel. | `src/poste/bureau.tsx` |
@@ -1930,6 +1974,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-LARGEUR-PAGE` | Version 0.83.1 : la largeur des pages sur grand écran (§LARGEUR-PAGE). | `src/lib/largeurPage.test.ts` |
 | `§TESTS-LOT1` | Tests du lot 1 : valeurs Grist, noms, échéances, droits, règle des 3 secondes, historique. | `src/lib/lot1.test.ts` |
 | `§TESTS-LOT10` | Tests du lot 10 : avatar, thème, accent, tuiles, raccourcis, météo. | `src/lib/lot10.test.ts` |
+| `§TESTS-LOT103` | La boîte mail : dossiers, listes, contexte d'un courriel. Données fictives. | `src/lib/lot103.test.ts` |
 | `§TESTS-LOT11` | Tests du lot 11 : tableaux de congés, calendrier, reprise du fichier Excel. | `src/lib/lot11.test.ts` |
 | `§TESTS-LOT12` | Tests du lot 12 : la résilience hors ligne (file d'attente comprise), les modèles annuels et les documents. | `src/donnees/lot12.test.ts` |
 | `§TESTS-LOT13` | Tests du lot 13 : calendrier officiel, année entière, visio, courriel, sauvegarde, fermetures. | `src/lib/lot13.test.ts` |

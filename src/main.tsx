@@ -20,6 +20,8 @@ import "@gouvfr/dsfr/dist/utility/icons/icons.min.css";
 import "./styles/app.css";
 // 0.82.0 (§MATIERE) : la matière (surfaces, verre, reliefs, mouvements), après les styles de l'outil.
 import "./styles/matiere.css";
+// 0.103.0 (§MAIL-STYLE) : la boîte mail du logiciel.
+import "./styles/mail.css";
 import { installerMatiere } from "./lib/matiere";
 import { App } from "./App";
 import { reprendreAuDemarrage, suivreLaPosition } from "./lib/reprise";

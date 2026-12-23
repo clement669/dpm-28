@@ -19,15 +19,16 @@ pub const SERVEUR: &str = "serveur-grist";
 pub const DOCUMENT: &str = "document-grist";
 pub const CLE_GRIST: &str = "cle-grist";
 pub const CLE_ALBERT: &str = "cle-albert";
-// La boîte mail (§POSTE-BOITE-MAIL).
+// La boîte mail (§POSTE-BOITE-MAIL-COMPTES) : la liste des comptes ; chacun a ensuite ses deux entrées.
+pub const MAIL_COMPTES: &str = "mail-comptes";
+// Le compte unique de l'essai (0.102.0), repris puis effacé.
 pub const MAIL_HOTE: &str = "mail-serveur";
 pub const MAIL_PORT: &str = "mail-port";
 pub const MAIL_IDENTIFIANT: &str = "mail-identifiant";
 pub const MAIL_MOT_DE_PASSE: &str = "mail-mot-de-passe";
 pub const MAIL_ENVOI_HOTE: &str = "mail-envoi-serveur";
 pub const MAIL_ENVOI_PORT: &str = "mail-envoi-port";
-/// Tout ce qui touche au compte de courriel, à effacer d'un geste.
-pub const MAIL: &[&str] = &[MAIL_MOT_DE_PASSE, MAIL_HOTE, MAIL_PORT, MAIL_IDENTIFIANT, MAIL_ENVOI_HOTE, MAIL_ENVOI_PORT];
+pub const MAIL_ANCIEN: &[&str] = &[MAIL_MOT_DE_PASSE, MAIL_HOTE, MAIL_PORT, MAIL_IDENTIFIANT, MAIL_ENVOI_HOTE, MAIL_ENVOI_PORT];
 
 fn entree(nom: &str) -> Result<Entry, String> {
     Entry::new(SERVICE, nom).map_err(|e| format!("coffre de Windows inaccessible : {e}"))

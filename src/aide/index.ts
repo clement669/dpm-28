@@ -20,6 +20,7 @@ import avancement from "./avancement.md?raw";
 import situations from "./situations.md?raw";
 import discussions from "./discussions.md?raw";
 import messagerie from "./messagerie.md?raw";
+import boiteMail from "./boite-mail.md?raw";
 import etiquettes from "./etiquettes.md?raw";
 import notifications from "./notifications.md?raw";
 import pilotage from "./pilotage.md?raw";
@@ -69,6 +70,7 @@ const SOURCES: [string, string, string, string][] = [
   ["modeles", "fr-icon-stack-line", "Les dossiers", modeles],
   ["discussions", "fr-icon-chat-3-line", "Travailler ensemble", discussions],
   ["messagerie", "fr-icon-question-answer-line", "Travailler ensemble", messagerie],
+  ["boite-mail", "fr-icon-inbox-line", "Travailler ensemble", boiteMail],
   ["etiquettes", "fr-icon-flag-line", "Travailler ensemble", etiquettes],
   ["notifications", "fr-icon-notification-3-line", "Travailler ensemble", notifications],
   ["calendrier", "fr-icon-calendar-2-line", "Travailler ensemble", calendrier],

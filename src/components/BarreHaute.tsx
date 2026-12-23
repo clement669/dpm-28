@@ -15,6 +15,7 @@
  */
 import { BoutonNouvelleFenetre, BoutonPleinEcran, CommandesFenetre, estPrincipale } from "../poste/CommandesFenetre";
 import { BoutonMiseAJour } from "../poste/MiseAJour";
+import { EnveloppeMail } from "../poste/mail/VeilleMail";
 import { CleAlbertRapide } from "../poste/CleAlbertRapide";
 import { KeyboardEvent as ToucheReact, ReactNode, useEffect, useRef, useState } from "react";
 import { usePiegeFocus } from "../hooks/usePiegeFocus";
@@ -84,6 +85,7 @@ function groupesMenu(): { id: string; titre: string; entrees: Entree[] }[] {
       titre: "Écrire",
       entrees: [
         { libelle: "Rédiger", long: "Rédiger : les documents de la division", icone: "fr-icon-article-line", adresse: "#/documents" },
+        ...(__POSTE__ ? [{ libelle: "Boîte mail", long: "Boîte mail : vos courriels dans l'outil", icone: "fr-icon-inbox-line", adresse: "#/boite-mail" }] : []),
         { libelle: "Courriers", long: "Courrier à plusieurs destinataires", icone: "fr-icon-mail-line", adresse: "#/courriers" },
         { libelle: "Registre", long: "Registre du courrier départ", icone: "fr-icon-draft-line", adresse: "#/registre" },
         { libelle: "Procédures", icone: "fr-icon-survey-line", adresse: "#/procedures" },
@@ -374,6 +376,8 @@ export function BarreHaute({ nom, email, role, bureaux = [], enDirect, administr
         {__POSTE__ && <BoutonPleinEcran />}
         {/* Lot H (§LOGICIEL-PROPOSER-BARRE) : dans le navigateur d'un PC Windows, le logiciel proposé. */}
         {!__POSTE__ && <ProposerLogiciel />}
+        {/* 0.103.0 (§MAIL-VEILLE) : la boîte mail, avec ses non lus. */}
+        {__POSTE__ && <EnveloppeMail />}
         <button
           className={`rond ${nonLues ? "fr-icon-notification-3-fill rond--alerte" : "fr-icon-notification-3-line"}`}
           data-visite="cloche"

@@ -23,6 +23,7 @@ import { useMagasin } from "../donnees/magasin";
 import { ouvrirConsole } from "../components/Console";
 import { notifierWindows, reglerFond } from "./pont";
 import { SynchroLiaisons } from "./liaisons";
+import { VeilleMail } from "./mail/VeilleMail";
 import { estPrincipale } from "./fenetres";
 import { nomOutil } from "../lib/marque";
 
@@ -114,6 +115,7 @@ const PAGES: { touche: string; adresse: string; titre: string }[] = [
   { touche: "3", adresse: "#/calendrier", titre: "Calendrier" },
   { touche: "4", adresse: "#/annuaire", titre: "Annuaire" },
   { touche: "5", adresse: "#/carte", titre: "Carte" },
+  { touche: "6", adresse: "#/boite-mail", titre: "Boîte mail" },
 ];
 
 export const RACCOURCIS: { touches: string; quoi: string }[] = [
@@ -126,6 +128,9 @@ export const RACCOURCIS: { touches: string; quoi: string }[] = [
   { touches: "Ctrl Maj N", quoi: "Cette page dans une nouvelle fenêtre" },
   { touches: "Ctrl clic", quoi: "Un lien (un dossier…) dans une nouvelle fenêtre ; ou clic de la molette" },
   { touches: "Alt ←  /  Alt →", quoi: "Page précédente / suivante" },
+  { touches: "↑  /  ↓", quoi: "Boîte mail : message précédent / suivant (Entrée : dans un onglet)" },
+  { touches: "Suppr  /  A  /  V", quoi: "Boîte mail : corbeille / archiver / ranger dans un dossier" },
+  { touches: "S  /  U  /  C", quoi: "Boîte mail : suivre / non lu / volet « Contexte »" },
   { touches: "Échap", quoi: "Fermer une fenêtre comme celle-ci" },
   { touches: "?", quoi: "Cette liste" },
 ];
@@ -209,6 +214,8 @@ export function BureauPoste() {
       {estPrincipale() && <NotificationsWindows />}
       <Raccourcis />
       {estPrincipale() && <SynchroLiaisons />}
+      {/* 0.103.0 (§MAIL-VEILLE) : une seule fenêtre relève le courrier. */}
+      {estPrincipale() && <VeilleMail />}
     </>
   );
 }

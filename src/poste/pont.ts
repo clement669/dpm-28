@@ -9,7 +9,8 @@
  * objet plutôt que par la bibliothèque @tauri-apps/api : une dépendance de moins pour le widget.
  * Hors du logiciel (le widget dans Grist), __POSTE__ vaut false et rien de tout ceci n'est appelé.
  */
-import type { CompteMail, EssaiMail } from "../lib/mailEssai";
+import type { Compte } from "../lib/mail";
+import type { EssaiMail } from "../lib/mailEssai";
 import type { ReponsePoste, Verification } from "../lib/poste";
 
 /** Ce que l'interface sait des réglages du poste : les adresses, et la seule présence des clés. */
@@ -74,15 +75,40 @@ export const oublier = (quoi: "grist" | "albert" | "tout") => invoquer<ReglagesP
 
 export const verifier = (quoi: Verification) => invoquer<ReponsePoste>("verifier", { quoi });
 
-// ---------------------------------------------------------------- §POSTE-PONT-MAIL — La boîte mail (essai)
+// ---------------------------------------------------------------- §POSTE-PONT-MAIL — La boîte mail
 
-export const mailCompte = () => invoquer<CompteMail>("mail_compte");
-/** Un mot de passe vide garde celui du coffre, si le serveur et l'identifiant n'ont pas changé. */
-export const mailEnregistrer = (c: Omit<CompteMail, "mot_de_passe"> & { mot_de_passe: string }) => invoquer<CompteMail>("mail_enregistrer", { c });
-export const mailOublier = () => invoquer<CompteMail>("mail_oublier");
+export const mailComptes = () => invoquer<Compte[]>("mail_comptes");
+/** Un mot de passe vide garde celui du coffre, si le serveur et l'identifiant n'ont pas changé. « id » vide : un nouveau compte. */
+export const mailEnregistrer = (c: Compte, motDePasse: string) => invoquer<Compte>("mail_enregistrer", { c, motDePasse });
+export const mailOublier = (id: string) => invoquer<Compte[]>("mail_oublier", { id });
 /** L'essai de connexion, en lecture seule (§POSTE-BOITE-MAIL). */
-export const mailEssayer = () => invoquer<EssaiMail>("mail_essayer");
+export const mailEssayer = (id: string) => invoquer<EssaiMail>("mail_essayer", { id });
 
+/** Ce que l'on peut demander au serveur (§POSTE-BOITE-MAIL-SESSION). Les noms de dossiers sont ceux du serveur. */
+export type OperationMail =
+  | { quoi: "dossiers" }
+  | { quoi: "compteurs"; dossiers: string[] }
+  | { quoi: "liste"; dossier: string; decalage: number; nombre: number; connus: number[] }
+  | { quoi: "chercher"; dossier: string; texte: string; filtre: string }
+  | { quoi: "marquer"; dossier: string; generation: number; uids: number[]; drapeau: "lu" | "suivi" | "repondu" | "transfere"; oui: boolean }
+  | { quoi: "deplacer"; dossier: string; generation: number; uids: number[]; vers: string }
+  | { quoi: "ramener"; dossier: string; vers: string; identifiants: string[] }
+  | { quoi: "creer-dossier"; nom: string };
+export const mailOperation = <T>(compte: string, op: OperationMail) => invoquer<T>("mail_operation", { compte, op });
+/** Un message entier, en octets, sans le marquer comme lu. */
+export const mailMessage = async (compte: string, dossier: string, generation: number, uid: number) =>
+  new Uint8Array(await invoquer<ArrayBuffer>("mail_message", { compte, dossier, generation, uid }));
+
+/** Un changement fait dans une fenêtre du logiciel, annoncé à toutes (« de » : l'étiquette de cette fenêtre). */
+export interface ChangementMail {
+  de: string;
+  compte: string;
+  dossier: string;
+  uids: number[];
+  drapeau?: "lu" | "suivi" | "repondu" | "transfere";
+  oui?: boolean;
+  vers?: string;
+}
 // ---------------------------------------------------------------- §POSTE-PONT-GRIST — Grist par la clé
 
 /** Un appel à l'API du document (chemin relatif : « tables/Signal/data », « apply »…) ; rend le corps. */

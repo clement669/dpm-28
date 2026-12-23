@@ -17,7 +17,7 @@ import { peutVoirDetail } from "../../lib/droits";
 import { estClos } from "../../lib/referentiels";
 import { SaisieDate } from "../SaisieDate";
 
-export function VersTache({ texte, membres, onFini }: { texte: string; membres: number[]; onFini: () => void }) {
+export function VersTache({ texte, membres, dossierPropose, onFini }: { texte: string; membres: number[]; dossierPropose?: number; onFini: () => void }) {
   const m = useMagasin();
   const moi = m.moi!;
   const dossiers = useMemo(() => {
@@ -25,7 +25,7 @@ export function VersTache({ texte, membres, onFini }: { texte: string; membres: 
     const miens = (d: (typeof ouverts)[number]) => d.responsable === moi.id || d.contributeurs.includes(moi.id);
     return [...ouverts.filter(miens), ...ouverts.filter((d) => !miens(d))];
   }, [m.dossiers, m.taches, moi]);
-  const [dossier, setDossier] = useState(dossiers[0]?.id ?? 0);
+  const [dossier, setDossier] = useState((dossiers.find((d) => d.id === dossierPropose) ?? dossiers[0])?.id ?? 0);
   const [titre, setTitre] = useState(texte.replace(/\s+/g, " ").trim().slice(0, 140));
   const [responsable, setResponsable] = useState(moi.id);
   const [echeance, setEcheance] = useState("");

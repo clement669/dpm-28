@@ -19,7 +19,7 @@ export type LargeurPage = "lecture" | "large";
 const PAGES_LARGES: ReadonlySet<Route["page"]> = new Set<Route["page"]>([
   "mes-dossiers", "bureau", "division", "pilotage", "pilotage-agent", "equipe", "etiquettes", "indicateurs",
   "technicien", "impression", "conges", "calendrier", "modeles", "annuaire", "courriers", "organigramme",
-  "carte-scolaire", "registre",
+  "carte-scolaire", "registre", "boite-mail",
 ]);
 
 /**

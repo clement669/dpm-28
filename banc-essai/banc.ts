@@ -18,6 +18,7 @@
  * Toutes les personnes et tous les dossiers de ce fichier sont inventés ; gardez-les tels.
  */
 import { Rpc } from "grain-rpc";
+import { commandeMail, nouveauCourriel } from "./mail";
 import { BLAGUES_INITIALES, LOT_BLAGUES } from "../src/lib/blagues";
 import { EditorState, Transaction } from "@tiptap/pm/state";
 import { Node as NoeudPM } from "@tiptap/pm/model";
@@ -522,6 +523,8 @@ if (["complet", "lot1", "lot2", "lot3", "lot4", "lot5", "lot8", "lot9", "lot10",
     r("uai:0289906F", "École élémentaire Jean de La Fontaine");
     r("uai:0289907G", "École primaire du Bourg");
   }
+  // §BANC-MAIL : un dossier que la balise [EILE] d'un courriel désigne.
+  if (params.has("mail")) ajouterLigne(t, { Dossier: ajouterLigne(d, { Titre: "EILE : organisation 2027", Type: "Annuel", BureauPilote: "1D", Responsable: moi, Echeance: jour(12), Avancement: "En cours", CreeLe: maintenant - 86400 * 12 }), Titre: "Relire la liste des écoles", Responsable: moi, Echeance: jour(2), Avancement: "À faire", Ordre: 1 });
   const d5 = ajouterLigne(d, { Titre: "Effectifs maternelle", Type: "Ponctuel", BureauPilote: "1D", Responsable: 2, Echeance: jour(-5), Avancement: "En cours", CreeLe: maintenant - 86400 * 30 });
   ajouterLigne(t, { Dossier: d5, Titre: "Consolider les remontées", Responsable: 2, Echeance: jour(-5), Avancement: "En cours", Ordre: 1 });
   ajouterLigne(d, { Titre: "Ouvertures de classes 2D", Type: "Annuel", BureauPilote: "2D", Responsable: 2, Echeance: jour(20), Avancement: "En cours", CreeLe: maintenant - 86400 * 10 });
@@ -852,6 +855,7 @@ const gestesPoste: unknown[][] = [];
 let reseauCoupe = params.get("reseau") === "coupe";
 (window as unknown as { banc: Record<string, unknown> }).banc.reseau = (coupe: boolean) => (reseauCoupe = coupe);
 (window as unknown as { banc: Record<string, unknown> }).banc.poste = gestesPoste;
+(window as unknown as { banc: Record<string, unknown> }).banc.nouveauCourriel = nouveauCourriel;
 const reglagesBanc = { serveur: "https://grist.numerique.gouv.fr", document: "BancEssai2026", cle_grist: true, cle_albert: params.get("albert") === "oui" };
 // Lot H (§POSTE-PREMIER-LANCEMENT) : « ?premier=oui » simule un poste neuf (rien de réglé) ; « ?lien=oui », un
 // lancement par « Ouvrir dans le logiciel » (§POSTE-LIEN-PROFOND), qui apporte l'adresse du document.
@@ -873,30 +877,6 @@ const copiesBanc = new Map<string, { octets: Uint8Array; date: number }>();
     c.date = Date.now();
   }
 };
-const mailBanc = { hote: "", port: 993, identifiant: "", mot_de_passe: false, envoi_hote: "", envoi_port: 465 };
-function essaiMailBanc() {
-  const direct = { voie: "direct", par: "", echec: "connexion", erreur: "pas de réponse en 8 secondes", duree_ms: 8003 };
-  const proxy = { voie: "proxy", par: "10.0.0.1:8080", echec: "", erreur: "", duree_ms: 210 };
-  const rien = { arret: "", refuse: false, erreur: "", lecture: null, envoi: null, duree_ms: 9120 };
-  const cas = params.get("mail");
-  if (cas === "reseau") return { ...rien, arret: "reseau", tentatives: [direct, { ...proxy, echec: "connexion", erreur: "le proxy refuse ce passage (HTTP/1.1 403 Forbidden)" }] };
-  if (cas === "refus") {
-    mailBanc.mot_de_passe = false;
-    return { ...rien, tentatives: [direct, proxy], arret: "identification", refuse: true, erreur: "no response: [AUTHENTICATIONFAILED] Authentication failed." };
-  }
-  const objets = ["[EILE] Emploi du temps", "Effectifs de rentr=C3=A9e", "R=C3=A9union de direction jeudi =C3=A0 14 h, salle Beauce, avec les documents pr=C3=A9paratoires de la carte scolaire"];
-  const messages = Array.from({ length: 20 }, (_, i) => ({
-    uid: 1240 - i,
-    lu: i > 2,
-    entetes: `From: =?UTF-8?Q?=C3=89cole_fictive_${i + 1}?= <ecole${i + 1}@exemple.fr>\r\nSubject: =?UTF-8?Q?${objets[i % 3].replace(/ /g, "_")}?=\r\nDate: ${new Date(Date.UTC(2026, 10, 27, 9) - i * 5e6).toUTCString()}\r\n\r\n`,
-  }));
-  return {
-    ...rien,
-    tentatives: [direct, proxy],
-    lecture: { capacites: ["IDLE", "IMAP4rev1", "MOVE", "QUOTA"], dossiers: ["INBOX", "INBOX/Envoy&AOk-s", "INBOX/EILE"].map((nom) => ({ nom, separateur: "/" })), total: 1240, messages, quota: [512000, 2048000], inchange: true },
-    envoi: mailBanc.envoi_hote ? { tentatives: [direct, proxy], repond: true, capacites: ["SIZE 20971520", "AUTH PLAIN LOGIN"], erreur: "" } : null,
-  };
-}
 const repondre = (statut: number, corps: unknown) => ({ statut, corps: JSON.stringify(corps), erreur: "", chemin: "par le proxy 10.0.0.1:8080 (banc d'essai)", duree_ms: 40 });
 const ecouteurs = new Map<string, Set<(e: { payload: unknown }) => void>>();
 const emettre = (nom: string, payload: unknown) => ecouteurs.get(nom)?.forEach((f) => f({ payload }));
@@ -935,20 +915,14 @@ const emettre = (nom: string, payload: unknown) => ecouteurs.get(nom)?.forEach((
           lienBanc = null;
           return l;
         }
-        // §BANC-POSTE-MAIL : la boîte mail (essai) ; « ?mail=refus » et « ?mail=reseau » simulent les échecs.
-        case "mail_compte":
-          return { ...mailBanc };
-        case "mail_enregistrer": {
-          const { mot_de_passe, ...c } = args.c as Record<string, unknown>;
-          Object.assign(mailBanc, c, { mot_de_passe: Boolean(mot_de_passe) || mailBanc.mot_de_passe });
-          return { ...mailBanc };
-        }
+        // §BANC-MAIL : un serveur de courriel simulé (banc-essai/mail.ts).
+        case "mail_comptes":
+        case "mail_enregistrer":
         case "mail_oublier":
-          Object.assign(mailBanc, { hote: "", port: 993, identifiant: "", mot_de_passe: false, envoi_hote: "", envoi_port: 465 });
-          return { ...mailBanc };
         case "mail_essayer":
-          await new Promise((r) => setTimeout(r, 600));
-          return essaiMailBanc();
+        case "mail_operation":
+        case "mail_message":
+          return commandeMail(commande, args, emettre);
         case "verifier":
           if (args.quoi === "profil") return repondre(200, { name: utilisateur.Name, email: utilisateur.Email });
           if (args.quoi === "document") return repondre(200, { tables: [...tables.keys()].map((id) => ({ id })) });

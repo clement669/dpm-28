@@ -152,6 +152,9 @@ export interface EvenementPropose {
   fin?: string;
   participants?: number[];
   description?: string;
+  /** 0.103.0 (§MAIL-CONTEXTE-RDV) : repris d'un courriel. */
+  lieu?: string;
+  visio?: string;
 }
 
 export function FenetreEvenement({
@@ -178,8 +181,8 @@ export function FenetreEvenement({
   const [entiere, setEntiere] = useState(e ? !e.heureDebut : false);
   const [debut, setDebut] = useState(e?.heureDebut ?? propose?.debut ?? "09:30");
   const [fin, setFin] = useState(e?.heureFin ?? propose?.fin ?? "10:30");
-  const [lieu, setLieu] = useState(e?.lieu ?? "");
-  const [visio, setVisio] = useState(e?.lienVisio ?? "");
+  const [lieu, setLieu] = useState(e?.lieu ?? propose?.lieu ?? "");
+  const [visio, setVisio] = useState(e?.lienVisio ?? propose?.visio ?? "");
   const [bureau, setBureau] = useState(e?.bureau || "Division");
   const [participants, setParticipants] = useState<number[]>(e?.participants ?? propose?.participants ?? []);
   const [dossier, setDossier] = useState(e?.dossier ?? dossierPropose ?? 0);

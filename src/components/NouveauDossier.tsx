@@ -27,6 +27,10 @@ interface Props {
   responsableParDefaut?: number;
   /** Lot L : un établissement ou une commune à ranger d'emblée dans le contexte du dossier. */
   avec?: Repere;
+  /** 0.103.0 : un titre déjà connu (l'objet d'un courriel, §MAIL-CONTEXTE). */
+  titre?: string;
+  /** 0.103.0 : le dossier créé ; sans ce rappel, on l'ouvre. */
+  onCree?: (id: number) => void;
 }
 
 /**
@@ -43,7 +47,7 @@ function origine(): Repere | null {
 }
 
 /** Création d'un dossier. L'encadrement peut le confier directement à un agent. */
-export function NouveauDossier({ onFermer, responsableParDefaut, avec }: Props) {
+export function NouveauDossier({ onFermer, responsableParDefaut, avec, titre, onCree }: Props) {
   const m = useMagasin();
   const reperes = useReperes();
   const [depuis] = useState(() => avec ?? (m.parametres.suggestions ? origine() : null));
@@ -89,7 +93,8 @@ export function NouveauDossier({ onFermer, responsableParDefaut, avec }: Props) 
       );
       if (depuis && rangerDepuis) await reperes.placer(depuis, { dossier: id }).catch(() => undefined);
       onFermer();
-      aller({ page: "dossier", id });
+      if (onCree) onCree(id);
+      else aller({ page: "dossier", id });
     } catch (err) {
       setErreur(`La création a échoué : ${err instanceof Error ? err.message : String(err)}`);
       setOccupe(false);
@@ -120,7 +125,7 @@ export function NouveauDossier({ onFermer, responsableParDefaut, avec }: Props) 
         )}
         <div className="fr-input-group">
           <label className="fr-label" htmlFor="titre">Titre</label>
-          <input className="fr-input" id="titre" name="titre" required placeholder={depuis ? `Ex. : Travaux · ${depuis.titre}` : "Ex. : Carte scolaire 2027"} />
+          <input className="fr-input" id="titre" name="titre" required defaultValue={titre} placeholder={depuis ? `Ex. : Travaux · ${depuis.titre}` : "Ex. : Carte scolaire 2027"} />
         </div>
         <div className="formulaire__ligne">
           <div className="fr-select-group">

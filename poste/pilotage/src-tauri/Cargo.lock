@@ -2981,7 +2981,7 @@ dependencies = [
 
 [[package]]
 name = "pilotage-dpm"
-version = "0.14.43"
+version = "0.14.44"
 dependencies = [
  "async-imap",
  "futures-util",

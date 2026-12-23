@@ -16,6 +16,8 @@ export interface PieceCourriel {
   octets: Uint8Array;
   /** Une image dans le corps du message (logo d'une signature, par exemple). */
   enLigne: boolean;
+  /** 0.103.0 : l'identifiant par lequel le HTML du message désigne une image (« cid:… »). */
+  cid?: string;
 }
 
 export interface CourrielLu {
@@ -234,6 +236,7 @@ export function lireCourriel(octets: Uint8Array): CourrielLu {
       nom: nom || `piece-${res.pieces.length + 1}.${extension}`,
       type: type.valeur || "application/octet-stream",
       octets: type.valeur === "message/rfc822" && !p.entetes.has("content-transfer-encoding") ? versOctets(p.corps) : corpsEnOctets(p),
+      ...(p.entetes.has("content-id") ? { cid: p.entetes.get("content-id")!.replace(/^<|>$/g, "") } : {}),
       enLigne: disposition.valeur === "inline" || (!disposition.valeur && p.entetes.has("content-id")),
     });
   };

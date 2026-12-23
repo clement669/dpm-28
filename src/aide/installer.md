@@ -10,7 +10,7 @@ Trois chemins y mènent : **Paramètres** (l'écrou) → **Installer**, le lien 
 
 Le même Pilotage DPM, en logiciel pour Windows : plusieurs fenêtres, la consultation sans réseau, les notifications de Windows, les fichiers ouverts dans Word ou Excel et renvoyés dans Grist, Albert. Dans le navigateur d'un PC Windows, l'outil vous le propose (jamais sur un téléphone) : une fenêtre au lancement tant que vous ne l'avez pas téléchargé, puis un bouton rond dans la barre du haut tant qu'il n'est pas installé.
 
-**Ce qu'il fait, et ce qu'il ne fait pas.** Il ne collecte rien. Il ne parle qu'à Grist (le document de la division), à Albert si vous lui donnez une clé, à votre serveur de courriel si vous [essayez la boîte mail](aide:installer#boite-mail), et à GitHub pour ses mises à jour. Vos clés vont dans le coffre de Windows (le gestionnaire d'identification) : l'interface ne peut pas les relire. La copie des données reste sur votre poste.
+**Ce qu'il fait, et ce qu'il ne fait pas.** Il ne collecte rien. Il ne parle qu'à Grist (le document de la division), à Albert si vous lui donnez une clé, à votre serveur de courriel si vous [y reliez une boîte mail](aide:boite-mail), et à GitHub pour ses mises à jour. Vos clés vont dans le coffre de Windows (le gestionnaire d'identification) : l'interface ne peut pas les relire. La copie des données reste sur votre poste.
 
 ### 1. Avant d'installer : votre clé Grist
 
@@ -92,15 +92,11 @@ Albert est l'intelligence artificielle de l'État, tenue par la DINUM. Le logici
 
 La clé va dans le coffre de Windows (le gestionnaire d'identification), sur ce poste seulement : ni dans Grist, ni ailleurs. Elle se change dans **Paramètres** → **Poste**. Le détail officiel : [le guide des clés d'Albert](https://guides.ia.numerique.gouv.fr/albert-api/compte-and-usage/api-keys).
 
-## Essayer la boîte mail (logiciel pour Windows) {#boite-mail}
+## La boîte mail (logiciel pour Windows) {#boite-mail}
 
-L'outil aura un jour sa propre boîte mail. Premier pas : vérifier que le logiciel atteint votre serveur de courriel, depuis **Paramètres** → **Poste** → **Boîte mail (essai)**.
+Le logiciel lit aussi vos courriels : voir [la boîte mail](aide:boite-mail). Pour vérifier qu'il atteint votre serveur, ouvrez **Paramètres** → **Poste** → **Boîte mail**, puis cliquez sur **Vérifier la connexion** : réseau, identification, lecture et serveur d'envoi s'affichent un par un.
 
-1. Le serveur entrant est déjà rempli. Tapez votre **identifiant** (le même que dans Thunderbird) et votre **mot de passe**.
-2. Cliquez sur **Essayer**. Chaque étape s'affiche : réseau, identification, lecture. Vos 20 derniers messages suivent.
-3. **Copier le rapport** garde le résultat technique, sans identifiant, adresse ni objet de message.
-
-L'essai **ne modifie rien et n'envoie rien** : un message non lu le reste, et Thunderbird continue comme avant. Le mot de passe va dans le coffre de Windows ; s'il est refusé, l'outil l'efface aussitôt et ne réessaie pas, pour ne pas bloquer votre compte. **Effacer ce compte du poste** retire tout.
+La vérification **ne modifie rien et n'envoie rien**. **Copier le rapport** garde le résultat technique, sans mot de passe, identifiant, adresse ni objet de message.
 
 ## Les mises à jour {#mises-a-jour}
 
