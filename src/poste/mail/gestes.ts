@@ -6,6 +6,7 @@
  * replié, les messages qu'on range (le choix du dossier s'ouvre une seule fois, dans la page), ceux qu'on glisse.
  */
 import { useSyncExternalStore } from "react";
+import type { Regle } from "../../lib/mailRegles";
 import type { Lieu } from "./magasin";
 
 function partage<T>(initial: T) {
@@ -54,6 +55,14 @@ export interface Paquet extends Lieu {
 const aRanger = partage<Paquet | null>(null);
 export const classer = aRanger.poser;
 export const useARanger = () => useSyncExternalStore(aRanger.suivre, aRanger.lire);
+
+/** Le filtre qu'on règle, ou la liste des filtres. */
+const filtre = partage<Regle | "tous" | null>(null);
+export const ouvrirFiltre = filtre.poser;
+export const useFiltreOuvert = () => useSyncExternalStore(filtre.suivre, filtre.lire);
+const enAttente = partage(false);
+export const ouvrirAttentes = enAttente.poser;
+export const useAttentesOuvertes = () => useSyncExternalStore(enAttente.suivre, enAttente.lire);
 
 /** Le paquet qu'on glisse vers un dossier (le glisser-déposer ne laisse pas lire ses données en route). */
 const glisse = partage<Paquet | null>(null);

@@ -6,12 +6,14 @@
  * messages pour les ranger. Repliée (volet « Contexte » ouvert sur un petit écran), la colonne ne garde que
  * les icônes.
  */
-import { DragEvent, FormEvent, useState } from "react";
+import { DragEvent, FormEvent, useRef, useState } from "react";
 import { Fenetre } from "../../components/Fenetre";
 import { Fantome } from "../../components/Matiere";
-import { Compte, DossierMail, ICONES, versNomImap } from "../../lib/mail";
+import { Compte, DossierMail, ICONES, NOMS_TEINTES, TEINTES, versNomImap } from "../../lib/mail";
 import { normaliser } from "../../lib/annuaire";
-import { glisser, Paquet, useGlisse } from "./gestes";
+import { glisser, ouvrirAttentes, ouvrirFiltre, Paquet, useGlisse } from "./gestes";
+import { MenuMail } from "./MenuMail";
+import { nouvelleRegle, teinter, useAttentes, useTeintes } from "./regles";
 import { ecrire } from "./redactions";
 import { chargerDossiers, cleLieu, creerDossier, deplacer, dire, EtatMail, lireErreur, ouvrirCompte, ouvrirDossier, phraseErreur, releverTout } from "./magasin";
 
@@ -26,6 +28,8 @@ const lireReplis = (): Set<string> => {
 
 export function ColonneDossiers({ e, onCompte }: { e: EtatMail; onCompte: (c: Compte | null) => void }) {
   const [replis, setReplis] = useState(lireReplis);
+  const attentes = useAttentes();
+  const tard = attentes.filter((a) => a.echeance <= Date.now()).length;
   const [creation, setCreation] = useState<Compte | null>(null);
   const basculer = (id: string) => {
     const s = new Set(replis);
@@ -40,6 +44,12 @@ export function ColonneDossiers({ e, onCompte }: { e: EtatMail; onCompte: (c: Co
   return (
     <nav className="mail-colonne" aria-label="Boîtes et dossiers">
       <button type="button" className="fr-btn fr-btn--sm fr-btn--icon-left fr-icon-pencil-line mail-colonne__ecrire" title="Nouveau message (n)" onClick={() => ecrire()}><span>Nouveau message</span></button>
+      {attentes.length > 0 && (
+        <button type="button" className="mail-dossier-ligne mail-colonne__attentes" title={`En attente de réponse (${attentes.length}${tard ? `, dont ${tard} en retard` : ""})`} onClick={() => ouvrirAttentes(true)}>
+          <span className="fr-icon-time-line fr-icon--sm" aria-hidden="true" /><span className="mail-dossier-ligne__nom">Réponses attendues</span>
+          <span className={`mail-compteur${tard ? " mail-compteur--tard" : ""}`}>{attentes.length}</span>
+        </button>
+      )}
       {(e.comptes ?? []).map((c) => {
         const ferme = replis.has(c.id);
         const x = e.connexions[c.id];
@@ -93,8 +103,10 @@ export function ColonneDossiers({ e, onCompte }: { e: EtatMail; onCompte: (c: Co
 
 function LigneDossier({ e, compte, d }: { e: EtatMail; compte: string; d: DossierMail }) {
   const glisse = useGlisse();
+  const ligne = useRef<HTMLLIElement>(null);
   const [survol, setSurvol] = useState(false);
   const cle = cleLieu({ compte, dossier: d.nom });
+  const teinte = useTeintes()[cle];
   const ici = e.ici !== null && cleLieu(e.ici) === cle;
   const c = e.compteurs[cle];
   const n = d.role === "brouillons" ? (c?.total ?? 0) : d.role === "envoyes" || d.role === "corbeille" ? 0 : (c?.nonLus ?? 0);
@@ -106,7 +118,7 @@ function LigneDossier({ e, compte, d }: { e: EtatMail; compte: string; d: Dossie
     glisser(null);
   };
   return (
-    <li>
+    <li ref={ligne} className="mail-rangee" onContextMenu={(ev) => { if (!d.ouvrable) return; ev.preventDefault(); ligne.current?.querySelector<HTMLElement>("[aria-haspopup]")?.click(); }}>
       <button
         type="button"
         className={`mail-dossier-ligne${n && d.role !== "brouillons" ? " mail-dossier-ligne--non-lus" : ""}${accepte ? " mail-dossier-ligne--accueil" : ""}${survol && accepte ? " mail-dossier-ligne--survol" : ""}`}
@@ -119,13 +131,33 @@ function LigneDossier({ e, compte, d }: { e: EtatMail; compte: string; d: Dossie
         onDragLeave={() => setSurvol(false)}
         onDrop={(ev) => accepte && recevoir(ev, glisse)}
       >
-        <span className={`${ICONES[d.role]} fr-icon--sm`} aria-hidden="true" />
+        <IconeDossier d={d} teinte={teinte} />
         <span className="mail-dossier-ligne__nom">{d.titre}</span>
         {n > 0 && <span className="mail-compteur">{n > 999 ? "999+" : n}</span>}
       </button>
+      {d.ouvrable && (
+        <MenuMail
+          libelle={`Options de « ${d.titre} »`} className="mail-rangee__menu fr-icon-more-line"
+          entrees={["reception", "brouillons", "envoyes"].includes(d.role) ? [] : [{ libelle: "Y ranger automatiquement…", icone: "fr-icon-filter-line", aide: "Un filtre : par expéditeur, objet, balise…", faire: () => ouvrirFiltre(nouvelleRegle(compte, undefined, d.nom)) }]}
+          pied={(fermer) => (
+            <span className="mail-teintes" role="group" aria-label="Couleur du dossier">
+              {["", ...TEINTES].map((t) => (
+                <button key={t} type="button" role="menuitemradio" aria-checked={(teinte ?? "") === t} aria-label={NOMS_TEINTES[t]} title={NOMS_TEINTES[t]} style={t ? { color: `var(--text-label-${t})` } : undefined} onClick={() => { teinter({ compte, dossier: d.nom }, t); fermer(); }}>
+                  <span className={`${t ? "fr-icon-folder-2-fill" : "fr-icon-folder-2-line"} fr-icon--sm`} aria-hidden="true" />
+                </button>
+              ))}
+            </span>
+          )}
+        />
+      )}
     </li>
   );
 }
+
+/** L'icône d'un dossier ; pleine et teintée quand l'agent lui a donné une couleur. */
+export const IconeDossier = ({ d, teinte }: { d: DossierMail; teinte?: string }) => (
+  <span className={`${teinte ? ICONES[d.role].replace("-line", "-fill") : ICONES[d.role]} fr-icon--sm`} style={teinte ? { color: `var(--text-label-${teinte})` } : undefined} aria-hidden="true" />
+);
 
 /** Les dossiers de l'agent vivent au même endroit que les autres : sous « INBOX. » sur certains serveurs. */
 export function nomComplet(titre: string, dossiers: DossierMail[]): string {

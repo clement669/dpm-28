@@ -9,13 +9,14 @@
 import { useEffect } from "react";
 import { notificationsWindows } from "../bureau";
 import { DepartsMail } from "./DepartsMail";
+import { rappelerAttentes } from "./regles";
 import { INTERVALLE_RELEVE_MS, installerEcoute, lireComptes, nonLusTotal, releverTout, useMail } from "./magasin";
 
 /** Une seule fenêtre relève : les autres reçoivent les compteurs. */
 export function VeilleMail() {
   useEffect(() => {
     installerEcoute();
-    const tour = () => void releverTout(notificationsWindows).catch(() => undefined);
+    const tour = () => void releverTout(notificationsWindows).catch(() => undefined).then(() => rappelerAttentes(notificationsWindows()));
     const depart = window.setTimeout(tour, 3000);
     const m = window.setInterval(tour, INTERVALLE_RELEVE_MS);
     window.addEventListener("online", tour);

@@ -60,12 +60,28 @@ Après **Envoyer** (ou **Ctrl + Entrée**), le message attend **dix secondes** :
 
 Un message s'enregistre de lui-même dans les **Brouillons** de la boîte, donc aussi visibles dans Thunderbird. Gardez le logiciel ouvert jusqu'à « Message envoyé » : fermé avant, le message n'est pas parti et vous attend dans les Brouillons.
 
+### Attendre une réponse {#attendre}
+
+Dans le même volet, **Réponse attendue** fixe un délai : trois jours, une semaine ou deux. Si la réponse arrive, l'attente s'efface d'elle-même. Sinon, Windows vous prévient. **Réponses attendues**, en haut de la colonne des dossiers, les montre toutes ; **Relancer** ouvre un message déjà rédigé, que vous relisez avant de l'envoyer.
+
 ## Classer {#classer}
 
 - **Ranger** cherche un dossier de la boîte en quelques lettres ; un message se **glisse** aussi sur un dossier de la colonne.
 - Les cases à cocher (au survol de la liste) traitent plusieurs messages à la fois.
 - **Annuler**, dans le message qui confirme, remet tout à sa place.
 - La recherche porte sur le dossier ouvert ; **Non lus** et **Suivis** filtrent la liste.
+
+- Un **clic droit** sur un dossier lui donne une **couleur**. Elle reste sur votre poste : Thunderbird ne la voit pas.
+
+### Ranger automatiquement {#filtres}
+
+Un **filtre** range les messages dès leur arrivée. Il se lit comme une phrase : « Si l'objet contient [EILE], ranger dans EILE ».
+
+1. Ouvrez un message, puis **⋯** → **Toujours ranger ces messages…** : la condition est déjà remplie. L'entonnoir, en haut à droite, montre tous vos filtres et permet d'en créer d'autres.
+2. Choisissez le dossier. En dessous s'affichent les messages déjà reçus qui conviennent ; ils peuvent être triés du même coup.
+3. Cliquez sur **Enregistrer**.
+
+Quand vous rangez trois fois de la même façon, l'outil propose lui-même **Toujours ranger ici**. Les filtres travaillent quand le logiciel est ouvert ; ce qui est arrivé entre-temps est trié à son prochain lancement. Ils ne concernent que la **Réception**, et le premier filtre qui convient l'emporte.
 
 ## Au clavier {#clavier}
 

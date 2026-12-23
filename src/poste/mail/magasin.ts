@@ -398,6 +398,12 @@ export function ouvrirRedaction(id: string, compte: string, objet: string, devan
 }
 export const nommerRedaction = (id: string, compte: string, objet: string) => poser({ onglets: etat.onglets.map((x) => (x.id === id ? { ...x, compte, objet } : x)) });
 export const etatMail = lire;
+
+/** §MAIL-FILTRER se branche ici : il a besoin de ce magasin, qui ne peut donc pas l'importer. */
+let suites: { releve?: (c: Compte, lieu: Lieu, suivant: number) => Promise<void>; rangement?: (lieu: Lieu, messages: Resume[], vers: string) => Annonce["action"] } = {};
+export const brancher = (s: typeof suites) => {
+  suites = s;
+};
 export const activer = (id: string) => poser({ actif: id });
 export function fermerOnglet(id: string) {
   const i = etat.onglets.findIndex((o) => o.id === id);
@@ -434,7 +440,7 @@ function changerMessages(lieu: Lieu, uids: number[], f: (m: Resume) => Resume | 
 let minuteurCompteurs = 0;
 const aRecompter = new Map<string, Set<string>>();
 /** Les vrais compteurs, un instant après une série de gestes. */
-function recompter(compte: string, dossiers: string[]) {
+export function recompter(compte: string, dossiers: string[]) {
   const s = aRecompter.get(compte) ?? new Set<string>();
   dossiers.forEach((d) => s.add(d));
   aRecompter.set(compte, s);
@@ -495,7 +501,9 @@ export async function deplacer(lieu: Lieu, generation: number, uids: number[], v
     const n = uids.length;
     const identifiants = partis.map((m) => m.messageId).filter(Boolean);
     const texte = `${n > 1 ? `${n} messages ${quoi || "classés"}` : `Message ${quoi || "classé"}`}${quoi ? "" : ` dans « ${vers.titre} »`}`;
-    dire(texte, identifiants.length === n ? { annuler: () => void ramener(lieu, vers, identifiants) } : {});
+    // Rangé à la main dans un dossier (ni archivé, ni jeté) : cela peut devenir une habitude.
+    const action = quoi ? undefined : suites.rangement?.(lieu, partis, vers.nom);
+    dire(texte, { ...(identifiants.length === n ? { annuler: () => void ramener(lieu, vers, identifiants) } : {}), ...(action ? { action } : {}) });
     recompter(lieu.compte, [lieu.dossier, vers.nom]);
   } catch (e) {
     // Rien n'est parti : on remet tout en place.
@@ -506,7 +514,7 @@ export async function deplacer(lieu: Lieu, generation: number, uids: number[], v
   }
 }
 
-async function ramener(lieu: Lieu, depuis: DossierMail, identifiants: string[]) {
+export async function ramener(lieu: Lieu, depuis: Pick<DossierMail, "nom">, identifiants: string[]) {
   taire();
   try {
     const n = await demander<number>(lieu.compte, { quoi: "ramener", dossier: depuis.nom, vers: lieu.dossier, identifiants });
@@ -542,6 +550,10 @@ async function relever(c: Compte, prevenir: boolean) {
   if (!r) return;
   const avant = suivants.get(c.id);
   suivants.set(c.id, r.suivant);
+  await annoncerArrivees(c, lieu, r, avant, prevenir);
+  await suites.releve?.(c, lieu, r.suivant);
+}
+async function annoncerArrivees(c: Compte, lieu: Lieu, r: { total: number; suivant: number }, avant: number | undefined, prevenir: boolean) {
   const arrives = avant !== undefined && r.suivant > avant;
   const chargee = etat.listes[cleLieu(lieu)];
   if (!arrives && chargee && chargee.total === r.total) return;

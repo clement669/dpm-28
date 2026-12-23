@@ -6,6 +6,15 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.105.0 — la boîte mail range et relance (23 décembre 2026)
+
+- Logiciel pour Windows (0.14.46) : un clic droit sur un dossier de la boîte mail lui donne une **couleur**.
+- **Filtres** en une phrase : « Si l'objet contient [EILE], ranger dans EILE ». L'écran montre aussitôt les messages
+  déjà reçus qui conviennent, et peut les trier d'un coup (§MAIL-FILTRES-ECRAN, §MAIL-REGLES). Un filtre se crée aussi
+  depuis un message ; au troisième rangement identique, l'outil le propose. « Annuler » remet tout en place.
+- **Réponse attendue** : en écrivant, choisissez un délai. La réponse reçue efface l'attente ; sinon Windows vous
+  prévient, et **Relancer** ouvre un message déjà rédigé, dans la même conversation (§MAIL-ATTENTES).
+
 ## 0.104.0 — écrire et envoyer depuis la boîte mail (23 décembre 2026)
 
 - Logiciel pour Windows (0.14.45) : **Nouveau message**, **Répondre**, **À tous** et **Transférer** s'ouvrent dans un

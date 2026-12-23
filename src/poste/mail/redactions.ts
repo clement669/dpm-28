@@ -13,6 +13,8 @@ import { useSyncExternalStore } from "react";
 import { htmlEnTexte } from "../../lib/courrielLu";
 import { Compte, lirePersonnes, nomDe, objetNu, Personne, Resume } from "../../lib/mail";
 import { ADRESSE, Citation, destinatairesReponse, enteteReponse, enteteTransfert, fabriquer, lireMailto, MessageSortant, nouvelIdentifiant, objetReponse, objetTransfert, PieceSortante, sansDoublons, texteCite, texteDe, texteVersHtml } from "../../lib/mailEcrire";
+import { echeanceDans } from "../../lib/mailRegles";
+import { ajouterAttente, finirAttente } from "./regles";
 import { mailDeposer, mailEnvoyer } from "../pont";
 import { pourCiter } from "./assainir";
 import { compteDe, Corps, demander, dire, dossierDuRole, ErreurMail, etatMail, fermerOnglet, lireComptes, lireErreur, lireMessage, marquer, nommerRedaction, ouvrirRedaction, phraseErreur, Repere } from "./magasin";
@@ -35,6 +37,10 @@ export interface Redaction {
   references: string[];
   /** Le message auquel on répond, ou qu'on transfère : il sera marqué comme tel. */
   origine: (Repere & { geste: "repondu" | "transfere" }) | null;
+  /** 0.105.0 : attendre une réponse, en jours ; 0 : non. */
+  attendre: number;
+  /** Une relance remplace l'attente du message d'avant. */
+  relance: string;
   /** Le dossier de l'outil où garder une copie, après l'envoi. */
   garder: number;
   brouillon: { compte: string; dossier: string; identifiant: string } | null;
@@ -138,7 +144,7 @@ export function ecrire(p: Partial<Redaction> = {}): string {
   const id = `ecrire-${Date.now().toString(36)}-${++numero}`;
   const r: Redaction = {
     compte: utile(p.compte) ?? utile(e.ici?.compte) ?? e.comptes?.[0]?.id ?? "",
-    a: [], cc: [], cci: [], objet: "", html: "", tirage: 0, signature: true, citation: null, pieces: [], important: false, enReponseA: "", references: [], origine: null, garder: 0, brouillon: null, modifie: false, enregistre: null, erreur: null,
+    a: [], cc: [], cci: [], objet: "", html: "", tirage: 0, signature: true, citation: null, pieces: [], important: false, enReponseA: "", references: [], origine: null, attendre: 0, relance: "", garder: 0, brouillon: null, modifie: false, enregistre: null, erreur: null,
     ...p,
     id,
   };
@@ -406,6 +412,8 @@ async function partir(id: string, apres?: (message: File) => Promise<void>) {
   retirer(id);
   if (brouillon) void effacerBrouillon(brouillon);
   retenirContacts(vers);
+  if (r.relance) finirAttente(r.relance, false);
+  if (r.attendre) ajouterAttente({ id: m.messageId, compte: r.compte, a: r.a.length ? r.a : vers, objet: r.objet, references: r.references, envoye: Date.now(), echeance: echeanceDans(r.attendre, Date.now()), dite: false });
   if (r.origine) void marquer(r.origine, r.origine.generation, [r.origine.uid], r.origine.geste, true);
   let reste = copie ? "" : "Sa copie n'a pas pu être rangée dans « Envoyés ».";
   if (apres) {

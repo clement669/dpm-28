@@ -16,16 +16,19 @@ import { Galet } from "../../components/Matiere";
 import { useAuteurDocument } from "../../components/AuteurDocument";
 import { useMagasin } from "../../donnees/magasin";
 import { CLE_PAPIER, lirePapier } from "../../lib/papierEnTete";
-import { Compte, DossierMail, ICONES, identifiantPropose } from "../../lib/mail";
+import { Compte, DossierMail, identifiantPropose } from "../../lib/mail";
 import { normaliser } from "../../lib/annuaire";
 import { ouvrirDansUneFenetre } from "../fenetres";
-import { ColonneDossiers } from "./ColonneDossiers";
+import { FenetreAttentes } from "./AttentesMail";
+import { ColonneDossiers, IconeDossier } from "./ColonneDossiers";
 import { EcrireMail } from "./EcrireMail";
+import { FenetreFiltres } from "./FiltresMail";
 import { FormulaireCompte } from "./FormulaireCompte";
-import { changerVolet, classer, lireVolet, Paquet, useARanger, useVolet } from "./gestes";
+import { changerVolet, classer, lireVolet, ouvrirFiltre, Paquet, useARanger, useAttentesOuvertes, useFiltreOuvert, useVolet } from "./gestes";
 import { ListeMail } from "./ListeMail";
 import { activer, Annonce, choisir, cocher, compteDe, deplacer, dire, dossierDuRole, EtatMail, installerEcoute, Lieu, lireComptes, listeVue, marquer, ouvrirAdresse, ouvrirCompte, ouvrirOnglet, releverTout, Repere, resumeDe, taire, useMail } from "./magasin";
 import { MessageMail } from "./MessageMail";
+import { useTeintes } from "./regles";
 import { definirAuteur, ecrire, fermer, repondreA } from "./redactions";
 
 const dansUnChamp = (cible: EventTarget | null) => {
@@ -40,6 +43,8 @@ export function BoiteMail({ message }: { message?: Repere }) {
   const [formulaire, setFormulaire] = useState<{ compte: Compte | null } | null>(null);
   const [releve, setReleve] = useState(false);
   const aRanger = useARanger();
+  const filtre = useFiltreOuvert();
+  const attentes = useAttentesOuvertes();
   const moi = m.moi;
   const suggestion = moi ? { identifiant: identifiantPropose(moi.email, moi.prenom, moi.nom), adresse: moi.email } : undefined;
 
@@ -101,6 +106,7 @@ export function BoiteMail({ message }: { message?: Repere }) {
         </div>
         <span className="mail-onglets__gestes">
           <button type="button" className={`fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-refresh-line${releve ? " mail-tourne" : ""}`} disabled={releve} title={e.releve ? `Relever le courrier (dernière fois à ${new Date(e.releve).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })})` : "Relever le courrier"} onClick={() => void relever()}>Relever le courrier</button>
+          <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-filter-line" title="Filtres : ranger les messages dès leur arrivée" onClick={() => ouvrirFiltre("tous")}>Filtres</button>
           <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-window-2-line" title="Ouvrir la boîte mail dans une autre fenêtre" onClick={() => void ouvrirDansUneFenetre("#/boite-mail", "Boîte mail").catch((x: Error) => dire(`La fenêtre n'a pas pu s'ouvrir : ${x.message}`, { erreur: true }))}>Ouvrir dans une autre fenêtre</button>
           <a className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-settings-5-line" title="Réglages de la boîte mail" href="#/reglages-poste">Réglages de la boîte mail</a>
         </span>
@@ -128,6 +134,8 @@ export function BoiteMail({ message }: { message?: Repere }) {
       )}
       {e.annonce && <Bandeau key={e.annonce.cle} a={e.annonce} />}
       {aRanger && <FenetreRanger e={e} paquet={aRanger} onFermer={() => classer(null)} />}
+      {filtre && <FenetreFiltres e={e} ouvert={filtre} compte={e.ici?.compte ?? e.comptes[0].id} />}
+      {attentes && <FenetreAttentes />}
       {formulaire && (
         <Fenetre titre={formulaire.compte ? `Boîte « ${formulaire.compte.nom} »` : "Ajouter une boîte"} onFermer={() => setFormulaire(null)}>
           <FormulaireCompte compte={formulaire.compte} comptes={e.comptes} suggestion={suggestion} onAnnuler={() => setFormulaire(null)} onFini={(c) => { setFormulaire(null); dire(`« ${c.nom} » est connectée`); void ouvrirCompte(c.id); }} />
@@ -252,6 +260,7 @@ const CLE_RECENTS = "dpm-mail-rangements";
 /** §MAIL-RANGER — Vers quel dossier de la boîte ? Quelques lettres suffisent ; les derniers utilisés d'abord. */
 function FenetreRanger({ e, paquet, onFermer }: { e: EtatMail; paquet: Paquet; onFermer: () => void }) {
   const [texte, setTexte] = useState("");
+  const teintes = useTeintes();
   const recents = (() => {
     try {
       return JSON.parse(localStorage.getItem(CLE_RECENTS) ?? "[]") as string[];
@@ -281,7 +290,7 @@ function FenetreRanger({ e, paquet, onFermer }: { e: EtatMail; paquet: Paquet; o
         {tries.map((d) => (
           <li key={d.nom}>
             <button type="button" onClick={() => ranger(d)}>
-              <span className={`${ICONES[d.role]} fr-icon--sm`} aria-hidden="true" />
+              <IconeDossier d={d} teinte={teintes[cle(d)]} />
               <span>{d.titre}</span>
               {!texte && rang(d) < 99 && <small>récent</small>}
             </button>

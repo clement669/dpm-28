@@ -19,7 +19,9 @@ import { genreFichier, iconeFichier, tailleLisible } from "../../lib/documents";
 import { nomDe, Personne } from "../../lib/mail";
 import { adresseExterieure, RendezVous, rendezVousDuCourriel, uneHeureApres } from "../../lib/mailContexte";
 import { Controle, controles, PieceSortante, sansCitations, sansDoublons, texteDe } from "../../lib/mailEcrire";
+import { echeanceDans } from "../../lib/mailRegles";
 import { joindreFichier } from "../../technique/joindre";
+import { Piste } from "../../components/Matiere";
 import { ChampDestinataires, useContacts } from "./ChampDestinataires";
 import { CorpsMessage } from "./CorpsMessage";
 import { EditeurMail, OutilsTexte } from "./EditeurMail";
@@ -279,6 +281,12 @@ function Ecran({ r }: { r: Redaction }) {
             <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={() => setRdv(x)}>Inscrire au calendrier</button>
           </Carte>
         ))}
+        <Carte titre="Réponse attendue" icone="fr-icon-time-line">
+          <Piste className="ecrire-attendre" role="group" aria-label="Me prévenir sans réponse d'ici">
+            {([[0, "Non"], [3, "3 jours"], [7, "1 semaine"], [14, "2 sem."]] as const).map(([j, t]) => <button key={j} type="button" aria-pressed={r.attendre === j} onClick={() => maj({ attendre: j })}>{t}</button>)}
+          </Piste>
+          {r.attendre > 0 && <p className="mail-carte__raison">Sans réponse le {new Date(echeanceDans(r.attendre, Date.now())).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}, je vous préviens et prépare la relance.</p>}
+        </Carte>
         {!lecture && (
           <Carte titre="Dossier" icone="fr-icon-folder-2-line">
             {garde ? (

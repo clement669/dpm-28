@@ -31,6 +31,7 @@ export const SERVEURS = { hote: "imaps.ac-orleans-tours.fr", port: 993, envoi_ho
 
 /** Les teintes proposées pour reconnaître une boîte : des couleurs illustratives du DSFR. */
 export const TEINTES = ["blue-ecume", "green-emeraude", "purple-glycine", "orange-terre-battue", "green-tilleul-verveine", "green-archipel", "brown-cafe-creme"];
+export const NOMS_TEINTES: Record<string, string> = { "": "Sans couleur", "blue-ecume": "Bleu écume", "green-emeraude": "Vert émeraude", "purple-glycine": "Violet glycine", "orange-terre-battue": "Orange terre battue", "green-tilleul-verveine": "Vert tilleul", "green-archipel": "Vert archipel", "brown-cafe-creme": "Brun café crème" };
 
 /** L'identifiant d'une boîte nominative est « prenom.nom » : le début de l'adresse académique de l'agent. */
 export function identifiantPropose(email: string, prenom = "", nom = ""): string {

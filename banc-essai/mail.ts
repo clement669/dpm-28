@@ -79,6 +79,7 @@ function image(l: number, h: number, texte: string, fond: string): Uint8Array {
 
 let numero = 1000;
 interface Ecrit {
+  enReponseA?: string;
   de: [string, string];
   a?: [string, string][];
   cc?: [string, string][];
@@ -118,6 +119,7 @@ function ecrire(m: Ecrit): Message {
     `Subject: ${mot(m.objet)}`,
     `Date: ${date.toUTCString().replace("GMT", "+0000")}`,
     `Message-ID: ${id}`,
+    ...(m.enReponseA ? [`In-Reply-To: ${m.enReponseA}`] : []),
     ...(m.important ? ["Importance: high"] : []),
     "MIME-Version: 1.0",
     type,
@@ -332,7 +334,7 @@ export async function commandeMail(commande: string, args: Record<string, unknow
   throw `[serveur] opération inconnue au banc : ${op.quoi}`;
 }
 
-/** Au banc : banc.nouveauCourriel() fait arriver un message. */
-export function nouveauCourriel() {
-  boites.get("c1")?.[0].messages.push(ecrire({ de: ["Hélène Morin", "helene.morin@ac-orleans-tours.fr"], objet: "Une dernière chose", il: 0, texte: "J'oubliais : la salle Beauce est libre jeudi." }));
+/** Au banc : banc.nouveauCourriel() fait arriver un message ; avec un identifiant, il y répond. */
+export function nouveauCourriel(enReponseA?: string) {
+  boites.get("c1")?.[0].messages.push(ecrire({ de: ["Hélène Morin", "helene.morin@ac-orleans-tours.fr"], objet: "Une dernière chose", il: 0, enReponseA, texte: "J'oubliais : la salle Beauce est libre jeudi." }));
 }

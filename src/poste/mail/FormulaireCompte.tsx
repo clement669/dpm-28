@@ -8,7 +8,7 @@
  */
 import { FormEvent, useState } from "react";
 import { Piste } from "../../components/Matiere";
-import { Compte, SERVEURS, TEINTES } from "../../lib/mail";
+import { Compte, SERVEURS, NOMS_TEINTES, TEINTES } from "../../lib/mail";
 import { EssaiMail, etapesEssai } from "../../lib/mailEssai";
 import { mailEnregistrer, mailEssayer } from "../pont";
 import { ChampCle, LigneVerification } from "../ReglagesPoste";
@@ -98,7 +98,7 @@ export function FormulaireCompte({ compte, comptes, suggestion, onFini, onAnnule
       <fieldset className="mail-formulaire__teintes">
         <legend className="fr-label">Couleur</legend>
         {TEINTES.map((t) => (
-          <button key={t} type="button" aria-pressed={c.couleur === t} aria-label={t.replace(/-/g, " ")} style={{ background: `var(--background-contrast-${t})`, color: `var(--text-label-${t})` }} onClick={() => setC({ ...c, couleur: t })}>
+          <button key={t} type="button" aria-pressed={c.couleur === t} aria-label={NOMS_TEINTES[t]} title={NOMS_TEINTES[t]} style={{ background: `var(--background-contrast-${t})`, color: `var(--text-label-${t})` }} onClick={() => setC({ ...c, couleur: t })}>
             {c.couleur === t && <span className="fr-icon-check-line fr-icon--sm" aria-hidden="true" />}
           </button>
         ))}

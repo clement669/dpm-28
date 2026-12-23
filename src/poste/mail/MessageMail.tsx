@@ -17,7 +17,7 @@ import { lienVers } from "../../navigation";
 import { ouvrirDansUneFenetre } from "../fenetres";
 import { enregistrerFichier } from "../pont";
 import { AvatarMail } from "./AvatarMail";
-import { classer, useVolet } from "./gestes";
+import { classer, ouvrirFiltre, useVolet } from "./gestes";
 import { CorpsMessage } from "./CorpsMessage";
 import { relierConversation, useContexte } from "./liens";
 import { compteDe, Corps, deplacer, dire, dossierDuRole, ErreurMail, fichierDuMessage, lireErreur, lireMessage, marquer, ouvrirOnglet, phraseErreur, Repere } from "./magasin";
@@ -25,6 +25,7 @@ import { EntreeMenu, MenuMail } from "./MenuMail";
 import { PiecesMail } from "./PiecesMail";
 import { destinatairesReponse } from "../../lib/mailEcrire";
 import { repondreA } from "./redactions";
+import { nouvelleRegle } from "./regles";
 import { ChoixDossier, PastillesContexte, VoletContexte } from "./VoletContexte";
 
 const DELAI_LU_MS = 800;
@@ -99,6 +100,7 @@ export function MessageMail({ repere, resume, dansOnglet = false }: { repere: Re
     { libelle: resume.lu ? "Marquer comme non lu" : "Marquer comme lu", icone: resume.lu ? "fr-icon-mail-unread-line" : "fr-icon-mail-open-line", faire: () => void marquer(lieu, generation, [uid], "lu", !resume.lu) },
     ...(dansOnglet ? [] : [{ libelle: "Ouvrir dans un onglet", icone: "fr-icon-add-line", faire: () => ouvrirOnglet(repere, resume.objet) }]),
     { libelle: "Ouvrir dans une fenêtre", icone: "fr-icon-window-2-line", faire: () => void ouvrirDansUneFenetre(adresse, resume.objet || "Courriel").catch((e: Error) => dire(`La fenêtre n'a pas pu s'ouvrir : ${e.message}`, { erreur: true })) },
+    ...(brouillon || dossierDuRole(compte, "envoyes")?.nom === dossier ? [] : [{ libelle: "Toujours ranger ces messages…", icone: "fr-icon-filter-line", aide: "Créer un filtre à partir de ce message", faire: () => ouvrirFiltre(nouvelleRegle(compte, resume)) }]),
     ...(corps
       ? [
           ...(m.enTantQue ? [] : [{ libelle: "Joindre le courriel à un dossier", icone: "fr-icon-folder-2-line", separe: true, faire: () => setJoindre({ fichiers: null }) }]),

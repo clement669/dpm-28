@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1277 repères, en 154 domaines.
+1285 repères, en 155 domaines.
 
 ## ACADEMIE
 
@@ -1016,6 +1016,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§LOGICIEL-SIGNAL` | Lot H : côté logiciel, le signal de vie et l'appairage avec le navigateur | `src/poste/SignalLogiciel.tsx` |
 | `§LOGICIEL-TELECHARGER` | La copie gardée dans Grist d'abord (téléchargement direct) ; GitHub sinon. | `src/components/ProposerLogiciel.tsx` |
 
+## LOT105
+
+| Repère | De quoi il s'agit | Fichier |
+| --- | --- | --- |
+| `§LOT105` | Version 0.105.0 : les filtres de la boîte mail et les réponses attendues. | `src/lib/lot105.test.ts` |
+
 ## MAIL
 
 | Repère | De quoi il s'agit | Fichier |
@@ -1023,6 +1029,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MAIL-ADRESSE` | Un message ouvert par son adresse (une autre fenêtre) : ses en-têtes se lisent dans son corps. | `src/poste/mail/magasin.ts` |
 | `§MAIL-APERCU` | Une pièce sous les yeux, sans la télécharger ; les flèches passent à la suivante. | `src/poste/mail/PiecesMail.tsx` |
 | `§MAIL-ASSAINIR` | Version 0.103.0 : le HTML d'un courriel, rendu inoffensif avant d'être montré. | `src/poste/mail/assainir.ts` |
+| `§MAIL-ATTENTES` | Un message envoyé dont on attend la réponse. | `src/lib/mailRegles.ts` |
+| `§MAIL-ATTENTES-ECRAN` | Version 0.105.0 : les messages envoyés dont on attend la réponse. Une réponse reçue les | `src/poste/mail/AttentesMail.tsx` |
 | `§MAIL-AVATAR` | Version 0.103.0 : la pastille d'un expéditeur. Un collègue garde l'avatar qu'il a choisi ; une | `src/poste/mail/AvatarMail.tsx` |
 | `§MAIL-BROUILLON-REPRENDRE` | Rouvre un brouillon, écrit ici ou dans un autre logiciel. | `src/poste/mail/redactions.ts` |
 | `§MAIL-CADRE` | Version 0.103.0 : le corps d'un message, dans un cadre isolé où rien ne s'exécute | `src/poste/mail/CorpsMessage.tsx` |
@@ -1052,6 +1060,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MAIL-ESSAI-ETAPES` | Ce que l'agent lit, étape par étape ; celles que l'essai n'a pas atteintes n'y sont pas. | `src/lib/mailEssai.ts` |
 | `§MAIL-ESSAI-RAPPORT` | Le texte à copier pour rendre compte de l'essai. Ni messages, ni noms de dossiers ; | `src/lib/mailEssai.ts` |
 | `§MAIL-FABRIQUER` | Le message entier, prêt pour le serveur d'envoi. « Bcc » y figure : le programme l'ôte à l'envoi. | `src/lib/mailEcrire.ts` |
+| `§MAIL-FILTRER` | Version 0.105.0 : les filtres et les réponses attendues, gardés sur le poste et appliqués à la | `src/poste/mail/regles.ts` |
+| `§MAIL-FILTRES-ECRAN` | Version 0.105.0 : régler un filtre de la boîte mail, et les voir tous. Le filtre se lit | `src/poste/mail/FiltresMail.tsx` |
 | `§MAIL-GESTES` | Version 0.103.0 : ce que plusieurs écrans de la boîte mail se partagent : le volet ouvert ou | `src/poste/mail/gestes.ts` |
 | `§MAIL-JOINDRE-DOSSIER` | Les documents d'un dossier de l'outil, à joindre sans les télécharger d'abord. | `src/poste/mail/EcrireMail.tsx` |
 | `§MAIL-JOUR-FAUX` | « mardi 14 janvier » quand le 14 est un jeudi : l'erreur qui fait manquer un rendez-vous. | `src/lib/mailEcrire.ts` |
@@ -1072,10 +1082,13 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MAIL-PIECES` | Version 0.103.0 : les pièces jointes d'un courriel, au-dessus du message. Chacune se regarde | `src/poste/mail/PiecesMail.tsx` |
 | `§MAIL-RANGER` | Vers quel dossier de la boîte ? Quelques lettres suffisent ; les derniers utilisés d'abord. | `src/poste/mail/BoiteMail.tsx` |
 | `§MAIL-REDACTIONS` | Version 0.104.0 : les messages en cours d'écriture, et leur départ. | `src/poste/mail/redactions.ts` |
+| `§MAIL-REGLES` | Version 0.105.0 : les filtres de la boîte mail, et les réponses attendues. Un filtre se lit comme | `src/lib/mailRegles.ts` |
+| `§MAIL-RELANCER` | Le ton reste courtois ; l'agent relit et corrige avant d'envoyer. | `src/poste/mail/AttentesMail.tsx` |
 | `§MAIL-REPONDRE` | À qui répondre. « Moi » : toutes les adresses de l'agent, pour ne pas s'écrire à soi-même. | `src/lib/mailEcrire.ts` |
 | `§MAIL-REPONDRE-ONGLET` | Répondre, répondre à tous ou transférer. La réponse part de la boîte qui a reçu le message. | `src/poste/mail/redactions.ts` |
 | `§MAIL-STYLE` | Version 0.103.0 : la boîte mail (src/poste/mail). Elle occupe toute la fenêtre sous l'en-tête ; | `src/styles/mail.css` |
 | `§MAIL-STYLE-ECRIRE` | 0.104.0 | `src/styles/mail.css` |
+| `§MAIL-STYLE-RANGER` | 0.105.0 : couleurs, filtres, réponses attendues | `src/styles/mail.css` |
 | `§MAIL-SUGGERER` | Les contacts dont chaque mot tapé commence un mot du nom, de l'adresse ou du détail ; les plus écrits d'abord. | `src/lib/mailEcrire.ts` |
 | `§MAIL-VEILLE` | Version 0.103.0 : la boîte mail depuis le reste de l'outil. L'enveloppe de l'en-tête compte les | `src/poste/mail/VeilleMail.tsx` |
 | `§MAIL-VOLET` | Version 0.103.0 : le volet « Contexte ». À côté du message, ce que l'outil en comprend : qui | `src/poste/mail/VoletContexte.tsx` |

@@ -17,7 +17,7 @@ export interface EntreeMenu {
   separe?: boolean;
 }
 
-export function MenuMail({ entrees, libelle, className = "fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-more-line", children }: { entrees: EntreeMenu[]; libelle: string; className?: string; children?: ReactNode }) {
+export function MenuMail({ entrees, libelle, className = "fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-more-line", children, pied }: { entrees: EntreeMenu[]; libelle: string; className?: string; children?: ReactNode; /** 0.105.0 : sous les entrées, des boutons (role="menuitemradio") ; reçoit de quoi fermer. */ pied?: (fermer: () => void) => ReactNode }) {
   const [ouvert, setOuvert] = useState(false);
   const bouton = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -69,6 +69,7 @@ export function MenuMail({ entrees, libelle, className = "fr-btn fr-btn--sm fr-b
                 <span>{x.libelle}{x.aide && <small>{x.aide}</small>}</span>
               </button>
             ))}
+            {pied?.(() => setOuvert(false))}
           </div>,
           document.body,
         )}
