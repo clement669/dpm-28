@@ -13,6 +13,7 @@ import { AvatarMail } from "./AvatarMail";
 import { classer, glisser } from "./gestes";
 import { useDossiersReconnus, useExpediteurs } from "./liens";
 import { anticiper, chargerListe, chercher, choisir, cocher, compteDe, deplacer, dossierDuRole, EtatMail, Filtre, listeVue, marquer, ouvrirOnglet, phraseErreur } from "./magasin";
+import { repondreA } from "./redactions";
 
 export const lieuDe = (e: EtatMail) => e.ici!;
 
@@ -136,7 +137,7 @@ export function ListeMail({ e }: { e: EtatMail }) {
                   dossier={reconnaitre(m.objet).find((d) => d.sur)?.dossier.titre ?? ""}
                   icone={((x) => (x.type === "fiche" ? (x.fiche.categorie === "mairie" ? "fr-icon-government-line" : "fr-icon-building-line") : undefined))(qui(envoyes ? m.a[0] : m.de))}
                   onChoisir={() => choisir(m.uid)}
-                  onOnglet={() => ouvrirOnglet({ ...lieu, generation, uid: m.uid }, m.objet)}
+                  onOnglet={() => (dossier?.role === "brouillons" ? void repondreA({ ...lieu, generation, uid: m.uid }, m, "reprendre") : ouvrirOnglet({ ...lieu, generation, uid: m.uid }, m.objet))}
                   onCocher={(etendre) => basculer(m.uid, etendre)}
                   onGlisser={(ev) => saisir(ev, m.uid)}
                   onSuivre={() => void marquer(lieu, generation, [m.uid], "suivi", !m.suivi)}

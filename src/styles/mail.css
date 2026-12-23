@@ -296,3 +296,116 @@
 @media (prefers-reduced-motion: reduce) {
   .mail-page *, .mail-annonce, .mail-menu { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ———————————————————————————————— §MAIL-STYLE-ECRIRE — 0.104.0 */
+.mail-colonne__ecrire { flex-shrink: 0; justify-content: center; width: calc(100% - 0.5rem); margin: 0 0.25rem; }
+.mail-message__reponses { display: flex; gap: 0.375rem; }
+.mail-onglet__plume { flex-shrink: 0; color: var(--text-action-high-blue-france); }
+.mail-onglet__plume::before { --icon-size: 0.875rem; }
+.ecrire { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 18.5rem; min-height: 0; min-width: 0; }
+.ecrire-message { position: relative; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.ecrire .mail-message__defile { padding-top: 0.75rem; }
+.ecrire-etat { flex: 1; font-size: 0.8125rem; color: var(--text-mention-grey); }
+.ecrire-tete { margin-bottom: 1rem; }
+.ecrire-ligne { position: relative; display: flex; align-items: flex-start; gap: 0.75rem; min-height: 2.625rem; padding: 0.3125rem 0; border-bottom: 1px solid var(--border-default-grey); transition: border-color 0.2s ease; }
+.ecrire-ligne:focus-within { border-color: var(--border-action-high-blue-france); box-shadow: 0 1px 0 var(--border-action-high-blue-france); }
+.ecrire-ligne > label { flex: 0 0 6.25rem; white-space: nowrap; font-size: 0.875rem; line-height: 2rem; color: var(--text-mention-grey); }
+.ecrire-ligne input, .ecrire-de select { min-height: 2rem; padding: 0; border: 0; outline: none !important; font-size: 0.9375rem; color: var(--text-default-grey); background: none !important; box-shadow: none; }
+.ecrire-ligne .ecrire-objet { flex: 1; min-width: 0; font-weight: 700; color: var(--text-title-grey); }
+.ecrire-de { position: relative; display: inline-flex; align-items: center; gap: 0.5rem; }
+.ecrire-de select { padding-right: 1.75rem; margin-right: -1.75rem; appearance: none; cursor: pointer; }
+.ecrire-de select option { color: var(--text-default-grey); background: var(--background-default-grey); }
+.ecrire-de > span:last-child { pointer-events: none; color: var(--text-mention-grey); }
+.ecrire-personnes { position: relative; flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.375rem; min-width: 0; cursor: text; }
+.ecrire-personnes > input { flex: 1; min-width: 9rem; }
+.ecrire-personne { display: inline-flex; align-items: center; max-width: 100%; height: 1.75rem; margin: 0.125rem 0; padding-left: 0.1875rem; border-radius: 1rem; font-size: 0.875rem; color: var(--text-default-grey); background: var(--background-contrast-info); animation: ecrire-personne 0.25s var(--m-ressort); }
+@keyframes ecrire-personne { from { opacity: 0; transform: scale(0.9); } }
+.ecrire-personne .avatar { width: 1.375rem; height: 1.375rem; font-size: 0.5625rem; }
+.ecrire-personne--fausse { padding-left: 0.5rem; color: var(--text-default-error); background: var(--background-contrast-error); }
+.ecrire-personne__nom { min-width: 0; padding: 0 0.125rem 0 0.4375rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none !important; }
+.ecrire-personne__oter { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 1.5rem; height: 1.5rem; margin-right: 0.125rem; border-radius: 50%; opacity: 0.6; }
+.ecrire-personne__oter:hover { opacity: 1; }
+.ecrire-personne__oter::before { --icon-size: 0.75rem; }
+.ecrire-copies { display: flex; gap: 0.25rem; flex-shrink: 0; }
+.ecrire-copies button { padding: 0 0.5rem; border-radius: 0.375rem; font-size: 0.8125rem; line-height: 2rem; color: var(--text-mention-grey); }
+.ecrire-copies button:hover { color: var(--text-action-high-blue-france); }
+.ecrire-propositions { position: absolute; left: 0; top: calc(100% + 0.375rem); z-index: 30; width: min(27rem, 100%); margin: 0; padding: 0.375rem; border-radius: 0.75rem; list-style: none; background-color: var(--m-verre-fond-dense); animation: mail-arrive 0.18s var(--m-doux); }
+.ecrire-propositions li { display: flex; align-items: center; gap: 0.625rem; padding: 0.375rem 0.5rem; border-radius: 0.5rem; cursor: pointer; }
+.ecrire-propositions li[aria-selected="true"] { background: var(--background-contrast-info); }
+.ecrire-propositions .avatar, .ecrire-propositions__groupe { flex-shrink: 0; width: 2rem; height: 2rem; font-size: 0.75rem; }
+.ecrire-propositions__groupe { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--text-action-high-blue-france); background: var(--background-contrast-blue-france); }
+.ecrire-propositions li > span:last-child { min-width: 0; font-size: 0.875rem; line-height: 1.25rem; }
+.ecrire-propositions strong, .ecrire-propositions small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ecrire-propositions strong { font-weight: 500; color: var(--text-title-grey); }
+.ecrire-propositions small { font-size: 0.75rem; line-height: 1rem; color: var(--text-mention-grey); }
+.ecrire .mail-pieces { margin-bottom: 0.75rem; }
+.ecrire .mail-piece .fr-btn { margin-right: 0.25rem; }
+.ecrire-outils { position: sticky; top: -0.75rem; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 0.125rem; margin-left: -0.375rem; padding: 0.375rem 0; background-color: var(--background-default-grey); background-image: var(--m-grain); }
+.ecrire-outils button { display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem; border-radius: 0.5rem; color: var(--text-mention-grey); }
+.ecrire-outils button:hover { color: var(--text-action-high-blue-france); background-color: var(--background-alt-grey); }
+.ecrire-outils button[aria-pressed="true"] { color: var(--text-action-high-blue-france); background-color: var(--background-open-blue-france); }
+.ecrire-outils__tableau { display: flex; margin-left: 0.5rem; padding-left: 0.5rem; border-left: 1px solid var(--border-default-grey); }
+.ecrire-outils__tableau button { padding: 0 0.5rem; font-size: 0.8125rem; }
+.ecrire-lien { display: grid; gap: 0.5rem; }
+.ecrire-lien > span { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.25rem; }
+/* Le texte s'écrit comme il partira : Arial 11, des paragraphes sans blanc entre eux. */
+.ecrire-texte .ProseMirror { min-height: 11rem; padding: 0.5rem 0 1rem; outline: none !important; font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.45; overflow-wrap: anywhere; color: var(--text-default-grey); }
+.ecrire-texte .ProseMirror p { margin: 0; font-size: inherit; line-height: inherit; }
+.ecrire-texte .ProseMirror :is(ul, ol) { margin: 0.25rem 0; padding-left: 1.75rem; }
+.ecrire-texte .ProseMirror li { padding: 0; }
+.ecrire-texte .ProseMirror blockquote { margin: 0.375rem 0; padding-left: 0.875rem; border-left: 2px solid var(--border-default-grey); color: var(--text-mention-grey); }
+.ecrire-texte .ProseMirror img { vertical-align: middle; border-radius: 0.25rem; }
+.ecrire-texte .ProseMirror img.ProseMirror-selectednode { outline: 2px solid var(--border-active-blue-france); outline-offset: 2px; }
+.ecrire-texte .ProseMirror table { display: table; width: auto; margin: 0.5rem 0; border-collapse: collapse !important; background: none; }
+.ecrire-texte .ProseMirror :is(td, th) { min-width: 3.5rem; font-size: inherit; line-height: 1.35; }
+.ecrire-texte .ProseMirror .selectedCell { box-shadow: inset 0 0 0 2px var(--border-active-blue-france); }
+.ecrire-texte .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: var(--text-mention-grey); pointer-events: none; }
+.ecrire-signature { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-top: 0.75rem; }
+.ecrire-signature p { margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.45; color: var(--text-mention-grey); }
+.ecrire-signature p > span { display: block; }
+.ecrire-signature > span { display: flex; flex-shrink: 0; gap: 0.875rem; opacity: 0; transition: opacity 0.2s ease; }
+.ecrire-signature:hover > span, .ecrire-signature:focus-within > span { opacity: 1; }
+.ecrire-citation { margin-top: 1.25rem; padding-top: 0.875rem; border-top: 1px solid var(--border-default-grey); }
+.ecrire-citation > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 1rem; }
+.ecrire-citation__voir { padding: 0.125rem 0.75rem; border-radius: 1rem; font-size: 0.8125rem; color: var(--text-action-high-blue-france); background-color: var(--background-contrast-info); }
+.ecrire-citation__tete { margin: 0.875rem 0 0.5rem; font-size: 0.8125rem; line-height: 1.25rem; white-space: pre-line; color: var(--text-mention-grey); }
+.ecrire-erreur { display: flex; gap: 0.75rem; margin-bottom: 0.75rem; padding: 0.75rem 1rem; border-radius: 0.75rem; font-size: 0.875rem; background: var(--background-contrast-error); }
+.ecrire-erreur > span { color: var(--text-default-error); }
+.ecrire-erreur p { margin: 0; font-size: inherit; line-height: 1.375rem; }
+.ecrire-ras { display: flex; gap: 0.5rem; margin: 0; padding: 0.25rem 0.125rem; font-size: 0.8125rem; line-height: 1.25rem; color: var(--text-mention-grey); }
+.ecrire-ras > span { flex-shrink: 0; }
+.ecrire-ras--pret > span { color: var(--text-default-success); }
+.ecrire-oublis { margin: 0; padding-left: 1.25rem; }
+.ecrire-documents label { display: flex; align-items: center; gap: 0.625rem; padding: 0.5rem 0.625rem; border-radius: 0.5rem; font-size: 0.875rem; cursor: pointer; }
+.ecrire-documents label:hover { background: var(--background-alt-grey); }
+.ecrire-documents label > span:nth-child(3) { flex: 1; overflow-wrap: anywhere; }
+.ecrire-documents input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--background-action-high-blue-france); }
+.ecrire-depot { position: absolute; inset: 0.5rem; z-index: 20; display: flex; align-items: center; justify-content: center; gap: 0.625rem; border: 2px dashed var(--border-action-high-blue-france); border-radius: 0.75rem; font-weight: 700; color: var(--text-action-high-blue-france); background: color-mix(in srgb, var(--background-open-blue-france) 88%, transparent); pointer-events: none; animation: mail-arrive 0.2s var(--m-doux); }
+
+/* Les messages sur le départ, au-dessus de toutes les pages */
+.departs { position: fixed; bottom: 1.5rem; left: 1.5rem; z-index: 1500; display: grid; gap: 0.625rem; width: min(26rem, calc(100vw - 3rem)); }
+.depart { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; padding: 0.75rem 0.625rem 0.75rem 1rem; overflow: hidden; border-radius: 0.75rem; background-color: var(--m-verre-fond-dense); animation: mail-arrive 0.35s var(--m-doux); }
+.depart p { margin: 0; font-size: 0.875rem; line-height: 1.25rem; font-variant-numeric: tabular-nums; }
+.depart p + p { overflow: hidden; font-size: 0.8125rem; text-overflow: ellipsis; white-space: nowrap; color: var(--text-mention-grey); }
+.depart--echec { grid-template-columns: auto minmax(0, 1fr); align-items: start; padding-right: 1rem; }
+.depart--echec .depart__gestes { grid-column: 2; }
+.depart--echec p + p, .depart--parti p + p { white-space: normal; }
+.depart__icone { color: var(--text-action-high-blue-france); }
+.depart--envoi .depart__icone::before { animation: mail-tourne 0.9s linear infinite; }
+.depart--parti .depart__icone { color: var(--text-default-success); }
+.depart--echec .depart__icone { color: var(--text-default-error); }
+.depart__gestes { display: flex; align-items: center; }
+.depart__temps { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--background-action-high-blue-france); transform-origin: left; animation: depart-temps linear both; }
+@keyframes depart-temps { to { transform: scaleX(0); } }
+
+@media (max-width: 100em) {
+  .ecrire { grid-template-columns: minmax(0, 1fr) 17rem; }
+  .mail-corps-page--volet .mail-colonne__ecrire { width: 2.5rem; max-width: none; padding: 0.25rem 0.75rem; overflow: hidden; }
+  .mail-corps-page--volet .mail-colonne__ecrire span { display: none; }
+}
+@media (max-width: 62em) {
+  .ecrire { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .depart:not(.depart--attente), .ecrire *, .departs .depart { animation-duration: 0.01ms !important; }
+}

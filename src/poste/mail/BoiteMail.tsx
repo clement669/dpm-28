@@ -8,21 +8,25 @@
  *
  * L'état vit dans §MAIL-MAGASIN : quitter la page et y revenir la retrouve telle quelle. Au clavier : ↑ ↓ (ou
  * j k) d'un message à l'autre, Entrée ouvre un onglet, Suppr, a (archiver), s (suivre), u (non lu), v (ranger),
- * c (volet « Contexte »), / (chercher).
+ * c (volet « Contexte »), / (chercher), n (nouveau message), r (répondre), Maj r (à tous), f (transférer).
  */
 import { useEffect, useState } from "react";
 import { Fenetre } from "../../components/Fenetre";
 import { Galet } from "../../components/Matiere";
+import { useAuteurDocument } from "../../components/AuteurDocument";
 import { useMagasin } from "../../donnees/magasin";
+import { CLE_PAPIER, lirePapier } from "../../lib/papierEnTete";
 import { Compte, DossierMail, ICONES, identifiantPropose } from "../../lib/mail";
 import { normaliser } from "../../lib/annuaire";
 import { ouvrirDansUneFenetre } from "../fenetres";
 import { ColonneDossiers } from "./ColonneDossiers";
+import { EcrireMail } from "./EcrireMail";
 import { FormulaireCompte } from "./FormulaireCompte";
 import { changerVolet, classer, lireVolet, Paquet, useARanger, useVolet } from "./gestes";
 import { ListeMail } from "./ListeMail";
-import { activer, Annonce, choisir, cocher, compteDe, deplacer, dire, dossierDuRole, EtatMail, fermerOnglet, installerEcoute, Lieu, lireComptes, listeVue, marquer, ouvrirAdresse, ouvrirCompte, ouvrirOnglet, releverTout, Repere, resumeDe, taire, useMail } from "./magasin";
+import { activer, Annonce, choisir, cocher, compteDe, deplacer, dire, dossierDuRole, EtatMail, installerEcoute, Lieu, lireComptes, listeVue, marquer, ouvrirAdresse, ouvrirCompte, ouvrirOnglet, releverTout, Repere, resumeDe, taire, useMail } from "./magasin";
 import { MessageMail } from "./MessageMail";
+import { definirAuteur, ecrire, fermer, repondreA } from "./redactions";
 
 const dansUnChamp = (cible: EventTarget | null) => {
   const el = cible as HTMLElement | null;
@@ -38,6 +42,11 @@ export function BoiteMail({ message }: { message?: Repere }) {
   const aRanger = useARanger();
   const moi = m.moi;
   const suggestion = moi ? { identifiant: identifiantPropose(moi.email, moi.prenom, moi.nom), adresse: moi.email } : undefined;
+
+  // La première signature proposée : ce que l'outil sait déjà de l'agent.
+  const auteur = useAuteurDocument(null);
+  const service = lirePapier(m.configuration[CLE_PAPIER]).service.replace(/\s*\n\s*/g, " ").trim();
+  definirAuteur(auteur ? { nom: `${auteur.prenom} ${auteur.nom}`.trim(), adresse: auteur.courriel, signature: [`${auteur.prenom} ${auteur.nom}`.trim(), auteur.fonction === "Agent" ? "" : auteur.fonction, service, auteur.telephone].filter(Boolean).join("\n") } : { nom: "", adresse: "", signature: "" });
 
   // §MAIL-PAGE-DEPART — Les comptes, puis le dossier où l'on était, sinon la réception de la première boîte.
   useEffect(() => {
@@ -81,12 +90,12 @@ export function BoiteMail({ message }: { message?: Repere }) {
             <span className="fr-icon-inbox-line fr-icon--sm" aria-hidden="true" /> <span>{dossierAffiche?.titre ?? "Boîte mail"}</span>
           </button>
           {e.onglets.map((o) => (
-            <span key={o.id} className="mail-onglet" role="presentation" data-actif={o.id === e.actif || undefined} onAuxClick={(x) => x.button === 1 && fermerOnglet(o.id)}>
+            <span key={o.id} className="mail-onglet" role="presentation" data-actif={o.id === e.actif || undefined} onAuxClick={(x) => x.button === 1 && fermer(o)}>
               <button type="button" role="tab" aria-selected={o.id === e.actif} title={o.objet} onClick={() => activer(o.id)}>
-                <span className="mail-onglet__point" aria-hidden="true" style={{ background: `var(--text-label-${compteDe(o.compte)?.couleur ?? "blue-ecume"})` }} />
+                {o.redaction ? <span className="mail-onglet__plume fr-icon-pencil-line fr-icon--sm" aria-hidden="true" /> : <span className="mail-onglet__point" aria-hidden="true" style={{ background: `var(--text-label-${compteDe(o.compte)?.couleur ?? "blue-ecume"})` }} />}
                 <span>{o.objet}</span>
               </button>
-              <button type="button" className="mail-onglet__fermer fr-icon-close-line" title="Fermer l'onglet" aria-label={`Fermer l'onglet « ${o.objet} »`} onClick={() => fermerOnglet(o.id)} />
+              <button type="button" className="mail-onglet__fermer fr-icon-close-line" title="Fermer l'onglet" aria-label={`Fermer l'onglet « ${o.objet} »`} onClick={() => fermer(o)} />
             </span>
           ))}
         </div>
@@ -98,7 +107,7 @@ export function BoiteMail({ message }: { message?: Repere }) {
       </div>
       {onglet ? (
         <div className="mail-corps-page mail-corps-page--seul">
-          {resume ? <MessageMail key={onglet.id} repere={onglet} resume={resume} dansOnglet /> : <div className="mail-vide" role="status"><p>Ouverture du message…</p></div>}
+          {onglet.redaction ? <EcrireMail key={onglet.id} id={onglet.redaction} /> : resume ? <MessageMail key={onglet.id} repere={onglet} resume={resume} dansOnglet /> : <div className="mail-vide" role="status"><p>Ouverture du message…</p></div>}
         </div>
       ) : (
         <div className={`mail-corps-page${volet && repere ? " mail-corps-page--volet" : ""}`}>
@@ -159,7 +168,8 @@ function useClavier(e: EtatMail) {
       if (ev.ctrlKey) {
         if (ev.key.toLowerCase() === "w" && e.actif) {
           ev.preventDefault();
-          fermerOnglet(e.actif);
+          const o = e.onglets.find((x) => x.id === e.actif);
+          if (o) fermer(o);
         }
         return;
       }
@@ -173,6 +183,11 @@ function useClavier(e: EtatMail) {
       if (ev.key === "/" && !onglet) {
         ev.preventDefault();
         document.getElementById("mail-chercher")?.focus();
+        return;
+      }
+      if (ev.key === "n") {
+        ev.preventDefault();
+        ecrire();
         return;
       }
       if (ev.key === "c") {
@@ -198,7 +213,9 @@ function useClavier(e: EtatMail) {
       };
       // Une touche tapée sur un bouton de l'écran garde son rôle (Entrée l'actionne), sauf sur la liste.
       const surBouton = (ev.target as HTMLElement | null)?.closest?.("button, a, summary") && !(ev.target as HTMLElement).closest(".mail-ligne__corps");
-      if (ev.key === "Enter" && !onglet && !surBouton) ouvrirOnglet(r, x.objet);
+      const brouillon = dossierDuRole(r.compte, "brouillons")?.nom === r.dossier;
+      if (ev.key === "Enter" && !onglet && !surBouton) brouillon ? void repondreA(r, x, "reprendre") : ouvrirOnglet(r, x.objet);
+      else if (!brouillon && ["r", "R", "f"].includes(ev.key)) void repondreA(r, x, ev.key === "f" ? "transferer" : ev.key === "R" ? "tous" : "repondre");
       else if (ev.key === "Delete") vers("corbeille", "mis à la corbeille");
       else if (ev.key === "a") vers("archives", `archivé${pluriel}`);
       else if (ev.key === "s") void marquer(r, r.generation, uids, "suivi", !x.suivi);

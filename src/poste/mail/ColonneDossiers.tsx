@@ -12,6 +12,7 @@ import { Fantome } from "../../components/Matiere";
 import { Compte, DossierMail, ICONES, versNomImap } from "../../lib/mail";
 import { normaliser } from "../../lib/annuaire";
 import { glisser, Paquet, useGlisse } from "./gestes";
+import { ecrire } from "./redactions";
 import { chargerDossiers, cleLieu, creerDossier, deplacer, dire, EtatMail, lireErreur, ouvrirCompte, ouvrirDossier, phraseErreur, releverTout } from "./magasin";
 
 const CLE_REPLIS = "dpm-mail-replis";
@@ -38,6 +39,7 @@ export function ColonneDossiers({ e, onCompte }: { e: EtatMail; onCompte: (c: Co
   };
   return (
     <nav className="mail-colonne" aria-label="Boîtes et dossiers">
+      <button type="button" className="fr-btn fr-btn--sm fr-btn--icon-left fr-icon-pencil-line mail-colonne__ecrire" title="Nouveau message (n)" onClick={() => ecrire()}><span>Nouveau message</span></button>
       {(e.comptes ?? []).map((c) => {
         const ferme = replis.has(c.id);
         const x = e.connexions[c.id];

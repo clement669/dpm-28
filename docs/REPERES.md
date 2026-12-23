@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1255 repères, en 154 domaines.
+1277 repères, en 154 domaines.
 
 ## ACADEMIE
 
@@ -1024,10 +1024,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MAIL-APERCU` | Une pièce sous les yeux, sans la télécharger ; les flèches passent à la suivante. | `src/poste/mail/PiecesMail.tsx` |
 | `§MAIL-ASSAINIR` | Version 0.103.0 : le HTML d'un courriel, rendu inoffensif avant d'être montré. | `src/poste/mail/assainir.ts` |
 | `§MAIL-AVATAR` | Version 0.103.0 : la pastille d'un expéditeur. Un collègue garde l'avatar qu'il a choisi ; une | `src/poste/mail/AvatarMail.tsx` |
+| `§MAIL-BROUILLON-REPRENDRE` | Rouvre un brouillon, écrit ici ou dans un autre logiciel. | `src/poste/mail/redactions.ts` |
 | `§MAIL-CADRE` | Version 0.103.0 : le corps d'un message, dans un cadre isolé où rien ne s'exécute | `src/poste/mail/CorpsMessage.tsx` |
 | `§MAIL-CHERCHER` | Une recherche ou un filtre, faits par le serveur : il voit tout le dossier, pas seulement ce qui est chargé. | `src/poste/mail/magasin.ts` |
 | `§MAIL-CHOIX-DOSSIER` | Choisir un dossier en quelques lettres ; les miens d'abord. | `src/poste/mail/VoletContexte.tsx` |
 | `§MAIL-CITATION` | Le texte neuf d'un message, et l'historique cité en dessous (« Le … a écrit : », | `src/lib/mail.ts` |
+| `§MAIL-CITER` | 0.104.0 : le corps d'un message, prêt à être cité dans une réponse ou un transfert. Même tri que pour | `src/poste/mail/assainir.ts` |
 | `§MAIL-CLASSER` | Déplace des messages (classer, archiver, mettre à la corbeille). L'annonce propose | `src/poste/mail/magasin.ts` |
 | `§MAIL-CLAVIER` | Les raccourcis de la boîte mail, muets dans un champ ou quand une fenêtre est ouverte. | `src/poste/mail/BoiteMail.tsx` |
 | `§MAIL-COLONNE` | Version 0.103.0 : les boîtes et leurs dossiers. Chaque boîte a sa couleur ; on y dépose des | `src/poste/mail/ColonneDossiers.tsx` |
@@ -1037,11 +1039,22 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MAIL-CONTEXTE-ICS` | Une invitation jointe (« invite.ics », envoyée par Outlook ou Thunderbird) : la source la | `src/lib/mailContexte.ts` |
 | `§MAIL-CONTEXTE-QUI` | Qui écrit : un collègue, une école (« ce.0280001a@ » porte son UAI), une mairie, ou un inconnu. | `src/lib/mailContexte.ts` |
 | `§MAIL-CONTEXTE-RDV` | Les rendez-vous d'un courriel : une date et une heure proches l'une de l'autre, dans un | `src/lib/mailContexte.ts` |
+| `§MAIL-CONTROLES` | Ce qu'on regrette d'avoir laissé passer, relu avant l'envoi. | `src/lib/mailEcrire.ts` |
+| `§MAIL-DEPARTS` | Version 0.104.0 : les messages sur le départ, visibles de toutes les pages. Dix secondes pour | `src/poste/mail/DepartsMail.tsx` |
+| `§MAIL-DESTINATAIRES` | Version 0.104.0 : une ligne « À », « Copie » ou « Copie cachée ». Trois lettres proposent | `src/poste/mail/ChampDestinataires.tsx` |
 | `§MAIL-DOSSIERS` | L'arbre des dossiers, dans l'ordre où on les cherche : les habituels (réception, brouillons, | `src/lib/mail.ts` |
+| `§MAIL-ECRIRE` | Version 0.104.0 : composer un courriel (logique pure, testée dans lot104.test.ts). | `src/lib/mailEcrire.ts` |
+| `§MAIL-ECRIRE-ONGLET` | Version 0.104.0 : un message en cours d'écriture, dans un onglet de la boîte mail. À | `src/poste/mail/EcrireMail.tsx` |
+| `§MAIL-EDITEUR` | Version 0.104.0 : le texte d'un courriel. Le même moteur que Rédiger, avec son correcteur et la | `src/poste/mail/EditeurMail.tsx` |
+| `§MAIL-EDITEUR-CORRECTEUR` | Le correcteur de l'outil : orthographe, grammaire, charte et relecture d'Albert. | `src/poste/mail/EditeurMail.tsx` |
+| `§MAIL-ENVOYER` | Le message part dans dix secondes, sauf si l'agent se ravise. « apres » reçoit le message envoyé (la copie pour un dossier). | `src/poste/mail/redactions.ts` |
 | `§MAIL-ESSAI` | Version 0.102.0 : l'essai de connexion de la boîte mail (logiciel pour Windows). | `src/lib/mailEssai.ts` |
 | `§MAIL-ESSAI-ETAPES` | Ce que l'agent lit, étape par étape ; celles que l'essai n'a pas atteintes n'y sont pas. | `src/lib/mailEssai.ts` |
 | `§MAIL-ESSAI-RAPPORT` | Le texte à copier pour rendre compte de l'essai. Ni messages, ni noms de dossiers ; | `src/lib/mailEssai.ts` |
+| `§MAIL-FABRIQUER` | Le message entier, prêt pour le serveur d'envoi. « Bcc » y figure : le programme l'ôte à l'envoi. | `src/lib/mailEcrire.ts` |
 | `§MAIL-GESTES` | Version 0.103.0 : ce que plusieurs écrans de la boîte mail se partagent : le volet ouvert ou | `src/poste/mail/gestes.ts` |
+| `§MAIL-JOINDRE-DOSSIER` | Les documents d'un dossier de l'outil, à joindre sans les télécharger d'abord. | `src/poste/mail/EcrireMail.tsx` |
+| `§MAIL-JOUR-FAUX` | « mardi 14 janvier » quand le 14 est un jeudi : l'erreur qui fait manquer un rendez-vous. | `src/lib/mailEcrire.ts` |
 | `§MAIL-LIEN-TROMPEUR` | Un lien dont le texte affiche une adresse et qui mène ailleurs : le procédé habituel de | `src/lib/mail.ts` |
 | `§MAIL-LIENS` | Version 0.103.0 : ce que l'agent a appris à l'outil (« [EILE], c'est ce dossier »), et la | `src/poste/mail/liens.ts` |
 | `§MAIL-LIRE` | Le message entier, lu une fois puis gardé (les 40 derniers). Le lire ne le marque pas comme lu. | `src/poste/mail/magasin.ts` |
@@ -1051,12 +1064,19 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§MAIL-MENU` | Version 0.103.0 : un petit menu d'actions (« ⋯ »). Les flèches vont d'une entrée à l'autre ; | `src/poste/mail/MenuMail.tsx` |
 | `§MAIL-MESSAGE` | Version 0.103.0 : un message ouvert. En haut, qui et quoi, et les gestes ; dessous, les | `src/poste/mail/MessageMail.tsx` |
 | `§MAIL-MODELE` | Version 0.103.0 : la boîte mail du logiciel, côté logique (rien ici ne touche à la page ni au | `src/lib/mail.ts` |
+| `§MAIL-OUBLI` | « Avez-vous oublié la pièce jointe ? » : le geste qui répare d'abord, l'envoi quand même ensuite. | `src/poste/mail/EcrireMail.tsx` |
 | `§MAIL-PAGE` | Version 0.103.0 : la boîte mail du logiciel pour Windows. Les boîtes et leurs dossiers à gauche, | `src/poste/mail/BoiteMail.tsx` |
 | `§MAIL-PAGE-DEPART` | Les comptes, puis le dossier où l'on était, sinon la réception de la première boîte. | `src/poste/mail/BoiteMail.tsx` |
 | `§MAIL-PERIODES` | Les messages par période : aujourd'hui, hier, cette semaine, puis par mois. | `src/lib/mail.ts` |
+| `§MAIL-PIECE-OUBLIEE` | Le texte annonce-t-il une pièce jointe ? Rend les mots qui le disent, ou une chaîne vide. | `src/lib/mailEcrire.ts` |
 | `§MAIL-PIECES` | Version 0.103.0 : les pièces jointes d'un courriel, au-dessus du message. Chacune se regarde | `src/poste/mail/PiecesMail.tsx` |
 | `§MAIL-RANGER` | Vers quel dossier de la boîte ? Quelques lettres suffisent ; les derniers utilisés d'abord. | `src/poste/mail/BoiteMail.tsx` |
+| `§MAIL-REDACTIONS` | Version 0.104.0 : les messages en cours d'écriture, et leur départ. | `src/poste/mail/redactions.ts` |
+| `§MAIL-REPONDRE` | À qui répondre. « Moi » : toutes les adresses de l'agent, pour ne pas s'écrire à soi-même. | `src/lib/mailEcrire.ts` |
+| `§MAIL-REPONDRE-ONGLET` | Répondre, répondre à tous ou transférer. La réponse part de la boîte qui a reçu le message. | `src/poste/mail/redactions.ts` |
 | `§MAIL-STYLE` | Version 0.103.0 : la boîte mail (src/poste/mail). Elle occupe toute la fenêtre sous l'en-tête ; | `src/styles/mail.css` |
+| `§MAIL-STYLE-ECRIRE` | 0.104.0 | `src/styles/mail.css` |
+| `§MAIL-SUGGERER` | Les contacts dont chaque mot tapé commence un mot du nom, de l'adresse ou du détail ; les plus écrits d'abord. | `src/lib/mailEcrire.ts` |
 | `§MAIL-VEILLE` | Version 0.103.0 : la boîte mail depuis le reste de l'outil. L'enveloppe de l'en-tête compte les | `src/poste/mail/VeilleMail.tsx` |
 | `§MAIL-VOLET` | Version 0.103.0 : le volet « Contexte ». À côté du message, ce que l'outil en comprend : qui | `src/poste/mail/VoletContexte.tsx` |
 
@@ -1347,6 +1367,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§POSTE-ALBERT-REDIGER` | Albert dans Rédiger, à la manière des meilleurs éditeurs : là où l'on écrit. | `src/components/AlbertRediger.tsx` |
 | `§POSTE-ALBERT-RELECTEUR` | Dans le logiciel pour Windows, Albert relit en arrière-plan (§ALBERT-RELECTURE). | `src/poste/relecteurAlbert.ts` |
 | `§POSTE-BARRE` | Dans le logiciel pour Windows, l'en-tête sert aussi à déplacer la fenêtre (double-clic : | `src/components/BarreHaute.tsx` |
+| `§POSTE-BOITE-MAIL-ENVOYER` | Remet un message au serveur d'envoi ; faux : parti, mais la copie n'a pas pu être rangée dans « Envoyés ». | `src/poste/pont.ts` |
 | `§POSTE-BOUTON-MAJ` | Le bouton rond de l'en-tête : « Rechercher une mise à jour ». La réponse arrive | `src/poste/MiseAJour.tsx` |
 | `§POSTE-BOUTON-PLEIN-ECRAN` | Fenêtre ordinaire : un bouton rond dans l'en-tête, à côté de la cloche, pour | `src/poste/CommandesFenetre.tsx` |
 | `§POSTE-BUREAU` | Lot C du logiciel pour Windows : ce qui en fait un vrai logiciel de bureau. | `src/poste/bureau.tsx` |
@@ -1935,6 +1956,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-100` | Version 0.100.0 : retoucher un PDF (§RETOUCHE-PDF). La police proche d'après son | `src/lib/lot100.test.ts` |
 | `§TESTS-0-101` | Version 0.101.0 : les outils image. Annoter (§IMAGE-ANNOTER) : tailles, pointe des | `src/lib/lot101.test.ts` |
 | `§TESTS-0-102` | Version 0.102.0 : l'essai de la boîte mail (§MAIL-ESSAI) : étapes, messages, noms des | `src/lib/lot102.test.ts` |
+| `§TESTS-0-104` | Version 0.104.0 : écrire un courriel (§MAIL-ECRIRE) : le message fabriqué se relit à l'identique, | `src/lib/lot104.test.ts` |
 | `§TESTS-0-31` | Tests de la version 0.31.0 : la feuille de route. | `src/lib/lot031.test.ts` |
 | `§TESTS-0-32` | Tests de la version 0.32.0 : couche de texte et rendu des photos de documents. | `src/lib/lot032.test.ts` |
 | `§TESTS-0-33` | Tests de la version 0.33.0 : la série historique des écoles. | `src/lib/lot033.test.ts` |

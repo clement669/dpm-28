@@ -13,6 +13,7 @@
 
 mod albert;
 mod boite_mail;
+mod envoi_mail;
 mod bureau;
 mod bureautique;
 #[cfg(windows)]
@@ -471,6 +472,8 @@ fn main() {
             courriel::mail_essayer,
             boite_mail::mail_operation,
             boite_mail::mail_message,
+            boite_mail::mail_envoyer,
+            boite_mail::mail_deposer,
             reglages,
             enregistrer_reglages,
             oublier,

@@ -93,11 +93,19 @@ export type OperationMail =
   | { quoi: "marquer"; dossier: string; generation: number; uids: number[]; drapeau: "lu" | "suivi" | "repondu" | "transfere"; oui: boolean }
   | { quoi: "deplacer"; dossier: string; generation: number; uids: number[]; vers: string }
   | { quoi: "ramener"; dossier: string; vers: string; identifiants: string[] }
+  | { quoi: "effacer-brouillon"; dossier: string; identifiant: string }
   | { quoi: "creer-dossier"; nom: string };
 export const mailOperation = <T>(compte: string, op: OperationMail) => invoquer<T>("mail_operation", { compte, op });
 /** Un message entier, en octets, sans le marquer comme lu. */
 export const mailMessage = async (compte: string, dossier: string, generation: number, uid: number) =>
   new Uint8Array(await invoquer<ArrayBuffer>("mail_message", { compte, dossier, generation, uid }));
+
+/** §POSTE-BOITE-MAIL-ENVOYER — Remet un message au serveur d'envoi ; faux : parti, mais la copie n'a pas pu être rangée dans « Envoyés ». */
+export const mailEnvoyer = (compte: string, vers: string[], envoyes: string, message: Uint8Array) =>
+  invoquer<boolean>("mail_envoyer", message, { headers: { "x-compte": compte, "x-vers": encodeURIComponent(vers.join(",")), "x-dossier": encodeURIComponent(envoyes) } });
+/** Dépose un brouillon dans le dossier voulu. */
+export const mailDeposer = (compte: string, dossier: string, message: Uint8Array) =>
+  invoquer<void>("mail_deposer", message, { headers: { "x-compte": compte, "x-dossier": encodeURIComponent(dossier) } });
 
 /** Un changement fait dans une fenêtre du logiciel, annoncé à toutes (« de » : l'étiquette de cette fenêtre). */
 export interface ChangementMail {

@@ -11,18 +11,20 @@ import { FenetreCourriel } from "../../components/CourrielDepose";
 import { Fantome } from "../../components/Matiere";
 import { useMagasin } from "../../donnees/magasin";
 import type { Dossier } from "../../donnees/modele";
-import { nomDe, objetNu, Personne, Resume } from "../../lib/mail";
+import { nomDe, Personne, Resume } from "../../lib/mail";
 import { joindreFichier } from "../../technique/joindre";
 import { lienVers } from "../../navigation";
 import { ouvrirDansUneFenetre } from "../fenetres";
-import { enregistrerFichier, ouvrirLien } from "../pont";
+import { enregistrerFichier } from "../pont";
 import { AvatarMail } from "./AvatarMail";
 import { classer, useVolet } from "./gestes";
 import { CorpsMessage } from "./CorpsMessage";
 import { relierConversation, useContexte } from "./liens";
-import { Corps, deplacer, dire, dossierDuRole, ErreurMail, fichierDuMessage, lireErreur, lireMessage, marquer, ouvrirOnglet, phraseErreur, Repere } from "./magasin";
+import { compteDe, Corps, deplacer, dire, dossierDuRole, ErreurMail, fichierDuMessage, lireErreur, lireMessage, marquer, ouvrirOnglet, phraseErreur, Repere } from "./magasin";
 import { EntreeMenu, MenuMail } from "./MenuMail";
 import { PiecesMail } from "./PiecesMail";
+import { destinatairesReponse } from "../../lib/mailEcrire";
+import { repondreA } from "./redactions";
 import { ChoixDossier, PastillesContexte, VoletContexte } from "./VoletContexte";
 
 const DELAI_LU_MS = 800;
@@ -83,11 +85,12 @@ export function MessageMail({ repere, resume, dansOnglet = false }: { repere: Re
       dire(`Le fichier n'a pas pu être joint : ${e instanceof Error ? e.message : String(e)}`, { erreur: true });
     }
   };
-  const repondre = () => {
-    const a = (resume.repondreA[0] ?? resume.de)?.adresse;
-    if (a) void ouvrirLien(`mailto:${encodeURIComponent(a).replace("%40", "@")}?subject=${encodeURIComponent(`RE: ${objetNu(resume.objet)}`)}`).catch((e: Error) => dire(`La messagerie habituelle n'a pas pu s'ouvrir : ${e.message}`, { erreur: true }));
-  };
   const role = (r: "archives" | "corbeille") => dossierDuRole(compte, r);
+  // 0.104.0 : un brouillon se reprend ; à tout autre message, on répond. « À tous » seulement s'il y a quelqu'un d'autre.
+  const brouillon = dossierDuRole(compte, "brouillons")?.nom === dossier;
+  const mienne = compteDe(compte)?.adresse ?? "";
+  const { a, cc } = destinatairesReponse(resume, [mienne], true);
+  const plusieurs = a.length + cc.length > 1;
   const archives = role("archives");
   const corbeille = role("corbeille");
   const icone = contexte.expediteur.type === "fiche" ? (contexte.expediteur.fiche.categorie === "mairie" ? "fr-icon-government-line" : "fr-icon-building-line") : undefined;
@@ -109,7 +112,15 @@ export function MessageMail({ repere, resume, dansOnglet = false }: { repere: Re
     <div className={`mail-lecture${volet ? " mail-lecture--volet" : ""}`}>
       <article className="mail-message" aria-label={resume.objet || "Courriel sans objet"} aria-busy={!corps && !erreur}>
         <div className="mail-message__barre">
-          <button type="button" className="fr-btn fr-btn--sm fr-btn--icon-left fr-icon-reply-line" onClick={repondre} title="Pour l'instant, la réponse s'ouvre dans votre messagerie habituelle">Répondre</button>
+          {brouillon ? (
+            <button type="button" className="fr-btn fr-btn--sm fr-btn--icon-left fr-icon-pencil-line" title="Reprendre l'écriture (Entrée)" onClick={() => void repondreA(repere, resume, "reprendre")}>Modifier</button>
+          ) : (
+            <span className="mail-message__reponses">
+              <button type="button" className="fr-btn fr-btn--sm fr-btn--icon-left fr-icon-reply-line" title="Répondre (r)" onClick={() => void repondreA(repere, resume, "repondre")}>Répondre</button>
+              {plusieurs && <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" title="Répondre à tous (Maj r)" onClick={() => void repondreA(repere, resume, "tous")}>À tous</button>}
+              <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-share-forward-line" title="Transférer (f)" onClick={() => void repondreA(repere, resume, "transferer")}>Transférer</button>
+            </span>
+          )}
           <span className="mail-message__gestes">
             <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-folder-2-line" title="Ranger dans un dossier de la boîte (v)" onClick={() => classer({ ...lieu, generation, uids: [uid] })}>Ranger</button>
             {archives && archives.nom !== dossier && <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-archive-line" title="Archiver (a)" onClick={() => void deplacer(lieu, generation, [uid], archives, "archivé")}>Archiver</button>}

@@ -1,6 +1,6 @@
 # Boîte mail (logiciel pour Windows)
 
-Vos courriels, lus dans l'outil : votre boîte et les boîtes fonctionnelles que vous relevez, à côté de Thunderbird, qui continue comme avant. À côté de chaque message, l'outil dit ce qu'il en comprend : l'école qui écrit, le dossier dont on parle, le rendez-vous proposé.
+Vos courriels, lus et écrits dans l'outil : votre boîte et les boîtes fonctionnelles que vous relevez, à côté de Thunderbird, qui continue comme avant. À côté de chaque message, l'outil dit ce qu'il en comprend : l'école qui écrit, le dossier dont on parle, le rendez-vous proposé.
 
 ![La boîte mail et son volet « Contexte »](captures/boite-mail.png)
 
@@ -37,6 +37,29 @@ Ce sont des propositions : rien ne se range ni ne s'inscrit sans votre clic. Auc
 
 Un clic montre l'**aperçu**. Le menu **⋯** permet d'ouvrir, d'enregistrer, de joindre à un dossier, ou d'**Améliorer ou modifier** : le fichier passe directement dans la [boîte à outils](aide:boite-a-outils), qui propose ce qu'elle sait en faire.
 
+## Écrire et répondre {#repondre}
+
+**Nouveau message**, **Répondre**, **À tous** ou **Transférer** ouvrent un onglet : vous continuez à lire pendant que vous écrivez. Une adresse de courriel cliquée ailleurs dans l'outil (annuaire, carte, organigramme) s'y ouvre aussi.
+
+![Un message en cours d'écriture et le volet « Avant l'envoi »](captures/boite-mail-ecrire.png)
+
+- **De** : choisissez la boîte qui envoie. Une réponse part d'elle-même de la boîte qui a reçu le message.
+- **À** : trois lettres proposent les collègues, un bureau entier, les écoles et mairies de l'annuaire. Une liste d'adresses collée se découpe toute seule.
+- **Le texte** : le [correcteur](aide:correcteur) souligne comme dans Rédiger. Un tableau copié d'Excel garde ses cases et ses couleurs ; une capture d'écran se colle dans le texte.
+- **Joindre** : depuis l'ordinateur, en glissant un fichier sur le message, ou parmi les documents d'un dossier de l'outil.
+- **La signature** est proposée d'après votre fiche. Passez la souris dessus pour la modifier ; chaque boîte a la sienne.
+- **Le message d'origine** suit votre réponse. **Le modifier** le place dans le texte, pour répondre point par point.
+
+### Avant l'envoi {#avant-envoi}
+
+Le volet de droite relit avec vous et signale une **pièce annoncée mais absente**, un **jour qui ne tombe pas à cette date**, des **adresses visibles de tous** ou un message trop lourd. Il propose aussi de garder une **copie dans le dossier** reconnu et d'inscrire le rendez-vous au calendrier.
+
+### Se raviser {#annuler-envoi}
+
+Après **Envoyer** (ou **Ctrl + Entrée**), le message attend **dix secondes** : **Annuler** le rouvre tel quel. Si le serveur le refuse, il revient dans son onglet avec l'explication ; rien n'est perdu.
+
+Un message s'enregistre de lui-même dans les **Brouillons** de la boîte, donc aussi visibles dans Thunderbird. Gardez le logiciel ouvert jusqu'à « Message envoyé » : fermé avant, le message n'est pas parti et vous attend dans les Brouillons.
+
 ## Classer {#classer}
 
 - **Ranger** cherche un dossier de la boîte en quelques lettres ; un message se **glisse** aussi sur un dossier de la colonne.
@@ -47,10 +70,7 @@ Un clic montre l'**aperçu**. Le menu **⋯** permet d'ouvrir, d'enregistrer, de
 ## Au clavier {#clavier}
 
 - **↑ ↓** : passer d'un message à l'autre ; **Entrée** : l'ouvrir dans un onglet ; **Ctrl + W** : fermer l'onglet
+- **N** : nouveau message ; **R** : répondre ; **Maj + R** : répondre à tous ; **F** : transférer ; **Ctrl + Entrée** : envoyer
 - **A** : archiver ; **Suppr** : mettre à la corbeille ; **V** : ranger
 - **S** : suivre ; **U** : marquer lu ou non lu
 - **C** : montrer ou cacher le volet « Contexte » ; **/** : chercher
-
-## Répondre {#repondre}
-
-Pour l'instant, **Répondre** ouvre la réponse dans votre logiciel de courriel habituel. L'écriture et l'envoi depuis l'outil viendront ensuite.

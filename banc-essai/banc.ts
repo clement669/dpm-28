@@ -18,7 +18,7 @@
  * Toutes les personnes et tous les dossiers de ce fichier sont inventés ; gardez-les tels.
  */
 import { Rpc } from "grain-rpc";
-import { commandeMail, nouveauCourriel } from "./mail";
+import { commandeMail, envois, nouveauCourriel } from "./mail";
 import { BLAGUES_INITIALES, LOT_BLAGUES } from "../src/lib/blagues";
 import { EditorState, Transaction } from "@tiptap/pm/state";
 import { Node as NoeudPM } from "@tiptap/pm/model";
@@ -856,6 +856,7 @@ let reseauCoupe = params.get("reseau") === "coupe";
 (window as unknown as { banc: Record<string, unknown> }).banc.reseau = (coupe: boolean) => (reseauCoupe = coupe);
 (window as unknown as { banc: Record<string, unknown> }).banc.poste = gestesPoste;
 (window as unknown as { banc: Record<string, unknown> }).banc.nouveauCourriel = nouveauCourriel;
+(window as unknown as { banc: Record<string, unknown> }).banc.envois = envois;
 const reglagesBanc = { serveur: "https://grist.numerique.gouv.fr", document: "BancEssai2026", cle_grist: true, cle_albert: params.get("albert") === "oui" };
 // Lot H (§POSTE-PREMIER-LANCEMENT) : « ?premier=oui » simule un poste neuf (rien de réglé) ; « ?lien=oui », un
 // lancement par « Ouvrir dans le logiciel » (§POSTE-LIEN-PROFOND), qui apporte l'adresse du document.
@@ -922,7 +923,9 @@ const emettre = (nom: string, payload: unknown) => ecouteurs.get(nom)?.forEach((
         case "mail_essayer":
         case "mail_operation":
         case "mail_message":
-          return commandeMail(commande, args, emettre);
+        case "mail_envoyer":
+        case "mail_deposer":
+          return commandeMail(commande, args, emettre, ArrayBuffer.isView(a) ? { octets: a as Uint8Array, entetes: options?.headers ?? {} } : undefined);
         case "verifier":
           if (args.quoi === "profil") return repondre(200, { name: utilisateur.Name, email: utilisateur.Email });
           if (args.quoi === "document") return repondre(200, { tables: [...tables.keys()].map((id) => ({ id })) });

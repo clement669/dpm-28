@@ -221,8 +221,18 @@ function essai(c: Compte) {
   };
 }
 
+/** 0.104.0 : les envois simulés, gardés pour le banc ; « ?envoi=reseau|refus|destinataire|incertain » les fait échouer. */
+export const envois: { vers: string[]; brut: string }[] = [];
+function ranger(compte: string, dossier: string, octets: Uint8Array, lu: boolean) {
+  let brut = "";
+  for (let i = 0; i < octets.length; i += 0x8000) brut += String.fromCharCode(...octets.subarray(i, i + 0x8000));
+  const i = brut.indexOf("\r\n\r\n") + 4;
+  const entetes = brut.slice(0, i);
+  boites.get(compte)?.find((d) => d.nom === dossier)?.messages.push({ uid: ++numero, lu, suivi: false, repondu: false, transfere: false, entetes, corps: brut.slice(i), id: /^message-id:\s*(<[^>]+>)/im.exec(entetes)?.[1] ?? "", recherche: entetes.toLowerCase(), recu: Math.floor(Date.now() / 1000) });
+}
+
 /** Répond aux commandes « mail_… » du programme ; « emettre » annonce les changements, comme lui. */
-export async function commandeMail(commande: string, args: Record<string, unknown>, emettre: (nom: string, payload: unknown) => void): Promise<unknown> {
+export async function commandeMail(commande: string, args: Record<string, unknown>, emettre: (nom: string, payload: unknown) => void, envoi?: { octets: Uint8Array; entetes: Record<string, string> }): Promise<unknown> {
   await pause(80);
   switch (commande) {
     case "mail_comptes":
@@ -243,7 +253,7 @@ export async function commandeMail(commande: string, args: Record<string, unknow
       await pause(500);
       return essai(comptes.find((c) => c.id === args.id)!);
   }
-  const compte = String(args.compte);
+  const compte = envoi?.entetes["x-compte"] ?? String(args.compte);
   if (cas === "reseau") throw "[reseau] en direct : pas de réponse en 8 secondes ; par le proxy 10.0.0.1:8080 : passage refusé";
   if (cas === "refus" || !comptes.find((c) => c.id === compte)?.mot_de_passe) throw "[refus] no response: [AUTHENTICATIONFAILED] Authentication failed.";
   const l = boites.get(compte)!;
@@ -257,6 +267,19 @@ export async function commandeMail(commande: string, args: Record<string, unknow
     const m = dossier(args.dossier).messages.find((x) => x.uid === args.uid);
     if (!m) throw "[absent] message introuvable";
     return octetsDe(m.entetes + m.corps).buffer;
+  }
+  if (envoi && (commande === "mail_envoyer" || commande === "mail_deposer")) {
+    const c = envoi.entetes["x-compte"];
+    const nom = decodeURIComponent(envoi.entetes["x-dossier"]);
+    if (commande === "mail_envoyer") {
+      await pause(600);
+      const echec = params.get("envoi");
+      if (echec) throw { reseau: "[reseau] en direct : pas de réponse en 8 secondes", refus: "[refus] 535 5.7.8 Authentication failed", destinataire: "[destinataire] contact@luce.example : 550 5.1.1 User unknown", incertain: "[incertain] connexion fermée" }[echec] ?? "[serveur] 451 erreur passagère";
+      envois.push({ vers: decodeURIComponent(envoi.entetes["x-vers"]).split(","), brut: new TextDecoder("latin1").decode(envoi.octets) });
+    }
+    ranger(c, nom, envoi.octets, true);
+    emettre("mail-change", { de: "main", compte: c, dossier: "", uids: [], vers: nom });
+    return commande === "mail_envoyer" ? true : null;
   }
   const op = args.op as { quoi: string; dossier: string; uids: number[]; [x: string]: unknown };
   switch (op.quoi) {
@@ -294,6 +317,13 @@ export async function commandeMail(commande: string, args: Record<string, unknow
       d.messages = d.messages.filter((m) => !pris.includes(m));
       v.messages.push(...pris.map((m) => ({ ...m, uid: ++numero })));
       return pris.length;
+    }
+    case "effacer-brouillon": {
+      const d = dossier(op.dossier);
+      const avant = d.messages.length;
+      d.messages = d.messages.filter((m) => m.id !== op.identifiant);
+      emettre("mail-change", { de: "main", compte, dossier: "", uids: [], vers: op.dossier });
+      return avant - d.messages.length;
     }
     case "creer-dossier":
       l.push(vide(String(op.nom)));

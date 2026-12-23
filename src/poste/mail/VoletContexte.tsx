@@ -28,7 +28,7 @@ import { AvatarMail } from "./AvatarMail";
 import { Contexte, relierBalise, relierConversation, useLiensAppris } from "./liens";
 import { dire } from "./magasin";
 
-const quandRdv = (r: RendezVous) => {
+export const quandRdv = (r: RendezVous) => {
   const j = new Date(`${r.jour}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
   const h = (x: string) => x.replace(":", "\u00a0h\u00a0").replace(/\u00a000$/, "").replace(/^0/, "");
   return `${j[0].toUpperCase()}${j.slice(1)}${r.debut ? `, ${h(r.debut)}${r.fin ? ` à ${h(r.fin)}` : ""}` : ""}`;
@@ -56,7 +56,7 @@ export function PastillesContexte({ c, onOuvrir }: { c: Contexte; onOuvrir: () =
   );
 }
 
-function Carte({ titre, icone, children, vive = false }: { titre: string; icone: string; children: ReactNode; vive?: boolean }) {
+export function Carte({ titre, icone, children, vive = false }: { titre: string; icone: string; children: ReactNode; vive?: boolean }) {
   return (
     <section className={`mail-carte${vive ? " mail-carte--vive" : ""}`}>
       <h3><span className={`${icone} fr-icon--sm`} aria-hidden="true" /> {titre}</h3>

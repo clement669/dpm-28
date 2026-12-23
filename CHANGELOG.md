@@ -6,6 +6,24 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.104.0 — écrire et envoyer depuis la boîte mail (23 décembre 2026)
+
+- Logiciel pour Windows (0.14.45) : **Nouveau message**, **Répondre**, **À tous** et **Transférer** s'ouvrent dans un
+  onglet de la boîte mail (§MAIL-ECRIRE-ONGLET). On choisit la boîte qui envoie ; une réponse part de celle qui a reçu.
+- **Destinataires** : trois lettres proposent collègues, bureaux entiers, écoles et mairies de l'annuaire ; une liste
+  collée se découpe d'elle-même (§MAIL-DESTINATAIRES).
+- **Texte** : correcteur et complétion d'Albert, comme dans Rédiger ; tableaux copiés d'Excel, captures d'écran collées,
+  signature propre à chaque boîte (§MAIL-EDITEUR).
+- **Avant l'envoi**, l'outil relit : pièce jointe annoncée mais absente, jour qui ne tombe pas à cette date, adresses
+  extérieures visibles de tous, message trop lourd (§MAIL-CONTROLES). Il propose de garder une copie dans le dossier
+  reconnu, d'en joindre un document, d'inscrire le rendez-vous.
+- **Dix secondes pour se raviser** après « Envoyer ». Un refus du serveur rouvre le message avec l'explication ; un envoi
+  douteux n'est jamais répété de lui-même (§MAIL-ENVOYER, §POSTE-BOITE-MAIL-ENVOI).
+- **Brouillons** enregistrés d'eux-mêmes sur le serveur de la boîte, donc visibles aussi dans Thunderbird.
+- Les adresses de courriel cliquées ailleurs dans l'outil s'ouvrent dans la boîte mail, si une boîte est reliée.
+- Corrigé : un message supprimé depuis un autre logiciel pouvait rester affiché dans un petit dossier ; une date citée
+  dans un message précédent n'est plus prise pour un rendez-vous.
+
 ## 0.103.0 — la boîte mail (23 décembre 2026)
 
 - Logiciel pour Windows (0.14.44) : la **boîte mail** s'ouvre par l'enveloppe de la barre du haut (Ctrl + 6). Plusieurs

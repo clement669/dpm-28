@@ -8,6 +8,7 @@
  */
 import { useEffect } from "react";
 import { notificationsWindows } from "../bureau";
+import { DepartsMail } from "./DepartsMail";
 import { INTERVALLE_RELEVE_MS, installerEcoute, lireComptes, nonLusTotal, releverTout, useMail } from "./magasin";
 
 /** Une seule fenêtre relève : les autres reçoivent les compteurs. */
@@ -36,8 +37,11 @@ export function EnveloppeMail() {
   const n = nonLusTotal(e);
   const texte = n ? `Boîte mail : ${n} non lu${n > 1 ? "s" : ""}` : "Boîte mail";
   return (
+    <>
+    <DepartsMail />
     <a className={`rond ${n ? "fr-icon-mail-unread-line" : "fr-icon-mail-line"}`} href="#/boite-mail" title={`${texte} (Ctrl 6)`} aria-label={texte}>
       {n > 0 && <span key={n} className="rond__pastille" aria-hidden="true">{n > 99 ? "99+" : n}</span>}
     </a>
+    </>
   );
 }

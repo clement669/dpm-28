@@ -319,7 +319,7 @@ async fn par_proxy(proxy: &str, hote: &str, port: u16) -> Result<TcpStream, Stri
 }
 
 /// Le chiffrement, par le TLS de Windows : le certificat du serveur doit être reconnu par le poste.
-async fn chiffrer(hote: &str, s: TcpStream) -> Result<TlsStream<TcpStream>, String> {
+pub async fn chiffrer(hote: &str, s: TcpStream) -> Result<TlsStream<TcpStream>, String> {
     let c = native_tls::TlsConnector::new().map_err(|e| e.to_string())?;
     tokio_native_tls::TlsConnector::from(c).connect(hote, s).await.map_err(|e| {
         let mut m = e.to_string();
@@ -501,7 +501,7 @@ async fn lire<T: AsyncRead + AsyncWrite + Unpin + Debug + Send>(flux: T, identif
 // ------------------------------------------------------------------------------------------- Le serveur d'envoi
 
 /// Une réponse SMTP : des lignes « 250-… », la dernière sans tiret (« 250 … »).
-async fn reponse_smtp<T: AsyncRead + Unpin>(s: &mut T) -> Result<(String, Vec<String>), String> {
+pub async fn reponse_smtp<T: AsyncRead + Unpin>(s: &mut T) -> Result<(String, Vec<String>), String> {
     let mut lignes = Vec::new();
     loop {
         let mut ligne = Vec::new();

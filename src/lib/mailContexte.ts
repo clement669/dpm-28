@@ -145,7 +145,9 @@ export function rendezVousDuCourriel(objet: string, texte: string, recu: Date): 
   const visio = LIEN_VISIO.exec(texte)?.[0] ?? "";
   const lieu = lieuDe(texte);
   if (!MOTS_RDV.test(`${objet}\n${texte}`) && !visio && !lieu) return [];
-  const lignes = [objetNu(objet), ...texte.split("\n")].map((l) => l.replace(/https?:\/\/\S+/g, " ").trim());
+  const lignes = [objetNu(objet), ...texte.split("\n")].map((l) => l.replace(/https?:\/\/\S+/g, " ").trim())
+    // Ce qui est cité, et la ligne qui l'annonce (« Le mardi 5 à 10:00, Léa a écrit : »), n'est pas une proposition.
+    .filter((l) => !/^>|\ba écrit\s*:$/.test(l));
   const veille = new Date(recu.getTime() - 86400000);
   const sortie: RendezVous[] = [];
   const vus = new Set<string>();

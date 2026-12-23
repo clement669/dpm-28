@@ -12,6 +12,7 @@
  *   - un fichier produit par l'outil va dans les Téléchargements, avec un toast « Ouvrir » ;
  *   - un document ouvert par window.open s'ouvre dans son application habituelle (Acrobat…).
  */
+import { ecrireDepuisLien } from "./mail/redactions";
 import { enregistrerFichier, gristTelecharger, ouvrirChemin, ouvrirFichier, ouvrirLien } from "./pont";
 
 /** L'extension qui va avec un type de fichier, pour nommer un document sans nom. */
@@ -160,6 +161,14 @@ async function telechargerDocument(chemin: string) {
 }
 
 function lienExterne(href: string) {
+  // 0.104.0 (§MAIL-REDACTIONS) : une adresse de courriel s'écrit dans la boîte mail, si une boîte est reliée.
+  if (/^mailto:/i.test(href)) {
+    void ecrireDepuisLien(href)
+      .catch(() => false)
+      .then((fait) => (fait ? undefined : ouvrirLien(href)))
+      .catch((e) => annoncer((e as Error).message, true));
+    return;
+  }
   void ouvrirLien(href).catch((e) => annoncer((e as Error).message, true));
 }
 
@@ -197,6 +206,8 @@ export function installerNavigateurPoste(adresseDocument: () => string) {
     (e) => {
       if (e.defaultPrevented || e.button !== 0) return;
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      // Dans un texte en cours d'écriture, un clic place le curseur.
+      if (a?.closest(".ecrire-texte")) return e.preventDefault();
       if (a && traiter(a, adresseDocument)) e.preventDefault();
     },
     true,

@@ -90,6 +90,27 @@ export function assainir(source: string, pieces: PieceCourriel[], imagesDistante
   };
 }
 
+/**
+ * §MAIL-CITER — 0.104.0 : le corps d'un message, prêt à être cité dans une réponse ou un transfert. Même tri que pour
+ * l'affichage, sans les feuilles de style (elles déborderaient sur le texte de la réponse). Les images jointes au
+ * message gardent leur adresse « cid: » ; les distantes restent des liens, que le destinataire chargera ou non.
+ */
+export function pourCiter(source: string): string {
+  const doc = new DOMParser().parseFromString(source, "text/html");
+  doc.querySelectorAll(`${INTERDITES},style`).forEach((e) => e.remove());
+  doc.querySelectorAll("form").forEach((f) => f.replaceWith(...f.childNodes));
+  for (const e of doc.querySelectorAll<HTMLElement>("*")) {
+    for (const a of [...e.attributes]) if (!ATTRIBUTS.has(a.name.toLowerCase()) || a.name.toLowerCase() === "class") e.removeAttribute(a.name);
+    const href = e.getAttribute("href");
+    if (href !== null && (e.tagName !== "A" || !/^(https?:|mailto:|tel:)/i.test(href.trim()))) e.removeAttribute("href");
+    const src = e.getAttribute("src");
+    if (src !== null && (e.tagName !== "IMG" || !/^(cid:|https?:|data:image\/(png|jpe?g|gif|webp|bmp))/i.test(src.trim()))) e.removeAttribute("src");
+    // Un pixel espion ne se transmet pas.
+    if (e.tagName === "IMG" && (Number(e.getAttribute("width") ?? 99) <= 2 || Number(e.getAttribute("height") ?? 99) <= 2)) e.remove();
+  }
+  return doc.body.innerHTML;
+}
+
 /** Replie l'historique sous « Messages précédents » ; un message qui n'est qu'un transfert reste ouvert. */
 function plierHistorique(doc: Document, debut: Element | null) {
   if (!debut || !doc.body.contains(debut) || !debut.parentElement) return;

@@ -45,6 +45,8 @@ export interface Liste {
 export interface Onglet extends Repere {
   id: string;
   objet: string;
+  /** 0.104.0 : un message en cours d'écriture (§MAIL-REDACTIONS), et non un message reçu. */
+  redaction?: string;
   /** Gardé avec l'onglet : la liste d'où il vient peut avoir changé. */
   resume?: Resume;
 }
@@ -92,7 +94,7 @@ const sAbonner = (f: () => void) => {
 export const useMail = () => useSyncExternalStore(sAbonner, lire);
 
 export const cleLieu = (l: Lieu) => `${l.compte}/${l.dossier}`;
-export const memeRepere = (a: Repere, b: Repere) => a.compte === b.compte && a.dossier === b.dossier && a.generation === b.generation && a.uid === b.uid;
+export const memeRepere = (a: Repere, b: Repere) => a.uid > 0 && a.compte === b.compte && a.dossier === b.dossier && a.generation === b.generation && a.uid === b.uid;
 const PAGE = 60;
 
 /** « [reseau] le serveur… » → un code et un message (§POSTE-BOITE-MAIL-SESSION). */
@@ -116,6 +118,12 @@ export function phraseErreur(e: ErreurMail): string {
       return "Le serveur a réorganisé ce dossier : je l'ai relu, recommencez.";
     case "absent":
       return "Ce message n'est plus dans ce dossier : il a été déplacé ou supprimé depuis un autre appareil.";
+    case "destinataire":
+      return `Le serveur d'envoi refuse l'adresse ${/[^\s<>]+@[^\s<>]+/.exec(e.message)?.[0] ?? "d'un destinataire"}. Rien n'est parti ; corrigez-la, puis renvoyez.`;
+    case "taille":
+      return `Le message est trop lourd pour le serveur d'envoi${/^\d+$/.test(e.message) ? ` (${Math.floor(Number(e.message) / 1.37 / 1048576)} Mo de pièces au plus)` : ""}. Allégez les pièces, ou joignez un lien.`;
+    case "incertain":
+      return "La connexion a lâché au moment de l'envoi : le message est peut-être parti. Vérifiez auprès d'un destinataire avant de le renvoyer.";
     case "accents":
       return "Le serveur ne sait pas chercher ce mot accentué : essayez une partie du mot sans accent.";
     default:
@@ -130,7 +138,7 @@ export function dire(texte: string, plus: Omit<Annonce, "texte" | "cle"> = {}) {
 export const taire = () => poser({ annonce: null });
 
 /** Une demande au serveur, qui tient à jour l'état du compte. */
-async function demander<T>(compte: string, op: Parameters<typeof mailOperation>[1]): Promise<T> {
+export async function demander<T>(compte: string, op: Parameters<typeof mailOperation>[1]): Promise<T> {
   if (etat.connexions[compte]?.phase !== "pret") poser({ connexions: { ...etat.connexions, [compte]: { phase: "connexion" } } });
   try {
     const r = await mailOperation<T>(compte, op);
@@ -157,7 +165,7 @@ export async function lireComptes(): Promise<Compte[]> {
 /** Un compte vient d'être créé, corrigé ou oublié : on repart de zéro pour lui. */
 export async function compteChange(id: string) {
   const sans = <T,>(o: Record<string, T>) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== id && !k.startsWith(`${id}/`)));
-  poser({ connexions: sans(etat.connexions), dossiers: sans(etat.dossiers), compteurs: sans(etat.compteurs), listes: sans(etat.listes), onglets: etat.onglets.filter((o) => o.compte !== id), actif: "", ...(etat.ici?.compte === id ? { ici: null, choisi: null, resultat: null } : {}) });
+  poser({ connexions: sans(etat.connexions), dossiers: sans(etat.dossiers), compteurs: sans(etat.compteurs), listes: sans(etat.listes), onglets: etat.onglets.filter((o) => o.compte !== id || o.redaction), actif: "", ...(etat.ici?.compte === id ? { ici: null, choisi: null, resultat: null } : {}) });
   corps.clear();
   await lireComptes();
   void emettre("mail-comptes", { de: MOI }).catch(() => undefined);
@@ -231,9 +239,10 @@ export async function chargerListe(lieu: Lieu, suite = false): Promise<Resume[]>
     const actuels = memeGeneration ? (etat.listes[cle]?.messages ?? []) : [];
     const recus = completer(page, memeGeneration ? connus : new Map());
     const vus = new Set(recus.map((m) => m.uid));
-    // En relisant le début, un message connu de cette tranche et absent de la réponse a quitté le dossier.
+    // En relisant le début, un message connu de cette tranche et absent de la réponse a quitté le dossier ;
+    // si tout le dossier tient dans la réponse, c'est vrai de tous.
     const plancher = recus.length ? Math.min(...vus) : 0;
-    const gardes = actuels.filter((m) => !vus.has(m.uid) && (suite || (recus.length > 0 && m.uid < plancher)));
+    const gardes = actuels.filter((m) => !vus.has(m.uid) && (suite || (!page.fin && recus.length > 0 && m.uid < plancher)));
     const enVol = departs.get(cle);
     const messages = [...recus, ...gardes].filter((m) => !enVol?.has(m.uid)).sort(parDate);
     poserListe(cle, { generation: page.generation, total: page.total, messages, fin: suite ? Boolean(page.fin) || recus.length === 0 : Boolean(page.fin) || (Boolean(memeGeneration && avant?.fin) && gardes.length > 0), charge: false });
@@ -242,6 +251,12 @@ export async function chargerListe(lieu: Lieu, suite = false): Promise<Resume[]>
     poserListe(cle, { charge: false, erreur: lireErreur(e) });
     throw e;
   }
+}
+
+/** Relit la liste affichée ; si une lecture est en route, une autre la suit : elle a pu partir avant le changement. */
+function relire(lieu: Lieu) {
+  if (etat.listes[cleLieu(lieu)]?.charge) window.setTimeout(() => relire(lieu), 300);
+  else void chargerListe(lieu).catch(() => undefined);
 }
 
 /** Ouvre un dossier : la liste gardée en mémoire s'affiche aussitôt, puis se met à jour. */
@@ -265,9 +280,10 @@ export async function ouvrirCompte(id: string, vers?: Lieu | null) {
   if (vers === null) return;
   const d = (vers?.compte === id ? etat.dossiers[id]?.find((x) => x.nom === vers.dossier && x.ouvrable) : undefined) ?? dossierDuRole(id, "reception") ?? etat.dossiers[id]?.find((x) => x.ouvrable);
   if (d) {
+    // L'onglet ouvert entre-temps (un message qu'on écrit) reste sous les yeux.
     const actif = etat.actif;
     ouvrirDossier({ compte: id, dossier: d.nom });
-    if (vers) poser({ actif });
+    poser({ actif });
   }
 }
 
@@ -375,6 +391,13 @@ export function ouvrirAdresse(r: Repere) {
     },
   );
 }
+/** Un onglet d'écriture ; son titre suit l'objet du message. */
+export function ouvrirRedaction(id: string, compte: string, objet: string, devant = true) {
+  const o: Onglet = { id, redaction: id, compte, dossier: "", generation: 0, uid: 0, objet };
+  poser({ onglets: etat.onglets.some((x) => x.id === id) ? etat.onglets.map((x) => (x.id === id ? o : x)) : [...etat.onglets, o], ...(devant ? { actif: id } : {}) });
+}
+export const nommerRedaction = (id: string, compte: string, objet: string) => poser({ onglets: etat.onglets.map((x) => (x.id === id ? { ...x, compte, objet } : x)) });
+export const etatMail = lire;
 export const activer = (id: string) => poser({ actif: id });
 export function fermerOnglet(id: string) {
   const i = etat.onglets.findIndex((o) => o.id === id);
@@ -574,10 +597,12 @@ export function installerEcoute() {
   void ecouter<ChangementMail>("mail-change", (c) => {
     if (c.drapeau) changerMessages(c, c.uids, poserDrapeau(c.drapeau, Boolean(c.oui)));
     else if (c.vers) {
+      // 0.104.0 : un envoi ou un brouillon arrive dans un dossier ; ses compteurs changent.
+      if (!c.dossier) recompter(c.compte, [c.vers]);
       if (c.uids.length) changerMessages(c, c.uids, () => null);
       // Le dossier d'arrivée, s'il est en mémoire, se relira à sa prochaine ouverture ; s'il est affiché, tout de suite.
       const arrivee = { compte: c.compte, dossier: c.vers };
-      if (etat.ici && cleLieu(etat.ici) === cleLieu(arrivee)) void chargerListe(arrivee).catch(() => undefined);
+      if (etat.ici && cleLieu(etat.ici) === cleLieu(arrivee)) relire(arrivee);
     }
   });
   void ecouter<{ de: string; compte: string; l: { nom: string; total: number; nonLus: number }[] }>("mail-compteurs", ({ de, compte, l }) => {

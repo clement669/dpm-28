@@ -13,6 +13,7 @@
 //  - les numéros des messages ne valent que pour une génération du dossier (UIDVALIDITY) : si le serveur l'a
 //    renouvelée, l'opération est refusée plutôt que de toucher un autre message.
 
+use crate::envoi_mail;
 use crate::courriel::{self, Arret, Canal};
 use crate::reseau::Reseau;
 use async_imap::error::Error as ErreurImap;
@@ -114,12 +115,14 @@ pub enum Operation {
     /// Annuler un déplacement : les messages, retrouvés par leur identifiant propre, reviennent à leur place.
     Ramener { dossier: String, vers: String, identifiants: Vec<String> },
     CreerDossier { nom: String },
+    /// Un brouillon remplacé ou envoyé : effacé pour de bon, et seulement s'il est bien marqué « brouillon ».
+    EffacerBrouillon { dossier: String, identifiant: String },
 }
 
 impl Operation {
     /// Peut-on la refaire sans risque si la connexion a lâché en route ?
     fn repetable(&self) -> bool {
-        !matches!(self, Operation::Deplacer { .. } | Operation::Ramener { .. } | Operation::CreerDossier { .. })
+        !matches!(self, Operation::Deplacer { .. } | Operation::Ramener { .. } | Operation::CreerDossier { .. } | Operation::EffacerBrouillon { .. })
     }
 }
 
@@ -313,6 +316,19 @@ impl<T: AsyncRead + AsyncWrite + Unpin + Debug + Send> Connexion<T> {
                 }
                 Ok(json!(uids.len()))
             }
+            Operation::EffacerBrouillon { dossier, identifiant } => {
+                if identifiant.is_empty() || !identifiant.is_ascii() || identifiant.chars().any(char::is_control) || !self.sait("UIDPLUS") {
+                    return Ok(json!(0));
+                }
+                self.ouvrir(dossier).await?;
+                let uids: Vec<u32> = self.session.uid_search(format!("DRAFT HEADER Message-ID {}", entre_guillemets(identifiant))).await?.into_iter().collect();
+                if !uids.is_empty() {
+                    let s = suite(&uids);
+                    let _: Vec<Fetch> = self.session.uid_store(&s, "+FLAGS.SILENT (\\Deleted)").await?.try_collect().await?;
+                    let _: Vec<u32> = self.session.uid_expunge(&s).await?.try_collect().await?;
+                }
+                Ok(json!(uids.len()))
+            }
             Operation::CreerDossier { nom } => {
                 self.session.create(nom).await?;
                 // Certains serveurs ne montrent que les dossiers « abonnés » dans les autres logiciels.
@@ -358,6 +374,12 @@ impl<T: AsyncRead + AsyncWrite + Unpin + Debug + Send> Connexion<T> {
         self.exiger(dossier, generation).await?;
         let l: Vec<Fetch> = self.session.uid_fetch(uid.to_string(), "(UID BODY.PEEK[])").await?.try_collect().await?;
         l.iter().find(|f| f.uid == Some(uid)).and_then(|f| f.body()).map(<[u8]>::to_vec).ok_or_else(|| Echec::new("absent", "ce message n'est plus dans ce dossier"))
+    }
+
+    /// Dépose un message dans un dossier : la copie d'un envoi, ou un brouillon.
+    async fn deposer(&mut self, dossier: &str, drapeaux: &str, message: &[u8]) -> Resultat<()> {
+        self.session.append(dossier, Some(drapeaux), None, message).await?;
+        Ok(())
     }
 
     /// La connexion répond-elle encore ? Les annonces reçues entre-temps ne servent pas : je les vide.
@@ -471,6 +493,9 @@ pub async fn mail_operation(app: tauri::AppHandle, fenetre: tauri::Window, compt
         Operation::Ramener { dossier, vers, .. } => {
             let _ = app.emit("mail-change", json!({ "de": de, "compte": compte, "dossier": dossier, "uids": [], "vers": vers }));
         }
+        Operation::EffacerBrouillon { dossier, .. } => {
+            let _ = app.emit("mail-change", json!({ "de": de, "compte": compte, "dossier": "", "uids": [], "vers": dossier }));
+        }
         _ => {}
     }
     Ok(v)
@@ -481,6 +506,61 @@ pub async fn mail_operation(app: tauri::AppHandle, fenetre: tauri::Window, compt
 pub async fn mail_message(compte: String, dossier: String, generation: u32, uid: u32, boites: tauri::State<'_, Boites>, reseau: tauri::State<'_, Reseau>) -> Result<tauri::ipc::Response, String> {
     let r: Resultat<Vec<u8>> = async { mener!(boites, &reseau, &compte, true, DELAI_MESSAGE, c => c.message(&dossier, generation, uid)) }.await;
     Ok(tauri::ipc::Response::new(r?))
+}
+
+/// Un en-tête de la demande, encodé comme dans une adresse (« %C3%A9 ») par l'interface.
+fn entete(request: &tauri::ipc::Request<'_>, nom: &str) -> String {
+    let brut = request.headers().get(nom).and_then(|v| v.to_str().ok()).unwrap_or("").as_bytes().to_vec();
+    let mut o = Vec::with_capacity(brut.len());
+    let mut i = 0;
+    while i < brut.len() {
+        let hexa = (brut[i] == b'%').then(|| brut.get(i + 1..i + 3).and_then(|h| std::str::from_utf8(h).ok()).and_then(|h| u8::from_str_radix(h, 16).ok())).flatten();
+        o.push(hexa.unwrap_or(brut[i]));
+        i += if hexa.is_some() { 3 } else { 1 };
+    }
+    String::from_utf8_lossy(&o).into_owned()
+}
+
+fn corps_recu(request: &tauri::ipc::Request<'_>) -> Result<Vec<u8>, String> {
+    match request.body() {
+        tauri::ipc::InvokeBody::Raw(o) if !o.is_empty() => Ok(o.clone()),
+        _ => Err("message non reçu".into()),
+    }
+}
+
+/// §POSTE-BOITE-MAIL-ENVOYER — Envoie le message reçu (§POSTE-BOITE-MAIL-ENVOI), puis en garde la copie dans
+/// « Envoyés ». Rend faux si le message est parti mais que la copie n'a pas pu être rangée.
+#[tauri::command]
+pub async fn mail_envoyer(app: tauri::AppHandle, fenetre: tauri::Window, request: tauri::ipc::Request<'_>, boites: tauri::State<'_, Boites>, reseau: tauri::State<'_, Reseau>) -> Result<bool, String> {
+    let message = corps_recu(&request)?;
+    let (compte, envoyes) = (entete(&request, "x-compte"), entete(&request, "x-dossier"));
+    let vers: Vec<String> = entete(&request, "x-vers").split(',').map(|a| a.trim().to_string()).filter(|a| !a.is_empty()).collect();
+    let c = courriel::compte(&compte)?;
+    let secret = courriel::mot_de_passe(&compte).ok_or("[secret] mot de passe manquant")?;
+    if c.envoi_hote.is_empty() {
+        return Err("[serveur] ce compte n'a pas de serveur d'envoi".into());
+    }
+    let proxy = reseau.chemin(&format!("https://{}:{}", c.envoi_hote, c.envoi_port)).await.proxy;
+    let depart = envoi_mail::Depart { identifiant: &c.identifiant, secret: &secret, de: &c.adresse, vers: &vers, message: &message };
+    envoi_mail::envoyer(&c.envoi_hote, c.envoi_port, proxy, &depart).await?;
+    // Parti : plus rien, ensuite, ne doit ressembler à un échec d'envoi.
+    if envoyes.is_empty() {
+        return Ok(false);
+    }
+    let copie: Resultat<()> = async { mener!(boites, &reseau, &compte, false, DELAI_MESSAGE, x => x.deposer(&envoyes, "(\\Seen)", &message)) }.await;
+    let _ = app.emit("mail-change", json!({ "de": fenetre.label(), "compte": compte, "dossier": "", "uids": [], "vers": envoyes }));
+    Ok(copie.is_ok())
+}
+
+/// Dépose un brouillon dans le dossier voulu.
+#[tauri::command]
+pub async fn mail_deposer(app: tauri::AppHandle, fenetre: tauri::Window, request: tauri::ipc::Request<'_>, boites: tauri::State<'_, Boites>, reseau: tauri::State<'_, Reseau>) -> Result<(), String> {
+    let message = corps_recu(&request)?;
+    let (compte, dossier) = (entete(&request, "x-compte"), entete(&request, "x-dossier"));
+    let r: Resultat<()> = async { mener!(boites, &reseau, &compte, false, DELAI_MESSAGE, x => x.deposer(&dossier, "(\\Draft \\Seen)", &message)) }.await;
+    r?;
+    let _ = app.emit("mail-change", json!({ "de": fenetre.label(), "compte": compte, "dossier": "", "uids": [], "vers": dossier }));
+    Ok(())
 }
 
 #[cfg(test)]
@@ -620,6 +700,12 @@ mod tests {
         let ramenes = c.faire(&Operation::Ramener { dossier: "Essai".into(), vers: "INBOX".into(), identifiants: vec![identifiant] }).await.unwrap();
         assert_eq!(ramenes, 1);
         assert_eq!(c.faire(&liste(1)).await.unwrap()["total"].as_u64().unwrap(), avant + 1);
+        // Un brouillon déposé, puis effacé ; un message ordinaire du même dossier, lui, ne s'efface pas ainsi.
+        c.deposer("Essai", "(\\Draft \\Seen)", b"Message-ID: <brouillon@banc.example>\r\nSubject: B\r\n\r\ntexte\r\n").await.unwrap();
+        c.deposer("Essai", "(\\Seen)", b"Message-ID: <garde@banc.example>\r\nSubject: G\r\n\r\ntexte\r\n").await.unwrap();
+        for (id, n) in [("<brouillon@banc.example>", 1), ("<garde@banc.example>", 0)] {
+            assert_eq!(c.faire(&Operation::EffacerBrouillon { dossier: "Essai".into(), identifiant: id.into() }).await.unwrap(), n, "{id}");
+        }
         assert!(c.vivante().await);
     }
 }
