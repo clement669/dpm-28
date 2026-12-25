@@ -14,7 +14,7 @@ import { assorties, BLANC, contraste } from "./couleurs";
 import { complet, estDate, montrer } from "./formats";
 import { fixer, Guide, guider, ecrirePointee, relire } from "./guide";
 import { depuisFrancais, erreurFr, versFrancais } from "./jetons";
-import { Cellule, CritereFiltre, Dim, estErreur, etendue, Feuille, MiseEnForme, nomLibre, Rabat, RegleMfc, Style, TableauNomme, Validation } from "./modele";
+import { Cellule, CritereFiltre, Dim, estErreur, etendue, Feuille, Graphique, MiseEnForme, nomLibre, Rabat, RegleMfc, Style, TableauNomme, Validation } from "./modele";
 import { Allure, allureDe, Bords, estColonnes, estLignes, Op } from "./operations";
 import { aDesTitres, avecFusions, fusionEn, pleine, region, sansTotal, sauter, utile, valeurDe } from "./parcourir";
 import { Colle, coller, Copie, copier, FaconColler } from "./pressePapiers";
@@ -27,6 +27,7 @@ import { accorder, accroche, agrandir, ajouterLignes, basculerTotaux, choisirTot
 import { rabatEn, refusRabat } from "./rabats";
 import { corps, enAdresses } from "./tableaux";
 import type { Verifiee } from "./assistant";
+import { proposerGraphique } from "./graphique";
 import { Comprise, comprendre, Lecture } from "./francais";
 import { aCote, Nettoyage, Suspecte, Zone, zoneDe } from "./verifier";
 import type { Fiche } from "../annuaire";
@@ -263,6 +264,7 @@ export class Session {
 
   // ————— Choisir
   choisir(x: Case, etendre = false, ajouter = false): void {
+    this.graphiqueChoisi = null;
     const y = { l: borner(x.l, LIGNES_MAX - 1), c: borner(x.c, COLONNES_MAX - 1) };
     this.retour = null;
     if (ajouter && !etendre) this.autres = [...this.autres, this.plage];
@@ -279,6 +281,7 @@ export class Session {
     this.changer();
   }
   choisirPlage(p: Plage): void {
+    this.graphiqueChoisi = null;
     if (p.c1 === p.c2) this.montrerRabat(p.c1);
     this.garder = null;
     this.autres = [];
@@ -361,6 +364,7 @@ export class Session {
     }
   }
   aller(f: string, x?: Case): void {
+    this.graphiqueChoisi = null;
     this.garder = null;
     if (f !== this.feuille && this.a.feuille(f)) {
       this.lieux.set(this.feuille, { ancre: this.ancre, tete: this.tete });
@@ -1050,6 +1054,39 @@ export class Session {
     this.plies.set(r.id, false);
     this.surPlis?.();
   }
+  // ————— Graphiques
+  /** Le graphique choisi sur la feuille, à l'écran. */
+  graphiqueChoisi: string | null = null;
+  get graphique(): Graphique | undefined {
+    return this.graphiqueChoisi ? this.f.graphiques?.find((x) => x.id === this.graphiqueChoisi) : undefined;
+  }
+  choisirGraphique(id: string | null): void {
+    if (this.graphiqueChoisi === id) return;
+    this.graphiqueChoisi = id;
+    this.changer();
+  }
+  /** §CLASSEUR-SESSION-GRAPHIQUE — Un graphique de la sélection ; vrai s'il est posé. */
+  creerGraphique(): boolean {
+    if (this.lectureSeule || !this.valider()) return false;
+    const g = proposerGraphique(this.f, this.plage, this.ancre.l, this.ancre.c, `g${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`);
+    if (typeof g === "string") return this.dire(g, "info"), false;
+    this.graphiqueChoisi = g.id;
+    this.faire([{ o: "prop", f: this.feuille, v: { graphiques: [...(this.f.graphiques ?? []), g] } }], "Graphique ajouté");
+    return true;
+  }
+  reglerGraphique(id: string, v: Partial<Graphique>, quoi = "Graphique modifié"): void {
+    const gs = this.f.graphiques;
+    if (!gs?.some((x) => x.id === id)) return;
+    // Un réglage remis à « rien » s'en va : le classeur ne garde que ce qui compte.
+    const net = (x: Graphique) => Object.fromEntries(Object.entries({ ...x, ...v }).filter(([, y]) => y !== undefined)) as unknown as Graphique;
+    this.faire([{ o: "prop", f: this.feuille, v: { graphiques: gs.map((x) => (x.id === id ? net(x) : x)) } }], quoi);
+  }
+  retirerGraphique(id: string): void {
+    const reste = this.f.graphiques?.filter((x) => x.id !== id) ?? [];
+    this.graphiqueChoisi = null;
+    this.faire([{ o: "prop", f: this.feuille, v: { graphiques: reste.length ? reste : null } }], "Graphique retiré");
+  }
+
   /** Le rabat qu'on est en train de nommer, à l'écran. */
   aNommer: string | null = null;
   /** Range les colonnes choisies sous un rabat, qu'on nomme aussitôt. */

@@ -14,6 +14,7 @@ import { NUMERO_DU_FORMAT } from "./formatsNumeros";
 import { versRegleFichier } from "./cocher";
 import { versFichier } from "./jetons";
 import { allureDuStyle, pourFichier } from "./objetTableau";
+import { NSD, xmlAncre, xmlGraphique } from "./ecrireGraphique";
 import { marqueDe } from "./rabats";
 import { Cellule, Classeur, CritereFiltre, Dim, estErreur, Feuille, RegleMfc, Style, TableauNomme, Trait, Valeur } from "./modele";
 import { adresse, colonneDe, ecrirePlage, lettres, ligneDe, Plage } from "./refs";
@@ -291,6 +292,9 @@ class Origine {
     this.copier(d);
     return d;
   }
+  /** Le contenu d'un dessin repris et ses liens, pour y ajouter les graphiques faits ici. */
+  lire = (chemin: string) => ({ xml: strFromU8(this.fichiers[chemin]), liens: this.fichiers[liensDe(chemin)] ? strFromU8(this.fichiers[liensDe(chemin)]) : null });
+  existe = (chemin: string) => Boolean(this.archive[chemin]);
   theme(): string | null {
     const t = Object.keys(this.archive).find((n) => /^xl\/theme\/theme\d*\.xml$/.test(n));
     if (t) this.copier(t);
@@ -317,10 +321,35 @@ export function ecrireXlsx(cl: Classeur, o: OptionsXlsx = {}): Uint8Array {
   let nTableaux = 0;
   let nRabats = 0;
   let nNotes = 0;
+  let nGraphiques = 0;
+  /** §CLASSEUR-ECRIRE-GRAPHIQUES — Les graphiques faits ici, en vrais graphiques d'Excel, avec ceux du fichier d'origine. */
+  const poserGraphiques = (f: Feuille, repris: string | null): string | null => {
+    if (!f.graphiques?.length) return repris;
+    const ancien = repris ? origine.lire(repris) : null;
+    const ancres: string[] = [];
+    const liens: string[] = [];
+    for (const g of f.graphiques) {
+      // Un classeur déjà passé par l'outil a ses propres « chartDpm » : on prend le premier numéro libre.
+      do nGraphiques++; while (origine.existe(`xl/charts/chartDpm${nGraphiques}.xml`));
+      const n = nGraphiques;
+      fichiers[`xl/charts/chartDpm${n}.xml`] = strToU8(xmlGraphique(f, g));
+      types.push([`xl/charts/chartDpm${n}.xml`, "application/vnd.openxmlformats-officedocument.drawingml.chart+xml"]);
+      liens.push(`<Relationship Id="rIdDpm${n}" Type="${NSR}/chart" Target="/xl/charts/chartDpm${n}.xml"/>`);
+      ancres.push(xmlAncre(g, `rIdDpm${n}`, 9000 + n));
+    }
+    const chemin = repris ?? `xl/drawings/dessinDpm${nGraphiques}.xml`;
+    const fin = /<\/((?:\w+:)?)wsDr>\s*$/;
+    const complet = ancien && fin.test(ancien.xml);
+    if (ancien && !complet) return repris;
+    fichiers[chemin] = strToU8(ancien ? ancien.xml.replace(fin, (x) => ancres.join("") + x) : `${ENTETE}<xdr:wsDr xmlns:xdr="${NSD}/spreadsheetDrawing">${ancres.join("")}</xdr:wsDr>`);
+    fichiers[liensDe(chemin)] = strToU8(ancien?.liens ? ancien.liens.replace(/<\/Relationships>\s*$/, (x) => liens.join("") + x).replace(/<Relationships([^>]*)\/>\s*$/, (_, a: string) => `<Relationships${a}>${liens.join("")}</Relationships>`) : `${ENTETE}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${liens.join("")}</Relationships>`);
+    if (!repris) types.push([chemin, "application/vnd.openxmlformats-officedocument.drawing+xml"]);
+    return chemin;
+  };
   cl.feuilles.forEach((f, i) => {
     const chemin = `xl/worksheets/sheet${i + 1}.xml`;
     const liens = new Liens();
-    const dessin = origine.dessin(f.origine);
+    const dessin = poserGraphiques(f, origine.dessin(f.origine));
     const dessinXml = dessin ? `<drawing r:id="${liens.ajouter("drawing", `/${dessin}`)}"/>` : "";
     const notes = notesDe(f);
     let notesXml = "";

@@ -15,6 +15,7 @@ import { entreesRabat } from "./Rabats";
 import { BarreFormule } from "./BarreFormule";
 import { ApercuEcole, OngletEcoles, VoletEcoles } from "./Ecoles";
 import { VoletAlbert } from "./Albert";
+import { VoletGraphique } from "./Graphique";
 import { VoletVerifier } from "./Verifier";
 import { ChoixListe, FenetreTri, FiltreColonne, NoteCase } from "./Bulles";
 import { Curseur, Grille, PriseGrille } from "./Grille";
@@ -112,7 +113,7 @@ export function Tableur({ s, titre, plein, moi, curseurs, eclairs, volet, onVole
     if (f === "tri") return setTri(true);
     onVoletFerme?.();
     setEcole(null);
-    setCote(cote === f ? null : f);
+    setCote(cote === f && f !== "graphique" ? null : f);
   };
   const recherche = () => {
     if (!s.valider()) return;
@@ -176,6 +177,7 @@ export function Tableur({ s, titre, plein, moi, curseurs, eclairs, volet, onVole
       null,
       { libelle: s.active?.note ? "Modifier la note" : "Ajouter une note", icone: "fr-icon-chat-3-line", touche: "Maj F2", action: ouvrirNote },
       ...(s.objet ? [] : [{ libelle: "Mettre en tableau", icone: "fr-icon-table-2", inactive: s.entier === "tout", action: () => s.creerTableau() } as Entree]),
+      { libelle: "Graphique", icone: "fr-icon-bar-chart-box-line", inactive: s.entier === "tout", action: () => { if (s.creerGraphique()) ouvrir("graphique"); } },
       ...entreesCocher(s),
       { libelle: "Annuaire des écoles…", icone: "fr-icon-building-line", action: () => { onVoletFerme?.(); setEcole(typeof s.active?.v === "string" && UAI.test(s.active.v.trim()) ? "une" : null); setCote("ecoles"); } },
       { libelle: "Résumer et vérifier…", icone: "fr-icon-line-chart-line", action: () => ouvrir("verifier") },
@@ -193,12 +195,13 @@ export function Tableur({ s, titre, plein, moi, curseurs, eclairs, volet, onVole
       <RubanTableur s={s} prise={prise} onOuvrir={ouvrir} onRecherche={recherche} />
       <BarreFormule s={s} prise={prise} onFonctions={() => ouvrir("fonctions")} />
       <div className="tableur__milieu" ref={milieu}>
-        <Grille ref={prise} s={s} version={version} zoom={zoom} curseurs={curseurs} eclairs={eclairs} onMenu={setMenu} onFiltre={(c, a, t) => setFiltre({ c, ancre: a, tableau: t })} onChoix={setChoix} onNote={ouvrirNote} onRecherche={recherche} onImprimer={imprimer} />
+        <Grille ref={prise} s={s} version={version} zoom={zoom} curseurs={curseurs} eclairs={eclairs} onMenu={setMenu} onFiltre={(c, a, t) => setFiltre({ c, ancre: a, tableau: t })} onChoix={setChoix} onNote={ouvrirNote} onRecherche={recherche} onImprimer={imprimer} onGraphique={() => { onVoletFerme?.(); setCote("graphique"); }} />
         {volet ?? (cote === "recherche" ? <VoletRecherche s={s} version={version} onFermer={fermerCote} />
           : cote === "fonctions" ? <VoletFonctions s={s} prise={prise} onFermer={fermerCote} />
           : cote === "ecoles" ? <VoletEcoles key={ecole ?? ""} s={s} version={version} prise={prise} depart={ecole} onFermer={fermerCote} />
           : cote === "verifier" ? <VoletVerifier s={s} version={version} prise={prise} onFermer={fermerCote} />
           : cote === "albert" ? <VoletAlbert s={s} version={version} prise={prise} onFermer={fermerCote} />
+          : cote === "graphique" ? <VoletGraphique s={s} version={version} prise={prise} onFermer={fermerCote} />
           : cote === "liste" ? <VoletSaisie s={s} onFermer={fermerCote} />
           : cote === "regles" ? <VoletRegles s={s} onFermer={fermerCote} /> : null)}
         <ApercuEcole s={s} prise={prise} zone={milieu} />

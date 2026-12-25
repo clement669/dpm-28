@@ -117,6 +117,21 @@ Dans le logiciel pour Windows, **IA**, dans le ruban (ou **Ctrl J**), ouvre une 
 
 Il faut une [clé Albert](aide:installer#albert). Sans elle, l'outil comprend déjà des [phrases simples](aide:calculer#formules).
 
+## Graphiques {#graphiques}
+
+1. Placez-vous dans la colonne à montrer.
+2. Cliquez sur le petit graphique du ruban, ou clic droit puis **Graphique**.
+3. L'outil choisit le genre, les noms et les valeurs. Corrigez dans le volet de droite : chaque réglage se voit aussitôt.
+
+![Un graphique et son volet de réglages](captures/calculer-graphique.png)
+
+- **Lignes qui portent le même nom** : additionnées, en moyenne ou comptées. Une colonne de communes donne ainsi une barre par commune, sans formule.
+- **Déplacer** : tirez le graphique. **Agrandir** : tirez son coin bleu. **Régler** : double-cliquez. **Supprimer** : touche Suppr.
+- **Copier l'image** : à coller dans un document, un courriel ou une présentation. C'est une photo : elle ne changera plus.
+- Le graphique suit les chiffres, le filtre et les lignes ajoutées au tableau. Dans Excel, il devient un vrai graphique, que l'on peut modifier.
+
+Deux valeurs d'ordres de grandeur différents, comme des élèves et des classes, se lisent mieux sur deux graphiques.
+
 ## Rabats {#rabats}
 
 Un rabat range des colonnes voisines sous un bouton, pour les montrer ou les cacher d'un clic. Choisissez les colonnes, puis clic droit, **Ranger ces colonnes sous un rabat**, et donnez un nom (« Données élèves »). Sans nom, le bouton porte juste un **+**.
@@ -205,12 +220,12 @@ Le lien suit ses cases, même si vous insérez des lignes au-dessus ou renommez 
 
 ## Télécharger {#telecharger}
 
-Le bouton **Fichier** donne le classeur en **Excel**, en **LibreOffice** (.ods), ou la feuille affichée en texte (**.csv**). Les images et les graphiques du fichier importé ne se voient pas dans l'outil, mais ils reviennent dans l'Excel téléchargé. Le même menu rend aussi le fichier d'origine, duplique le classeur, en fait un modèle, ou le retire de la liste (rien n'est effacé).
+Le bouton **Fichier** donne le classeur en **Excel**, en **LibreOffice** (.ods), ou la feuille affichée en texte (**.csv**). Les images et les graphiques du fichier importé ne se voient pas dans l'outil, mais ils reviennent dans l'Excel téléchargé. Les graphiques faits ici partent dans l'Excel, pas dans le .ods. Le même menu rend aussi le fichier d'origine, duplique le classeur, en fait un modèle, ou le retire de la liste (rien n'est effacé).
 
 ## Ses limites {#limites}
 
 - Jusqu'à 50 000 cases remplies environ, la feuille reste fluide ; au-delà, Excel est plus à l'aise.
-- Les macros, les tableaux croisés dynamiques et la création de graphiques n'existent pas ici.
+- Les macros, et les tableaux croisés dynamiques n'existent pas ici. Pour regrouper des lignes, un graphique ou **SOMME.SI.ENS** font souvent l'affaire.
 
 ## Les raccourcis {#raccourcis}
 

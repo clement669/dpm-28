@@ -102,6 +102,13 @@ async def calculer(page, w, aller, capturer):
     await capturer("calculer-francais")
     await page.keyboard.press("Escape")
     await page.keyboard.press("Escape")
+    # 0.119.0 : un graphique tout fait, avec son volet.
+    await va("E5")
+    await w.get_by_role("button", name="Ajouter un graphique").click()
+    await w.locator(".graphique").wait_for()
+    await capturer("calculer-graphique")
+    await w.locator(".graphique").press("Delete")
+    await w.locator(".volet-tableur__tete button").click()
     for a, t in (("C4", "ÉCOLE DU BOURG"), ("F6", "'5"), ("G8", "25,1")):
         await va(a)
         await page.keyboard.type(t)

@@ -9,6 +9,7 @@
  * Le texte de la ligne des titres et le nom des colonnes sont toujours les mêmes (`accorder`) : Excel déclare
  * abîmé un fichier où ils diffèrent.
  */
+import { deplacerColonnes } from "./graphique";
 import { FAMILLES } from "./couleurs";
 import { montrer } from "./formats";
 import { jetons, recoller, recopier } from "./jetons";
@@ -510,6 +511,7 @@ export function deplacerColonne(cl: Classeur, f: Feuille, de: number, vers: numb
       const rangs = Array.from({ length: r.c2 - r.c1 + 1 }, (_, i) => r.c1 + i).filter((c) => c !== de).map(place);
       return { ...r, c1: Math.min(...rangs), c2: Math.max(...rangs) };
     });
+  if (f.graphiques?.length) v.graphiques = deplacerColonnes(f.graphiques, z, place);
   if (Object.keys(v).length) gestes.push({ o: "prop", f: f.id, v });
   // Une largeur appartient à la colonne : elle voyage si rien d'autre que ce qui bouge n'occupe ces colonnes.
   const dims: [number, Dim | null][] = [];

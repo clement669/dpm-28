@@ -6,6 +6,15 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.119.0 — Calculer : les graphiques (25 décembre 2026)
+
+- **Graphique**, dans le ruban et au clic droit : colonnes, barres, courbe ou secteurs. L'outil choisit seul le genre, les
+  noms et les valeurs ; il additionne, compte ou fait la moyenne des lignes de même nom. §CLASSEUR-GRAPHIQUE,
+  §TABLEUR-GRAPHIQUE
+- Le graphique suit les chiffres, le filtre, les lignes et les colonnes. Il se déplace, s'imprime et se copie en image.
+- Dans le fichier Excel, c'est un vrai graphique, modifiable. §CLASSEUR-ECRIRE-GRAPHIQUE
+- Logiciel pour Windows : 0.14.61. Rien à faire dans Grist.
+
 ## 0.118.0 — Calculer : demander une formule à Albert (25 décembre 2026)
 
 - **IA**, dans le ruban du tableur (Ctrl J) : on décrit ce qu'on veut, Albert propose une formule faite avec les

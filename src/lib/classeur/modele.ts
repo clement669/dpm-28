@@ -134,6 +134,37 @@ export interface Rabat {
   plie?: true;
 }
 
+/** 0.119.0 : un graphique posé sur la feuille (§CLASSEUR-GRAPHIQUE). */
+export interface Graphique {
+  id: string;
+  genre: "colonnes" | "barres" | "courbe" | "secteurs";
+  /** Les lignes de données, et la ligne des titres (-1 : aucune). */
+  l1: number;
+  l2: number;
+  tete: number;
+  /** Les lignes sont celles du tableau où il puise, même quand il grandit. */
+  suit?: true;
+  /** La colonne des étiquettes (-1 : le numéro de la ligne). */
+  cat: number;
+  /** Les colonnes de valeurs, chacune avec sa teinte, qu'elle garde. */
+  series: { c: number; t: number }[];
+  /** Une seule ligne par étiquette : total, moyenne ou nombre de lignes. */
+  grouper?: "somme" | "moyenne" | "nombre";
+  tri?: "desc" | "asc";
+  empile?: true;
+  /** Le nombre écrit sur chaque barre ou point. */
+  valeurs?: true;
+  /** Sans titre choisi, l'outil l'écrit d'après les colonnes. */
+  titre?: string;
+  /** Le coin haut gauche : une case, puis un décalage ; la taille, en pixels à 100 %. */
+  l: number;
+  c: number;
+  dx: number;
+  dy: number;
+  w: number;
+  h: number;
+}
+
 /** Une règle de saisie : liste déroulante, nombre borné, date… */
 export interface Validation {
   plages: Plage[];
@@ -193,6 +224,7 @@ export interface Feuille {
   fusions: Plage[];
   tableaux: TableauNomme[];
   rabats?: Rabat[];
+  graphiques?: Graphique[];
   valid: Validation[];
   mfc: MiseEnForme[];
   figer?: { l: number; c: number };

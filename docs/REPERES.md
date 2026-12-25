@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1541 repères, en 168 domaines.
+1556 repères, en 168 domaines.
 
 ## ACADEMIE
 
@@ -171,6 +171,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BANC-CALCULER-DOCUMENT` | Un tableau du tableur dans Rédiger (version 0.117.0) : nouveau document lié, avis et mise à | `outils/banc/essai_calculer_document.py` |
 | `§BANC-CALCULER-ECOLES` | L'annuaire dans le tableur (version 0.115.0) : liste selon des critères, colonnes complétées, | `outils/banc/essai_calculer_ecoles.py` |
 | `§BANC-CALCULER-GESTES` | Le lot « gestes du quotidien » du tableur (version 0.113.0) : couleurs assorties, bordures, | `outils/banc/essai_calculer_gestes.py` |
+| `§BANC-CALCULER-GRAPHIQUE` | Les graphiques du tableur (version 0.119.0). | `outils/banc/essai_calculer_graphique.py` |
 | `§BANC-CALCULER-TABLEAUX` | Les tableaux et les rabats du tableur (version 0.114.0) : proposition en un clic, réglages, | `outils/banc/essai_calculer_tableaux.py` |
 | `§BANC-CALCULER-VERIFIER` | Formules en français courant et volet « Résumer et vérifier » (version 0.116.0). | `outils/banc/essai_calculer_verifier.py` |
 | `§BANC-CAMPAGNES` | Essai de la version 0.91.0 (§CAMPAGNES) : la campagne fictive du dossier « Enquête | `outils/banc/essai_campagnes.py` |
@@ -465,6 +466,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CLASSEUR-ECOLES-COMPLETER` | Les établissements qu'on reconnaît autour de cette case, ligne par ligne ; null s'il n'y en a aucun. | `src/lib/classeur/ecoles.ts` |
 | `§CLASSEUR-ECOLES-INSERER` | La liste, en tableau, à partir d'une case. `f` peut être une feuille qui vient d'être créée. | `src/lib/classeur/ecoles.ts` |
 | `§CLASSEUR-ECRIRE-DESSINS` | Les images, formes et graphiques du fichier d'origine, recopiés sans y toucher. | `src/lib/classeur/ecrireXlsx.ts` |
+| `§CLASSEUR-ECRIRE-GRAPHIQUE` | Version 0.119.0 : un graphique de l'outil, écrit en graphique d'Excel. Il reste relié à | `src/lib/classeur/ecrireGraphique.ts` |
+| `§CLASSEUR-ECRIRE-GRAPHIQUES` | Les graphiques faits ici, en vrais graphiques d'Excel, avec ceux du fichier d'origine. | `src/lib/classeur/ecrireXlsx.ts` |
 | `§CLASSEUR-ECRIRE-ODS` | Version 0.110.0 : un classeur de l'outil → un fichier OpenDocument (.ods), pour | `src/lib/classeur/ecrireOds.ts` |
 | `§CLASSEUR-ECRIRE-ODS-FORMATS` | Un format d'affichage, dans les mots de la norme. | `src/lib/classeur/ecrireOds.ts` |
 | `§CLASSEUR-ECRIRE-XLSX` | Version 0.110.0 : un classeur de l'outil → un fichier Excel (.xlsx), formules et mise | `src/lib/classeur/ecrireXlsx.ts` |
@@ -476,6 +479,10 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CLASSEUR-FORMATS-NUMEROS` | Version 0.110.0 : les formats qu'Excel désigne par un numéro, sans les écrire dans | `src/lib/classeur/formatsNumeros.ts` |
 | `§CLASSEUR-FRANCAIS` | Version 0.116.0 : « = moyenne CM2 si commune = Dreux », compris et réécrit en vraie formule. | `src/lib/classeur/francais.ts` |
 | `§CLASSEUR-FRANCAIS-LIRE` | Ce que veut dire ce texte ; null si ce n'est pas du français courant. | `src/lib/classeur/francais.ts` |
+| `§CLASSEUR-GRAPHIQUE` | Version 0.119.0 : les graphiques d'une feuille. Un graphique cite des colonnes et des lignes ; | `src/lib/classeur/graphique.ts` |
+| `§CLASSEUR-GRAPHIQUE-DONNEES` | Les chiffres à dessiner : lignes visibles, regroupées et triées s'il le faut. | `src/lib/classeur/graphique.ts` |
+| `§CLASSEUR-GRAPHIQUE-PROPOSER` | Un graphique tout fait d'après la sélection, ou la raison pour laquelle il n'y en a pas. | `src/lib/classeur/graphique.ts` |
+| `§CLASSEUR-GRAPHIQUE-SUIVRE` | Les graphiques après une insertion ou une suppression de lignes ou de colonnes. | `src/lib/classeur/graphique.ts` |
 | `§CLASSEUR-GUIDE` | Version 0.111.0 : aider pendant qu'on tape une formule. À partir du texte et de la place du | `src/lib/classeur/guide.ts` |
 | `§CLASSEUR-GUIDE-COLONNE` | Version 0.114.0 : dans un tableau, on écrit le nom de la colonne plutôt que son adresse. | `src/lib/classeur/guide.ts` |
 | `§CLASSEUR-GUIDE-FAUTE` | Relit une formule avant de l'accepter ; ferme les parenthèses oubliées à la fin. | `src/lib/classeur/guide.ts` |
@@ -513,6 +520,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CLASSEUR-SESSION-ECOLES` | Une liste d'établissements, ici ou sur une nouvelle feuille. | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-FOND` | Pose un fond ; un texte qui y deviendrait illisible change de couleur dans le même geste. | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-FRANCAIS` | La saisie en cours, lue comme du français courant (« = moyenne CM2 »). | `src/lib/classeur/session.ts` |
+| `§CLASSEUR-SESSION-GRAPHIQUE` | Un graphique de la sélection ; vrai s'il est posé. | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-PROPOSEE` | Écrit une formule d'Albert, vérifiée (§CLASSEUR-ASSISTANT) : une case, ou toute sa colonne. | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-SUIVRE` | Version 0.112.0 : un collègue a inséré, supprimé, trié ou déplacé des cases. Ma | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-TABLEAU` | Le tableau de la case active. | `src/lib/classeur/session.ts` |
@@ -2173,6 +2181,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-TABLEUR-ALBERT` | 0.118.0 : la conversation avec Albert, et la demande au pied du volet. | `src/styles/tableur.css` |
 | `§STYLE-TABLEUR-DOCUMENT` | Version 0.117.0 | `src/styles/tableur.css` |
 | `§STYLE-TABLEUR-ECOLES` | Version 0.115.0 : l'annuaire dans le volet, et l'école sous la souris. | `src/styles/tableur.css` |
+| `§STYLE-TABLEUR-GRAPHIQUE` | 0.119.0 : les graphiques sur la feuille, et leur volet. | `src/styles/tableur.css` |
 | `§STYLE-TABLEUR-IMPRIMER` | Version 0.113.0 : l'aperçu, et les pages imprimées. Toujours sur du papier blanc. | `src/styles/tableur.css` |
 | `§STYLE-TABLEUR-OPAQUE` | Sur la feuille blanche, le verre des bulles deviendrait gris en thème sombre et l'on n'y lirait plus rien. | `src/styles/tableur.css` |
 | `§STYLE-TABLEUR-PLEIN` | Version 0.113.0 : la feuille seule. De l'en-tête de l'outil, il ne reste que le bouton du menu. | `src/styles/tableur.css` |
@@ -2228,6 +2237,11 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TABLEUR-FIGER` | Les entrées « figer » d'un menu ; `axe` : le menu d'une ligne ou d'une colonne choisie par son en-tête. | `src/components/tableur/RubanTableur.tsx` |
 | `§TABLEUR-FILTRE` | Trier la colonne, cocher les valeurs à garder, ou poser une condition. | `src/components/tableur/Bulles.tsx` |
 | `§TABLEUR-FONCTIONS` | Trouver une fonction par ce qu'elle fait, et l'écrire dans la case. | `src/components/tableur/Volets.tsx` |
+| `§TABLEUR-GRAPHIQUE` | Version 0.119.0 : les graphiques posés sur la feuille. Le dessin (colonnes, barres, courbe, | `src/components/tableur/Graphique.tsx` |
+| `§TABLEUR-GRAPHIQUE-COUCHE` | Les graphiques au-dessus des cases. Ceux des lignes figées ne défilent pas. | `src/components/tableur/Graphique.tsx` |
+| `§TABLEUR-GRAPHIQUE-DESSIN` | Le graphique en SVG. `vise` : l'étiquette sous la souris. | `src/components/tableur/Graphique.tsx` |
+| `§TABLEUR-GRAPHIQUE-IMAGE` | Le graphique en image nette, sur fond blanc quel que soit le thème. | `src/components/tableur/Graphique.tsx` |
+| `§TABLEUR-GRAPHIQUE-REGLER` | Le volet : le genre, les colonnes, le regroupement. Chaque réglage se voit aussitôt. | `src/components/tableur/Graphique.tsx` |
 | `§TABLEUR-HISTORIQUE` | Version 0.112.0 : le volet « Historique » : qui a travaillé sur le classeur, quand, et ce | `src/components/tableur/Historique.tsx` |
 | `§TABLEUR-IMPRIMER` | Version 0.113.0 : l'aperçu avant impression du tableur. Les pages montrées sont celles qui | `src/components/tableur/Imprimer.tsx` |
 | `§TABLEUR-MENU` | Version 0.111.0 : les menus du tableur (ruban, clic droit, onglets), sur la bulle commune | `src/components/tableur/Menu.tsx` |
@@ -2291,6 +2305,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-116` | Version 0.116.0 : les formules en français courant, le résumé d'une colonne, le nettoyage et les | `src/lib/lot116.test.ts` |
 | `§TESTS-0-117` | Version 0.117.0 : les tableaux de Rédiger, leur Word, et le lien avec un classeur. Données fictives. | `src/lib/lot117.test.ts` |
 | `§TESTS-0-118` | Version 0.118.0 : l'assistant du tableur. Ce qui part chez Albert, la lecture de sa réponse, et les | `src/lib/lot118.test.ts` |
+| `§TESTS-0-119` | Version 0.119.0 : les graphiques. Ce que l'outil propose seul, les chiffres dessinés, le suivi des | `src/lib/lot119.test.ts` |
 | `§TESTS-0-31` | Tests de la version 0.31.0 : la feuille de route. | `src/lib/lot031.test.ts` |
 | `§TESTS-0-32` | Tests de la version 0.32.0 : couche de texte et rendu des photos de documents. | `src/lib/lot032.test.ts` |
 | `§TESTS-0-33` | Tests de la version 0.33.0 : la série historique des écoles. | `src/lib/lot033.test.ts` |

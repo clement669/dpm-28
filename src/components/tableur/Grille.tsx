@@ -23,6 +23,7 @@ import { adresse, Axe, COLONNES_MAX, dansPlage, decalerIndice, ecrirePlage, lett
 import type { Case, Session } from "../../lib/classeur/session";
 import { titresAuDessus } from "../../lib/classeur/objetTableau";
 import { zonesFiltre } from "../../lib/classeur/trierFiltrer";
+import { Graphiques } from "./Graphique";
 import { Rabats } from "./Rabats";
 import { Cases, Quadrillage, Volet } from "./Cases";
 import { ChampFormule, COULEURS_REF } from "./ChampFormule";
@@ -69,7 +70,8 @@ export const Grille = forwardRef<PriseGrille, {
   onNote: () => void;
   onRecherche: () => void;
   onImprimer: () => void;
-}>(function Grille({ s, version, zoom, curseurs = [], eclairs = [], onMenu, onFiltre, onChoix, onNote, onRecherche, onImprimer }, prise) {
+  onGraphique: () => void;
+}>(function Grille({ s, version, zoom, curseurs = [], eclairs = [], onMenu, onFiltre, onChoix, onNote, onRecherche, onImprimer, onGraphique }, prise) {
   const cadre = useRef<HTMLDivElement>(null);
   const champ = useRef<HTMLTextAreaElement>(null);
   const [vue, setVue] = useState({ w: 900, h: 500 });
@@ -317,6 +319,7 @@ export const Grille = forwardRef<PriseGrille, {
     // La barre de défilement n'est pas la grille.
     if (e.clientX > r.left + c.clientWidth || e.clientY > r.top + c.clientHeight) return;
     if ((e.target as HTMLElement).closest("[data-grille-bouton], .champ-formule--ouvert")) return;
+    s.choisirGraphique(null);
     const doigt = e.pointerType === "touch";
     if (!doigt) e.preventDefault();
     const p = caseA(e.clientX, e.clientY);
@@ -580,6 +583,16 @@ export const Grille = forwardRef<PriseGrille, {
     if (n) s.aller(n.id);
   };
 
+  /** Le graphique qu'on vient d'ajouter ou de choisir se montre en entier, même quand le volet réduit la grille. */
+  useEffect(() => {
+    const g = s.graphique;
+    const e = cadre.current;
+    if (!g || !e) return;
+    const [x, y] = [ec.debut(g.c) + g.dx * zoom, el.debut(g.l) + g.dy * zoom];
+    if (g.c >= figeC) e.scrollLeft = Math.min(x - wF - 8, Math.max(e.scrollLeft, x + g.w * zoom + 16 - largeur));
+    if (g.l >= figeL) e.scrollTop = Math.min(y - hF - 8, Math.max(e.scrollTop, y + g.h * zoom + 16 - hauteur));
+  }, [s.graphiqueChoisi, vue.w]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // ————— Dessiner
   const plages = s.plages;
   const dedansL = (l: number) => plages.some((p) => l >= p.l1 && l <= p.l2);
@@ -696,6 +709,7 @@ export const Grille = forwardRef<PriseGrille, {
         {vCoin && volet(vCoin, "c", 0, 0, wF, hF, 0, 0)}
         {hF > 0 && <div className="grille-fige grille-fige--l" style={{ top: TETE_L + hF - 1, width: Math.min(vue.w, TETE_C + ec.debut(nc) - pos.x) }} />}
         {wF > 0 && <div className="grille-fige grille-fige--c" style={{ left: TETE_C + wF - 1, height: vue.h }} />}
+        <Graphiques s={s} version={version} zoom={zoom} el={el} ec={ec} tete={{ x: TETE_C, y: TETE_L }} fige={{ l: figeL, c: figeC, w: wF, h: hF }} pos={pos} vue={vue} onRegler={onGraphique} rendre={focus} />
         <div className="grille-tetes grille-tetes--c" style={{ left: TETE_C, top: bande, height: LETTRES, width: largeur }} aria-hidden="true">
           <div style={{ left: wF, width: largeur - wF }}>{entetes("c", c1, c2, pos.x + wF)}</div>
           {figeC > 0 && <div style={{ left: 0, width: wF }}>{entetes("c", 0, figeC - 1, 0)}</div>}
@@ -707,7 +721,7 @@ export const Grille = forwardRef<PriseGrille, {
         </div>
         <div className={`grille-coin${s.entier === "tout" ? " est-entiere" : ""}`} style={{ width: TETE_C, height: TETE_L }} title="Choisir toute la feuille" />
         {glisse && <div className="grille-reglage grille-reglage--c grille-reglage--glisse" style={{ top: bande, left: TETE_C + ec.debut(glisse.vers! > glisse.de ? glisse.vers! + 1 : glisse.vers!) - (glisse.vers! < figeC ? 0 : pos.x) - 1 }}><span>Déplacer ici</span></div>}
-        {propose && !geste && !s.saisie && (() => {
+        {propose && !geste && !s.saisie && !s.graphiqueChoisi && (() => {
           const x = TETE_C + ec.debut(propose.c2 + 1) - (propose.c2 < figeC ? 0 : pos.x) + 10;
           const y = TETE_L + el.debut(propose.l1) - (propose.l1 < figeL ? 0 : pos.y);
           const pres = x > TETE_C && x + 220 < vue.w && y >= TETE_L && y < vue.h - 40;

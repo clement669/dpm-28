@@ -17,6 +17,7 @@ import { etendueDessinee, utile, valeurDe } from "../../lib/classeur/parcourir";
 import { ecrirePlage, Plage } from "../../lib/classeur/refs";
 import type { Session } from "../../lib/classeur/session";
 import { Cases, Quadrillage } from "./Cases";
+import { GraphiquesImprimes } from "./Graphique";
 import { hauteursAuto, mesurer, policeCss } from "./mesure";
 
 const MM = 96 / 25.4;
@@ -40,7 +41,16 @@ function zoneDe(s: Session, f: Feuille): Plage | null {
     const bord = ec.debut(k % 16384) + mesurer(v, policeCss(x.s, s.a.cl.defaut)) + 6;
     while (bord > ec.debut(c2 + 1) && c2 < p.c2 + 12) c2++;
   }
-  return { ...p, c2 };
+  // Un graphique posé plus loin que les données s'imprime aussi.
+  let l2 = p.l2;
+  if (f.graphiques?.length) {
+    const el = echelleDe(f, "l", hauteursAuto(f, s.a.cl.defaut));
+    for (const g of f.graphiques) {
+      l2 = Math.max(l2, el.a(el.debut(g.l) + g.dy + g.h));
+      c2 = Math.max(c2, ec.a(ec.debut(g.c) + g.dx + g.w));
+    }
+  }
+  return { ...p, l2, c2 };
 }
 
 interface Feuillet extends PageTableur {
@@ -108,6 +118,7 @@ export function Imprimer({ s, titre, onFermer }: { s: Session; titre: string; on
             <div style={{ position: "absolute", left: 1, top: 1 }}>
               {traits && <Quadrillage volet={v} el={el} ec={ec} />}
               <Cases f={x.f} defaut={s.a.cl.defaut} volet={v} el={el} ec={ec} zoom={1} cond={cond} filtres={SANS_FILTRE} version={s.version} />
+              {cle === "c" && <GraphiquesImprimes f={x.f} el={el} ec={ec} l1={l1} c1={v.c1} />}
             </div>
           </div>
         </div>
