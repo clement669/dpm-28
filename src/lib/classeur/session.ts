@@ -7,6 +7,7 @@
  * n'ont plus qu'à montrer cet état et à appeler ces commandes ; les tests, eux, s'en servent sans navigateur.
  */
 import { Atelier, Vue } from "./atelier";
+import { LARGEUR_DEFAUT, pixelsDim } from "./axes";
 import { choixEn, formatDevine, refuser } from "./controler";
 import { convertir, enCoche, Forme, formeEn, regleCocher } from "./cocher";
 import { assorties, BLANC, contraste } from "./couleurs";
@@ -25,6 +26,8 @@ import { CleDeTri, filtrer, refusTri, trier, zoneEn, zonesFiltre } from "./trier
 import { accorder, accroche, agrandir, ajouterLignes, basculerTotaux, choisirTotal, colonneAPropager, creerTableau, defaireTableau, deplacerColonne, plusLongueLigne, propager, proposerTableau, refusColonnes, refusTableau, renommerTableau, tableauDeColonnes, tableauEn } from "./objetTableau";
 import { rabatEn, refusRabat } from "./rabats";
 import { corps, enAdresses } from "./tableaux";
+import type { Fiche } from "../annuaire";
+import { champEcole, comparer, completer, ecrireNeuves, insererEcoles, reconnaitre, Savoir, SourceEcoles } from "./ecoles";
 
 export interface Case {
   l: number;
@@ -846,17 +849,97 @@ export class Session {
     const f = this.f;
     const t = this.objet;
     if (!t || this.lectureSeule || this.entier || this.ancre.l !== corps(t).l2 || this.ancre.c !== t.plage.c2 || this.tete.l !== this.ancre.l || this.tete.c !== this.ancre.c) return false;
+    this.choisir({ l: this.allonger(t, 1), c: t.plage.c1 });
+    return true;
+  }
+  /** Ajoute des lignes vides au bas d'un tableau, en poussant ce qui gêne ; rend la première. */
+  private allonger(t: TableauNomme, n: number): number {
+    const f = this.f;
     const l = corps(t).l2 + 1;
-    const occupee = t.totaux || Array.from({ length: t.plage.c2 - t.plage.c1 + 1 }, (_, i) => pleine(f, l, t.plage.c1 + i)).some(Boolean);
-    this.faire(occupee ? [{ o: "dec", f: f.id, axe: "l", a: l, n: 1 }] : ajouterLignes(f, t, 1), `Ligne ajoutée au tableau « ${t.nom} »`);
+    const quoi = n > 1 ? `${n} lignes ajoutées au tableau « ${t.nom} »` : `Ligne ajoutée au tableau « ${t.nom} »`;
+    let occupee = t.totaux;
+    for (let i = l; !occupee && i < l + n; i++) for (let c = t.plage.c1; c <= t.plage.c2; c++) if (pleine(f, i, c)) occupee = true;
+    this.faire(occupee ? [{ o: "dec", f: f.id, axe: "l", a: l, n }] : ajouterLignes(f, t, n), quoi);
     if (occupee) {
       // L'insertion a déplacé le tableau : on repart de ce qu'il est devenu.
       const u = tableauEn(f, l - 1, t.plage.c1)!;
-      if (!t.totaux) this.faire(ajouterLignes(f, u, 1), `Ligne ajoutée au tableau « ${t.nom} »`);
-      else this.faire(ajouterLignes(f, { ...u, plage: { ...u.plage, l2: u.plage.l2 - 1 } }, 1).filter((g) => g.o !== "prop" || !g.v.tableaux), `Formules de la nouvelle ligne`);
+      if (!t.totaux) this.faire(ajouterLignes(f, u, n), quoi);
+      else this.faire(ajouterLignes(f, { ...u, plage: { ...u.plage, l2: u.plage.l2 - n } }, n).filter((g) => g.o !== "prop" || !g.v.tableaux), `Formules de la nouvelle ligne`);
     }
-    this.choisir({ l, c: t.plage.c1 });
-    return true;
+    return l;
+  }
+
+  // ————— Écoles
+  /** Le premier obstacle à une écriture dans ces cases, ou "". */
+  occupe(p: Plage): string {
+    const f = this.f;
+    for (let l = p.l1; l <= p.l2; l++) for (let c = p.c1; c <= p.c2; c++) if (pleine(f, l, c)) return `${adresse(l, c)} n'est pas vide`;
+    if (f.tableaux.some((t) => seCroisent(t.plage, p))) return "un tableau s'y trouve déjà";
+    if (f.fusions.some((x) => seCroisent(x, p))) return "des cases y sont fusionnées";
+    return p.l2 >= LIGNES_MAX || p.c2 >= COLONNES_MAX ? "la feuille s'arrête avant" : "";
+  }
+  /** Des colonnes assez larges pour ce qu'on vient d'y écrire ; celles qui le sont déjà ne bougent pas. */
+  private ajusterColonnes(p: Plage): void {
+    const f = this.f;
+    const d: [number, Dim][] = [];
+    for (let c = p.c1; this.mesurer && c <= p.c2; c++) {
+      // La feuille vient peut-être d'être créée : l'écran ne connaît pas encore ses largeurs.
+      const avant = pixelsDim("c", f.cols.get(c), LARGEUR_DEFAUT);
+      let w = 0;
+      for (let l = p.l1; l <= Math.min(p.l2, p.l1 + 400); l++) w = Math.max(w, this.mesurer(montrer(valeurDe(f, l, c)).t, l === p.l1 ? { gras: true } : undefined) + (l === p.l1 ? 28 : 10));
+      w = Math.min(300, Math.ceil(w));
+      if (avant && w > avant) d.push([c, { ...f.cols.get(c), t: Math.round((w / 7) * 100) / 100 }]);
+    }
+    if (d.length) this.faire([{ o: "dims", f: f.id, axe: "c", d }], "Largeur des colonnes");
+  }
+  /** §CLASSEUR-SESSION-ECOLES — Une liste d'établissements, ici ou sur une nouvelle feuille. */
+  insererEcoles(ecoles: Fiche[], champs: string[], src: SourceEcoles, savoir: Savoir, ailleurs: boolean): void {
+    const quoi = `${nombreDe(ecoles.length, "établissement")} de l'annuaire`;
+    let ou = this.f as Pick<Feuille, "id" | "tableaux">;
+    const { l, c } = ailleurs ? { l: 0, c: 0 } : this.ancre;
+    const avant: Op[] = [];
+    if (ailleurs) {
+      const cl = this.a.cl;
+      ou = { id: `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, tableaux: [] };
+      avant.push({ o: "feuPlus", id: ou.id, nom: nomLibre({ ecole: "Écoles", college: "Collèges", lycee: "Lycées", autre: "Services", mairie: "Mairies" }[src.categorie], cl.feuilles.map((x) => x.nom)), rang: cl.feuilles.indexOf(this.f) + 1 });
+    }
+    const { gestes, plage } = insererEcoles(this.a.cl, ou, l, c, ecoles, champs, src, savoir);
+    if (!ailleurs && this.occupe(plage)) return this.dire(`Impossible d'écrire ici : ${this.occupe(plage)}.`);
+    this.faire([...avant, ...gestes], quoi);
+    if (ailleurs) this.aller(ou.id);
+    this.ajusterColonnes(plage);
+    this.choisir({ l, c });
+  }
+  /** Ajoute des colonnes à droite d'un tableau (ou de simples données) dont les établissements sont reconnus. */
+  completerEcoles(champs: string[], savoir: Savoir): void {
+    let f = this.f;
+    let a = reconnaitre(f, this.ancre.l, this.ancre.c, savoir);
+    if (!a || !champs.length) return;
+    const t = f.tableaux.find((x) => x.nom === a!.tableau);
+    const zone: Plage = { l1: t ? t.plage.l1 : a.plage.l1 - (a.titres ? 1 : 0), l2: t ? t.plage.l2 : a.plage.l2, c1: a.plage.c2 + 1, c2: a.plage.c2 + champs.length };
+    if (this.occupe(zone)) {
+      this.faire([{ o: "dec", f: f.id, axe: "c", a: zone.c1, n: champs.length }], `${nombreDe(champs.length, "colonne insérée", "colonnes insérées")}`);
+      f = this.f;
+      a = reconnaitre(f, this.ancre.l, this.ancre.c, savoir);
+      if (!a) return;
+    }
+    this.faire(completer(f, a, champs, savoir), `Colonnes complétées depuis l'annuaire : ${champs.map((x) => champEcole(x)!.libelle).join(", ")}`);
+    this.ajusterColonnes(zone);
+    this.changer();
+  }
+  /** Remet le tableau d'accord avec l'annuaire ; `ajouter` : les établissements nouveaux aussi. */
+  actualiserEcoles(savoir: Savoir, ajouter: boolean): void {
+    const t = this.objet;
+    const r = t && comparer(this.f, t, savoir);
+    if (!t || !r) return;
+    if (r.d.length) this.faire([{ o: "cel", f: this.feuille, d: r.d }], `Tableau « ${t.nom} » actualisé`);
+    const n = ajouter ? r.neuves : [];
+    if (n.length) {
+      const l = this.allonger(this.f.tableaux.find((x) => x.nom === t.nom)!, n.length);
+      const u = this.f.tableaux.find((x) => x.nom === t.nom)!;
+      this.faire(ecrireNeuves(this.f, u, l, n, savoir), `${nombreDe(n.length, "établissement ajouté", "établissements ajoutés")} à « ${t.nom} »`);
+    }
+    this.dire(`Tableau à jour : ${nombreDe(r.d.length, "case changée", "cases changées")}${n.length ? `, ${nombreDe(n.length, "ligne ajoutée", "lignes ajoutées")}` : ""}.`, "info");
   }
   /** §CLASSEUR-SESSION-COLONNE — Une colonne prend la place d'une autre. Dans un tableau, elle ne bouge que là. */
   deplacerColonne(de: number, vers: number, l = this.ancre.l): void {

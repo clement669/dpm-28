@@ -11,6 +11,7 @@
  * qui rend la comparaison immédiate et le classeur léger. On ne modifie donc jamais un style ni une cellule en
  * place : on en pose une nouvelle.
  */
+import type { SourceEcoles } from "./ecoles";
 import { Plage } from "./refs";
 
 /** Une erreur de calcul (« #N/A », « #DIV/0! »…), dans son écriture anglaise. */
@@ -110,7 +111,8 @@ export interface Filtre {
 export interface TableauNomme {
   nom: string;
   plage: Plage;
-  colonnes: { nom: string; formule?: string; total?: string; totalTexte?: string; totalFormule?: string }[];
+  /** `champ` (0.115.0) : la donnée de l'annuaire que montre la colonne (§CLASSEUR-ECOLES). */
+  colonnes: { nom: string; formule?: string; total?: string; totalTexte?: string; totalFormule?: string; champ?: string }[];
   titres: boolean;
   totaux: boolean;
   filtre: CritereFiltre[] | null;
@@ -119,6 +121,8 @@ export interface TableauNomme {
   colonnesAlternees?: boolean;
   premiere?: boolean;
   derniere?: boolean;
+  /** 0.115.0 : les critères de la liste d'établissements, pour l'actualiser (§CLASSEUR-ECOLES-ACTUALISER). */
+  source?: SourceEcoles;
 }
 
 /** 0.114.0 : des colonnes qu'on replie sous un bouton (§CLASSEUR-RABATS). `plie` : l'état pour qui n'y a pas encore touché. */

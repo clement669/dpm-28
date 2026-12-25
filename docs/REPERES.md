@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1496 repères, en 168 domaines.
+1508 repères, en 168 domaines.
 
 ## ACADEMIE
 
@@ -167,6 +167,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BANC-BRANCHER` | Relie un widget (une iframe) au faux document, au nom d'une personne. | `banc-essai/banc.ts` |
 | `§BANC-CALCULER` | Le tableur (version 0.111.0), de bout en bout : saisir, pointer une plage, recopier, trier, | `outils/banc/essai_calculer.py` |
 | `§BANC-CALCULER-DEUX` | Calculer à plusieurs (version 0.112.0) : deux postes côte à côte sur le même classeur. Se voir, | `outils/banc/essai_calculer_deux.py` |
+| `§BANC-CALCULER-ECOLES` | L'annuaire dans le tableur (version 0.115.0) : liste selon des critères, colonnes complétées, | `outils/banc/essai_calculer_ecoles.py` |
 | `§BANC-CALCULER-GESTES` | Le lot « gestes du quotidien » du tableur (version 0.113.0) : couleurs assorties, bordures, | `outils/banc/essai_calculer_gestes.py` |
 | `§BANC-CALCULER-TABLEAUX` | Les tableaux et les rabats du tableur (version 0.114.0) : proposition en un clic, réglages, | `outils/banc/essai_calculer_tableaux.py` |
 | `§BANC-CAMPAGNES` | Essai de la version 0.91.0 (§CAMPAGNES) : la campagne fictive du dossier « Enquête | `outils/banc/essai_campagnes.py` |
@@ -449,6 +450,11 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CLASSEUR-CONTROLER-SAISIE` | Pourquoi cette valeur est refusée ici, ou "". | `src/lib/classeur/controler.ts` |
 | `§CLASSEUR-COULEURS` | Version 0.113.0 : les couleurs du tableur, tirées du DSFR, et celles qui vont ensemble : un | `src/lib/classeur/couleurs.ts` |
 | `§CLASSEUR-COULEURS-ASSORTIES` | Les couleurs lisibles avec celle-ci : celles de sa famille d'abord, puis le noir ou le blanc. | `src/lib/classeur/couleurs.ts` |
+| `§CLASSEUR-ECOLES` | Version 0.115.0 : les écoles de l'annuaire dans le tableur. Une liste d'établissements qui | `src/lib/classeur/ecoles.ts` |
+| `§CLASSEUR-ECOLES-ACTUALISER` | Ce qui a changé dans l'annuaire depuis que ce tableau a été rempli ; null s'il n'en vient pas. | `src/lib/classeur/ecoles.ts` |
+| `§CLASSEUR-ECOLES-CHAMPS` | Une donnée qu'on peut écrire dans une colonne, ou dont on peut faire un critère. | `src/lib/classeur/ecoles.ts` |
+| `§CLASSEUR-ECOLES-COMPLETER` | Les établissements qu'on reconnaît autour de cette case, ligne par ligne ; null s'il n'y en a aucun. | `src/lib/classeur/ecoles.ts` |
+| `§CLASSEUR-ECOLES-INSERER` | La liste, en tableau, à partir d'une case. `f` peut être une feuille qui vient d'être créée. | `src/lib/classeur/ecoles.ts` |
 | `§CLASSEUR-ECRIRE-DESSINS` | Les images, formes et graphiques du fichier d'origine, recopiés sans y toucher. | `src/lib/classeur/ecrireXlsx.ts` |
 | `§CLASSEUR-ECRIRE-ODS` | Version 0.110.0 : un classeur de l'outil → un fichier OpenDocument (.ods), pour | `src/lib/classeur/ecrireOds.ts` |
 | `§CLASSEUR-ECRIRE-ODS-FORMATS` | Un format d'affichage, dans les mots de la norme. | `src/lib/classeur/ecrireOds.ts` |
@@ -493,6 +499,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CLASSEUR-SESSION` | Version 0.111.0 : tout ce qu'on peut faire devant un classeur ouvert, sans rien savoir de | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-COCHER` | Transforme la sélection en cases à cocher ou en bascules (null : les retire, les VRAI et FAUX restent). | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-COLONNE` | Une colonne prend la place d'une autre. Dans un tableau, elle ne bouge que là. | `src/lib/classeur/session.ts` |
+| `§CLASSEUR-SESSION-ECOLES` | Une liste d'établissements, ici ou sur une nouvelle feuille. | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-FOND` | Pose un fond ; un texte qui y deviendrait illisible change de couleur dans le même geste. | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-SUIVRE` | Version 0.112.0 : un collègue a inséré, supprimé, trié ou déplacé des cases. Ma | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-TABLEAU` | Le tableau de la case active. | `src/lib/classeur/session.ts` |
@@ -2141,6 +2148,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-SUGGESTION` | Une suggestion se signale par un liseré de couleur qui tourne lentement autour | `src/styles/app.css` |
 | `§STYLE-SUPERPOSITION` | 0.43.0 : la courbe de contexte (naissances, logements), en pointillés ronds, sans points. | `src/styles/app.css` |
 | `§STYLE-TABLEUR` | Version 0.111.0 : « Calculer » (src/components/tableur). Le tableur occupe la fenêtre sous | `src/styles/tableur.css` |
+| `§STYLE-TABLEUR-ECOLES` | Version 0.115.0 : l'annuaire dans le volet, et l'école sous la souris. | `src/styles/tableur.css` |
 | `§STYLE-TABLEUR-IMPRIMER` | Version 0.113.0 : l'aperçu, et les pages imprimées. Toujours sur du papier blanc. | `src/styles/tableur.css` |
 | `§STYLE-TABLEUR-OPAQUE` | Sur la feuille blanche, le verre des bulles deviendrait gris en thème sombre et l'on n'y lirait plus rien. | `src/styles/tableur.css` |
 | `§STYLE-TABLEUR-PLEIN` | Version 0.113.0 : la feuille seule. De l'en-tête de l'outil, il ne reste que le bouton du menu. | `src/styles/tableur.css` |
@@ -2186,6 +2194,9 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TABLEUR-BORDURES` | Version 0.113.0 : les bordures. On règle le trait (genre, couleur), puis on montre où le | `src/components/tableur/Bordures.tsx` |
 | `§TABLEUR-BULLES` | Version 0.111.0 : les petites fenêtres accrochées à une case : le filtre d'une colonne, les | `src/components/tableur/Bulles.tsx` |
 | `§TABLEUR-CHERCHER` | Chercher dans tout le classeur, et remplacer dans les cases trouvées. | `src/components/tableur/Volets.tsx` |
+| `§TABLEUR-ECOLES` | Version 0.115.0 : l'annuaire à droite de la grille : une liste d'établissements selon des | `src/components/tableur/Ecoles.tsx` |
+| `§TABLEUR-ECOLES-ACTUALISER` | Ce que l'annuaire dit de neuf sur le tableau où l'on est. | `src/components/tableur/Ecoles.tsx` |
+| `§TABLEUR-ECOLES-APERCU` | La souris s'arrête sur un UAI : l'école, en quelques lignes. | `src/components/tableur/Ecoles.tsx` |
 | `§TABLEUR-FIGER` | Les entrées « figer » d'un menu ; `axe` : le menu d'une ligne ou d'une colonne choisie par son en-tête. | `src/components/tableur/RubanTableur.tsx` |
 | `§TABLEUR-FILTRE` | Trier la colonne, cocher les valeurs à garder, ou poser une condition. | `src/components/tableur/Bulles.tsx` |
 | `§TABLEUR-FONCTIONS` | Trouver une fonction par ce qu'elle fait, et l'écrire dans la case. | `src/components/tableur/Volets.tsx` |
@@ -2246,6 +2257,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-112` | Version 0.112.0 : à plusieurs dans un classeur. La sélection et la saisie suivent les gestes des | `src/lib/lot112.test.ts` |
 | `§TESTS-0-113` | Version 0.113.0 : les gestes du quotidien du tableur : couleurs assorties, bordures, cases à | `src/lib/lot113.test.ts` |
 | `§TESTS-0-114` | Version 0.114.0 : les tableaux (noms, formules, extension, total, colonnes déplacées) et les | `src/lib/lot114.test.ts` |
+| `§TESTS-0-115` | Version 0.115.0 : l'annuaire des écoles dans le tableur : critères, liste en tableau, colonnes | `src/lib/lot115.test.ts` |
 | `§TESTS-0-31` | Tests de la version 0.31.0 : la feuille de route. | `src/lib/lot031.test.ts` |
 | `§TESTS-0-32` | Tests de la version 0.32.0 : couche de texte et rendu des photos de documents. | `src/lib/lot032.test.ts` |
 | `§TESTS-0-33` | Tests de la version 0.33.0 : la série historique des écoles. | `src/lib/lot033.test.ts` |

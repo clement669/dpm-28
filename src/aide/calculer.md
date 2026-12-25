@@ -61,6 +61,20 @@ Un tableau s'occupe de lui-même :
 
 **Dans les formules**, une colonne s'appelle par son titre : `=SOMME(Effectifs[Élèves])`, où « Effectifs » est le nom du tableau. Montrez la colonne à la souris, l'outil l'écrit pour vous. Cette formule reste juste quand le tableau s'agrandit ou que la colonne change de place.
 
+## L'annuaire dans la feuille {#ecoles}
+
+Menu **Données**, **Annuaire des écoles** (ou clic droit). Un volet s'ouvre à droite, avec trois usages :
+
+- **Une liste** : choisissez vos critères (commune, circonscription, nombre d'élèves, éducation prioritaire, RPI…) et les colonnes voulues. Le nombre d'écoles trouvées s'affiche ; **Insérer** les écrit en tableau, à partir de votre case ou sur une nouvelle feuille. Pour plusieurs communes, passez de « est » à « contient » et séparez-les par un point-virgule.
+- **Compléter** : dans un tableau qui contient des UAI, cochez ce qui manque (effectifs, téléphone, maire…). Les colonnes s'ajoutent à droite. Sans UAI, l'outil cherche par le nom et la commune ; vérifiez alors le résultat.
+- **Une école** : cherchez-la, puis cliquez sur une donnée pour l'écrire dans la case.
+
+![Une liste d'écoles choisie par critères](captures/calculer-ecoles.png)
+
+**Actualiser** : les valeurs sont écrites une fois pour toutes, elles ne bougent pas seules. Pour les remettre à jour, placez-vous dans le tableau et rouvrez le volet : il dit ce qui diffère de l'annuaire et propose d'**Actualiser**. Vos autres colonnes restent. Cela marche tant que la colonne UAI est là, et dans l'outil seulement (pas après un passage par Excel).
+
+**Survol** : arrêtez la souris sur un UAI, l'école s'affiche, avec un lien vers sa fiche.
+
 ## Rabats {#rabats}
 
 Un rabat range des colonnes voisines sous un bouton, pour les montrer ou les cacher d'un clic. Choisissez les colonnes, puis clic droit, **Ranger ces colonnes sous un rabat**, et donnez un nom (« Données élèves »). Sans nom, le bouton porte juste un **+**.

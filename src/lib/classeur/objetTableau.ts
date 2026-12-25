@@ -384,7 +384,7 @@ export function basculerTotaux(f: Feuille, t: TableauNomme): Op[] {
   const p = t.plage;
   if (t.totaux) {
     const vides = Array.from({ length: p.c2 - p.c1 + 1 }, (_, i): [number, number, Cellule | null] => [p.l2, p.c1 + i, null]);
-    return [{ o: "pos", f: f.id, d: vides }, changer(f, t, { totaux: false, plage: { ...p, l2: p.l2 - 1 }, colonnes: t.colonnes.map((x) => ({ nom: x.nom, formule: x.formule })) })];
+    return [{ o: "pos", f: f.id, d: vides }, changer(f, t, { totaux: false, plage: { ...p, l2: p.l2 - 1 }, colonnes: t.colonnes.map((x) => ({ nom: x.nom, formule: x.formule, ...(x.champ ? { champ: x.champ } : {}) })) })];
   }
   const l = p.l2 + 1;
   const occupee = Array.from({ length: p.c2 - p.c1 + 1 }, (_, i) => pleine(f, l, p.c1 + i)).some(Boolean) || f.tableaux.some((x) => x !== t && seCroisent(x.plage, { ...p, l1: l, l2: l }));

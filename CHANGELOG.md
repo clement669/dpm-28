@@ -6,6 +6,16 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.115.0 — Calculer : l'annuaire des écoles (25 décembre 2026)
+
+- **Annuaire des écoles**, menu « Données » du tableur : une liste d'écoles, de collèges ou de mairies selon des
+  critères (commune, circonscription, effectifs, éducation prioritaire, RPI…), écrite en tableau. §CLASSEUR-ECOLES
+- **Compléter** un tableau d'après ses UAI : effectifs, coordonnées, maire… ajoutés à droite.
+- **Une école** : ses données s'écrivent d'un clic dans la case.
+- **Actualiser** un tableau venu de l'annuaire, à la demande : l'outil dit d'abord ce qui diffère.
+- **Survol d'un UAI** : l'école, ses effectifs, et le lien vers sa fiche. §TABLEUR-ECOLES-APERCU
+- Logiciel pour Windows : 0.14.57. Rien à faire dans Grist.
+
 ## 0.114.0 — Calculer : les tableaux et les rabats (25 décembre 2026)
 
 - **Mettre en tableau**, proposé dès qu'on se place sous des titres : couleurs, filtres, ligne de total (un total déjà

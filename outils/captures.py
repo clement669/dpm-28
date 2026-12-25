@@ -44,7 +44,7 @@ async def calculer(page, w, aller, capturer):
     await page.keyboard.press("Escape")
     await page.keyboard.press("Escape")
     await va("E2:E11")
-    await w.get_by_role("button", name="Trier, filtrer, cases à cocher, règles").click()
+    await w.get_by_role("button", name="Annuaire des écoles, trier, filtrer, cases à cocher, règles").click()
     await w.locator(".menu-texte__entree", has_text="conditionnelle").click()
     await w.locator(".volet-forme input").first.fill("100")
     await w.locator(".volet-forme [type=submit]").click()
@@ -83,6 +83,15 @@ async def calculer(page, w, aller, capturer):
     await va("B3")
     await page.wait_for_timeout(400)
     await capturer("calculer-rabats")
+    # 0.115.0 : une liste d'écoles choisie par critères.
+    await va("A20")
+    await w.get_by_role("button", name="Annuaire des écoles, trier, filtrer, cases à cocher, règles").click()
+    await w.locator(".menu-texte__entree", has_text="Annuaire des écoles").first.click()
+    await w.locator(".volet-ecoles__onglets button", has_text="Une liste").click()
+    await w.locator(".criteres-ecole").get_by_label("Commune", exact=True).select_option("Chartres")
+    await w.locator("body").evaluate("() => { window.scrollTo(0, 0); document.querySelectorAll('.volet-tableur, .volet-tableur *').forEach((e) => { e.scrollTop = 0; }); }")
+    await page.wait_for_timeout(500)
+    await capturer("calculer-ecoles")
 
 
 async def calculer_a_deux(navigateur):

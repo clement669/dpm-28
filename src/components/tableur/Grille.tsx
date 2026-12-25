@@ -37,6 +37,8 @@ export interface PriseGrille {
   /** L'emplacement d'une case à l'écran, pour y accrocher un menu. */
   rectangle(l: number, c: number): DOMRect | null;
   copier(coupe: boolean): void;
+  /** La case sous ce point de l'écran ; null sur les en-têtes et les boutons. */
+  caseSous(x: number, y: number): Case | null;
 }
 export interface Curseur {
   cle: string;
@@ -437,6 +439,10 @@ export const Grille = forwardRef<PriseGrille, {
     copier(coupe) {
       focus();
       document.execCommand(coupe ? "cut" : "copy");
+    },
+    caseSous(x, y) {
+      const p = caseA(x, y);
+      return p.dansL || p.dansC ? null : { l: p.l, c: p.c };
     },
   }));
 

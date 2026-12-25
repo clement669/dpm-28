@@ -336,7 +336,33 @@ body:has(.classeur-ouvert) .tchat-bouton { transform: scale(0.64); transform-ori
 .histoire__fin { padding: 0.75rem 0.5rem !important; font-size: 0.8125rem; line-height: 1.25rem; color: var(--text-mention-grey); }
 @media (max-width: 75rem) { .classeur-tete__presents .fr-text--xs { display: none; } }
 
-@media (prefers-reduced-motion: reduce) { .volet-tableur, .grille-eclair, .classeur-ouvert__attente > span { animation: none; } .grille-collegue { transition: none; } }
+/* §STYLE-TABLEUR-ECOLES — Version 0.115.0 : l'annuaire dans le volet, et l'école sous la souris. */
+.volet-ecoles > h3, .volet-ecoles .actualiser-ecoles h3 { margin: 0.75rem 0 0.375rem; font-size: 0.875rem; line-height: 1.25rem; }
+.volet-ecoles .fr-select, .volet-ecoles .fr-input { margin-top: 0; }
+.volet-ecoles__onglets { display: flex; margin-bottom: 0.75rem; padding: 0.1875rem; border-radius: 0.5rem; background: var(--background-contrast-grey); }
+.volet-ecoles__onglets button { flex: 1; padding: 0.25rem 0.375rem; border-radius: 0.375rem; font-size: 0.8125rem; line-height: 1.25rem; }
+.volet-ecoles__onglets button[aria-pressed="true"] { background: var(--background-default-grey); color: var(--text-action-high-blue-france); font-weight: 700; box-shadow: 0 1px 3px rgb(0 0 18 / 0.16); }
+.criteres-ecole, .donnees-ecole { display: grid; gap: 0.5rem; margin: 0 0 0.375rem; padding: 0; list-style: none; }
+.critere-ecole { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.25rem; padding: 0.375rem; border-radius: 0.5rem; background: var(--background-alt-grey); }
+.critere-ecole > div { grid-column: 1 / -1; display: flex; gap: 0.25rem; }
+.critere-ecole > div > :first-child { flex: 0 1 7.5rem; }
+.critere-ecole > div > * { flex: 1; min-width: 0; }
+.choix-champs summary { padding: 0.25rem 0; font-size: 0.875rem; cursor: pointer; }
+.choix-champs__nombre { margin-left: 0.5rem; padding: 0 0.4rem; border-radius: 1rem; background: var(--background-action-low-blue-france); color: var(--text-action-high-blue-france); font-size: 0.75rem; font-weight: 700; }
+.choix-champs label, .actualiser-ecoles label { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.125rem 0 0.125rem 0.5rem; font-size: 0.875rem; line-height: 1.25rem; }
+.volet-ecoles__pied { position: sticky; bottom: -1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem -1rem 0; padding: 0.625rem 1rem; border-top: 1px solid var(--border-default-grey); background: var(--background-default-grey); }
+.volet-ecoles__pied p { flex: 1 0 100%; margin: 0; font-size: 0.8125rem; line-height: 1.25rem; }
+.actualiser-ecoles { margin-bottom: 0.875rem; padding: 0.125rem 0.75rem 0.75rem; border-radius: 0.5rem; background: var(--background-alt-blue-france); }
+.actualiser-ecoles p, .actualiser-ecoles label { margin: 0 0 0.375rem; padding: 0; font-size: 0.8125rem; line-height: 1.25rem; }
+.donnees-ecole { gap: 0; }
+.donnees-ecole button { display: flex; justify-content: space-between; gap: 0.75rem; width: 100%; padding: 0.3125rem 0.375rem; border-radius: 0.375rem; text-align: left; font-size: 0.8125rem; line-height: 1.125rem; }
+.donnees-ecole span { flex: 0 0 auto; max-width: 45%; color: var(--text-mention-grey); }
+.donnees-ecole strong { min-width: 0; text-align: right; overflow-wrap: anywhere; white-space: pre-line; }
+.apercu-ecole { position: fixed; z-index: 60; width: 20rem; padding: 0.75rem 1rem; border-radius: 0.625rem; background: var(--background-overlap-grey); box-shadow: 0 6px 24px rgb(0 0 18 / 0.22); font-size: 0.875rem; line-height: 1.25rem; animation: volet-tableur 0.18s var(--m-doux); }
+.apercu-ecole p { margin: 0.125rem 0; font-size: 0.8125rem; line-height: 1.25rem; }
+.apercu-ecole a { font-size: 0.8125rem; }
+
+@media (prefers-reduced-motion: reduce) { .volet-tableur, .apercu-ecole, .grille-eclair, .classeur-ouvert__attente > span { animation: none; } .grille-collegue { transition: none; } }
 @media print { .classeur-tete, .ruban-tableur, .barre-formule, .pied-tableur, .volet-tableur, .classeur-regard, .classeur-conflit { display: none !important; } }
 
 /* §STYLE-TABLEUR-OPAQUE — Sur la feuille blanche, le verre des bulles deviendrait gris en thème sombre et l'on n'y lirait plus rien. */

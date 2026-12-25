@@ -77,7 +77,7 @@ export function entreesCocher(s: Session): Entree[] {
   ];
 }
 
-export type Fenetres = "regles" | "liste" | "fonctions" | "tri" | "note";
+export type Fenetres = "regles" | "liste" | "fonctions" | "tri" | "note" | "ecoles";
 
 export function RubanTableur({ s, prise, onOuvrir, onRecherche }: { s: Session; prise: React.RefObject<PriseGrille | null>; onOuvrir: (f: Fenetres) => void; onRecherche: () => void }) {
   const [tableau, setTableau] = useState<HTMLElement | null>(null);
@@ -150,6 +150,8 @@ export function RubanTableur({ s, prise, onOuvrir, onRecherche }: { s: Session; 
       { libelle: s.active?.note ? "Modifier la note" : "Ajouter une note", icone: "fr-icon-chat-3-line", touche: "Maj F2", action: () => onOuvrir("note") },
     ],
     donnees: [
+      { libelle: "Annuaire des écoles…", icone: "fr-icon-building-line", action: () => onOuvrir("ecoles") },
+      null,
       { libelle: "Trier du plus petit au plus grand", icone: "fr-icon-sort-asc", action: () => s.trier(1) },
       { libelle: "Trier du plus grand au plus petit", icone: "fr-icon-sort-desc", action: () => s.trier(-1) },
       { libelle: "Trier sur plusieurs colonnes…", icone: "fr-icon-list-ordered", action: () => onOuvrir("tri") },
@@ -217,7 +219,7 @@ export function RubanTableur({ s, prise, onOuvrir, onRecherche }: { s: Session; 
           ? <button type="button" className="ruban__bouton ruban__bouton--texte est-actif" title="Réglages du tableau : nom, couleurs, total" aria-haspopup="dialog" aria-expanded={Boolean(tableau)} disabled={!actif} onClick={(e) => { const b = e.currentTarget; if (s.valider()) setTableau(tableau ? null : b); }}>{icone("fr-icon-table-2")}<span className="ruban-tableur__mot">Tableau</span></button>
           : <button type="button" className="ruban__bouton ruban__bouton--texte" title="Mettre en tableau : titres nommés, tri, filtres, total" disabled={!actif || s.entier === "tout"} onClick={agir(() => s.creerTableau())}>{icone("fr-icon-table-2")}<span className="ruban-tableur__mot">Tableau</span></button>}
         {ouvrir("inserer", "Lignes et colonnes, figer, notes", <>{icone("fr-icon-layout-grid-line")}<span className="ruban-tableur__mot ruban-tableur__mot--long">Lignes et colonnes</span></>)}
-        {ouvrir("donnees", "Trier, filtrer, cases à cocher, règles", <>{icone("fr-icon-filter-line")}<span className="ruban-tableur__mot">Données</span></>)}
+        {ouvrir("donnees", "Annuaire des écoles, trier, filtrer, cases à cocher, règles", <>{icone("fr-icon-filter-line")}<span className="ruban-tableur__mot">Données</span></>)}
         <button type="button" className="ruban__bouton" title="Rechercher (Ctrl F)" aria-label="Rechercher dans le classeur" onClick={onRecherche}>{icone("fr-icon-search-line")}</button>
       </div>
       {tableau && <BulleTableau s={s} ancre={tableau} onFermer={() => { setTableau(null); prise.current?.focus(); }} />}
