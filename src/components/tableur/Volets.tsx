@@ -114,7 +114,7 @@ interface Depart {
 }
 function FormeSaisie({ s, fige, onMontrer }: { s: Session; fige: Depart | null; onMontrer: (oui: boolean) => void }) {
   const [ou] = useState(s.ou);
-  const [r] = useState(() => regleEn(s.f, s.ancre.l, s.ancre.c));
+  const [r] = useState(() => { const x = regleEn(s.f, s.ancre.l, s.ancre.c); return x?.forme ? undefined : x; });
   // Les cases choisies pendant qu'on montre deviennent la source de la liste.
   const montree = fige ? `${nomDeFeuille(s.f.nom)}!${ecrirePlage(utile(s.f, s.plage)).replace(/([A-Z]+)(\d+)/g, "$$$1$$$2")}` : "";
   useEffect(() => {

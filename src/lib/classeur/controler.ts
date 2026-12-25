@@ -33,6 +33,7 @@ export function choixEn(m: Moteur, f: Feuille, l: number, c: number): string[] |
 /** §CLASSEUR-CONTROLER-SAISIE — Pourquoi cette valeur est refusée ici, ou "". */
 export function refuser(m: Moteur, f: Feuille, l: number, c: number, x: Valeur): string {
   const v = regleEn(f, l, c);
+  if (v?.forme) return x === null || x === "" || typeof x === "boolean" ? "" : "Cette case se coche : cliquez dessus, ou appuyez sur Espace.";
   if (!v || !v.erreur || (v.erreur.genre && v.erreur.genre !== "stop") || x === null || x === "") return "";
   const message = (t: string) => (v.erreur && v.erreur.texte ? v.erreur.texte : t);
   if (v.type === "list") {

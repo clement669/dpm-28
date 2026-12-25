@@ -9,11 +9,15 @@
 import { ReactNode, useState } from "react";
 import { BulleFlottante } from "../BulleFlottante";
 import { formatFrancais, montrer } from "../../lib/classeur/formats";
-import type { Style, Trait } from "../../lib/classeur/modele";
-import type { Bords } from "../../lib/classeur/operations";
+import { formeEn } from "../../lib/classeur/cocher";
+import { assorties, BLANC, employees } from "../../lib/classeur/couleurs";
+import type { Style } from "../../lib/classeur/modele";
 import { valeurDe } from "../../lib/classeur/parcourir";
+import { Axe, lettres } from "../../lib/classeur/refs";
 import type { Session } from "../../lib/classeur/session";
+import { BulleBordures, Trace } from "./Bordures";
 import { Entree, MenuTableur } from "./Menu";
+import { Palette } from "./Palette";
 import type { PriseGrille } from "./Grille";
 
 export const FORMATS: { nom: string; fmt: string; exemple: number }[] = [
@@ -29,32 +33,9 @@ export const FORMATS: { nom: string; fmt: string; exemple: number }[] = [
   { nom: "Date et heure", fmt: "dd/mm/yyyy hh:mm", exemple: 46266.4375 },
   { nom: "Texte (tel quel)", fmt: "@", exemple: 0 },
 ];
-/** Des fonds clairs, sur lesquels un texte noir se lit ; et trois fonds soutenus, pour des titres en blanc. */
-const FONDS: [string, string][] = [
-  ["Bleu France clair", "E3E3FD"], ["Bleu clair", "E8EDFF"], ["Vert clair", "B8FEC9"], ["Jaune clair", "FEECC2"], ["Orange clair", "FFE9E6"], ["Rose clair", "FEE7FC"],
-  ["Gris très clair", "F6F6F6"], ["Gris clair", "DDDDDD"], ["Gris", "929292"], ["Bleu France", "000091"], ["Vert", "18753C"], ["Rouge Marianne", "E1000F"],
-];
-const TEXTES: [string, string][] = [
-  ["Bleu France", "000091"], ["Bleu", "0063CB"], ["Vert", "18753C"], ["Rouge", "CE0500"], ["Orange", "B34000"], ["Violet", "6E445A"], ["Brun", "716043"], ["Gris foncé", "3A3A3A"], ["Gris", "666666"], ["Blanc", "FFFFFF"],
-];
 const POLICES = ["Arial", "Marianne", "Calibri", "Times New Roman", "Courier New"];
 const TAILLES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36];
 
-const fin: Trait = { g: "thin" };
-const epais: Trait = { g: "medium" };
-const BORDURES: { nom: string; b: Bords; d: string }[] = [
-  { nom: "Toutes les bordures", b: { h: fin, b: fin, g: fin, d: fin, ih: fin, iv: fin }, d: "M2 2h14v14H2zM9 2v14M2 9h14" },
-  { nom: "Contour", b: { h: fin, b: fin, g: fin, d: fin }, d: "M2 2h14v14H2z" },
-  { nom: "Contour épais", b: { h: epais, b: epais, g: epais, d: epais }, d: "M2.5 2.5h13v13h-13zM3 3h12v12H3z" },
-  { nom: "Bordure en haut", b: { h: fin }, d: "M2 2h14" },
-  { nom: "Bordure en bas", b: { b: fin }, d: "M2 16h14" },
-  { nom: "Trait double en bas (total)", b: { b: { g: "double" } }, d: "M2 13h14M2 16h14" },
-  { nom: "Lignes intérieures", b: { ih: fin }, d: "M2 9h14" },
-  { nom: "Aucune bordure", b: { h: null, b: null, g: null, d: null, ih: null, iv: null }, d: "" },
-];
-const Trace = ({ d }: { d: string }) => (
-  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2h14v14H2zM9 2v14M2 9h14" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="1 2" opacity="0.45" /><path d={d} fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
-);
 const Dessin = ({ d }: { d: string }) => <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const DESSINS = {
   renvoi: "M2 3h14M2 8h11a2.5 2.5 0 0 1 0 5H9m2-2L9 13l2 2M2 13h4",
@@ -64,6 +45,34 @@ const DESSINS = {
   bas: "M3 15h12M9 3v9M6.500 9.500L9 12l2.500-2.500",
   figer: "M2 2h14v14H2zM2 6.500h14M6.500 2v14",
 };
+
+const COCHE = "M3 3h12v12H3zM5.500 9.200l2.500 2.500 4.800-5";
+const BASCULE = "M6 5h6a4 4 0 0 1 0 8H6a4 4 0 0 1 0-8zM12 7.200a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600z";
+/** §TABLEUR-FIGER — Les entrées « figer » d'un menu ; `axe` : le menu d'une ligne ou d'une colonne choisie par son en-tête. */
+export function entreesFiger(s: Session, axe: Axe | null = null): Entree[] {
+  const g = s.f.figer;
+  const visuel = <Dessin d={DESSINS.figer} />;
+  const r: Entree[] = [];
+  if (axe !== "c") {
+    const n = axe ? s.plage.l2 + 1 : 1;
+    r.push({ libelle: n === 1 ? "Figer la première ligne" : `Figer les lignes 1 à ${n}`, visuel, coche: g?.l === n ? true : undefined, action: () => s.figer({ l: g?.l === n ? 0 : n, c: g?.c ?? 0 }) });
+  }
+  if (axe !== "l") {
+    const n = axe ? s.plage.c2 + 1 : 1;
+    r.push({ libelle: n === 1 ? "Figer la première colonne" : `Figer les colonnes A à ${lettres(n - 1)}`, visuel, coche: g?.c === n ? true : undefined, action: () => s.figer({ l: g?.l ?? 0, c: g?.c === n ? 0 : n }) });
+  }
+  if (!axe) r.push({ libelle: "Figer tout ce qui précède la case active", visuel, inactive: !s.ancre.l && !s.ancre.c, action: () => s.figer({ l: s.ancre.l, c: s.ancre.c }) });
+  if (g) r.push({ libelle: "Ne plus rien figer", action: () => s.figer(null) });
+  return r;
+}
+/** Les entrées « cases à cocher » d'un menu. */
+export function entreesCocher(s: Session): Entree[] {
+  const forme = formeEn(s.f, s.ancre.l, s.ancre.c);
+  return [
+    { libelle: "Cases à cocher", visuel: <Dessin d={COCHE} />, coche: forme === "case" ? true : undefined, action: () => s.poserCases(forme === "case" ? null : "case") },
+    { libelle: "Boutons à bascule", visuel: <Dessin d={BASCULE} />, coche: forme === "bascule" ? true : undefined, action: () => s.poserCases(forme === "bascule" ? null : "bascule") },
+  ];
+}
 
 export type Fenetres = "regles" | "liste" | "fonctions" | "tri" | "note";
 
@@ -95,21 +104,6 @@ export function RubanTableur({ s, prise, onOuvrir, onRecherche }: { s: Session; 
     </button>
   );
   const icone = (c: string) => <span className={`${c} fr-icon--sm`} aria-hidden="true" />;
-  const palette = (couleurs: [string, string][], k: "fond" | "coul", aucun: string, quoi: string) => (
-    <div className="palette-tableur">
-      <button type="button" className={`menu-texte__entree${a[k] ? "" : " est-choisie"}`} onClick={() => { fermer(); s.allure({ [k]: null }, quoi); }}>{aucun}</button>
-      <div className="palette-tableur__pastilles">
-        {couleurs.map(([nom, v]) => (
-          <button key={v} type="button" className={`palette-tableur__pastille${a[k] === v ? " est-choisie" : ""}`} style={{ background: `#${v}` }} title={nom} aria-label={nom} aria-pressed={a[k] === v} onClick={() => { fermer(); s.allure({ [k]: v }, quoi); }} />
-        ))}
-        <label className="palette-tableur__pastille palette-tableur__autre" title="Une autre couleur">
-          <span className="fr-sr-only">Une autre couleur</span>
-          {/* « change », le vrai : la couleur est prise quand on referme le nuancier de Windows, pas à chaque nuance traversée. */}
-          <input type="color" defaultValue={`#${a[k] ?? "000091"}`} ref={(e) => { if (e) e.onchange = () => { fermer(); s.allure({ [k]: e.value.slice(1).toUpperCase() }, quoi); }; }} />
-        </label>
-      </div>
-    </div>
-  );
   const fmt = a.fmt && !/^general$/i.test(a.fmt) ? a.fmt : "";
   const connu = FORMATS.find((x) => x.fmt === fmt);
   const v = valeurDe(f, s.ancre.l, s.ancre.c);
@@ -145,6 +139,9 @@ export function RubanTableur({ s, prise, onOuvrir, onRecherche }: { s: Session; 
       { libelle: "Masquer les colonnes", icone: "fr-icon-eye-off-line", action: () => s.masquer("c", true), inactive: s.entier === "l" || s.entier === "tout" },
       { libelle: "Réafficher autour de la sélection", icone: "fr-icon-eye-line", action: () => { s.masquer("l", false); s.masquer("c", false); } },
       null,
+      { titre: "Garder à l'écran pendant le défilement" },
+      ...entreesFiger(s),
+      null,
       { libelle: s.active?.note ? "Modifier la note" : "Ajouter une note", icone: "fr-icon-chat-3-line", touche: "Maj F2", action: () => onOuvrir("note") },
     ],
     donnees: [
@@ -155,14 +152,9 @@ export function RubanTableur({ s, prise, onOuvrir, onRecherche }: { s: Session; 
       { libelle: f.filtre ? "Retirer le filtre" : "Filtrer", icone: "fr-icon-filter-line", touche: "Ctrl L", action: () => s.basculerFiltre() },
       ...(f.filtre?.criteres.length ? [{ libelle: "Réappliquer le filtre", icone: "fr-icon-refresh-line", action: () => s.reappliquer() } as Entree] : []),
       null,
-      { libelle: "Liste déroulante et règles de saisie…", icone: "fr-icon-checkbox-line", action: () => onOuvrir("liste") },
+      ...entreesCocher(s),
+      { libelle: "Liste déroulante et règles de saisie…", icone: "fr-icon-list-unordered", action: () => onOuvrir("liste") },
       { libelle: "Mise en forme conditionnelle…", icone: "fr-icon-palette-line", action: () => onOuvrir("regles") },
-      null,
-      { titre: "Figer pendant le défilement" },
-      { libelle: "La première ligne", visuel: <Dessin d={DESSINS.figer} />, coche: f.figer?.l === 1 && !f.figer.c ? true : undefined, action: () => s.figer({ l: 1, c: 0 }) },
-      { libelle: "La première colonne", visuel: <Dessin d={DESSINS.figer} />, coche: f.figer?.c === 1 && !f.figer.l ? true : undefined, action: () => s.figer({ l: 0, c: 1 }) },
-      { libelle: "Tout ce qui précède la case active", visuel: <Dessin d={DESSINS.figer} />, inactive: !s.ancre.l && !s.ancre.c, action: () => s.figer({ l: s.ancre.l, c: s.ancre.c }) },
-      { libelle: "Ne rien figer", inactive: !f.figer, action: () => s.figer(null) },
     ],
     somme: [
       { libelle: "Somme", touche: "Alt =", action: () => s.somme() },
@@ -173,7 +165,6 @@ export function RubanTableur({ s, prise, onOuvrir, onRecherche }: { s: Session; 
       null,
       { libelle: "Toutes les fonctions…", icone: "fr-icon-search-line", action: () => onOuvrir("fonctions") },
     ],
-    bordures: BORDURES.map((b): Entree => ({ libelle: b.nom, visuel: <Trace d={b.d} />, action: () => s.bordures(b.b, b.nom) })),
   };
 
   return (
@@ -217,15 +208,17 @@ export function RubanTableur({ s, prise, onOuvrir, onRecherche }: { s: Session; 
       </div>
       <div className="ruban__groupe">
         {ouvrir("somme", "Somme et autres calculs", <span className="ruban-tableur__sigma">Σ</span>)}
-        {ouvrir("inserer", "Lignes, colonnes et notes", <>{icone("fr-icon-table-line")}<span className="ruban-tableur__mot ruban-tableur__mot--long">Lignes et colonnes</span></>)}
-        {ouvrir("donnees", "Trier, filtrer, figer, règles", <>{icone("fr-icon-filter-line")}<span className="ruban-tableur__mot">Données</span></>)}
+        {ouvrir("inserer", "Lignes et colonnes, figer, notes", <>{icone("fr-icon-table-line")}<span className="ruban-tableur__mot ruban-tableur__mot--long">Lignes et colonnes</span></>)}
+        {ouvrir("donnees", "Trier, filtrer, cases à cocher, règles", <>{icone("fr-icon-filter-line")}<span className="ruban-tableur__mot">Données</span></>)}
         <button type="button" className="ruban__bouton" title="Rechercher (Ctrl F)" aria-label="Rechercher dans le classeur" onClick={onRecherche}>{icone("fr-icon-search-line")}</button>
       </div>
       {menu && (menu.quoi === "texte" || menu.quoi === "fond" ? (
-        <BulleFlottante ancre={menu.ancre} titre={menu.quoi === "texte" ? "Couleur du texte" : "Couleur de fond"} largeur={14.5} onFermer={() => setMenu(null)}>
-          {menu.quoi === "texte" ? palette(TEXTES, "coul", "Automatique (noir)", "Couleur du texte") : palette(FONDS, "fond", "Aucun fond", "Couleur de fond")}
+        <BulleFlottante ancre={menu.ancre} titre={menu.quoi === "texte" ? "Couleur du texte" : "Couleur de fond"} largeur={19} onFermer={() => setMenu(null)}>
+          {menu.quoi === "texte"
+            ? <Palette choisie={a.coul} aucune="Automatique (noir)" proposees={a.fond && a.fond !== BLANC ? assorties(a.fond) : []} dites="Lisibles sur ce fond" employees={employees(f, "coul")} onChoisir={(c) => { fermer(); s.allure({ coul: c }, "Couleur du texte"); }} />
+            : <Palette choisie={a.fond} aucune="Aucun fond" proposees={a.coul ? assorties(a.coul) : []} dites="Assorties à ce texte" employees={employees(f, "fond")} onChoisir={(c) => { fermer(); s.colorier(c); }} />}
         </BulleFlottante>
-      ) : (
+      ) : menu.quoi === "bordures" ? <BulleBordures s={s} ancre={menu.ancre} onFermer={() => setMenu(null)} /> : (
         <MenuTableur ancre={menu.ancre} titre="Menu" entrees={menus[menu.quoi]} onFermer={fermer} largeur={menu.quoi === "somme" ? 16 : 20} />
       ))}
     </div>

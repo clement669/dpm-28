@@ -41,7 +41,22 @@ Menu **Données** du ruban, une case du tableau étant choisie :
 
 - **Trier** déplace les lignes entières. La ligne de titres et une ligne de total restent à leur place ;
 - **Filtrer** ajoute une flèche sur chaque titre : cochez les valeurs à garder, ou posez une condition. Un filtre cache des lignes, il n'en supprime aucune ;
-- **Figer** garde la première ligne ou la première colonne à l'écran pendant le défilement.
+
+**Figer** garde les titres à l'écran pendant le défilement : clic droit sur le numéro d'une ligne (ou la lettre d'une colonne), puis **Figer les lignes 1 à 3**. Le menu **Lignes et colonnes** du ruban le propose aussi.
+
+## Couleurs et bordures {#couleurs}
+
+Les couleurs proposées sont celles de l'État. En tête, l'outil place celles qui se lisent bien avec la case : un texte pâle sur un fond foncé, et l'inverse. Si vous posez un fond foncé, le texte noir passe tout seul en clair.
+
+![Les couleurs lisibles sur le fond de la case, en premier](captures/calculer-couleurs.png)
+
+**Bordures** : choisissez le trait (épaisseur, tirets, double) et sa couleur, puis montrez où le tracer. La fenêtre reste ouverte : on peut encadrer en épais, puis quadriller en fin.
+
+## Cases à cocher {#cocher}
+
+Choisissez des cases, puis **Données**, **Cases à cocher** (ou **Boutons à bascule**). Un clic sur le carré coche ; la barre d'**espace** aussi, sur toute la sélection à la fois. Les « oui », « x » et « non » déjà écrits sont convertis.
+
+Une case cochée vaut VRAI : `=NB.SI(C2:C40;VRAI)` les compte. Dans Excel, elles s'affichent en VRAI et FAUX.
 
 ## Listes déroulantes et couleurs automatiques {#regles}
 
@@ -77,6 +92,16 @@ L'horloge, en haut à droite, ouvre l'**historique** : qui a travaillé sur le c
 
 **Revenir à cette version** remet le classeur dans cet état, pour tout le monde. Rien n'est perdu : ce qu'il contenait reste dans l'historique, et « Annuler » le rétablit. L'historique remonte à un mois.
 
+## Plein écran {#plein}
+
+Le bouton en bas à droite donne toute la place à la feuille. L'en-tête disparaît ; le bouton bleu, en haut à gauche, ouvre le menu pour aller sur une autre page. **Quitter**, en bas à droite, revient à l'affichage normal.
+
+## Imprimer {#imprimer}
+
+**Ctrl P**, ou l'imprimante en bas à droite. L'aperçu montre les pages telles qu'elles sortiront : la sélection, la feuille ou tout le classeur. Par défaut, toutes les colonnes tiennent sur la largeur d'une page et les titres reviennent en tête de chacune. Pour un PDF, choisissez « Enregistrer au format PDF » comme imprimante.
+
+![L'aperçu avant impression](captures/calculer-imprimer.png)
+
 ## Télécharger {#telecharger}
 
 Le bouton **Fichier** donne le classeur en **Excel**, en **LibreOffice** (.ods), ou la feuille affichée en texte (**.csv**). Les images et les graphiques du fichier importé ne se voient pas dans l'outil, mais ils reviennent dans l'Excel téléchargé. Le même menu rend aussi le fichier d'origine, duplique le classeur, en fait un modèle, ou le retire de la liste (rien n'est effacé).
@@ -94,5 +119,6 @@ Le bouton **Fichier** donne le classeur en **Excel**, en **LibreOffice** (.ods),
 - **Ctrl G**, **Ctrl I**, **Ctrl U** : gras, italique, souligné
 - **Alt =** : somme ; **Ctrl L** : filtre ; **Ctrl F** : rechercher
 - **Maj F2** : note ; **Alt ↓** : ouvrir la liste d'une case
+- **Espace** : cocher ou décocher ; **Ctrl P** : imprimer
 - **Alt Entrée** : aller à la ligne dans une case
 - **Échap** puis **Tab** : quitter la grille au clavier

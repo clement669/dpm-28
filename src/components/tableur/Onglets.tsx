@@ -5,7 +5,7 @@
  * §TABLEUR-ONGLETS — Version 0.111.0 : le bas du tableur : les feuilles, et ce que dit la sélection (somme,
  * moyenne, nombre), avec le zoom. Double-clic sur un onglet : le renommer ; on le tire pour le déplacer.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { montrer } from "../../lib/classeur/formats";
 import { refusNomFeuille } from "../../lib/classeur/modele";
 import { bilan } from "../../lib/classeur/parcourir";
@@ -15,7 +15,7 @@ import type { PriseGrille } from "./Grille";
 
 const TEINTES: [string, string][] = [["Bleu France", "000091"], ["Vert", "18753C"], ["Orange", "FC5D00"], ["Rouge", "E1000F"], ["Violet", "A558A0"], ["Jaune", "FCC63A"]];
 
-export function Onglets({ s, version, prise, zoom, onZoom }: { s: Session; version: number; prise: React.RefObject<PriseGrille | null>; zoom: number; onZoom: (z: number) => void }) {
+export function Onglets({ s, version, prise, zoom, onZoom, plein, onImprimer }: { s: Session; version: number; prise: React.RefObject<PriseGrille | null>; zoom: number; onZoom: (z: number) => void; plein: { oui: boolean; basculer: () => void; etat?: ReactNode }; onImprimer: () => void }) {
   const [nom, setNom] = useState<{ id: string; t: string } | null>(null);
   const [menu, setMenu] = useState<{ id: string; ancre: HTMLElement } | null>(null);
   const [liste, setListe] = useState<HTMLElement | null>(null);
@@ -102,7 +102,10 @@ export function Onglets({ s, version, prise, zoom, onZoom }: { s: Session; versi
         </>}
         {b && b.remplies > 0 && <span>{b.remplies} {b.remplies > 1 ? "cases remplies" : "case remplie"}{b.erreurs > 0 && `, dont ${b.erreurs} en erreur`}</span>}
       </div>
+      {plein.oui && plein.etat}
       <div className="zoom-tableur">
+        <button type="button" className="ruban__bouton fr-icon-printer-line fr-icon--sm" title="Imprimer (Ctrl P)" aria-label="Imprimer" onClick={onImprimer} />
+        <button type="button" className={`ruban__bouton ${plein.oui ? "fr-icon-close-line" : "fr-icon-fullscreen-line"} fr-icon--sm`} title={plein.oui ? "Quitter le plein écran" : "Plein écran : la feuille seule"} aria-label={plein.oui ? "Quitter le plein écran" : "Plein écran"} aria-pressed={plein.oui} onClick={() => { plein.basculer(); prise.current?.focus(); }}>{plein.oui && <span className="pied-tableur__quitter">Quitter</span>}</button>
         <button type="button" className="ruban__bouton fr-icon-subtract-line fr-icon--sm" title="Réduire" aria-label="Réduire l'affichage" disabled={zoom <= 0.5} onClick={() => onZoom(Math.max(0.5, Math.round(zoom * 10 - 1) / 10))} />
         <button type="button" className="ruban__bouton ruban__bouton--texte" title="Revenir à 100 %" onClick={() => onZoom(1)}>{Math.round(zoom * 100)} %</button>
         <button type="button" className="ruban__bouton fr-icon-add-line fr-icon--sm" title="Agrandir" aria-label="Agrandir l'affichage" disabled={zoom >= 2} onClick={() => onZoom(Math.min(2, Math.round(zoom * 10 + 1) / 10))} />

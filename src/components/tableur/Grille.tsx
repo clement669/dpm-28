@@ -14,6 +14,7 @@
  */
 import { CSSProperties, forwardRef, KeyboardEvent, PointerEvent as PE, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { echelleDe, hauteurDe, largeurDe, voisinVisible } from "../../lib/classeur/axes";
+import { formeEn } from "../../lib/classeur/cocher";
 import { Conditionnel } from "../../lib/classeur/conditionnel";
 import { etendue } from "../../lib/classeur/modele";
 import { fusionEn, utile } from "../../lib/classeur/parcourir";
@@ -60,7 +61,8 @@ export const Grille = forwardRef<PriseGrille, {
   onChoix: (ancre: HTMLElement) => void;
   onNote: () => void;
   onRecherche: () => void;
-}>(function Grille({ s, version, zoom, curseurs = [], eclairs = [], onMenu, onFiltre, onChoix, onNote, onRecherche }, prise) {
+  onImprimer: () => void;
+}>(function Grille({ s, version, zoom, curseurs = [], eclairs = [], onMenu, onFiltre, onChoix, onNote, onRecherche, onImprimer }, prise) {
   const cadre = useRef<HTMLDivElement>(null);
   const champ = useRef<HTMLTextAreaElement>(null);
   const [vue, setVue] = useState({ w: 900, h: 500 });
@@ -332,13 +334,19 @@ export const Grille = forwardRef<PriseGrille, {
         window.open(x.lien, "_blank", "noopener");
         return;
       }
+      // Un clic sur le carré coche ; à côté du carré, il choisit la case comme partout.
+      if (!e.shiftKey && !ajouter && (e.target as HTMLElement).closest("[data-coche]")) {
+        s.choisir(p);
+        s.cocher();
+        return focus();
+      }
       s.choisir(p, e.shiftKey, ajouter);
     }
     focus();
     if (!doigt) demarrer(axe ? { t: "entier", axe } : { t: "choix" }, e);
   };
   const doubleClic = (e: React.MouseEvent) => {
-    if ((e.target as HTMLElement).closest("[data-grille-bouton], .champ-formule--ouvert")) return;
+    if ((e.target as HTMLElement).closest("[data-grille-bouton], .champ-formule--ouvert, [data-coche]")) return;
     if ((e.target as HTMLElement).closest(".poignee-recopie")) return s.remplirVersLeBas();
     const p = caseA(e.clientX, e.clientY);
     const axe: Axe | null = p.dansL ? "l" : p.dansC ? "c" : null;
@@ -500,11 +508,12 @@ export const Grille = forwardRef<PriseGrille, {
       case " ":
         if (ctrl) return agir(() => s.choisirPlage({ ...s.plage, l1: 0, l2: LIGNES_MAX - 1 }));
         if (e.shiftKey) return agir(() => s.choisirPlage({ ...s.plage, c1: 0, c2: COLONNES_MAX - 1 }));
-        return;
+        return !s.lectureSeule && formeEn(f, s.ancre.l, s.ancre.c) ? agir(() => s.cocher()) : undefined;
     }
     if (ctrl && !e.altKey) {
       if (k === "a") return agir(() => s.toutChoisir());
       if (k === "f") return agir(onRecherche);
+      if (k === "p") return agir(onImprimer);
       if (s.lectureSeule) return;
       if (k === "z") return agir(() => (e.shiftKey ? s.retablir() : s.annuler()));
       if (k === "y") return agir(() => s.retablir());

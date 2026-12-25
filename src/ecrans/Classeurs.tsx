@@ -17,6 +17,7 @@ import { Entree, MenuTableur } from "../components/tableur/Menu";
 import { Tableur } from "../components/tableur/Tableur";
 import { useMagasin } from "../donnees/magasin";
 import { useClasseurOuvert } from "../hooks/useClasseurOuvert";
+import { usePleinTableur } from "../hooks/usePleinTableur";
 import { usePresenceClasseur, usePresencesClasseurs } from "../hooks/usePresenceClasseur";
 import { nomAgent, trouverAgent } from "../lib/agents";
 import type { EtatAtelier, Vue } from "../lib/classeur/atelier";
@@ -263,6 +264,7 @@ function Ouvert({ c, s }: { c: FicheClasseur; s: Session }) {
   const m = useMagasin();
   useSyncExternalStore(s.abonner, s.lireVersion);
   const { presents, eclairs, conflit, oublierConflit } = usePresenceClasseur(c.id, s);
+  const plein = usePleinTableur();
   const [histoire, setHistoire] = useState(false);
   const [regard, setRegard] = useState<{ r: Regard; s: Session } | null>(null);
   const [revenir, setRevenir] = useState(false);
@@ -320,7 +322,7 @@ function Ouvert({ c, s }: { c: FicheClasseur; s: Session }) {
           <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={() => setRegard(null)}>Retour au présent</button>
         </div>
       )}
-      <Tableur s={montree} moi={nomAgent(m.moi) || m.session.email} curseurs={curseurs} eclairs={regard ? undefined : eclairs.filter((e) => e.f === s.feuille)}
+      <Tableur s={montree} titre={c.titre} plein={{ ...plein, etat: s.a.etat === "à jour" ? null : <span className={`etat-edition ${ETATS[s.a.etat][1]}`} role="status"><span className={`${ETATS[s.a.etat][2]} fr-icon--sm`} aria-hidden="true" /> {ETATS[s.a.etat][0]}</span> }} moi={nomAgent(m.moi) || m.session.email} curseurs={curseurs} eclairs={regard ? undefined : eclairs.filter((e) => e.f === s.feuille)}
         volet={histoire ? <VoletHistorique c={c} marque={s.a.marque} qui={qui} regard={regard?.r ?? null} onRegard={regarder} onFermer={fermer} /> : undefined} onVoletFerme={fermer} />
       {x && !regard && (
         <div className="classeur-conflit" role="alert">

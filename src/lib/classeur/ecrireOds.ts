@@ -14,6 +14,7 @@ import { strToU8, zipSync } from "fflate";
 import { lireFormat, montrer, Section, dateDe } from "./formats";
 import { jetons, recoller, versOdf } from "./jetons";
 import { Cellule, Classeur, estErreur, etendue, Feuille, RegleMfc, Style, Trait, Valeur } from "./modele";
+import { versRegleFichier } from "./cocher";
 import { cle, lettres, Plage } from "./refs";
 import { enAdresses } from "./tableaux";
 import { attr, coder, coderTexte } from "./xml";
@@ -329,7 +330,8 @@ export function ecrireOds(cl: Classeur, o: { active?: string; titre?: string } =
   const st = new StylesOdf();
   // Les règles de saisie, écrites une fois pour tout le classeur.
   const validations = new Map<string, string>();
-  const xmlValidations = cl.feuilles.flatMap((f) => f.valid.flatMap((v) => {
+  const xmlValidations = cl.feuilles.flatMap((f) => f.valid.flatMap((brute) => {
+    const v = versRegleFichier(brute);
     const base = v.plages[0];
     const odf = (t: string | undefined) => (t ? versOdf(t, (x) => enAdresses(cl, x, f, base.l1, base.c1)).replace(/^of:=/, "") : "");
     const op = OPS[v.op ?? "between"];
@@ -343,7 +345,7 @@ export function ecrireOds(cl: Classeur, o: { active?: string; titre?: string } =
     else if (v.type === "whole" || v.type === "decimal" || v.type === "date" || v.type === "time") condition = `cell-content-is-${{ whole: "whole-number", decimal: "decimal-number", date: "date", time: "time" }[v.type]}() and ${borne("cell-content")}`;
     else return [];
     const nom = `val${validations.size + 1}`;
-    validations.set(JSON.stringify([f.id, v.type, v.f1, v.plages]), nom);
+    validations.set(JSON.stringify([f.id, brute.type, brute.f1, brute.plages]), nom);
     const genre = { warning: "warning", information: "information" }[(v.erreur && v.erreur.genre) || ""] ?? "stop";
     return [`<table:content-validation table:name="${nom}" table:condition="${coder(`of:${condition}`)}" table:allow-empty-cell="${v.videPermis !== false}"${v.sansFleche ? ' table:display-list="none"' : ""} table:base-cell-address="${coder(adresseOdf(f, base.l1, base.c1))}">${v.invite ? `<table:help-message table:display="true"${attr("table:title", v.invite.titre)}>${lignesTexte(v.invite.texte ?? "")}</table:help-message>` : ""}${v.erreur ? `<table:error-message table:display="true" table:message-type="${genre}"${attr("table:title", v.erreur.titre)}>${lignesTexte(v.erreur.texte ?? "")}</table:error-message>` : ""}</table:content-validation>`];
   }));

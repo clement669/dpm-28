@@ -6,6 +6,21 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.113.0 — Calculer : les gestes du quotidien (25 décembre 2026)
+
+- **Couleurs** : 60 teintes de l'État, du pâle au foncé, et en tête celles qui se lisent sur la case (texte pâle sur
+  fond foncé, et l'inverse). Un fond foncé éclaircit tout seul le texte noir. §CLASSEUR-COULEURS
+- **Bordures** : genre, épaisseur et couleur du trait, côté par côté, diagonales, « Recolorer les bordures déjà là ».
+  Une bordure posée remplace celle de la case voisine au lieu de passer dessous. §TABLEUR-BORDURES
+- **Cases à cocher** et **boutons à bascule** : clic ou barre d'espace, comptés par les formules, gardés par un
+  aller-retour en Excel (où ils s'affichent VRAI ou FAUX). §CLASSEUR-COCHER
+- **Figer** se trouve au clic droit sur un numéro de ligne ou une lettre de colonne, et dans « Lignes et colonnes ».
+- **Plein écran** : la feuille seule, avec le bouton du menu pour changer de page. §TABLEUR-PLEIN
+- **Imprimer** (Ctrl P) la sélection, la feuille ou le classeur, avec un aperçu, les titres répétés et la zone
+  d'impression venue d'Excel. §TABLEUR-IMPRIMER, §CLASSEUR-PAGES
+- Corrigé : Ctrl Entrée et Ctrl D s'arrêtaient à la dernière ligne déjà remplie de la feuille.
+- Logiciel pour Windows : 0.14.55. Rien à faire dans Grist.
+
 ## 0.112.1 — deux corrections du tableur (25 décembre 2026)
 
 - **Cases fusionnées** : le quadrillage ne les traverse plus, et fusionner retire les bordures intérieures (le contour

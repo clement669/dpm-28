@@ -13,7 +13,8 @@ import { ChoixListe, FenetreTri, FiltreColonne, NoteCase } from "./Bulles";
 import { Curseur, Grille, PriseGrille } from "./Grille";
 import { Entree, MenuTableur } from "./Menu";
 import { Onglets } from "./Onglets";
-import { Fenetres, RubanTableur } from "./RubanTableur";
+import { Imprimer } from "./Imprimer";
+import { entreesCocher, entreesFiger, Fenetres, RubanTableur } from "./RubanTableur";
 import { VoletFonctions, VoletRecherche, VoletRegles, VoletSaisie } from "./Volets";
 
 const CLE_ZOOM = "pilotage-dpm:zoom-tableur";
@@ -26,8 +27,12 @@ const lireZoom = () => {
   }
 };
 
-export function Tableur({ s, moi, curseurs, eclairs, volet, onVoletFerme }: {
+export function Tableur({ s, titre, plein, moi, curseurs, eclairs, volet, onVoletFerme }: {
   s: Session;
+  /** Le titre du classeur, pour le pied des pages imprimées. */
+  titre: string;
+  /** Le plein écran, et de quoi l'ouvrir ou le quitter (§TABLEUR-PLEIN). */
+  plein: { oui: boolean; basculer: () => void; etat?: ReactNode };
   /** Mon nom, pour signer une note. */
   moi: string;
   curseurs?: Curseur[];
@@ -45,6 +50,8 @@ export function Tableur({ s, moi, curseurs, eclairs, volet, onVoletFerme }: {
   const [choix, setChoix] = useState<HTMLElement | null>(null);
   const [note, setNote] = useState<HTMLElement | null>(null);
   const [tri, setTri] = useState(false);
+  const [impression, setImpression] = useState(false);
+  const imprimer = () => s.valider() && setImpression(true);
 
   const changerZoom = (z: number) => {
     setZoom(z);
@@ -111,6 +118,8 @@ export function Tableur({ s, moi, curseurs, eclairs, volet, onVoletFerme }: {
         { libelle: `Supprimer ${n > 1 ? "ces" : "cette"} ${un}${s_}`, icone: "fr-icon-delete-bin-line", danger: true, action: () => s.supprimer(axe) },
         { libelle: "Effacer le contenu", icone: "fr-icon-eraser-line", touche: "Suppr", action: () => s.effacer() },
         null,
+        ...entreesFiger(s, axe),
+        null,
         { libelle: axe === "l" ? "Hauteur ajustée au contenu" : "Largeur ajustée au contenu", action: () => prise.current?.ajuster(axe) },
         { libelle: `Masquer ${n > 1 ? "ces" : "cette"} ${un}${s_}`, icone: "fr-icon-eye-off-line", action: () => s.masquer(axe, true) },
         { libelle: `Réafficher les ${un}s masquées ici`, icone: "fr-icon-eye-line", action: () => s.masquer(axe, false) },
@@ -126,8 +135,11 @@ export function Tableur({ s, moi, curseurs, eclairs, volet, onVoletFerme }: {
       { libelle: "Effacer le contenu", icone: "fr-icon-eraser-line", touche: "Suppr", action: () => s.effacer() },
       null,
       { libelle: s.active?.note ? "Modifier la note" : "Ajouter une note", icone: "fr-icon-chat-3-line", touche: "Maj F2", action: ouvrirNote },
-      { libelle: "Liste déroulante…", icone: "fr-icon-checkbox-line", action: () => ouvrir("liste") },
+      ...entreesCocher(s),
+      { libelle: "Liste déroulante…", icone: "fr-icon-list-unordered", action: () => ouvrir("liste") },
       { libelle: "Mise en forme conditionnelle…", icone: "fr-icon-palette-line", action: () => ouvrir("regles") },
+      null,
+      { libelle: s.plage.l1 !== s.plage.l2 || s.plage.c1 !== s.plage.c2 ? "Imprimer la sélection…" : "Imprimer…", icone: "fr-icon-printer-line", touche: "Ctrl P", action: imprimer },
     ];
   };
 
@@ -136,17 +148,18 @@ export function Tableur({ s, moi, curseurs, eclairs, volet, onVoletFerme }: {
       <RubanTableur s={s} prise={prise} onOuvrir={ouvrir} onRecherche={recherche} />
       <BarreFormule s={s} prise={prise} onFonctions={() => ouvrir("fonctions")} />
       <div className="tableur__milieu">
-        <Grille ref={prise} s={s} version={version} zoom={zoom} curseurs={curseurs} eclairs={eclairs} onMenu={setMenu} onFiltre={(c, a) => setFiltre({ c, ancre: a })} onChoix={setChoix} onNote={ouvrirNote} onRecherche={recherche} />
+        <Grille ref={prise} s={s} version={version} zoom={zoom} curseurs={curseurs} eclairs={eclairs} onMenu={setMenu} onFiltre={(c, a) => setFiltre({ c, ancre: a })} onChoix={setChoix} onNote={ouvrirNote} onRecherche={recherche} onImprimer={imprimer} />
         {volet ?? (cote === "recherche" ? <VoletRecherche s={s} version={version} onFermer={fermerCote} />
           : cote === "fonctions" ? <VoletFonctions s={s} prise={prise} onFermer={fermerCote} />
           : cote === "liste" ? <VoletSaisie s={s} onFermer={fermerCote} />
           : cote === "regles" ? <VoletRegles s={s} onFermer={fermerCote} /> : null)}
       </div>
-      <Onglets s={s} version={version} prise={prise} zoom={zoom} onZoom={changerZoom} />
+      <Onglets s={s} version={version} prise={prise} zoom={zoom} onZoom={changerZoom} plein={plein} onImprimer={imprimer} />
       {menu && <MenuTableur point={menu} titre={s.ou === "toute la feuille" ? "Toute la feuille" : s.ou} entrees={entrees(menu.axe)} onFermer={() => { setMenu(null); rendre(); }} largeur={21} />}
       {filtre && s.f.filtre && <FiltreColonne s={s} c={filtre.c} ancre={filtre.ancre} onFermer={() => { setFiltre(null); rendre(); }} />}
       {choix && <ChoixListe s={s} ancre={choix} onFermer={() => { setChoix(null); rendre(); }} />}
       {note && <NoteCase s={s} ancre={note} nom={moi} onFermer={fermerNote} />}
+      {impression && <Imprimer s={s} titre={titre} onFermer={() => { setImpression(false); rendre(); }} />}
       {tri && <FenetreTri s={s} onFermer={() => { setTri(false); rendre(); }} />}
     </div>
   );

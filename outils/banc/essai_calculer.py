@@ -99,7 +99,7 @@ async def main():
         voir("collé depuis Excel", await lit("N3"), "1234,5")
 
         await va("D2")
-        await ruban("Trier, filtrer, figer, règles", "Filtrer")
+        await ruban("Trier, filtrer, cases à cocher, règles", "Filtrer")
         await f.locator("[data-filtre='3']").click()
         await f.locator(".filtre-colonne__liste label", has_text="Primaire").click()
         await pg.wait_for_timeout(300)
@@ -107,7 +107,7 @@ async def main():
         await f.locator(".filtre-colonne [type=submit]").click()
         await pg.wait_for_timeout(150)
         voir("filtre : le total reste, les écoles primaires partent", (await vu("École Jean-Zay"), await vu("Total")), (0, 1))
-        await ruban("Trier, filtrer, figer, règles", "Retirer le filtre")
+        await ruban("Trier, filtrer, cases à cocher, règles", "Retirer le filtre")
         await va("D3")
         await K.type("Lycée")
         await K.press("Enter")

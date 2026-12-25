@@ -8,6 +8,8 @@
  */
 import { Atelier, Vue } from "./atelier";
 import { choixEn, formatDevine, refuser } from "./controler";
+import { convertir, enCoche, Forme, formeEn, regleCocher } from "./cocher";
+import { assorties, BLANC, contraste } from "./couleurs";
 import { complet, estDate, montrer } from "./formats";
 import { fixer, Guide, guider, ecrirePointee, relire } from "./guide";
 import { depuisFrancais, erreurFr, versFrancais } from "./jetons";
@@ -473,7 +475,7 @@ export class Session {
       // Ctrl + Entrée : toute la sélection reçoit la saisie, les formules suivant leur case.
       const d: [number, number, Cellule | null][] = [];
       const base: Op[] = [{ o: "cel", f: f.id, d: [[s.l, s.c, r.x]] }];
-      for (const p of this.plages.map((q) => utile(f, q))) for (let l = p.l1; l <= p.l2; l++) for (let c = p.c1; c <= p.c2; c++) if (l !== s.l || c !== s.c) d.push([l, c, null]);
+      for (const p of this.plages.map((q) => bornee(f, q))) for (let l = p.l1; l <= p.l2; l++) for (let c = p.c1; c <= p.c2; c++) if (l !== s.l || c !== s.c) d.push([l, c, null]);
       const src: Cellule = { ...r.x, s: undefined } as Cellule;
       const copie: Copie = { marque: "", feuille: f.id, plage: { l1: s.l, c1: s.c, l2: s.l, c2: s.c }, coupe: false, cases: [[src]], valeurs: [[src]], fusions: [], texte: "", html: "" };
       const suite = d.flatMap(([l, c]) => coller(f, { l1: l, c1: c, l2: l, c2: c }, copie, "formules", true).gestes);
@@ -485,6 +487,9 @@ export class Session {
   /** Lit un texte tapé pour cette case. */
   contenu(f: Feuille, l: number, c: number, texte: string): { x: { v?: Cellule["v"]; f?: string; mat?: [number, number]; lien?: string; s?: Partial<Style> } | null } | { faute: string; ou?: number } {
     const s = allureDe(f, l, c);
+    // Dans une case à cocher, « oui », « x » ou « 1 » suffisent.
+    const coche = texte !== "" && formeEn(f, l, c) ? enCoche(texte) : undefined;
+    if (coche !== undefined) return { x: { v: coche } };
     if (texte.startsWith("=") && texte.length > 1 && s?.fmt !== "@") {
       const r = relire(texte);
       if ("faute" in r) return r;
@@ -540,7 +545,67 @@ export class Session {
     this.allure({ [k]: this.allureActive?.[k] ? null : true }, quoi);
   }
   bordures(b: Bords, quoi: string): void {
-    this.faire([{ o: "sty", f: this.feuille, p: this.plages, bords: b }], `${quoi} (${this.ou})`);
+    // Un trait appartient aux deux cases qu'il sépare : on retire d'abord celui de la voisine, qui cacherait le nouveau.
+    const voisines = this.plages.flatMap((p): Op[] => {
+      const r: Op[] = [];
+      const oter = (q: Plage, bords: Bords) => r.push({ o: "sty", f: this.feuille, p: [q], bords });
+      if (b.h !== undefined && p.l1 > 0) oter({ ...p, l1: p.l1 - 1, l2: p.l1 - 1 }, { b: null });
+      if (b.b !== undefined && p.l2 < LIGNES_MAX - 1) oter({ ...p, l1: p.l2 + 1, l2: p.l2 + 1 }, { h: null });
+      if (b.g !== undefined && p.c1 > 0) oter({ ...p, c1: p.c1 - 1, c2: p.c1 - 1 }, { d: null });
+      if (b.d !== undefined && p.c2 < COLONNES_MAX - 1) oter({ ...p, c1: p.c2 + 1, c2: p.c2 + 1 }, { g: null });
+      return r;
+    });
+    this.faire([...voisines, { o: "sty", f: this.feuille, p: this.plages, bords: b }], `${quoi} (${this.ou})`);
+  }
+  /** Donne une autre couleur aux traits déjà posés dans la sélection, sans en ajouter. */
+  recolorerBordures(c: string): void {
+    const f = this.f;
+    const cles = ["bh", "bb", "bg", "bd", "dm", "dd"] as const;
+    const d: [number, number, Style | null][] = [];
+    for (const [k, x] of f.cel) {
+      const [l, co] = [Math.floor(k / COLONNES_MAX), k % COLONNES_MAX];
+      if (!x.s || !cles.some((t) => x.s![t]) || !this.plages.some((p) => dansPlage(p, l, co))) continue;
+      d.push([l, co, { ...x.s, ...Object.fromEntries(cles.filter((t) => x.s![t]).map((t) => [t, { ...x.s![t]!, c }])) }]);
+    }
+    if (d.length) this.faire([{ o: "stys", f: f.id, d }], `Couleur des bordures (${this.ou})`);
+    else this.dire("Aucune bordure à recolorer ici : choisissez d'abord lesquelles tracer.", "info");
+  }
+  /** §CLASSEUR-SESSION-FOND — Pose un fond ; un texte qui y deviendrait illisible change de couleur dans le même geste. */
+  colorier(fond: string | null): void {
+    const a = this.allureActive;
+    // Une couleur choisie par l'agent n'est changée que si elle ne se lit vraiment plus.
+    const lisible = (t: string) => contraste(t, fond ?? BLANC) >= (a?.coul === t ? 3 : 4.5);
+    const coul = a?.coul ?? "161616";
+    const neuve = lisible(coul) ? undefined : lisible("161616") ? null : assorties(fond!)[0];
+    this.allure({ fond, ...(neuve === undefined ? {} : { coul: neuve }) }, fond ? "Couleur de fond" : "Fond retiré");
+    if (neuve) this.dire("Le texte est passé en clair, pour rester lisible sur ce fond. Vous pouvez choisir une autre couleur avec le « A ».", "info");
+  }
+
+  // ————— Cases à cocher
+  /** §CLASSEUR-SESSION-COCHER — Transforme la sélection en cases à cocher ou en bascules (null : les retire, les VRAI et FAUX restent). */
+  poserCases(forme: Forme | null): void {
+    if (this.entier) return this.dire("Choisissez les cases à transformer, plutôt que des lignes ou des colonnes entières.", "info");
+    const f = this.f;
+    const ps = this.plages;
+    const reste = this.f.valid.map((x) => ({ ...x, plages: x.plages.flatMap((p) => sauf(p, forme || x.forme ? ps : [])) })).filter((x) => x.plages.length);
+    const d = forme ? ps.flatMap((p) => convertir(f, p)) : [];
+    this.faire([...(d.length ? [{ o: "cel", f: f.id, d } as Op] : []), { o: "prop", f: f.id, v: { valid: forme ? [...reste, { ...regleCocher(forme), plages: ps }] : reste } }], forme ? `${forme === "case" ? "Cases à cocher" : "Boutons à bascule"} (${this.ou})` : `Cases à cocher retirées (${this.ou})`);
+  }
+  /** Coche ou décoche la case active, et avec elle toutes celles de la sélection. Faux si ce n'en est pas une. */
+  cocher(): boolean {
+    const f = this.f;
+    const { l, c } = this.ancre;
+    if (this.lectureSeule || !formeEn(f, l, c)) return false;
+    if (f.cel.get(cle(l, c))?.f !== undefined || f.repandu.has(cle(l, c))) {
+      this.dire("Cette case est cochée par une formule : c'est elle qu'il faut changer.", "info");
+      return true;
+    }
+    const v = valeurDe(f, l, c) !== true;
+    const d: [number, number, { v: boolean }][] = [];
+    for (const p of this.plages.map((q) => bornee(f, q)))
+      for (let i = p.l1; i <= p.l2; i++) for (let j = p.c1; j <= p.c2; j++) if (!f.ligs.get(i)?.cache && formeEn(f, i, j) && f.cel.get(cle(i, j))?.f === undefined && fusionEnTete(f, i, j)) d.push([i, j, { v }]);
+    this.faire([{ o: "cel", f: f.id, d }], d.length > 1 ? `${d.length} cases ${v ? "cochées" : "décochées"}` : `${adresse(l, c)} ${v ? "cochée" : "décochée"}`);
+    return true;
   }
   /** Un chiffre après la virgule de plus, ou de moins. */
   decimales(pas: 1 | -1): void {
@@ -724,7 +789,7 @@ export class Session {
   }
   /** Ctrl + B et Ctrl + D d'Excel : recopier la première ligne (ou colonne) de la sélection dans le reste. */
   recopier(axe: Axe): void {
-    const p = utile(this.f, this.plage);
+    const p = bornee(this.f, this.plage);
     const seule = axe === "l" ? p.l1 === p.l2 : p.c1 === p.c2;
     if (seule && (axe === "l" ? p.l1 : p.c1) === 0) return;
     const de = axe === "l" ? { ...p, l1: seule ? p.l1 - 1 : p.l1, l2: seule ? p.l1 - 1 : p.l1 } : { ...p, c1: seule ? p.c1 - 1 : p.c1, c2: seule ? p.c1 - 1 : p.c1 };
@@ -820,6 +885,13 @@ export class Session {
   }
 }
 
+/** 0.113.0 : une plage choisie case à case se remplit en entier ; seules les lignes et colonnes entières s'arrêtent au contenu. */
+const bornee = (f: Feuille, p: Plage): Plage => (estColonnes(p) || estLignes(p) ? utile(f, p) : p);
+/** Dans une fusion, seule la première case compte. */
+const fusionEnTete = (f: Feuille, l: number, c: number) => {
+  const u = fusionEn(f, l, c);
+  return !u || (u.l1 === l && u.c1 === c);
+};
 /** Une plage, moins d'autres : jusqu'à quatre morceaux pour chacune. */
 export function sauf(p: Plage, retirees: Plage[]): Plage[] {
   let r = [p];

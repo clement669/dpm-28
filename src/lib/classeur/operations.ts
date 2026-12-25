@@ -32,6 +32,9 @@ export interface Bords {
   d?: Trait | null;
   ih?: Trait | null;
   iv?: Trait | null;
+  /** Les diagonales de chaque case : montante, descendante. */
+  dm?: Trait | null;
+  dd?: Trait | null;
 }
 /** Un changement d'allure ; null (ou undefined) efface un réglage, `true` au lieu d'un objet efface tout. */
 export type Allure = { [K in keyof Style]?: Style[K] | null };
@@ -286,13 +289,15 @@ function allures(f: Feuille, op: Extract<Op, { o: "sty" }>): Effet {
       if (op.bords) {
         const b = op.bords;
         const plus: Allure = {};
-        const trait = (cote: "bh" | "bb" | "bg" | "bd", t: Trait | null | undefined) => {
+        const trait = (cote: "bh" | "bb" | "bg" | "bd" | "dm" | "dd", t: Trait | null | undefined) => {
           if (t !== undefined) plus[cote] = t;
         };
         trait("bh", l === p.l1 ? b.h : b.ih);
         trait("bb", l === p.l2 ? b.b : b.ih);
         trait("bg", c === p.c1 ? b.g : b.iv);
         trait("bd", c === p.c2 ? b.d : b.iv);
+        trait("dm", b.dm);
+        trait("dd", b.dd);
         s = fusionner(s, plus);
       }
       if (x?.s === s) return;

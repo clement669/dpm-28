@@ -57,12 +57,26 @@
 .menu-tableur__icone { flex: 0 0 1.125rem; display: inline-flex; align-items: center; justify-content: center; color: var(--text-mention-grey); }
 .menu-tableur__danger, .menu-tableur__danger .menu-tableur__icone { color: var(--text-default-error); }
 .menu-texte__entree:disabled { opacity: 0.45; }
-.palette-tableur__pastilles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.375rem; padding: 0.5rem 0.25rem 0.25rem; }
+.palette-tableur__titre { margin: 0.625rem 0.25rem 0.25rem; font-size: 0.75rem; line-height: 1.125rem; font-weight: 500; color: var(--text-mention-grey); }
+.palette-tableur__pastilles { display: grid; grid-template-columns: repeat(12, 1fr); gap: 0.25rem; padding: 0 0.25rem; }
+.palette-tableur__pastilles--grandes { grid-template-columns: repeat(6, 1fr); gap: 0.375rem; }
+.palette-tableur__pastilles--grandes .palette-tableur__pastille { aspect-ratio: 1.7; }
 .palette-tableur__pastille { position: relative; aspect-ratio: 1; border-radius: 0.375rem; box-shadow: inset 0 0 0 1px rgb(0 0 18 / 0.16); transition: transform 0.2s var(--ressort); }
 .palette-tableur__pastille:hover { transform: scale(1.12); }
 .palette-tableur__pastille.est-choisie { outline: 2px solid var(--border-active-blue-france); outline-offset: 2px; }
 .palette-tableur__autre { cursor: pointer; background: conic-gradient(#e1000f, #fcc63a, #18753c, #0063cb, #a558a0, #e1000f); }
 .palette-tableur__autre input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+/* 0.113.0 : les bordures */
+.bordures-tableur__traits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.25rem; margin-bottom: 0.25rem; }
+.bordures-tableur__traits button { display: flex; align-items: center; justify-content: center; height: 1.875rem; border-radius: 0.375rem; }
+/* Le trait est montré sur du blanc, comme dans la feuille : une couleur foncée se perdrait en thème sombre. */
+.bordures-tableur__traits button { color: #000; background: #fff; box-shadow: inset 0 0 0 1px var(--border-default-grey); }
+.bordures-tableur__traits button.est-choisi { outline: 2px solid var(--border-active-blue-france); outline-offset: -1px; }
+.bordures-tableur__fleche { margin-left: auto; }
+.bordures-tableur__ou { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.25rem; margin-bottom: 0.375rem; }
+.bordures-tableur__ou button { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 0.375rem; background: var(--background-contrast-grey); }
+.bordures-tableur__ou button:hover { background: var(--background-action-low-blue-france); color: var(--text-action-high-blue-france); }
 
 /* La barre de formule */
 .barre-formule { flex-shrink: 0; padding: 0 0.5rem; border-top: 1px solid var(--border-default-grey); }
@@ -119,6 +133,17 @@
 .case--renvoi .case__texte { min-width: 0; max-width: 100%; }
 .case__texte { flex: 0 0 auto; }
 .case--renvoi .case__texte { flex: 0 1 auto; }
+/* 0.113.0 : cases à cocher et bascules, seules cases que la souris touche directement. */
+.case--coche { align-items: center; }
+.coche { flex: none; display: inline-flex; box-sizing: border-box; pointer-events: auto; cursor: pointer; border: 1.5px solid var(--coche); background: #fff; }
+.grille .coche { transition: background-color 0.12s ease; }
+.coche--case { border-radius: 22%; }
+.coche--case.est-cochee { background: var(--coche); }
+.coche--case > svg { width: 100%; height: 100%; }
+.coche--bascule { position: relative; border-radius: 999px; }
+.coche--bascule::after { content: ""; position: absolute; top: 50%; left: 8%; height: 66%; aspect-ratio: 1; border-radius: 50%; background: var(--coche); transform: translateY(-50%); }
+.coche--bascule.est-cochee { background: var(--coche); }
+.coche--bascule.est-cochee::after { left: auto; right: 8%; background: #fff; }
 .case-fond, .case-bords { position: absolute; pointer-events: none; }
 .case-fond > span { display: block; height: 100%; }
 .case-bords, .case-diagonale { z-index: 1; }
@@ -194,6 +219,7 @@ body:has(.classeur-ouvert) .tchat-bouton { transform: scale(0.64); transform-ori
 .bilan-tableur { display: flex; gap: 1rem; font-size: 0.75rem; color: var(--text-mention-grey); white-space: nowrap; }
 .bilan-tableur strong { color: var(--text-default-grey); font-variant-numeric: tabular-nums; }
 .zoom-tableur { display: flex; align-items: center; }
+.pied-tableur__quitter { margin-left: 0.25rem; font-size: 0.8125rem; }
 .zoom-tableur .ruban__bouton--texte { min-width: 3.25rem; padding: 0; font-size: 0.75rem; }
 @media (max-width: 75em) { .bilan-tableur__large { display: none; } }
 
@@ -285,4 +311,39 @@ body:has(.classeur-ouvert) .tchat-bouton { transform: scale(0.64); transform-ori
 @media print { .classeur-tete, .ruban-tableur, .barre-formule, .pied-tableur, .volet-tableur, .classeur-regard, .classeur-conflit { display: none !important; } }
 
 /* §STYLE-TABLEUR-OPAQUE — Sur la feuille blanche, le verre des bulles deviendrait gris en thème sombre et l'on n'y lirait plus rien. */
-body:has(.classeur-ouvert) :is(.bulle-flottante, .sous-champ) { background-color: var(--background-overlap-grey); background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body:has(.classeur-ouvert) :is(.bulle-flottante, .sous-champ), html.tableur-plein .panneau--menu { background-color: var(--background-overlap-grey); background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* §STYLE-TABLEUR-PLEIN — Version 0.113.0 : la feuille seule. De l'en-tête de l'outil, il ne reste que le bouton du menu. */
+html.tableur-plein .classeur-ouvert { position: fixed; inset: 0; z-index: 40; height: auto; min-height: 0; gap: 0; background: var(--background-default-grey); }
+html.tableur-plein .classeur-tete { display: none; }
+html.tableur-plein .tableur { border-radius: 0; box-shadow: none; }
+html.tableur-plein .ruban-tableur { padding-left: 3rem; }
+html.tableur-plein .barre { position: fixed; top: 0.1875rem; left: 0.375rem; z-index: 41; width: auto; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.tableur-plein .barre::before, html.tableur-plein .barre::after, html.tableur-plein .barre > :not(.barre__menu) { display: none; }
+html.tableur-plein .burger { width: 2.125rem; height: 2.125rem; background: var(--background-action-high-blue-france); color: var(--text-inverted-blue-france); --hover-tint: var(--background-action-high-blue-france-hover); --active-tint: var(--background-action-high-blue-france-active); }
+html.tableur-plein .panneau--menu { max-height: calc(100dvh - 4rem); }
+
+/* §STYLE-TABLEUR-IMPRIMER — Version 0.113.0 : l'aperçu, et les pages imprimées. Toujours sur du papier blanc. */
+.fenetre:has(.imprimer-tableur) { max-width: 72rem; width: calc(100vw - 2rem); }
+.imprimer-tableur { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 1.25rem; }
+.imprimer-tableur__reglages { display: grid; gap: 0.75rem; align-content: start; }
+.imprimer-tableur__reglages .fr-hint-text, .imprimer-tableur__reglages .fr-error-text { margin: 0; }
+.imprimer-tableur__apercu { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 1rem; height: min(68vh, 44rem); padding: 1rem; overflow: auto; border-radius: 0.5rem; background: var(--background-contrast-grey); }
+.imprimer-tableur__apercu > p { width: 100%; text-align: center; }
+.imprimer-tableur__page { flex: none; overflow: hidden; box-shadow: 0 2px 10px rgb(0 0 18 / 0.2); }
+/* Réduits, deux fonds voisins laisseraient voir un filet blanc entre eux : chacun mord un peu sur le suivant (--jointure). */
+.page-tableur { --g-trait: #cecece; --jointure: 0.75px; position: relative; box-sizing: border-box; overflow: hidden; color: #161616; background: #fff; color-scheme: light; font-family: Arial, "Liberation Sans", sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page-tableur__contenu { width: max-content; transform-origin: 0 0; }
+.page-tableur__bloc { position: relative; }
+/* Le trait du haut et celui de gauche débordent d'un pixel : on leur laisse la place. */
+.page-tableur__cases { position: absolute; top: 0; left: 0; overflow: hidden; }
+.page-tableur__pied { position: absolute; display: flex; justify-content: space-between; margin: 0; font-size: 7.5pt; line-height: 1.2; color: #666; }
+#impression-tableur { position: fixed; left: -10000px; top: 0; }
+@media (max-width: 62em) { .imprimer-tableur { grid-template-columns: 1fr; } }
+@media print {
+  html.impression-tableur, html.impression-tableur body { width: auto !important; height: auto !important; margin: 0 !important; overflow: visible !important; background: #fff !important; }
+  html.impression-tableur body > *:not(#impression-tableur) { display: none !important; }
+  html.impression-tableur #impression-tableur { position: static; }
+  #impression-tableur .page-tableur { break-after: page; }
+  #impression-tableur .page-tableur:last-child { break-after: auto; }
+}

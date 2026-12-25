@@ -70,6 +70,18 @@ export function region(f: Feuille, l: number, c: number): Plage {
   return p;
 }
 
+/** Le rectangle de tout ce qui se voit dans la feuille : contenus, fonds et bordures. null si elle est vide. */
+export function etendueDessinee(f: Feuille): Plage | null {
+  let r: Plage | null = null;
+  const voir = (l: number, c: number) => {
+    r = r ? { l1: Math.min(r.l1, l), c1: Math.min(r.c1, c), l2: Math.max(r.l2, l), c2: Math.max(r.c2, c) } : { l1: l, c1: c, l2: l, c2: c };
+  };
+  for (const [k, x] of f.cel) if ((x.v !== undefined && x.v !== null && x.v !== "") || x.f !== undefined || x.s?.fond || x.s?.bh || x.s?.bb || x.s?.bg || x.s?.bd) voir(Math.floor(k / COLONNES_MAX), k % COLONNES_MAX);
+  for (const k of f.repandu.keys()) voir(Math.floor(k / COLONNES_MAX), k % COLONNES_MAX);
+  if (r) for (const p of f.fusions) if (seCroisent(p, r)) (voir(p.l1, p.c1), voir(p.l2, p.c2));
+  return r;
+}
+
 /** La première ligne d'un tableau est-elle celle des titres ? Des textes en haut, autre chose en dessous. */
 export function aDesTitres(f: Feuille, p: Plage): boolean {
   if (p.l2 <= p.l1) return false;

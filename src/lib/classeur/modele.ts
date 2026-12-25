@@ -130,6 +130,8 @@ export interface Validation {
   f2?: string;
   videPermis?: boolean;
   sansFleche?: boolean;
+  /** 0.113.0 : la case se dessine en case à cocher ou en bouton à bascule (§CLASSEUR-COCHER). */
+  forme?: "case" | "bascule";
   /** Message d'erreur (titre, texte, sévérité) et d'invite. */
   erreur?: { titre?: string; texte?: string; genre?: string } | false;
   invite?: { titre?: string; texte?: string } | false;

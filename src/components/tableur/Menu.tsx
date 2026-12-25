@@ -35,7 +35,7 @@ export function ListeMenu({ entrees, onFermer }: { entrees: Entree[]; onFermer: 
         : "titre" in x ? <p key={i} className="menu-texte__titre menu-texte__titre--outil">{x.titre}</p>
         : (
           <button key={i} type="button" role={x.coche === undefined ? "menuitem" : "menuitemcheckbox"} aria-checked={x.coche} disabled={x.inactive} className={`menu-texte__entree${x.danger ? " menu-tableur__danger" : ""}`} onClick={() => { onFermer(); x.action(); }}>
-            <span className={`menu-tableur__icone${x.icone || x.coche ? ` ${x.coche ? "fr-icon-check-line" : x.icone} fr-icon--sm` : ""}`} aria-hidden="true">{x.visuel}</span>
+            <span className={`menu-tableur__icone${x.icone || x.coche ? ` ${x.coche ? "fr-icon-check-line" : x.icone} fr-icon--sm` : ""}`} aria-hidden="true">{!x.coche && x.visuel}</span>
             {x.libelle}
             {x.touche && <kbd>{x.touche}</kbd>}
           </button>

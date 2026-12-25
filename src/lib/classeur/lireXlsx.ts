@@ -13,6 +13,7 @@ import { strFromU8, unzipSync } from "fflate";
 import { FORMATS_NUMEROTES } from "./formatsNumeros";
 import { depuisFichier, recopier } from "./jetons";
 import { Cellule, Classeur, CritereFiltre, Dim, Feuille, Impression, MiseEnForme, Morceau, nouvelleFeuille, NomDefini, RegleMfc, Style, style, TableauNomme, Trait, Validation, Valeur } from "./modele";
+import { depuisRegleFichier } from "./cocher";
 import { cle, colonne, lirePlage, Plage } from "./refs";
 import { attributs, chemin, decoderExcel, fils, lireXml, Noeud, tous, vrai } from "./xml";
 
@@ -214,7 +215,7 @@ function lireTableau(x: Noeud): TableauNomme | null {
 
 function lireValidation(x: Noeud): Validation {
   const a = x.a;
-  return {
+  return depuisRegleFichier({
     plages: plagesDe(a.sqref ?? fils(x, "sqref")?.t),
     type: a.type ?? "none",
     op: a.operator,
@@ -225,7 +226,7 @@ function lireValidation(x: Noeud): Validation {
     sansFleche: vrai(a.showDropDown),
     erreur: vrai(a.showErrorMessage) ? { titre: a.errorTitle, texte: a.error, genre: a.errorStyle } : false,
     invite: vrai(a.showInputMessage) && (a.prompt || a.promptTitle) ? { titre: a.promptTitle, texte: a.prompt } : false,
-  };
+  });
 }
 
 const ATTRS_REGLE = new Set(["type", "dxfId", "priority", "stopIfTrue", "operator"]);

@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1461 repères, en 168 domaines.
+1478 repères, en 168 domaines.
 
 ## ACADEMIE
 
@@ -167,6 +167,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BANC-BRANCHER` | Relie un widget (une iframe) au faux document, au nom d'une personne. | `banc-essai/banc.ts` |
 | `§BANC-CALCULER` | Le tableur (version 0.111.0), de bout en bout : saisir, pointer une plage, recopier, trier, | `outils/banc/essai_calculer.py` |
 | `§BANC-CALCULER-DEUX` | Calculer à plusieurs (version 0.112.0) : deux postes côte à côte sur le même classeur. Se voir, | `outils/banc/essai_calculer_deux.py` |
+| `§BANC-CALCULER-GESTES` | Le lot « gestes du quotidien » du tableur (version 0.113.0) : couleurs assorties, bordures, | `outils/banc/essai_calculer_gestes.py` |
 | `§BANC-CAMPAGNES` | Essai de la version 0.91.0 (§CAMPAGNES) : la campagne fictive du dossier « Enquête | `outils/banc/essai_campagnes.py` |
 | `§BANC-CLASSEUR-FIDELE` | « Convertir un document » sur un classeur Excel (version 0.110.0) : vers | `outils/banc/essai_classeur_fidele.py` |
 | `§BANC-CLASSEURS` | Un classeur fictif, tel que l'outil les range : des effectifs par école, avec formules, | `banc-essai/banc.ts` |
@@ -437,6 +438,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CLASSEUR-AXES` | Version 0.111.0 : où commence chaque ligne et chaque colonne de la grille, en pixels, sans | `src/lib/classeur/axes.ts` |
 | `§CLASSEUR-AXES-FEUILLE` | L'échelle d'une feuille ; `auto` : les hauteurs que le contenu réclame (texte sur plusieurs lignes) ; `zoom` : 1 pour 100 %. | `src/lib/classeur/axes.ts` |
 | `§CLASSEUR-BILAN` | Ce que dit la barre du bas : nombre de cases remplies, somme, moyenne. | `src/lib/classeur/parcourir.ts` |
+| `§CLASSEUR-COCHER` | Version 0.113.0 : les cases à cocher et les boutons à bascule. Une telle case contient VRAI ou | `src/lib/classeur/cocher.ts` |
 | `§CLASSEUR-COLLER` | Les gestes qui collent, et la plage remplie. `interne` : ce qui a été copié dans l'outil. | `src/lib/classeur/pressePapiers.ts` |
 | `§CLASSEUR-COLLER-HTML` | Un tableau HTML (Excel, LibreOffice, une page, un courriel) en cases ; null s'il n'y en a pas. | `src/lib/classeur/pressePapiers.ts` |
 | `§CLASSEUR-CONDITIONNEL` | Version 0.111.0 : les mises en forme conditionnelles, calculées pour l'écran : ce | `src/lib/classeur/conditionnel.ts` |
@@ -444,6 +446,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CLASSEUR-CONSTAT` | Ce que la traduction n'a pas su garder, dit en français. | `src/lib/classeur/lireXlsx.ts` |
 | `§CLASSEUR-CONTROLER` | Version 0.111.0 : les règles de saisie d'une feuille (listes déroulantes, nombres bornés), | `src/lib/classeur/controler.ts` |
 | `§CLASSEUR-CONTROLER-SAISIE` | Pourquoi cette valeur est refusée ici, ou "". | `src/lib/classeur/controler.ts` |
+| `§CLASSEUR-COULEURS` | Version 0.113.0 : les couleurs du tableur, tirées du DSFR, et celles qui vont ensemble : un | `src/lib/classeur/couleurs.ts` |
+| `§CLASSEUR-COULEURS-ASSORTIES` | Les couleurs lisibles avec celle-ci : celles de sa famille d'abord, puis le noir ou le blanc. | `src/lib/classeur/couleurs.ts` |
 | `§CLASSEUR-ECRIRE-DESSINS` | Les images, formes et graphiques du fichier d'origine, recopiés sans y toucher. | `src/lib/classeur/ecrireXlsx.ts` |
 | `§CLASSEUR-ECRIRE-ODS` | Version 0.110.0 : un classeur de l'outil → un fichier OpenDocument (.ods), pour | `src/lib/classeur/ecrireOds.ts` |
 | `§CLASSEUR-ECRIRE-ODS-FORMATS` | Un format d'affichage, dans les mots de la norme. | `src/lib/classeur/ecrireOds.ts` |
@@ -468,6 +472,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CLASSEUR-MODELE` | Version 0.110.0 : un classeur en mémoire, tel que l'outil le garde. Les fichiers Excel et | `src/lib/classeur/modele.ts` |
 | `§CLASSEUR-OPERATIONS` | Version 0.111.0 : tout ce qu'on peut faire à un classeur, sous forme de petits gestes | `src/lib/classeur/operations.ts` |
 | `§CLASSEUR-OUVERT` | Version 0.111.0 : ouvre un classeur, le tient à jour et l'enregistre au fil de l'eau. | `src/hooks/useClasseurOuvert.ts` |
+| `§CLASSEUR-PAGES` | Version 0.113.0 : découper une feuille en pages à imprimer. Aucune ligne ni colonne n'est coupée | `src/lib/classeur/pages.ts` |
+| `§CLASSEUR-PAGES-TITRES` | Les lignes à répéter : celles qu'Excel répète, sinon les lignes figées, sinon la ligne de titres du tableau. | `src/lib/classeur/pages.ts` |
 | `§CLASSEUR-PARCOURIR` | Version 0.111.0 : se déplacer dans une feuille et y reconnaître un tableau, comme on en | `src/lib/classeur/parcourir.ts` |
 | `§CLASSEUR-PARCOURIR-TOTAL` | Le même tableau, sans ses lignes de total : triées avec les autres, elles se | `src/lib/classeur/parcourir.ts` |
 | `§CLASSEUR-PRESENCE` | Version 0.112.0 : qui d'autre a ce classeur ouvert, sur quelle case, et ce que chacun vient | `src/hooks/usePresenceClasseur.ts` |
@@ -481,6 +487,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CLASSEUR-SAISIE` | Version 0.111.0 : ce qu'une personne tape dans une case, compris comme elle l'entend : | `src/lib/classeur/saisie.ts` |
 | `§CLASSEUR-SERIE` | Version 0.111.0 : un classeur écrit en texte (JSON), pour l'enregistrer dans Grist et le | `src/lib/classeur/serie.ts` |
 | `§CLASSEUR-SESSION` | Version 0.111.0 : tout ce qu'on peut faire devant un classeur ouvert, sans rien savoir de | `src/lib/classeur/session.ts` |
+| `§CLASSEUR-SESSION-COCHER` | Transforme la sélection en cases à cocher ou en bascules (null : les retire, les VRAI et FAUX restent). | `src/lib/classeur/session.ts` |
+| `§CLASSEUR-SESSION-FOND` | Pose un fond ; un texte qui y deviendrait illisible change de couleur dans le même geste. | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-SUIVRE` | Version 0.112.0 : un collègue a inséré, supprimé, trié ou déplacé des cases. Ma | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-VALIDER` | Accepte la saisie. Faux si elle est refusée : on reste dedans, et l'on dit pourquoi. | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-STYLES` | Un seul objet par allure. Un style vide n'existe pas (undefined). | `src/lib/classeur/modele.ts` |
@@ -1028,6 +1036,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§GRILLE` | Version 0.111.0 : la grille du tableur : défilement, sélection à la souris et au clavier, saisie, | `src/components/tableur/Grille.tsx` |
 | `§GRILLE-CASES` | Version 0.111.0 : le dessin des cases d'un volet de la grille. Seules les cases visibles, et | `src/components/tableur/Cases.tsx` |
+| `§GRILLE-CASES-COCHER` | Version 0.113.0 : VRAI et FAUX dessinés en case à cocher ou en bascule, à la couleur du texte de la case. | `src/components/tableur/Cases.tsx` |
 | `§GRILLE-CHAMP` | Version 0.111.0 : le champ où l'on tape, dans la case comme dans la barre de formule. Une | `src/components/tableur/ChampFormule.tsx` |
 | `§GRILLE-HAUTEURS` | Les lignes que leur contenu oblige à grandir : texte à la ligne, police plus grande. | `src/components/tableur/mesure.ts` |
 | `§GRILLE-MESURE` | Version 0.111.0 : la largeur des textes, telle que le navigateur les dessinera : pour savoir | `src/components/tableur/mesure.ts` |
@@ -2118,7 +2127,9 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-SUGGESTION` | Une suggestion se signale par un liseré de couleur qui tourne lentement autour | `src/styles/app.css` |
 | `§STYLE-SUPERPOSITION` | 0.43.0 : la courbe de contexte (naissances, logements), en pointillés ronds, sans points. | `src/styles/app.css` |
 | `§STYLE-TABLEUR` | Version 0.111.0 : « Calculer » (src/components/tableur). Le tableur occupe la fenêtre sous | `src/styles/tableur.css` |
+| `§STYLE-TABLEUR-IMPRIMER` | Version 0.113.0 : l'aperçu, et les pages imprimées. Toujours sur du papier blanc. | `src/styles/tableur.css` |
 | `§STYLE-TABLEUR-OPAQUE` | Sur la feuille blanche, le verre des bulles deviendrait gris en thème sombre et l'on n'y lirait plus rien. | `src/styles/tableur.css` |
+| `§STYLE-TABLEUR-PLEIN` | Version 0.113.0 : la feuille seule. De l'en-tête de l'outil, il ne reste que le bouton du menu. | `src/styles/tableur.css` |
 | `§STYLE-TABLEUR-PLUSIEURS` | Version 0.112.0 : les collègues présents, l'historique, deux saisies au même moment. | `src/styles/tableur.css` |
 | `§STYLE-TACHES` | Tâches | `src/styles/app.css` |
 | `§STYLE-TUILES-ACCUEIL` | Tuiles de l'accueil | `src/styles/app.css` |
@@ -2156,13 +2167,18 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | --- | --- | --- |
 | `§TABLEUR` | Version 0.111.0 : le tableur ouvert : ruban, barre de formule, grille, onglets, et les fenêtres qui | `src/components/tableur/Tableur.tsx` |
 | `§TABLEUR-BARRE` | Version 0.111.0 : la barre de formule. À gauche, où l'on est (tapez-y une adresse pour y | `src/components/tableur/BarreFormule.tsx` |
+| `§TABLEUR-BORDURES` | Version 0.113.0 : les bordures. On règle le trait (genre, couleur), puis on montre où le | `src/components/tableur/Bordures.tsx` |
 | `§TABLEUR-BULLES` | Version 0.111.0 : les petites fenêtres accrochées à une case : le filtre d'une colonne, les | `src/components/tableur/Bulles.tsx` |
 | `§TABLEUR-CHERCHER` | Chercher dans tout le classeur, et remplacer dans les cases trouvées. | `src/components/tableur/Volets.tsx` |
+| `§TABLEUR-FIGER` | Les entrées « figer » d'un menu ; `axe` : le menu d'une ligne ou d'une colonne choisie par son en-tête. | `src/components/tableur/RubanTableur.tsx` |
 | `§TABLEUR-FILTRE` | Trier la colonne, cocher les valeurs à garder, ou poser une condition. | `src/components/tableur/Bulles.tsx` |
 | `§TABLEUR-FONCTIONS` | Trouver une fonction par ce qu'elle fait, et l'écrire dans la case. | `src/components/tableur/Volets.tsx` |
 | `§TABLEUR-HISTORIQUE` | Version 0.112.0 : le volet « Historique » : qui a travaillé sur le classeur, quand, et ce | `src/components/tableur/Historique.tsx` |
+| `§TABLEUR-IMPRIMER` | Version 0.113.0 : l'aperçu avant impression du tableur. Les pages montrées sont celles qui | `src/components/tableur/Imprimer.tsx` |
 | `§TABLEUR-MENU` | Version 0.111.0 : les menus du tableur (ruban, clic droit, onglets), sur la bulle commune | `src/components/tableur/Menu.tsx` |
 | `§TABLEUR-ONGLETS` | Version 0.111.0 : le bas du tableur : les feuilles, et ce que dit la sélection (somme, | `src/components/tableur/Onglets.tsx` |
+| `§TABLEUR-PALETTE` | Version 0.113.0 : le choix d'une couleur dans le tableur. En tête, celles qui se lisent bien | `src/components/tableur/Palette.tsx` |
+| `§TABLEUR-PLEIN` | Version 0.113.0 : le tableur en plein écran. L'en-tête de l'outil et celui du classeur s'effacent ; | `src/hooks/usePleinTableur.ts` |
 | `§TABLEUR-REGLE-SAISIE` | La liste déroulante, et les autres règles de saisie. | `src/components/tableur/Volets.tsx` |
 | `§TABLEUR-REGLES-ALLURE` | La mise en forme conditionnelle : les règles des cases choisies, et une nouvelle. | `src/components/tableur/Volets.tsx` |
 | `§TABLEUR-RUBAN` | Version 0.111.0 : le ruban du tableur. Une seule rangée sur un écran d'ordinateur, dans l'ordre | `src/components/tableur/RubanTableur.tsx` |
@@ -2211,6 +2227,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-111` | Version 0.111.0 : « Calculer », le tableur. Le moteur de calcul (§CALCUL-MOTEUR), la saisie à la | `src/lib/lot111.test.ts` |
 | `§TESTS-0-111-SESSION` | Version 0.111.0 : ce que l'on fait devant un classeur, sans navigateur. | `src/lib/lot111b.test.ts` |
 | `§TESTS-0-112` | Version 0.112.0 : à plusieurs dans un classeur. La sélection et la saisie suivent les gestes des | `src/lib/lot112.test.ts` |
+| `§TESTS-0-113` | Version 0.113.0 : les gestes du quotidien du tableur : couleurs assorties, bordures, cases à | `src/lib/lot113.test.ts` |
 | `§TESTS-0-31` | Tests de la version 0.31.0 : la feuille de route. | `src/lib/lot031.test.ts` |
 | `§TESTS-0-32` | Tests de la version 0.32.0 : couche de texte et rendu des photos de documents. | `src/lib/lot032.test.ts` |
 | `§TESTS-0-33` | Tests de la version 0.33.0 : la série historique des écoles. | `src/lib/lot033.test.ts` |

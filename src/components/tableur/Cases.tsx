@@ -7,6 +7,7 @@
  */
 import { CSSProperties, memo } from "react";
 import { Echelle } from "../../lib/classeur/axes";
+import { Forme, formeEn } from "../../lib/classeur/cocher";
 import type { Conditionnel } from "../../lib/classeur/conditionnel";
 import { erreurFr } from "../../lib/classeur/jetons";
 import { general, montrer } from "../../lib/classeur/formats";
@@ -44,6 +45,16 @@ const cotes = (b: (Trait | undefined)[]): CSSProperties => {
   return { borderTop: h, borderRight: d, borderBottom: bas, borderLeft: g };
 };
 
+/** §GRILLE-CASES-COCHER — Version 0.113.0 : VRAI et FAUX dessinés en case à cocher ou en bascule, à la couleur du texte de la case. */
+function Coche({ forme, oui, taille, couleur }: { forme: Forme; oui: boolean; taille: number; couleur?: string }) {
+  const style = { "--coche": couleur ? `#${couleur}` : "#000091", height: taille, width: forme === "case" ? taille : taille * 1.8 } as CSSProperties;
+  return (
+    <span className={`coche coche--${forme}${oui ? " est-cochee" : ""}`} data-coche="" style={style}>
+      {forme === "case" && oui && <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.3l3 3 6-6.5" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+    </span>
+  );
+}
+
 export const Cases = memo(function Cases({ f, defaut, volet, el, ec, zoom, cond, filtreEn }: {
   f: Feuille;
   defaut: Classeur["defaut"];
@@ -62,11 +73,13 @@ export const Cases = memo(function Cases({ f, defaut, volet, el, ec, zoom, cond,
   const r: React.ReactNode[] = [];
   const zone = { l1: volet.l1, c1: volet.c1, l2: volet.l2, c2: volet.c2 };
   const fusions = f.fusions.filter((p) => seCroisent(p, zone));
+  const aCocher = f.valid.filter((x) => x.forme).flatMap((x) => x.plages).filter((p) => seCroisent(p, zone));
+  const forme = (l: number, c: number) => (aCocher.some((p) => dansPlage(p, l, c)) ? formeEn(f, l, c) : undefined);
   const vide = (l: number, c: number) => {
     const k = cle(l, c);
     const x = f.cel.get(k);
     const v = x?.f !== undefined ? x.v : (x?.v ?? f.repandu.get(k));
-    return (v === undefined || v === null || v === "") && x?.f === undefined && !fusions.some((p) => dansPlage(p, l, c));
+    return (v === undefined || v === null || v === "") && x?.f === undefined && !forme(l, c) && !fusions.some((p) => dansPlage(p, l, c));
   };
 
   const une = (l: number, c: number, u: Plage | null) => {
@@ -78,7 +91,8 @@ export const Cases = memo(function Cases({ f, defaut, volet, el, ec, zoom, cond,
     if (at) s = { ...at, ...s };
     const p = cond?.parure(l, c);
     if (p?.s) s = { ...s, ...p.s };
-    if (v === null && !s && !p && !x?.note && !u) return;
+    const coche = forme(l, c);
+    if (v === null && !s && !p && !x?.note && !u && !coche) return;
     const gauche = ec.debut(c) - ox;
     const haut = el.debut(l) - oy;
     const w = (u ? ec.debut(u.c2 + 1) : ec.debut(c + 1)) - ec.debut(c);
@@ -88,7 +102,7 @@ export const Cases = memo(function Cases({ f, defaut, volet, el, ec, zoom, cond,
     if (u && !s?.fond) r.push(<div key={`u${k}`} className="case-fond case-fond--fusion" style={{ left: gauche, top: haut, width: w - 1, height: h - 1 }} />);
     if (s?.fond || p?.barre)
       r.push(
-        <div key={`f${k}`} className="case-fond" style={{ left: gauche - 1, top: haut - 1, width: w, height: h, background: s?.fond ? `#${s.fond}` : undefined }}>
+        <div key={`f${k}`} className="case-fond" style={{ left: gauche - 1, top: haut - 1, width: `calc(${w}px + var(--jointure, 0px))`, height: `calc(${h}px + var(--jointure, 0px))`, background: s?.fond ? `#${s.fond}` : undefined }}>
           {p?.barre && <span style={{ width: `${p.barre.part * 100}%`, background: `linear-gradient(90deg, #${p.barre.c}, #${p.barre.c}66)` }} />}
         </div>,
       );
@@ -103,6 +117,14 @@ export const Cases = memo(function Cases({ f, defaut, volet, el, ec, zoom, cond,
         </svg>,
       );
     if (x?.note) r.push(<span key={`n${k}`} className="case-note" style={{ left: gauche + w - 7, top: haut - 1 }} />);
+    if (coche && (v === null || v === "" || typeof v === "boolean")) {
+      r.push(
+        <div key={k} className="case case--coche" style={{ left: gauche, top: haut, width: w - 1, height: h - 1, justifyContent: s?.h === "left" ? "flex-start" : s?.h === "right" ? "flex-end" : "center", paddingInline: 4 }}>
+          <Coche forme={coche} oui={v === true} taille={Math.max(8, Math.min(h - 5, 15 * zoom))} couleur={s?.coul} />
+        </div>,
+      );
+      return;
+    }
     if (v === null || v === "") return;
 
     const m = montrer(v, s?.fmt);

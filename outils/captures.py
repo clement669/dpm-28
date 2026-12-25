@@ -44,13 +44,26 @@ async def calculer(page, w, aller, capturer):
     await page.keyboard.press("Escape")
     await page.keyboard.press("Escape")
     await va("E2:E11")
-    await w.get_by_role("button", name="Trier, filtrer, figer, règles").click()
+    await w.get_by_role("button", name="Trier, filtrer, cases à cocher, règles").click()
     await w.locator(".menu-texte__entree", has_text="conditionnelle").click()
     await w.locator(".volet-forme input").first.fill("100")
     await w.locator(".volet-forme [type=submit]").click()
     await w.locator("body").evaluate("() => { window.scrollTo(0, 0); document.querySelectorAll('.volet-tableur, .volet-tableur *').forEach((e) => { e.scrollTop = 0; }); }")
     await page.wait_for_timeout(500)
     await capturer("calculer-regles")
+    # 0.113.0 : les couleurs lisibles sur un fond, et l'aperçu avant impression.
+    await w.locator(".volet-tableur__tete button").click()
+    await va("B1")
+    await w.get_by_role("button", name="Couleur du texte", exact=True).click()
+    await page.wait_for_timeout(400)
+    await capturer("calculer-couleurs")
+    await page.keyboard.press("Escape")
+    await va("A1")
+    await page.keyboard.press("Control+p")
+    await w.locator(".imprimer-tableur__page").first.wait_for()
+    await page.wait_for_timeout(500)
+    await capturer("calculer-imprimer")
+    await page.keyboard.press("Escape")
 
 
 async def calculer_a_deux(navigateur):
