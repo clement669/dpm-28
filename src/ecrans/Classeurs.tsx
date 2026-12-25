@@ -19,6 +19,7 @@ import { useMagasin } from "../donnees/magasin";
 import { useClasseurOuvert } from "../hooks/useClasseurOuvert";
 import { usePleinTableur } from "../hooks/usePleinTableur";
 import { usePresenceClasseur, usePresencesClasseurs } from "../hooks/usePresenceClasseur";
+import { VersDocument } from "../components/tableur/VersDocument";
 import { nomAgent, trouverAgent } from "../lib/agents";
 import type { EtatAtelier, Vue } from "../lib/classeur/atelier";
 import { revenirA } from "../lib/classeur/historique";
@@ -268,6 +269,7 @@ function Ouvert({ c, s }: { c: FicheClasseur; s: Session }) {
   const [histoire, setHistoire] = useState(false);
   const [regard, setRegard] = useState<{ r: Regard; s: Session } | null>(null);
   const [revenir, setRevenir] = useState(false);
+  const [versDocument, setVersDocument] = useState(false);
   const agent = (email: string) => trouverAgent(m.agents, email);
   const qui = (email: string) => nomAgent(agent(email)) || email || "Un collègue";
   const prenom = (email: string) => agent(email)?.prenom || qui(email);
@@ -300,7 +302,7 @@ function Ouvert({ c, s }: { c: FicheClasseur; s: Session }) {
   const x = conflit?.[0];
   return (
     <>
-      <TeteClasseur c={c} s={s} histoire={histoire} onHistoire={() => (histoire ? fermer() : s.valider() && setHistoire(true))}>
+      <TeteClasseur c={c} s={s} histoire={histoire} onDocument={regard || m.enTantQue || m.horsLigne ? undefined : () => setVersDocument(true)} onHistoire={() => (histoire ? fermer() : s.valider() && setHistoire(true))}>
         {presents.length > 0 && (
           <span className="classeur-tete__presents" aria-live="polite">
             <span className="presents">
@@ -323,7 +325,8 @@ function Ouvert({ c, s }: { c: FicheClasseur; s: Session }) {
         </div>
       )}
       <Tableur s={montree} titre={c.titre} plein={{ ...plein, etat: s.a.etat === "à jour" ? null : <span className={`etat-edition ${ETATS[s.a.etat][1]}`} role="status"><span className={`${ETATS[s.a.etat][2]} fr-icon--sm`} aria-hidden="true" /> {ETATS[s.a.etat][0]}</span> }} moi={nomAgent(m.moi) || m.session.email} curseurs={curseurs} eclairs={regard ? undefined : eclairs.filter((e) => e.f === s.feuille)}
-        volet={histoire ? <VoletHistorique c={c} marque={s.a.marque} qui={qui} regard={regard?.r ?? null} onRegard={regarder} onFermer={fermer} /> : undefined} onVoletFerme={fermer} />
+        volet={histoire ? <VoletHistorique c={c} marque={s.a.marque} qui={qui} regard={regard?.r ?? null} onRegard={regarder} onFermer={fermer} /> : undefined} onVoletFerme={fermer} onDocument={regard || m.enTantQue || m.horsLigne ? undefined : () => setVersDocument(true)} />
+      {versDocument && <VersDocument s={s} c={c} onFermer={() => setVersDocument(false)} />}
       {x && !regard && (
         <div className="classeur-conflit" role="alert">
           <p>
@@ -355,7 +358,7 @@ const ETATS: Record<EtatAtelier, [string, string, string]> = {
   erreur: ["Non enregistré", "etat-edition--alerte", "fr-icon-error-warning-line"],
 };
 const rien = () => () => undefined;
-function TeteClasseur({ c, s, histoire, onHistoire, children }: { c: FicheClasseur; s?: Session; histoire?: boolean; onHistoire?: () => void; children?: ReactNode }) {
+function TeteClasseur({ c, s, histoire, onHistoire, onDocument, children }: { c: FicheClasseur; s?: Session; histoire?: boolean; onHistoire?: () => void; onDocument?: () => void; children?: ReactNode }) {
   const m = useMagasin();
   useSyncExternalStore(s?.abonner ?? rien, s?.lireVersion ?? (() => 0));
   const [menu, setMenu] = useState<HTMLElement | null>(null);
@@ -379,10 +382,11 @@ function TeteClasseur({ c, s, histoire, onHistoire, children }: { c: FicheClasse
     ...(c.origine ? [{ libelle: "Le fichier d'origine, intact", icone: "fr-icon-attachment-line", action: () => faire("Téléchargement…", () => telechargerOrigine(c)) } as Entree] : []),
     ...(c.reserves.length ? [{ libelle: "Ce qui n'a pas été repris", icone: "fr-icon-information-line", action: () => setFenetre("reserves") } as Entree] : []),
     null,
+    ...(onDocument ? [{ libelle: "Insérer dans un document…", icone: "fr-icon-file-add-line", action: () => s?.valider() && onDocument() } as Entree] : []),
     { libelle: "Dupliquer ce classeur…", icone: "fr-icon-article-line", inactive: Boolean(m.enTantQue || m.horsLigne), action: () => setFenetre("copie") },
     ...(c.nature === "Modèle" ? [] : [{ libelle: "En faire un modèle…", icone: "fr-icon-file-add-line", inactive: lecture, action: () => setFenetre("modele") } as Entree]),
     c.archivee ? { libelle: "Remettre en usage", icone: "fr-icon-arrow-go-back-line", inactive: lecture, action: () => modifier("Archivee", true, false) } : { libelle: "Retirer de la liste…", icone: "fr-icon-archive-line", inactive: lecture, action: () => setFenetre("retirer") },
-  ], [c, s, lecture]); // eslint-disable-line react-hooks/exhaustive-deps
+  ], [c, s, lecture, Boolean(onDocument)]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <header className="classeur-tete">
       <a className="ruban__bouton fr-icon-arrow-left-line fr-icon--sm" href={lienVers({ page: "classeurs" })} title="Tous les classeurs" aria-label="Tous les classeurs" />

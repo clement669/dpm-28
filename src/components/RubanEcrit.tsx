@@ -38,6 +38,7 @@ import { libelleIcone, type Icone } from "../lib/icones";
 import type { ActionsEcrit } from "./EditeurProcedure";
 import { BoutonSignataire, ouvrirMenuChamps, RemplirPour } from "./RemplirPour";
 import { BoutonSigner } from "./Signature";
+import { BoutonTableau } from "./TableauxEcrit";
 
 /** Couleurs du texte : lisibles sur fond blanc (contraste suffisant), dans l'esprit du DSFR. */
 export const COULEURS_TEXTE: { nom: string; valeur: string }[] = [
@@ -384,6 +385,7 @@ export function RubanProcedure({ editeur, actionsRef, envoiImage }: { editeur: E
       <div className="ruban__groupe" aria-label="Insérer">
         {bouton(etat?.lien ? "Modifier le lien" : "Ajouter un lien", "Ctrl K", etat?.lien, () => setLien(editeur?.getAttributes("link").href ?? ""), icone("fr-icon-link"))}
         {bouton("Insérer une image (ou collez-la, ou glissez-la dans le texte)", "", undefined, () => fichier.current?.click(), icone("fr-icon-image-add-line"), !actionsRef)}
+        <BoutonTableau editor={editeur} actif={actif} />
         {bouton("Insérer une icône (DSFR, Remix Icon)", "", undefined, () => setIcones(true), icone("fr-icon-shapes-line"))}
         {bouton(etat?.enTete ? "Aller à l'en-tête" : "Insérer l'en-tête de courrier (bloc-marque, date, suivi par)", "", etat?.enTete, () => actionsRef?.current?.insererEnTete(), <><span className="fr-icon-layout-top-line fr-icon--sm" aria-hidden="true" /><span className="ruban__texte">En-tête</span></>, !actionsRef)}
         {bouton("Insérer un champ : formule d'appel, établissement, commune, adresse… (ou tapez « / »)", "/", undefined, () => editeur && ouvrirMenuChamps(editeur), <><span className="ruban__accolades" aria-hidden="true">{"{ }"}</span><span className="ruban__texte">Champ</span></>)}

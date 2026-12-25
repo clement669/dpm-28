@@ -59,6 +59,7 @@ import { lignesDuSuivi } from "../components/VueEnTete";
 import { documentDepuisCourrier } from "../lib/courrierVersEcrit";
 import { FILTRES_VIDES } from "../lib/publipostage";
 import type { Categorie } from "../lib/annuaire";
+import { TableauEnAttente } from "../components/TableauxEcrit";
 import { seulSurLeDocument, VueSignature } from "../components/Signature";
 import { AttrsSignature, composerSignature, lireSignature } from "../lib/signature";
 
@@ -735,6 +736,9 @@ function PageProcedure({ p }: { p: Procedure }) {
         )}
       </div>
 
+      {/* 0.117.0 : ce qu'il faut savoir des tableaux venus de « Calculer » (§ECRITS-TABLEAU-OUTILS). */}
+      <div id="avis-ecrit" className="procedure__avis" />
+
       {suivi.partage && (
         <div className="procedure__partage" role="status">
           <span className="fr-icon-team-line" aria-hidden="true" />
@@ -767,6 +771,8 @@ function PageProcedure({ p }: { p: Procedure }) {
       <article className="procedure__feuille">
         <EditeurProcedure procedure={p} lectureSeule={lectureSeule} onSuivi={setSuivi} editeurRef={editeurRef} onEditeur={setEditeur} actionsRef={actionsRef} />
       </article>
+      {/* 0.117.0 : un tableau attend sa place ; la question suit au bas de l'écran pendant qu'on la cherche. */}
+      {!lectureSeule && <TableauEnAttente document={p.id} editor={editeur} />}
 
       {panneau === "historique" && (
         <PanneauHistorique p={p} qui={qui} onFermer={() => setPanneau("")} onVoir={(s) => setVoir(s)} />

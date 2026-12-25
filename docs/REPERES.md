@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1520 repères, en 168 domaines.
+1530 repères, en 168 domaines.
 
 ## ACADEMIE
 
@@ -167,6 +167,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BANC-BRANCHER` | Relie un widget (une iframe) au faux document, au nom d'une personne. | `banc-essai/banc.ts` |
 | `§BANC-CALCULER` | Le tableur (version 0.111.0), de bout en bout : saisir, pointer une plage, recopier, trier, | `outils/banc/essai_calculer.py` |
 | `§BANC-CALCULER-DEUX` | Calculer à plusieurs (version 0.112.0) : deux postes côte à côte sur le même classeur. Se voir, | `outils/banc/essai_calculer_deux.py` |
+| `§BANC-CALCULER-DOCUMENT` | Un tableau du tableur dans Rédiger (version 0.117.0) : nouveau document lié, avis et mise à | `outils/banc/essai_calculer_document.py` |
 | `§BANC-CALCULER-ECOLES` | L'annuaire dans le tableur (version 0.115.0) : liste selon des critères, colonnes complétées, | `outils/banc/essai_calculer_ecoles.py` |
 | `§BANC-CALCULER-GESTES` | Le lot « gestes du quotidien » du tableur (version 0.113.0) : couleurs assorties, bordures, | `outils/banc/essai_calculer_gestes.py` |
 | `§BANC-CALCULER-TABLEAUX` | Les tableaux et les rabats du tableur (version 0.114.0) : proposition en un clic, réglages, | `outils/banc/essai_calculer_tableaux.py` |
@@ -920,6 +921,9 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§ECRITS-POLICE-DOCUMENT` | 0.93.0 (souhait de Clément) : changer la police de tout un document, facilement. | `src/components/RubanEcrit.tsx` |
 | `§ECRITS-RECADRAGE` | La fenêtre de recadrage. | `src/components/VueImage.tsx` |
 | `§ECRITS-REGLAGES` | Les réglages du document. | `src/lib/editeurProcedure.ts` |
+| `§ECRITS-TABLEAU` | Version 0.117.0 : les tableaux de Rédiger, écrits à la main ou venus de « Calculer » : le schéma, | `src/lib/noeudTableau.ts` |
+| `§ECRITS-TABLEAU-INSERER` | Choisir la taille d'un nouveau tableau en passant la souris, comme dans Word. | `src/components/TableauxEcrit.tsx` |
+| `§ECRITS-TABLEAU-OUTILS` | Version 0.117.0 : les tableaux dans Rédiger. Une barre au-dessus du tableau où l'on est ; | `src/components/TableauxEcrit.tsx` |
 | `§ECRITS-VERS-COURRIER` | Le document redevient un modèle de Courriers : l'objet (« Objet : … »), le | `src/components/PaletteEcrit.tsx` |
 | `§ECRITS-VERS-COURRIERS` | 0.57.2 : Courriers n'a plus de tuile ; on y entre d'ici (choisir les destinataires, ou un modèle Word). | `src/ecrans/Procedures.tsx` |
 | `§ECRITS-WORD` | Un document ou une procédure, téléchargé en Word (.docx). | `src/lib/exportWord.ts` |
@@ -2064,6 +2068,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-ECRITS-IMPRESSION` | Version 0.29.7 : on n'imprime que la feuille, telle qu'elle est. | `src/styles/app.css` |
 | `§STYLE-ECRITS-LISTES` | Version 0.29.7 : listes à plusieurs niveaux, puces et numéros mélangés. Les | `src/styles/app.css` |
 | `§STYLE-ECRITS-PDF` | Version 0.29.9 : la copie de la feuille, hors de l'écran, d'où l'on tire le PDF. | `src/styles/app.css` |
+| `§STYLE-ECRITS-TABLEAU` | Version 0.117.0 : les tableaux de Rédiger. | `src/styles/app.css` |
 | `§STYLE-ELEMENTS-DATES` | Éléments datés | `src/styles/app.css` |
 | `§STYLE-EN-SERIE` | 0.96.0 : une recette sur plusieurs fichiers (§BOITE-EN-SERIE). | `src/styles/app.css` |
 | `§STYLE-ENSUITE` | 0.95.0 : l'enchaînement des outils (§BOITE-ENSUITE), le fil des étapes et les recettes (§BOITE-RECETTES). | `src/styles/app.css` |
@@ -2157,6 +2162,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-SUGGESTION` | Une suggestion se signale par un liseré de couleur qui tourne lentement autour | `src/styles/app.css` |
 | `§STYLE-SUPERPOSITION` | 0.43.0 : la courbe de contexte (naissances, logements), en pointillés ronds, sans points. | `src/styles/app.css` |
 | `§STYLE-TABLEUR` | Version 0.111.0 : « Calculer » (src/components/tableur). Le tableur occupe la fenêtre sous | `src/styles/tableur.css` |
+| `§STYLE-TABLEUR-DOCUMENT` | Version 0.117.0 | `src/styles/tableur.css` |
 | `§STYLE-TABLEUR-ECOLES` | Version 0.115.0 : l'annuaire dans le volet, et l'école sous la souris. | `src/styles/tableur.css` |
 | `§STYLE-TABLEUR-IMPRIMER` | Version 0.113.0 : l'aperçu, et les pages imprimées. Toujours sur du papier blanc. | `src/styles/tableur.css` |
 | `§STYLE-TABLEUR-OPAQUE` | Sur la feuille blanche, le verre des bulles deviendrait gris en thème sombre et l'on n'y lirait plus rien. | `src/styles/tableur.css` |
@@ -2190,6 +2196,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§TABLEAU-DEPUIS-CLASSEUR` | Version 0.117.0 : un morceau de classeur changé en tableau de Rédiger (§ECRITS-TABLEAU), | `src/lib/tableauEcrit.ts` |
+| `§TABLEAU-EN-ATTENTE` | Un tableau de « Calculer » en route vers un document existant. | `src/components/TableauxEcrit.tsx` |
 | `§TABLEAU-TYPE` | Version 0.109.0 : un tableau dont les cellules gardent leur nature (texte, nombre, | `src/lib/tableauType.ts` |
 | `§TABLEAU-TYPE-CSV` | Un CSV n'est fait que de textes : une colonne entière de nombres redevient des | `src/lib/tableauType.ts` |
 | `§TABLEAU-TYPE-ENTETE` | La ligne des titres, devinée : une extraction porte souvent un ou deux | `src/lib/tableauType.ts` |
@@ -2222,6 +2230,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TABLEUR-TABLEAU` | Version 0.114.0 : les réglages du tableau où l'on est : son nom, ses couleurs, sa ligne de | `src/components/tableur/BulleTableau.tsx` |
 | `§TABLEUR-TRI` | Trier sur plusieurs colonnes, dans l'ordre qu'on veut. | `src/components/tableur/Bulles.tsx` |
 | `§TABLEUR-VERIFIER` | Version 0.116.0 : le volet « Résumer et vérifier ». La colonne où l'on est, en un coup d'œil ; | `src/components/tableur/Verifier.tsx` |
+| `§TABLEUR-VERS-DOCUMENT` | Version 0.117.0 : « Insérer dans un document… » : la sélection du tableur dans un document | `src/components/tableur/VersDocument.tsx` |
 | `§TABLEUR-VOLETS` | Version 0.111.0 : ce qui s'ouvre à droite de la grille sans la cacher, pour qu'on puisse | `src/components/tableur/Volets.tsx` |
 
 ## TCHAT
@@ -2270,6 +2279,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-114` | Version 0.114.0 : les tableaux (noms, formules, extension, total, colonnes déplacées) et les | `src/lib/lot114.test.ts` |
 | `§TESTS-0-115` | Version 0.115.0 : l'annuaire des écoles dans le tableur : critères, liste en tableau, colonnes | `src/lib/lot115.test.ts` |
 | `§TESTS-0-116` | Version 0.116.0 : les formules en français courant, le résumé d'une colonne, le nettoyage et les | `src/lib/lot116.test.ts` |
+| `§TESTS-0-117` | Version 0.117.0 : les tableaux de Rédiger, leur Word, et le lien avec un classeur. Données fictives. | `src/lib/lot117.test.ts` |
 | `§TESTS-0-31` | Tests de la version 0.31.0 : la feuille de route. | `src/lib/lot031.test.ts` |
 | `§TESTS-0-32` | Tests de la version 0.32.0 : couche de texte et rendu des photos de documents. | `src/lib/lot032.test.ts` |
 | `§TESTS-0-33` | Tests de la version 0.33.0 : la série historique des écoles. | `src/lib/lot033.test.ts` |

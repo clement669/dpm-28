@@ -163,6 +163,8 @@ async function copieHorsEcran(feuille: HTMLElement, remplir?: (jeton: string) =>
   racine.style.setProperty("--echelle-en-tete", "1");
   racine.querySelectorAll("[contenteditable]").forEach((e) => e.removeAttribute("contenteditable"));
   racine.querySelectorAll(".ProseMirror-selectednode, .est-choisie, .est-choisi").forEach((e) => e.classList.remove("ProseMirror-selectednode", "est-choisie", "est-choisi"));
+  racine.querySelectorAll(".column-resize-handle").forEach((e) => e.remove());
+  racine.querySelectorAll(".selectedCell").forEach((e) => e.classList.remove("selectedCell"));
   if (remplir) remplirEtiquettes(racine, remplir);
   if (formulaire) placesAremplir(racine);
   hote.appendChild(racine);
@@ -285,6 +287,8 @@ function releverLaPage(racine: HTMLElement) {
     cote(s.borderBottomWidth, s.borderBottomStyle, s.borderBottomColor, [x, y + r.height - parseFloat(s.borderBottomWidth), r.width, parseFloat(s.borderBottomWidth)]);
     cote(s.borderLeftWidth, s.borderLeftStyle, s.borderLeftColor, [x, y, parseFloat(s.borderLeftWidth), r.height]);
     cote(s.borderRightWidth, s.borderRightStyle, s.borderRightColor, [x + r.width - parseFloat(s.borderRightWidth), y, parseFloat(s.borderRightWidth), r.height]);
+    // 0.117.0 : une ligne de tableau ne se coupe pas entre deux pages.
+    if (el.tagName === "TR") coupures.push({ haut: y, bas: y + r.height });
     if (/^H[1-6]$/.test(el.tagName)) coupures.push({ haut: y, bas: y + r.height, titre: true });
   }
 

@@ -12,7 +12,8 @@
  *    réglages du document lui-même (police, taille et interligne par défaut, marges), portés par le
  *    nœud racine et modifiés par des étapes comme le reste, donc partagés en direct ; images
  *    (§ECRITS-IMAGES) et en-tête automatique (§ECRITS-ENTETE) ;
- *  - 0.29.8 : icônes dans le texte (§ECRITS-ICONES), qui gardent leur dessin.
+ *  - 0.29.8 : icônes dans le texte (§ECRITS-ICONES), qui gardent leur dessin ;
+ *  - 0.117.0 : tableaux, éventuellement liés à un classeur (§ECRITS-TABLEAU).
  *
  * Les nœuds « image » et « enTete » sont décrits ici pour le schéma ; leur affichage interactif
  * (poignées, calendrier, liste des agents) est branché par l'éditeur (vues).
@@ -25,6 +26,7 @@ import { Color, FontFamily, FontSize, TextStyle } from "@tiptap/extension-text-s
 import { Extension } from "@tiptap/core";
 import { urlIcone } from "./icones";
 import { extensionSignature } from "./signature";
+import { extensionsTableau } from "./noeudTableau";
 
 /* ------------------------------------------------------------------------------------------------
  * §ECRITS-REGLAGES — Les réglages du document.
@@ -364,6 +366,8 @@ export function extensionsProcedure(vues: { image?: NodeViewRenderer; enTete?: N
     vues.champ ? NoeudChampBase.extend({ addNodeView: () => vues.champ! }) : NoeudChampBase,
     // 0.72.0 : la signature manuscrite, dont l'image reste sur le poste du signataire (§SIGNATURE-POSTE).
     extensionSignature(vues.signature),
+    // 0.117.0 : les tableaux (§ECRITS-TABLEAU).
+    ...extensionsTableau(),
   ];
 }
 

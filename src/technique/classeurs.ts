@@ -74,13 +74,20 @@ export async function lireHistorique(id: number): Promise<{ photos: PhotoClasseu
   const premiere = photos.length ? Math.min(...photos.map((x) => x.marque)) : 0;
   return { photos, lignes: l.map(versLigneClasseur).filter((x) => x.id > premiere) };
 }
-/** Le classeur tel qu'il est maintenant, sans l'ouvrir (exporter depuis la liste, copier). */
-export async function contenuActuel(f: FicheClasseur): Promise<Classeur> {
+/** Le classeur tel qu'il est maintenant, avec de quoi le tenir à jour (§TABLEAU-LIE) : `rattraper` lit la suite du journal. */
+export async function atelierActuel(f: Pick<FicheClasseur, "id" | "photo">): Promise<Atelier> {
   const { photo, cl, suite } = await lireClasseur(f.id, f.photo);
   const a = new Atelier(cl, "lecture", null, { marque: photo.marque, faites: photo.faites });
   a.integrer(suite);
-  return a.cl;
+  return a;
 }
+export async function rattraper(id: number, a: Atelier): Promise<boolean> {
+  const suite = (await transport.lireDepuis("EtapesClasseurs", "Classeur", id, a.marque)).map(versLigneClasseur);
+  if (suite.length) a.integrer(suite);
+  return suite.length > 0;
+}
+/** Le classeur tel qu'il est maintenant, sans l'ouvrir (exporter depuis la liste, copier). */
+export const contenuActuel = async (f: FicheClasseur): Promise<Classeur> => (await atelierActuel(f)).cl;
 
 /**
  * §CLASSEURS-PHOTOGRAPHIER — Écrit une photo du classeur ouvert, puis fait le ménage des anciennes. `final` (on

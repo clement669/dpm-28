@@ -151,6 +151,16 @@ Cliquez sur une image pour la régler :
 - **recadrer** : la fenêtre montre l'image entière et le cadre gardé ; tirez ses bords ou déplacez-le, ou choisissez des proportions (carré, 4:3, 16:9). **Image entière** annule le recadrage : l'image d'origine n'est jamais coupée pour de bon ;
 - **Alt** : une phrase qui décrit l'image, lue par les lecteurs d'écran et reprise dans Word (en orange tant qu'elle manque).
 
+## Les tableaux {#tableaux}
+
+Le bouton **Insérer un tableau** du ruban montre une petite grille : cliquez sur la taille voulue. **Tab** passe à la case suivante, et ajoute une ligne à la fin. Quand le curseur est dans un tableau, une barre apparaît au-dessus : ajouter ou supprimer des lignes et des colonnes, fusionner, colorer le fond, choisir les bordures, l'étaler sur la largeur de la page. Tirez le bord d'une colonne pour l'élargir.
+
+Un tableau copié dans **Excel** ou dans [Calculer](aide:calculer#document) se colle avec ses couleurs et ses bordures.
+
+![Un tableau lié à son classeur](captures/documents-tableau.png)
+
+Un tableau inséré depuis Calculer peut rester **lié** à son classeur. Il ne s'écrit alors pas dans le document : la barre donne le lien vers le classeur, dit s'il est à jour et permet de le passer en **Automatique**. **Détacher** coupe le lien : le tableau se modifie alors comme les autres. Si vous n'avez pas ouvert le document depuis un changement, téléchargez Word ou PDF après avoir lu l'avis : ils reprennent ce que montre la page.
+
 ## Signer de votre main {#signer}
 
 Le bouton **Signer** du ruban pose votre signature manuscrite. La première fois, il vous la fait créer : **dessinez-la** à la souris, au stylet ou au doigt, ou **importez une photo ou un scan** sur papier blanc (PNG, JPEG ou PDF : pour un PDF, sa première page). Le papier devient transparent et l'image est recadrée sur le trait ; pour un scan ou une photo, les bords de la feuille et les poussières sont retirés.

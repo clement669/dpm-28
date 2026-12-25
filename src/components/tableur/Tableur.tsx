@@ -34,7 +34,7 @@ const lireZoom = () => {
   }
 };
 
-export function Tableur({ s, titre, plein, moi, curseurs, eclairs, volet, onVoletFerme }: {
+export function Tableur({ s, titre, plein, moi, curseurs, eclairs, volet, onVoletFerme, onDocument }: {
   s: Session;
   /** Le titre du classeur, pour le pied des pages imprimées. */
   titre: string;
@@ -44,6 +44,8 @@ export function Tableur({ s, titre, plein, moi, curseurs, eclairs, volet, onVole
   moi: string;
   curseurs?: Curseur[];
   eclairs?: { cle: string; plage: Curseur["plage"]; couleur: string }[];
+  /** 0.117.0 : insérer la sélection dans un document de Rédiger (§TABLEUR-VERS-DOCUMENT). */
+  onDocument?: () => void;
   /** Un volet de plus (l'historique), qui prend la place des autres. */
   volet?: ReactNode;
   onVoletFerme?: () => void;
@@ -179,6 +181,7 @@ export function Tableur({ s, titre, plein, moi, curseurs, eclairs, volet, onVole
       { libelle: "Liste déroulante…", icone: "fr-icon-list-unordered", action: () => ouvrir("liste") },
       { libelle: "Mise en forme conditionnelle…", icone: "fr-icon-palette-line", action: () => ouvrir("regles") },
       null,
+      ...(onDocument ? [{ libelle: "Insérer dans un document…", icone: "fr-icon-file-add-line", inactive: s.entier === "tout", action: () => s.valider() && onDocument() } as Entree] : []),
       { libelle: s.plage.l1 !== s.plage.l2 || s.plage.c1 !== s.plage.c2 ? "Imprimer la sélection…" : "Imprimer…", icone: "fr-icon-printer-line", touche: "Ctrl P", action: imprimer },
     ];
   };

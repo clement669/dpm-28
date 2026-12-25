@@ -56,6 +56,11 @@ export function texteDuDocument(doc: Noeud, champ: (jeton: string) => string = (
       lignes.push(puce + enLigne(n));
       return;
     }
+    // 0.117.0 : une ligne de tableau tient sur une ligne, cases séparées.
+    if (n.type === "tableRow") {
+      lignes.push((n.content ?? []).map((x) => (x.content ?? []).map(enLigne).join(" ").trim()).join(" | "));
+      return;
+    }
     const p = n.type === "bulletList" || n.type === "orderedList" ? "- " : puce;
     for (const e of n.content ?? []) parcourir(e, p);
   };

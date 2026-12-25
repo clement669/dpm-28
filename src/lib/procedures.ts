@@ -291,6 +291,12 @@ export function texteDuDocument(doc: NoeudJson | string | null | undefined): str
   const lignes: string[] = [];
   let courante = "";
   const parcourir = (n: NoeudJson) => {
+    // 0.117.0 : une ligne de tableau tient sur une ligne, cases séparées.
+    if (n.type === "tableRow") {
+      const cases = (n.content ?? []).map((x) => texteDuDocument(x).replace(/\n/g, " ")).filter(Boolean);
+      if (cases.length) lignes.push(cases.join(" | "));
+      return;
+    }
     if (n.type === "text") courante += n.text ?? "";
     else if (n.type === "hardBreak") courante += " ";
     for (const e of n.content ?? []) parcourir(e);

@@ -173,6 +173,24 @@ Le bouton en bas à droite donne toute la place à la feuille. L'en-tête dispar
 
 ![L'aperçu avant impression](captures/calculer-imprimer.png)
 
+## Insérer dans un document {#document}
+
+Un tableau du classeur peut prendre place dans un compte rendu ou une note de [Rédiger](aide:documents), avec ses couleurs, ses bordures et ses polices.
+
+1. Choisissez les cases, ou cliquez simplement dans le tableau.
+2. Clic droit, ou bouton **Fichier**, puis **Insérer dans un document…**
+3. Prenez un nouveau document, ou cherchez-en un qui existe : dans ce cas, cliquez à l'endroit voulu du texte, puis sur **Insérer ici**.
+
+![Choisir le document et le lien](captures/calculer-document.png)
+
+La fenêtre demande ensuite ce que devient le tableau :
+
+- **Lié, avec un avis** : quand le classeur change, le document le signale et se met à jour d'un clic ;
+- **Lié, automatique** : les changements arrivent d'eux-mêmes dès que quelqu'un ouvre le document ;
+- **Figé** : le tableau reste tel quel et se modifie dans le document.
+
+Le lien suit ses cases, même si vous insérez des lignes au-dessus ou renommez la feuille. Un copier-coller vers un document fonctionne aussi ; le tableau collé est figé.
+
 ## Télécharger {#telecharger}
 
 Le bouton **Fichier** donne le classeur en **Excel**, en **LibreOffice** (.ods), ou la feuille affichée en texte (**.csv**). Les images et les graphiques du fichier importé ne se voient pas dans l'outil, mais ils reviennent dans l'Excel téléchargé. Le même menu rend aussi le fichier d'origine, duplique le classeur, en fait un modèle, ou le retire de la liste (rien n'est effacé).

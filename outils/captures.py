@@ -114,6 +114,34 @@ async def calculer(page, w, aller, capturer):
     await capturer("calculer-verifier")
 
 
+async def calculer_document(navigateur):
+    """0.117.0 : le tableau du classeur part dans un document de Rédiger, et y reste lié."""
+    page = await navigateur.new_page(viewport={"width": 1100, "height": 760}, locale="fr-FR", timezone_id="Europe/Paris", device_scale_factor=1)
+    import datetime
+    await page.clock.install(time=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=1))).replace(hour=10, minute=0, second=0, microsecond=0))
+    await page.goto(BANC + "?etat=complet")
+    await page.wait_for_timeout(2800)
+    w = page.frame_locator("#widget")
+
+    async def photo(nom):
+        await page.wait_for_timeout(500)
+        await page.locator("#widget").screenshot(path=str(SORTIE / f"{nom}.png"), animations="disabled")
+        print("capture :", nom)
+    await w.locator("body").evaluate("() => { location.hash = '#/classeurs/1' }")
+    await w.locator(".grille").wait_for()
+    await page.wait_for_timeout(1200)
+    await w.get_by_role("button", name="Fichier", exact=True).click()
+    await w.locator(".menu-texte__entree", has_text="Insérer dans un document").click()
+    await photo("calculer-document")
+    await w.get_by_role("button", name="Créer le document").click()
+    await w.locator(".procedure__texte table").wait_for()
+    await page.wait_for_timeout(1500)
+    await w.locator(".procedure__texte td").nth(12).click()
+    await w.locator(".procedure__texte table").evaluate("(e) => window.scrollBy(0, e.getBoundingClientRect().top - 330)")
+    await photo("documents-tableau")
+    await page.close()
+
+
 async def calculer_a_deux(navigateur):
     """0.112.0 : le tableur à plusieurs. Deux postes du banc côte à côte ; on photographie le premier."""
     page = await navigateur.new_page(viewport={"width": 2240, "height": 760}, locale="fr-FR", timezone_id="Europe/Paris", device_scale_factor=1)
@@ -204,6 +232,7 @@ async def main():
         await ouvrir()
         if "calculer" in sys.argv:
             await calculer(page, w, aller, capturer)
+            await calculer_document(navigateur)
             await calculer_a_deux(navigateur)
             await navigateur.close()
             return
@@ -557,6 +586,7 @@ async def main():
         except Exception as e:
             print("capture boite-rapprocher impossible :", e)
         await calculer(page, w, aller, capturer)
+        await calculer_document(navigateur)
         await calculer_a_deux(navigateur)
         # Version 0.26.0 : une liste partagée par une collègue (fictive).
         await aller("#/listes", 1200)

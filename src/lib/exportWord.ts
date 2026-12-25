@@ -24,6 +24,7 @@ import { dateEnLettres, largeurLogoUtile, ligneSuiviForte, lignesMention, propor
 import { AttrsSignature, texteSignature } from "./signature";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { echapper } from "./word";
+import { TRAIT_SIMPLE, type Traits } from "./noeudTableau";
 import { reglagesDe, type AttrsEnTete, type AttrsImage } from "./editeurProcedure";
 
 export interface Noeud {
@@ -222,14 +223,16 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
       .join("");
 
   /** Ce qu'un paragraphe ou un titre porte lui-même : alignement, interligne. */
-  const proprietes = (n: Noeud) => {
+  const proprietes = (n: Noeud, compact = false) => {
     const jc = JC[String(n.attrs?.textAlign ?? "")];
     const i = Number(n.attrs?.interligne);
     const r = Number(n.attrs?.retrait);
+    // 0.117.0 : dans une case de tableau, pas d'espace sous le paragraphe ; l'interligne reste celui du document.
+    if (compact) return `<w:spacing w:before="20" w:after="20"${i > 0 ? ` w:line="${Math.round(240 * i)}" w:lineRule="auto"` : ""}/>${jc ? `<w:jc w:val="${jc}"/>` : ""}`;
     return `${i > 0 ? `<w:spacing w:line="${Math.round(240 * i)}" w:lineRule="auto"/>` : ""}${r > 0 ? `<w:ind w:left="${Math.round(r * TWIPS_CM)}"/>` : ""}${jc ? `<w:jc w:val="${jc}"/>` : ""}`;
   };
-  const paragraphe = (n: Noeud, pPr = "") => {
-    const pp = `${pPr}${proprietes(n)}`;
+  const paragraphe = (n: Noeud, pPr = "", compact = false) => {
+    const pp = `${pPr}${proprietes(n, compact)}`;
     corps.push(`<w:p>${pp ? `<w:pPr>${pp}</w:pPr>` : ""}${ancreEnAttente}${runs(n.content)}</w:p>`);
     ancreEnAttente = "";
   };
@@ -349,14 +352,75 @@ export function docxDepuisDocument(doc: Noeud, titre: string, ressources: Ressou
     );
   };
 
-  const blocs = (noeuds: Noeud[] | undefined, contexte: { style?: string; niveau?: number } = {}) => {
+  /** 0.117.0 (§ECRITS-TABLEAU-WORD) : un tableau, ses largeurs, ses fusions, ses couleurs et ses bordures. */
+  const tableau = (n: Noeud) => {
+    const rangees = n.content ?? [];
+    // Où tombe chaque case, fusions en hauteur comprises.
+    const grille: { x: Noeud; suite: boolean; c: number; w: number }[][] = rangees.map(() => []);
+    const pris = rangees.map(() => new Set<number>());
+    let nb = 0;
+    rangees.forEach((r, l) => {
+      let c = 0;
+      for (const x of r.content ?? []) {
+        while (pris[l].has(c)) c++;
+        const [w, h] = [Number(x.attrs?.colspan) || 1, Number(x.attrs?.rowspan) || 1];
+        for (let i = l; i < Math.min(rangees.length, l + h); i++) {
+          grille[i].push({ x, suite: i > l, c, w });
+          for (let j = c; j < c + w; j++) pris[i].add(j);
+        }
+        c += w;
+        nb = Math.max(nb, c);
+      }
+    });
+    if (!nb) return;
+    const lus: number[] = Array.from({ length: nb }, () => 0);
+    for (const y of grille.flat()) ((y.x.attrs?.colwidth as number[] | null) ?? []).forEach((v, i) => (lus[y.c + i] ||= Number(v) || 0));
+    const connus = lus.filter(Boolean);
+    const cmPage = (connus.reduce((a, b) => a + b, 0) * 2.54) / 96;
+    // Une colonne sans largeur prend sa part de ce qui reste, comme à l'écran.
+    const reste = connus.length === nb ? 0 : Math.max(1, largeurTexte - cmPage) / (nb - connus.length);
+    const cm = lus.map((v) => (v ? (v * 2.54) / 96 : reste));
+    const k = Math.min(1, largeurTexte / cm.reduce((a, b) => a + b, 0));
+    const tw = cm.map((v) => Math.max(120, Math.round(v * k * TWIPS_CM)));
+    const bord = (nom: string, t: string | undefined) => {
+      const m = /^([\d.]+)px (\w+) #([0-9a-f]{6})$/i.exec(t ?? "");
+      return m ? `<w:${nom} w:val="${m[2] === "solid" ? "single" : m[2]}" w:sz="${Math.max(4, Math.min(48, Math.round(Number(m[1]) * (m[2] === "double" ? 2 : 6))))}" w:space="0" w:color="${m[3].toUpperCase()}"/>` : `<w:${nom} w:val="nil"/>`;
+    };
+    const ancre = ancreEnAttente;
+    ancreEnAttente = "";
+    if (ancre) corps.push(`<w:p>${ancre}</w:p>`);
+    const xml = grille.map((r, l) => {
+      const cases = [...r].sort((a, b) => a.c - b.c).map(({ x, suite, c, w }) => {
+        const a = x.attrs ?? {};
+        const t = (a.traits as Traits | null) ?? { h: TRAIT_SIMPLE, b: TRAIT_SIMPLE, g: TRAIT_SIMPLE, d: TRAIT_SIMPLE };
+        const fond = /^#[0-9a-f]{6}$/i.test(String(a.fond)) ? String(a.fond).slice(1).toUpperCase() : "";
+        const debut = corps.length;
+        if (!suite) blocs(x.content, { compact: true });
+        const dedans = corps.splice(debut).join("");
+        return (
+          `<w:tc><w:tcPr><w:tcW w:w="${tw.slice(c, c + w).reduce((p, q) => p + q, 0)}" w:type="dxa"/>${w > 1 ? `<w:gridSpan w:val="${w}"/>` : ""}${Number(a.rowspan) > 1 ? `<w:vMerge${suite ? "" : ' w:val="restart"'}/>` : ""}` +
+          `<w:tcBorders>${bord("top", t.h)}${bord("left", t.g)}${bord("bottom", t.b)}${bord("right", t.d)}</w:tcBorders>${fond ? `<w:shd w:val="clear" w:color="auto" w:fill="${fond}"/>` : ""}` +
+          `<w:vAlign w:val="${a.haut === "middle" ? "center" : a.haut === "bottom" ? "bottom" : "top"}"/></w:tcPr>${dedans || "<w:p/>"}</w:tc>`
+        );
+      });
+      const titres = r.length > 0 && r.every((y) => y.x.type === "tableHeader") && grille.slice(0, l).every((y) => y.every((z) => z.x.type === "tableHeader"));
+      return `<w:tr><w:trPr><w:cantSplit/>${titres ? "<w:tblHeader/>" : ""}</w:trPr>${cases.join("")}</w:tr>`;
+    });
+    corps.push(
+      `<w:tbl><w:tblPr><w:tblW w:w="${tw.reduce((a, b) => a + b, 0)}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr><w:tblGrid>${tw.map((v) => `<w:gridCol w:w="${v}"/>`).join("")}</w:tblGrid>${xml.join("")}</w:tbl>` +
+        '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="120" w:lineRule="exact"/></w:pPr></w:p>',
+    );
+  };
+
+  const blocs = (noeuds: Noeud[] | undefined, contexte: { style?: string; niveau?: number; compact?: boolean } = {}) => {
     for (const n of noeuds ?? []) {
       const style = contexte.style ? `<w:pStyle w:val="${contexte.style}"/>` : "";
-      if (n.type === "paragraph") paragraphe(n, style);
+      if (n.type === "paragraph") paragraphe(n, style, contexte.compact);
       else if (n.type === "heading") paragraphe(n, `<w:pStyle w:val="${Number(n.attrs?.level) >= 3 ? "Heading2" : "Heading1"}"/>`);
       else if (n.type === "image") image(n);
       else if (n.type === "enTete") enTete(n);
       else if (n.type === "signature") signature(n);
+      else if (n.type === "table") tableau(n);
       else if (n.type === "horizontalRule") corps.push(`<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="DDDDDD"/></w:pBdr></w:pPr></w:p>`);
       else if (n.type === "blockquote") blocs(n.content, { ...contexte, style: "ARetenir" });
       else if (n.type === "bulletList" || n.type === "orderedList") {

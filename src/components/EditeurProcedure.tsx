@@ -16,6 +16,8 @@
  *
  * Le correcteur y travaille comme dans les courriers (profil « document »).
  */
+import { createPortal } from "react-dom";
+import { AvisTableaux, BarreTableau, extensionTableaux, useTableauxLies } from "./TableauxEcrit";
 import { identifiantDuPoste } from "../technique/onglet";
 import { extensionCompletion } from "./ExtensionCompletion";
 import { Editor, Extension, JSONContent } from "@tiptap/core";
@@ -361,6 +363,8 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
       suggestionChamps,
       Placeholder.configure({ placeholder: "Écrivez ici…", showOnlyCurrent: true }),
       extensionCorrecteur(surClic),
+      // 0.117.0 (§ECRITS-TABLEAU-OUTILS) : coller un tableau, et protéger ceux qui suivent un classeur.
+      extensionTableaux(() => editeurRef.current),
       // §COMPLETION-EDITEUR : la suite d'Albert, Tab pour la prendre (logiciel pour Windows).
       extensionCompletion(),
       Extension.create({
@@ -701,6 +705,9 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
   }, [editor, relire, corrige, correcteur.version]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const echelle = useEchelleEnTete(reglages);
+  // 0.117.0 (§TABLEAU-LIE-SUIVI) : à plusieurs, un seul poste applique les mises à jour automatiques.
+  const lies = useTableauxLies(editor, lectureSeule, () => !suivi.current.chargement && !suivi.current.presents.some((p) => p.client < posteActuel), relire);
+  const avis = document.getElementById("avis-ecrit");
   const champs = useContexteChamps(editor);
   enPlusRef.current = champs.enPlus ?? [];
   valeurChampRef.current = (j) => (champs.destinataire ? fusionner(`«${j}»`, champs.destinataire, champs.options, champs.correspondances) : (valeurSansDestinataire(j, champs.options) ?? `«${j}»`));
@@ -710,6 +717,8 @@ function EditeurCharge({ procedure, lectureSeule, onSuivi, editeurRef, onEditeur
         <EditorContent editor={editor} />
       </EditeurContexte.Provider>
       {menuChamps}
+      {avis && createPortal(<AvisTableaux suivi={lies} lectureSeule={lectureSeule} />, avis)}
+      {editor && !lectureSeule && <BarreTableau editor={editor} suivi={lies} />}
       {bulle && editor && (
         <BulleCorrection
           remarques={bulle.ici.map((x) => x.r)}

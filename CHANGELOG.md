@@ -6,6 +6,15 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.117.0 — Calculer et Rédiger : des tableaux dans les documents (25 décembre 2026)
+
+- **Des tableaux dans Rédiger** : taille au choix, lignes, colonnes, fusion, fond, bordures. Ceux d'Excel et de Calculer
+  se collent avec leur mise en forme. Word et PDF les reprennent. §ECRITS-TABLEAU
+- **Insérer dans un document…**, au clic droit et dans « Fichier » : le tableau reste lié au classeur (avec un avis, ou
+  tout seul), ou il est figé. Le lien suit ses cases quand la feuille bouge. §TABLEAU-LIE
+- Un document qui contient un tableau demande cette version à tous ceux qui l'ouvrent : rechargez la page si besoin.
+- Logiciel pour Windows : 0.14.59. Rien à faire dans Grist.
+
 ## 0.116.0 — Calculer : les formules en français courant (25 décembre 2026)
 
 - **Écrire ce qu'on veut** : « = moyenne CM2 », « = somme CM2 à Dreux », « = élèves / classes ». L'outil dit ce qu'il a
