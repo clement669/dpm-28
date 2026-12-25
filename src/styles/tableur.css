@@ -108,6 +108,11 @@
 .propositions-fonctions strong { flex-shrink: 0; color: var(--text-action-high-blue-france); }
 .propositions-fonctions li > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-mention-grey); }
 .propositions-fonctions__pied { display: block !important; padding-top: 0.375rem !important; font-size: 0.6875rem; color: var(--text-mention-grey); cursor: default !important; }
+.propositions-fonctions.est-comprise { width: 30rem; }
+.est-comprise li { align-items: flex-start; justify-content: space-between; }
+.est-comprise li > span { white-space: normal; color: var(--text-default-grey); }
+.est-comprise code { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 0.75rem; line-height: 1.125rem; color: var(--text-mention-grey); }
+.est-comprise strong { font-variant-numeric: tabular-nums; }
 .aide-fonction { width: max-content; max-width: min(34rem, 80vw); padding: 0.5rem 0.75rem; }
 .sous-champ:has(.aide-fonction) { pointer-events: none; }
 .aide-fonction p { margin: 0; font-size: inherit; line-height: inherit; }
@@ -289,6 +294,33 @@ body:has(.classeur-ouvert) .tchat-bouton { transform: scale(0.64); transform-ori
 .cases-trouvees button.est-choisi { background: var(--background-action-low-blue-france); }
 .cases-trouvees small { display: block; color: var(--text-mention-grey); }
 .cases-trouvees span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* §STYLE-TABLEUR-VERIFIER — Version 0.116.0 */
+.volet-verifier + .volet-verifier { margin-top: 1rem; padding-top: 0.25rem; border-top: 1px solid var(--border-default-grey); }
+.volet-verifier h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; margin: 0.625rem 0 0.375rem; font-size: 0.875rem; line-height: 1.25rem; }
+.volet-verifier h3 small { font-size: 0.75rem; font-weight: 400; color: var(--text-mention-grey); }
+.volet-verifier .est-bon { color: var(--text-default-success); }
+.volet-verifier .resume-chiffres { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.375rem; margin: 0.5rem 0 0; padding: 0; }
+.resume-chiffres > div { padding: 0.375rem 0.625rem; border-radius: 0.375rem; background: var(--background-alt-grey); }
+.resume-chiffres dt { font-size: 0.75rem; line-height: 1rem; color: var(--text-mention-grey); }
+.volet-verifier .resume-chiffres dd { margin: 0; padding: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; line-height: 1.375rem; font-variant-numeric: tabular-nums; }
+.resume-tranches { display: flex; align-items: flex-end; gap: 2px; height: 3.5rem; margin-top: 0.625rem; border-bottom: 1px solid var(--border-default-grey); }
+.resume-tranches span { flex: 1; display: flex; align-items: flex-end; height: 100%; }
+.resume-tranches i { width: 100%; border-radius: 3px 3px 0 0; background: var(--background-action-high-blue-france); }
+.resume-tranches span:hover i { background: var(--background-action-high-blue-france-hover); }
+.resume-frequentes { margin: 0.5rem 0 0; padding: 0; list-style: none; font-size: 0.8125rem; line-height: 1.25rem; }
+.resume-frequentes li { display: grid; grid-template-columns: 1fr auto; gap: 0 0.5rem; padding: 0.125rem 0 0.25rem; }
+.resume-frequentes span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.resume-frequentes i { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--background-action-high-blue-france); }
+.a-nettoyer { margin-bottom: 0.625rem; padding: 0.5rem 0.625rem 0.625rem; border-radius: 0.5rem; background: var(--background-alt-grey); }
+.a-nettoyer p { margin: 0 0 0.25rem; font-size: 0.8125rem; line-height: 1.25rem; }
+.a-nettoyer__exemple { overflow-wrap: anywhere; }
+.a-nettoyer__exemple small { color: var(--text-mention-grey); }
+.a-nettoyer del { color: var(--text-default-error); text-decoration: none; }
+.a-nettoyer ins { color: var(--text-default-success); text-decoration: none; }
+.a-nettoyer .fr-btn { margin: 0.125rem 0.375rem 0 0; background-color: var(--background-default-grey); }
+.formule-suspecte { padding-bottom: 0.375rem !important; }
+.formule-suspecte .fr-btn { display: inline-flex; width: auto; margin-left: 0.5rem; }
 
 /* ———————————————————————————————— §STYLE-TABLEUR-BULLES */
 .filtre-colonne, .choix-liste, .note-case { display: grid; gap: 0.5rem; }

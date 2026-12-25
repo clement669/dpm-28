@@ -92,6 +92,26 @@ async def calculer(page, w, aller, capturer):
     await w.locator("body").evaluate("() => { window.scrollTo(0, 0); document.querySelectorAll('.volet-tableur, .volet-tableur *').forEach((e) => { e.scrollTop = 0; }); }")
     await page.wait_for_timeout(500)
     await capturer("calculer-ecoles")
+    # 0.116.0 : une phrase comprise, puis le résumé d'une colonne.
+    await w.locator(".volet-tableur__tete button").click()
+    await w.get_by_role("button", name="Montrer Écoles").click()
+    await va("E14")
+    await page.keyboard.type("= moyenne élèves si genre = primaire", delay=10)
+    await w.locator(".est-comprise").wait_for()
+    await page.wait_for_timeout(300)
+    await capturer("calculer-francais")
+    await page.keyboard.press("Escape")
+    await page.keyboard.press("Escape")
+    for a, t in (("C4", "ÉCOLE DU BOURG"), ("F6", "'5"), ("G8", "25,1")):
+        await va(a)
+        await page.keyboard.type(t)
+        await page.keyboard.press("Enter")
+    await va("D5")
+    await w.get_by_role("button", name="Annuaire des écoles, trier, filtrer, cases à cocher, règles").click()
+    await w.locator(".menu-texte__entree", has_text="Résumer et vérifier").click()
+    await w.locator("body").evaluate("() => window.scrollTo(0, 0)")
+    await page.wait_for_timeout(500)
+    await capturer("calculer-verifier")
 
 
 async def calculer_a_deux(navigateur):

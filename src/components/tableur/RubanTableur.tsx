@@ -77,7 +77,7 @@ export function entreesCocher(s: Session): Entree[] {
   ];
 }
 
-export type Fenetres = "regles" | "liste" | "fonctions" | "tri" | "note" | "ecoles";
+export type Fenetres = "regles" | "liste" | "fonctions" | "tri" | "note" | "ecoles" | "verifier";
 
 export function RubanTableur({ s, prise, onOuvrir, onRecherche }: { s: Session; prise: React.RefObject<PriseGrille | null>; onOuvrir: (f: Fenetres) => void; onRecherche: () => void }) {
   const [tableau, setTableau] = useState<HTMLElement | null>(null);
@@ -151,6 +151,7 @@ export function RubanTableur({ s, prise, onOuvrir, onRecherche }: { s: Session; 
     ],
     donnees: [
       { libelle: "Annuaire des écoles…", icone: "fr-icon-building-line", action: () => onOuvrir("ecoles") },
+      { libelle: "Résumer et vérifier…", icone: "fr-icon-line-chart-line", action: () => onOuvrir("verifier") },
       null,
       { libelle: "Trier du plus petit au plus grand", icone: "fr-icon-sort-asc", action: () => s.trier(1) },
       { libelle: "Trier du plus grand au plus petit", icone: "fr-icon-sort-desc", action: () => s.trier(-1) },

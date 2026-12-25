@@ -35,6 +35,24 @@ Vous ne connaissez pas le nom de la fonction ? Le bouton **fx** ouvre la liste d
 
 **Figer une adresse** : quand une formule est recopiée, ses adresses suivent. Pour qu'une adresse ne bouge pas, placez-y le curseur et appuyez sur **F4** : des $ s'ajoutent ($B$2).
 
+### En français courant {#francais}
+
+Vous pouvez aussi écrire ce que vous voulez, avec le titre d'une colonne :
+
+- `= moyenne CM2` ;
+- `= somme CM2 si commune = Dreux`, ou plus court `= somme CM2 à Dreux` ;
+- `= nombre d'écoles si classes au moins 5 et commune = Dreux` ;
+- `= nombre de communes différentes` ;
+- `= élèves / classes`, au bout d'une ligne.
+
+![Une phrase comprise, et son résultat avant de valider](captures/calculer-francais.png)
+
+L'outil dit ce qu'il a compris et montre le résultat. **Entrée** l'accepte : une vraie formule s'écrit dans la case. **Tab** la prend aussi, mais vous laisse la retoucher. S'il ne retrouve pas la colonne, il le dit et n'écrit rien.
+
+CM2 est aussi l'adresse d'une case (colonne CM, ligne 2). Après un mot comme « moyenne », l'outil comprend toujours la colonne. Dans `=CM2/CE1`, il garde le sens habituel, celui de deux cases, et propose l'autre : cliquez dessus si c'est lui que vous vouliez.
+
+Dans une formule, un crochet ouvert après le nom d'un tableau (`Effectifs[`) propose ses colonnes.
+
 ## Trier et filtrer {#trier}
 
 Menu **Données** du ruban, une case du tableau étant choisie :
@@ -74,6 +92,18 @@ Menu **Données**, **Annuaire des écoles** (ou clic droit). Un volet s'ouvre à
 **Actualiser** : les valeurs sont écrites une fois pour toutes, elles ne bougent pas seules. Pour les remettre à jour, placez-vous dans le tableau et rouvrez le volet : il dit ce qui diffère de l'annuaire et propose d'**Actualiser**. Vos autres colonnes restent. Cela marche tant que la colonne UAI est là, et dans l'outil seulement (pas après un passage par Excel).
 
 **Survol** : arrêtez la souris sur un UAI, l'école s'affiche, avec un lien vers sa fiche.
+
+## Résumer et vérifier {#verifier}
+
+Menu **Données**, ou clic droit, puis **Résumer et vérifier**. Le volet suit la case où vous êtes.
+
+![Le résumé d'une colonne et ce qui est à nettoyer](captures/calculer-verifier.png)
+
+- **La colonne** : somme, moyenne, médiane, extrêmes et répartition, ou les valeurs les plus fréquentes. Les lignes filtrées ne comptent pas ;
+- **À nettoyer** : espaces en trop, nombres et dates écrits comme du texte (ils manquent alors aux sommes), noms tout en majuscules, lignes en double. Un exemple montre l'avant et l'après. Les codes postaux, téléphones et numéros restent tels quels ;
+- **Formules à vérifier** : les erreurs, une formule différente de ses voisines, un nombre tapé au milieu de formules, un total qui oublie les dernières lignes.
+
+Rien ne change sans votre clic, et **Ctrl Z** défait tout. Une formule signalée n'est pas forcément fausse : c'est à vous d'en juger.
 
 ## Rabats {#rabats}
 

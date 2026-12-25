@@ -13,6 +13,12 @@ import { createPortal } from "react-dom";
 import { CSSProperties, KeyboardEvent, ReactNode, RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Guide } from "../../lib/classeur/guide";
 import type { FicheFonction } from "../../lib/calcul/catalogue";
+import { depuisFrancais, erreurFr } from "../../lib/classeur/jetons";
+import { montrer } from "../../lib/classeur/formats";
+import { estErreur } from "../../lib/classeur/modele";
+import { cle } from "../../lib/classeur/refs";
+import { Mat } from "../../lib/calcul/valeurs";
+import type { Comprise } from "../../lib/classeur/francais";
 import type { Session } from "../../lib/classeur/session";
 
 export const COULEURS_REF = ["#0063cb", "#b34000", "#18753c", "#6e445a", "#ce0500", "#716043"];
@@ -88,6 +94,16 @@ export function ChampFormule({ s, ou, champ, style, className, onTouche, onFocus
   const [ferme, setFerme] = useState("");
   const props = ici && bulle && guide?.propositions && ferme !== texte ? guide.propositions : null;
   useEffect(() => setRang(0), [texte]);
+  // §GRILLE-CHAMP-FRANCAIS — Version 0.116.0 : « = moyenne CM2 », lu comme du français, avec son résultat avant d'écrire.
+  const lecture = ici && bulle && ferme !== texte ? s.lecture : null;
+  const comprises = lecture?.liste.length ? lecture : null;
+  const resultat = (x: Comprise) => {
+    const f = enCours && s.a.feuille(enCours.f);
+    if (!f || x.curseur !== undefined) return "";
+    let v = s.a.moteur.essayer(f, cle(enCours.l, enCours.c), depuisFrancais(x.formule.slice(1)), true);
+    if (v instanceof Mat) v = v.d[0];
+    return estErreur(v) ? erreurFr(v.e) : montrer(typeof v === "number" ? Math.round(v * 1e4) / 1e4 : v).t;
+  };
 
   // Quand l'outil écrit lui-même (une adresse pointée, une fonction choisie), le curseur doit suivre.
   useLayoutEffect(() => {
@@ -97,7 +113,27 @@ export function ChampFormule({ s, ou, champ, style, className, onTouche, onFocus
 
   const touche = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.nativeEvent.isComposing) return;
-    if (props) {
+    if (comprises) {
+      const n = comprises.liste.length;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        return setFerme(texte);
+      }
+      if (comprises.seule && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+        e.preventDefault();
+        return setRang((rang + (e.key === "ArrowDown" ? 1 : n - 1)) % n);
+      }
+      const x = comprises.liste[Math.min(rang, n - 1)];
+      // La formule tapée a déjà un sens (« =CM2/CE1 », deux cases) : il faut demander l'autre exprès.
+      if (!comprises.seule ? e.key === "ArrowDown" && e.altKey : e.key === "Tab" || e.key === "Enter") {
+        e.preventDefault();
+        s.prendre(x);
+        // Le résultat était sous les yeux : Entrée écrit et valide d'un coup.
+        if (e.key !== "Enter" || x.curseur !== undefined) return;
+      }
+    }
+    if (!lecture && props) {
       const n = props.liste.length;
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
@@ -137,7 +173,19 @@ export function ChampFormule({ s, ou, champ, style, className, onTouche, onFocus
         onFocus={onFocus}
         {...autres}
       />
-      {props && (
+      {comprises && (
+        <SousChamp champ={champ} texte={texte}><ul className="propositions-fonctions est-comprise" role="listbox" aria-label="Ce que l'outil a compris">
+          {comprises.liste.map((x, i) => (
+            <li key={x.formule} role="option" aria-selected={comprises.seule && i === rang} className={comprises.seule && i === rang ? "est-choisi" : undefined} onMouseEnter={() => setRang(i)} onMouseDown={(e) => { e.preventDefault(); s.prendre(x); }}>
+              <span>{x.phrase}{x.curseur === undefined && <code>{x.formule}</code>}</span>
+              {x.curseur === undefined && <strong>{resultat(x)}</strong>}
+            </li>
+          ))}
+          <li className="propositions-fonctions__pied" aria-hidden="true">{!comprises.seule ? <>Vous vouliez dire ces colonnes ? Cliquez, ou <kbd>Alt</kbd> <kbd>↓</kbd></> : <>{comprises.liste.length > 1 && <><kbd>↑</kbd> <kbd>↓</kbd> choisir · </>}{comprises.liste[0].curseur === undefined && <><kbd>Entrée</kbd> valider · </>}<kbd>Tab</kbd> prendre{comprises.liste[0].curseur === undefined && " et retoucher"}</>}</li>
+        </ul></SousChamp>
+      )}
+      {lecture?.manque && !comprises && <SousChamp champ={champ} texte={texte}><div className="aide-fonction" role="status"><p>{lecture.manque}</p></div></SousChamp>}
+      {!lecture && props && (
         <SousChamp champ={champ} texte={texte}><ul className="propositions-fonctions" role="listbox" aria-label="Fonctions proposées">
           {props.liste.map((f, i) => (
             <li key={f.nom} role="option" aria-selected={i === rang} className={i === rang ? "est-choisi" : undefined} onMouseEnter={() => setRang(i)} onMouseDown={(e) => { e.preventDefault(); s.proposer(f.nom); }}>
@@ -148,7 +196,7 @@ export function ChampFormule({ s, ou, champ, style, className, onTouche, onFocus
           <li className="propositions-fonctions__pied" aria-hidden="true"><kbd>↑</kbd> <kbd>↓</kbd> choisir · <kbd>Tab</kbd> prendre</li>
         </ul></SousChamp>
       )}
-      {!props && ici && bulle && guide?.fonction && (
+      {!lecture && !props && ici && bulle && guide?.fonction && (
         <SousChamp champ={champ} texte={texte}><div className="aide-fonction" role="status">
           <Signature {...guide.fonction} />
           <p>{guide.fonction.f.aide}</p>

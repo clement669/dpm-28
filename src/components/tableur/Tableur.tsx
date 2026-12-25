@@ -14,6 +14,7 @@ import { zonesFiltre } from "../../lib/classeur/trierFiltrer";
 import { entreesRabat } from "./Rabats";
 import { BarreFormule } from "./BarreFormule";
 import { ApercuEcole, OngletEcoles, VoletEcoles } from "./Ecoles";
+import { VoletVerifier } from "./Verifier";
 import { ChoixListe, FenetreTri, FiltreColonne, NoteCase } from "./Bulles";
 import { Curseur, Grille, PriseGrille } from "./Grille";
 import { Entree, MenuTableur } from "./Menu";
@@ -174,6 +175,7 @@ export function Tableur({ s, titre, plein, moi, curseurs, eclairs, volet, onVole
       ...(s.objet ? [] : [{ libelle: "Mettre en tableau", icone: "fr-icon-table-2", inactive: s.entier === "tout", action: () => s.creerTableau() } as Entree]),
       ...entreesCocher(s),
       { libelle: "Annuaire des écoles…", icone: "fr-icon-building-line", action: () => { onVoletFerme?.(); setEcole(typeof s.active?.v === "string" && UAI.test(s.active.v.trim()) ? "une" : null); setCote("ecoles"); } },
+      { libelle: "Résumer et vérifier…", icone: "fr-icon-line-chart-line", action: () => ouvrir("verifier") },
       { libelle: "Liste déroulante…", icone: "fr-icon-list-unordered", action: () => ouvrir("liste") },
       { libelle: "Mise en forme conditionnelle…", icone: "fr-icon-palette-line", action: () => ouvrir("regles") },
       null,
@@ -190,6 +192,7 @@ export function Tableur({ s, titre, plein, moi, curseurs, eclairs, volet, onVole
         {volet ?? (cote === "recherche" ? <VoletRecherche s={s} version={version} onFermer={fermerCote} />
           : cote === "fonctions" ? <VoletFonctions s={s} prise={prise} onFermer={fermerCote} />
           : cote === "ecoles" ? <VoletEcoles key={ecole ?? ""} s={s} version={version} prise={prise} depart={ecole} onFermer={fermerCote} />
+          : cote === "verifier" ? <VoletVerifier s={s} version={version} prise={prise} onFermer={fermerCote} />
           : cote === "liste" ? <VoletSaisie s={s} onFermer={fermerCote} />
           : cote === "regles" ? <VoletRegles s={s} onFermer={fermerCote} /> : null)}
         <ApercuEcole s={s} prise={prise} zone={milieu} />

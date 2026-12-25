@@ -6,6 +6,16 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.116.0 — Calculer : les formules en français courant (25 décembre 2026)
+
+- **Écrire ce qu'on veut** : « = moyenne CM2 », « = somme CM2 à Dreux », « = élèves / classes ». L'outil dit ce qu'il a
+  compris, montre le résultat, puis écrit une vraie formule. Aucune intelligence artificielle. §CLASSEUR-FRANCAIS
+- **Résumer et vérifier**, menu « Données » : une colonne en un coup d'œil, ce qui est à nettoyer (espaces, nombres et
+  dates en texte, majuscules, doublons) et les formules qui détonnent. §CLASSEUR-VERIFIER
+- Après « Effectifs[ », les colonnes du tableau se proposent.
+- Corrigé : un critère contenant à la fois un joker et un tiret (« *le-roi* ») faisait échouer NB.SI et ses voisines.
+- Logiciel pour Windows : 0.14.58. Rien à faire dans Grist.
+
 ## 0.115.0 — Calculer : l'annuaire des écoles (25 décembre 2026)
 
 - **Annuaire des écoles**, menu « Données » du tableur : une liste d'écoles, de collèges ou de mairies selon des

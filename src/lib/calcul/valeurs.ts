@@ -242,7 +242,7 @@ export function motif(t: string, entier = true): RegExp {
     if (t[i] === "~" && /[*?~]/.test(t[i + 1] ?? "")) r += `\\${t[++i]}`;
     else if (t[i] === "*") r += "[\\s\\S]*";
     else if (t[i] === "?") r += "[\\s\\S]";
-    else r += t[i].replace(/[\\^$.*+?()[\]{}|/-]/g, "\\$&");
+    else r += t[i].replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&");
   }
   return new RegExp(entier ? `^${r}$` : r, "iu");
 }

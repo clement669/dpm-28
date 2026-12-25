@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1508 repères, en 168 domaines.
+1520 repères, en 168 domaines.
 
 ## ACADEMIE
 
@@ -170,6 +170,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BANC-CALCULER-ECOLES` | L'annuaire dans le tableur (version 0.115.0) : liste selon des critères, colonnes complétées, | `outils/banc/essai_calculer_ecoles.py` |
 | `§BANC-CALCULER-GESTES` | Le lot « gestes du quotidien » du tableur (version 0.113.0) : couleurs assorties, bordures, | `outils/banc/essai_calculer_gestes.py` |
 | `§BANC-CALCULER-TABLEAUX` | Les tableaux et les rabats du tableur (version 0.114.0) : proposition en un clic, réglages, | `outils/banc/essai_calculer_tableaux.py` |
+| `§BANC-CALCULER-VERIFIER` | Formules en français courant et volet « Résumer et vérifier » (version 0.116.0). | `outils/banc/essai_calculer_verifier.py` |
 | `§BANC-CAMPAGNES` | Essai de la version 0.91.0 (§CAMPAGNES) : la campagne fictive du dossier « Enquête | `outils/banc/essai_campagnes.py` |
 | `§BANC-CLASSEUR-FIDELE` | « Convertir un document » sur un classeur Excel (version 0.110.0) : vers | `outils/banc/essai_classeur_fidele.py` |
 | `§BANC-CLASSEURS` | Un classeur fictif, tel que l'outil les range : des effectifs par école, avec formules, | `banc-essai/banc.ts` |
@@ -465,6 +466,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CLASSEUR-FORMATS` | Version 0.110.0 : ce qu'une cellule montre, d'après son format d'affichage (« #,##0.00 € », | `src/lib/classeur/formats.ts` |
 | `§CLASSEUR-FORMATS-MONTRER` | La valeur, telle qu'elle se lit dans la cellule. | `src/lib/classeur/formats.ts` |
 | `§CLASSEUR-FORMATS-NUMEROS` | Version 0.110.0 : les formats qu'Excel désigne par un numéro, sans les écrire dans | `src/lib/classeur/formatsNumeros.ts` |
+| `§CLASSEUR-FRANCAIS` | Version 0.116.0 : « = moyenne CM2 si commune = Dreux », compris et réécrit en vraie formule. | `src/lib/classeur/francais.ts` |
+| `§CLASSEUR-FRANCAIS-LIRE` | Ce que veut dire ce texte ; null si ce n'est pas du français courant. | `src/lib/classeur/francais.ts` |
 | `§CLASSEUR-GUIDE` | Version 0.111.0 : aider pendant qu'on tape une formule. À partir du texte et de la place du | `src/lib/classeur/guide.ts` |
 | `§CLASSEUR-GUIDE-COLONNE` | Version 0.114.0 : dans un tableau, on écrit le nom de la colonne plutôt que son adresse. | `src/lib/classeur/guide.ts` |
 | `§CLASSEUR-GUIDE-FAUTE` | Relit une formule avant de l'accepter ; ferme les parenthèses oubliées à la fin. | `src/lib/classeur/guide.ts` |
@@ -501,6 +504,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CLASSEUR-SESSION-COLONNE` | Une colonne prend la place d'une autre. Dans un tableau, elle ne bouge que là. | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-ECOLES` | Une liste d'établissements, ici ou sur une nouvelle feuille. | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-FOND` | Pose un fond ; un texte qui y deviendrait illisible change de couleur dans le même geste. | `src/lib/classeur/session.ts` |
+| `§CLASSEUR-SESSION-FRANCAIS` | La saisie en cours, lue comme du français courant (« = moyenne CM2 »). | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-SUIVRE` | Version 0.112.0 : un collègue a inséré, supprimé, trié ou déplacé des cases. Ma | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-TABLEAU` | Le tableau de la case active. | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-VALIDER` | Accepte la saisie. Faux si elle est refusée : on reste dedans, et l'on dit pourquoi. | `src/lib/classeur/session.ts` |
@@ -514,6 +518,10 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CLASSEUR-TRIER` | Version 0.111.0 : trier un tableau et le filtrer. Trier déplace vraiment les lignes, formules | `src/lib/classeur/trierFiltrer.ts` |
 | `§CLASSEUR-TRIER-GESTE` | Trie les lignes de `p` (sans sa ligne de titres). Rien si c'est déjà dans l'ordre. | `src/lib/classeur/trierFiltrer.ts` |
 | `§CLASSEUR-TYPE` | Version 0.109.0 : lire un classeur Excel en gardant la nature de chaque cellule | `src/technique/classeurType.ts` |
+| `§CLASSEUR-VERIFIER` | Version 0.116.0 : ce qu'un regard attentif verrait dans une feuille : le résumé d'une | `src/lib/classeur/verifier.ts` |
+| `§CLASSEUR-VERIFIER-FORMULES` | Les erreurs, et ce qui rompt une suite de formules : un oubli le plus souvent. | `src/lib/classeur/verifier.ts` |
+| `§CLASSEUR-VERIFIER-NETTOYER` | Les corrections possibles, genre par genre, avec des exemples. Les formules ne sont jamais touchées. | `src/lib/classeur/verifier.ts` |
+| `§CLASSEUR-VERIFIER-RESUME` | Une colonne en un coup d'œil. Les lignes filtrées ou masquées ne comptent pas. | `src/lib/classeur/verifier.ts` |
 | `§CLASSEUR-XML` | Version 0.110.0 : un petit lecteur de XML, pour les fichiers d'un classeur (le navigateur a le | `src/lib/classeur/xml.ts` |
 
 ## CLASSEURS
@@ -1056,6 +1064,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§GRILLE-CASES` | Version 0.111.0 : le dessin des cases d'un volet de la grille. Seules les cases visibles, et | `src/components/tableur/Cases.tsx` |
 | `§GRILLE-CASES-COCHER` | Version 0.113.0 : VRAI et FAUX dessinés en case à cocher ou en bascule, à la couleur du texte de la case. | `src/components/tableur/Cases.tsx` |
 | `§GRILLE-CHAMP` | Version 0.111.0 : le champ où l'on tape, dans la case comme dans la barre de formule. Une | `src/components/tableur/ChampFormule.tsx` |
+| `§GRILLE-CHAMP-FRANCAIS` | Version 0.116.0 : « = moyenne CM2 », lu comme du français, avec son résultat avant d'écrire. | `src/components/tableur/ChampFormule.tsx` |
 | `§GRILLE-COLONNE` | Version 0.114.0 : une colonne déjà choisie se prend par sa lettre et se dépose ailleurs. | `src/components/tableur/Grille.tsx` |
 | `§GRILLE-HAUTEURS` | Les lignes que leur contenu oblige à grandir : texte à la ligne, police plus grande. | `src/components/tableur/mesure.ts` |
 | `§GRILLE-MESURE` | Version 0.111.0 : la largeur des textes, telle que le navigateur les dessinera : pour savoir | `src/components/tableur/mesure.ts` |
@@ -2155,6 +2164,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-TABLEUR-PLUSIEURS` | Version 0.112.0 : les collègues présents, l'historique, deux saisies au même moment. | `src/styles/tableur.css` |
 | `§STYLE-TABLEUR-PROPOSE` | « Mettre en tableau », à côté des données. | `src/styles/tableur.css` |
 | `§STYLE-TABLEUR-RABATS` | La bande des rabats : un trait sur les colonnes ouvertes, un bouton pour celles qui sont pliées. | `src/styles/tableur.css` |
+| `§STYLE-TABLEUR-VERIFIER` | Version 0.116.0 | `src/styles/tableur.css` |
 | `§STYLE-TACHES` | Tâches | `src/styles/app.css` |
 | `§STYLE-TUILES-ACCUEIL` | Tuiles de l'accueil | `src/styles/app.css` |
 | `§STYLE-VERROU` | Version 0.35.4 : fenêtres et panneaux défilent seuls, la page derrière reste immobile (téléphone compris). | `src/styles/app.css` |
@@ -2211,6 +2221,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TABLEUR-RUBAN` | Version 0.111.0 : le ruban du tableur. Une seule rangée sur un écran d'ordinateur, dans l'ordre | `src/components/tableur/RubanTableur.tsx` |
 | `§TABLEUR-TABLEAU` | Version 0.114.0 : les réglages du tableau où l'on est : son nom, ses couleurs, sa ligne de | `src/components/tableur/BulleTableau.tsx` |
 | `§TABLEUR-TRI` | Trier sur plusieurs colonnes, dans l'ordre qu'on veut. | `src/components/tableur/Bulles.tsx` |
+| `§TABLEUR-VERIFIER` | Version 0.116.0 : le volet « Résumer et vérifier ». La colonne où l'on est, en un coup d'œil ; | `src/components/tableur/Verifier.tsx` |
 | `§TABLEUR-VOLETS` | Version 0.111.0 : ce qui s'ouvre à droite de la grille sans la cacher, pour qu'on puisse | `src/components/tableur/Volets.tsx` |
 
 ## TCHAT
@@ -2258,6 +2269,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-113` | Version 0.113.0 : les gestes du quotidien du tableur : couleurs assorties, bordures, cases à | `src/lib/lot113.test.ts` |
 | `§TESTS-0-114` | Version 0.114.0 : les tableaux (noms, formules, extension, total, colonnes déplacées) et les | `src/lib/lot114.test.ts` |
 | `§TESTS-0-115` | Version 0.115.0 : l'annuaire des écoles dans le tableur : critères, liste en tableau, colonnes | `src/lib/lot115.test.ts` |
+| `§TESTS-0-116` | Version 0.116.0 : les formules en français courant, le résumé d'une colonne, le nettoyage et les | `src/lib/lot116.test.ts` |
 | `§TESTS-0-31` | Tests de la version 0.31.0 : la feuille de route. | `src/lib/lot031.test.ts` |
 | `§TESTS-0-32` | Tests de la version 0.32.0 : couche de texte et rendu des photos de documents. | `src/lib/lot032.test.ts` |
 | `§TESTS-0-33` | Tests de la version 0.33.0 : la série historique des écoles. | `src/lib/lot033.test.ts` |

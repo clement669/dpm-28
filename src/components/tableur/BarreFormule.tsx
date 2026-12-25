@@ -53,7 +53,7 @@ export function BarreFormule({ s, prise, onFonctions }: { s: Session; prise: Rea
     return "";
   };
   // Tant qu'un nom de fonction s'écrit, il n'y a rien à dire de la formule.
-  const enFormule = texte.startsWith("=") && texte.length > 1 && !(s.saisie && s.guide?.propositions);
+  const enFormule = texte.startsWith("=") && texte.length > 1 && !(s.saisie && (s.guide?.propositions || s.lecture?.seule));
   const aide = useMemo(() => {
     if (!enFormule) return "";
     const r = relire(texte);

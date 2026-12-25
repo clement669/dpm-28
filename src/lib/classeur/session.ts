@@ -26,6 +26,8 @@ import { CleDeTri, filtrer, refusTri, trier, zoneEn, zonesFiltre } from "./trier
 import { accorder, accroche, agrandir, ajouterLignes, basculerTotaux, choisirTotal, colonneAPropager, creerTableau, defaireTableau, deplacerColonne, plusLongueLigne, propager, proposerTableau, refusColonnes, refusTableau, renommerTableau, tableauDeColonnes, tableauEn } from "./objetTableau";
 import { rabatEn, refusRabat } from "./rabats";
 import { corps, enAdresses } from "./tableaux";
+import { Comprise, comprendre, Lecture } from "./francais";
+import { aCote, Nettoyage, Suspecte, Zone, zoneDe } from "./verifier";
 import type { Fiche } from "../annuaire";
 import { champEcole, comparer, completer, ecrireNeuves, insererEcoles, reconnaitre, Savoir, SourceEcoles } from "./ecoles";
 
@@ -449,6 +451,23 @@ export class Session {
       this.changer();
     }
   }
+  private lectures: { cle: string; x: Lecture | null } | null = null;
+  /** §CLASSEUR-SESSION-FRANCAIS — La saisie en cours, lue comme du français courant (« = moyenne CM2 »). */
+  get lecture(): Lecture | null {
+    const s = this.saisie;
+    const f = s && this.a.feuille(s.f);
+    if (!s || !f || !s.texte.startsWith("=") || s.pointee) return null;
+    const k = `${s.f}|${s.l}|${s.c}|${s.curseur}|${this.a.version}|${s.texte}`;
+    if (this.lectures?.cle !== k) this.lectures = { cle: k, x: comprendre(s.texte, s.curseur, this.a.cl, f, s.l, s.c) };
+    return this.lectures.x;
+  }
+  /** Remplace ce qui est tapé par la formule comprise. */
+  prendre(x: Comprise): void {
+    const s = this.saisie;
+    if (!s) return;
+    this.saisie = { ...s, texte: x.formule, curseur: x.curseur ?? x.formule.length, pointee: undefined };
+    this.changer();
+  }
   /** Prend une proposition de la liste des fonctions. */
   proposer(nom: string): void {
     const s = this.saisie;
@@ -492,7 +511,7 @@ export class Session {
     } else {
       const la: Plage = { l1: s.l, c1: s.c, l2: s.l, c2: s.c };
       // Un « Total » tapé sous le tableau n'est pas une ligne de plus.
-      const pris = s.texte !== "" && !/^(sous-|grand )?(total|totaux|somme|moyenne)\b/i.test(s.texte) && !(r.x?.f !== undefined && /^(SUM|SUBTOTAL|AVERAGE|COUNTA?|MAX|MIN)\(/.test(r.x.f)) ? accroche(f, la) : null;
+      const pris = s.texte !== "" && !/^(sous-|grand )?(total|totaux|somme|moyenne)\b/i.test(s.texte) && !(r.x?.f !== undefined && /^(SUM|SUBTOTAL|AVERAGE|COUNTA?|MAX|MIN|MEDIAN)(IFS?)?\(/.test(r.x.f)) ? accroche(f, la) : null;
       const colonne = r.x?.f !== undefined && !r.x.mat ? colonneAPropager(f, s.l, s.c) : null;
       this.faire([{ o: "cel", f: f.id, d: [[s.l, s.c, r.x]] }, ...this.elargir(f, s.l, s.c, r.x)], s.texte === "" ? `${adresse(s.l, s.c)} vidée` : `Saisie en ${adresse(s.l, s.c)}`);
       // Deux gestes : « Annuler » défait d'abord ce que l'outil a fait de lui-même, puis la saisie.
@@ -867,6 +886,28 @@ export class Session {
       else this.faire(ajouterLignes(f, { ...u, plage: { ...u.plage, l2: u.plage.l2 - n } }, n).filter((g) => g.o !== "prop" || !g.v.tableaux), `Formules de la nouvelle ligne`);
     }
     return l;
+  }
+
+  // ————— Vérifier
+  get zone(): Zone {
+    return zoneDe(this.f, this.plage, this.ancre.l, this.ancre.c);
+  }
+  nettoyer(xs: Nettoyage[], quoi: string): void {
+    // Un nombre entouré d'espaces relève de deux corrections : la dernière donne la bonne valeur.
+    const d = new Map(xs.flatMap((x) => x.d.map((y) => [`${y[0]}:${y[1]}`, y] as const)));
+    this.faire([{ o: "cel", f: this.feuille, d: [...d.values()] }], quoi);
+  }
+  /** Retire les lignes en double, ou les surligne. */
+  dedoublonner(lignes: number[], retirer: boolean): void {
+    const f = this.f;
+    const p = this.zone.donnees;
+    if (!retirer) return this.faire(lignes.map((l) => ({ o: "sty", f: f.id, p: [{ ...p, l1: l, l2: l }], s: { fond: "FEEBD0" } })), "Doublons surlignés");
+    const gene = aCote(f, lignes, p);
+    if (gene) return this.dire(`Supprimer ces lignes emporterait aussi ce qui est à côté (${gene}). Surlignez-les plutôt, puis triez.`);
+    this.faire([...lignes].sort((a, b) => b - a).map((l) => ({ o: "dec", f: f.id, axe: "l", a: l, n: -1 })), `${nombreDe(lignes.length, "doublon supprimé", "doublons supprimés")}`);
+  }
+  corriger(x: Suspecte): void {
+    if (x.correction !== undefined) this.faire([{ o: "cel", f: this.feuille, d: [[x.l, x.c, { f: x.correction, v: null }]] }], `Formule corrigée en ${adresse(x.l, x.c)}`);
   }
 
   // ————— Écoles
