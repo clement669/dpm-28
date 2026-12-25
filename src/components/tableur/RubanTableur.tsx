@@ -15,6 +15,9 @@ import type { Style } from "../../lib/classeur/modele";
 import { valeurDe } from "../../lib/classeur/parcourir";
 import { Axe, lettres } from "../../lib/classeur/refs";
 import type { Session } from "../../lib/classeur/session";
+import { rabatEn } from "../../lib/classeur/rabats";
+import { BulleTableau } from "./BulleTableau";
+import { entreesRabat } from "./Rabats";
 import { BulleBordures, Trace } from "./Bordures";
 import { Entree, MenuTableur } from "./Menu";
 import { Palette } from "./Palette";
@@ -77,6 +80,7 @@ export function entreesCocher(s: Session): Entree[] {
 export type Fenetres = "regles" | "liste" | "fonctions" | "tri" | "note";
 
 export function RubanTableur({ s, prise, onOuvrir, onRecherche }: { s: Session; prise: React.RefObject<PriseGrille | null>; onOuvrir: (f: Fenetres) => void; onRecherche: () => void }) {
+  const [tableau, setTableau] = useState<HTMLElement | null>(null);
   const [menu, setMenu] = useState<{ quoi: string; ancre: HTMLElement } | null>(null);
   const a: Style = s.allureActive ?? {};
   const actif = !s.lectureSeule;
@@ -137,6 +141,7 @@ export function RubanTableur({ s, prise, onOuvrir, onRecherche }: { s: Session; 
       { libelle: "Largeur ajustée au contenu", icone: "fr-icon-arrow-left-right-line", action: () => prise.current?.ajuster("c") },
       { libelle: "Masquer les lignes", icone: "fr-icon-eye-off-line", action: () => s.masquer("l", true), inactive: s.entier === "c" || s.entier === "tout" },
       { libelle: "Masquer les colonnes", icone: "fr-icon-eye-off-line", action: () => s.masquer("c", true), inactive: s.entier === "l" || s.entier === "tout" },
+      ...entreesRabat(s, f.rabats && rabatEn(f, s.plage.c1)).slice(0, 1),
       { libelle: "Réafficher autour de la sélection", icone: "fr-icon-eye-line", action: () => { s.masquer("l", false); s.masquer("c", false); } },
       null,
       { titre: "Garder à l'écran pendant le défilement" },
@@ -149,8 +154,8 @@ export function RubanTableur({ s, prise, onOuvrir, onRecherche }: { s: Session; 
       { libelle: "Trier du plus grand au plus petit", icone: "fr-icon-sort-desc", action: () => s.trier(-1) },
       { libelle: "Trier sur plusieurs colonnes…", icone: "fr-icon-list-ordered", action: () => onOuvrir("tri") },
       null,
-      { libelle: f.filtre ? "Retirer le filtre" : "Filtrer", icone: "fr-icon-filter-line", touche: "Ctrl L", action: () => s.basculerFiltre() },
-      ...(f.filtre?.criteres.length ? [{ libelle: "Réappliquer le filtre", icone: "fr-icon-refresh-line", action: () => s.reappliquer() } as Entree] : []),
+      { libelle: (s.objet ? s.objet.filtre : f.filtre) ? "Retirer le filtre" : "Filtrer", icone: "fr-icon-filter-line", touche: "Ctrl L", action: () => s.basculerFiltre() },
+      ...(s.filtreIci?.criteres.length ? [{ libelle: "Réappliquer le filtre", icone: "fr-icon-refresh-line", action: () => s.reappliquer() } as Entree] : []),
       null,
       ...entreesCocher(s),
       { libelle: "Liste déroulante et règles de saisie…", icone: "fr-icon-list-unordered", action: () => onOuvrir("liste") },
@@ -208,10 +213,14 @@ export function RubanTableur({ s, prise, onOuvrir, onRecherche }: { s: Session; 
       </div>
       <div className="ruban__groupe">
         {ouvrir("somme", "Somme et autres calculs", <span className="ruban-tableur__sigma">Σ</span>)}
-        {ouvrir("inserer", "Lignes et colonnes, figer, notes", <>{icone("fr-icon-table-line")}<span className="ruban-tableur__mot ruban-tableur__mot--long">Lignes et colonnes</span></>)}
+        {s.objet
+          ? <button type="button" className="ruban__bouton ruban__bouton--texte est-actif" title="Réglages du tableau : nom, couleurs, total" aria-haspopup="dialog" aria-expanded={Boolean(tableau)} disabled={!actif} onClick={(e) => { const b = e.currentTarget; if (s.valider()) setTableau(tableau ? null : b); }}>{icone("fr-icon-table-2")}<span className="ruban-tableur__mot">Tableau</span></button>
+          : <button type="button" className="ruban__bouton ruban__bouton--texte" title="Mettre en tableau : titres nommés, tri, filtres, total" disabled={!actif || s.entier === "tout"} onClick={agir(() => s.creerTableau())}>{icone("fr-icon-table-2")}<span className="ruban-tableur__mot">Tableau</span></button>}
+        {ouvrir("inserer", "Lignes et colonnes, figer, notes", <>{icone("fr-icon-layout-grid-line")}<span className="ruban-tableur__mot ruban-tableur__mot--long">Lignes et colonnes</span></>)}
         {ouvrir("donnees", "Trier, filtrer, cases à cocher, règles", <>{icone("fr-icon-filter-line")}<span className="ruban-tableur__mot">Données</span></>)}
         <button type="button" className="ruban__bouton" title="Rechercher (Ctrl F)" aria-label="Rechercher dans le classeur" onClick={onRecherche}>{icone("fr-icon-search-line")}</button>
       </div>
+      {tableau && <BulleTableau s={s} ancre={tableau} onFermer={() => { setTableau(null); prise.current?.focus(); }} />}
       {menu && (menu.quoi === "texte" || menu.quoi === "fond" ? (
         <BulleFlottante ancre={menu.ancre} titre={menu.quoi === "texte" ? "Couleur du texte" : "Couleur de fond"} largeur={19} onFermer={() => setMenu(null)}>
           {menu.quoi === "texte"

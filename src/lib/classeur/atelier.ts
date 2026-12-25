@@ -129,9 +129,18 @@ export class Atelier {
   }
 
   // ————— Agir
-  faire(gestes: Op[], quoi: string, vue?: Vue): void {
+  /** `suites` : ce que ces gestes entraînent, une fois faits (un titre retapé renomme sa colonne) ; le tout s'annule ensemble. */
+  faire(gestes: Op[], quoi: string, vue?: Vue, suites?: (cl: Classeur) => Op[]): void {
     const p = this.poser(gestes);
     if (!p.gestes.length) return;
+    for (let i = 0; suites && i < 20; i++) {
+      const g = suites(this.cl);
+      if (!g.length) break;
+      const q = this.poser(g);
+      if (!q.gestes.length) break;
+      p.gestes.push(...q.gestes);
+      p.inverse.unshift(...q.inverse);
+    }
     this.annuler_.push({ gestes: p.inverse, quoi, vue });
     if (this.annuler_.length > ANNULATIONS) this.annuler_.shift();
     this.retablir_ = [];

@@ -74,13 +74,15 @@ export const HAUTEUR_DEFAUT = 20;
 
 export const pixelsDim = (axe: Axe, d: Dim | undefined, defaut: number) => (d?.cache ? 0 : d?.t === undefined ? defaut : axe === "c" ? pixelsColonne(d.t) : pixelsLigne(d.t));
 /** §CLASSEUR-AXES-FEUILLE — L'échelle d'une feuille ; `auto` : les hauteurs que le contenu réclame (texte sur plusieurs lignes) ; `zoom` : 1 pour 100 %. */
-export function echelleDe(f: Feuille, axe: Axe, auto?: Map<number, number>, zoom = 1): Echelle {
+export function echelleDe(f: Feuille, axe: Axe, auto?: Map<number, number>, zoom = 1, replies: { c1: number; c2: number }[] = []): Echelle {
   const defaut = axe === "c" ? (f.largeurDefaut ? pixelsColonne(f.largeurDefaut) : LARGEUR_DEFAUT) : f.hauteurDefaut ? pixelsLigne(f.hauteurDefaut) : HAUTEUR_DEFAUT;
   const t = new Map<number, number>();
   auto?.forEach((h, i) => h > defaut && t.set(i, h));
   (axe === "c" ? f.cols : f.ligs).forEach((d, i) => {
     if (d.cache || (d.t !== undefined && !(d.auto && auto?.has(i)))) t.set(i, pixelsDim(axe, d, defaut));
   });
+  // 0.114.0 : les colonnes d'un rabat plié ne prennent pas de place (§CLASSEUR-RABATS).
+  if (axe === "c") for (const r of replies) for (let c = r.c1; c <= r.c2; c++) t.set(c, 0);
   if (zoom === 1) return new Echelle(defaut, t);
   return new Echelle(Math.round(defaut * zoom), [...t].map(([i, x]) => [i, x && Math.max(1, Math.round(x * zoom))]));
 }

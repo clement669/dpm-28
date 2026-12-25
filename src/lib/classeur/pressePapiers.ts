@@ -11,6 +11,7 @@
 import { montrer } from "./formats";
 import { recopier } from "./jetons";
 import { Cellule, Classeur, estErreur, Feuille, Style, style, Trait } from "./modele";
+import { allureTableau, habiller } from "./objetTableau";
 import { allureDe, Op } from "./operations";
 import { utile, valeurDe } from "./parcourir";
 import { cle, Plage } from "./refs";
@@ -76,7 +77,7 @@ export function copier(cl: Classeur, f: Feuille, selection: Plage, coupe: boolea
           .map((c) => {
             const u = fusions.find((x) => l >= x.l1 && l <= x.l2 && c >= x.c1 && c <= x.c2);
             if (u && (u.l1 !== l || u.c1 !== c)) return "";
-            const s = allureDe(f, l, c);
+            const s = habiller(allureTableau(f.tableaux, l, c), allureDe(f, l, c));
             const nombre = typeof valeurDe(f, l, c) === "number" && !s?.h ? ";text-align:right" : "";
             return `<td${u ? ` rowspan="${u.l2 - u.l1 + 1}" colspan="${u.c2 - u.c1 + 1}"` : ""} style="${coder(css(s, cl.defaut) + nombre)}">${coder(lu(l, c)).replace(/\n/g, "<br>")}</td>`;
           })

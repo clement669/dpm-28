@@ -12,6 +12,7 @@
 import { strFromU8, unzipSync } from "fflate";
 import { FORMATS_NUMEROTES } from "./formatsNumeros";
 import { depuisFichier, recopier } from "./jetons";
+import { estMarque, nommerRabats, rabatsDuFichier } from "./rabats";
 import { Cellule, Classeur, CritereFiltre, Dim, Feuille, Impression, MiseEnForme, Morceau, nouvelleFeuille, NomDefini, RegleMfc, Style, style, TableauNomme, Trait, Validation, Valeur } from "./modele";
 import { depuisRegleFichier } from "./cocher";
 import { cle, colonne, lirePlage, Plage } from "./refs";
@@ -508,7 +509,13 @@ export function lireXlsx(octets: Uint8Array): ClasseurLu {
     }
   });
   if (!classeur.feuilles.length) throw new Error("Ce classeur ne contient aucune feuille de calcul.");
+  classeur.feuilles.forEach(rabatsDuFichier);
+  const marques: Parameters<typeof nommerRabats>[1] = [];
   for (const x of tous(fils(xmlClasseur, "definedNames"), "definedName")) {
+    if (estMarque(x.a.name ?? "")) {
+      marques.push({ feuille: ordre[Number(x.a.localSheetId)] ?? undefined, nom: x.a.name!, f: x.t.trim(), dit: x.a.comment ?? "" });
+      continue;
+    }
     const n: NomDefini = { nom: x.a.name ?? "", f: depuisFichier(x.t.trim()) };
     if (!n.nom || !n.f || n.nom === "_xlnm._FilterDatabase") continue;
     if (x.a.localSheetId !== undefined) {
@@ -519,6 +526,7 @@ export function lireXlsx(octets: Uint8Array): ClasseurLu {
     if (vrai(x.a.hidden)) n.cache = true;
     classeur.noms.push(n);
   }
+  nommerRabats(classeur, marques);
 
   if (noms.some((n) => /vbaProject/i.test(n)) || /vbaProject/.test(strFromU8(archive["[Content_Types].xml"] ?? new Uint8Array()))) constat.perdu.push("Les macros ne tournent pas ici, et le fichier rendu n'en contient pas.");
   if (compte.croises) constat.perdu.push(`${pluriel(compte.croises, "tableau croisé dynamique est figé", "tableaux croisés dynamiques sont figés")} : les chiffres restent, sans actualisation.`);

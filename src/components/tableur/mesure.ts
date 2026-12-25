@@ -6,6 +6,7 @@
  * si un nombre tient dans sa colonne, régler une largeur au contenu, et calculer la hauteur d'un texte qui
  * va à la ligne.
  */
+import { zonesFiltre } from "../../lib/classeur/trierFiltrer";
 import { echelleDe, HAUTEUR_DEFAUT } from "../../lib/classeur/axes";
 import { montrer } from "../../lib/classeur/formats";
 import { Cellule, Classeur, Feuille, Style } from "../../lib/classeur/modele";
@@ -81,6 +82,7 @@ export function hauteursAuto(f: Feuille, d: Classeur["defaut"]): Map<number, num
 /** La largeur que réclame le contenu d'une colonne (en pixels), ou null si elle est vide. */
 export function largeurAuContenu(f: Feuille, c: number, d: Classeur["defaut"]): number | null {
   let max = 0;
+  const titres = new Set(zonesFiltre(f).map((z) => z.plage.l1));
   const voir = (k: number) => {
     if (k % COLONNES_MAX !== c) return;
     const l = Math.floor(k / COLONNES_MAX);
@@ -89,7 +91,7 @@ export function largeurAuContenu(f: Feuille, c: number, d: Classeur["defaut"]): 
     const v = valeurDe(f, l, c);
     if (v === null || v === "" || s?.rot) return;
     const p = policeCss(s, d);
-    for (const t of montrer(v, s?.fmt).t.split("\n")) max = Math.max(max, mesurer(t, p) + (s?.retrait ?? 0) * 9 + (f.filtre?.plage.l1 === l ? 18 : 0));
+    for (const t of montrer(v, s?.fmt).t.split("\n")) max = Math.max(max, mesurer(t, p) + (s?.retrait ?? 0) * 9 + (titres.has(l) ? 18 : 0));
   };
   for (const k of f.cel.keys()) voir(k);
   for (const k of f.repandu.keys()) if (!f.cel.has(k)) voir(cle(Math.floor(k / COLONNES_MAX), k % COLONNES_MAX));

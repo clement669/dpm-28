@@ -6,6 +6,18 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.114.0 — Calculer : les tableaux et les rabats (25 décembre 2026)
+
+- **Mettre en tableau**, proposé dès qu'on se place sous des titres : couleurs, filtres, ligne de total (un total déjà
+  écrit est repris). Il s'agrandit quand on écrit au bord et recopie une formule dans toute sa colonne.
+  §CLASSEUR-OBJET-TABLEAU, §TABLEUR-TABLEAU
+- **Titres à la place de A, B, C** quand on descend sous la ligne de titres, avec leurs boutons de filtre.
+- **Déplacer une colonne** en la tirant par sa lettre : formules, filtres et règles suivent.
+- **Colonnes par leur nom** dans les formules : `=SOMME(Effectifs[Élèves])`, écrit tout seul en montrant la colonne.
+- **Rabats** : des colonnes voisines rangées sous un bouton, nommé ou « + » ; chacun replie pour soi. En Excel, ce
+  sont des groupes de colonnes. §CLASSEUR-RABATS, §GRILLE-RABATS
+- Logiciel pour Windows : 0.14.56. Rien à faire dans Grist.
+
 ## 0.113.0 — Calculer : les gestes du quotidien (25 décembre 2026)
 
 - **Couleurs** : 60 teintes de l'État, du pâle au foncé, et en tête celles qui se lisent sur la case (texte pâle sur

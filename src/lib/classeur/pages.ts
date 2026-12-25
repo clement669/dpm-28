@@ -69,6 +69,7 @@ export function lignesTitres(cl: Classeur, f: Feuille, p: Plage): { l1: number; 
   const m = /\$(\d+):\$(\d+)\s*$/.exec(reserve(cl, f, "_xlnm.Print_Titles") ?? "");
   if (m) return { l1: Number(m[1]) - 1, l2: Number(m[2]) - 1 };
   if (f.figer?.l && f.figer.l > p.l1 && f.figer.l <= p.l2) return { l1: p.l1, l2: f.figer.l - 1 };
-  const t = f.filtre?.plage ?? region(f, p.l1, p.c1);
-  return t.l1 >= p.l1 && t.l1 < p.l2 && (f.filtre || aDesTitres(f, t)) ? { l1: t.l1, l2: t.l1 } : null;
+  const objet = f.tableaux.find((x) => x.titres && x.plage.l1 >= p.l1 && x.plage.l1 < p.l2);
+  const t = f.filtre?.plage ?? objet?.plage ?? region(f, p.l1, p.c1);
+  return t.l1 >= p.l1 && t.l1 < p.l2 && (f.filtre || objet || aDesTitres(f, t)) ? { l1: t.l1, l2: t.l1 } : null;
 }

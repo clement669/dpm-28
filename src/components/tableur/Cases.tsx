@@ -11,7 +11,8 @@ import { Forme, formeEn } from "../../lib/classeur/cocher";
 import type { Conditionnel } from "../../lib/classeur/conditionnel";
 import { erreurFr } from "../../lib/classeur/jetons";
 import { general, montrer } from "../../lib/classeur/formats";
-import { Classeur, estErreur, Feuille, Style, TableauNomme, Trait, Valeur } from "../../lib/classeur/modele";
+import { Classeur, estErreur, Feuille, Trait, Valeur } from "../../lib/classeur/modele";
+import { allureTableau, habiller, plusLongueLigne } from "../../lib/classeur/objetTableau";
 import { traitCss } from "../../lib/classeur/pressePapiers";
 import { cle, dansPlage, Plage, seCroisent } from "../../lib/classeur/refs";
 import { famille, mesurer, pixels, policeCss } from "./mesure";
@@ -31,15 +32,6 @@ function tenir(v: number, t: string, fmt: string | undefined, police: string, w:
   }
   return "#".repeat(Math.max(1, Math.floor(w / mesurer("#", police))));
 }
-/** Un tableau nommé d'Excel garde ses titres et ses lignes alternées, dans une teinte voisine de la sienne. */
-function allureTableau(ts: TableauNomme[], l: number, c: number): Style | undefined {
-  const t = ts.find((x) => dansPlage(x.plage, l, c));
-  if (!t?.style) return undefined;
-  const fort = /Medium|Dark/.test(t.style);
-  if (t.titres && l === t.plage.l1) return fort ? { fond: "4472C4", coul: "FFFFFF", gras: true } : { gras: true, bb: { g: "thin", c: "4472C4" } };
-  if (t.totaux && l === t.plage.l2) return { gras: true, bh: { g: "double", c: "4472C4" } };
-  return t.lignesAlternees && (l - t.plage.l1) % 2 === 1 ? { fond: fort ? "D9E2F3" : "F2F2F2" } : undefined;
-}
 const cotes = (b: (Trait | undefined)[]): CSSProperties => {
   const [h, d, bas, g] = b.map((t) => t && traitCss(t));
   return { borderTop: h, borderRight: d, borderBottom: bas, borderLeft: g };
@@ -55,7 +47,7 @@ function Coche({ forme, oui, taille, couleur }: { forme: Forme; oui: boolean; ta
   );
 }
 
-export const Cases = memo(function Cases({ f, defaut, volet, el, ec, zoom, cond, filtreEn }: {
+export const Cases = memo(function Cases({ f, defaut, volet, el, ec, zoom, cond, filtres }: {
   f: Feuille;
   defaut: Classeur["defaut"];
   volet: Volet;
@@ -63,8 +55,8 @@ export const Cases = memo(function Cases({ f, defaut, volet, el, ec, zoom, cond,
   ec: Echelle;
   zoom: number;
   cond: Conditionnel | null;
-  /** La ligne des titres d'un filtre : ses textes laissent la place du bouton. */
-  filtreEn: Plage | null;
+  /** Les filtres : les textes de leurs titres laissent la place du bouton. */
+  filtres: Plage[];
   /** Augmente à chaque changement du classeur : les cases se redessinent. */
   version: number;
 }) {
@@ -88,7 +80,7 @@ export const Cases = memo(function Cases({ f, defaut, volet, el, ec, zoom, cond,
     const v: Valeur = (x?.f !== undefined ? x.v : (x?.v ?? f.repandu.get(k))) ?? null;
     let s = x?.s ?? (x ? undefined : (f.ligs.get(l)?.s ?? f.cols.get(c)?.s));
     const at = f.tableaux.length ? allureTableau(f.tableaux, l, c) : undefined;
-    if (at) s = { ...at, ...s };
+    if (at) s = habiller(at, s);
     const p = cond?.parure(l, c);
     if (p?.s) s = { ...s, ...p.s };
     const coche = forme(l, c);
@@ -151,7 +143,7 @@ export const Cases = memo(function Cases({ f, defaut, volet, el, ec, zoom, cond,
       }
     }
     const reduit = s?.reduit && !s.renvoi ? Math.min(1, place / Math.max(1, mesurer(t, police))) : 1;
-    const cote = filtreEn && !s?.renvoi && h1 !== "center" && l === filtreEn.l1 && c >= filtreEn.c1 && c <= filtreEn.c2 ? 18 : 0;
+    const cote = filtres.some((x) => l === x.l1 && c >= x.c1 && c <= x.c2) && (h1 !== "center" || plusLongueLigne(t, !!s?.renvoi, w / zoom - 6, (x) => mesurer(x, police)) * zoom + 40 > w) ? 18 : 0;
     const rot = s?.rot ? (s.rot === 255 ? 0 : s.rot > 90 ? s.rot - 90 : -s.rot) : 0;
     const morceaux = x?.r && x.f === undefined ? x.r : null;
     r.push(

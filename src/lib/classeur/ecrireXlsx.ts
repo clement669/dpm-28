@@ -13,6 +13,8 @@ import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { NUMERO_DU_FORMAT } from "./formatsNumeros";
 import { versRegleFichier } from "./cocher";
 import { versFichier } from "./jetons";
+import { allureDuStyle, pourFichier } from "./objetTableau";
+import { marqueDe } from "./rabats";
 import { Cellule, Classeur, CritereFiltre, Dim, estErreur, Feuille, RegleMfc, Style, TableauNomme, Trait, Valeur } from "./modele";
 import { adresse, colonneDe, ecrirePlage, lettres, ligneDe, Plage } from "./refs";
 import { Lien, liensDe, lireLiens } from "./lireXlsx";
@@ -97,17 +99,26 @@ class Styles {
     return n;
   }
   /** Le numéro d'une allure de mise en forme conditionnelle : seulement ce qu'elle change. */
-  difference(s: Style): number {
+  difference(s: Style, bordsDedans = ""): number {
     const id = s.fmt ? this.format(s.fmt) : 0;
     const police = s.gras !== undefined || s.ital !== undefined || s.barre || s.soul || s.coul;
-    const x = `<dxf>${police ? xmlPolice({ gras: s.gras, ital: s.ital, barre: s.barre, soul: s.soul, coul: s.coul }) : ""}${s.fmt ? `<numFmt numFmtId="${id}" formatCode="${coder(s.fmt)}"/>` : ""}${s.fond || s.motif ? xmlFond(s, true) : ""}${s.bh || s.bb || s.bg || s.bd ? xmlBords(s, true) : ""}</dxf>`;
+    const x = `<dxf>${police ? xmlPolice({ gras: s.gras, ital: s.ital, barre: s.barre, soul: s.soul, coul: s.coul }) : ""}${s.fmt ? `<numFmt numFmtId="${id}" formatCode="${coder(s.fmt)}"/>` : ""}${s.fond || s.motif ? xmlFond(s, true) : ""}${s.bh || s.bb || s.bg || s.bd ? xmlBords(s, true).replace("</border>", `${bordsDedans}</border>`) : ""}</dxf>`;
     const deja = this.dxfs.indexOf(x);
     return deja >= 0 ? deja : this.dxfs.push(x) - 1;
+  }
+  /** Nos styles de tableaux, qu'Excel ne connaît pas : on les lui décrit dans le fichier. */
+  private tableaux = new Map<string, string>();
+  tableau(nom: string | undefined): void {
+    const a = nom?.startsWith("DSFR ") ? allureDuStyle(nom) : null;
+    if (!nom || !a || this.tableaux.has(nom)) return;
+    const e = (type: string, x: Style | undefined, dedans = "") => (x ? `<tableStyleElement type="${type}" dxfId="${this.difference(x, dedans)}"/>` : "");
+    const parts = [a.ligne ? e("wholeTable", { bb: a.ligne }, trait("horizontal", a.ligne)) : "", e("headerRow", a.titres), e("totalRow", a.total), e("firstColumn", { gras: true }), e("lastColumn", { gras: true }), e("firstRowStripe", a.bande), e("firstColumnStripe", a.bande)].filter(Boolean);
+    this.tableaux.set(nom, `<tableStyle name="${coder(nom)}" pivot="0" count="${parts.length}">${parts.join("")}</tableStyle>`);
   }
   xml(): string {
     const liste = (n: string, l: string[]) => `<${n} count="${l.length}">${l.join("")}</${n}>`;
     const f = [...this.formats].map(([code, id]) => `<numFmt numFmtId="${id}" formatCode="${coder(code)}"/>`);
-    return `${ENTETE}<styleSheet xmlns="${NS}">${f.length ? liste("numFmts", f) : ""}${liste("fonts", this.polices.liste)}${liste("fills", this.fonds.liste)}${liste("borders", this.bords.liste)}<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>${liste("cellXfs", this.xfs.liste)}<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>${liste("dxfs", this.dxfs)}<tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16"/></styleSheet>`;
+    return `${ENTETE}<styleSheet xmlns="${NS}">${f.length ? liste("numFmts", f) : ""}${liste("fonts", this.polices.liste)}${liste("fills", this.fonds.liste)}${liste("borders", this.bords.liste)}<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>${liste("cellXfs", this.xfs.liste)}<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>${liste("dxfs", this.dxfs)}<tableStyles count="${this.tableaux.size}" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16"${this.tableaux.size ? `>${[...this.tableaux.values()].join("")}</tableStyles>` : "/>"}</styleSheet>`;
   }
 }
 
@@ -200,12 +211,15 @@ function xmlFeuille(f: Feuille, active: boolean, s: Styles, textes: Textes, lien
   }).join("");
   // Les colonnes voisines de même allure se décrivent ensemble.
   const cols: string[] = [];
-  const rangs = [...f.cols.keys()].sort((a, b) => a - b);
+  // Un rabat devient un groupe de colonnes, avec son petit « + » au-dessus de la feuille.
+  const colonnes = new Map(f.cols);
+  for (const r of f.rabats ?? []) for (let c = r.c1; c <= r.c2; c++) colonnes.set(c, { ...f.cols.get(c), niveau: f.cols.get(c)?.niveau ?? 1, ...(r.plie ? { cache: true as const } : {}) });
+  const rangs = [...colonnes.keys()].sort((a, b) => a - b);
   for (let i = 0; i < rangs.length; ) {
-    const d = f.cols.get(rangs[i])!;
+    const d = colonnes.get(rangs[i])!;
     const cleDim = JSON.stringify(d);
     let j = i;
-    while (j + 1 < rangs.length && rangs[j + 1] === rangs[j] + 1 && JSON.stringify(f.cols.get(rangs[j + 1])) === cleDim) j++;
+    while (j + 1 < rangs.length && rangs[j + 1] === rangs[j] + 1 && JSON.stringify(colonnes.get(rangs[j + 1])) === cleDim) j++;
     cols.push(`<col min="${rangs[i] + 1}" max="${rangs[j] + 1}" width="${d.t ?? f.largeurDefaut ?? 10.7109375}"${d.s ? ` style="${s.de(d.s)}"` : ""}${attr("hidden", d.cache)}${d.t !== undefined ? ' customWidth="1"' : ""}${attr("outlineLevel", d.niveau)}/>`);
     i = j + 1;
   }
@@ -213,7 +227,7 @@ function xmlFeuille(f: Feuille, active: boolean, s: Styles, textes: Textes, lien
   const volet = g && (g.l || g.c) ? `<pane${attr("xSplit", g.c || undefined)}${attr("ySplit", g.l || undefined)} topLeftCell="${adresse(g.l, g.c)}" activePane="${g.l && g.c ? "bottomRight" : g.l ? "bottomLeft" : "topRight"}" state="frozen"/>` : "";
   const i = f.impression ?? {};
   const niveauL = Math.max(0, ...[...f.ligs.values()].map((d) => d.niveau ?? 0));
-  const niveauC = Math.max(0, ...[...f.cols.values()].map((d) => d.niveau ?? 0));
+  const niveauC = Math.max(0, ...[...colonnes.values()].map((d) => d.niveau ?? 0));
   const hyper = [...f.cel].filter(([, c]) => c.lien).map(([k, c]) => {
     const ref = adresse(ligneDe(k), colonneDe(k));
     return c.lien!.startsWith("#") ? `<hyperlink ref="${ref}" location="${coder(c.lien!.slice(1))}"/>` : `<hyperlink ref="${ref}" r:id="${liens.ajouter("hyperlink", c.lien!, true)}"/>`;
@@ -301,6 +315,7 @@ export function ecrireXlsx(cl: Classeur, o: OptionsXlsx = {}): Uint8Array {
   const visibles = cl.feuilles.filter((f) => !f.etat);
   const active = Math.max(0, cl.feuilles.indexOf(visibles.find((f) => f.id === o.active) ?? visibles[0] ?? cl.feuilles[0]));
   let nTableaux = 0;
+  let nRabats = 0;
   let nNotes = 0;
   cl.feuilles.forEach((f, i) => {
     const chemin = `xl/worksheets/sheet${i + 1}.xml`;
@@ -319,7 +334,8 @@ export function ecrireXlsx(cl: Classeur, o: OptionsXlsx = {}): Uint8Array {
     }
     const tableaux = f.tableaux.map((t) => {
       const n = ++nTableaux;
-      fichiers[`xl/tables/table${n}.xml`] = strToU8(xmlTableau(t, n));
+      s.tableau(t.style);
+      fichiers[`xl/tables/table${n}.xml`] = strToU8(xmlTableau(pourFichier(f, t), n));
       types.push([`xl/tables/table${n}.xml`, `${TYPE}.table+xml`]);
       return liens.ajouter("table", `/xl/tables/table${n}.xml`);
     });
@@ -330,6 +346,10 @@ export function ecrireXlsx(cl: Classeur, o: OptionsXlsx = {}): Uint8Array {
   const rang = new Map(cl.feuilles.map((f, i) => [f.id, i]));
   const noms = cl.noms.filter((n) => n.feuille === undefined || rang.has(n.feuille)).map((n) => `<definedName name="${coder(n.nom)}"${n.feuille === undefined ? "" : ` localSheetId="${rang.get(n.feuille)}"`}${attr("hidden", n.cache)}>${coderTexte(versFichier(n.f))}</definedName>`);
   cl.feuilles.forEach((f, i) => {
+    f.rabats?.filter((r) => r.nom).forEach((r) => {
+      const m = marqueDe(r, nRabats++, f);
+      noms.push(`<definedName name="${m.nom}" comment="${coder(m.dit)}" localSheetId="${i}" hidden="1">${coderTexte(m.f)}</definedName>`);
+    });
     // Excel retrouve le filtre d'une feuille par un nom caché.
     if (f.filtre) noms.push(`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${coderTexte(f.nom.replace(/'/g, "''"))}'!$${lettres(f.filtre.plage.c1)}$${f.filtre.plage.l1 + 1}:$${lettres(f.filtre.plage.c2)}$${f.filtre.plage.l2 + 1}</definedName>`);
   });

@@ -44,6 +44,33 @@ Menu **Données** du ruban, une case du tableau étant choisie :
 
 **Figer** garde les titres à l'écran pendant le défilement : clic droit sur le numéro d'une ligne (ou la lettre d'une colonne), puis **Figer les lignes 1 à 3**. Le menu **Lignes et colonnes** du ruban le propose aussi.
 
+## Tableaux {#tableaux}
+
+Des titres et des valeurs en dessous ? Placez-vous dedans : l'outil propose **Mettre en tableau**. Un clic suffit. Le bouton **Tableau** du ruban fait la même chose, puis ouvre les réglages (nom, couleurs, ligne de total).
+
+![Les réglages d'un tableau](captures/calculer-tableau.png)
+
+Un tableau s'occupe de lui-même :
+
+- **Il s'agrandit** quand vous écrivez juste en dessous ou juste à droite. **Tab**, dans la dernière case, ajoute une ligne.
+- **Une formule écrite dans une colonne vide** remplit toute la colonne.
+- **Les titres remplacent A, B, C** en haut de la feuille quand vous descendez.
+- **La flèche d'un titre** trie, filtre, et choisit le total de la colonne (somme, moyenne, nombre…). Le total ne compte que les lignes visibles.
+
+**Déplacer une colonne** : cliquez sur sa lettre, puis tirez-la. Les formules suivent.
+
+**Dans les formules**, une colonne s'appelle par son titre : `=SOMME(Effectifs[Élèves])`, où « Effectifs » est le nom du tableau. Montrez la colonne à la souris, l'outil l'écrit pour vous. Cette formule reste juste quand le tableau s'agrandit ou que la colonne change de place.
+
+## Rabats {#rabats}
+
+Un rabat range des colonnes voisines sous un bouton, pour les montrer ou les cacher d'un clic. Choisissez les colonnes, puis clic droit, **Ranger ces colonnes sous un rabat**, et donnez un nom (« Données élèves »). Sans nom, le bouton porte juste un **+**.
+
+![Deux rabats, l'un replié et l'autre ouvert](captures/calculer-rabats.png)
+
+Vous repliez pour vous seul : vos collègues gardent leur propre affichage. Les colonnes repliées comptent toujours dans les calculs. Le clic droit sur un rabat permet de le renommer, de le retirer, ou de tout replier.
+
+Dans Excel, un rabat devient un groupe de colonnes, avec son bouton + ; Excel n'affiche pas les noms, mais l'outil les retrouve si le fichier revient.
+
 ## Couleurs et bordures {#couleurs}
 
 Les couleurs proposées sont celles de l'État. En tête, l'outil place celles qui se lisent bien avec la case : un texte pâle sur un fond foncé, et l'inverse. Si vous posez un fond foncé, le texte noir passe tout seul en clair.

@@ -64,6 +64,25 @@ async def calculer(page, w, aller, capturer):
     await page.wait_for_timeout(500)
     await capturer("calculer-imprimer")
     await page.keyboard.press("Escape")
+    # 0.114.0 : un tableau et ses réglages, puis deux rabats.
+    await va("C5")
+    await w.locator(".grille-propose button").first.click()
+    await page.wait_for_timeout(300)
+    await w.get_by_role("button", name="Tableau", exact=True).click()
+    await page.wait_for_timeout(400)
+    await capturer("calculer-tableau")
+    await page.keyboard.press("Escape")
+    for a, nom in (("C1:D1", "Écoles"), ("E1:G1", "Données élèves")):
+        await va(a)
+        await w.get_by_role("button", name="Lignes et colonnes, figer, notes").click()
+        await w.locator(".menu-texte__entree", has_text="sous un rabat").first.click()
+        await w.get_by_label("Nom du rabat").fill(nom)
+        await page.keyboard.press("Enter")
+        await page.wait_for_timeout(150)
+    await w.get_by_role("button", name="Replier Écoles").click()
+    await va("B3")
+    await page.wait_for_timeout(400)
+    await capturer("calculer-rabats")
 
 
 async def calculer_a_deux(navigateur):

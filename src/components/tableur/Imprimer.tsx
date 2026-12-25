@@ -23,6 +23,7 @@ const MM = 96 / 25.4;
 const MARGE = 10;
 const PIED = 6;
 const PAGES_MAX = 300;
+const SANS_FILTRE: Plage[] = [];
 type Quoi = "selection" | "feuille" | "classeur";
 
 /** Ce qu'il y a à imprimer dans une feuille : la zone choisie dans Excel, sinon tout ce qui est rempli, texte qui dépasse compris. */
@@ -31,7 +32,7 @@ function zoneDe(s: Session, f: Feuille): Plage | null {
   if (zone) return zone;
   const p = etendueDessinee(f);
   if (!p) return null;
-  const ec = echelleDe(f, "c");
+  const ec = echelleDe(f, "c", undefined, 1, f.rabats?.filter(s.estPlie));
   let c2 = p.c2;
   for (const [k, x] of f.cel) {
     const v = valeurDe(f, Math.floor(k / 16384), k % 16384);
@@ -62,7 +63,7 @@ export function Imprimer({ s, titre, onFermer }: { s: Session; titre: string; on
     const p = quoi === "selection" ? utile(f, s.plage) : zoneDe(s, f);
     if (!p) return [];
     const el = echelleDe(f, "l", hauteursAuto(f, s.a.cl.defaut));
-    const ec = echelleDe(f, "c");
+    const ec = echelleDe(f, "c", undefined, 1, f.rabats?.filter(s.estPlie));
     return [{ f, p, el, ec, cond: f.mfc.length ? new Conditionnel(s.a.moteur, f) : null }];
   }), [feuilles, quoi, s]);
   /** « Au mieux » : paysage si la première feuille est plus large que haute, ou trop large pour rester lisible debout. */
@@ -106,7 +107,7 @@ export function Imprimer({ s, titre, onFermer }: { s: Session; titre: string; on
           <div className="page-tableur__cases" style={{ width: W + 1, height: H + 1 }}>
             <div style={{ position: "absolute", left: 1, top: 1 }}>
               {traits && <Quadrillage volet={v} el={el} ec={ec} />}
-              <Cases f={x.f} defaut={s.a.cl.defaut} volet={v} el={el} ec={ec} zoom={1} cond={cond} filtreEn={null} version={s.version} />
+              <Cases f={x.f} defaut={s.a.cl.defaut} volet={v} el={el} ec={ec} zoom={1} cond={cond} filtres={SANS_FILTRE} version={s.version} />
             </div>
           </div>
         </div>

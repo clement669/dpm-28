@@ -14,6 +14,7 @@
 import { recopier, suivreDecalage, suivreDeplacement, suivreFeuille } from "./jetons";
 import { Cellule } from "./modele";
 import { Contenu, Op, Reglages } from "./operations";
+import { suivreRabats } from "./rabats";
 import { COLONNES_MAX, dansPlage, Decalage, decalerIndice, decalerPlage, LIGNES_MAX, Plage } from "./refs";
 
 const AILLEURS = "\u0001";
@@ -73,6 +74,7 @@ function reglages(f: string, v: Reglages, x: Op): Reglages {
   if (r.mfc) r.mfc = r.mfc.map((y) => ({ ...y, regles: y.regles.map((z) => ({ ...z, formules: z.formules.map((t) => fo(t) ?? t) })) }));
   if (x.o !== "dec" || x.f !== f) return r;
   if (r.fusions) r.fusions = plages(r.fusions, x);
+  if (r.rabats) r.rabats = suivreRabats(r.rabats, x);
   if (r.valid) r.valid = r.valid.map((y) => ({ ...y, plages: plages(y.plages, x) })).filter((y) => y.plages.length);
   if (r.mfc) r.mfc = r.mfc.map((y) => ({ ...y, plages: plages(y.plages, x) })).filter((y) => y.plages.length);
   // Un tableau dont le nombre de colonnes a changé entre-temps garde la forme que le collègue lui a donnée.

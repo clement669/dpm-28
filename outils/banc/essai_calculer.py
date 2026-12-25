@@ -100,7 +100,7 @@ async def main():
 
         await va("D2")
         await ruban("Trier, filtrer, cases à cocher, règles", "Filtrer")
-        await f.locator("[data-filtre='3']").click()
+        await f.locator("[data-filtre='0:3']").click()
         await f.locator(".filtre-colonne__liste label", has_text="Primaire").click()
         await pg.wait_for_timeout(300)
         await pg.screenshot(path=OUT + "-filtre.png")

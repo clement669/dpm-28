@@ -16,6 +16,7 @@ import { jetons, recoller, versOdf } from "./jetons";
 import { Cellule, Classeur, estErreur, etendue, Feuille, RegleMfc, Style, Trait, Valeur } from "./modele";
 import { versRegleFichier } from "./cocher";
 import { cle, lettres, Plage } from "./refs";
+import { cuire } from "./objetTableau";
 import { enAdresses } from "./tableaux";
 import { attr, coder, coderTexte } from "./xml";
 
@@ -326,7 +327,9 @@ function xmlFeuille(cl: Classeur, f: Feuille, st: StylesOdf, validations: Map<st
   return `<table:table table:name="${coder(f.nom)}" table:style-name="${ta}"${zones.length ? ` table:print-ranges="${coder(zones.join(" "))}"` : ""}>${cols}${corps.join("")}${conditions.length ? `<calcext:conditional-formats>${conditions.join("")}</calcext:conditional-formats>` : ""}</table:table>`;
 }
 
-export function ecrireOds(cl: Classeur, o: { active?: string; titre?: string } = {}): Uint8Array {
+export function ecrireOds(brut: Classeur, o: { active?: string; titre?: string } = {}): Uint8Array {
+  // La norme n'a pas de styles de tableaux : leurs couleurs sont écrites dans les cases.
+  const cl = cuire(brut);
   const st = new StylesOdf();
   // Les règles de saisie, écrites une fois pour tout le classeur.
   const validations = new Map<string, string>();

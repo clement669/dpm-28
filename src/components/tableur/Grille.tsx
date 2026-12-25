@@ -21,6 +21,9 @@ import { fusionEn, utile } from "../../lib/classeur/parcourir";
 import { depuisTexte, lireHtml, marqueDe } from "../../lib/classeur/pressePapiers";
 import { adresse, Axe, COLONNES_MAX, dansPlage, decalerIndice, ecrirePlage, lettres, LIGNES_MAX, Plage } from "../../lib/classeur/refs";
 import type { Case, Session } from "../../lib/classeur/session";
+import { titresAuDessus } from "../../lib/classeur/objetTableau";
+import { zonesFiltre } from "../../lib/classeur/trierFiltrer";
+import { Rabats } from "./Rabats";
 import { Cases, Quadrillage, Volet } from "./Cases";
 import { ChampFormule, COULEURS_REF } from "./ChampFormule";
 import { famille, hauteursAuto, largeurAuContenu, mesurer, pixels, policeCss } from "./mesure";
@@ -46,9 +49,11 @@ type Geste =
   | { t: "entier"; axe: Axe }
   | { t: "pointer"; ancre: Case; axe: Axe | null }
   | { t: "taille"; axe: Axe; i: number; de: number; px: number }
-  | { t: "remplir"; vers: Plage | null };
+  | { t: "remplir"; vers: Plage | null }
+  | { t: "colonne"; de: number; vers: number | null };
 
-const TETE_L = 22;
+const LETTRES = 22;
+const BANDE = 26;
 
 export const Grille = forwardRef<PriseGrille, {
   s: Session;
@@ -57,7 +62,7 @@ export const Grille = forwardRef<PriseGrille, {
   curseurs?: Curseur[];
   eclairs?: { cle: string; plage: Plage; couleur: string }[];
   onMenu: (e: { x: number; y: number; axe: Axe | null }) => void;
-  onFiltre: (c: number, ancre: HTMLElement) => void;
+  onFiltre: (c: number, ancre: HTMLElement, tableau?: string) => void;
   onChoix: (ancre: HTMLElement) => void;
   onNote: () => void;
   onRecherche: () => void;
@@ -76,7 +81,7 @@ export const Grille = forwardRef<PriseGrille, {
 
   const auto = useMemo(() => hauteursAuto(f, cl.defaut), [f, cl, version]); // eslint-disable-line react-hooks/exhaustive-deps
   const el = useMemo(() => echelleDe(f, "l", auto, zoom), [f, auto, zoom, version]); // eslint-disable-line react-hooks/exhaustive-deps
-  const ec = useMemo(() => echelleDe(f, "c", undefined, zoom), [f, zoom, version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ec = useMemo(() => echelleDe(f, "c", undefined, zoom, s.replies), [f, zoom, version]); // eslint-disable-line react-hooks/exhaustive-deps
   const cond = useMemo(() => (f.mfc.length ? new Conditionnel(s.a.moteur, f) : null), [f, version]); // eslint-disable-line react-hooks/exhaustive-deps
   const voisin = useCallback((axe: Axe, i: number, sens: 1 | -1) => voisinVisible(axe === "l" ? el : ec, axe, i, sens), [el, ec]);
   s.mesurer = (t, a) => mesurer(t, policeCss(a, cl.defaut));
@@ -86,6 +91,11 @@ export const Grille = forwardRef<PriseGrille, {
   const fin = useMemo(() => etendue(f), [f, version]); // eslint-disable-line react-hooks/exhaustive-deps
   const nl = Math.min(LIGNES_MAX, Math.max(200, fin.l + 101, s.ancre.l + 51, s.entier ? 0 : s.tete.l + 51));
   const nc = Math.min(COLONNES_MAX, Math.max(30, fin.c + 11, s.ancre.c + 11, s.entier ? 0 : s.tete.c + 11));
+  // Les rabats tiennent dans une bande au-dessus des lettres.
+  const bande = f.rabats?.length ? BANDE : 0;
+  const TETE_L = LETTRES + bande;
+  const filtres = useMemo(() => zonesFiltre(f), [f, version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const plagesFiltrees = useMemo(() => filtres.map((z) => z.plage), [filtres]);
   const TETE_C = Math.max(40, 16 + 8 * String(nl).length);
 
   const fig = f.figer && { l: Math.min(f.figer.l, nl), c: Math.min(f.figer.c, nc) };
@@ -135,7 +145,16 @@ export const Grille = forwardRef<PriseGrille, {
       else if (b > x + e.clientWidth - TETE_C) x = Math.min(a - wF, b - e.clientWidth + TETE_C + 2);
     }
     if (x !== e.scrollLeft || y !== e.scrollTop) e.scrollTo(Math.max(0, x), Math.max(0, y));
-  }, [el, ec, figeL, figeC, hF, wF, TETE_C]);
+  }, [el, ec, figeL, figeC, hF, wF, TETE_C, TETE_L]);
+
+  // La proposition attend qu'on s'arrête : elle ne clignote pas pendant qu'on circule ou qu'on tape.
+  const [propose, setPropose] = useState<Plage | null>(null);
+  useEffect(() => {
+    const p = propose;
+    if (p && !(s.proposition && ecrirePlage(s.proposition) === ecrirePlage(p))) setPropose(null);
+    const t = window.setTimeout(() => setPropose(s.proposition), 500);
+    return () => window.clearTimeout(t);
+  }, [version, s]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // La case active (ou l'autre bout de la sélection) reste à l'écran.
   const cible = s.saisie?.pointee?.f === s.feuille ? s.saisie.pointee.tete : s.tete;
@@ -187,7 +206,7 @@ export const Grille = forwardRef<PriseGrille, {
     const px = x - r.left - TETE_C;
     const py = y - r.top - TETE_L;
     return { c: Math.min(nc - 1, ec.a(px < wF ? Math.max(0, px) : px + cadre.current!.scrollLeft)), l: Math.min(nl - 1, el.a(py < hF ? Math.max(0, py) : py + cadre.current!.scrollTop)), dansL: px < 0, dansC: py < 0, px, py };
-  }, [ec, el, wF, hF, nc, nl, TETE_C]);
+  }, [ec, el, wF, hF, nc, nl, TETE_C, TETE_L]);
   /** Un bord d'en-tête sous la souris : l'indice de la ligne ou colonne qu'il règle. */
   const bordA = (axe: Axe, p: { px: number; py: number }): number | null => {
     const e = axe === "l" ? el : ec;
@@ -222,6 +241,10 @@ export const Grille = forwardRef<PriseGrille, {
       const n = { ...g, px: Math.max(0, (g.axe === "l" ? el : ec).taille(g.i) + (g.axe === "l" ? y : x) - g.de) };
       gesteRef.current = n;
       setGeste(n);
+    } else if (g.t === "colonne") {
+      const n = { ...g, vers: p.c === g.de || p.dansL ? null : p.c };
+      gesteRef.current = n;
+      setGeste(n);
     } else if (g.t === "remplir") {
       const n = { ...g, vers: zonePourRemplir(p) };
       gesteRef.current = n;
@@ -248,7 +271,10 @@ export const Grille = forwardRef<PriseGrille, {
       const rangs = (groupe ? Array.from({ length: Math.min(b - a + 1, 5000) }, (_, i) => a + i) : [g.i]).filter((i) => i === g.i || !m.get(i)?.cache);
       if (Math.abs(px - (g.axe === "l" ? el : ec).taille(g.i) / zoom) >= 1) s.taille(g.axe, rangs, g.axe === "l" ? hauteurDe(px) : largeurDe(px));
     } else if (g.t === "remplir" && g.vers) s.remplirJusqua(g.vers, majuscule.current);
-    else if (g.t === "choix" && s.pinceau) s.poserPinceau();
+    else if (g.t === "colonne") {
+      if (g.vers === null) s.choisirEntier("c", g.de);
+      else s.deplacerColonne(g.de, g.vers, el.a(hF + pos.y));
+    } else if (g.t === "choix" && s.pinceau) s.poserPinceau();
   };
   const demarrer = (g: Geste, e: { clientX: number; clientY: number }) => {
     gesteRef.current = g;
@@ -293,6 +319,7 @@ export const Grille = forwardRef<PriseGrille, {
     if (!doigt) e.preventDefault();
     const p = caseA(e.clientX, e.clientY);
     const axe: Axe | null = p.dansL ? "l" : p.dansC ? "c" : null;
+    if (e.clientY < r.top + bande) return;
     if (e.button === 2) {
       if (s.saisie && !s.valider()) return;
       const dedans = axe ? s.entier === axe && (axe === "l" ? p.l >= s.plage.l1 && p.l <= s.plage.l2 : p.c >= s.plage.c1 && p.c <= s.plage.c2) : s.plages.some((x) => dansPlage(x, p.l, p.c));
@@ -327,6 +354,11 @@ export const Grille = forwardRef<PriseGrille, {
       return demarrer({ t: "remplir", vers: null }, e);
     }
     const ajouter = e.ctrlKey || e.metaKey;
+    // §GRILLE-COLONNE — Version 0.114.0 : une colonne déjà choisie se prend par sa lettre et se dépose ailleurs.
+    if (axe === "c" && !doigt && !s.lectureSeule && !e.shiftKey && !ajouter && s.entier === "c" && !s.autres.length && s.plage.c1 === p.c && s.plage.c2 === p.c) {
+      focus();
+      return demarrer({ t: "colonne", de: p.c, vers: null }, e);
+    }
     if (axe) s.choisirEntier(axe, axe === "l" ? p.l : p.c, e.shiftKey, ajouter);
     else {
       const x = f.cel.get(p.l * COLONNES_MAX + p.c);
@@ -469,10 +501,10 @@ export const Grille = forwardRef<PriseGrille, {
     const o = { etendre: e.shiftKey, saut: ctrl };
     // Alt + ↓ ouvre la liste de la case, ou le filtre de sa colonne.
     if (e.key === "ArrowDown" && e.altKey) return agir(() => {
-      const b = cadre.current?.querySelector<HTMLElement>(`[data-filtre="${s.ancre.c}"]`);
+      const b = cadre.current?.querySelector<HTMLElement>(`.grille-volet [data-filtre="${s.ancre.l}:${s.ancre.c}"]`);
       const choix = cadre.current?.querySelector<HTMLElement>(".bouton-choix");
       if (choix) onChoix(choix);
-      else if (b && f.filtre?.plage.l1 === s.ancre.l) b.click();
+      else if (b) b.click();
     });
     switch (e.key) {
       case "ArrowDown": return agir(() => s.deplacer("l", 1, voisin, o));
@@ -556,6 +588,10 @@ export const Grille = forwardRef<PriseGrille, {
     const y = el.debut(Math.max(0, a)) - el.debut(v.l1);
     return { left: x - 1, top: y - 1, width: ec.debut(d + 1) - ec.debut(v.c1) - x + 1, height: el.debut(b + 1) - el.debut(v.l1) - y + 1 };
   };
+  const boutonFiltre = (c: number, tableau: string | undefined, l: number, actif: boolean, style?: CSSProperties) => (
+    <button key={`${l}:${c}`} type="button" data-grille-bouton="" data-filtre={`${l}:${c}`} tabIndex={-1} className={`bouton-filtre ${actif ? "est-actif fr-icon-filter-fill" : "fr-icon-arrow-down-s-line"}`} title={actif ? "Colonne filtrée : changer le filtre" : "Trier ou filtrer cette colonne"} aria-label={`Trier ou filtrer la colonne ${lettres(c)}`}
+      style={style} onClick={(e) => (!s.saisie || s.valider()) && onFiltre(c, e.currentTarget, tableau)} />
+  );
   const dessus = (v: Volet) => {
     const active = fusionEn(f, s.ancre.l, s.ancre.c) ?? { l1: s.ancre.l, c1: s.ancre.c, l2: s.ancre.l, c2: s.ancre.c };
     const p = s.plage;
@@ -573,13 +609,9 @@ export const Grille = forwardRef<PriseGrille, {
         {guide?.refs.filter((x) => x.feuille === f.id).map((x, i) => { const r = rect(x.p, v); return r && <div key={i} className={`grille-ref${pointee && s.saisie!.pointee!.de === x.de ? " grille-ref--pointee" : ""}`} style={{ ...r, borderColor: COULEURS_REF[x.teinte], background: `${COULEURS_REF[x.teinte]}14` }} />; })}
         {geste?.t === "remplir" && geste.vers && (() => { const r = rect(geste.vers, v); return r && <div className="grille-recopie" style={r} />; })()}
         {coinBas && u && <span className="poignee-recopie" title="Tirez pour recopier ou continuer la série ; double-clic : jusqu'en bas" style={{ left: (u.left as number) + (u.width as number) - 5, top: (u.top as number) + (u.height as number) - 5 }} />}
-        {f.filtre && f.filtre.plage.l1 >= v.l1 && f.filtre.plage.l1 <= v.l2 && Array.from({ length: f.filtre.plage.c2 - f.filtre.plage.c1 + 1 }, (_, i) => f.filtre!.plage.c1 + i).filter((c) => c >= v.c1 && c <= v.c2 && ec.taille(c) > 18).map((c) => {
-          const actif = f.filtre!.criteres.some((x) => x.c === c - f.filtre!.plage.c1);
-          return (
-            <button key={c} type="button" data-grille-bouton="" data-filtre={c} tabIndex={-1} className={`bouton-filtre ${actif ? "est-actif fr-icon-filter-fill" : "fr-icon-arrow-down-s-line"}`} title={actif ? "Colonne filtrée : changer le filtre" : "Trier ou filtrer cette colonne"} aria-label={`Trier ou filtrer la colonne ${lettres(c)}`}
-              style={{ left: ec.debut(c + 1) - ec.debut(v.c1) - 19, top: el.debut(f.filtre!.plage.l1 + 1) - el.debut(v.l1) - 20 }} onClick={(e) => (!s.saisie || s.valider()) && onFiltre(c, e.currentTarget)} />
-          );
-        })}
+        {filtres.filter((z) => z.plage.l1 >= v.l1 && z.plage.l1 <= v.l2).flatMap((z) =>
+          Array.from({ length: z.plage.c2 - z.plage.c1 + 1 }, (_, i) => z.plage.c1 + i).filter((c) => c >= v.c1 && c <= v.c2 && ec.taille(c) > 18).map((c) =>
+            boutonFiltre(c, z.tableau, z.plage.l1, z.criteres.some((x) => x.c === c - z.plage.c1), { left: ec.debut(c + 1) - ec.debut(v.c1) - 19, top: el.debut(z.plage.l1 + 1) - el.debut(v.l1) - 20 })))}
         {!s.saisie && !s.lectureSeule && s.choix && dansPlage({ l1: v.l1, l2: v.l2, c1: v.c1, c2: v.c2 }, active.l1, active.c1) && (() => { const r = rect(active, v)!; return <button type="button" data-grille-bouton="" tabIndex={-1} className="bouton-choix fr-icon-arrow-down-s-line" title="Choisir dans la liste (Alt + ↓)" aria-label="Choisir dans la liste" style={{ left: (r.left as number) + (r.width as number) + 1, top: (r.top as number) + (r.height as number) / 2 - 10 }} onClick={(e) => onChoix(e.currentTarget)} />; })()}
       </>
     );
@@ -588,11 +620,13 @@ export const Grille = forwardRef<PriseGrille, {
     <div key={cle} className="grille-volet" style={{ left: TETE_C + x, top: TETE_L + y, width: Math.max(0, w), height: Math.max(0, h) }}>
       <div className="grille-volet__feuille" style={{ transform: `translate(${ec.debut(v.c1) - dx}px, ${el.debut(v.l1) - dy}px)` }}>
         {!f.sansQuadrillage && <Quadrillage volet={v} el={el} ec={ec} />}
-        <Cases f={f} defaut={cl.defaut} volet={v} el={el} ec={ec} zoom={zoom} cond={cond} filtreEn={f.filtre?.plage ?? null} version={version} />
+        <Cases f={f} defaut={cl.defaut} volet={v} el={el} ec={ec} zoom={zoom} cond={cond} filtres={plagesFiltrees} version={version} />
         {dessus(v)}
       </div>
     </div>
   );
+  // §GRILLE-TITRES — Version 0.114.0 : plus bas que ses titres, un tableau montre le nom de ses colonnes à la place des lettres.
+  const titresVus = titresAuDessus(f, el.a(hF + pos.y), figeL);
   const entetes = (axe: Axe, a: number, b: number, decal: number) => {
     const e = axe === "l" ? el : ec;
     const r: React.ReactNode[] = [];
@@ -602,9 +636,11 @@ export const Grille = forwardRef<PriseGrille, {
       const dedans = axe === "l" ? dedansL(i) : dedansC(i);
       const entiere = dedans && (s.entier === axe || s.entier === "tout");
       const cachee = i > 0 && e.taille(i - 1) === 0;
+      const titre = axe === "c" ? titresVus.get(i) : undefined;
       r.push(
-        <div key={i} className={`grille-tete${dedans ? " est-dedans" : ""}${entiere ? " est-entiere" : ""}${cachee ? " apres-cachee" : ""}${axe === "l" && f.filtre?.criteres.length && i > f.filtre.plage.l1 && i <= f.filtre.plage.l2 ? " est-filtree" : ""}`} style={axe === "l" ? { top: e.debut(i) - decal, height: t, width: TETE_C } : { left: e.debut(i) - decal, width: t, height: TETE_L }}>
-          {axe === "l" ? i + 1 : lettres(i)}
+        <div key={i} className={`grille-tete${dedans ? " est-dedans" : ""}${entiere ? " est-entiere" : ""}${cachee ? " apres-cachee" : ""}${axe === "l" && filtres.some((z) => z.criteres.length && i > z.plage.l1 && i <= z.plage.l2) ? " est-filtree" : ""}${titre ? " est-titre" : ""}`} title={titre && `Colonne ${lettres(i)} : ${titre.nom}`} style={axe === "l" ? { top: e.debut(i) - decal, height: t, width: TETE_C } : { left: e.debut(i) - decal, width: t, height: LETTRES }}>
+          {axe === "l" ? i + 1 : titre ? <span>{titre.nom}</span> : lettres(i)}
+          {titre?.t.filtre && t > 36 && boutonFiltre(i, titre.t.nom, titre.t.plage.l1, titre.t.filtre.some((x) => x.c === i - titre.t.plage.c1))}
         </div>,
       );
     }
@@ -622,6 +658,7 @@ export const Grille = forwardRef<PriseGrille, {
   const lue = s.texteBarre;
   const etiquette = s.entier || plages.length > 1 || (s.plage.l1 !== s.plage.l2 || s.plage.c1 !== s.plage.c2) ? `Sélection ${s.ou}, case active ${adresse(s.ancre.l, s.ancre.c)}, ${lue || "vide"}` : `${adresse(s.ancre.l, s.ancre.c)}, ${lue || "vide"}`;
   const reglage = geste?.t === "taille" ? geste : null;
+  const glisse = geste?.t === "colonne" && geste.vers !== null ? geste : null;
 
   return (
     <div
@@ -634,12 +671,13 @@ export const Grille = forwardRef<PriseGrille, {
         const p = caseA(e.clientX, e.clientY);
         const axe: Axe | null = p.dansL && p.dansC ? null : p.dansL ? "l" : p.dansC ? "c" : null;
         const b = axe && !s.lectureSeule ? bordA(axe, p) : null;
-        cadre.current!.style.cursor = b !== null ? (axe === "l" ? "row-resize" : "col-resize") : axe ? "default" : "";
+        cadre.current!.style.cursor = b !== null ? (axe === "l" ? "row-resize" : "col-resize") : axe === "c" && !s.lectureSeule && s.entier === "c" && !s.autres.length && s.plage.c1 === p.c && s.plage.c2 === p.c ? "grab" : axe ? "default" : "";
       }}
       onDoubleClick={doubleClic}
       onContextMenu={(e) => {
         if ((e.target as HTMLElement).closest(".champ-formule--ouvert")) return;
         e.preventDefault();
+        if (e.clientY < cadre.current!.getBoundingClientRect().top + bande) return;
         const p = caseA(e.clientX, e.clientY);
         if (!s.saisie) onMenu({ x: e.clientX, y: e.clientY, axe: p.dansL && p.dansC ? null : p.dansL ? "l" : p.dansC ? "c" : null });
       }}
@@ -652,15 +690,28 @@ export const Grille = forwardRef<PriseGrille, {
         {vCoin && volet(vCoin, "c", 0, 0, wF, hF, 0, 0)}
         {hF > 0 && <div className="grille-fige grille-fige--l" style={{ top: TETE_L + hF - 1, width: Math.min(vue.w, TETE_C + ec.debut(nc) - pos.x) }} />}
         {wF > 0 && <div className="grille-fige grille-fige--c" style={{ left: TETE_C + wF - 1, height: vue.h }} />}
-        <div className="grille-tetes grille-tetes--c" style={{ left: TETE_C, height: TETE_L, width: largeur }} aria-hidden="true">
+        <div className="grille-tetes grille-tetes--c" style={{ left: TETE_C, top: bande, height: LETTRES, width: largeur }} aria-hidden="true">
           <div style={{ left: wF, width: largeur - wF }}>{entetes("c", c1, c2, pos.x + wF)}</div>
           {figeC > 0 && <div style={{ left: 0, width: wF }}>{entetes("c", 0, figeC - 1, 0)}</div>}
         </div>
+        {bande > 0 && <Rabats s={s} ec={ec} gauche={TETE_C} largeur={largeur} figee={wF} colonnesFigees={figeC} x={pos.x} hauteur={BANDE} rendre={focus} />}
         <div className="grille-tetes grille-tetes--l" style={{ top: TETE_L, width: TETE_C, height: hauteur }} aria-hidden="true">
           <div style={{ top: hF, height: hauteur - hF }}>{entetes("l", l1, l2, pos.y + hF)}</div>
           {figeL > 0 && <div style={{ top: 0, height: hF }}>{entetes("l", 0, figeL - 1, 0)}</div>}
         </div>
         <div className={`grille-coin${s.entier === "tout" ? " est-entiere" : ""}`} style={{ width: TETE_C, height: TETE_L }} title="Choisir toute la feuille" />
+        {glisse && <div className="grille-reglage grille-reglage--c grille-reglage--glisse" style={{ top: bande, left: TETE_C + ec.debut(glisse.vers! > glisse.de ? glisse.vers! + 1 : glisse.vers!) - (glisse.vers! < figeC ? 0 : pos.x) - 1 }}><span>Déplacer ici</span></div>}
+        {propose && !geste && !s.saisie && (() => {
+          const x = TETE_C + ec.debut(propose.c2 + 1) - (propose.c2 < figeC ? 0 : pos.x) + 10;
+          const y = TETE_L + el.debut(propose.l1) - (propose.l1 < figeL ? 0 : pos.y);
+          const pres = x > TETE_C && x + 220 < vue.w && y >= TETE_L && y < vue.h - 40;
+          return (
+            <div className="grille-propose" data-grille-bouton="" style={pres ? { left: x, top: y } : { right: 16, bottom: 14 }}>
+              <button type="button" tabIndex={-1} className="fr-icon-table-2 fr-btn--icon-left" title={`${ecrirePlage(propose)} : titres nommés, tri, filtres, lignes qui s'ajoutent toutes seules`} onClick={() => { s.creerTableau(propose); focus(); }}>Mettre en tableau</button>
+              <button type="button" tabIndex={-1} className="fr-icon-close-line" title="Ne plus le proposer ici" aria-label="Ne plus proposer de tableau ici" onClick={() => { s.ecarterProposition(propose); setPropose(null); focus(); }} />
+            </div>
+          );
+        })()}
         {reglage && <div className={`grille-reglage grille-reglage--${reglage.axe}`} style={reglage.axe === "l" ? { top: TETE_L + el.debut(reglage.i) - (reglage.i < figeL ? 0 : pos.y) + reglage.px } : { left: TETE_C + ec.debut(reglage.i) - (reglage.i < figeC ? 0 : pos.x) + reglage.px }}><span>{reglage.axe === "l" ? `Hauteur : ${Math.round(reglage.px / zoom)} px` : `Largeur : ${Math.round(reglage.px / zoom)} px`}</span></div>}
         <ChampFormule
           s={s}

@@ -6,7 +6,8 @@
  * choix d'une liste déroulante, la note, et le tri sur plusieurs colonnes.
  */
 import { FormEvent, useMemo, useState } from "react";
-import { CONDITIONS, depuisCondition, GenreCondition, valeursDuFiltre, versCondition } from "../../lib/classeur/trierFiltrer";
+import { CONDITIONS, depuisCondition, GenreCondition, valeursDuFiltre, versCondition, zonesFiltre } from "../../lib/classeur/trierFiltrer";
+import { totalDe, TOTAUX } from "../../lib/classeur/objetTableau";
 import { aDesTitres, valeurDe } from "../../lib/classeur/parcourir";
 import { montrer } from "../../lib/classeur/formats";
 import { ecrirePlage, lettres } from "../../lib/classeur/refs";
@@ -19,9 +20,10 @@ const nu = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toL
 const MONTREES = 300;
 
 /** §TABLEUR-FILTRE — Trier la colonne, cocher les valeurs à garder, ou poser une condition. */
-export function FiltreColonne({ s, c, ancre, onFermer }: { s: Session; c: number; ancre: HTMLElement; onFermer: () => void }) {
+export function FiltreColonne({ s, c, tableau, ancre, onFermer }: { s: Session; c: number; tableau?: string; ancre: HTMLElement; onFermer: () => void }) {
   const f = s.f;
-  const x = f.filtre!;
+  const x = zonesFiltre(f).find((z) => z.tableau === tableau)!;
+  const t = tableau === undefined ? undefined : f.tableaux.find((y) => y.nom === tableau);
   const rang = c - x.plage.c1;
   const avant = x.criteres.find((y) => y.c === rang);
   const { valeurs, vides } = useMemo(() => valeursDuFiltre(f, x, rang), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -38,17 +40,22 @@ export function FiltreColonne({ s, c, ancre, onFermer }: { s: Session; c: number
   const [et, setEt] = useState(avant?.et ?? true);
   const trouvees = valeurs.filter((v) => nu(v.t).includes(nu(mots.trim())));
   const toutes = trouvees.every((v) => gardees.has(v.t)) && (mots || !vides || avecVides);
+  const poserFiltre = (y: Parameters<Session["filtrerColonne"]>[1]) => s.filtrerColonne(rang, y, tableau);
+  const deplacer = (vers: number) => () => {
+    onFermer();
+    s.deplacerColonne(c, vers, x.plage.l1);
+  };
   const cocher = (t: string, oui: boolean) => setGardees((g) => { const n = new Set(g); if (oui) n.add(t); else n.delete(t); return n; });
 
   const appliquer = (e: FormEvent) => {
     e.preventDefault();
     onFermer();
-    if (genre && texte.trim()) return s.filtrerColonne(rang, { conditions: [versCondition(genre, texte.trim()), ...(genre2 && texte2.trim() ? [versCondition(genre2, texte2.trim())] : [])], ...(et && genre2 && texte2.trim() ? { et: true } : {}) });
+    if (genre && texte.trim()) return poserFiltre({ conditions: [versCondition(genre, texte.trim()), ...(genre2 && texte2.trim() ? [versCondition(genre2, texte2.trim())] : [])], ...(et && genre2 && texte2.trim() ? { et: true } : {}) });
     // Une recherche en cours : on garde ce qui est trouvé (et coché), rien d'autre.
     const vues = mots.trim() ? trouvees.filter((v) => gardees.has(v.t)) : valeurs.filter((v) => gardees.has(v.t));
     const garderVides = mots.trim() ? false : avecVides;
-    if (vues.length === valeurs.length && (garderVides || !vides)) return s.filtrerColonne(rang, null);
-    s.filtrerColonne(rang, { valeurs: vues.map((v) => v.t), vides: garderVides });
+    if (vues.length === valeurs.length && (garderVides || !vides)) return poserFiltre(null);
+    poserFiltre({ valeurs: vues.map((v) => v.t), vides: garderVides });
   };
   const trier = (sens: 1 | -1) => () => {
     onFermer();
@@ -56,12 +63,23 @@ export function FiltreColonne({ s, c, ancre, onFermer }: { s: Session; c: number
   };
   const rien = !genre && (mots.trim() ? !trouvees.some((v) => gardees.has(v.t)) : !gardees.size && !avecVides);
   return (
-    <BulleFlottante ancre={ancre} titre={`Colonne ${lettres(c)}`} largeur={19} alignement="droite" onFermer={onFermer}>
+    <BulleFlottante ancre={ancre} titre={t ? t.colonnes[rang].nom.replace(/\s+/g, " ") : `Colonne ${lettres(c)}`} largeur={19} alignement="droite" onFermer={onFermer}>
       <form className="filtre-colonne" onSubmit={appliquer}>
         <div className="filtre-colonne__tri">
           <button type="button" className="ruban__bouton ruban__bouton--texte" onClick={trier(1)}><span className="fr-icon-sort-asc fr-icon--sm" aria-hidden="true" /> Croissant</button>
           <button type="button" className="ruban__bouton ruban__bouton--texte" onClick={trier(-1)}><span className="fr-icon-sort-desc fr-icon--sm" aria-hidden="true" /> Décroissant</button>
         </div>
+        {t && !s.lectureSeule && (
+          <div className="filtre-colonne__objet">
+            <label>Total <select className="ruban__liste" aria-label="Total de la colonne" value={(t.totaux && totalDe(f, t, rang)) || ""} onChange={(e) => { onFermer(); s.totalColonne(t.nom, rang, e.target.value || null); }}>
+              <option value="">Aucun</option>
+              {TOTAUX.map(([g, n]) => <option key={g} value={g}>{n}</option>)}
+              {t.totaux && totalDe(f, t, rang) === "autre" && <option value="autre" disabled>Une autre formule</option>}
+            </select></label>
+            <button type="button" className="ruban__bouton fr-icon-arrow-left-line fr-icon--sm" title="Déplacer la colonne à gauche" aria-label="Déplacer la colonne à gauche" disabled={c === t.plage.c1} onClick={deplacer(c - 1)} />
+            <button type="button" className="ruban__bouton fr-icon-arrow-right-line fr-icon--sm" title="Déplacer la colonne à droite" aria-label="Déplacer la colonne à droite" disabled={c === t.plage.c2} onClick={deplacer(c + 1)} />
+          </div>
+        )}
         <input className="fr-input" type="search" aria-label="Chercher une valeur" placeholder="Chercher une valeur" value={mots} onChange={(e) => setMots(e.target.value)} />
         <div className="filtre-colonne__liste" role="group" aria-label="Valeurs à garder">
           <label><input type="checkbox" checked={Boolean(toutes)} onChange={(e) => { const oui = e.target.checked; setGardees((g) => { const n = new Set(g); trouvees.forEach((v) => (oui ? n.add(v.t) : n.delete(v.t))); return n; }); if (!mots) setAvecVides(oui); }} /> <em>{mots ? "Tout ce qui est trouvé" : "Tout"}</em></label>
@@ -89,7 +107,7 @@ export function FiltreColonne({ s, c, ancre, onFermer }: { s: Session; c: number
         </details>
         <div className="filtre-colonne__pied">
           <button type="submit" className="fr-btn fr-btn--sm" disabled={rien}>Filtrer</button>
-          {avant && <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={() => { onFermer(); s.filtrerColonne(rang, null); }}>Tout montrer</button>}
+          {avant && <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" onClick={() => { onFermer(); poserFiltre(null); }}>Tout montrer</button>}
         </div>
       </form>
     </BulleFlottante>
@@ -147,8 +165,9 @@ export function NoteCase({ s, ancre, nom, onFermer }: { s: Session; ancre: HTMLE
 /** §TABLEUR-TRI — Trier sur plusieurs colonnes, dans l'ordre qu'on veut. */
 export function FenetreTri({ s, onFermer }: { s: Session; onFermer: () => void }) {
   const f = s.f;
-  const p = useMemo(() => f.filtre?.plage ?? s.tableau(), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const [titres, setTitres] = useState(() => Boolean(f.filtre) || aDesTitres(f, p));
+  const zone = useMemo(() => s.filtreIci, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const p = useMemo(() => zone?.plage ?? s.tableau(), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [titres, setTitres] = useState(() => Boolean(zone) || aDesTitres(f, p));
   const [cles, setCles] = useState<{ c: number; sens: 1 | -1 }[]>([{ c: Math.min(p.c2, Math.max(p.c1, s.ancre.c)), sens: 1 }]);
   const cols = Array.from({ length: p.c2 - p.c1 + 1 }, (_, i) => p.c1 + i);
   const nom = (c: number) => (titres && montrer(valeurDe(f, p.l1, c)).t.replace(/\s+/g, " ").slice(0, 50)) || `Colonne ${lettres(c)}`;

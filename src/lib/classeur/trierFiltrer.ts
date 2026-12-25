@@ -6,9 +6,10 @@
  * comprises ; filtrer ne fait que cacher celles qu'on ne veut pas voir, et se défait sans rien changer.
  */
 import { CritereFiltre, Dim, estErreur, Feuille, Filtre, Valeur } from "./modele";
-import { Op } from "./operations";
+import { Op, Reglages } from "./operations";
 import { valeurDe } from "./parcourir";
-import { Plage } from "./refs";
+import { dansPlage, Plage } from "./refs";
+import { corps } from "./tableaux";
 import { montrer } from "./formats";
 import { motif } from "../calcul/valeurs";
 import { nombreDe } from "./saisie";
@@ -105,11 +106,21 @@ export function garde(x: CritereFiltre, v: Valeur, lu: string): boolean {
   };
   return x.et ? x.conditions.every(tient) : x.conditions.some(tient);
 }
+/** 0.114.0 : le filtre de la feuille et ceux de ses tableaux, vus de la même façon. */
+export interface ZoneFiltre extends Filtre {
+  /** Le nom du tableau ; undefined pour le filtre de la feuille. */
+  tableau?: string;
+}
+export const zonesFiltre = (f: Feuille): ZoneFiltre[] => [
+  ...(f.filtre ? [f.filtre] : []),
+  ...f.tableaux.filter((t) => t.titres && t.filtre).map((t) => ({ plage: { ...t.plage, l2: corps(t).l2 }, criteres: t.filtre!, tableau: t.nom })),
+];
+export const zoneEn = (f: Feuille, l: number, c: number) => zonesFiltre(f).find((z) => dansPlage(z.plage, l, c));
 /** Les lignes de données d'un filtre : sans ses titres. */
 export const lignesFiltrees = (x: Filtre) => ({ l1: x.plage.l1 + 1, l2: x.plage.l2 });
 
 /** §CLASSEUR-FILTRER — Pose (ou retire, avec null) un filtre et cache les lignes qui n'y passent pas. */
-export function filtrer(f: Feuille, filtre: Filtre | null): Op[] {
+export function filtrer(f: Feuille, filtre: Filtre | null, tableau?: string): Op[] {
   const d = new Map<number, Dim | null>();
   const changer = (l: number, cache: boolean) => {
     const x = f.ligs.get(l);
@@ -118,17 +129,15 @@ export function filtrer(f: Feuille, filtre: Filtre | null): Op[] {
     const n: Dim = cache ? { ...reste, cache: true } : reste;
     d.set(l, Object.keys(n).length ? n : null);
   };
-  const avant = f.filtre;
-  if (filtre) {
-    const { l1, l2 } = lignesFiltrees(filtre);
-    const actifs = filtre.criteres;
-    for (let l = l1; l <= l2; l++) changer(l, actifs.some((x) => !garde(x, valeurDe(f, l, filtre.plage.c1 + x.c), luDans(f, l, filtre.plage.c1 + x.c))));
-  }
-  if (avant) {
-    const { l1, l2 } = lignesFiltrees(avant);
-    for (let l = l1; l <= l2; l++) if (!filtre || l <= filtre.plage.l1 || l > filtre.plage.l2) changer(l, false);
-  }
-  const r: Op[] = [{ o: "prop", f: f.id, v: { filtre } }];
+  const zones = zonesFiltre(f);
+  const avant = zones.find((z) => z.tableau === tableau);
+  // Deux tableaux côte à côte partagent leurs lignes : ce que l'un cache, l'autre ne le montre pas.
+  const autres = zones.filter((z) => z !== avant && z.criteres.length);
+  const cachee = (x: Filtre, l: number) => l > x.plage.l1 && l <= x.plage.l2 && x.criteres.some((y) => !garde(y, valeurDe(f, l, x.plage.c1 + y.c), luDans(f, l, x.plage.c1 + y.c)));
+  const voir = (l: number) => changer(l, (filtre !== null && cachee(filtre, l)) || autres.some((x) => cachee(x, l)));
+  for (const x of [filtre, avant]) if (x) for (let l = lignesFiltrees(x).l1; l <= lignesFiltrees(x).l2; l++) voir(l);
+  const v: Reglages = tableau === undefined ? { filtre } : { tableaux: f.tableaux.map((t) => (t.nom === tableau ? { ...t, filtre: filtre && filtre.criteres } : t)) };
+  const r: Op[] = [{ o: "prop", f: f.id, v }];
   if (d.size) r.push({ o: "dims", f: f.id, axe: "l", d: [...d] });
   return r;
 }

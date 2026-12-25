@@ -121,6 +121,15 @@ export interface TableauNomme {
   derniere?: boolean;
 }
 
+/** 0.114.0 : des colonnes qu'on replie sous un bouton (§CLASSEUR-RABATS). `plie` : l'état pour qui n'y a pas encore touché. */
+export interface Rabat {
+  id: string;
+  nom: string;
+  c1: number;
+  c2: number;
+  plie?: true;
+}
+
 /** Une règle de saisie : liste déroulante, nombre borné, date… */
 export interface Validation {
   plages: Plage[];
@@ -179,6 +188,7 @@ export interface Feuille {
   cols: Map<number, Dim>;
   fusions: Plage[];
   tableaux: TableauNomme[];
+  rabats?: Rabat[];
   valid: Validation[];
   mfc: MiseEnForme[];
   figer?: { l: number; c: number };

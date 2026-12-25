@@ -10,7 +10,8 @@ import { analyser, FormuleFausse } from "../calcul/ast";
 import { completer, fiche, FicheFonction } from "../calcul/catalogue";
 import { Jeton, jetons, nomDeFeuille } from "./jetons";
 import { Classeur, Feuille } from "./modele";
-import { COLONNES_MAX, ecrirePlage, lettres, LIGNES_MAX, Plage } from "./refs";
+import { corps, viser } from "./tableaux";
+import { COLONNES_MAX, contient, dansPlage, ecrirePlage, lettres, LIGNES_MAX, Plage } from "./refs";
 
 /** Une référence du texte : sa place, sa case, sa couleur (rang dans la palette). */
 export interface RefEcrite {
@@ -41,11 +42,18 @@ export const plageDuJeton = (j: Jeton): Plage => {
 export const TEINTES = 6;
 
 /** `texte` commence par « = » ; `ici` : la feuille où l'on écrit. */
-export function guider(texte: string, curseur: number, ici: Feuille, cl: Classeur): Guide {
+export function guider(texte: string, curseur: number, ici: Feuille, cl: Classeur, ou?: { l: number; c: number }): Guide {
   const js = jetons(texte.slice(1), true).map((j) => ({ ...j, de: j.de + 1, a: j.a + 1 }));
   const teintes = new Map<string, number>();
   const refs: RefEcrite[] = [];
   for (const j of js) {
+    // « Effectifs[Élèves] » se colorie comme une plage ordinaire.
+    const v = j.g === "tableau" ? viser(cl, j.t, ici, ou?.l ?? -1, ou?.c ?? -1) : null;
+    if (v && typeof v !== "string") {
+      const k = `${v.feuille.id}:${ecrirePlage(v.plage)}`;
+      if (!teintes.has(k)) teintes.set(k, teintes.size % TEINTES);
+      refs.push({ de: j.de, a: j.a, feuille: v.feuille.id, p: v.plage, teinte: teintes.get(k)! });
+    }
     if (j.g !== "ref") continue;
     const f = j.feuille ? cl.feuilles.find((x) => x.nom.toLowerCase() === j.feuille!.toLowerCase()) : ici;
     if (!f) continue;
@@ -86,7 +94,16 @@ export function guider(texte: string, curseur: number, ici: Feuille, cl: Classeu
 }
 
 /** L'adresse à écrire pour une case ou une plage pointée à la souris. */
-export function ecrirePointee(p: Plage, feuille: Feuille, ici: Feuille): string {
+export function ecrirePointee(p: Plage, feuille: Feuille, ici: Feuille, ou?: { l: number; c: number }): string {
+  // §CLASSEUR-GUIDE-COLONNE — Version 0.114.0 : dans un tableau, on écrit le nom de la colonne plutôt que son adresse.
+  for (const t of feuille.tableaux) {
+    const b = corps(t);
+    if (!contient(b, p)) continue;
+    const nom = (c: number) => t.colonnes[c - t.plage.c1].nom.replace(/[[\]#']/g, "'$&");
+    const dedans = Boolean(ou && feuille === ici && dansPlage(b, ou.l, ou.c));
+    if (dedans && p.l1 === p.l2 && p.c1 === p.c2 && p.l1 === ou!.l) return /[^\p{L}\d_.]/u.test(nom(p.c1)) ? `[@[${nom(p.c1)}]]` : `[@${nom(p.c1)}]`;
+    if (p.l1 === b.l1 && p.l2 === b.l2 && b.l2 > b.l1) return `${dedans ? "" : t.nom}[${p.c1 === p.c2 ? nom(p.c1) : `[${nom(p.c1)}]:[${nom(p.c2)}]`}]`;
+  }
   const a = p.l1 === 0 && p.l2 === LIGNES_MAX - 1 ? `${lettres(p.c1)}:${lettres(p.c2)}` : p.c1 === 0 && p.c2 === COLONNES_MAX - 1 ? `${p.l1 + 1}:${p.l2 + 1}` : ecrirePlage(p);
   return feuille === ici ? a : `${nomDeFeuille(feuille.nom)}!${a}`;
 }

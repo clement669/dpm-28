@@ -5,9 +5,12 @@
  * §TABLEUR — Version 0.111.0 : le tableur ouvert : ruban, barre de formule, grille, onglets, et les fenêtres qui
  * s'y accrochent. Tout l'état est dans la Session (§CLASSEUR-SESSION) ; ici, on ne fait que l'écouter.
  */
-import { ReactNode, useCallback, useRef, useState, useSyncExternalStore } from "react";
+import { ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Axe } from "../../lib/classeur/refs";
 import type { Session } from "../../lib/classeur/session";
+import { rabatEn } from "../../lib/classeur/rabats";
+import { zonesFiltre } from "../../lib/classeur/trierFiltrer";
+import { entreesRabat } from "./Rabats";
 import { BarreFormule } from "./BarreFormule";
 import { ChoixListe, FenetreTri, FiltreColonne, NoteCase } from "./Bulles";
 import { Curseur, Grille, PriseGrille } from "./Grille";
@@ -17,6 +20,7 @@ import { Imprimer } from "./Imprimer";
 import { entreesCocher, entreesFiger, Fenetres, RubanTableur } from "./RubanTableur";
 import { VoletFonctions, VoletRecherche, VoletRegles, VoletSaisie } from "./Volets";
 
+const CLE_RABATS = "pilotage-dpm:rabats-tableur";
 const CLE_ZOOM = "pilotage-dpm:zoom-tableur";
 const lireZoom = () => {
   try {
@@ -46,12 +50,31 @@ export function Tableur({ s, titre, plein, moi, curseurs, eclairs, volet, onVole
   const [zoom, setZoom] = useState(lireZoom);
   const [cote, setCote] = useState<Fenetres | "recherche" | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; axe: Axe | null } | null>(null);
-  const [filtre, setFiltre] = useState<{ c: number; ancre: HTMLElement } | null>(null);
+  const [filtre, setFiltre] = useState<{ c: number; ancre: HTMLElement; tableau?: string } | null>(null);
   const [choix, setChoix] = useState<HTMLElement | null>(null);
   const [note, setNote] = useState<HTMLElement | null>(null);
   const [tri, setTri] = useState(false);
   const [impression, setImpression] = useState(false);
   const imprimer = () => s.valider() && setImpression(true);
+
+  // Ce que j'ai plié reste plié d'une fois sur l'autre, sur ce poste.
+  useEffect(() => {
+    try {
+      for (const [id, oui] of JSON.parse(localStorage.getItem(CLE_RABATS) ?? "[]") as [string, boolean][]) if (!s.plies.has(id)) s.plies.set(id, oui);
+    } catch {
+      /* rien de gardé : chaque rabat est dans son état de départ */
+    }
+    s.surPlis = () => {
+      try {
+        const m = new Map([...(JSON.parse(localStorage.getItem(CLE_RABATS) ?? "[]") as [string, boolean][]), ...s.plies]);
+        localStorage.setItem(CLE_RABATS, JSON.stringify([...m].slice(-400)));
+      } catch {
+        /* sans stockage, l'état ne dure que la séance */
+      }
+    };
+    s.changer();
+    return () => void (s.surPlis = null);
+  }, [s]);
 
   const changerZoom = (z: number) => {
     setZoom(z);
@@ -119,6 +142,14 @@ export function Tableur({ s, titre, plein, moi, curseurs, eclairs, volet, onVole
         { libelle: "Effacer le contenu", icone: "fr-icon-eraser-line", touche: "Suppr", action: () => s.effacer() },
         null,
         ...entreesFiger(s, axe),
+        ...(axe === "c" ? [
+          null,
+          ...entreesRabat(s, s.f.rabats && rabatEn(s.f, s.plage.c1)),
+          ...(n === 1 ? [
+            { libelle: "Déplacer la colonne à gauche", icone: "fr-icon-arrow-left-line", inactive: s.plage.c1 === 0, action: () => s.deplacerColonne(s.plage.c1, s.plage.c1 - 1) } as Entree,
+            { libelle: "Déplacer la colonne à droite", icone: "fr-icon-arrow-right-line", action: () => s.deplacerColonne(s.plage.c1, s.plage.c1 + 1) } as Entree,
+          ] : []),
+        ] : []),
         null,
         { libelle: axe === "l" ? "Hauteur ajustée au contenu" : "Largeur ajustée au contenu", action: () => prise.current?.ajuster(axe) },
         { libelle: `Masquer ${n > 1 ? "ces" : "cette"} ${un}${s_}`, icone: "fr-icon-eye-off-line", action: () => s.masquer(axe, true) },
@@ -135,6 +166,7 @@ export function Tableur({ s, titre, plein, moi, curseurs, eclairs, volet, onVole
       { libelle: "Effacer le contenu", icone: "fr-icon-eraser-line", touche: "Suppr", action: () => s.effacer() },
       null,
       { libelle: s.active?.note ? "Modifier la note" : "Ajouter une note", icone: "fr-icon-chat-3-line", touche: "Maj F2", action: ouvrirNote },
+      ...(s.objet ? [] : [{ libelle: "Mettre en tableau", icone: "fr-icon-table-2", inactive: s.entier === "tout", action: () => s.creerTableau() } as Entree]),
       ...entreesCocher(s),
       { libelle: "Liste déroulante…", icone: "fr-icon-list-unordered", action: () => ouvrir("liste") },
       { libelle: "Mise en forme conditionnelle…", icone: "fr-icon-palette-line", action: () => ouvrir("regles") },
@@ -148,7 +180,7 @@ export function Tableur({ s, titre, plein, moi, curseurs, eclairs, volet, onVole
       <RubanTableur s={s} prise={prise} onOuvrir={ouvrir} onRecherche={recherche} />
       <BarreFormule s={s} prise={prise} onFonctions={() => ouvrir("fonctions")} />
       <div className="tableur__milieu">
-        <Grille ref={prise} s={s} version={version} zoom={zoom} curseurs={curseurs} eclairs={eclairs} onMenu={setMenu} onFiltre={(c, a) => setFiltre({ c, ancre: a })} onChoix={setChoix} onNote={ouvrirNote} onRecherche={recherche} onImprimer={imprimer} />
+        <Grille ref={prise} s={s} version={version} zoom={zoom} curseurs={curseurs} eclairs={eclairs} onMenu={setMenu} onFiltre={(c, a, t) => setFiltre({ c, ancre: a, tableau: t })} onChoix={setChoix} onNote={ouvrirNote} onRecherche={recherche} onImprimer={imprimer} />
         {volet ?? (cote === "recherche" ? <VoletRecherche s={s} version={version} onFermer={fermerCote} />
           : cote === "fonctions" ? <VoletFonctions s={s} prise={prise} onFermer={fermerCote} />
           : cote === "liste" ? <VoletSaisie s={s} onFermer={fermerCote} />
@@ -156,7 +188,7 @@ export function Tableur({ s, titre, plein, moi, curseurs, eclairs, volet, onVole
       </div>
       <Onglets s={s} version={version} prise={prise} zoom={zoom} onZoom={changerZoom} plein={plein} onImprimer={imprimer} />
       {menu && <MenuTableur point={menu} titre={s.ou === "toute la feuille" ? "Toute la feuille" : s.ou} entrees={entrees(menu.axe)} onFermer={() => { setMenu(null); rendre(); }} largeur={21} />}
-      {filtre && s.f.filtre && <FiltreColonne s={s} c={filtre.c} ancre={filtre.ancre} onFermer={() => { setFiltre(null); rendre(); }} />}
+      {filtre && zonesFiltre(s.f).some((z) => z.tableau === filtre.tableau) && <FiltreColonne s={s} c={filtre.c} tableau={filtre.tableau} ancre={filtre.ancre} onFermer={() => { setFiltre(null); rendre(); }} />}
       {choix && <ChoixListe s={s} ancre={choix} onFermer={() => { setChoix(null); rendre(); }} />}
       {note && <NoteCase s={s} ancre={note} nom={moi} onFermer={fermerNote} />}
       {impression && <Imprimer s={s} titre={titre} onFermer={() => { setImpression(false); rendre(); }} />}
