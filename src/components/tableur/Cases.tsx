@@ -78,12 +78,14 @@ export const Cases = memo(function Cases({ f, defaut, volet, el, ec, zoom, cond,
     if (at) s = { ...at, ...s };
     const p = cond?.parure(l, c);
     if (p?.s) s = { ...s, ...p.s };
-    if (v === null && !s && !p && !x?.note) return;
+    if (v === null && !s && !p && !x?.note && !u) return;
     const gauche = ec.debut(c) - ox;
     const haut = el.debut(l) - oy;
     const w = (u ? ec.debut(u.c2 + 1) : ec.debut(c + 1)) - ec.debut(c);
     const h = (u ? el.debut(u.l2 + 1) : el.debut(l + 1)) - el.debut(l);
     if (w <= 0 || h <= 0) return;
+    // 0.112.1 : le quadrillage ne traverse pas une fusion. Ses bords extérieurs, eux, restent.
+    if (u && !s?.fond) r.push(<div key={`u${k}`} className="case-fond case-fond--fusion" style={{ left: gauche, top: haut, width: w - 1, height: h - 1 }} />);
     if (s?.fond || p?.barre)
       r.push(
         <div key={`f${k}`} className="case-fond" style={{ left: gauche - 1, top: haut - 1, width: w, height: h, background: s?.fond ? `#${s.fond}` : undefined }}>
@@ -92,7 +94,7 @@ export const Cases = memo(function Cases({ f, defaut, volet, el, ec, zoom, cond,
       );
     const droit = u ? f.cel.get(cle(l, u.c2))?.s?.bd : undefined;
     const bas = u ? f.cel.get(cle(u.l2, c))?.s?.bb : undefined;
-    if (s && (s.bh || s.bb || s.bg || s.bd || droit || bas)) r.push(<div key={`b${k}`} className="case-bords" style={{ left: gauche - 1, top: haut - 1, width: w + 1, height: h + 1, ...cotes([s.bh, droit ?? s.bd, bas ?? s.bb, s.bg]) }} />);
+    if (s && (s.bh || s.bb || s.bg || s.bd || droit || bas)) r.push(<div key={`b${k}`} className="case-bords" style={{ left: gauche - 1, top: haut - 1, width: w + 1, height: h + 1, ...cotes(u ? [s.bh, droit, bas, s.bg] : [s.bh, s.bd, s.bb, s.bg]) }} />);
     if (s?.dm || s?.dd)
       r.push(
         <svg key={`d${k}`} className="case-diagonale" style={{ left: gauche - 1, top: haut - 1 }} width={w} height={h} aria-hidden="true">

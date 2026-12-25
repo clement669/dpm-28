@@ -217,3 +217,19 @@ describe("0.112.0 — la présence", () => {
     expect(touchees(g).map((x) => [x.plage.l1, x.plage.l2])).toEqual([[3, 3], [0, 0]]);
   });
 });
+
+describe("0.112.1 — fusionner (retour de Clément)", () => {
+  it("retire les bordures intérieures et garde le contour", () => {
+    const s = new Session(new Atelier(classeurVide(), "moi", null));
+    s.choisirPlage(lirePlage("B2:C3")!);
+    const fin = { g: "thin" };
+    s.bordures({ h: fin, b: fin, g: fin, d: fin, ih: fin, iv: fin }, "Toutes");
+    s.fusionner();
+    const x = (a: string) => s.f.cel.get(cle(en(a).l, en(a).c))?.s;
+    expect(x("B2")).toMatchObject({ bh: fin, bg: fin });
+    expect([x("B2")?.bd, x("B2")?.bb, x("C3")?.bh, x("C3")?.bg]).toEqual([undefined, undefined, undefined, undefined]);
+    expect(x("C3")).toMatchObject({ bb: fin, bd: fin });
+    s.annuler();
+    expect(x("B2")).toMatchObject({ bd: fin, bb: fin });
+  });
+});

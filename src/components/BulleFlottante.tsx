@@ -63,7 +63,8 @@ export function BulleFlottante({ ancre, titre, onFermer, children, largeur = 22,
   const fermer = useRef(onFermer);
   fermer.current = onFermer;
   useEffect(() => {
-    const dehors = (e: MouseEvent) => {
+    // 0.112.1 : pointerdown, et non mousedown : la grille du tableur annule le premier, et le second n'arrivait jamais.
+    const dehors = (e: Event) => {
       const c = e.target as Node;
       if (boite.current?.contains(c) || ancre?.contains(c)) return;
       fermer.current();
@@ -77,13 +78,13 @@ export function BulleFlottante({ ancre, titre, onFermer, children, largeur = 22,
         ancre?.focus?.();
       }
     };
-    document.addEventListener("mousedown", dehors, true);
+    document.addEventListener("pointerdown", dehors, true);
     document.addEventListener("keydown", touche, true);
     // Le premier champ de la bulle reçoit le focus.
     const premier = boite.current?.querySelector<HTMLElement>("[data-focus-initial], input, button, select, textarea");
     premier?.focus();
     return () => {
-      document.removeEventListener("mousedown", dehors, true);
+      document.removeEventListener("pointerdown", dehors, true);
       document.removeEventListener("keydown", touche, true);
     };
   }, [ancre]);

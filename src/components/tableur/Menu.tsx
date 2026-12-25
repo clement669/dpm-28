@@ -6,7 +6,7 @@
  * (§BULLE-FLOTTANTE). Une entrée porte une icône, un libellé, et son raccourci s'il y en a un ; les flèches
  * passent de l'une à l'autre.
  */
-import { ReactNode, useLayoutEffect, useMemo, useRef } from "react";
+import { ReactNode, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { BulleFlottante } from "../BulleFlottante";
 
 export type Entree =
@@ -56,6 +56,14 @@ export function MenuTableur({ ancre, point, titre, entrees, onFermer, largeur = 
     return e;
   }, [point]);
   useLayoutEffect(() => () => repere?.remove(), [repere]);
+  // 0.112.1 : un clic hors de l'outil (dans Grist, ou une autre fenêtre) ferme aussi le menu.
+  const fermer = useRef(onFermer);
+  fermer.current = onFermer;
+  useEffect(() => {
+    const partir = () => fermer.current();
+    window.addEventListener("blur", partir);
+    return () => window.removeEventListener("blur", partir);
+  }, []);
   return (
     <BulleFlottante ancre={ancre ?? repere} titre={titre} largeur={largeur} onFermer={onFermer}>
       <ListeMenu entrees={entrees} onFermer={onFermer} />

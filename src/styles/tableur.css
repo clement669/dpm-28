@@ -143,6 +143,7 @@
 .grille-fige--l { left: 0; height: 2px; background: #929292; }
 .grille-fige--c { top: 0; width: 2px; background: #929292; }
 
+.case-fond--fusion { background: #fff; }
 .grille-choix, .grille-active, .grille-collegue, .grille-copie, .grille-ref, .grille-recopie, .grille-eclair { position: absolute; pointer-events: none; }
 .grille-choix { background: rgb(106 106 244 / 0.13); border: 1px solid #6a6af4; }
 .grille-active { z-index: 2; border: 2px solid var(--g-choix); border-radius: 1px; box-shadow: 0 0 0 1px #fff inset; }

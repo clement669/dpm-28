@@ -569,7 +569,7 @@ export class Session {
     if (p.l1 === p.l2 && p.c1 === p.c2) return this.dire("Choisissez d'abord plusieurs cases à fusionner.", "info");
     let remplies = 0;
     for (let l = p.l1; l <= p.l2; l++) for (let c = p.c1; c <= p.c2; c++) if (pleine(f, l, c)) remplies++;
-    this.faire([{ o: "fus", f: f.id, p, oui: true }, { o: "sty", f: f.id, p: [p], s: { h: "center" } }], `Fusion de ${this.ou}`);
+    this.faire([{ o: "fus", f: f.id, p, oui: true }, { o: "sty", f: f.id, p: [p], s: { h: "center" }, bords: { ih: null, iv: null } }], `Fusion de ${this.ou}`);
     if (remplies > 1) this.dire("Seul le contenu de la première case a été gardé. « Annuler » remet les autres.", "info");
   }
 

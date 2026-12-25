@@ -6,6 +6,13 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.112.1 — deux corrections du tableur (25 décembre 2026)
+
+- **Cases fusionnées** : le quadrillage ne les traverse plus, et fusionner retire les bordures intérieures (le contour
+  reste, « Annuler » les remet).
+- **Menu du clic droit** : il se ferme dès qu'on clique ailleurs, y compris dans la grille ou hors de l'outil.
+- Logiciel pour Windows : 0.14.54. Rien à faire dans Grist.
+
 ## 0.112.0 — Calculer à plusieurs (23 décembre 2026)
 
 - Quatrième étape de la suite bureautique : un classeur s'écrit **à plusieurs, en même temps**. Les collègues présents
