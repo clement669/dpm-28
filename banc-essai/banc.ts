@@ -1077,6 +1077,14 @@ const emettre = (nom: string, payload: unknown) => ecouteurs.get(nom)?.forEach((
               const sugg = /contre/i.test(m[0]) ? (m[0][0] === "P" ? "En revanche" : "en revanche") : "il convient que";
               return JSON.stringify([{ extrait: m[0], suggestion: sugg, type: "style", message: "Tournure orale : une formule plus soutenue convient mieux à un courrier." }]);
             }
+            // §TABLEUR-ALBERT au banc : une formule juste, une inventée, puis la correction au second essai.
+            if (msgs[0]?.content.includes("tableur « Calculer »")) {
+              const q = msgs[1]?.content ?? "";
+              const P = (formule: string, ligne_par_ligne: boolean, titre: string, explication: string) => ({ formule, ligne_par_ligne, titre, explication });
+              if (q.includes("impossible") && !q.includes("a été refusé")) return JSON.stringify({ reponse: "Voici.", propositions: [P("=MOYENNEMAGIQUE(E2:E11)", false, "", "Une fonction qui n'existe pas.")] });
+              if (q.includes("impossible")) return JSON.stringify({ reponse: "La moyenne suffit ici.", propositions: [P("=MOYENNE(E2:E11)", false, "Moyenne", "La moyenne des élèves.")] });
+              return JSON.stringify({ reponse: "Vous pouvez additionner les élèves des écoles primaires, ou calculer leur part sur chaque ligne.", propositions: [P('=SOMME.SI(D2:D11;"Primaire";E2:E11)', false, "Élèves en primaire", "Additionne les élèves des lignes dont le genre est « Primaire »."), P("=E2/SOMME(E$2:E$11)", true, "Part des élèves", "La part de chaque école dans le total des élèves.")] });
+            }
             if (msgs[0]?.content.includes("à rédiger")) {
               const demande = msgs[1]?.content ?? "";
               const texte = demande.includes("Texte :\n") ? demande.split("Texte :\n")[1] : "Madame, Monsieur,\nJe me permets de revenir vers vous au sujet des prévisions d'effectifs de «Commune», attendues avant le 15 janvier.";

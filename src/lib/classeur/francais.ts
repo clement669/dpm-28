@@ -46,7 +46,7 @@ const racine = (t: string) => (t.length > 3 && !/\d/.test(t) ? t.replace(/[sx]$/
 const LIAISONS = /^(?:,?\s*)(?:si|ou|quand|lorsque|pour|avec|dont|a|au|aux|dans|en|sur)\s+/;
 
 /** Une colonne du classeur qu'on peut nommer. */
-interface Colonne {
+export interface Colonne {
   nom: string;
   mots: string[];
   f: Feuille;
@@ -57,7 +57,7 @@ interface Colonne {
   groupe: number;
   proche: number;
 }
-function colonnesDe(cl: Classeur, ici: Feuille, l: number, c: number): Colonne[] {
+export function colonnesDe(cl: Classeur, ici: Feuille, l: number, c: number): Colonne[] {
   const r: Colonne[] = [];
   let groupe = 0;
   const ajouter = (f: Feuille, donnees: Plage, noms: string[], ou: string, proche: number) => {

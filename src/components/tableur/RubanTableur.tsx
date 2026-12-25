@@ -77,7 +77,7 @@ export function entreesCocher(s: Session): Entree[] {
   ];
 }
 
-export type Fenetres = "regles" | "liste" | "fonctions" | "tri" | "note" | "ecoles" | "verifier";
+export type Fenetres = "regles" | "liste" | "fonctions" | "tri" | "note" | "ecoles" | "verifier" | "albert";
 
 export function RubanTableur({ s, prise, onOuvrir, onRecherche }: { s: Session; prise: React.RefObject<PriseGrille | null>; onOuvrir: (f: Fenetres) => void; onRecherche: () => void }) {
   const [tableau, setTableau] = useState<HTMLElement | null>(null);
@@ -221,6 +221,7 @@ export function RubanTableur({ s, prise, onOuvrir, onRecherche }: { s: Session; 
           : <button type="button" className="ruban__bouton ruban__bouton--texte" title="Mettre en tableau : titres nommés, tri, filtres, total" disabled={!actif || s.entier === "tout"} onClick={agir(() => s.creerTableau())}>{icone("fr-icon-table-2")}<span className="ruban-tableur__mot">Tableau</span></button>}
         {ouvrir("inserer", "Lignes et colonnes, figer, notes", <>{icone("fr-icon-layout-grid-line")}<span className="ruban-tableur__mot ruban-tableur__mot--long">Lignes et colonnes</span></>)}
         {ouvrir("donnees", "Annuaire des écoles, trier, filtrer, cases à cocher, règles", <>{icone("fr-icon-filter-line")}<span className="ruban-tableur__mot">Données</span></>)}
+        <button type="button" className="ruban__bouton ruban__bouton--texte ruban__bouton--ia" title="Demander une formule à Albert, l'IA de l'État (Ctrl J)" aria-label="IA : demander à Albert (Ctrl J)" onClick={() => onOuvrir("albert")}>{icone("fr-icon-sparkling-2-line")}<span className="ruban__texte">IA</span></button>
         <button type="button" className="ruban__bouton" title="Rechercher (Ctrl F)" aria-label="Rechercher dans le classeur" onClick={onRecherche}>{icone("fr-icon-search-line")}</button>
       </div>
       {tableau && <BulleTableau s={s} ancre={tableau} onFermer={() => { setTableau(null); prise.current?.focus(); }} />}

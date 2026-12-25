@@ -6,6 +6,15 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.118.0 — Calculer : demander une formule à Albert (25 décembre 2026)
+
+- **IA**, dans le ruban du tableur (Ctrl J) : on décrit ce qu'on veut, Albert propose une formule faite avec les
+  fonctions de l'outil. Notre moteur la vérifie, montre son résultat, et écarte ce qui est inventé.
+  §CLASSEUR-ASSISTANT, §TABLEUR-ALBERT
+- Albert ne reçoit que les titres et la forme du classeur, jamais le contenu des cases ; le volet montre ce qui part.
+- Il faut le logiciel pour Windows et une clé Albert.
+- Logiciel pour Windows : 0.14.60. Rien à faire dans Grist.
+
 ## 0.117.0 — Calculer et Rédiger : des tableaux dans les documents (25 décembre 2026)
 
 - **Des tableaux dans Rédiger** : taille au choix, lignes, colonnes, fusion, fond, bordures. Ceux d'Excel et de Calculer

@@ -105,6 +105,18 @@ Menu **Données**, ou clic droit, puis **Résumer et vérifier**. Le volet suit 
 
 Rien ne change sans votre clic, et **Ctrl Z** défait tout. Une formule signalée n'est pas forcément fausse : c'est à vous d'en juger.
 
+## Demander à Albert {#albert}
+
+Dans le logiciel pour Windows, **IA**, dans le ruban (ou **Ctrl J**), ouvre une conversation avec Albert, l'IA de l'État. Décrivez ce que vous cherchez : « la moyenne d'élèves par classe des écoles primaires ».
+
+- Albert propose une ou plusieurs formules. L'outil les **vérifie** avant de vous les montrer, avec leur résultat : une fonction ou une colonne qui n'existe pas fait écarter la formule, et Albert en cherche une autre.
+- **Écrire en…** pose la formule à côté de vos données ; **Remplir la colonne…** la recopie sur chaque ligne, avec un titre. Rien ne s'écrit sans votre clic, et **Ctrl Z** défait.
+- Albert reçoit votre demande, les **titres** des colonnes, leur sorte (nombres, textes, dates) et, s'il y en a une, la formule de la case choisie. Il ne reçoit **jamais le contenu des autres cases**. « Ce qu'Albert reçoit », au bas du volet, montre le texte exact.
+
+> ⚠️ Une formule juste peut répondre à côté de la question. Lisez l'explication et vérifiez le résultat sur un cas que vous connaissez.
+
+Il faut une [clé Albert](aide:installer#albert). Sans elle, l'outil comprend déjà des [phrases simples](aide:calculer#formules).
+
 ## Rabats {#rabats}
 
 Un rabat range des colonnes voisines sous un bouton, pour les montrer ou les cacher d'un clic. Choisissez les colonnes, puis clic droit, **Ranger ces colonnes sous un rabat**, et donnez un nom (« Données élèves »). Sans nom, le bouton porte juste un **+**.

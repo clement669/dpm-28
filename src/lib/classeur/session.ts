@@ -26,6 +26,7 @@ import { CleDeTri, filtrer, refusTri, trier, zoneEn, zonesFiltre } from "./trier
 import { accorder, accroche, agrandir, ajouterLignes, basculerTotaux, choisirTotal, colonneAPropager, creerTableau, defaireTableau, deplacerColonne, plusLongueLigne, propager, proposerTableau, refusColonnes, refusTableau, renommerTableau, tableauDeColonnes, tableauEn } from "./objetTableau";
 import { rabatEn, refusRabat } from "./rabats";
 import { corps, enAdresses } from "./tableaux";
+import type { Verifiee } from "./assistant";
 import { Comprise, comprendre, Lecture } from "./francais";
 import { aCote, Nettoyage, Suspecte, Zone, zoneDe } from "./verifier";
 import type { Fiche } from "../annuaire";
@@ -559,6 +560,32 @@ export class Session {
   ecrire(texte: string): boolean {
     this.commencer(texte);
     return this.valider();
+  }
+
+  /** §CLASSEUR-SESSION-PROPOSEE — Écrit une formule d'Albert, vérifiée (§CLASSEUR-ASSISTANT) : une case, ou toute sa colonne. */
+  ecrireProposee(x: Verifiee): boolean {
+    if (x.refus || this.lectureSeule || !this.valider()) return false;
+    const { l1, l2, c1 } = x.ou;
+    this.choisir({ l: l1, c: c1 });
+    if (!this.ecrire(x.formule)) return false;
+    if (x.parLigne) {
+      // Dans un tableau, la colonne s'est déjà remplie d'elle-même.
+      if (l2 > l1 && this.f.cel.get(cle(l2, c1))?.f === undefined) {
+        this.choisirPlage({ l1, c1, l2, c2: c1 });
+        this.commencer(x.formule);
+        if (!this.valider(true)) return false;
+      }
+      const tete = l1 > 0 ? this.f.cel.get(cle(l1 - 1, c1)) : undefined;
+      if (x.titre && l1 > 0 && (tete?.v === undefined || tete.v === null || /^Colonne ?\d+$/.test(String(tete.v)))) {
+        this.choisir({ l: l1 - 1, c: c1 });
+        this.ecrire(x.titre.replace(/^=+/, ""));
+        // Le titre prend l'allure de son voisin.
+        const voisin = c1 > 0 ? allureDe(this.f, l1 - 1, c1 - 1) : undefined;
+        if (voisin && !allureDe(this.f, l1 - 1, c1)) this.allure({ ...voisin }, "Allure du titre");
+      }
+      this.choisir({ l: l1, c: c1 });
+    }
+    return true;
   }
 
   // ————— Contenu et allure

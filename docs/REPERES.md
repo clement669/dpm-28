@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1530 repères, en 168 domaines.
+1541 repères, en 168 domaines.
 
 ## ACADEMIE
 
@@ -166,6 +166,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BANC-BALAYAGE` | 0.82.0 (passe qualité) : faire le tour de toutes les pages et en rapporter ce qui cloche. | `outils/banc/balayage.py` |
 | `§BANC-BRANCHER` | Relie un widget (une iframe) au faux document, au nom d'une personne. | `banc-essai/banc.ts` |
 | `§BANC-CALCULER` | Le tableur (version 0.111.0), de bout en bout : saisir, pointer une plage, recopier, trier, | `outils/banc/essai_calculer.py` |
+| `§BANC-CALCULER-ALBERT` | Demander une formule à Albert (version 0.118.0), réponses simulées. Le volet complet n'existe | `outils/banc/essai_calculer_albert.py` |
 | `§BANC-CALCULER-DEUX` | Calculer à plusieurs (version 0.112.0) : deux postes côte à côte sur le même classeur. Se voir, | `outils/banc/essai_calculer_deux.py` |
 | `§BANC-CALCULER-DOCUMENT` | Un tableau du tableur dans Rédiger (version 0.117.0) : nouveau document lié, avis et mise à | `outils/banc/essai_calculer_document.py` |
 | `§BANC-CALCULER-ECOLES` | L'annuaire dans le tableur (version 0.115.0) : liste selon des critères, colonnes complétées, | `outils/banc/essai_calculer_ecoles.py` |
@@ -437,6 +438,12 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
+| `§CLASSEUR-ASSISTANT` | Version 0.118.0 : demander une formule à Albert. Logique pure, sans réseau. | `src/lib/classeur/assistant.ts` |
+| `§CLASSEUR-ASSISTANT-DECRIRE` | Tout ce qu'Albert saura du classeur : sa forme, sans aucune valeur. | `src/lib/classeur/assistant.ts` |
+| `§CLASSEUR-ASSISTANT-DEMANDE` | Les messages envoyés à Albert. | `src/lib/classeur/assistant.ts` |
+| `§CLASSEUR-ASSISTANT-LECTURE` | La réponse d'Albert, même entourée de texte ou mal formée. | `src/lib/classeur/assistant.ts` |
+| `§CLASSEUR-ASSISTANT-PLACES` | La case choisie si elle est vide ; sinon, juste à côté des données. | `src/lib/classeur/assistant.ts` |
+| `§CLASSEUR-ASSISTANT-VERIFIER` | Une formule d'Albert, relue et calculée par notre moteur, sans rien écrire. | `src/lib/classeur/assistant.ts` |
 | `§CLASSEUR-ATELIER` | Version 0.111.0 : un classeur ouvert. L'écran lui demande des gestes ; il les applique tout | `src/lib/classeur/atelier.ts` |
 | `§CLASSEUR-ATELIER-CONFLIT` | Les cases que `gestes`, venus après, ont écrites par-dessus `entre` sans les avoir vues. | `src/lib/classeur/atelier.ts` |
 | `§CLASSEUR-AXES` | Version 0.111.0 : où commence chaque ligne et chaque colonne de la grille, en pixels, sans | `src/lib/classeur/axes.ts` |
@@ -506,6 +513,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CLASSEUR-SESSION-ECOLES` | Une liste d'établissements, ici ou sur une nouvelle feuille. | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-FOND` | Pose un fond ; un texte qui y deviendrait illisible change de couleur dans le même geste. | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-FRANCAIS` | La saisie en cours, lue comme du français courant (« = moyenne CM2 »). | `src/lib/classeur/session.ts` |
+| `§CLASSEUR-SESSION-PROPOSEE` | Écrit une formule d'Albert, vérifiée (§CLASSEUR-ASSISTANT) : une case, ou toute sa colonne. | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-SUIVRE` | Version 0.112.0 : un collègue a inséré, supprimé, trié ou déplacé des cases. Ma | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-TABLEAU` | Le tableau de la case active. | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-VALIDER` | Accepte la saisie. Faux si elle est refusée : on reste dedans, et l'on dit pourquoi. | `src/lib/classeur/session.ts` |
@@ -2162,6 +2170,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-SUGGESTION` | Une suggestion se signale par un liseré de couleur qui tourne lentement autour | `src/styles/app.css` |
 | `§STYLE-SUPERPOSITION` | 0.43.0 : la courbe de contexte (naissances, logements), en pointillés ronds, sans points. | `src/styles/app.css` |
 | `§STYLE-TABLEUR` | Version 0.111.0 : « Calculer » (src/components/tableur). Le tableur occupe la fenêtre sous | `src/styles/tableur.css` |
+| `§STYLE-TABLEUR-ALBERT` | 0.118.0 : la conversation avec Albert, et la demande au pied du volet. | `src/styles/tableur.css` |
 | `§STYLE-TABLEUR-DOCUMENT` | Version 0.117.0 | `src/styles/tableur.css` |
 | `§STYLE-TABLEUR-ECOLES` | Version 0.115.0 : l'annuaire dans le volet, et l'école sous la souris. | `src/styles/tableur.css` |
 | `§STYLE-TABLEUR-IMPRIMER` | Version 0.113.0 : l'aperçu, et les pages imprimées. Toujours sur du papier blanc. | `src/styles/tableur.css` |
@@ -2208,6 +2217,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | Repère | De quoi il s'agit | Fichier |
 | --- | --- | --- |
 | `§TABLEUR` | Version 0.111.0 : le tableur ouvert : ruban, barre de formule, grille, onglets, et les fenêtres qui | `src/components/tableur/Tableur.tsx` |
+| `§TABLEUR-ALBERT` | Version 0.118.0 : le volet « Demander à Albert ». On décrit ce qu'on veut ; Albert propose une | `src/components/tableur/Albert.tsx` |
 | `§TABLEUR-BARRE` | Version 0.111.0 : la barre de formule. À gauche, où l'on est (tapez-y une adresse pour y | `src/components/tableur/BarreFormule.tsx` |
 | `§TABLEUR-BORDURES` | Version 0.113.0 : les bordures. On règle le trait (genre, couleur), puis on montre où le | `src/components/tableur/Bordures.tsx` |
 | `§TABLEUR-BULLES` | Version 0.111.0 : les petites fenêtres accrochées à une case : le filtre d'une colonne, les | `src/components/tableur/Bulles.tsx` |
@@ -2280,6 +2290,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-115` | Version 0.115.0 : l'annuaire des écoles dans le tableur : critères, liste en tableau, colonnes | `src/lib/lot115.test.ts` |
 | `§TESTS-0-116` | Version 0.116.0 : les formules en français courant, le résumé d'une colonne, le nettoyage et les | `src/lib/lot116.test.ts` |
 | `§TESTS-0-117` | Version 0.117.0 : les tableaux de Rédiger, leur Word, et le lien avec un classeur. Données fictives. | `src/lib/lot117.test.ts` |
+| `§TESTS-0-118` | Version 0.118.0 : l'assistant du tableur. Ce qui part chez Albert, la lecture de sa réponse, et les | `src/lib/lot118.test.ts` |
 | `§TESTS-0-31` | Tests de la version 0.31.0 : la feuille de route. | `src/lib/lot031.test.ts` |
 | `§TESTS-0-32` | Tests de la version 0.32.0 : couche de texte et rendu des photos de documents. | `src/lib/lot032.test.ts` |
 | `§TESTS-0-33` | Tests de la version 0.33.0 : la série historique des écoles. | `src/lib/lot033.test.ts` |
