@@ -10,6 +10,7 @@
  * abîmé un fichier où ils diffèrent.
  */
 import { deplacerColonnes } from "./graphique";
+import { deplacerDansVues } from "./vues";
 import { FAMILLES } from "./couleurs";
 import { montrer } from "./formats";
 import { jetons, recoller, recopier } from "./jetons";
@@ -512,6 +513,7 @@ export function deplacerColonne(cl: Classeur, f: Feuille, de: number, vers: numb
       return { ...r, c1: Math.min(...rangs), c2: Math.max(...rangs) };
     });
   if (f.graphiques?.length) v.graphiques = deplacerColonnes(f.graphiques, z, place);
+  if (f.vues?.length) v.vues = deplacerDansVues(f.vues, z, place);
   if (Object.keys(v).length) gestes.push({ o: "prop", f: f.id, v });
   // Une largeur appartient à la colonne : elle voyage si rien d'autre que ce qui bouge n'occupe ces colonnes.
   const dims: [number, Dim | null][] = [];

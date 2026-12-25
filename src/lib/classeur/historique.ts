@@ -64,7 +64,7 @@ export function classeurAlors(photos: PhotoLue[], lignes: LigneClasseur[], jusqu
   return { cl: a.cl, atelier: a, touche: touchees(gestes).filter((x) => a.feuille(x.f)) };
 }
 
-const REGLAGES = ["fusions", "tableaux", "rabats", "graphiques", "valid", "mfc", "figer", "filtre", "onglet", "etat", "sansQuadrillage", "zoom", "impression", "hauteurDefaut", "largeurDefaut"] as const;
+const REGLAGES = ["fusions", "tableaux", "rabats", "graphiques", "vues", "valid", "mfc", "figer", "filtre", "onglet", "etat", "sansQuadrillage", "zoom", "impression", "hauteurDefaut", "largeurDefaut"] as const;
 const pareil = (a: unknown, b: unknown) => a === b || JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 /** Une case telle qu'elle s'écrit, ses propriétés dans un ordre fixe pour pouvoir être comparée. */
 const texteCase = (x: Cellule | undefined) => JSON.stringify(x ? [x.f ?? null, x.f === undefined ? (x.v ?? null) : null, x.r ?? null, x.lien ?? null, x.mat ?? null, x.note ?? null, x.s ? Object.entries(x.s).sort(([p], [q]) => (p < q ? -1 : 1)) : null] : null);

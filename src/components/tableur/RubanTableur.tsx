@@ -17,6 +17,7 @@ import { Axe, lettres } from "../../lib/classeur/refs";
 import type { Session } from "../../lib/classeur/session";
 import { rabatEn } from "../../lib/classeur/rabats";
 import { BulleTableau } from "./BulleTableau";
+import { BulleVues } from "./BulleVues";
 import { entreesRabat } from "./Rabats";
 import { BulleBordures, Trace } from "./Bordures";
 import { Entree, MenuTableur } from "./Menu";
@@ -81,6 +82,7 @@ export type Fenetres = "regles" | "liste" | "fonctions" | "tri" | "note" | "ecol
 
 export function RubanTableur({ s, prise, onOuvrir, onRecherche }: { s: Session; prise: React.RefObject<PriseGrille | null>; onOuvrir: (f: Fenetres) => void; onRecherche: () => void }) {
   const [tableau, setTableau] = useState<HTMLElement | null>(null);
+  const [vues, setVues] = useState<HTMLElement | null>(null);
   const [menu, setMenu] = useState<{ quoi: string; ancre: HTMLElement } | null>(null);
   const a: Style = s.allureActive ?? {};
   const actif = !s.lectureSeule;
@@ -113,6 +115,7 @@ export function RubanTableur({ s, prise, onOuvrir, onRecherche }: { s: Session; 
   const v = valeurDe(f, s.ancre.l, s.ancre.c);
   const fusionnee = f.fusions.some((p) => p.l1 <= s.ancre.l && p.l2 >= s.ancre.l && p.c1 <= s.ancre.c && p.c2 >= s.ancre.c);
   const [n1, n2] = [s.plage.l2 - s.plage.l1 + 1, s.plage.c2 - s.plage.c1 + 1];
+  const vue = f.vues?.length ? s.vueActive : null;
   const pluriel = (n: number, un: string) => (n > 1 && n < 10000 ? `${n} ${un}s` : `une ${un}`);
 
   const menus: Record<string, Entree[]> = {
@@ -222,9 +225,11 @@ export function RubanTableur({ s, prise, onOuvrir, onRecherche }: { s: Session; 
         <button type="button" className="ruban__bouton" title="Graphique : l'outil choisit les colonnes, vous corrigez ensuite" aria-label="Ajouter un graphique" disabled={!actif || s.entier === "tout"} onClick={() => { if (s.creerGraphique()) onOuvrir("graphique"); }}>{icone("fr-icon-bar-chart-box-line")}</button>
         {ouvrir("inserer", "Lignes et colonnes, figer, notes", <>{icone("fr-icon-layout-grid-line")}<span className="ruban-tableur__mot ruban-tableur__mot--long">Lignes et colonnes</span></>)}
         {ouvrir("donnees", "Annuaire des écoles, trier, filtrer, cases à cocher, règles", <>{icone("fr-icon-filter-line")}<span className="ruban-tableur__mot">Données</span></>)}
+        <button type="button" className={`ruban__bouton ruban__bouton--texte${vue && vue !== "tout" ? " est-actif" : ""}`} title="Vues : garder et retrouver des filtres et des colonnes masquées" aria-label="Vues de la feuille" aria-haspopup="dialog" aria-expanded={Boolean(vues)} disabled={!actif} onClick={(e) => { const b = e.currentTarget; if (s.valider()) setVues(vues ? null : b); }}>{icone("fr-icon-eye-line")}<span className="ruban-tableur__mot ruban-tableur__vue">{vue && vue !== "tout" ? vue.nom : "Vues"}</span></button>
         <button type="button" className="ruban__bouton ruban__bouton--texte ruban__bouton--ia" title="Demander une formule à Albert, l'IA de l'État (Ctrl J)" aria-label="IA : demander à Albert (Ctrl J)" onClick={() => onOuvrir("albert")}>{icone("fr-icon-sparkling-2-line")}<span className="ruban__texte">IA</span></button>
         <button type="button" className="ruban__bouton" title="Rechercher (Ctrl F)" aria-label="Rechercher dans le classeur" onClick={onRecherche}>{icone("fr-icon-search-line")}</button>
       </div>
+      {vues && <BulleVues s={s} ancre={vues} onFermer={() => { setVues(null); prise.current?.focus(); }} />}
       {tableau && <BulleTableau s={s} ancre={tableau} onFermer={() => { setTableau(null); prise.current?.focus(); }} />}
       {menu && (menu.quoi === "texte" || menu.quoi === "fond" ? (
         <BulleFlottante ancre={menu.ancre} titre={menu.quoi === "texte" ? "Couleur du texte" : "Couleur de fond"} largeur={19} onFermer={() => setMenu(null)}>

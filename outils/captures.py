@@ -109,6 +109,16 @@ async def calculer(page, w, aller, capturer):
     await capturer("calculer-graphique")
     await w.locator(".graphique").press("Delete")
     await w.locator(".volet-tableur__tete button").click()
+    await w.locator(".grille").evaluate("(e) => { for (const x of [e, ...e.querySelectorAll('*')]) if (x.scrollLeft) x.scrollLeft = 0; }")
+    # 0.120.0 : une vue gardée, puis la feuille entière remise.
+    await va("F5:G5")
+    await w.get_by_role("button", name="Lignes et colonnes, figer, notes").click()
+    await w.locator(".menu-texte__entree", has_text="Masquer les colonnes").click()
+    await w.get_by_role("button", name="Vues de la feuille").click()
+    await w.get_by_label("Garder ce que je vois sous le nom").fill("Sans les classes")
+    await w.get_by_role("button", name="Garder", exact=True).click()
+    await capturer("calculer-vues")
+    await w.get_by_role("button", name="Toute la feuille").click()
     for a, t in (("C4", "ÉCOLE DU BOURG"), ("F6", "'5"), ("G8", "25,1")):
         await va(a)
         await page.keyboard.type(t)

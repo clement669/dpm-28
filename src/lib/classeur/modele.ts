@@ -134,6 +134,20 @@ export interface Rabat {
   plie?: true;
 }
 
+/** 0.120.0 : une vue enregistrée (§CLASSEUR-VUES). Lignes et colonnes se comptent depuis le début de la feuille. */
+export interface VueFeuille {
+  id: string;
+  nom: string;
+  /** Les colonnes masquées, par suites. */
+  cachees: [number, number][];
+  /** Les critères des filtres ; `l` : la ligne de titres du filtre. */
+  criteres: (CritereFiltre & { l: number })[];
+  /** L'étendue du filtre de la feuille, pour le reposer s'il a été retiré. */
+  plage?: Plage;
+  /** Les rabats repliés. */
+  plies: string[];
+}
+
 /** 0.119.0 : un graphique posé sur la feuille (§CLASSEUR-GRAPHIQUE). */
 export interface Graphique {
   id: string;
@@ -225,6 +239,7 @@ export interface Feuille {
   tableaux: TableauNomme[];
   rabats?: Rabat[];
   graphiques?: Graphique[];
+  vues?: VueFeuille[];
   valid: Validation[];
   mfc: MiseEnForme[];
   figer?: { l: number; c: number };

@@ -6,6 +6,12 @@ dans le [guide d'installation](docs/INSTALLATION-GRIST.md)). Les versions les pl
 en haut. Les lots suivent la feuille de route de la charte d'expérience ; les numéros
 intermédiaires (0.14.1, 0.15.1…) sont des retouches.
 
+## 0.120.0 — Calculer : les vues enregistrées (25 décembre 2026)
+
+- **Vues**, dans le ruban : les filtres, les colonnes masquées et les rabats repliés se gardent sous un nom et se
+  retrouvent en deux clics. La vue suit les lignes et les colonnes ajoutées ou déplacées. §CLASSEUR-VUES, §TABLEUR-VUES
+- Logiciel pour Windows : 0.14.62. Rien à faire dans Grist.
+
 ## 0.119.0 — Calculer : les graphiques (25 décembre 2026)
 
 - **Graphique**, dans le ruban et au clic droit : colonnes, barres, courbe ou secteurs. L'outil choisit seul le genre, les

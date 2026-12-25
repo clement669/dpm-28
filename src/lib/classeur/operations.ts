@@ -14,6 +14,7 @@ import { recopier, suivreDecalage, suivreDeplacement, suivreFeuille } from "./je
 import { Cellule, Classeur, Dim, Feuille, Morceau, NomDefini, nomLibre, nouvelleFeuille, Style, style, Trait, Valeur } from "./modele";
 import { Axe, cle, colonneDe, COLONNES_MAX, contient, dansPlage, Decalage, decalerIndice, decalerPlage, ligneDe, LIGNES_MAX, Plage, seCroisent } from "./refs";
 import { suivreGraphiques } from "./graphique";
+import { suivreVues } from "./vues";
 import { suivreRabats } from "./rabats";
 import { deserialiserFeuille, FeuilleSerie, serialiserFeuille } from "./serie";
 
@@ -41,7 +42,7 @@ export interface Bords {
 /** Un changement d'allure ; null (ou undefined) efface un réglage, `true` au lieu d'un objet efface tout. */
 export type Allure = { [K in keyof Style]?: Style[K] | null };
 /** Les réglages d'une feuille qui se remplacent d'un bloc. */
-export type Reglages = { [K in "fusions" | "tableaux" | "rabats" | "graphiques" | "valid" | "mfc" | "figer" | "filtre" | "onglet" | "etat" | "sansQuadrillage" | "zoom" | "impression" | "hauteurDefaut" | "largeurDefaut"]?: Feuille[K] | null };
+export type Reglages = { [K in "fusions" | "tableaux" | "rabats" | "graphiques" | "vues" | "valid" | "mfc" | "figer" | "filtre" | "onglet" | "etat" | "sansQuadrillage" | "zoom" | "impression" | "hauteurDefaut" | "largeurDefaut"]?: Feuille[K] | null };
 
 export type Op =
   | { o: "cel"; f: string; d: [number, number, Contenu | null][] }
@@ -424,7 +425,7 @@ function decaler(cl: Classeur, f: Feuille, op: Extract<Op, { o: "dec" }>): Effet
     }
     if (Object.keys(x).length) for (let i = 0; i < n; i++) dims2.set(a + i, x);
   }
-  const avant: Reglages = { fusions: f.fusions, valid: f.valid, mfc: f.mfc, tableaux: f.tableaux, filtre: f.filtre ?? null, figer: f.figer ?? null, impression: f.impression ?? null, ...(f.rabats && axe === "c" ? { rabats: f.rabats } : {}), ...(f.graphiques ? { graphiques: f.graphiques } : {}) };
+  const avant: Reglages = { fusions: f.fusions, valid: f.valid, mfc: f.mfc, tableaux: f.tableaux, filtre: f.filtre ?? null, figer: f.figer ?? null, impression: f.impression ?? null, ...(f.rabats && axe === "c" ? { rabats: f.rabats } : {}), ...(f.graphiques ? { graphiques: f.graphiques } : {}), ...(f.vues ? { vues: f.vues } : {}) };
   const plages = (ps: Plage[]) => ps.map((p) => decalerPlage(p, d)).filter((p) => p !== null);
   const tableaux = f.tableaux.flatMap((t) => {
     const p = decalerPlage(t.plage, d);
@@ -464,6 +465,7 @@ function decaler(cl: Classeur, f: Feuille, op: Extract<Op, { o: "dec" }>): Effet
   f.tableaux = tableaux;
   if (f.rabats) f.rabats = suivreRabats(f.rabats, d);
   if (f.graphiques) f.graphiques = suivreGraphiques(f.graphiques, d);
+  if (f.vues) f.vues = suivreVues(f.vues, d);
   if (f.filtre) {
     const p = decalerPlage(f.filtre.plage, d);
     if (!p) delete f.filtre;

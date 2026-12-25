@@ -119,6 +119,9 @@ export const zoneEn = (f: Feuille, l: number, c: number) => zonesFiltre(f).find(
 /** Les lignes de données d'un filtre : sans ses titres. */
 export const lignesFiltrees = (x: Filtre) => ({ l1: x.plage.l1 + 1, l2: x.plage.l2 });
 
+/** Cette ligne est-elle de celles qu'un filtre cache ? */
+export const cacheePar = (f: Feuille, x: Filtre, l: number) => l > x.plage.l1 && l <= x.plage.l2 && x.criteres.some((y) => !garde(y, valeurDe(f, l, x.plage.c1 + y.c), luDans(f, l, x.plage.c1 + y.c)));
+
 /** §CLASSEUR-FILTRER — Pose (ou retire, avec null) un filtre et cache les lignes qui n'y passent pas. */
 export function filtrer(f: Feuille, filtre: Filtre | null, tableau?: string): Op[] {
   const d = new Map<number, Dim | null>();
@@ -133,8 +136,7 @@ export function filtrer(f: Feuille, filtre: Filtre | null, tableau?: string): Op
   const avant = zones.find((z) => z.tableau === tableau);
   // Deux tableaux côte à côte partagent leurs lignes : ce que l'un cache, l'autre ne le montre pas.
   const autres = zones.filter((z) => z !== avant && z.criteres.length);
-  const cachee = (x: Filtre, l: number) => l > x.plage.l1 && l <= x.plage.l2 && x.criteres.some((y) => !garde(y, valeurDe(f, l, x.plage.c1 + y.c), luDans(f, l, x.plage.c1 + y.c)));
-  const voir = (l: number) => changer(l, (filtre !== null && cachee(filtre, l)) || autres.some((x) => cachee(x, l)));
+  const voir = (l: number) => changer(l, (filtre !== null && cacheePar(f, filtre, l)) || autres.some((x) => cacheePar(f, x, l)));
   for (const x of [filtre, avant]) if (x) for (let l = lignesFiltrees(x).l1; l <= lignesFiltrees(x).l2; l++) voir(l);
   const v: Reglages = tableau === undefined ? { filtre } : { tableaux: f.tableaux.map((t) => (t.nom === tableau ? { ...t, filtre: filtre && filtre.criteres } : t)) };
   const r: Op[] = [{ o: "prop", f: f.id, v }];

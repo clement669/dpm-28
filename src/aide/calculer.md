@@ -62,6 +62,18 @@ Menu **Données** du ruban, une case du tableau étant choisie :
 
 **Figer** garde les titres à l'écran pendant le défilement : clic droit sur le numéro d'une ligne (ou la lettre d'une colonne), puis **Figer les lignes 1 à 3**. Le menu **Lignes et colonnes** du ruban le propose aussi.
 
+## Vues enregistrées {#vues}
+
+Une vue retient sous un nom **les filtres, les colonnes masquées et les rabats repliés**. Vous passez ainsi des « Maternelles » à « Ce qui part au CSA » en deux clics.
+
+1. Filtrez, masquez ce qui ne sert pas.
+2. Cliquez sur **Vues** dans le ruban, donnez un nom, puis **Garder**.
+3. Pour la retrouver : **Vues**, puis son nom. **Toute la feuille** remontre tout.
+
+![La liste des vues d'une feuille](captures/calculer-vues.png)
+
+Une vue filtre la feuille **pour tous ceux qui l'ont ouverte** ; seuls les rabats restent propres à chacun. Elle ne retient pas le tri, et ne part pas dans le fichier Excel. Pour la changer, modifiez l'affichage, puis cliquez sur la flèche ronde à côté de son nom.
+
 ## Tableaux {#tableaux}
 
 Des titres et des valeurs en dessous ? Placez-vous dedans : l'outil propose **Mettre en tableau**. Un clic suffit. Le bouton **Tableau** du ruban fait la même chose, puis ouvre les réglages (nom, couleurs, ligne de total).

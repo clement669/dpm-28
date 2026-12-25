@@ -14,7 +14,7 @@ import { assorties, BLANC, contraste } from "./couleurs";
 import { complet, estDate, montrer } from "./formats";
 import { fixer, Guide, guider, ecrirePointee, relire } from "./guide";
 import { depuisFrancais, erreurFr, versFrancais } from "./jetons";
-import { Cellule, CritereFiltre, Dim, estErreur, etendue, Feuille, Graphique, MiseEnForme, nomLibre, Rabat, RegleMfc, Style, TableauNomme, Validation } from "./modele";
+import { Cellule, CritereFiltre, Dim, estErreur, etendue, Feuille, Graphique, MiseEnForme, nomLibre, Rabat, RegleMfc, Style, TableauNomme, Validation, VueFeuille } from "./modele";
 import { Allure, allureDe, Bords, estColonnes, estLignes, Op } from "./operations";
 import { aDesTitres, avecFusions, fusionEn, pleine, region, sansTotal, sauter, utile, valeurDe } from "./parcourir";
 import { Colle, coller, Copie, copier, FaconColler } from "./pressePapiers";
@@ -28,6 +28,7 @@ import { rabatEn, refusRabat } from "./rabats";
 import { corps, enAdresses } from "./tableaux";
 import type { Verifiee } from "./assistant";
 import { proposerGraphique } from "./graphique";
+import { appliquerVue, etatVue, memeVue, VIDE } from "./vues";
 import { Comprise, comprendre, Lecture } from "./francais";
 import { aCote, Nettoyage, Suspecte, Zone, zoneDe } from "./verifier";
 import type { Fiche } from "../annuaire";
@@ -1085,6 +1086,41 @@ export class Session {
     const reste = this.f.graphiques?.filter((x) => x.id !== id) ?? [];
     this.graphiqueChoisi = null;
     this.faire([{ o: "prop", f: this.feuille, v: { graphiques: reste.length ? reste : null } }], "Graphique retiré");
+  }
+
+  // ————— Vues
+  /** La vue qu'on a sous les yeux : une vue enregistrée, « tout » si rien n'est caché, sinon null. */
+  get vueActive(): VueFeuille | "tout" | null {
+    const e = etatVue(this.f, this.replies.map((r) => r.id));
+    return this.f.vues?.find((v) => memeVue(this.f, v, e)) ?? (memeVue(this.f, VIDE, e) ? "tout" : null);
+  }
+  /** §CLASSEUR-SESSION-VUES — Montre une vue, ou toute la feuille (null). */
+  montrerVue(v: VueFeuille | null): void {
+    const ops = appliquerVue(this.f, v ?? VIDE);
+    for (const r of this.f.rabats ?? []) this.plies.set(r.id, v?.plies.includes(r.id) ?? false);
+    this.surPlis?.();
+    this.faire(ops, v ? `Vue « ${v.nom} »` : "Toute la feuille montrée");
+    this.changer();
+  }
+  /** Garde ce qu'on voit sous un nom ; un nom déjà pris remplace la vue. */
+  enregistrerVue(nom: string): void {
+    const n = nom.replace(/\s+/g, " ").trim().slice(0, 60);
+    if (!n) return;
+    const vs = this.f.vues ?? [];
+    const x = vs.find((v) => v.nom.toLocaleLowerCase("fr") === n.toLocaleLowerCase("fr"));
+    const v: VueFeuille = { id: x?.id ?? `v${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, nom: x?.nom ?? n, ...etatVue(this.f, this.replies.map((r) => r.id)) };
+    this.faire([{ o: "prop", f: this.feuille, v: { vues: x ? vs.map((y) => (y === x ? v : y)) : [...vs, v] } }], `Vue « ${v.nom} » ${x ? "mise à jour" : "enregistrée"}`);
+  }
+  renommerVue(id: string, nom: string): void {
+    const n = nom.replace(/\s+/g, " ").trim().slice(0, 60);
+    const vs = this.f.vues ?? [];
+    if (!n || vs.find((v) => v.id === id)?.nom === n) return;
+    if (vs.some((v) => v.id !== id && v.nom.toLocaleLowerCase("fr") === n.toLocaleLowerCase("fr"))) return this.dire(`Une vue s'appelle déjà « ${n} ».`, "info");
+    this.faire([{ o: "prop", f: this.feuille, v: { vues: vs.map((v) => (v.id === id ? { ...v, nom: n } : v)) } }], `Vue « ${n} » renommée`);
+  }
+  retirerVue(id: string): void {
+    const reste = this.f.vues?.filter((v) => v.id !== id) ?? [];
+    this.faire([{ o: "prop", f: this.feuille, v: { vues: reste.length ? reste : null } }], "Vue retirée : la feuille ne change pas");
   }
 
   /** Le rabat qu'on est en train de nommer, à l'écran. */

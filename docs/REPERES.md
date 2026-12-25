@@ -7,7 +7,7 @@ Pour vous y rendre, copiez son nom (signe « § » compris : Maj + ! sur un clav
 cherchez-le avec Ctrl+F dans votre éditeur, ou Ctrl+Maj+F pour tout le projet. Chercher le seul
 domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rapportent.
 
-1556 repères, en 168 domaines.
+1563 repères, en 168 domaines.
 
 ## ACADEMIE
 
@@ -174,6 +174,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§BANC-CALCULER-GRAPHIQUE` | Les graphiques du tableur (version 0.119.0). | `outils/banc/essai_calculer_graphique.py` |
 | `§BANC-CALCULER-TABLEAUX` | Les tableaux et les rabats du tableur (version 0.114.0) : proposition en un clic, réglages, | `outils/banc/essai_calculer_tableaux.py` |
 | `§BANC-CALCULER-VERIFIER` | Formules en français courant et volet « Résumer et vérifier » (version 0.116.0). | `outils/banc/essai_calculer_verifier.py` |
+| `§BANC-CALCULER-VUES` | Les vues enregistrées du tableur (version 0.120.0). | `outils/banc/essai_calculer_vues.py` |
 | `§BANC-CAMPAGNES` | Essai de la version 0.91.0 (§CAMPAGNES) : la campagne fictive du dossier « Enquête | `outils/banc/essai_campagnes.py` |
 | `§BANC-CLASSEUR-FIDELE` | « Convertir un document » sur un classeur Excel (version 0.110.0) : vers | `outils/banc/essai_classeur_fidele.py` |
 | `§BANC-CLASSEURS` | Un classeur fictif, tel que l'outil les range : des effectifs par école, avec formules, | `banc-essai/banc.ts` |
@@ -525,6 +526,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CLASSEUR-SESSION-SUIVRE` | Version 0.112.0 : un collègue a inséré, supprimé, trié ou déplacé des cases. Ma | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-TABLEAU` | Le tableau de la case active. | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-SESSION-VALIDER` | Accepte la saisie. Faux si elle est refusée : on reste dedans, et l'on dit pourquoi. | `src/lib/classeur/session.ts` |
+| `§CLASSEUR-SESSION-VUES` | Montre une vue, ou toute la feuille (null). | `src/lib/classeur/session.ts` |
 | `§CLASSEUR-STYLES` | Un seul objet par allure. Un style vide n'existe pas (undefined). | `src/lib/classeur/modele.ts` |
 | `§CLASSEUR-TABLEAU-ACCORDER` | Un titre vient d'être retapé, collé ou effacé ? La colonne prend ce nom, et les | `src/lib/classeur/objetTableau.ts` |
 | `§CLASSEUR-TABLEAU-COLONNES` | La colonne `de` prend la place `vers` ; celles d'entre les deux se décalent. Formules, | `src/lib/classeur/objetTableau.ts` |
@@ -539,6 +541,8 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§CLASSEUR-VERIFIER-FORMULES` | Les erreurs, et ce qui rompt une suite de formules : un oubli le plus souvent. | `src/lib/classeur/verifier.ts` |
 | `§CLASSEUR-VERIFIER-NETTOYER` | Les corrections possibles, genre par genre, avec des exemples. Les formules ne sont jamais touchées. | `src/lib/classeur/verifier.ts` |
 | `§CLASSEUR-VERIFIER-RESUME` | Une colonne en un coup d'œil. Les lignes filtrées ou masquées ne comptent pas. | `src/lib/classeur/verifier.ts` |
+| `§CLASSEUR-VUES` | Version 0.120.0 : les vues enregistrées d'une feuille. Une vue retient, sous un nom, les filtres, | `src/lib/classeur/vues.ts` |
+| `§CLASSEUR-VUES-APPLIQUER` | Les gestes qui mettent la feuille dans l'état d'une vue. | `src/lib/classeur/vues.ts` |
 | `§CLASSEUR-XML` | Version 0.110.0 : un petit lecteur de XML, pour les fichiers d'un classeur (le navigateur a le | `src/lib/classeur/xml.ts` |
 
 ## CLASSEURS
@@ -2189,6 +2193,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§STYLE-TABLEUR-PROPOSE` | « Mettre en tableau », à côté des données. | `src/styles/tableur.css` |
 | `§STYLE-TABLEUR-RABATS` | La bande des rabats : un trait sur les colonnes ouvertes, un bouton pour celles qui sont pliées. | `src/styles/tableur.css` |
 | `§STYLE-TABLEUR-VERIFIER` | Version 0.116.0 | `src/styles/tableur.css` |
+| `§STYLE-TABLEUR-VUES` | 0.120.0 : les vues enregistrées. | `src/styles/tableur.css` |
 | `§STYLE-TACHES` | Tâches | `src/styles/app.css` |
 | `§STYLE-TUILES-ACCUEIL` | Tuiles de l'accueil | `src/styles/app.css` |
 | `§STYLE-VERROU` | Version 0.35.4 : fenêtres et panneaux défilent seuls, la page derrière reste immobile (téléphone compris). | `src/styles/app.css` |
@@ -2256,6 +2261,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TABLEUR-VERIFIER` | Version 0.116.0 : le volet « Résumer et vérifier ». La colonne où l'on est, en un coup d'œil ; | `src/components/tableur/Verifier.tsx` |
 | `§TABLEUR-VERS-DOCUMENT` | Version 0.117.0 : « Insérer dans un document… » : la sélection du tableur dans un document | `src/components/tableur/VersDocument.tsx` |
 | `§TABLEUR-VOLETS` | Version 0.111.0 : ce qui s'ouvre à droite de la grille sans la cacher, pour qu'on puisse | `src/components/tableur/Volets.tsx` |
+| `§TABLEUR-VUES` | Version 0.120.0 : passer d'une vue enregistrée à l'autre, et garder celle qu'on a sous les yeux | `src/components/tableur/BulleVues.tsx` |
 
 ## TCHAT
 
@@ -2306,6 +2312,7 @@ domaine (`§CARTE`, `§CONGES`…) fait défiler tous les repères qui s'y rappo
 | `§TESTS-0-117` | Version 0.117.0 : les tableaux de Rédiger, leur Word, et le lien avec un classeur. Données fictives. | `src/lib/lot117.test.ts` |
 | `§TESTS-0-118` | Version 0.118.0 : l'assistant du tableur. Ce qui part chez Albert, la lecture de sa réponse, et les | `src/lib/lot118.test.ts` |
 | `§TESTS-0-119` | Version 0.119.0 : les graphiques. Ce que l'outil propose seul, les chiffres dessinés, le suivi des | `src/lib/lot119.test.ts` |
+| `§TESTS-0-120` | Version 0.120.0 : les vues enregistrées. Garder, retrouver, annuler, et suivre la feuille quand ses | `src/lib/lot120.test.ts` |
 | `§TESTS-0-31` | Tests de la version 0.31.0 : la feuille de route. | `src/lib/lot031.test.ts` |
 | `§TESTS-0-32` | Tests de la version 0.32.0 : couche de texte et rendu des photos de documents. | `src/lib/lot032.test.ts` |
 | `§TESTS-0-33` | Tests de la version 0.33.0 : la série historique des écoles. | `src/lib/lot033.test.ts` |
